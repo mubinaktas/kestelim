@@ -5,7 +5,7 @@ name: iOS
 # (any branch, so PR branches are covered without a second pull_request run).
 on:
   push:
-    paths: ['apps/mobile/**', '.github/workflows/ios.yml']
+    paths: ['apps/mobile/**', '!apps/mobile/**/*.md', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 permissions:
