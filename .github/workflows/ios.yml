@@ -24,7 +24,7 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Kotlin 2.1 is tested against Xcode 16; newer Xcode versions on the image are not used yet.
       - name: Select Xcode 16
