@@ -4,7 +4,7 @@
 # with the Kotlin + Compose Multiplatform version.
 [versions]
 agp = "8.10.1"
-kotlin = "2.1.21"
+kotlin = "2.5.0"
 composeMultiplatform = "1.8.2"
 composeIcons = "1.7.3"
 jbLifecycle = "2.9.1"
