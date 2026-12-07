@@ -14,6 +14,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -26,7 +29,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import app.kestelim.resources.Res
+import app.kestelim.resources.announcements_title
+import app.kestelim.resources.contacts_title
 import app.kestelim.resources.market_title
+import app.kestelim.resources.neighborhoods_title
+import app.kestelim.resources.service_announcements_desc
+import app.kestelim.resources.service_contacts_desc
+import app.kestelim.resources.service_neighborhoods_desc
 import app.kestelim.resources.nav_services
 import app.kestelim.resources.pharmacy_title
 import app.kestelim.resources.service_market_desc
@@ -41,6 +50,9 @@ import org.jetbrains.compose.resources.stringResource
 enum class ServiceEntry(val title: StringResource, val description: StringResource, val icon: ImageVector) {
     PHARMACIES(Res.string.pharmacy_title, Res.string.service_pharmacy_desc, Icons.Filled.LocationOn),
     MARKETS(Res.string.market_title, Res.string.service_market_desc, Icons.Filled.ShoppingCart),
+    ANNOUNCEMENTS(Res.string.announcements_title, Res.string.service_announcements_desc, Icons.Filled.Notifications),
+    CONTACTS(Res.string.contacts_title, Res.string.service_contacts_desc, Icons.Filled.Phone),
+    NEIGHBORHOODS(Res.string.neighborhoods_title, Res.string.service_neighborhoods_desc, Icons.Filled.Person),
 }
 
 @Composable

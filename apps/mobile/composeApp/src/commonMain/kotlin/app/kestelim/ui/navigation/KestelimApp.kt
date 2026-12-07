@@ -27,7 +27,15 @@ import app.kestelim.feature.auth.LoginScreen
 import app.kestelim.feature.auth.LoginViewModel
 import app.kestelim.feature.home.HomeScreen
 import app.kestelim.feature.home.QuickAction
+import app.kestelim.feature.announcement.AnnouncementDetailScreen
+import app.kestelim.feature.announcement.AnnouncementDetailViewModel
+import app.kestelim.feature.announcement.AnnouncementsScreen
+import app.kestelim.feature.announcement.AnnouncementsViewModel
+import app.kestelim.feature.emergency.EmergencyContactsScreen
+import app.kestelim.feature.emergency.EmergencyContactsViewModel
 import app.kestelim.feature.market.MarketScreen
+import app.kestelim.feature.neighborhood.NeighborhoodsScreen
+import app.kestelim.feature.neighborhood.NeighborhoodsViewModel
 import app.kestelim.feature.market.MarketViewModel
 import app.kestelim.feature.pharmacy.PharmacyScreen
 import app.kestelim.feature.pharmacy.PharmacyViewModel
@@ -62,7 +70,13 @@ private val ServiceEntry.route: String
     get() = when (this) {
         ServiceEntry.PHARMACIES -> "pharmacies"
         ServiceEntry.MARKETS -> "markets"
+        ServiceEntry.ANNOUNCEMENTS -> "announcements"
+        ServiceEntry.CONTACTS -> "contacts"
+        ServiceEntry.NEIGHBORHOODS -> "neighborhoods"
     }
+
+private const val ANNOUNCEMENT_ID = "id"
+private const val ANNOUNCEMENT_DETAIL_ROUTE = "announcement/{$ANNOUNCEMENT_ID}"
 
 @Composable
 fun KestelimApp(navController: NavHostController = rememberNavController()) {
@@ -70,6 +84,8 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = currentRoute != LOGIN_ROUTE
+    // "Telefonla ulaşın" on error screens: the verified numbers list (CLAUDE.md §9).
+    val callAlternative: () -> Unit = { navController.navigate(ServiceEntry.CONTACTS.route) { launchSingleTop = true } }
 
     Scaffold(
         bottomBar = {
@@ -107,14 +123,45 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                 PharmacyScreen(
                     viewModel = viewModel { PharmacyViewModel(container.pharmacyRepository, container.clock) },
                     onBack = { navController.popBackStack() },
-                    onCallAlternative = null,
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ServiceEntry.CONTACTS.route) {
+                EmergencyContactsScreen(
+                    viewModel = viewModel { EmergencyContactsViewModel(container.localInfoRepository, container.clock) },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(ServiceEntry.NEIGHBORHOODS.route) {
+                NeighborhoodsScreen(
+                    viewModel = viewModel { NeighborhoodsViewModel(container.localInfoRepository, container.clock) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ServiceEntry.ANNOUNCEMENTS.route) {
+                AnnouncementsScreen(
+                    viewModel = viewModel { AnnouncementsViewModel(container.localInfoRepository, container.clock) },
+                    onOpen = { id -> navController.navigate("announcement/$id") },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ANNOUNCEMENT_DETAIL_ROUTE) { entry ->
+                val id = entry.savedStateHandle.get<String>(ANNOUNCEMENT_ID).orEmpty()
+                AnnouncementDetailScreen(
+                    viewModel = viewModel(key = "announcement-$id") {
+                        AnnouncementDetailViewModel(container.localInfoRepository, container.clock, id)
+                    },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
                 )
             }
             composable(ServiceEntry.MARKETS.route) {
                 MarketScreen(
                     viewModel = viewModel { MarketViewModel(container.marketRepository, container.clock) },
                     onBack = { navController.popBackStack() },
-                    onCallAlternative = null,
+                    onCallAlternative = callAlternative,
                 )
             }
             composable(TopLevelDestination.PROFILE.route) {
@@ -142,6 +189,8 @@ private fun NavHostController.openQuickAction(action: QuickAction) {
     val service = when (action) {
         QuickAction.PHARMACY -> ServiceEntry.PHARMACIES
         QuickAction.MARKET -> ServiceEntry.MARKETS
+        QuickAction.EMERGENCY -> ServiceEntry.CONTACTS
+        QuickAction.ANNOUNCEMENTS -> ServiceEntry.ANNOUNCEMENTS
         else -> null
     }
     when {

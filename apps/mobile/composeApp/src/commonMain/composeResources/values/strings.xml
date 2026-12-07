@@ -117,6 +117,37 @@
     <string name="weekday_5">Cumartesi</string>
     <string name="weekday_6">Pazar</string>
 
+    <!-- Emergency and important numbers (K-024) -->
+    <string name="service_contacts_desc">112 ve doğrulanmış önemli telefon numaraları</string>
+    <string name="contacts_title">Acil ve Önemli Numaralar</string>
+    <string name="contacts_empty">Önemli numaralar listesi henüz eklenmedi. Acil durumda 112’yi arayın.</string>
+    <string name="contact_checked">Son kontrol: %1$s</string>
+    <string name="contact_call_cd">%1$s, %2$s numarasını ara</string>
+
+    <!-- Muhtar directory -->
+    <string name="service_neighborhoods_desc">Mahalle muhtarlarının adı, telefonu ve adresi</string>
+    <string name="neighborhoods_title">Muhtarlık Rehberi</string>
+    <string name="neighborhoods_search">Mahalle veya muhtar ara</string>
+    <string name="neighborhoods_empty">Mahalle listesi henüz eklenmedi.</string>
+    <string name="neighborhoods_no_match">Aramanıza uygun mahalle bulunamadı.</string>
+    <string name="muhtar_name">Muhtar: %1$s</string>
+    <string name="muhtar_address">Adres: %1$s</string>
+    <string name="muhtar_missing">Muhtar bilgisi henüz eklenmedi.</string>
+    <string name="muhtar_call_cd">%1$s muhtarlığını ara, %2$s</string>
+
+    <!-- Announcements -->
+    <string name="service_announcements_desc">Duyurular, kesintiler ve etkinlikler</string>
+    <string name="announcements_title">Duyurular</string>
+    <string name="announcements_empty">Şu an yayında duyuru yok.</string>
+    <string name="announcements_load_more">Daha fazla göster</string>
+    <string name="announcement_published">Yayın: %1$s</string>
+    <string name="announcement_until">Geçerlilik sonu: %1$s</string>
+    <string name="announcement_ended">Bu duyurunun yayın süresi bitti.</string>
+    <string name="announcement_type_emergency">Acil</string>
+    <string name="announcement_type_outage">Kesinti</string>
+    <string name="announcement_type_event">Etkinlik</string>
+    <string name="announcement_type_announcement">Duyuru</string>
+
     <!-- Offline copy -->
     <string name="offline_saved_title">İnternet bağlantısı yok</string>
     <string name="offline_saved_body">Telefonda kayıtlı son bilgi gösteriliyor (kaydedilme: %1$s).</string>

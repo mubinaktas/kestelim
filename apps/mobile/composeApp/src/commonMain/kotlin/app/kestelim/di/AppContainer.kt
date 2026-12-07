@@ -10,6 +10,9 @@ import app.kestelim.data.auth.TokenStore
 import app.kestelim.data.network.AuthApi
 import app.kestelim.data.network.createHttpClient
 import app.kestelim.data.cache.JsonCache
+import app.kestelim.data.localinfo.LocalInfoApi
+import app.kestelim.data.localinfo.LocalInfoRepository
+import app.kestelim.data.localinfo.NetworkLocalInfoRepository
 import app.kestelim.data.market.MarketApi
 import app.kestelim.data.market.MarketRepository
 import app.kestelim.data.market.NetworkMarketRepository
@@ -56,6 +59,8 @@ class AppContainer(
     val pharmacyRepository: PharmacyRepository = NetworkPharmacyRepository(PharmacyApi(httpClient), cache, clock)
 
     val marketRepository: MarketRepository = NetworkMarketRepository(MarketApi(httpClient), cache, clock)
+
+    val localInfoRepository: LocalInfoRepository = NetworkLocalInfoRepository(LocalInfoApi(httpClient), cache, clock)
 }
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer is not provided") }

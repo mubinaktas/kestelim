@@ -234,3 +234,10 @@ telefonda **o anki saate göre yeniden hesaplanır** (kayıtlı liste gece yarı
 Zamanlar UTC gelir, `Europe/Istanbul` ile gösterilir (CLAUDE.md §4). Türkiye 2016'dan beri sabit UTC+3 olsa da dilim sabit
 yazılmaz, platformun tz verisinden okunur (kural değişirse işletim sistemi güncellemesiyle düzelir). kotlinx-datetime Android'de
 `java.time` kullandığı ve minSdk 24 olduğu için `androidApp`'te core library desugaring açıldı (`desugar_jdk_libs`).
+
+### K-052 — Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi 🟡
+CLAUDE.md §9 her hata ekranında telefon alternatifi ister. Belediye çağrı merkezi numarası henüz belediyeyle teyit edilmedi
+(docs/VERI-KAYNAKLARI.md §4, `TODO(VERİ)`), bu yüzden uygulamaya sabit yazılmaz. "Telefonla ulaşın" düğmesi **Acil ve Önemli
+Numaralar** ekranını açar: en üstte uygulamaya gömülü 112 kutusu (K-024, internet olmadan da görünür), altında API'den gelen
+ve kaynağı/son kontrol tarihi kayıtlı numaralar (çevrimdışı kopyayla). Çağrı merkezi numarası doğrulanınca bu listeye panelden eklenir;
+uygulama değişikliği gerekmez.
