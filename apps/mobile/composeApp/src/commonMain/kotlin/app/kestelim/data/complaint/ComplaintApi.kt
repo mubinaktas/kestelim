@@ -1,0 +1,151 @@
+package app.kestelim.data.complaint
+
+import app.kestelim.data.auth.AuthorizedClient
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.parameter
+import io.ktor.client.request.setBody
+import io.ktor.client.request.url
+import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
+import io.ktor.http.contentType
+import kotlinx.serialization.Serializable
+
+/** Complaint endpoints (docs/API.md "Şikayet / talep", K-041). Categories are public; the rest needs login. */
+class ComplaintApi(private val public: HttpClient, private val authorized: AuthorizedClient) {
+
+    suspend fun categories(): CategoryListDto = public.get("api/v1/complaint-categories").body()
+
+    /** The same [idempotencyKey] on a retry returns the first submission (200) instead of a new one. */
+    suspend fun submit(body: CreateComplaintBody, idempotencyKey: String): ComplaintDetailDto = authorized.request {
+        method = HttpMethod.Post
+        url("api/v1/complaints")
+        header(IDEMPOTENCY_KEY, idempotencyKey)
+        contentType(ContentType.Application.Json)
+        setBody(body)
+    }.body()
+
+    suspend fun mine(page: Int, pageSize: Int): ComplaintPageDto = authorized.request {
+        url("api/v1/complaints/mine")
+        parameter("page", page)
+        parameter("pageSize", pageSize)
+    }.body()
+
+    suspend fun detail(trackingNo: String): ComplaintDetailDto = authorized.request { url("api/v1/complaints/$trackingNo") }.body()
+
+    suspend fun comment(id: String, text: String): ComplaintDetailDto = post("api/v1/complaints/$id/comments", CommentBody(text))
+
+    suspend fun rate(id: String, score: Int, note: String?): ComplaintDetailDto = post("api/v1/complaints/$id/rate", RateBody(score, note))
+
+    suspend fun reopen(id: String, reason: String): ComplaintDetailDto = post("api/v1/complaints/$id/reopen", ReopenBody(reason))
+
+    private suspend inline fun <reified B : Any> post(path: String, body: B): ComplaintDetailDto = authorized.request {
+        method = HttpMethod.Post
+        url(path)
+        contentType(ContentType.Application.Json)
+        setBody(body)
+    }.body()
+
+    companion object {
+        const val IDEMPOTENCY_KEY = "Idempotency-Key"
+    }
+}
+
+@Serializable
+data class CreateComplaintBody(
+    /** COMPLAINT, REQUEST, SUGGESTION */
+    val kind: String,
+    val categoryId: String,
+    val title: String,
+    val description: String,
+    val neighborhoodId: String? = null,
+    val lat: Double? = null,
+    val lng: Double? = null,
+    val addressText: String? = null,
+)
+
+@Serializable
+data class CommentBody(val text: String)
+
+@Serializable
+data class RateBody(val score: Int, val note: String? = null)
+
+@Serializable
+data class ReopenBody(val reason: String)
+
+@Serializable
+data class CategoryRedirectDto(val agency: String? = null, val phone: String? = null, val note: String? = null)
+
+@Serializable
+data class CategoryDto(
+    val id: String,
+    val slug: String,
+    val name: String,
+    val description: String? = null,
+    val icon: String? = null,
+    val acceptsSubmissions: Boolean = true,
+    /** Not the municipality's job: show who to call instead of the form (CLAUDE.md §6.4). */
+    val redirect: CategoryRedirectDto? = null,
+    val slaHours: Int = 0,
+)
+
+@Serializable
+data class CategoryListDto(val emergencyNotice: String, val categories: List<CategoryDto> = emptyList())
+
+@Serializable
+data class CategoryRefDto(val id: String, val name: String)
+
+@Serializable
+data class SatisfactionDto(val score: Int, val note: String? = null)
+
+@Serializable
+data class ComplaintDto(
+    val id: String,
+    val trackingNo: String,
+    val kind: String,
+    val category: CategoryRefDto,
+    val title: String,
+    val description: String,
+    val status: String,
+    val unitName: String? = null,
+    val neighborhoodId: String? = null,
+    val lat: Double? = null,
+    val lng: Double? = null,
+    val addressText: String? = null,
+    val expectedBy: String? = null,
+    val supportCount: Int = 0,
+    val satisfaction: SatisfactionDto? = null,
+    val moderationNotice: String? = null,
+    val createdAt: String,
+    val updatedAt: String,
+    val resolvedAt: String? = null,
+    val closedAt: String? = null,
+)
+
+@Serializable
+data class ComplaintEventDto(
+    val id: String,
+    val type: String,
+    val createdAt: String,
+    /** CITIZEN, MUNICIPALITY, SYSTEM */
+    val author: String,
+    val from: String? = null,
+    val to: String? = null,
+    val text: String? = null,
+    val score: Int? = null,
+)
+
+@Serializable
+data class ComplaintActionsDto(val canComment: Boolean = false, val canRate: Boolean = false, val canReopen: Boolean = false)
+
+@Serializable
+data class ComplaintDetailDto(
+    val complaint: ComplaintDto,
+    val timeline: List<ComplaintEventDto> = emptyList(),
+    val actions: ComplaintActionsDto = ComplaintActionsDto(),
+)
+
+@Serializable
+data class ComplaintPageDto(val items: List<ComplaintDto> = emptyList(), val total: Int, val page: Int, val pageSize: Int)

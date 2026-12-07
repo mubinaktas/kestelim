@@ -6,6 +6,10 @@ import app.kestelim.data.appointment.AppointmentApi
 import app.kestelim.data.appointment.AppointmentRepository
 import app.kestelim.data.appointment.NetworkAppointmentRepository
 import app.kestelim.data.auth.AuthRepository
+import app.kestelim.data.complaint.ComplaintApi
+import app.kestelim.data.complaint.ComplaintOutbox
+import app.kestelim.data.complaint.ComplaintRepository
+import app.kestelim.data.complaint.NetworkComplaintRepository
 import app.kestelim.data.auth.AuthorizedClient
 import app.kestelim.data.profile.NetworkProfileRepository
 import app.kestelim.data.profile.ProfileApi
@@ -46,6 +50,9 @@ class AppContainer(
 ) {
     private val installation = InstallationIdProvider(prefsStore)
 
+    /** Complaints that could not be sent yet; secure store, cleared on logout (K-054). */
+    private val complaintOutbox = ComplaintOutbox(secureStore)
+
     val tokenStore: TokenStore = SecureTokenStore(secureStore, startFresh = installation.isFreshInstall)
 
     init {
@@ -61,6 +68,7 @@ class AppContainer(
         tokenStore = tokenStore,
         installationId = installation::get,
         platform = platformInfo,
+        onLogout = complaintOutbox::clear,
     )
 
     val clock: Clock = Clock.System
@@ -80,6 +88,9 @@ class AppContainer(
     private val authorizedClient = AuthorizedClient(httpClient, authApi, tokenStore)
 
     val profileRepository: ProfileRepository = NetworkProfileRepository(ProfileApi(authorizedClient), tokenStore)
+
+    val complaintRepository: ComplaintRepository =
+        NetworkComplaintRepository(ComplaintApi(httpClient, authorizedClient), complaintOutbox, cache, clock)
 
     val appointmentRepository: AppointmentRepository =
         NetworkAppointmentRepository(AppointmentApi(httpClient, authorizedClient))

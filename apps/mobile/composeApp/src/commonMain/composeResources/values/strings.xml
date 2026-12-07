@@ -248,6 +248,40 @@
     <string name="appt_cancel_too_late">İptal süresi geçti. Gelemeyecekseniz lütfen birimi arayın.</string>
     <string name="appt_cancel_not_active">Bu randevu zaten iptal edilmiş ya da tamamlanmış.</string>
 
+    <!-- Complaints (CLAUDE.md §6.4) -->
+    <string name="complaint_intro">Yol, aydınlatma, çöp, park gibi konularda şikayet, talep ya da önerinizi iletin; takip numarasıyla sürecini izleyin.</string>
+    <string name="complaint_new">Yeni bildirim</string>
+    <string name="complaint_form_title">Yeni bildirim</string>
+    <string name="complaint_kind_complaint">Şikayet</string>
+    <string name="complaint_kind_request">Talep</string>
+    <string name="complaint_kind_suggestion">Öneri</string>
+    <string name="complaint_choose_category">Konu</string>
+    <string name="complaint_category_missing">Lütfen bir konu seçin.</string>
+    <string name="complaint_title_label">Kısa başlık (ör. Sokak lambası yanmıyor)</string>
+    <string name="complaint_title_invalid">Başlık 5 ile 120 karakter arasında olmalı.</string>
+    <string name="complaint_description_label">Ne oldu? Ayrıntıları yazın</string>
+    <string name="complaint_description_invalid">Lütfen en az 10 karakterlik bir açıklama yazın.</string>
+    <string name="complaint_address_label">Adres veya yer tarifi (isteğe bağlı)</string>
+    <string name="complaint_send">Gönder</string>
+    <string name="complaint_sent_title">Bildiriminiz alındı</string>
+    <string name="complaint_sent_body">Takip numaranız: %1$s. Gelişmeleri Şikayet sekmesinden izleyebilirsiniz.</string>
+    <string name="complaint_queued_title">İnternet yok, bildiriminiz telefonda saklandı</string>
+    <string name="complaint_queued_body">Bağlantı gelince otomatik olarak gönderilecek. Şikayet sekmesinde “Gönderilmeyi bekliyor” olarak görebilirsiniz.</string>
+    <string name="complaint_pending_title">Gönderilmeyi bekleyenler</string>
+    <string name="complaint_pending_waiting">Gönderilmeyi bekliyor</string>
+    <string name="complaint_pending_rejected">Gönderilemedi, lütfen yeniden yazın</string>
+    <string name="complaint_send_now">Şimdi gönder</string>
+    <string name="complaint_discard">Sil</string>
+    <string name="complaint_sent_pending">Bekleyen bildiriminiz gönderildi. Takip numarası: %1$s</string>
+    <string name="complaint_redirect_title">Bu konu %1$s sorumluluğundadır</string>
+    <string name="complaint_redirect_call">%1$s numarasını ara</string>
+    <string name="complaint_problem_redirected">Bu konu belediyenin değil, başka bir kurumun sorumluluğunda.</string>
+    <string name="complaint_problem_rate_limited">Son 24 saatte çok sayıda bildirim gönderdiniz. Lütfen daha sonra tekrar deneyin.</string>
+    <string name="complaint_problem_category">Bu konu artık kullanılmıyor. Lütfen başka bir konu seçin.</string>
+    <string name="complaint_problem_login">Bildirim göndermek için telefon numaranızla giriş yapın. Yazdıklarınız kaybolmaz.</string>
+    <string name="complaint_problem_kvkk">Bildirim göndermeden önce Profil bölümünden aydınlatma metnini onaylamanız gerekiyor.</string>
+    <string name="complaint_problem_outbox_full">Telefonda gönderilmeyi bekleyen çok fazla bildirim var. İnternete bağlanınca tekrar deneyin.</string>
+
     <!-- Offline copy -->
     <string name="offline_saved_title">İnternet bağlantısı yok</string>
     <string name="offline_saved_body">Telefonda kayıtlı son bilgi gösteriliyor (kaydedilme: %1$s).</string>

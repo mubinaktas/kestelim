@@ -34,6 +34,7 @@
 | K-051 | 2026-12-08 | Mobil saat dilimi: kotlinx-datetime + Android desugaring | ✅ |
 | K-052 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-053 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
+| K-054 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
 
 ---
 
@@ -254,3 +255,14 @@ uygulama değişikliği gerekmez.
   Çalışmayan düğme gösterilmez; API'ye `POST /api/v1/auth/logout-all` (kullanıcının tüm yenileme jetonlarını iptal eder → 204)
   eklendiğinde Profil > Hesap bölümüne düğme konur. Backend tarafına iş olarak bırakıldı.
 - "Verilerimi indir" (`GET /me/export`): dosyayı kaydetme/paylaşma platforma özgü (Android SAF / iOS paylaşım sayfası); ayrı dilimde.
+
+### K-054 — Şikayet gönderimi için offline kuyruk (giden kutusu) 🟡
+CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf ağda gönderim kaybolmaz"):
+- Gönderim **ağ hatasıyla** başarısız olursa bildirim telefonda "Gönderilmeyi bekliyor" olarak saklanır ve kullanıcıya açıkça
+  gösterilir. Şikayet sekmesi her açıldığında ve "Şimdi gönder" ile yeniden denenir. Her bekleyen bildirim **ilk denemedeki
+  `Idempotency-Key` ile** gönderilir: cevabı kaybolan bir gönderim sunucuda ikinci kayıt oluşturmaz.
+- Sunucu reddederse (ör. konu başka kurumun, günlük sınır) bildirim kuyrukta "gönderilemedi" olarak kalır; kullanıcı silebilir.
+  Sessizce silinmez.
+- Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-050:
+  kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
+- Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
