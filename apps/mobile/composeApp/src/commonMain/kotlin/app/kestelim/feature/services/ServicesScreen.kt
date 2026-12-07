@@ -1,0 +1,82 @@
+package app.kestelim.feature.services
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import app.kestelim.resources.Res
+import app.kestelim.resources.nav_services
+import app.kestelim.resources.pharmacy_title
+import app.kestelim.resources.service_pharmacy_desc
+import app.kestelim.ui.components.EmergencyCallout
+import app.kestelim.ui.theme.Sizes
+import app.kestelim.ui.theme.Spacing
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+/** Information modules reachable without logging in (CLAUDE.md §6.1, §6.2). */
+enum class ServiceEntry(val title: StringResource, val description: StringResource, val icon: ImageVector) {
+    PHARMACIES(Res.string.pharmacy_title, Res.string.service_pharmacy_desc, Icons.Filled.LocationOn),
+}
+
+@Composable
+fun ServicesScreen(onOpen: (ServiceEntry) -> Unit, modifier: Modifier = Modifier) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(Spacing.l),
+        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        item {
+            Text(
+                stringResource(Res.string.nav_services),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        items(ServiceEntry.entries) { entry -> ServiceRow(entry, onClick = { onOpen(entry) }) }
+        // Real, verified content (K-024): shown wherever someone might look for help.
+        item { EmergencyCallout() }
+    }
+}
+
+@Composable
+private fun ServiceRow(entry: ServiceEntry, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.buttonHeight)) {
+        Row(
+            modifier = Modifier.padding(Spacing.l),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(entry.icon, contentDescription = null, modifier = Modifier.size(Sizes.iconLarge))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text(stringResource(entry.title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(entry.description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+        }
+    }
+}

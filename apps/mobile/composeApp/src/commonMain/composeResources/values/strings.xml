@@ -56,6 +56,7 @@
     <string name="error_sms_unavailable">SMS şu anda gönderilemiyor. Lütfen birkaç dakika sonra tekrar deneyin.</string>
     <string name="error_account_disabled">Hesabınız şu anda kullanıma kapalı.</string>
     <string name="error_network">İnternet bağlantısı kurulamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="error_server">Sunucuda bir sorun oluştu. Lütfen biraz sonra tekrar deneyin.</string>
     <string name="error_unknown">Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.</string>
 
     <!-- Emergency (docs/KARARLAR.md K-024: only 112 is shown) -->
@@ -68,6 +69,35 @@
     <string name="error_state_title">Bir sorun oluştu</string>
     <string name="action_retry">Tekrar dene</string>
     <string name="action_call_alternative">Telefonla ulaşın</string>
+
+    <!-- Services hub -->
+    <string name="service_pharmacy_desc">Bugün nöbette olan eczaneler, telefon ve yol tarifi</string>
+
+    <!-- Duty pharmacies (CLAUDE.md §6.5) -->
+    <string name="pharmacy_title">Nöbetçi Eczaneler</string>
+    <string name="pharmacy_data_time">Veri tarihi: %1$s</string>
+    <string name="pharmacy_data_time_unknown">Veri tarihi bilinmiyor</string>
+    <string name="pharmacy_source">Kaynak: %1$s</string>
+    <string name="pharmacy_stale_title">Bu bilgi güncel olmayabilir</string>
+    <string name="pharmacy_stale_body">Gitmeden önce eczaneyi telefonla arayıp nöbette olduğunu doğrulayın.</string>
+    <string name="pharmacy_open_source">Kaynağı aç</string>
+    <string name="pharmacy_on_duty_now">Şu an nöbetçi</string>
+    <string name="pharmacy_starts_at">Nöbet başlangıcı: %1$s</string>
+    <string name="pharmacy_hours">Nöbet saatleri: %1$s – %2$s</string>
+    <string name="pharmacy_hours_next_day">Nöbet saatleri: %1$s – ertesi gün %2$s</string>
+    <string name="pharmacy_call">Ara</string>
+    <string name="pharmacy_call_cd">%1$s: telefonla ara</string>
+    <string name="pharmacy_directions">Yol tarifi</string>
+    <string name="pharmacy_directions_cd">%1$s: yol tarifi al</string>
+    <string name="pharmacy_empty">Şu an listede nöbetçi eczane yok. Güncel bilgi için kaynağı açabilirsiniz.</string>
+
+    <!-- Offline copy -->
+    <string name="offline_saved_title">İnternet bağlantısı yok</string>
+    <string name="offline_saved_body">Telefonda kayıtlı son bilgi gösteriliyor (kaydedilme: %1$s).</string>
+
+    <!-- Dates and times (Istanbul) -->
+    <string name="time_today_at">bugün %1$s</string>
+    <string name="time_date_at">%1$s %2$s</string>
 
     <!-- Accessibility -->
     <string name="cd_back">Geri</string>

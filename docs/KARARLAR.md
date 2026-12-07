@@ -220,3 +220,17 @@ Ayrıntı: docs/TASARIM-SISTEMI.md.
 - **Bileşenler:** 56dp ana düğme, ikon+metinli durum rozeti, uyarı bandı, 112 kutusu, çıkmaz sokaksız hata ekranı.
 - **Prototip:** Figma yerine tıklanabilir HTML prototip (8 ekran, `[ÖRNEK]` veri). Belediye sunumu için yeterli; kurumsal kimlik izni
   gelirse renkler yeniden üretilip kontrast testi tekrar koşulur. Varsayım: kullanıcı/belediye geri bildirimiyle değişebilir.
+
+### K-050 — Mobil çevrimdışı önbellek: önce anahtar-değer deposunda JSON 🟡
+Nöbetçi eczane, pazar takvimi, acil numaralar ve muhtar rehberi gibi herkese açık, küçük listelerin son başarılı yanıtı
+telefonda JSON olarak saklanır (`JsonCache`: Android SharedPreferences / iOS NSUserDefaults, kayıt zamanıyla birlikte).
+İnternet yokken bu kopya "kaydedilme zamanı" ile gösterilir; eczane listesinde "şu an nöbetçi" ve "24 saatten eski" kontrolleri
+telefonda **o anki saate göre yeniden hesaplanır** (kayıtlı liste gece yarısından sonra da doğru kalır).
+- Gerekçe: veriler kişisel değil ve birkaç KB; Room (KMP) eklemek KSP + şema göçü getirir, Faz 1 için gereksiz.
+- Kişisel veri (randevu, şikayet taslağı, offline kuyruk) bu depoya **konmaz**; Faz 2-3'te Room'a geçilir ve bu karar güncellenir.
+- Şema değişince bozulan kayıt sessizce silinir, uygulama çökmez.
+
+### K-051 — Mobil saat dilimi: kotlinx-datetime + Android desugaring ✅
+Zamanlar UTC gelir, `Europe/Istanbul` ile gösterilir (CLAUDE.md §4). Türkiye 2016'dan beri sabit UTC+3 olsa da dilim sabit
+yazılmaz, platformun tz verisinden okunur (kural değişirse işletim sistemi güncellemesiyle düzelir). kotlinx-datetime Android'de
+`java.time` kullandığı ve minSdk 24 olduğu için `androidApp`'te core library desugaring açıldı (`desugar_jdk_libs`).

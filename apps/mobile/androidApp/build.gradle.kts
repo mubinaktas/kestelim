@@ -54,6 +54,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // kotlinx-datetime time zones use java.time, which exists only from API 26; minSdk is 24.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     buildFeatures {
@@ -72,4 +74,5 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.ktor.client.okhttp)
+    coreLibraryDesugaring(libs.android.desugar.jdk.libs)
 }

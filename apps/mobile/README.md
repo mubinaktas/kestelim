@@ -12,9 +12,13 @@ composeApp/                      ortak KMP kütüphanesi: ekranlar + iş kuralla
     │   ├── core/                saf Kotlin yardımcıları (telefon numarası, platform bilgisi)
     │   ├── data/auth/           AuthRepository (Ktor), SecureTokenStore, kurulum kimliği
     │   ├── data/network/        HTTP istemcisi, API + DTO
+    │   ├── data/remote/         ApiResult: hata gövdesi { code, message, requestId } → ApiError
+    │   ├── data/cache/          JsonCache: son başarılı yanıt, çevrimdışı gösterim (K-050)
+    │   ├── data/pharmacy/       nöbetçi eczane API'si + depo
     │   ├── data/storage/        KeyValueStore arayüzü
     │   ├── di/                  AppContainer (elle bağımlılık)
-    │   ├── feature/             home, auth (giriş), profile
+    │   ├── core/time/           Europe/Istanbul saat yardımcıları (K-051)
+    │   ├── feature/             home, auth (giriş), profile, services (Hizmetler), pharmacy (nöbetçi eczane)
     │   └── ui/                  tema, navigasyon (5 sekme), ortak bileşenler
     ├── commonMain/composeResources/values/strings.xml   tüm kullanıcı metinleri (iki platform)
     ├── commonTest/              ortak testler (JVM'de ve iOS simülatöründe koşar)

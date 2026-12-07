@@ -1,0 +1,5 @@
+package app.kestelim.core
+
+/** geo: lets the user pick Google Maps, Yandex Maps or another installed map app. */
+internal actual fun platformDirectionsUri(lat: Double, lng: Double, encodedLabel: String): String =
+    "geo:0,0?q=$lat,$lng($encodedLabel)"

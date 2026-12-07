@@ -9,8 +9,13 @@ import app.kestelim.data.auth.SecureTokenStore
 import app.kestelim.data.auth.TokenStore
 import app.kestelim.data.network.AuthApi
 import app.kestelim.data.network.createHttpClient
+import app.kestelim.data.cache.JsonCache
+import app.kestelim.data.pharmacy.NetworkPharmacyRepository
+import app.kestelim.data.pharmacy.PharmacyApi
+import app.kestelim.data.pharmacy.PharmacyRepository
 import app.kestelim.data.storage.KeyValueStore
 import io.ktor.client.engine.HttpClientEngine
+import kotlin.time.Clock
 
 /**
  * Manual dependency wiring shared by Android and iOS (docs/KARARLAR.md K-021).
@@ -39,6 +44,13 @@ class AppContainer(
         installationId = installation::get,
         platform = platformInfo,
     )
+
+    val clock: Clock = Clock.System
+
+    /** Offline copies of public lists (pharmacies, markets, numbers); see docs/KARARLAR.md K-050. */
+    private val cache = JsonCache(prefsStore, clock)
+
+    val pharmacyRepository: PharmacyRepository = NetworkPharmacyRepository(PharmacyApi(httpClient), cache, clock)
 }
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer is not provided") }

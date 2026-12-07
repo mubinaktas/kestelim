@@ -27,6 +27,10 @@ import app.kestelim.feature.auth.LoginScreen
 import app.kestelim.feature.auth.LoginViewModel
 import app.kestelim.feature.home.HomeScreen
 import app.kestelim.feature.home.QuickAction
+import app.kestelim.feature.pharmacy.PharmacyScreen
+import app.kestelim.feature.pharmacy.PharmacyViewModel
+import app.kestelim.feature.services.ServiceEntry
+import app.kestelim.feature.services.ServicesScreen
 import app.kestelim.feature.profile.ProfileScreen
 import app.kestelim.feature.profile.ProfileViewModel
 import app.kestelim.resources.Res
@@ -50,6 +54,12 @@ enum class TopLevelDestination(val route: String, val label: StringResource, val
 }
 
 private const val LOGIN_ROUTE = "login"
+
+/** Screens opened from the Services tab or a home quick action. */
+private val ServiceEntry.route: String
+    get() = when (this) {
+        ServiceEntry.PHARMACIES -> "pharmacies"
+    }
 
 @Composable
 fun KestelimApp(navController: NavHostController = rememberNavController()) {
@@ -80,7 +90,7 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(TopLevelDestination.HOME.route) {
-                HomeScreen(onQuickAction = { action -> navController.navigateToTab(action.destination()) })
+                HomeScreen(onQuickAction = { action -> navController.openQuickAction(action) })
             }
             composable(TopLevelDestination.APPOINTMENTS.route) { ComingSoonScreen(Res.string.nav_appointments) }
             // The 112 callout is real, verified content (K-024), so it is shown before the features exist.
@@ -88,7 +98,14 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                 ComingSoonScreen(Res.string.nav_complaints, leading = { EmergencyCallout() })
             }
             composable(TopLevelDestination.SERVICES.route) {
-                ComingSoonScreen(Res.string.nav_services, leading = { EmergencyCallout() })
+                ServicesScreen(onOpen = { navController.navigate(it.route) })
+            }
+            composable(ServiceEntry.PHARMACIES.route) {
+                PharmacyScreen(
+                    viewModel = viewModel { PharmacyViewModel(container.pharmacyRepository, container.clock) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = null,
+                )
             }
             composable(TopLevelDestination.PROFILE.route) {
                 ProfileScreen(
@@ -107,15 +124,21 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
     }
 }
 
-/** Quick actions open the tab that will host the feature (pharmacy/market/etc. live under Services). */
-private fun QuickAction.destination(): TopLevelDestination = when (this) {
-    QuickAction.APPOINTMENT -> TopLevelDestination.APPOINTMENTS
-    QuickAction.COMPLAINT -> TopLevelDestination.COMPLAINTS
-    QuickAction.PHARMACY,
-    QuickAction.MARKET,
-    QuickAction.EMERGENCY,
-    QuickAction.ANNOUNCEMENTS,
-    -> TopLevelDestination.SERVICES
+/**
+ * Quick actions open the feature screen when it exists, otherwise the tab that will host it.
+ * Feature screens are pushed on top of the Services tab so "back" lands somewhere sensible.
+ */
+private fun NavHostController.openQuickAction(action: QuickAction) {
+    val service = when (action) {
+        QuickAction.PHARMACY -> ServiceEntry.PHARMACIES
+        else -> null
+    }
+    when {
+        service != null -> navigate(service.route)
+        action == QuickAction.APPOINTMENT -> navigateToTab(TopLevelDestination.APPOINTMENTS)
+        action == QuickAction.COMPLAINT -> navigateToTab(TopLevelDestination.COMPLAINTS)
+        else -> navigateToTab(TopLevelDestination.SERVICES)
+    }
 }
 
 private fun NavHostController.navigateToTab(dest: TopLevelDestination) {
