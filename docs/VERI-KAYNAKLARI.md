@@ -40,7 +40,8 @@
   (belediye adına) yazılı kullanım izni alınır. İzin gelene kadar scraper **yalnızca dev/staging**'de çalışır.
 - **Planlanan erişim (izinle):** Günde 2–4 kez, tanımlayıcı User-Agent, önbellek, `source_hash` ile değişiklik
   tespiti, Zod şema doğrulaması. Şema bozulursa eski veri korunur ve alarm üretilir.
-- **İletişim (izin talebi için):** eczaciodasi@beo.org.tr (sitedeki adres).
+- **İletişim (izin talebi için):** eczaciodasi@beo.org.tr (sitedeki adres). İzin talebi yazısının taslağı:
+  docs/izin/ECZACI-ODASI-IZIN-TALEBI.md (henüz gönderilmedi).
 - `TODO(VERİ)`: Oda'dan yarınki/haftalık liste ya da makine-okur bir format (API/CSV) istenmeli. Şu an yalnızca "bugün" yayımlanıyor.
 
 ### 1.2 e-Devlet / TİTCK "Nöbetçi Eczane Sorgulama" (yedek, elle doğrulama)
