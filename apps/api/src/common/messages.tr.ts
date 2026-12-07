@@ -17,6 +17,9 @@ export const ERROR_MESSAGES_TR = {
   FORBIDDEN: 'Bu işlem için yetkiniz yok.',
   RATE_LIMITED: 'Çok fazla istek gönderildi. Lütfen bir süre sonra tekrar deneyin.',
   NOT_FOUND: 'Aradığınız kayıt bulunamadı.',
+  KVKK_VERSION_MISMATCH: 'Aydınlatma metni güncellendi. Lütfen güncel metni okuyup yeniden onaylayın.',
+  KVKK_CONSENT_REQUIRED: 'Devam etmek için aydınlatma metnini onaylamanız gerekiyor.',
+  NEIGHBORHOOD_NOT_FOUND: 'Seçtiğiniz mahalle bulunamadı. Lütfen listeden seçin.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 

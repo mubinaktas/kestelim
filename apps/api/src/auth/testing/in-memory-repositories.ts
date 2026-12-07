@@ -137,6 +137,7 @@ export class InMemoryUserRepository extends UserRepository {
       role: 'CITIZEN' as const,
       status: 'ACTIVE' as const,
       kvkkConsentAt: null,
+      kvkkVersion: null,
       lastLoginAt: null,
     };
     this.users.set(user.id, user);
@@ -167,7 +168,7 @@ export class InMemoryUserRepository extends UserRepository {
 }
 
 function toAuthUser(u: AuthUser): AuthUser {
-  return { id: u.id, role: u.role, status: u.status, kvkkConsentAt: u.kvkkConsentAt };
+  return { id: u.id, role: u.role, status: u.status, kvkkConsentAt: u.kvkkConsentAt, kvkkVersion: u.kvkkVersion };
 }
 
 /** Captures outgoing SMS; can be switched to fail. */
@@ -199,4 +200,5 @@ export const TEST_AUTH_CONFIG: AuthConfig = {
   otpMaxPerIpPerHour: 20,
   accessTokenTtlSeconds: 900,
   refreshTokenTtlDays: 30,
+  kvkkNoticeVersion: '1.0',
 };

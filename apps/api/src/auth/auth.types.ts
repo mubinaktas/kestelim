@@ -19,6 +19,7 @@ export interface AuthUser {
   role: Role;
   status: AccountStatus;
   kvkkConsentAt: Date | null;
+  kvkkVersion: string | null;
 }
 
 export interface DeviceInfo {
@@ -37,6 +38,8 @@ export interface AuthConfig {
   otpMaxPerIpPerHour: number;
   accessTokenTtlSeconds: number;
   refreshTokenTtlDays: number;
+  /** Current KVKK notice version (KVKK_NOTICE_VERSION). */
+  kvkkNoticeVersion: string;
 }
 
 export const AUTH_CONFIG = Symbol('AUTH_CONFIG');

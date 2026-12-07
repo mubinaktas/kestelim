@@ -67,3 +67,18 @@ assign(@CurrentPrincipal() p: Principal, …) { const c = load(id); assertUnitAc
 ### İstemci kuralı: yenileme tek seferde bir tane
 Aynı yenileme jetonu iki kez gönderilirse ikinci istek "çalıntı jeton" sayılır ve oturum kapanır.
 Mobil uygulamada (Ktor, Android + iOS ortak kod) yenileme tek bir `Mutex` arkasında yapılmalı: aynı anda tek yenileme isteği uçar, diğer istekler sonucunu bekler.
+
+## Vatandaş hesabı (Faz 1, `CitizenAuth`)
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/me` | Profil + KVKK durumu (`kvkk.consentRequired`) + bildirim tercihleri |
+| PATCH | `/api/v1/me` | `{ fullName?, neighborhoodId? (null = temizle) }` |
+| POST | `/api/v1/me/kvkk-consent` | `{ version }` — uygulamanın gösterdiği metin sürümü; güncel değilse 409 `KVKK_VERSION_MISMATCH` (`details.currentVersion`) |
+| GET / PUT | `/api/v1/me/notification-settings` | 7 konu (boolean, PUT'ta hepsi zorunlu); `emergency` her zaman `true` (K-029) |
+| POST | `/api/v1/devices` | `{ installationId, platform, fcmToken?, appVersion?, model? }` — push jetonu başka hesaptaysa oradan alınır |
+| GET | `/api/v1/me/export` | KVKK "Verilerimi indir" (JSON) |
+| DELETE | `/api/v1/me` | "Hesabımı sil" → 204; tüm oturumlar kapanır, 30 gün sonra anonimleştirme (K-028) |
+
+Giriş yanıtındaki `user.kvkkConsentRequired`, kullanıcı *güncel* sürümü (`KVKK_NOTICE_VERSION`) onaylayana kadar `true` döner.
+

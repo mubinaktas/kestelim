@@ -31,6 +31,7 @@ import { TokenService } from './token.service';
         otpMaxPerIpPerHour: config.get('OTP_MAX_PER_IP_PER_HOUR', { infer: true }),
         accessTokenTtlSeconds: config.get('ACCESS_TOKEN_TTL_SECONDS', { infer: true }),
         refreshTokenTtlDays: config.get('REFRESH_TOKEN_TTL_DAYS', { infer: true }),
+        kvkkNoticeVersion: config.get('KVKK_NOTICE_VERSION', { infer: true }),
       }),
     },
     { provide: Clock, useClass: SystemClock },
@@ -41,6 +42,6 @@ import { TokenService } from './token.service';
     TokenService,
     AuthService,
   ],
-  exports: [TokenService],
+  exports: [TokenService, UserRepository, AUTH_CONFIG],
 })
 export class AuthModule {}

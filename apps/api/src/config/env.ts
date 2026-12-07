@@ -35,6 +35,18 @@ export const envSchema = z
     OTP_MAX_PER_IP_PER_HOUR: z.coerce.number().int().positive().default(20),
     ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+    /** Current KVKK notice (aydınlatma metni) version; bumping it asks every user to re-accept. */
+    KVKK_NOTICE_VERSION: z
+      .string()
+      .regex(/^[0-9A-Za-z.-]{1,32}$/)
+      .default('1.0'),
+    /** Deleted accounts are anonymized this many days after deletion (CLAUDE.md §10.1). */
+    ACCOUNT_ANONYMIZE_AFTER_DAYS: z.coerce.number().int().positive().default(30),
+    /** Runs in-process scheduled jobs (retention). Turn off on extra replicas if desired; a DB lock prevents double runs. */
+    JOBS_ENABLED: z
+      .enum(['true', 'false', '1', '0'])
+      .default('true')
+      .transform((v) => v === 'true' || v === '1'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && (env.SMS_PROVIDER === 'console' || env.SMS_FALLBACK_PROVIDER === 'console')) {
