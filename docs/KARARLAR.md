@@ -155,6 +155,9 @@ Aynı `users` tablosu, farklı kimlik doğrulama yolu. Panel uçları `/api/v1/a
   navigation-compose'un KMP sürümü bu sette beta'dır. Kararlı sürüme geçiş, Kotlin 2.2+ ve AGP 9 yükseltmesiyle birlikte ayrı bir iş olarak yapılır
   (AGP 9'da KMP uygulama modülü yapısı değişiyor).
 - **iOS en düşük sürüm: iOS 15** (yaşlı kullanıcıların eski iPhone'ları). Yalnızca iPhone hedeflenir. iPad'de uyumluluk modunda çalışır.
+  ⚠️ Teyit bekliyor: İlk CI derlemesinde bağlayıcı uyarısı çıktı. Compose'un gömülü ICU veri nesnesi (`libicu.icudtl_dat.o`) iOS 17.2 hedefiyle derlenmiş.
+  Uygulamanın iOS 15/16'da gerçekten açıldığı bir iOS 15 simülatöründe ya da cihazda denenmeden en düşük sürüm kesin sayılmaz (K-022).
+  Sorun çıkarsa en düşük sürüm yükseltilir.
 - **Mac yok → iOS yalnızca CI'da:** `.github/workflows/ios.yml` (`macos-15`, Xcode 16 seçilir): ortak testler iOS simülatöründe koşar,
   uygulama imzasız simülatör derlemesiyle bağlanır. `.xcodeproj` repoya girmez; `iosApp/project.yml`'den XcodeGen ile üretilir.
 - **Maliyet:** Özel depolarda macOS runner dakikaları Linux'tan kat kat pahalı sayılır (güncel çarpan GitHub faturalama sayfasında).
