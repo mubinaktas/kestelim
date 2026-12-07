@@ -29,6 +29,9 @@ import app.kestelim.feature.home.HomeScreen
 import app.kestelim.feature.home.HomeViewModel
 import app.kestelim.feature.home.QuickAction
 import app.kestelim.feature.announcement.AnnouncementDetailScreen
+import app.kestelim.feature.appointment.AppointmentsHomeScreen
+import app.kestelim.feature.appointment.BookingScreen
+import app.kestelim.feature.appointment.BookingViewModel
 import app.kestelim.feature.announcement.AnnouncementDetailViewModel
 import app.kestelim.feature.announcement.AnnouncementsScreen
 import app.kestelim.feature.announcement.AnnouncementsViewModel
@@ -65,6 +68,7 @@ enum class TopLevelDestination(val route: String, val label: StringResource, val
 }
 
 private const val LOGIN_ROUTE = "login"
+private const val BOOKING_ROUTE = "booking"
 
 /** Screens opened from the Services tab or a home quick action. */
 private val ServiceEntry.route: String
@@ -116,7 +120,22 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                     onOpenAnnouncement = { id -> navController.navigate("announcement/$id") },
                 )
             }
-            composable(TopLevelDestination.APPOINTMENTS.route) { ComingSoonScreen(Res.string.nav_appointments) }
+            composable(TopLevelDestination.APPOINTMENTS.route) {
+                AppointmentsHomeScreen(
+                    onNew = { navController.navigate(BOOKING_ROUTE) },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(BOOKING_ROUTE) {
+                BookingScreen(
+                    viewModel = viewModel { BookingViewModel(container.appointmentRepository, container.clock) },
+                    onExit = { navController.popBackStack() },
+                    onLogin = { navController.navigate(LOGIN_ROUTE) },
+                    onOpenProfile = { navController.navigateToTab(TopLevelDestination.PROFILE) },
+                    onOpenMine = { navController.navigateToTab(TopLevelDestination.APPOINTMENTS) },
+                    onCallAlternative = callAlternative,
+                )
+            }
             // The 112 callout is real, verified content (K-024), so it is shown before the features exist.
             composable(TopLevelDestination.COMPLAINTS.route) {
                 ComingSoonScreen(Res.string.nav_complaints, leading = { EmergencyCallout() })

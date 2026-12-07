@@ -2,6 +2,9 @@ package app.kestelim.di
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.kestelim.core.PlatformInfo
+import app.kestelim.data.appointment.AppointmentApi
+import app.kestelim.data.appointment.AppointmentRepository
+import app.kestelim.data.appointment.NetworkAppointmentRepository
 import app.kestelim.data.auth.AuthRepository
 import app.kestelim.data.auth.AuthorizedClient
 import app.kestelim.data.profile.NetworkProfileRepository
@@ -77,6 +80,9 @@ class AppContainer(
     private val authorizedClient = AuthorizedClient(httpClient, authApi, tokenStore)
 
     val profileRepository: ProfileRepository = NetworkProfileRepository(ProfileApi(authorizedClient), tokenStore)
+
+    val appointmentRepository: AppointmentRepository =
+        NetworkAppointmentRepository(AppointmentApi(httpClient, authorizedClient))
 }
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer is not provided") }

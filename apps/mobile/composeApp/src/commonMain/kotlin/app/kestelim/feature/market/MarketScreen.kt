@@ -43,13 +43,6 @@ import app.kestelim.resources.market_transport
 import app.kestelim.resources.offline_saved_body
 import app.kestelim.resources.offline_saved_title
 import app.kestelim.resources.pharmacy_directions
-import app.kestelim.resources.weekday_0
-import app.kestelim.resources.weekday_1
-import app.kestelim.resources.weekday_2
-import app.kestelim.resources.weekday_3
-import app.kestelim.resources.weekday_4
-import app.kestelim.resources.weekday_5
-import app.kestelim.resources.weekday_6
 import app.kestelim.ui.components.EmptyState
 import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.InfoBanner
@@ -61,16 +54,12 @@ import app.kestelim.ui.components.StatusBadge
 import app.kestelim.ui.components.StatusTone
 import app.kestelim.ui.components.apiErrorMessage
 import app.kestelim.ui.components.relativeDateTime
+import app.kestelim.ui.components.weekdayName
 import app.kestelim.ui.theme.Spacing
 import kotlin.time.Instant
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-
-private val WEEKDAYS = listOf(
-    Res.string.weekday_0, Res.string.weekday_1, Res.string.weekday_2, Res.string.weekday_3,
-    Res.string.weekday_4, Res.string.weekday_5, Res.string.weekday_6,
-)
 
 /** Neighbourhood markets (CLAUDE.md §6.6): today first, then the rest of the week. */
 @Composable
@@ -162,9 +151,6 @@ private fun MarketContent(state: MarketUiState, now: Instant, padding: PaddingVa
         }
     }
 }
-
-@Composable
-private fun weekdayName(weekday: Int): String = WEEKDAYS.getOrNull(weekday)?.let { stringResource(it) } ?: ""
 
 @Composable
 fun MarketCard(market: MarketDay, now: Instant, modifier: Modifier = Modifier) {

@@ -189,6 +189,40 @@
     <string name="announcement_type_event">Etkinlik</string>
     <string name="announcement_type_announcement">Duyuru</string>
 
+    <!-- Appointments (CLAUDE.md §6.3) -->
+    <string name="appointments_intro">Belediye birimlerinden sırada beklemeden randevu alın. Randevunuzu iptal edebilir, kodunuzu masada gösterebilirsiniz.</string>
+    <string name="appointments_new">Yeni randevu al</string>
+    <string name="appointments_phone_alt">Uygulamayı kullanamıyorsanız randevuyu telefonla da alabilirsiniz.</string>
+    <string name="booking_title">Randevu al</string>
+    <string name="booking_choose_unit">Hangi birim?</string>
+    <string name="booking_choose_service">Hangi hizmet?</string>
+    <string name="booking_choose_day">Hangi gün?</string>
+    <string name="booking_choose_time">Hangi saat?</string>
+    <string name="booking_no_units">Şu an randevu veren birim yok.</string>
+    <string name="booking_no_services">Bu birimde randevuyla verilen hizmet yok.</string>
+    <string name="booking_no_days">Önümüzdeki günlerde boş randevu yok. Daha sonra tekrar bakabilir ya da birimi arayabilirsiniz.</string>
+    <string name="booking_duration">Yaklaşık %1$d dakika</string>
+    <string name="booking_documents">Yanınızda getirmeniz gerekenler</string>
+    <string name="booking_day_open">Müsait</string>
+    <string name="booking_day_full">Dolu</string>
+    <string name="booking_day_closed">Kapalı</string>
+    <string name="booking_time_full">Dolu</string>
+    <string name="booking_summary">Randevu özeti</string>
+    <string name="booking_when">%1$s, saat %2$s</string>
+    <string name="booking_note_label">Birime notunuz (isteğe bağlı; sağlık veya kimlik bilgisi yazmayın)</string>
+    <string name="booking_confirm">Randevuyu onayla</string>
+    <string name="booking_problem_slot_taken">Bu saat az önce doldu. Lütfen başka bir saat seçin.</string>
+    <string name="booking_problem_limit">Bu hizmet için zaten aktif bir randevunuz var ya da günlük randevu sınırına ulaştınız.</string>
+    <string name="booking_problem_blocked">Gelinmeyen randevular nedeniyle bir süre yeni randevu alamıyorsunuz. Birimi telefonla arayabilirsiniz.</string>
+    <string name="booking_problem_kvkk">Randevu almadan önce Profil bölümünden aydınlatma metnini onaylamanız gerekiyor.</string>
+    <string name="booking_problem_login">Randevu almak için telefon numaranızla giriş yapın.</string>
+    <string name="booking_go_login">Giriş yap</string>
+    <string name="booking_go_profile">Profil’e git</string>
+    <string name="booking_go_mine">Randevularım</string>
+    <string name="booking_done_title">Randevunuz alındı</string>
+    <string name="booking_code">Randevu kodunuz</string>
+    <string name="booking_code_cd">Randevu kodunuz: %1$s</string>
+
     <!-- Offline copy -->
     <string name="offline_saved_title">İnternet bağlantısı yok</string>
     <string name="offline_saved_body">Telefonda kayıtlı son bilgi gösteriliyor (kaydedilme: %1$s).</string>
