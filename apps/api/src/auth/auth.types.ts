@@ -53,6 +53,8 @@ export interface TokenPair {
 export interface AccessTokenClaims {
   sub: string;
   role: Role;
+  /** Token audience: citizen (SMS OTP) or staff (password + TOTP). Missing = citizen. */
+  typ?: 'citizen' | 'staff';
   /** device id */
   did?: string;
 }

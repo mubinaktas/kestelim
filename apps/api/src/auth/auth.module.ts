@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { JwtModule } from '@nestjs/jwt';
 import { Clock, SystemClock } from '../common/clock';
 import type { Env } from '../config/env';
 import { SmsModule } from '../sms/sms.module';
@@ -16,15 +15,8 @@ import { TokenService } from './token.service';
 
 @Module({
   imports: [
+    // JwtModule comes from the global AuthzModule.
     SmsModule,
-    JwtModule.registerAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) => ({
-        secret: config.get('JWT_ACCESS_SECRET', { infer: true }),
-        signOptions: { algorithm: 'HS256', issuer: 'kestelim-api' },
-        verifyOptions: { algorithms: ['HS256'], issuer: 'kestelim-api' },
-      }),
-    }),
   ],
   controllers: [AuthController],
   providers: [

@@ -36,6 +36,7 @@ npm run dev:admin
 | Komut | Ne yapar |
 |---|---|
 | `npm test` | Tüm JS/TS testleri (API: birim + HTTP e2e) |
+| `TEST_DATABASE_URL=postgresql://kullanici:parola@localhost:5432/postgres npm test -w apps/api` | API testleri + gerçek PostgreSQL entegrasyon testleri (`*.int.spec.ts`, suite başına geçici veritabanı; K-027) |
 | `npm run lint` | ESLint (API) |
 | `npm run typecheck` | Tip kontrolü (API, panel) |
 | `npm run build` | API ve panel derlemesi |

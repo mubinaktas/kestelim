@@ -59,6 +59,7 @@ model User {
   neighborhood  Neighborhood?  @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
   devices       Device[]
   refreshTokens RefreshToken[]
+  staffUnits    StaffMember[]
 
   @@index([neighborhoodId])
   @@map("users")
@@ -142,6 +143,50 @@ model Neighborhood {
   markets    Market[]
 
   @@map("neighborhoods")
+}
+
+// ───────────────────────────── Municipality structure ─────────────────────────────
+
+/// A municipal directorate / service point (CLAUDE.md §4 "Belediye yapısı").
+/// Real data only (docs/BIRIM-ENVANTERI.md); every row carries its source.
+model Unit {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  name            String    @unique
+  description     String?
+  address         String?
+  lat             Float?
+  lng             Float?
+  phone           String?
+  /// e.g. {"mon":[["08:30","12:00"],["13:00","17:30"]], ...} — Europe/Istanbul wall-clock times.
+  workingHours    Json      @default("{}") @map("working_hours")
+  /// Booking capacity settings (defaults per service live on services).
+  settings        Json      @default("{}")
+  active          Boolean   @default(true)
+  source          String?
+  sourceCheckedAt DateTime? @map("source_checked_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  staff StaffMember[]
+
+  @@map("units")
+}
+
+/// Unit membership of a staff user. The user's global role (users.role) says *what* they may do;
+/// membership says *where* (RBAC + unit scope, CLAUDE.md §2, docs/KARARLAR.md K-026).
+model StaffMember {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  unitId    String   @map("unit_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, unitId])
+  @@index([unitId])
+  @@map("staff_members")
 }
 
 // ───────────────────────────── Local information (real data) ─────────────────────────────
