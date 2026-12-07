@@ -430,6 +430,8 @@ enum ComplaintEventType {
   MERGED
   MEDIA_ADDED
   MODERATED
+  SUPPORTED
+  PRIORITY_CHANGED
 }
 
 enum MediaScanStatus {

@@ -30,7 +30,9 @@ export type ComplaintEventType =
   | 'RATED'
   | 'MERGED'
   | 'MEDIA_ADDED'
-  | 'MODERATED';
+  | 'MODERATED'
+  | 'SUPPORTED'
+  | 'PRIORITY_CHANGED';
 
 /** Who wrote an event, as shown to the citizen (staff names/ids are never exposed). */
 export type EventAuthor = 'CITIZEN' | 'MUNICIPALITY' | 'SYSTEM';
