@@ -1,0 +1,42 @@
+# TEMPORARY: generates the Gradle wrapper once (no JDK 17 / fast network locally). Removed in the same PR.
+name: Generate Gradle wrapper
+
+on:
+  push:
+    branches: [chore/gradle-wrapper]
+    paths: ['.github/workflows/gradle-wrapper-gen.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  wrapper:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Generate wrapper (distribution pinned by its official SHA-256)
+        run: |
+          gradle wrapper --gradle-version 8.14.3 --distribution-type bin \
+            --gradle-distribution-sha256-sum bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531
+          sha256sum gradle/wrapper/gradle-wrapper.jar
+          cat gradle/wrapper/gradle-wrapper.properties
+      - name: Wrapper works
+        run: ./gradlew --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gradle-wrapper
+          path: |
+            apps/mobile/gradlew
+            apps/mobile/gradlew.bat
+            apps/mobile/gradle/wrapper/
+          if-no-files-found: error
