@@ -180,7 +180,9 @@ Aynı `users` tablosu, farklı kimlik doğrulama yolu. Panel uçları `/api/v1/a
 - **Mac yok → iOS yalnızca CI'da:** `.github/workflows/ios.yml` (`macos-15`, Xcode 16 seçilir): ortak testler iOS simülatöründe koşar,
   uygulama imzasız simülatör derlemesiyle bağlanır. `.xcodeproj` repoya girmez; `iosApp/project.yml`'den XcodeGen ile üretilir.
 - **Maliyet:** Özel depolarda macOS runner dakikaları Linux'tan kat kat pahalı sayılır (güncel çarpan GitHub faturalama sayfasında).
-  Bu yüzden `ios.yml` yalnızca `apps/mobile/**` değişen push'larda çalışır. Kota sorun olursa: iOS işi yalnızca PR'da/main'de, ya da self-hosted Mac.
+  Bu yüzden `ios.yml` yalnızca mobil uygulamayı değiştiren PR'larda ve böyle bir birleştirmeden sonra main'de çalışır (2026-12-08'den beri;
+  önceden her dalda push'ta çalışıyordu ve main'i alan API/npm dallarında da boşuna tetikleniyordu). Yalnızca `androidApp` değişirse çalışmaz.
+  Kota yine sorun olursa: self-hosted Mac.
 - **Geliştirme ortamı:** `debug`'da iOS simülatörü API'ye `http://localhost:3000/` ile erişir. ATS yalnızca yerel ağ için düz HTTP'ye izin verir (`NSAllowsLocalNetworking`).
 - **Sınır:** Ekranların iOS'ta gerçekten nasıl göründüğü, VoiceOver ve Dynamic Type henüz hiç denenmedi. Mac/cihaz erişimi (K-022) gerekir.
 
