@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+
+/* Same nature palette as the Android app (docs/KARARLAR.md K-012). */
+@theme {
+  --color-forest: #2e6b3f;
+  --color-forest-light: #b4f1bc;
+  --color-earth: #9a4f1c;
+  --color-sky: #2f6a8f;
+  --color-surface: #f8faf5;
+  --color-ink: #191c19;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
