@@ -39,6 +39,7 @@ Mobil uygulama (`apps/mobile`) Gradle ile ayrı derlenir. Derleme süreleri soru
 - **Prisma 7** + `@prisma/adapter-pg` (sürücü adaptörü). `url`, `prisma.config.ts`'te. İstemci `src/generated/prisma`'ya üretilir ve repoya girmez.
 - **TypeScript 5.9** sabit. TS 7 (yerel derleyici) NestJS'in `emitDecoratorMetadata` ihtiyacıyla doğrulanana kadar beklenir.
 - **Node 24 LTS** (CI), yerelde 24+.
+- Dependabot NestJS 12 ve TypeScript 7 ana sürümlerini önermez (`.github/dependabot.yml` ignore). Geçiş bilinçli yapılır. Mobil Gradle güncellemeleri tek grup PR'da gelir (K-021).
 - npm 11, paketlerin kurulum betiklerini onaysız çalıştırmıyor (`prisma`, `@prisma/engines`, `@parcel/watcher`, `@scarf/scarf`). Derleme ve testler bunlarsız çalışıyor. Bilinçli olarak onaylanmadı.
 
 ### K-003 — CI konumu ✅
@@ -150,7 +151,7 @@ Aynı `users` tablosu, farklı kimlik doğrulama yolu. Panel uçları `/api/v1/a
 - **Değişen kütüphaneler:** Hilt → elle bağımlılık (`AppContainer`), Retrofit → Ktor (Android OkHttp, iOS Darwin motoru),
   DataStore → `KeyValueStore`, `res/values/strings.xml` → `composeResources/values/strings.xml` (iki platform tek Türkçe metin dosyası).
   Ktor'a günlük (logging) eklentisi bilinçli olarak eklenmedi: istek gövdelerinde telefon, OTP ve jeton var.
-- **Sürümler:** Kotlin 2.1.21, Compose Multiplatform 1.8.2, JetBrains lifecycle 2.9.1 / navigation-compose 2.9.0-beta03,
+- **Sürümler:** Kotlin 2.5.0 (2.1.21'den, PR #20; Android + iOS CI yeşil), Compose Multiplatform 1.8.2, JetBrains lifecycle 2.9.1 / navigation-compose 2.9.0-beta03,
   material-icons-core 1.7.3, Ktor 3.1.3, kotlinx-serialization 1.8.1, coroutines 1.10.2, multiplatform-settings 1.3.0 (yalnızca iOS Keychain), AGP 8.10.1.
   Kotlin/Native kütüphaneleri derleyicimizden yeni bir Kotlin ile derlenmişse kullanılamaz, bu yüzden set birlikte yükseltilir.
   navigation-compose'un KMP sürümü bu sette beta'dır. Kararlı sürüme geçiş, Kotlin 2.2+ ve AGP 9 yükseltmesiyle birlikte ayrı bir iş olarak yapılır

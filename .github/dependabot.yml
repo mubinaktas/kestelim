@@ -10,11 +10,26 @@ updates:
         patterns: ['@nestjs/*']
       prisma:
         patterns: ['prisma', '@prisma/*']
+    ignore:
+      # docs/KARARLAR.md K-002: NestJS 12 and TypeScript 7 are adopted deliberately (end of Faz 1),
+      # not through automatic PRs. Minor and patch updates still come.
+      - dependency-name: '@nestjs/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+
   - package-ecosystem: gradle
     directory: /apps/mobile
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      # docs/KARARLAR.md K-021: Kotlin/Native libraries must be built with a Kotlin version the
+      # compiler can read, so Kotlin, Compose Multiplatform, Ktor, kotlinx and JetBrains AndroidX
+      # move together in one PR (tested on Android and iOS CI).
+      mobile:
+        patterns: ['*']
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
