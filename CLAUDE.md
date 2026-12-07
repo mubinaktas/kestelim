@@ -29,7 +29,7 @@
 - Hangi gün **hangi mahallede semt pazarı** kurulduğunu görmesi,
 - **Duyuru, etkinlik, kesinti, acil numara** gibi yerel bilgilere ulaşması
 
-için tasarlanmış, **gerçek veriyle çalışan** bir Android uygulamasıdır. Uygulama ayrıca belediyeye satılabilir bir ürün olarak konumlandırılacaktır; bu yüzden **belediye personeli için web yönetim paneli** de projenin ayrılmaz parçasıdır.
+için tasarlanmış, **gerçek veriyle çalışan** bir mobil uygulamadır (**Android + iOS**, tek ortak Kotlin Multiplatform kod tabanı). Uygulama ayrıca belediyeye satılabilir bir ürün olarak konumlandırılacaktır; bu yüzden **belediye personeli için web yönetim paneli** de projenin ayrılmaz parçasıdır.
 
 ### Ürün Hedefleri
 | Hedef | Ölçüt |
@@ -42,7 +42,6 @@ için tasarlanmış, **gerçek veriyle çalışan** bir Android uygulamasıdır.
 
 ### Kapsam Dışı (şimdilik)
 - Online ödeme / vergi borcu sorgulama (Faz 5+ opsiyonel; belediye otomasyon entegrasyonu gerekir)
-- iOS (mimari buna açık bırakılır ama ilk sürüm yalnızca Android)
 - Belediye otomasyon sistemiyle derin entegrasyon (arayüz hazır bırakılır, bkz. §8.6)
 
 ---
@@ -51,8 +50,8 @@ için tasarlanmış, **gerçek veriyle çalışan** bir Android uygulamasıdır.
 
 | Rol | Açıklama | Platform |
 |---|---|---|
-| `CITIZEN` | Kestel sakini / ziyaretçi vatandaş | Android uygulama |
-| `GUEST` | Girişsiz kullanıcı: eczane, pazar, duyuru, rehber görebilir | Android uygulama |
+| `CITIZEN` | Kestel sakini / ziyaretçi vatandaş | Mobil uygulama (Android / iOS) |
+| `GUEST` | Girişsiz kullanıcı: eczane, pazar, duyuru, rehber görebilir | Mobil uygulama (Android / iOS) |
 | `STAFF` | Birim personeli: kendi birimine ait randevu/şikayetleri yönetir | Web panel |
 | `UNIT_MANAGER` | Birim müdürü: personel atar, birim raporlarını görür | Web panel |
 | `CONTENT_EDITOR` | Duyuru, etkinlik, pazar takvimi, galeri yönetir | Web panel |
@@ -65,13 +64,13 @@ Yetkilendirme **RBAC + birim bazlı kapsam** (STAFF yalnızca kendi birimini gö
 
 ## 3. Teknoloji Mimarisi (Öneri — gerekçeleriyle)
 
-### 3.1 Android uygulama
-- **Kotlin + Jetpack Compose** (Material 3), MVVM + Clean Architecture, tek `app` + feature modülleri
-- **Hilt** (DI), **Retrofit + OkHttp + Kotlinx Serialization**, **Room** (offline cache), **DataStore**, **WorkManager** (arka plan senkron / hatırlatma), **Coil** (görseller), **Navigation Compose**
-- **Firebase Cloud Messaging** (push), **Firebase Crashlytics** (çökme izleme)
-- Harita: **OpenStreetMap (osmdroid / MapLibre)** tercih edilir (maliyetsiz); Google Maps yalnızca "Yol tarifi al" intent'i için kullanılır
-- minSdk 24 (Android 7.0) — yaşlı kullanıcıların eski cihazları düşünülerek; targetSdk güncel Play gereksinimi
-- Tek bir `build.gradle.kts` ve version catalog (`libs.versions.toml`)
+### 3.1 Mobil uygulama (Android + iOS) — Kotlin Multiplatform
+- **Kotlin Multiplatform + Compose Multiplatform** (Material 3), MVVM + Clean Architecture. Arayüz, ViewModel'ler, iş kuralları, ağ ve testler ortak kodda (`commonMain`); platforma özgü olan yalnızca giriş noktası, güvenli saklama, bildirim ve harita/izin köprüleri (bkz. `docs/KARARLAR.md` K-021)
+- **Ktor** (Android: OkHttp, iOS: Darwin motoru) + **Kotlinx Serialization**, elle bağımlılık (`AppContainer`), **Room** (KMP; offline cache), **DataStore**, arka plan işleri Android'de **WorkManager** / iOS'ta BGTaskScheduler, **Coil 3** (görseller), **Navigation Compose** (JetBrains KMP sürümü)
+- **Firebase Cloud Messaging** (push; iOS'ta APNs üzerinden), **Firebase Crashlytics** (çökme izleme)
+- Harita: **OpenStreetMap (MapLibre)** tercih edilir (maliyetsiz, iki platformda var); "Yol tarifi al" Android'de Google/Yandex Haritalar intent'i, iOS'ta Apple Haritalar bağlantısı
+- Android minSdk 24 (Android 7.0), **iOS 15+** — yaşlı kullanıcıların eski cihazları düşünülerek; targetSdk güncel Play gereksinimi
+- Tek Gradle projesi ve version catalog (`libs.versions.toml`); iOS kabuğu `iosApp` (Xcode projesi XcodeGen ile üretilir). Mac olmadan iOS derlemesi CI'da (macOS runner) yapılır
 - Ürün tipleri: `debug`, `staging`, `release` (farklı API URL'leri)
 
 ### 3.2 Backend
@@ -90,7 +89,7 @@ Yetkilendirme **RBAC + birim bazlı kapsam** (STAFF yalnızca kendi birimini gö
 ```
 kestelim/
 ├── apps/
-│   ├── android/            # Kotlin Compose uygulaması
+│   ├── mobile/             # Kotlin Multiplatform: composeApp (ortak kod + Android) + iosApp (iOS kabuğu)
 │   ├── api/                # NestJS backend
 │   └── admin/              # Next.js yönetim paneli
 ├── packages/
@@ -170,7 +169,7 @@ kestelim/
 - OTP: 5 dk geçerli, 5 deneme hakkı, numara başına saatte 5 istek, IP başına rate-limit, kod hash'li saklama, aynı kodu tekrar kullanamama.
 - SMS sağlayıcısı soyutlanır (`SmsProvider` arayüzü): Netgsm / İleti Merkezi / Verimor gibi Türk sağlayıcılardan biri **adapter** olarak takılır; test ortamında `ConsoleSmsProvider`.
 - **SMS maliyeti ve kesintisi planı:** OTP başına maliyet hesabı `docs/KARARLAR.md`'de olsun; sağlayıcı kesintisinde ikinci sağlayıcıya otomatik geçiş (fallback) tasarla.
-- Sahte hesap / SMS bombalama koruması: cihaz parmak izi, Play Integrity API doğrulaması, CAPTCHA benzeri risk skoru (opsiyonel).
+- Sahte hesap / SMS bombalama koruması: cihaz parmak izi, Play Integrity API (Android) / App Attest (iOS) doğrulaması, CAPTCHA benzeri risk skoru (opsiyonel).
 
 ### 5.2 e-Devlet ile Giriş (Faz 5 — belediye ile birlikte)
 - e-Devlet Kapısı entegrasyonu kurum başvurusu gerektirir; belediye adına yapılır. Mimari, `AuthProvider` arayüzüyle buna **hazır** bırakılır, şimdi uygulanmaz.
@@ -182,7 +181,7 @@ kestelim/
 
 ---
 
-## 6. Uygulama Ekranları ve Akışlar (Android)
+## 6. Uygulama Ekranları ve Akışlar (Android + iOS)
 
 ### 6.1 Navigasyon (alt çubuk, 5 sekme)
 1. **Ana Sayfa** — manzara hero görseli, hızlı eylemler, bugünün özeti
@@ -204,7 +203,7 @@ kestelim/
 - **Çift rezervasyon asla olmamalı:** sunucuda veritabanı transaction'ı + `SELECT ... FOR UPDATE` veya atomik `booked_count < capacity` güncellemesi; idempotency-key ile çift dokunuş korunması.
 - Kullanıcı başına kısıtlar (ör. aynı hizmet için aynı anda en fazla 1 aktif randevu; günde en fazla N randevu; art arda "gelmedi" (no-show) sonrası geçici kısıt) — ayarlanabilir.
 - İptal / değiştirme (randevudan en az X saat önce; X ayarlanabilir).
-- **Hatırlatma push'u:** 1 gün önce ve 2 saat önce (WorkManager + FCM; kullanıcı kapatabilir).
+- **Hatırlatma push'u:** 1 gün önce ve 2 saat önce (FCM/APNs + cihazda zamanlanmış yerel bildirim; kullanıcı kapatabilir).
 - Randevu kartı: QR kod, adres, haritada göster, yol tarifi, "Takvime ekle" (.ics).
 - Birim personeli QR'ı panelden/okuyucuyla doğrulayıp `COMPLETED` yapar.
 - Belediye tatilleri, resmi bayramlar, birim izinleri `slot_exceptions` ile kapanır; açılmış randevular için etkilenen vatandaşlara otomatik bildirim + yeniden planlama önerisi.
@@ -251,7 +250,7 @@ Kestel'deki halk/belediye kütüphanesinin mevcut randevu sistemi KESTELİM'in i
 - Üstte: "Veri tarihi: bugün 08:30'da güncellendi" göstergesi. **Veri 24 saatten eskiyse sarı uyarı:** "Bu bilgi güncel olmayabilir; lütfen aramadan önce telefonla doğrulayın / Eczacı Odası'nı arayın."
 - Nöbet saatleri (ör. 19:00 → ertesi gün 09:00 gibi) gösterilir; "şu an nöbetçi" mantığı **gece yarısı sınırını doğru** hesaplar (saat dilimi + gün devri testi şart).
 - **Çevrimdışı:** son başarılı veri Room'da saklanır; internet yokken son bilgi + "son güncelleme zamanı" gösterilir.
-- Ana sayfa widget'ı + (opsiyonel) Android ana ekran widget'ı.
+- Ana sayfa widget'ı + (opsiyonel) ana ekran widget'ı (Android App Widget / iOS WidgetKit).
 - **Veri kaynağı ve toplama (backend):**
   - Birincil kaynak: Bursa Eczacı Odası'nın resmi nöbetçi eczane yayını ve/veya Kestel Belediyesi'nin web sitesi (gerçek URL/yapı Faz 0'da doğrulanacak; `docs/VERI-KAYNAKLARI.md`).
   - **Önce resmi/izinli yol:** API, RSS veya veri paylaşımı varsa onu kullan. Yoksa Eczacı Odası'ndan yazılı kullanım izni al (belediye adına yazılabilir). Web scraping yapılacaksa: `robots.txt`/kullanım şartlarına uy, düşük sıklık (günde 2-4 kez), tanımlayıcı User-Agent, önbellek.
@@ -323,14 +322,14 @@ Kestel'deki halk/belediye kütüphanesinin mevcut randevu sistemi KESTELİM'in i
 
 Hedef kitle çok geniş: yaşlılar, düşük dijital okuryazarlık, engelliler, eski/ucuz telefonlar, kısıtlı internet.
 
-- **Yazı boyutu:** Android sistem yazı boyutuna uyum + uygulama içi "Büyük yazı" seçeneği; minimum dokunma alanı 48dp.
+- **Yazı boyutu:** sistem yazı boyutuna uyum (Android yazı ölçeği, iOS Dynamic Type) + uygulama içi "Büyük yazı" seçeneği; minimum dokunma alanı 48dp (iOS: 44pt).
 - **Yüksek kontrast**, renk körlüğüne uygun (durumlar yalnızca renkle değil ikon+metinle).
-- **TalkBack** uyumu: tüm bileşenlerde `contentDescription`, mantıklı odak sırası; test et.
+- **TalkBack / VoiceOver** uyumu: tüm bileşenlerde `contentDescription`, mantıklı odak sırası; iki platformda da test et.
 - **Sade dil:** resmî jargon yok; kısa cümleler.
 - **Yaşlı modu (isteğe bağlı):** ana sayfada 4 büyük düğme (Randevu, Şikayet, Eczane, Pazar).
 - **"Yardım" ekranı:** adım adım görsel rehber + belediye çağrı merkezi/telefonla randevu alternatifi: **uygulamayı kullanamayanlar için telefonla/yüz yüze yol hep açık kalır** (belediye iş akışı bunu desteklemeli; panelde "telefonla randevu girişi" ve "vatandaş adına şikayet girişi" özelliği olsun).
 - **Düşük veri/yavaş ağ:** sıkıştırılmış görseller, sayfalama, önbellek; temel bilgiler (eczane, pazar, acil numaralar) **çevrimdışı** çalışır.
-- **Eski cihazlar:** minSdk 24, düşük RAM'de akıcı (büyük liste → `LazyColumn`, görsel boyutu sınırı); 2 GB RAM cihazda test.
+- **Eski cihazlar:** Android minSdk 24, iOS 15+, düşük RAM'de akıcı (büyük liste → `LazyColumn`, görsel boyutu sınırı); 2 GB RAM cihazda test.
 - **Hata durumunda asla çıkmaz sokak yok:** her hata ekranında "Tekrar dene" + alternatif iletişim (belediye telefonu).
 - **Şeffaflık:** randevu/şikayet ne olduğunu her zaman kullanıcı görebilsin; hiçbir veri sessizce kaybolmasın (gönderim başarısızsa yerelde taslak olarak sakla ve ağ gelince otomatik gönder — **offline kuyruk**).
 - **Çok dilli (ileri faz):** Türkçe öncelikli; Arapça/İngilizce/Rusça gibi dil desteği için i18n altyapısı baştan hazır (Kestel'de farklı kökenli yurttaşlar var; ihtiyaç belediyeyle teyit edilir).
@@ -345,13 +344,14 @@ Hedef kitle çok geniş: yaşlılar, düşük dijital okuryazarlık, engelliler,
 - **Veri minimizasyonu:** yalnızca gerekli veri: ad-soyad, telefon, mahalle. TC kimlik, doğum tarihi vb. ilk sürümde alınmaz.
 - **Konum:** yalnızca kullanıcı onaylarsa ve yalnızca kullanım anında; arka planda sürekli konum **yok**.
 - **Saklama süresi politikası:** OTP kayıtları 24 saat; silinen hesaplar 30 gün içinde kalıcı anonimleştirme; şikayet kayıtları belediye mevzuatına göre saklanır (belediye ile netleşecek) ama kişisel alanlar hesap silinince anonimleşir.
-- **Haklar:** uygulama içinden "Verilerimi indir" ve **"Hesabımı sil"** (Google Play zorunluluğu da). 
+- **Haklar:** uygulama içinden "Verilerimi indir" ve **"Hesabımı sil"** (Google Play ve App Store zorunluluğu da). 
 - **Veri sorumlusu** belediye olacak (belediye ile sözleşmede yazılır); geliştirici **veri işleyen** konumunda. VERBİS/aydınlatma yükümlülükleri belediyenin; teknik kontroller bizde — bunu `docs/KVKK/` altında doküman olarak hazırla (veri akış şeması, işleme envanteri taslağı, DPA/veri işleme sözleşmesi taslağı).
 - Çocuk verisi: 18 yaş altı kullanıcılar için ebeveyn rızası/kısıt politikası belirle (`docs/KARARLAR.md`).
 
 ### 10.2 Teknik güvenlik (OWASP MASVS + ASVS düzeyinde)
-- Tüm trafik TLS 1.2+; Android'de **network security config**, sertifika sabitleme (pinning; döndürme planıyla birlikte).
-- Android: R8 küçültme/obfuscation, kök/emülatör tespiti (uyarı düzeyinde), **Play Integrity API**, `EncryptedSharedPreferences/Keystore` ile token saklama, ekran görüntüsü engeli yalnızca hassas ekranlarda, `allowBackup=false`.
+- Tüm trafik TLS 1.2+; Android'de **network security config**, iOS'ta **App Transport Security**, sertifika sabitleme (pinning; döndürme planıyla birlikte).
+- Android: R8 küçültme/obfuscation, kök/emülatör tespiti (uyarı düzeyinde), **Play Integrity API**, Keystore ile şifrelenmiş token saklama, ekran görüntüsü engeli yalnızca hassas ekranlarda, `allowBackup=false`.
+- iOS: token'lar Keychain'de (`AfterFirstUnlockThisDeviceOnly`; iCloud'a/başka cihaza geçmez, yeniden kurulumda silinir), ATS açık (yalnızca yerel geliştirme istisnası), **App Attest**, jailbreak tespiti (uyarı düzeyinde), hassas ekranlarda uygulama değiştiricide içerik gizleme.
 - Backend: parametreli sorgular (Prisma), girdi doğrulama (class-validator/Zod), çıktı kodlama, rate limiting (Redis), CORS sıkı, `helmet`, CSRF (panel), dosya yüklemede **MIME/uzantı/boyut doğrulama + antivirüs taraması (ClamAV)** + EXIF konum/kimlik verisi temizleme (vatandaş fotoğraflarından GPS EXIF'i sil, konum ayrı alandan alınır).
 - Yetkilendirme testleri: "A kullanıcısı B'nin randevusunu/şikayetini görebilir mi?" (IDOR) için otomatik testler **zorunlu**.
 - Şifreli yedek (günlük, 30 gün saklama, haftalık geri dönüş tatbikatı), dinlenme halinde şifreleme (disk/DB).
@@ -382,10 +382,11 @@ Hedef kitle çok geniş: yaşlılar, düşük dijital okuryazarlık, engelliler,
 
 ---
 
-## 12. Yasal / Kurumsal / Yayın (Play Store ve Belediye)
+## 12. Yasal / Kurumsal / Yayın (Play Store, App Store ve Belediye)
 
 - **Konumlandırma:** Belediye ile resmî sözleşme yapılana kadar uygulama "bağımsız hemşehri uygulaması / pilot" olarak anılır; **"T.C. Kestel Belediyesi resmî uygulamasıdır" ifadesi kullanılmaz.** Belediye logosu/arması izinsiz kullanılmaz. Anlaşma sonrası markalama ve yayın hesabı devri/ortak yönetimi planlanır.
 - **Google Play:** (a) Kurumsal geliştirici hesabı (belediye adına yayın yapılacaksa belediyenin hesabı gerekebilir), (b) **Veri Güvenliği formu**, (c) gizlilik politikası URL'si, (d) **hesap silme** akışı + web'den silme talebi sayfası, (e) kamu hizmeti/hükümet uygulamaları politikasının güncel koşulları — Faz 0'da Play Console politikalarını kontrol et ve `docs/KARARLAR.md`'ye yaz.
+- **App Store:** Apple Developer Program üyeliği (yıllık ücret; kurum/belediye adına yayın için D-U-N-S numaralı kurumsal hesap), **App Privacy** (gizlilik etiketleri) formu, uygulama içi hesap silme (App Store Review Guidelines 5.1.1(v)), TestFlight ile kapalı test, kamu hizmeti uygulamalarının kimin adına yayınlanacağı — Faz 0'da güncel kuralları kontrol et ve `docs/KARARLAR.md`'ye yaz.
 - **Marka/isim:** "KESTELİM" için marka tescil/benzerlik araştırması (TÜRKPATENT) — pazarlamadan önce yapılmalı.
 - **Lisans:** kullanılan tüm kütüphanelerin lisansı uyumlu mu (GPL bulaşması vb.) kontrol; `docs/LISANSLAR.md`.
 - **Veri kaynakları:** her kaynağın kullanım izni/lisansı `docs/VERI-KAYNAKLARI.md`'de açıkça yazılı (kim, ne zaman, hangi izinle).
@@ -426,10 +427,10 @@ Hedef kitle çok geniş: yaşlılar, düşük dijital okuryazarlık, engelliler,
 ### Faz 4 — Zenginleştirme (3-4 hafta)
 - Etkinlikler, anketler, harita/POI, çöp toplama, kesinti bildirimi, Hemşehri Objektifi fotoğraf yarışması, hemşehri/esnaf rehberi, kayıp ilanları, (belediye onaylıysa) vefat ilanları, herkese açık şikayet haritası (opsiyonel)
 - Ana ekran widget'ı, çok dilli altyapı, "yaşlı modu"
-- **Kabul:** erişilebilirlik denetimi (TalkBack + büyük yazı) geçti
+- **Kabul:** erişilebilirlik denetimi (TalkBack/VoiceOver + büyük yazı/Dynamic Type) geçti
 
 ### Faz 5 — Sertleştirme ve Satışa Hazırlık (2-3 hafta)
-- Yük testi + rapor, güvenlik taraması + rapor, yedek/geri dönüş tatbikatı, RUNBOOK, KVKK dokümanları, Play Store hazırlığı (kapalı test → açık test → üretim kademeli yayın %5→%20→%100)
+- Yük testi + rapor, güvenlik taraması + rapor, yedek/geri dönüş tatbikatı, RUNBOOK, KVKK dokümanları, Play Store ve App Store hazırlığı (kapalı test/TestFlight → açık test → üretim kademeli yayın %5→%20→%100)
 - Demo ortamı (belediye yetkilisine canlı gösterim için sahte-olmayan ama kişisel veri içermeyen demo verisi), tanıtım materyali (ekran görüntüleri, 2 sayfalık özet, rapor örneği, fiyatlandırma/SLA taslağı)
 - (Belediye ile) e-Devlet girişi, otomasyon entegrasyonu hazırlığı
 - **Kabul:** SLO hedefleri yük testinde sağlandı; kritik/yüksek güvenlik bulgusu 0; kapalı beta (en az 50 gerçek kullanıcı, farklı yaş grupları) geri bildirimi işlendi
@@ -440,9 +441,9 @@ Hedef kitle çok geniş: yaşlılar, düşük dijital okuryazarlık, engelliler,
 - **Birim testler:** iş kuralları (slot hesaplama, nöbet saati aralıkları/gece yarısı, SLA hesaplama, yinelenen şikayet eşleştirme)
 - **Entegrasyon testleri:** API + gerçek PostgreSQL (Testcontainers), OTP akışı, randevu yarışı (paralel istekler), yetkilendirme matrisi
 - **Scraper testleri:** kayıtlı (fixture) HTML/JSON örnekleriyle; site değişikliği simülasyonu; şema bozulmasında eski veriyi koruma
-- **Android:** ViewModel birim testleri, Compose UI testleri, kritik akış uçtan uca (Espresso/Maestro): giriş → randevu al → iptal; şikayet gönder; eczane görüntüle (çevrimdışı dahil)
-- **Cihaz matrisi:** en az 5 cihaz/API düzeyi (API 24, 28, 31, 34 ve güncel) + küçük ekran + 2 GB RAM
-- **Erişilebilirlik testi:** TalkBack, %200 yazı boyutu, yüksek kontrast
+- **Mobil (Android + iOS):** ortak ViewModel/iş kuralı testleri (`commonTest`, her iki platformda koşar), Compose UI testleri, kritik akış uçtan uca (Maestro, iki platform): giriş → randevu al → iptal; şikayet gönder; eczane görüntüle (çevrimdışı dahil)
+- **Cihaz matrisi:** Android en az 5 cihaz/API düzeyi (API 24, 28, 31, 34 ve güncel) + küçük ekran + 2 GB RAM; iOS en eski desteklenen (iOS 15) ve güncel sürüm + küçük ekran (iPhone SE)
+- **Erişilebilirlik testi:** TalkBack ve VoiceOver, %200 yazı boyutu / en büyük Dynamic Type, yüksek kontrast
 - **Yük/stres:** k6; **kaos:** SMS sağlayıcı kapalı, Redis kapalı, DB yavaş senaryoları — uygulama zarifçe bozulmalı
 - **Yayın öncesi kontrol listesi** (`docs/RELEASE_CHECKLIST.md`): migrasyonlar, geri alma planı, sürüm notları, Crashlytics, imzalama anahtarı yedeği
 
@@ -513,11 +514,11 @@ Claude Code'un `docs/satis/` altına hazırlaması beklenen çıktılar:
 - **Sokak hayvanı bildirimi** (yaralı/sahipsiz hayvan; veteriner iş birliği)
 - **Gönüllülük platformu** (sosyal yardım, gıda bankası, çevre temizliği etkinliklerine kayıt)
 - **Yerel tarih/kültür rehberi:** tarihî yerler, gezi rotaları, yürüyüş parkurları, doğal güzellikler (turizm tanıtımı; yerel fotoğraflarla)
-- **Sesli asistan/sesle şikayet yazma** (Android konuşma tanıma; yaşlı/okuma güçlüğü olanlar için)
+- **Sesli asistan/sesle şikayet yazma** (Android/iOS konuşma tanıma; yaşlı/okuma güçlüğü olanlar için)
 - **Anket → karar:** vatandaş oylamalı mini bütçe/önerge ("Hangi park yenilensin?")
 
 **Gelecek**
-- iOS sürümü, web sürümü (PWA), WhatsApp bot üzerinden şikayet/randevu, e-Devlet girişi, ödeme (su/emlak vergisi), akıllı şehir sensörleri (çöp doluluk vb.), yapay zekâ ile şikayet otomatik kategorilendirme/önceliklendirme (insan onaylı; yanlış yönlendirme riskine karşı güven skoru + personel doğrulaması)
+- Web sürümü (PWA), WhatsApp bot üzerinden şikayet/randevu, e-Devlet girişi, ödeme (su/emlak vergisi), akıllı şehir sensörleri (çöp doluluk vb.), yapay zekâ ile şikayet otomatik kategorilendirme/önceliklendirme (insan onaylı; yanlış yönlendirme riskine karşı güven skoru + personel doğrulaması)
 
 ---
 
@@ -526,8 +527,8 @@ Claude Code'un `docs/satis/` altına hazırlaması beklenen çıktılar:
 1. Bu dosyayı oku; `docs/KARARLAR.md` ve `docs/VERI-KAYNAKLARI.md` iskeletlerini oluştur.
 2. Monorepo iskeletini kur (§3.4), Docker Compose ile Postgres+Redis+MinIO'yu ayağa kaldır.
 3. NestJS API iskeleti: sağlık ucu (`/health`), Prisma şeması (§4 — Faz 1 tabloları), OTP akışı (ConsoleSmsProvider ile).
-4. Android Compose iskeleti: tema, navigasyon (§6.1), giriş akışı, ana sayfa iskeleti (hero galeri + kartlar).
-5. CI: lint + test + build (api, admin, android).
+4. Mobil (Kotlin Multiplatform: Android + iOS) Compose iskeleti: tema, navigasyon (§6.1), giriş akışı, ana sayfa iskeleti (hero galeri + kartlar).
+5. CI: lint + test + build (api, admin, android, ios).
 6. **Faz 0 veri doğrulama görevi:** Nöbetçi eczane ve pazar takvimi için gerçek kaynakları araştır, bulduklarını URL + tarih + izin durumuyla `VERI-KAYNAKLARI.md`'ye yaz. Bulunamayan/emin olunmayan her şeyi `TODO(VERİ)` olarak listele ve kullanıcıya özet ver.
 
 ---
@@ -551,4 +552,4 @@ Claude Code'un `docs/satis/` altına hazırlaması beklenen çıktılar:
 - Nöbetçi eczane için resmî kaynak ve kullanım izni (Bursa Eczacı Odası / belediye)
 - Pazar takvimini kimin güncelleyeceği (hangi müdürlük)
 - Hosting sağlayıcısı ve bütçe (SMS, sunucu, CDN aylık maliyet tahmini)
-- Play Store yayın hesabı: kişisel/kurumsal/belediye hesabı
+- Play Store ve App Store yayın hesabı: kişisel/kurumsal/belediye hesabı (Apple Developer Program yıllık ücreti dahil); iOS'u cihazda denemek için Mac veya bulut Mac erişimi

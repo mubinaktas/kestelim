@@ -1,7 +1,7 @@
 # KESTELİM
 
 Kestel (Bursa) için bağımsız hemşehri uygulaması: randevu, şikayet/talep, nöbetçi eczane, semt pazarı ve yerel bilgiler.
-Android uygulaması + NestJS API + belediye personeli için Next.js yönetim paneli.
+Android + iOS mobil uygulama (Kotlin Multiplatform) + NestJS API + belediye personeli için Next.js yönetim paneli.
 
 > Proje kuralları ve yol haritası: [CLAUDE.md](CLAUDE.md). Kararlar: [docs/KARARLAR.md](docs/KARARLAR.md).
 > Veri kaynakları: [docs/VERI-KAYNAKLARI.md](docs/VERI-KAYNAKLARI.md).
@@ -12,7 +12,7 @@ Android uygulaması + NestJS API + belediye personeli için Next.js yönetim pan
 ```
 apps/api        NestJS + Prisma 7 + PostgreSQL     → http://localhost:3000 (Swagger: /api/docs)
 apps/admin      Next.js yönetim paneli             → http://localhost:3001
-apps/android    Kotlin + Jetpack Compose            → Android Studio ile açın
+apps/mobile     Kotlin Multiplatform + Compose      → Android: Android Studio · iOS: Xcode (Mac) veya CI
 packages/api-contract   OpenAPI sözleşmesi (API'den üretilir)
 infra/docker    Postgres, Redis, MinIO (geliştirme)
 docs/           Kararlar, veri kaynakları, API, RUNBOOK, KVKK
@@ -20,7 +20,7 @@ seed/           Yalnızca dev/staging örnek verisi ([ÖRNEK] etiketli)
 ```
 
 ## Hızlı başlangıç
-Gereksinimler: Node 24+, Docker. Android için Android Studio (JDK 17) gerekir.
+Gereksinimler: Node 24+, Docker. Mobil uygulama için Android Studio (JDK 17); iOS için Mac + Xcode 16 (Mac yoksa iOS CI'da derlenir).
 
 ```bash
 npm install
@@ -40,7 +40,8 @@ npm run dev:admin
 | `npm run typecheck` | Tip kontrolü (API, panel) |
 | `npm run build` | API ve panel derlemesi |
 | `npm run openapi:export -w apps/api` | `packages/api-contract/openapi.json` üretir (önce `build`) |
-| `gradle :app:testDebugUnitTest` (apps/android) | Android birim testleri |
+| `gradle :composeApp:testDebugUnitTest` (apps/mobile) | Ortak + Android birim testleri |
+| `gradle :composeApp:iosSimulatorArm64Test` (apps/mobile, yalnızca Mac) | Ortak testler iOS simülatöründe |
 
 ## Faz durumu
 Bkz. [CLAUDE.md §19](CLAUDE.md#19-faz-durumu-claude-code-her-faz-sonunda-günceller).
