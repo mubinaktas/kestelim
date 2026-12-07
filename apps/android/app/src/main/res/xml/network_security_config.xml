@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release/staging: HTTPS only. Certificate pinning (with a rotation plan) is added in Faz 5 (CLAUDE.md §10.2).
+     The debug build overrides this file to allow the local API on the emulator host. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

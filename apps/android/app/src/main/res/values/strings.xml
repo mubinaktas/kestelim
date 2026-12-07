@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- All user-visible text lives here (CLAUDE.md §0.7). Plain, short, respectful Turkish (§9). -->
+<resources>
+    <string name="app_name">KESTELİM</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_appointments">Randevu</string>
+    <string name="nav_complaints">Şikayet</string>
+    <string name="nav_services">Hizmetler</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Home -->
+    <string name="home_hero_title">Kestel</string>
+    <string name="home_hero_caption">Kestel manzaraları yakında burada</string>
+    <string name="home_today_title">Bugün</string>
+    <string name="home_today_market">Bugün pazar nerede?</string>
+    <string name="home_today_pharmacy">Nöbetçi eczaneler</string>
+    <string name="home_data_pending">Bu bilgi henüz bağlanmadı. Resmî kaynak doğrulandığında burada görünecek.</string>
+    <string name="home_quick_actions">Hızlı işlemler</string>
+    <string name="qa_appointment">Randevu Al</string>
+    <string name="qa_complaint">Şikayet Yaz</string>
+    <string name="qa_pharmacy">Nöbetçi Eczane</string>
+    <string name="qa_market">Pazar Yeri</string>
+    <string name="qa_emergency">Acil Numaralar</string>
+    <string name="qa_announcements">Duyurular</string>
+
+    <!-- Placeholder sections -->
+    <string name="coming_soon_title">Yakında</string>
+    <string name="coming_soon_body">Bu bölüm hazırlanıyor. Çok yakında buradan işlem yapabileceksiniz.</string>
+
+    <!-- Profile -->
+    <string name="profile_logged_out">Randevu almak ve şikayetlerinizi takip etmek için telefon numaranızla giriş yapın.</string>
+    <string name="profile_login">Telefonla giriş yap</string>
+    <string name="profile_logged_in">Giriş yaptınız.</string>
+    <string name="profile_logout">Çıkış yap</string>
+    <string name="independent_app_notice">KESTELİM bağımsız bir hemşehri uygulamasıdır; Kestel Belediyesi\'nin resmî uygulaması değildir.</string>
+
+    <!-- Login -->
+    <string name="login_title">Giriş</string>
+    <string name="login_phone_label">Cep telefonu numarası</string>
+    <string name="login_phone_placeholder">0532 123 45 67</string>
+    <string name="login_phone_info">Numaranıza 6 haneli bir doğrulama kodu göndereceğiz.</string>
+    <string name="login_send_code">Kod gönder</string>
+    <string name="login_code_label">Doğrulama kodu</string>
+    <string name="login_code_info">%1$s numarasına gönderilen 6 haneli kodu girin.</string>
+    <string name="login_verify">Doğrula</string>
+    <string name="login_resend">Kodu tekrar gönder</string>
+    <string name="login_change_number">Numarayı değiştir</string>
+
+    <!-- Errors (mapped from API error codes) -->
+    <string name="error_phone_invalid">Lütfen geçerli bir cep telefonu numarası girin (ör. 0532 123 45 67).</string>
+    <string name="error_otp_invalid">Kod hatalı. Lütfen SMS ile gelen 6 haneli kodu kontrol edin.</string>
+    <string name="error_otp_expired">Kodun süresi doldu. Lütfen yeni bir kod isteyin.</string>
+    <string name="error_otp_too_many">Çok fazla hatalı deneme yapıldı. Lütfen yeni bir kod isteyin.</string>
+    <string name="error_otp_rate_limited">Çok fazla kod istediniz. Lütfen bir süre sonra tekrar deneyin.</string>
+    <string name="error_sms_unavailable">SMS şu anda gönderilemiyor. Lütfen birkaç dakika sonra tekrar deneyin.</string>
+    <string name="error_account_disabled">Hesabınız şu anda kullanıma kapalı.</string>
+    <string name="error_network">İnternet bağlantısı kurulamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="error_unknown">Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">Geri</string>
+    <string name="cd_loading">Yükleniyor</string>
+</resources>
