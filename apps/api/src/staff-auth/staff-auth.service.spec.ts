@@ -26,7 +26,8 @@ const CONFIG: StaffAuthConfig = {
   recoveryCodeCount: 10,
 };
 const EMAIL = 'personel@example.org';
-const PASSWORD = 'Masa-Lamba-Kalem-42';
+const PASSWORD = 'Masa-Lamba-Kalem-42'; // gitleaks:allow (test fixture)
+const NEW_PASSWORD = 'Yeni-Uzun-Parola-99'; // gitleaks:allow (test fixture)
 const META = { ip: '10.0.0.1', userAgent: 'jest' };
 
 async function setup(config: Partial<StaffAuthConfig> = {}) {
@@ -191,16 +192,16 @@ describe('StaffAuthService (password + mandatory TOTP)', () => {
     await enroll(s);
     const pending = await s.service.login(EMAIL, PASSWORD, META);
 
-    await expectCode(s.service.changePassword(s.userId, 'yanlış', 'Yeni-Uzun-Parola-99', META), 'INVALID_CREDENTIALS');
+    await expectCode(s.service.changePassword(s.userId, 'yanlış', NEW_PASSWORD, META), 'INVALID_CREDENTIALS');
     const weak = await expectCode(s.service.changePassword(s.userId, PASSWORD, 'kisa', META), 'PASSWORD_POLICY');
     expect(weak.details).toMatchObject({ violations: expect.arrayContaining(['TOO_SHORT']) as unknown });
     await expectCode(s.service.changePassword(s.userId, PASSWORD, PASSWORD, META), 'PASSWORD_POLICY');
 
     s.clock.advanceSeconds(1);
-    await s.service.changePassword(s.userId, PASSWORD, 'Yeni-Uzun-Parola-99', META);
+    await s.service.changePassword(s.userId, PASSWORD, NEW_PASSWORD, META);
     expect(s.refresh.rows.filter((r) => r.audience === 'STAFF' && !r.revokedAt)).toHaveLength(0);
     await expectCode(s.service.verifySecondFactor(pending.challengeToken, { code: '123456' }, META), 'CHALLENGE_INVALID');
-    await expect(s.service.login(EMAIL, 'Yeni-Uzun-Parola-99', META)).resolves.toBeDefined();
+    await expect(s.service.login(EMAIL, NEW_PASSWORD, META)).resolves.toBeDefined();
   });
 
   it('staff refresh tokens only rotate on the staff endpoint (and citizen ones only on theirs)', async () => {
