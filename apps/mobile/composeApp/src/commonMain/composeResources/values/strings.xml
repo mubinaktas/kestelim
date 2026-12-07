@@ -91,6 +91,32 @@
     <string name="pharmacy_directions_cd">%1$s: yol tarifi al</string>
     <string name="pharmacy_empty">Şu an listede nöbetçi eczane yok. Güncel bilgi için kaynağı açabilirsiniz.</string>
 
+    <!-- Neighbourhood markets (CLAUDE.md §6.6) -->
+    <string name="service_market_desc">Bugün ve bu hafta hangi mahallede pazar kuruluyor</string>
+    <string name="market_title">Semt Pazarları</string>
+    <string name="market_today_title">Bugün pazar nerede?</string>
+    <string name="market_this_week">Bu hafta</string>
+    <string name="market_day_title">%1$s, %2$s</string>
+    <string name="market_none_today">Bugün Kestel’de kurulan semt pazarı yok.</string>
+    <string name="market_none_that_day">Bu gün pazar yok.</string>
+    <string name="market_not_configured_title">Pazar takvimi henüz eklenmedi</string>
+    <string name="market_not_configured_body">Belediyenin resmî semt pazarı takvimi uygulamaya girildiğinde burada görünecek.</string>
+    <string name="market_open_now">Şu an açık</string>
+    <string name="market_hours">Saat: %1$s – %2$s</string>
+    <string name="market_transport">Ulaşım ve otopark: %1$s</string>
+    <string name="market_cancelled">Bu tarihte kurulmayacak</string>
+    <string name="market_moved">Yeri değişti</string>
+    <string name="market_time_changed">Saati değişti</string>
+    <string name="market_other_change">Değişiklik var</string>
+    <string name="market_directions_cd">%1$s: yol tarifi al</string>
+    <string name="weekday_0">Pazartesi</string>
+    <string name="weekday_1">Salı</string>
+    <string name="weekday_2">Çarşamba</string>
+    <string name="weekday_3">Perşembe</string>
+    <string name="weekday_4">Cuma</string>
+    <string name="weekday_5">Cumartesi</string>
+    <string name="weekday_6">Pazar</string>
+
     <!-- Offline copy -->
     <string name="offline_saved_title">İnternet bağlantısı yok</string>
     <string name="offline_saved_body">Telefonda kayıtlı son bilgi gösteriliyor (kaydedilme: %1$s).</string>

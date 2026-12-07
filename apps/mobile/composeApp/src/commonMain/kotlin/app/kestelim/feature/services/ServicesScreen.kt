@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,8 +26,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import app.kestelim.resources.Res
+import app.kestelim.resources.market_title
 import app.kestelim.resources.nav_services
 import app.kestelim.resources.pharmacy_title
+import app.kestelim.resources.service_market_desc
 import app.kestelim.resources.service_pharmacy_desc
 import app.kestelim.ui.components.EmergencyCallout
 import app.kestelim.ui.theme.Sizes
@@ -37,6 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Information modules reachable without logging in (CLAUDE.md §6.1, §6.2). */
 enum class ServiceEntry(val title: StringResource, val description: StringResource, val icon: ImageVector) {
     PHARMACIES(Res.string.pharmacy_title, Res.string.service_pharmacy_desc, Icons.Filled.LocationOn),
+    MARKETS(Res.string.market_title, Res.string.service_market_desc, Icons.Filled.ShoppingCart),
 }
 
 @Composable

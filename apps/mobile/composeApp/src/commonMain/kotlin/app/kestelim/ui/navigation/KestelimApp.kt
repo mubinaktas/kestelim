@@ -27,6 +27,8 @@ import app.kestelim.feature.auth.LoginScreen
 import app.kestelim.feature.auth.LoginViewModel
 import app.kestelim.feature.home.HomeScreen
 import app.kestelim.feature.home.QuickAction
+import app.kestelim.feature.market.MarketScreen
+import app.kestelim.feature.market.MarketViewModel
 import app.kestelim.feature.pharmacy.PharmacyScreen
 import app.kestelim.feature.pharmacy.PharmacyViewModel
 import app.kestelim.feature.services.ServiceEntry
@@ -59,6 +61,7 @@ private const val LOGIN_ROUTE = "login"
 private val ServiceEntry.route: String
     get() = when (this) {
         ServiceEntry.PHARMACIES -> "pharmacies"
+        ServiceEntry.MARKETS -> "markets"
     }
 
 @Composable
@@ -107,6 +110,13 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                     onCallAlternative = null,
                 )
             }
+            composable(ServiceEntry.MARKETS.route) {
+                MarketScreen(
+                    viewModel = viewModel { MarketViewModel(container.marketRepository, container.clock) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = null,
+                )
+            }
             composable(TopLevelDestination.PROFILE.route) {
                 ProfileScreen(
                     viewModel = viewModel { ProfileViewModel(container.tokenStore, container.authRepository) },
@@ -131,6 +141,7 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
 private fun NavHostController.openQuickAction(action: QuickAction) {
     val service = when (action) {
         QuickAction.PHARMACY -> ServiceEntry.PHARMACIES
+        QuickAction.MARKET -> ServiceEntry.MARKETS
         else -> null
     }
     when {
