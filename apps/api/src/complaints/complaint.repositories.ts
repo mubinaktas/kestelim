@@ -50,6 +50,29 @@ export interface NearbyQuery {
   statuses: readonly ComplaintStatus[];
 }
 
+export type ModerationView = 'VISIBLE' | 'FLAGGED' | 'HIDDEN';
+
+export interface StaffInboxFilter {
+  /** null = every unit (ADMIN); otherwise only these units (possibly none). */
+  unitIds: readonly string[] | null;
+  /** Complaints without a unit (category has no default unit) — triage, ADMIN only. */
+  includeUnassigned: boolean;
+  moderation: ModerationView;
+  status?: ComplaintStatus;
+  categoryId?: string;
+  neighborhoodId?: string;
+  priority?: ComplaintRecord['priority'];
+  /** Open complaints whose SLA ended before this instant. */
+  slaBreachedAt?: Date;
+  /** Tracking number (exact) or words in the title (case-insensitive). */
+  q?: string;
+}
+
+export interface CitizenContact {
+  fullName: string | null;
+  phoneE164: string;
+}
+
 export type ComplaintPatch = Partial<
   Pick<
     ComplaintRecord,
@@ -115,6 +138,17 @@ export abstract class ComplaintRepository {
    * Returns the new count, or null if this citizen already supported the complaint.
    */
   abstract addSupport(complaintId: string, userId: string): Promise<number | null>;
+
+  /** Panel inbox: oldest SLA first, so the most urgent work is on top. */
+  abstract listForStaff(
+    filter: StaffInboxFilter,
+    page: { skip: number; take: number },
+  ): Promise<{ items: ComplaintRecord[]; total: number }>;
+
+  /** Contact of the complaint owner for staff who need to call back (null if the account was deleted). */
+  abstract citizenContact(userId: string): Promise<CitizenContact | null>;
+  abstract unitExists(unitId: string): Promise<boolean>;
+  abstract isStaffOfUnit(userId: string, unitId: string): Promise<boolean>;
 
   /** Which of `complaintIds` this citizen already supported. */
   abstract supportedBy(userId: string, complaintIds: string[]): Promise<Set<string>>;

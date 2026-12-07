@@ -1,7 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import { ComplaintPatch, ComplaintRepository, NearbyComplaint, NearbyQuery, NewComplaint } from '../complaint.repositories';
+import {
+  CitizenContact,
+  ComplaintPatch,
+  ComplaintRepository,
+  NearbyComplaint,
+  NearbyQuery,
+  NewComplaint,
+  StaffInboxFilter,
+} from '../complaint.repositories';
+import { OPEN_STATUSES } from '../complaint-status';
 import type {
   ComplaintCategoryRecord,
   ComplaintEventPayload,
@@ -268,5 +277,59 @@ export class PrismaComplaintRepository extends ComplaintRepository {
       select: { complaintId: true },
     });
     return new Set(rows.map((r) => r.complaintId));
+  }
+
+  async listForStaff(
+    filter: StaffInboxFilter,
+    page: { skip: number; take: number },
+  ): Promise<{ items: ComplaintRecord[]; total: number }> {
+    const moderation = { VISIBLE: ['CLEAN', 'APPROVED'], FLAGGED: ['FLAGGED'], HIDDEN: ['HIDDEN'] } as const;
+    const unitScope: Prisma.ComplaintWhereInput[] = [];
+    if (filter.unitIds === null) unitScope.push({ unitId: { not: null } });
+    else if (filter.unitIds.length > 0) unitScope.push({ unitId: { in: [...filter.unitIds] } });
+    if (filter.includeUnassigned) unitScope.push({ unitId: null });
+
+    const q = filter.q?.trim();
+    const and: Prisma.ComplaintWhereInput[] = [
+      // No scope at all → match nothing.
+      { OR: unitScope.length > 0 ? unitScope : [{ id: { in: [] } }] },
+    ];
+    if (filter.slaBreachedAt) and.push({ slaDueAt: { lt: filter.slaBreachedAt }, status: { in: [...OPEN_STATUSES] } });
+    if (q) and.push({ OR: [{ trackingNo: q.toUpperCase() }, { title: { contains: q, mode: 'insensitive' } }] });
+    const where: Prisma.ComplaintWhereInput = {
+      deletedAt: null,
+      moderationStatus: { in: [...moderation[filter.moderation]] },
+      ...(filter.status ? { status: filter.status } : {}),
+      ...(filter.categoryId ? { categoryId: filter.categoryId } : {}),
+      ...(filter.neighborhoodId ? { neighborhoodId: filter.neighborhoodId } : {}),
+      ...(filter.priority ? { priority: filter.priority } : {}),
+      AND: and,
+    };
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.complaint.findMany({
+        where,
+        include: complaintInclude,
+        orderBy: [{ slaDueAt: 'asc' }, { id: 'asc' }],
+        skip: page.skip,
+        take: page.take,
+      }),
+      this.prisma.complaint.count({ where }),
+    ]);
+    return { items: rows.map(toRecord), total };
+  }
+
+  citizenContact(userId: string): Promise<CitizenContact | null> {
+    return this.prisma.user.findFirst({
+      where: { id: userId, deletedAt: null },
+      select: { fullName: true, phoneE164: true },
+    });
+  }
+
+  async unitExists(unitId: string): Promise<boolean> {
+    return (await this.prisma.unit.count({ where: { id: unitId, active: true } })) > 0;
+  }
+
+  async isStaffOfUnit(userId: string, unitId: string): Promise<boolean> {
+    return (await this.prisma.staffMember.count({ where: { userId, unitId, user: { status: 'ACTIVE' } } })) > 0;
   }
 }

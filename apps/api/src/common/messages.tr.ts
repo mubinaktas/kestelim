@@ -23,6 +23,8 @@ export const ERROR_MESSAGES_TR = {
   COMPLAINT_RATE_LIMITED: 'Bugün çok sayıda bildirim gönderdiniz. Lütfen yarın tekrar deneyin ya da belediyeyi arayın.',
   COMPLAINT_STATE_INVALID: 'Bu işlem bildiriminizin şu anki durumunda yapılamıyor. Sayfayı yenileyip tekrar deneyin.',
   COMPLAINT_REOPEN_EXPIRED: 'Yeniden açma süresi doldu. Sorun sürüyorsa lütfen yeni bir bildirim gönderin.',
+  COMPLAINT_ASSIGNEE_INVALID: 'Seçilen personel bu birimde görevli değil.',
+  COMPLAINT_MESSAGE_REQUIRED: 'Bu işlem için vatandaşa bir açıklama yazmalısınız.',
   COMPLAINT_REOPEN_LIMIT: 'Bu bildirim çok kez yeniden açıldı. Lütfen belediyeyi telefonla arayın.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;

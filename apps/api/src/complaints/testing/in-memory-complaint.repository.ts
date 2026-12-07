@@ -1,5 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import { ComplaintPatch, ComplaintRepository, NearbyComplaint, NearbyQuery, NewComplaint } from '../complaint.repositories';
+import {
+  CitizenContact,
+  ComplaintPatch,
+  ComplaintRepository,
+  NearbyComplaint,
+  NearbyQuery,
+  NewComplaint,
+  StaffInboxFilter,
+} from '../complaint.repositories';
+import { OPEN_STATUSES } from '../complaint-status';
 import type {
   ComplaintCategoryRecord,
   ComplaintEventRecord,
@@ -179,6 +188,44 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
     this.supports.add(key);
     c.supportCount += 1;
     return Promise.resolve(c.supportCount);
+  }
+
+  readonly contacts = new Map<string, CitizenContact>();
+  /** unitId → staff user ids */
+  readonly staff = new Map<string, Set<string>>();
+
+  listForStaff(filter: StaffInboxFilter, page: { skip: number; take: number }): Promise<{ items: ComplaintRecord[]; total: number }> {
+    const moderation = { VISIBLE: ['CLEAN', 'APPROVED'], FLAGGED: ['FLAGGED'], HIDDEN: ['HIDDEN'] }[filter.moderation];
+    const q = filter.q?.toLocaleLowerCase('tr');
+    const rows = this.complaints
+      .filter((c) => {
+        const unitOk =
+          c.unitId === null ? filter.includeUnassigned : filter.unitIds === null || filter.unitIds.includes(c.unitId);
+        return (
+          unitOk &&
+          moderation.includes(c.moderationStatus) &&
+          (!filter.status || c.status === filter.status) &&
+          (!filter.categoryId || c.categoryId === filter.categoryId) &&
+          (!filter.neighborhoodId || c.neighborhoodId === filter.neighborhoodId) &&
+          (!filter.priority || c.priority === filter.priority) &&
+          (!filter.slaBreachedAt || (OPEN_STATUSES.includes(c.status) && c.slaDueAt < filter.slaBreachedAt)) &&
+          (!q || c.trackingNo.toLocaleLowerCase('tr') === q || c.title.toLocaleLowerCase('tr').includes(q))
+        );
+      })
+      .sort((a, b) => a.slaDueAt.getTime() - b.slaDueAt.getTime() || (a.id < b.id ? -1 : 1));
+    return Promise.resolve({ items: rows.slice(page.skip, page.skip + page.take).map(strip), total: rows.length });
+  }
+
+  citizenContact(userId: string): Promise<CitizenContact | null> {
+    return Promise.resolve(this.contacts.get(userId) ?? null);
+  }
+
+  unitExists(unitId: string): Promise<boolean> {
+    return Promise.resolve(this.units.has(unitId));
+  }
+
+  isStaffOfUnit(userId: string, unitId: string): Promise<boolean> {
+    return Promise.resolve(this.staff.get(unitId)?.has(userId) ?? false);
   }
 
   supportedBy(userId: string, complaintIds: string[]): Promise<Set<string>> {

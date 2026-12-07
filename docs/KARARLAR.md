@@ -276,3 +276,20 @@ K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda he
 - Destek: vatandaş başına bir kez (veritabanı tekil kısıtı, eşzamanlı isteklerde de); kendi bildirimine ve kapanmış bildirime verilemez.
   **5 destekte** NORMAL/LOW öncelik otomatik HIGH olur (bir kez; iç olay olarak kaydedilir). Eşik belediyeyle ayarlanabilir.
 - Panelde birleştirme (`duplicate_of`) panel dilimiyle gelir.
+
+### K-044 — Şikayet paneli yetkileri ve iş akışı 🟡
+- **Kimler:** `STAFF`, `UNIT_MANAGER` yalnızca kendi birimlerinin şikayetlerini görür/işler; `ADMIN`, `SUPER_ADMIN` hepsini ve birimi
+  olmayan (varsayılan birimi tanımsız kategori) şikayetleri görür ve birime yönlendirir. `CONTENT_EDITOR` ve `LIBRARY_STAFF` şikayet
+  görmez (403). Kapsam dışı kayıt her işlemde **404** (kimlik numarası yoklanamasın).
+- **Müdür ve üstü** (`UNIT_MANAGER`, `ADMIN`, `SUPER_ADMIN`): başka birime taşıma, öncelik, moderasyon kuyruğu, birleştirme.
+  `STAFF`: kendi birimi içinde atama (birim personeline), durum, yanıt, iç not.
+- **Moderasyon:** `FLAGGED` şikayet birim personeline görünmez ve işlenemez; müdür onaylarsa (`APPROVED`) normal akışa girer,
+  gizlerse (`HIDDEN`) vatandaşa nazik bir açıklamayla `REJECTED` olur. Moderasyon kuyruğu: `GET /admin/complaints?moderation=FLAGGED`.
+- **Çözüldü / reddedildi** derken vatandaşa açıklama yazmak zorunlu (şeffaflık). Yanıtlar vatandaşa "Belediye" imzasıyla gider;
+  personel adı/kimliği vatandaşa hiç gitmez. İç notlar yalnızca panelde.
+- **Birleştirme:** yinelenen bildirim `CLOSED` + `duplicate_of`; sahibine kalan bildirimin takip no'su ile açıklama gider ve kalan
+  bildirime "Ben de yaşıyorum" desteği olarak sayılır (sinyal kaybolmaz).
+- **Vatandaş iletişim bilgisi** (ad, telefon) yalnızca o birimin yetkili personeline ayrıntı ekranında gösterilir; her açılış
+  `COMPLAINT_VIEWED` olarak denetim kaydına yazılır. Tüm panel yazma işlemleri `@Audit` ile kayıtlıdır.
+- **Bildirimler:** durum değişikliği, yanıt ve birleştirmede vatandaşa bildirim `ComplaintNotifier` üzerinden gider; push modülü
+  gelene kadar yalnızca log (metin/kişisel veri içermez).

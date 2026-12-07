@@ -94,3 +94,19 @@ Ayrıntılı kurallar: KARARLAR K-041. Vatandaş uçları `CitizenAuth` ister; b
 | `COMPLAINT_STATE_INVALID` | 409 | Bu durumda yapılamaz / aynı anda başka bir değişiklik oldu |
 | `COMPLAINT_REOPEN_EXPIRED` | 409 | Çözümün üzerinden 14 gün geçti |
 | `COMPLAINT_REOPEN_LIMIT` | 409 | 3 kez yeniden açıldı |
+
+### Panel uçları (`/api/v1/admin/complaints`, personel jetonu; K-044)
+
+| Yöntem | Yol | Kim | Açıklama |
+|---|---|---|---|
+| GET | `/admin/complaints?moderation=&status=&categoryId=&neighborhoodId=&priority=&slaBreached=&q=&page=&pageSize=` | STAFF+ | Gelen kutusu, SLA'sı en yakın önce; `moderation=FLAGGED` moderasyon kuyruğu (müdür+) |
+| GET | `/admin/complaints/{id}` | STAFF+ | Tüm zaman çizelgesi (iç notlar dahil) + vatandaş iletişimi; denetim kaydına yazılır |
+| POST | `/admin/complaints/{id}/assign` | STAFF+ (başka birime: müdür+) | `{ unitId?, assigneeId? }` |
+| POST | `/admin/complaints/{id}/status` | STAFF+ | `{ to, message? }` — RESOLVED/REJECTED için `message` zorunlu |
+| POST | `/admin/complaints/{id}/replies` | STAFF+ | `{ text }` vatandaşa yanıt |
+| POST | `/admin/complaints/{id}/notes` | STAFF+ | `{ text }` iç not |
+| POST | `/admin/complaints/{id}/priority` | müdür+ | `{ priority }` |
+| POST | `/admin/complaints/{id}/moderation` | müdür+ | `{ decision: APPROVE\|HIDE, message? }` |
+| POST | `/admin/complaints/{id}/merge` | müdür+ | `{ intoId }` yinelenen bildirimi birleştir |
+
+Yeni hata kodları: `COMPLAINT_ASSIGNEE_INVALID` (400), `COMPLAINT_MESSAGE_REQUIRED` (400).

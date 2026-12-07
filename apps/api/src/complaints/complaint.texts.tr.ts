@@ -11,4 +11,10 @@ export const COMPLAINT_TEXTS_TR = {
     'Metninizde kırıcı olabilecek ifadeler var. Bildiriminiz daha hızlı işlensin diye bunları çıkarmanızı rica ederiz.',
   precheckPersonalData:
     'Metninizde telefon numarası, e-posta, IBAN ya da kimlik numarası gibi kişisel bilgi var. Güvenliğiniz için lütfen bunları silin; size kayıtlı numaranızdan ulaşılır.',
+  /** Default explanation when a moderator hides a complaint. */
+  hiddenByModeration:
+    'Bildiriminiz kurallarımıza uymadığı için işleme alınamadı. Lütfen kişisel bilgi ve kırıcı ifade içermeyen yeni bir bildirim gönderin.',
+  /** Shown on a complaint merged into another one. */
+  merged: (trackingNo: string) =>
+    `Bu bildirim aynı sorunla ilgili ${trackingNo} numaralı bildirimle birleştirildi. Çalışmalar o bildirim üzerinden yürütülüyor; desteğiniz oraya eklendi.`,
 } as const;

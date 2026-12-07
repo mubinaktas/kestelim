@@ -631,6 +631,485 @@
           "complaints"
         ]
       }
+    },
+    "/api/v1/admin/complaints": {
+      "get": {
+        "operationId": "ComplaintAdminController_inbox",
+        "parameters": [
+          {
+            "name": "moderation",
+            "required": false,
+            "in": "query",
+            "description": "FLAGGED = moderation queue",
+            "schema": {
+              "default": "VISIBLE",
+              "type": "string",
+              "enum": [
+                "VISIBLE",
+                "FLAGGED",
+                "HIDDEN"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "RECEIVED",
+                "TRIAGED",
+                "ASSIGNED",
+                "IN_PROGRESS",
+                "RESOLVED",
+                "CLOSED",
+                "REJECTED",
+                "REOPENED"
+              ]
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LOW",
+                "NORMAL",
+                "HIGH",
+                "URGENT"
+              ]
+            }
+          },
+          {
+            "name": "slaBreached",
+            "required": false,
+            "in": "query",
+            "description": "Only open complaints past their SLA",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Tracking number or words of the title",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gelen kutusu (SLA’sı en yakın önce); moderation=FLAGGED moderasyon kuyruğu",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}": {
+      "get": {
+        "operationId": "ComplaintAdminController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ayrıntı, tüm zaman çizelgesi (iç notlar dahil) ve vatandaş iletişim bilgisi",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/assign": {
+      "post": {
+        "operationId": "ComplaintAdminController_assign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Birime / personele ata (başka birime taşıma: müdür ve üstü)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/status": {
+      "post": {
+        "operationId": "ComplaintAdminController_status",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Durum değiştir (çözüldü / reddedildi için vatandaşa açıklama zorunlu)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/replies": {
+      "post": {
+        "operationId": "ComplaintAdminController_reply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Vatandaşa yanıt (\"Belediye\" imzasıyla)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/notes": {
+      "post": {
+        "operationId": "ComplaintAdminController_note",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İç not (vatandaşa görünmez)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/priority": {
+      "post": {
+        "operationId": "ComplaintAdminController_priority",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriorityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Öncelik (müdür ve üstü)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/moderation": {
+      "post": {
+        "operationId": "ComplaintAdminController_moderate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Moderasyon kararı: onayla / gizle (müdür ve üstü)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/merge": {
+      "post": {
+        "operationId": "ComplaintAdminController_merge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yinelenen bildirimi başka bir bildirimle birleştir (müdür ve üstü)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
     }
   },
   "info": {
@@ -1420,6 +1899,111 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "AssignDto": {
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Move to another unit (managers only)"
+          },
+          "assigneeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Staff member of the unit; null to clear"
+          }
+        }
+      },
+      "StatusChangeDto": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "enum": [
+              "RECEIVED",
+              "TRIAGED",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED",
+              "REJECTED",
+              "REOPENED"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Shown to the citizen; required for RESOLVED and REJECTED"
+          }
+        },
+        "required": [
+          "to"
+        ]
+      },
+      "TextDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "PriorityDto": {
+        "type": "object",
+        "properties": {
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "HIGH",
+              "URGENT"
+            ]
+          }
+        },
+        "required": [
+          "priority"
+        ]
+      },
+      "ModerationDecisionDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "HIDE"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Explanation to the citizen when hiding"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "MergeDto": {
+        "type": "object",
+        "properties": {
+          "intoId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The complaint that stays open"
+          }
+        },
+        "required": [
+          "intoId"
         ]
       }
     }

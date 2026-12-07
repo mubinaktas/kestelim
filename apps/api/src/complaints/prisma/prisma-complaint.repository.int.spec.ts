@@ -99,4 +99,38 @@ describeDb('PrismaComplaintRepository on real PostgreSQL', () => {
     });
     expect(nearby.map((n) => n.id)).toEqual([complaint.id]);
   });
+
+  it('scopes the staff inbox by unit, moderation, SLA and search', async () => {
+    const unitA = await db.prisma.unit.create({ data: { name: '[ÖRNEK] Inbox A' } });
+    const unitB = await db.prisma.unit.create({ data: { name: '[ÖRNEK] Inbox B' } });
+    const cat = await db.prisma.complaintCategory.create({ data: { slug: 'inbox', name: '[ÖRNEK] Inbox' } });
+    const make = async (key: string, over: Partial<NewComplaint>) =>
+      (await repo.create({ ...data(key), categoryId: cat.id, ...over }, 2040, created)).complaint;
+    const a = await make('inbox-a', { unitId: unitA.id, title: '[ÖRNEK] Kırık bank', slaDueAt: new Date('2026-12-01T00:00:00Z') });
+    const b = await make('inbox-b', { unitId: unitB.id });
+    const none = await make('inbox-none', { unitId: null });
+    const flagged = await make('inbox-flag', { unitId: unitA.id, moderationStatus: 'FLAGGED', moderationReasons: ['PROFANITY'] });
+    const page = { skip: 0, take: 50 };
+    const ids = async (f: Partial<Parameters<typeof repo.listForStaff>[0]>) =>
+      (
+        await repo.listForStaff(
+          { unitIds: [unitA.id], includeUnassigned: false, moderation: 'VISIBLE', categoryId: cat.id, ...f },
+          page,
+        )
+      ).items.map((c) => c.id);
+
+    expect(await ids({})).toEqual([a.id]);
+    expect(await ids({ unitIds: [] })).toEqual([]);
+    expect((await ids({ unitIds: null, includeUnassigned: true })).sort()).toEqual([a.id, b.id, none.id].sort());
+    expect(await ids({ moderation: 'FLAGGED' })).toEqual([flagged.id]);
+    expect(await ids({ slaBreachedAt: new Date('2026-12-05T00:00:00Z') })).toEqual([a.id]);
+    expect(await ids({ q: 'kırık' })).toEqual([a.id]);
+    expect(await ids({ q: a.trackingNo.toLowerCase() })).toEqual([a.id]);
+
+    const staffUser = await db.prisma.user.create({ data: { phoneE164: '+905320000777', role: 'STAFF' } });
+    await db.prisma.staffMember.create({ data: { userId: staffUser.id, unitId: unitA.id } });
+    expect(await repo.isStaffOfUnit(staffUser.id, unitA.id)).toBe(true);
+    expect(await repo.isStaffOfUnit(staffUser.id, unitB.id)).toBe(false);
+    expect(await repo.citizenContact(userId)).toEqual({ fullName: null, phoneE164: '+905320000099' });
+  });
 });
