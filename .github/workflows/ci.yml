@@ -77,12 +77,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      # No wrapper jar is committed yet (docs/KARARLAR.md K-011) — pin the Gradle version here.
+      # The committed wrapper pins Gradle 8.14.3 (docs/KARARLAR.md K-011); setup-gradle checks the
+      # wrapper jar against Gradle's published checksums and caches dependencies.
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.14.3'
       # iOS targets are skipped on Linux (kotlin.native.ignoreDisabledTargets); see ios.yml.
-      - run: gradle :composeApp:testDebugUnitTest :composeApp:assembleDebug --stacktrace
+      - run: ./gradlew :composeApp:testDebugUnitTest :composeApp:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()
         with:
