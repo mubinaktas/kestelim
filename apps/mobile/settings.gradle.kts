@@ -21,4 +21,6 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Kestelim"
+// composeApp: shared KMP library (UI + logic, Android + iOS). androidApp: Android entry point (AGP 9, K-021).
 include(":composeApp")
+include(":androidApp")

@@ -88,7 +88,7 @@ Ortak kod yalnızca `KeyValueStore` arayüzünü görür (`SecureTokenStore`, `c
 
 ### K-011 — Mobil yapı kararları 🟡
 - `applicationId` ve iOS bundle id `app.kestelim` geçici. Mağazalara ilk yüklemeden önce alan adı/marka kararına göre kesinleşmeli (sonradan değiştirilemez).
-- Gradle wrapper (8.14.3) repoda: `apps/mobile/gradlew`. Yerelde JDK 17 olmadığı için CI'da üretildi (2026-12-07).
+- Gradle wrapper repoda: `apps/mobile/gradlew` (8.14.3 ile başladı, 2026-12-08'de 9.9.3). Yerelde JDK 17 olmadığı için CI'da üretildi.
   `gradle-wrapper.jar`'ın SHA-256'sı Gradle'ın yayımladığı değerle eşleşiyor. Dağıtım `distributionSha256Sum` ile sabit.
   CI her koşuda wrapper'ı doğrular (`validate-wrappers`). Xcode derleme betiği de wrapper'ı kullanır.
 - Sürümler K-021'de. Güncellemeler Dependabot PR'ları ile, Android ve iOS CI'ı yeşilse alınır.
@@ -150,20 +150,25 @@ Aynı `users` tablosu, farklı kimlik doğrulama yolu. Panel uçları `/api/v1/a
 
 ### K-021 — iOS: Kotlin Multiplatform + Compose Multiplatform ✅
 **Kullanıcı kararı (2026-12-07):** iOS de kapsamda; yaklaşım Kotlin Multiplatform; Mac yok, iOS CI'da derlenir.
-- **Yapı:** `apps/android` → `apps/mobile`. `composeApp` modülü Android uygulamasıdır ve iOS için `ComposeApp` framework'ünü üretir.
-  `iosApp` yalnızca SwiftUI kabuğudur. Arayüz, ViewModel'ler, giriş akışı, ağ katmanı ve testler `commonMain`/`commonTest`'te.
+- **Yapı:** `apps/android` → `apps/mobile`, üç parça:
+  - `composeApp`: ortak KMP kütüphanesi. Arayüz, ViewModel'ler, giriş akışı, ağ katmanı ve testler `commonMain`/`commonTest`'te. iOS için `ComposeApp` framework'ünü üretir.
+  - `androidApp`: Android giriş noktası (Application, Activity, manifest, simge), Keystore saklama, derleme türleri ve `BuildConfig`.
+  - `iosApp`: yalnızca SwiftUI kabuğu.
   Platforma özgü kod: giriş noktası, güvenli saklama (K-010), HTTP motoru.
+  AGP 9'dan beri KMP modülü Android uygulaması olamıyor (`com.android.application` + KMP eklentisi birlikte çalışmıyor). Bu yüzden 2026-12-08'de
+  `androidApp` ayrıldı ve `composeApp` `com.android.kotlin.multiplatform.library` eklentisine geçti (PR #32). Bu eklentide tek varyant vardır, `BuildConfig` yoktur.
+  Ortama göre değişen değerler (API adresi) `androidApp`'te kalır ve `AppContainer`'a parametre olarak verilir.
 - **Neden KMP:** mevcut Kotlin/Compose kodu korunur, iş kuralları (nöbet saati, randevu, SLA) tek yerde yazılıp iki platformda test edilir.
   Flutter/React Native gibi baştan yazım gerekmez. Bedel: iOS'ta da Material 3 görünümü olur (iOS'a özgü görünüm değil).
   Yaşlı kullanıcının iki platformda aynı ekranı görmesi ve tek kullanım rehberi avantaj sayıldı.
 - **Değişen kütüphaneler:** Hilt → elle bağımlılık (`AppContainer`), Retrofit → Ktor (Android OkHttp, iOS Darwin motoru),
   DataStore → `KeyValueStore`, `res/values/strings.xml` → `composeResources/values/strings.xml` (iki platform tek Türkçe metin dosyası).
   Ktor'a günlük (logging) eklentisi bilinçli olarak eklenmedi: istek gövdelerinde telefon, OTP ve jeton var.
-- **Sürümler:** Kotlin 2.5.0 (2.1.21'den, PR #20; Android + iOS CI yeşil), Compose Multiplatform 1.8.2, JetBrains lifecycle 2.9.1 / navigation-compose 2.9.0-beta03,
-  material-icons-core 1.7.3, Ktor 3.1.3, kotlinx-serialization 1.8.1, coroutines 1.10.2, multiplatform-settings 1.3.0 (yalnızca iOS Keychain), AGP 8.10.1.
-  Kotlin/Native kütüphaneleri derleyicimizden yeni bir Kotlin ile derlenmişse kullanılamaz, bu yüzden set birlikte yükseltilir.
-  navigation-compose'un KMP sürümü bu sette beta'dır. Kararlı sürüme geçiş, Kotlin 2.2+ ve AGP 9 yükseltmesiyle birlikte ayrı bir iş olarak yapılır
-  (AGP 9'da KMP uygulama modülü yapısı değişiyor).
+- **Sürümler (2026-12-08, PR #32):** Kotlin 2.5.0, Compose Multiplatform 1.13.0, JetBrains lifecycle 2.11.0 / navigation-compose 2.10.0,
+  material-icons-core 1.7.3, Ktor 3.6.2, kotlinx-serialization 1.13.0, coroutines 1.11.0, multiplatform-settings 1.3.0 (yalnızca iOS Keychain),
+  AGP 9.5.3, Gradle 9.9.3. compileSdk 37.1 (Compose 1.13 bunu istiyor), targetSdk 36, minSdk 24.
+  Kotlin/Native kütüphaneleri derleyicimizden yeni bir Kotlin ile derlenmişse kullanılamaz, bu yüzden set birlikte yükseltilir
+  (Dependabot mobil güncellemeleri tek grup PR'da getirir; Android ve iOS CI yeşilse alınır).
 - **iOS en düşük sürüm: iOS 15** (yaşlı kullanıcıların eski iPhone'ları). Yalnızca iPhone hedeflenir. iPad'de uyumluluk modunda çalışır.
   ⚠️ Teyit bekliyor: İlk CI derlemesinde bağlayıcı uyarısı çıktı. Compose'un gömülü ICU veri nesnesi (`libicu.icudtl_dat.o`) iOS 17.2 hedefiyle derlenmiş.
   Uygulamanın iOS 15/16'da gerçekten açıldığı bir iOS 15 simülatöründe ya da cihazda denenmeden en düşük sürüm kesin sayılmaz (K-022).

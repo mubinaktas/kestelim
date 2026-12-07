@@ -2,11 +2,11 @@
 
 Kotlin Multiplatform + Compose Multiplatform (Material 3). Tek kod tabanı, iki uygulama (docs/KARARLAR.md K-021).
 Ktor + kotlinx.serialization, JetBrains Navigation/Lifecycle, elle bağımlılık (`AppContainer`).
-Android: minSdk 24 · targetSdk 36 · JDK 17. iOS: 15+ · Xcode 16.
+Android: minSdk 24 · targetSdk 36 · compileSdk 37.1 · AGP 9 · JDK 17. iOS: 15+ · Xcode 16.
 
 ## Yapı
 ```
-composeApp/                      Gradle modülü: Android uygulaması + iOS framework'ü (ComposeApp)
+composeApp/                      ortak KMP kütüphanesi: ekranlar + iş kuralları, iOS framework'ü (ComposeApp)
 └── src/
     ├── commonMain/kotlin/app/kestelim/
     │   ├── core/                saf Kotlin yardımcıları (telefon numarası, platform bilgisi)
@@ -18,15 +18,16 @@ composeApp/                      Gradle modülü: Android uygulaması + iOS fram
     │   └── ui/                  tema, navigasyon (5 sekme), ortak bileşenler
     ├── commonMain/composeResources/values/strings.xml   tüm kullanıcı metinleri (iki platform)
     ├── commonTest/              ortak testler (JVM'de ve iOS simülatöründe koşar)
-    ├── androidMain/             MainActivity, Keystore şifreli saklama, manifest, simge
     └── iosMain/                 MainViewController (Swift'ten çağrılır), Keychain saklama
+androidApp/                      Android uygulaması: Application, MainActivity, manifest, simge,
+                                 Keystore şifreli saklama, derleme türleri (debug/staging/release)
 iosApp/                          SwiftUI kabuğu; Xcode projesi project.yml'den XcodeGen ile üretilir
 ```
 
 ## Android
 1. Android Studio ile `apps/mobile` klasörünü açın (Gradle wrapper repoda; ayrıca Gradle kurmak gerekmez).
 2. API'yi yerelde başlatın (`npm run dev:api`, kök dizinden). Emülatör API'ye `http://10.0.2.2:3000/` üzerinden erişir.
-3. `composeApp` → `debug` çalıştırın. OTP kodu API konsolunda `[DEV SMS]` satırında görünür.
+3. `androidApp` → `debug` çalıştırın. OTP kodu API konsolunda `[DEV SMS]` satırında görünür.
 
 | Tür | API adresi | Not |
 |---|---|---|
@@ -46,7 +47,8 @@ Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama g
 
 ## Test
 ```
-./gradlew :composeApp:testDebugUnitTest          # ortak + Android testleri (JDK 17)
+./gradlew :composeApp:testAndroidHostTest        # ortak testler JVM'de (JDK 17)
+./gradlew :androidApp:assembleDebug              # Android uygulaması (debug APK)
 ./gradlew :composeApp:iosSimulatorArm64Test      # ortak testler iOS simülatöründe (yalnızca Mac)
 ```
 
