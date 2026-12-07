@@ -14,8 +14,12 @@ plugins {
 kotlin {
     android {
         namespace = "app.kestelim.shared"
-        // Compose Multiplatform 1.13 must be compiled against API 37; the app's targetSdk is set in :androidApp.
-        compileSdk = 37
+        // Compose 1.13 (AndroidX) must be compiled against API 37.1; the app's targetSdk is set in :androidApp.
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = 24 // Android 7.0 — older devices of elderly users (CLAUDE.md §3.1)
 
         compilerOptions {

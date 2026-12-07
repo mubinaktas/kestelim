@@ -11,8 +11,12 @@ plugins {
 android {
     // TODO(KARAR): final applicationId / bundle id must be settled before the first store upload (docs/KARARLAR.md K-011).
     namespace = "app.kestelim"
-    // Compose Multiplatform 1.13 must be compiled against API 37. targetSdk (runtime behaviour) stays 36.
-    compileSdk = 37
+    // Compose 1.13 (AndroidX) must be compiled against API 37.1. targetSdk (runtime behaviour) stays 36.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "app.kestelim"
