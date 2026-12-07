@@ -220,3 +220,15 @@ Ayrıntı: docs/TASARIM-SISTEMI.md.
 - **Bileşenler:** 56dp ana düğme, ikon+metinli durum rozeti, uyarı bandı, 112 kutusu, çıkmaz sokaksız hata ekranı.
 - **Prototip:** Figma yerine tıklanabilir HTML prototip (8 ekran, `[ÖRNEK]` veri). Belediye sunumu için yeterli; kurumsal kimlik izni
   gelirse renkler yeniden üretilip kontrast testi tekrar koşulur. Varsayım: kullanıcı/belediye geri bildirimiyle değişebilir.
+
+### K-040 — Uygulama yapılandırması (`app_config`) ✅
+- Numara aralığı: bu ajanın kararları K-040'tan başlar (paralel PR'larda K-026…K-039 çakışmasın diye).
+- `app_config` anahtarları (JSON değer): `min_version_android`, `min_version_ios`, `latest_version_android`, `latest_version_ios`
+  (`"MAJOR.MINOR.PATCH"`), `maintenance` (`{ "enabled": true, "message": "…" }`). Özellik bayrakları `feature_flags` tablosundan
+  `{ anahtar: açık/kapalı }` olarak döner; `payload` istemciye gitmez.
+- **Bozuk değer istemciyi kilitlemez:** biçimi yanlış bir anahtar yok sayılır ve log'a uyarı düşer. Gerekçe: tek bir yazım hatası
+  bütün kullanıcılara "güncelleme zorunlu" ya da boş ekran göstermemeli (§9 "çıkmaz sokak yok").
+- **Zorunlu güncelleme yalnızca güvenlik içindir** (§11): `min_version_*` yalnızca güvenlik açığında yükseltilir; normal yeni sürüm
+  `latest_version_*` ile kapatılabilir bir "yeni sürüm var" ipucu gösterir.
+- Bakım modunda mesaj boşsa i18n'deki varsayılan Türkçe metin (112 hatırlatmalı) döner.
+- Önbellek 60 sn: bakım modu açıldığında en geç ~1 dakikada tüm istemcilere ulaşır; tepe yükte bu uç tek satırlık iki sorgudur.

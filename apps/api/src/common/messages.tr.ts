@@ -19,6 +19,12 @@ export const ERROR_MESSAGES_TR = {
 
 export type ErrorCode = keyof typeof ERROR_MESSAGES_TR;
 
+/** Other user-facing texts the API returns. */
+export const APP_TEXTS_TR = {
+  maintenanceDefault:
+    'KESTELİM şu anda bakımda. Kısa süre içinde yeniden hizmet vereceğiz. Acil durumda 112’yi arayın.',
+} as const;
+
 export const SMS_TEMPLATES_TR = {
   otp: (code: string, ttlMinutes: number) =>
     `KESTELİM doğrulama kodunuz: ${code}. Kod ${ttlMinutes} dakika geçerlidir. Bu kodu kimseyle paylaşmayın.`,

@@ -42,3 +42,18 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 ### İstemci kuralı: yenileme tek seferde bir tane
 Aynı yenileme jetonu iki kez gönderilirse ikinci istek "çalıntı jeton" sayılır ve oturum kapanır.
 Mobil uygulamada (Ktor, Android + iOS ortak kod) yenileme tek bir `Mutex` arkasında yapılmalı: aynı anda tek yenileme isteği uçar, diğer istekler sonucunu bekler.
+
+## Uygulama yapılandırması (`GET /api/v1/app-config`)
+
+Girişsiz; uygulama her açılışta çağırır. İsteğe bağlı `?platform=ANDROID|IOS&version=0.1.0` (ikisi birlikte).
+`Cache-Control: public, max-age=60` (bakım modu en geç ~1 dakikada yayılır). Ayrıntı: KARARLAR K-040.
+
+```json
+{
+  "versions": { "android": { "min": "0.1.0", "latest": "0.2.0" }, "ios": { "min": null, "latest": null } },
+  "maintenance": { "enabled": false, "message": null },
+  "features": { "library_booking": false },
+  "client": { "platform": "ANDROID", "version": "0.1.5", "updateRequired": false, "updateAvailable": true },
+  "serverTime": "2026-12-07T09:00:00.000Z"
+}
+```

@@ -147,6 +147,52 @@
           "auth"
         ]
       }
+    },
+    "/api/v1/app-config": {
+      "get": {
+        "operationId": "AppConfigController_get",
+        "parameters": [
+          {
+            "name": "platform",
+            "required": false,
+            "in": "query",
+            "description": "Send together with version to get client.updateRequired",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ANDROID",
+                "IOS"
+              ]
+            }
+          },
+          {
+            "name": "version",
+            "required": false,
+            "in": "query",
+            "description": "App version as MAJOR.MINOR.PATCH",
+            "schema": {
+              "example": "0.1.0",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppConfigDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Asgari/güncel sürüm, bakım modu ve özellik bayrakları (uygulama açılışında)",
+        "tags": [
+          "app-config"
+        ]
+      }
     }
   },
   "info": {
@@ -331,6 +377,126 @@
           "accessTokenExpiresIn",
           "refreshToken",
           "refreshTokenExpiresAt"
+        ]
+      },
+      "PlatformVersionsDto": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "string",
+            "nullable": true,
+            "example": "0.1.0"
+          },
+          "latest": {
+            "type": "string",
+            "nullable": true,
+            "example": "0.2.0"
+          }
+        },
+        "required": [
+          "min",
+          "latest"
+        ]
+      },
+      "VersionsDto": {
+        "type": "object",
+        "properties": {
+          "android": {
+            "$ref": "#/components/schemas/PlatformVersionsDto"
+          },
+          "ios": {
+            "$ref": "#/components/schemas/PlatformVersionsDto"
+          }
+        },
+        "required": [
+          "android",
+          "ios"
+        ]
+      },
+      "MaintenanceDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true,
+            "description": "Turkish text shown on the maintenance screen"
+          }
+        },
+        "required": [
+          "enabled",
+          "message"
+        ]
+      },
+      "ClientVersionStatusDto": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ANDROID",
+              "IOS"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "updateRequired": {
+            "type": "boolean",
+            "description": "Blocking \"update required\" screen"
+          },
+          "updateAvailable": {
+            "type": "boolean",
+            "description": "Dismissible \"update available\" hint"
+          }
+        },
+        "required": [
+          "platform",
+          "version",
+          "updateRequired",
+          "updateAvailable"
+        ]
+      },
+      "AppConfigDto": {
+        "type": "object",
+        "properties": {
+          "versions": {
+            "$ref": "#/components/schemas/VersionsDto"
+          },
+          "maintenance": {
+            "$ref": "#/components/schemas/MaintenanceDto"
+          },
+          "features": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "example": {
+              "library_booking": false
+            }
+          },
+          "client": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientVersionStatusDto"
+              }
+            ]
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "versions",
+          "maintenance",
+          "features",
+          "client",
+          "serverTime"
         ]
       }
     }
