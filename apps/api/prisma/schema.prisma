@@ -61,12 +61,13 @@ model User {
   deletedPhoneE164 String?    @map("deleted_phone_e164")
   anonymizedAt     DateTime?  @map("anonymized_at") @db.Timestamptz(3)
 
-  neighborhood    Neighborhood?    @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
-  devices         Device[]
-  refreshTokens   RefreshToken[]
-  staffUnits      StaffMember[]
-  staffCredential StaffCredential?
-  appointments    Appointment[]
+  neighborhood        Neighborhood?        @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  devices             Device[]
+  refreshTokens       RefreshToken[]
+  staffUnits          StaffMember[]
+  staffCredential     StaffCredential?
+  appointments        Appointment[]
+  libraryReservations LibraryReservation[]
 
   @@index([neighborhoodId])
   @@index([status, deletedAt])
@@ -222,8 +223,10 @@ model Unit {
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  staff    StaffMember[]
-  services Service[]
+  staff        StaffMember[]
+  services     Service[]
+  resources    LibraryResource[]
+  libraryRules LibraryRules?
 
   @@map("units")
 }
@@ -633,4 +636,107 @@ model AppConfig {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("app_config")
+}
+
+// ───────────────────────────── Library (CLAUDE.md §6.3.1, docs/KARARLAR.md K-023, K-033) ─────────────────────────────
+
+enum LibraryResourceType {
+  DESK
+  ROOM
+  EVENT
+}
+
+/// A bookable desk / study room / event seat block of a library unit.
+model LibraryResource {
+  id        String              @id @default(uuid(7)) @db.Uuid
+  unitId    String              @map("unit_id") @db.Uuid
+  type      LibraryResourceType
+  name      String
+  /// Reading room / hall name, e.g. "Alt okuma salonu".
+  zone      String?
+  floor     Int?                @db.SmallInt
+  capacity  Int                 @default(1) @db.SmallInt
+  /// e.g. ["POWER", "WINDOW", "QUIET"]
+  features  String[]
+  /// Seat map position (0–1000 grid units of the zone plan).
+  layoutX   Int?                @map("layout_x") @db.SmallInt
+  layoutY   Int?                @map("layout_y") @db.SmallInt
+  active    Boolean             @default(true)
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  unit         Unit                 @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  reservations LibraryReservation[]
+
+  @@unique([unitId, name])
+  @@map("library_resources")
+}
+
+/// Per-library rule set (CLAUDE.md §4 library_rules). Values from the published rules page where
+/// known (K-023); the rest are assumptions marked in K-033. Times: minutes after local midnight.
+model LibraryRules {
+  id                  String   @id @default(uuid(7)) @db.Uuid
+  unitId              String   @unique @map("unit_id") @db.Uuid
+  openMinute          Int      @default(540) @map("open_minute") @db.SmallInt
+  closeMinute         Int      @default(1440) @map("close_minute") @db.SmallInt
+  slotGranularityMin  Int      @default(30) @map("slot_granularity_min") @db.SmallInt
+  maxBlockMinutes     Int      @default(180) @map("max_block_minutes") @db.SmallInt
+  maxMinutesPerDay    Int      @default(360) @map("max_minutes_per_day") @db.SmallInt
+  bookAheadDays       Int      @default(1) @map("book_ahead_days") @db.SmallInt
+  checkinEarlyMinutes Int      @default(5) @map("checkin_early_minutes") @db.SmallInt
+  checkinGraceMinutes Int      @default(15) @map("checkin_grace_minutes") @db.SmallInt
+  noShowLimit         Int      @default(3) @map("no_show_limit") @db.SmallInt
+  noShowWindowDays    Int      @default(30) @map("no_show_window_days") @db.SmallInt
+  noShowBlockDays     Int      @default(7) @map("no_show_block_days") @db.SmallInt
+  /// [{ "from": "2027-01-04", "to": "2027-01-22", "maxMinutesPerDay": 240 }] — exam-period overrides.
+  examPeriods         Json     @default("[]") @map("exam_periods")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@map("library_rules")
+}
+
+enum LibraryReservationStatus {
+  BOOKED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  /// Not checked in within the grace period → seat released automatically (counts as no-show).
+  RELEASED_NO_SHOW
+}
+
+enum CheckinMethod {
+  QR
+  STAFF
+}
+
+/// Time-range booking of a resource. Overlaps are impossible: an exclusion constraint on
+/// (resource_id, tstzrange(starts_at, ends_at)) for active statuses (hand-written in the migration).
+model LibraryReservation {
+  id             String                   @id @default(uuid(7)) @db.Uuid
+  resourceId     String                   @map("resource_id") @db.Uuid
+  unitId         String                   @map("unit_id") @db.Uuid
+  userId         String                   @map("user_id") @db.Uuid
+  startsAt       DateTime                 @map("starts_at") @db.Timestamptz(3)
+  endsAt         DateTime                 @map("ends_at") @db.Timestamptz(3)
+  status         LibraryReservationStatus @default(BOOKED)
+  code           String
+  idempotencyKey String?                  @map("idempotency_key")
+  checkedInAt    DateTime?                @map("checked_in_at") @db.Timestamptz(3)
+  checkinMethod  CheckinMethod?           @map("checkin_method")
+  checkinStaffId String?                  @map("checkin_staff_id") @db.Uuid
+  releasedAt     DateTime?                @map("released_at") @db.Timestamptz(3)
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  resource LibraryResource @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, idempotencyKey])
+  @@index([unitId, startsAt])
+  @@index([userId, startsAt])
+  @@index([status, startsAt])
+  @@map("library_reservations")
 }

@@ -37,6 +37,7 @@
 | K-030 | 2026-12-07 | Panel girişi: argon2id, zorunlu TOTP (RFC 6238, şifreli sır), 10 kurtarma kodu, 5 hatada 15 dk kilit | ✅ |
 | K-031 | 2026-12-07 | Randevu: korumalı tek UPDATE ile kapasite, kullanıcı başına advisory lock, Idempotency-Key zorunlu; varsayılan kurallar | 🟡 |
 | K-032 | 2026-12-07 | Push: `PushSender` soyutlaması (şimdilik log), FCM Firebase projesi açılınca; telefonla randevuda minimal hesap | 🟡 |
+| K-033 | 2026-12-07 | Kütüphane: kaynak başına zaman aralığı rezervasyonu, PostgreSQL exclusion constraint, kurallar tabloda | 🟡 |
 
 ---
 
@@ -274,4 +275,12 @@ KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar g
 - `UserNotifier`: kullanıcının tercihlerine uyar (K-029); kullanıcının kendi işiyle ilgili zorunlu bildirimler (birim randevusunu iptal etti, kapanış) tercihten bağımsız gider. Push hatası iş işlemini geri almaz.
 - **Telefonla / gişede randevu (§9):** personel numarayı girer; numara kayıtlıysa o hesap, değilse ad + numaradan oluşan **minimal hesap** açılır (OTP yok, KVKK onayı yok). Kişi uygulamaya hiç girmeyebilir; birim aydınlatmayı sözlü/basılı yapar (belediye ile netleşecek). Kişi sonra aynı numarayla girerse randevularını görür ve KVKK onayı istenir. Aynı kurallar ve atomiklik geçerli; `channel = PHONE`, `created_by_id` personel.
 - **Kapanış (slot_exceptions):** kayıt + çakışan slotların kapatılması + randevuların `CANCELLED_BY_UNIT` yapılması tek işlemde; ardından her etkilenen vatandaşa push. Yeniden planlama önerisi: bildirim uygulamada randevu ekranına götürür (ayrı "öneri" uç noktası şimdilik yok).
+
+### K-033 — Kütüphane rezervasyonu (§6.3.1) 🟡
+- **Model:** masa/oda/etkinlik `library_resources`; rezervasyon `library_reservations` (kaynak + `[starts_at, ends_at)`). §4'teki "`appointment_slots.resource_id`" önerisi yerine ayrı tablo seçildi: masa rezervasyonu önceden üretilmiş slot değil, serbest seçilen (yarım saatlik dilimlere hizalı) zaman aralığıdır; ayrıca check-in/serbest bırakma yaşam döngüsü randevudan farklıdır. `appointment_checkins` yerine check-in alanları rezervasyonun üzerinde.
+- **Çakışma yok, veritabanı garantisi:** `EXCLUDE USING gist (resource_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE status IN (BOOKED, CHECKED_IN)` (btree_gist). Ekleme `ON CONFLICT DO NOTHING` ile yapılır; "bana en uygun masa" yarışı kaybedince sıradaki boş masayı dener. Test: aynı masaya 200 eşzamanlı deneme → 1; 9 boş masaya 30 kişi → 9 farklı masa.
+- **Kurallar** (`library_rules`, panelden): açılış 09:00–24:00 ve QR penceresi −5/+15 dk yayımlanmış kurallardan (K-023); yarım saatlik dilim, tek seferde en çok 180 dk, günde en çok 360 dk, bugün + yarın, 30 günde 3 "gelmedi" → 7 gün kısıt **varsayım** (`TODO(VERİ)`: kütüphaneden teyit). Sınav dönemi (`exam_periods`) günlük/blok sınırlarını daraltabilir.
+- **Otomatik serbest bırakma:** her dakika; başlangıçtan 15 dk sonra hâlâ check-in yoksa `RELEASED_NO_SHOW` (masa boşalır, ceza sayacına girer). Erken çıkış: vatandaş "bırak" der, kalan süre serbest kalır.
+- **Check-in:** kapıdaki tablet / görevli paneli QR'ı okur (`LIBRARY_STAFF`, birim kapsamı). Masadan 15 dk uzaklaşma kuralı fiziksel denetimdir, uygulamada yok.
+- **Henüz yok:** mevcut rezervasyon sisteminden üye/rezervasyon içe aktarma (sağlayıcı/API bilinmiyor, K-023), Koha kitap ayırtma adapter'ı (API erişimi bekleniyor), etkinlik kontenjanlı kayıt, 12–17 yaş politikası (K-014: hesaplar 18+).
 

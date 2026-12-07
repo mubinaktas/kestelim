@@ -1672,6 +1672,485 @@
           "admin-appointments"
         ]
       }
+    },
+    "/api/v1/library/units/{unitId}/resources": {
+      "get": {
+        "operationId": "LibraryController_resources",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Desks / rooms with seat-map coordinates",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/units/{unitId}/availability": {
+      "get": {
+        "operationId": "LibraryController_availability",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "startMinute",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": 600,
+              "type": "number"
+            }
+          },
+          {
+            "name": "endMinute",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": 720,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/units/{unitId}/occupancy": {
+      "get": {
+        "operationId": "LibraryController_occupancy",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Home card: occupied / total desks right now",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/reservations": {
+      "post": {
+        "operationId": "LibraryController_reserve",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReserveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reserve a desk/room; omit resourceId for the best free desk",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/reservations/mine": {
+      "get": {
+        "operationId": "LibraryController_mine",
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/reservations/{id}": {
+      "get": {
+        "operationId": "LibraryController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/reservations/{id}/release": {
+      "post": {
+        "operationId": "LibraryController_release",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel before the start, or free the rest of the block when leaving early",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/check-in": {
+      "post": {
+        "operationId": "AdminLibraryController_checkIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryCheckInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Door tablet / desk: scan the reservation QR (−5/+15 min window)",
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/units/{unitId}/reservations": {
+      "get": {
+        "operationId": "AdminLibraryController_day",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/units/{unitId}/rules": {
+      "get": {
+        "operationId": "AdminLibraryController_rules",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      },
+      "put": {
+        "operationId": "AdminLibraryController_putRules",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryRulesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/units/{unitId}/resources": {
+      "get": {
+        "operationId": "AdminLibraryController_resources",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      },
+      "post": {
+        "operationId": "AdminLibraryController_addResources",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResourcesBulkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/resources/{id}": {
+      "patch": {
+        "operationId": "AdminLibraryController_updateResource",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateResourceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
     }
   },
   "info": {
@@ -2934,6 +3413,239 @@
           "phone",
           "slotId"
         ]
+      },
+      "ReserveDto": {
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string",
+            "description": "Library unit; required when resourceId is omitted"
+          },
+          "resourceId": {
+            "type": "string",
+            "description": "Omit to get the best free desk"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-08"
+          },
+          "startMinute": {
+            "type": "number",
+            "example": 600
+          },
+          "endMinute": {
+            "type": "number",
+            "example": 720
+          },
+          "features": {
+            "example": [
+              "POWER"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "zone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "startMinute",
+          "endMinute"
+        ]
+      },
+      "LibraryCheckInDto": {
+        "type": "object",
+        "properties": {
+          "qrPayload": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "qrPayload"
+        ]
+      },
+      "ExamPeriodDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "maxMinutesPerDay": {
+            "type": "number"
+          },
+          "maxBlockMinutes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "LibraryRulesDto": {
+        "type": "object",
+        "properties": {
+          "openMinute": {
+            "type": "number"
+          },
+          "closeMinute": {
+            "type": "number"
+          },
+          "slotGranularityMin": {
+            "type": "number"
+          },
+          "maxBlockMinutes": {
+            "type": "number"
+          },
+          "maxMinutesPerDay": {
+            "type": "number"
+          },
+          "bookAheadDays": {
+            "type": "number"
+          },
+          "checkinEarlyMinutes": {
+            "type": "number"
+          },
+          "checkinGraceMinutes": {
+            "type": "number"
+          },
+          "noShowLimit": {
+            "type": "number"
+          },
+          "noShowWindowDays": {
+            "type": "number"
+          },
+          "noShowBlockDays": {
+            "type": "number"
+          },
+          "examPeriods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamPeriodDto"
+            }
+          }
+        },
+        "required": [
+          "openMinute",
+          "closeMinute",
+          "slotGranularityMin",
+          "maxBlockMinutes",
+          "maxMinutesPerDay",
+          "bookAheadDays",
+          "checkinEarlyMinutes",
+          "checkinGraceMinutes",
+          "noShowLimit",
+          "noShowWindowDays",
+          "noShowBlockDays",
+          "examPeriods"
+        ]
+      },
+      "ResourceDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "DESK",
+              "ROOM",
+              "EVENT"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Masa 12"
+          },
+          "zone": {
+            "type": "string",
+            "example": "Üst okuma salonu"
+          },
+          "floor": {
+            "type": "number"
+          },
+          "capacity": {
+            "type": "number",
+            "default": 1
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "layoutX": {
+            "type": "number"
+          },
+          "layoutY": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ]
+      },
+      "ResourcesBulkDto": {
+        "type": "object",
+        "properties": {
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceDto"
+            }
+          }
+        },
+        "required": [
+          "resources"
+        ]
+      },
+      "UpdateResourceDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "DESK",
+              "ROOM",
+              "EVENT"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Masa 12"
+          },
+          "zone": {
+            "type": "string",
+            "example": "Üst okuma salonu"
+          },
+          "floor": {
+            "type": "number"
+          },
+          "capacity": {
+            "type": "number",
+            "default": 1
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "layoutX": {
+            "type": "number"
+          },
+          "layoutY": {
+            "type": "number"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
       }
     }
   }

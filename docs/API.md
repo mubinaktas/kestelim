@@ -51,6 +51,12 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 | `NO_SHOW_TOO_EARLY` | 409 | Panel: saat gelmeden "gelmedi" işaretlenemez |
 | `UNIT_NAME_TAKEN` | 409 | Panel: aynı adla birim/hizmet var |
 | `INVALID_TEMPLATE` / `INVALID_BOOKING_RULES` | 400 | Panel: şablon ya da kural geçersiz |
+| `LIBRARY_WINDOW_INVALID` | 400 | Kütüphane: saat aralığı kurallara uymuyor (`details.problem`) |
+| `LIBRARY_DAY_NOT_OPEN` | 409 | Kütüphane: gün henüz açılmadı / geçmiş saat |
+| `LIBRARY_RESOURCE_TAKEN` · `LIBRARY_NO_FREE_RESOURCE` | 409 | Kütüphane: masa dolu / uygun boş masa yok |
+| `LIBRARY_DAILY_LIMIT` · `LIBRARY_OVERLAP` | 409 | Kütüphane: günlük süre doldu / aynı saatte başka rezervasyon |
+| `LIBRARY_BLOCKED` | 403 | Kütüphane: art arda gelmeme kısıtı |
+| `LIBRARY_CHECKIN_WINDOW` | 409 | Kütüphane: check-in penceresi dışında |
 | `REFRESH_INVALID` | 401 | Yenileme jetonu geçersiz/süresi dolmuş |
 | `REFRESH_REUSED` | 401 | Döndürülmüş jeton tekrar kullanıldı → tüm oturum ailesi iptal |
 
@@ -153,4 +159,20 @@ Başkasının randevusu her uçta **404** döner (IDOR testi: `appointments.int.
 | POST | `/api/v1/admin/appointments` | masa rolleri | Telefonla randevu `{ phone, fullName?, slotId }` + `Idempotency-Key` (K-032) |
 
 Masa rolleri: STAFF, UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN — hepsi birim kapsamıyla (K-026). Tüm yazma uçları `audit_logs`'a yazılır.
+
+## Kütüphane (Faz 2, §6.3.1, K-033)
+
+| Yöntem | Yol | Erişim | Açıklama |
+|---|---|---|---|
+| GET | `/api/v1/library/units/{unitId}/resources` | herkese açık | Masalar/odalar + koltuk haritası koordinatları |
+| GET | `/api/v1/library/units/{unitId}/availability?date=&startMinute=&endMinute=` | herkese açık | Pencere için boş/dolu |
+| GET | `/api/v1/library/units/{unitId}/occupancy` | herkese açık | Ana sayfa kartı: dolu/toplam masa |
+| POST | `/api/v1/library/reservations` | vatandaş | `{ resourceId? \| unitId, date, startMinute, endMinute, features?, zone? }` + `Idempotency-Key`; `resourceId` yoksa en uygun boş masa |
+| GET | `/api/v1/library/reservations/mine` · `/{id}` | sahibi | `qrPayload` içerir |
+| POST | `/api/v1/library/reservations/{id}/release` | sahibi | Başlamadan: iptal; başladıktan sonra: kalan süreyi bırak |
+| POST | `/api/v1/admin/library/check-in` | LIBRARY_STAFF+ | `{ qrPayload }` (−5/+15 dk) |
+| GET | `/api/v1/admin/library/units/{unitId}/reservations?date=` | LIBRARY_STAFF+ | Günlük liste |
+| GET · PUT | `/api/v1/admin/library/units/{unitId}/rules` | LIBRARY_STAFF+ | Kurallar, sınav dönemleri |
+| GET · POST | `/api/v1/admin/library/units/{unitId}/resources` | LIBRARY_STAFF+ | Toplu masa/oda ekleme |
+| PATCH | `/api/v1/admin/library/resources/{id}` | LIBRARY_STAFF+ | |
 
