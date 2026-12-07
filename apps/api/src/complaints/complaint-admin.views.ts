@@ -2,6 +2,7 @@ import { isOpen } from './complaint-status';
 import type { StaffComplaintDetail } from './complaint-admin.service';
 import type { CitizenContact } from './complaint.repositories';
 import type { ComplaintEventRecord, ComplaintRecord } from './complaint.types';
+import type { MediaView } from './media/complaint-media.service';
 
 export type StaffComplaintView = ComplaintRecord & { slaBreached: boolean };
 
@@ -21,6 +22,7 @@ export interface StaffEventView {
 export interface StaffComplaintDetailView {
   complaint: StaffComplaintView;
   timeline: StaffEventView[];
+  photos: MediaView[];
   citizen: CitizenContact | null;
 }
 
@@ -35,6 +37,7 @@ export function staffDetailView(d: StaffComplaintDetail, now: Date): StaffCompla
       payload: e.payload,
       createdAt: e.createdAt,
     })),
+    photos: d.media,
     citizen: d.citizen,
   };
 }

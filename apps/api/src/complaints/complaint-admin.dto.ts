@@ -112,3 +112,9 @@ export class MergeDto {
   @IsUUID()
   intoId!: string;
 }
+
+export class PhotoKindQueryDto {
+  @ApiProperty({ enum: ['BEFORE', 'AFTER'], description: 'Çözüm öncesi / sonrası' })
+  @IsIn(['BEFORE', 'AFTER'])
+  kind!: 'BEFORE' | 'AFTER';
+}

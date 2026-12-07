@@ -1,5 +1,20 @@
-import { Body, Controller, Get, Header, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UploadedFiles,
+  UseInterceptors,
+} from '@nestjs/common';
+import { ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { photoUpload } from './complaint.controller';
+import type { UploadedFile } from './media/complaint-media.service';
 import { Audit } from '../audit/audit.interceptor';
 import { CurrentPrincipal, Principal, StaffAuth } from '../authz';
 import { Clock } from '../common/clock';
@@ -8,6 +23,7 @@ import {
   InboxQueryDto,
   MergeDto,
   ModerationDecisionDto,
+  PhotoKindQueryDto,
   PriorityDto,
   StatusChangeDto,
   TextDto,
@@ -72,6 +88,21 @@ export class ComplaintAdminController {
   @ApiOperation({ summary: 'Vatandaşa yanıt ("Belediye" imzasıyla)' })
   async reply(@CurrentPrincipal() p: Principal, @Param('id', Id()) id: string, @Body() body: TextDto) {
     return staffDetailView(await this.service.reply(p, id, body.text), this.clock.now());
+  }
+
+  @Post(':id/photos')
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(photoUpload())
+  @ApiConsumes('multipart/form-data')
+  @Audit({ action: 'COMPLAINT_PHOTOS_ADDED', entity: 'complaint', idParam: 'id', includeBody: false })
+  @ApiOperation({ summary: 'Çözüm öncesi / sonrası fotoğraf (vatandaşa görünür)' })
+  async photos(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', Id()) id: string,
+    @Query() q: PhotoKindQueryDto,
+    @UploadedFiles() files: UploadedFile[] | undefined,
+  ) {
+    return staffDetailView(await this.service.addPhotos(p, id, q.kind, files), this.clock.now());
   }
 
   @Post(':id/notes')

@@ -75,12 +75,13 @@ Ayrıntılı kurallar: KARARLAR K-041. Vatandaş uçları `CitizenAuth` ister; b
 | Yöntem | Yol | Açıklama |
 |---|---|---|
 | GET | `/api/v1/complaint-categories` | Girişsiz. Konular + `redirect` (başka kurum) + `emergencyNotice` (112) |
-| POST | `/api/v1/complaints` | `Idempotency-Key` başlığı zorunlu. 201 yeni, 200 aynı anahtarla tekrar. Gövde JSON (fotoğraflı çok parçalı gönderim sonraki dilimde) |
+| POST | `/api/v1/complaints` | `Idempotency-Key` başlığı zorunlu. 201 yeni, 200 aynı anahtarla tekrar. JSON ya da çok parçalı form (`photos` ≤5); yanıtta `photoUploadFailed` |
 | GET | `/api/v1/complaints/mine?page=&pageSize=` | Bildirimlerim, yeniden eskiye |
 | GET | `/api/v1/complaints/{trackingNo}` | Ayrıntı + zaman çizelgesi + `actions` (canComment/canRate/canReopen) |
 | POST | `/api/v1/complaints/{id}/comments` | `{ text }` ek bilgi |
 | POST | `/api/v1/complaints/{id}/rate` | `{ score: 1-5, note? }` yalnızca `RESOLVED`; bildirimi kapatır |
 | POST | `/api/v1/complaints/{id}/reopen` | `{ reason }` yalnızca `RESOLVED`, 14 gün içinde, en çok 3 kez |
+| POST | `/api/v1/complaints/{id}/photos` | Çok parçalı `photos` (JPEG/PNG/WebP, ≤8 MB, bildirim başına ≤5); EXIF/GPS sunucuda silinir (K-046) |
 | POST | `/api/v1/complaints/precheck` | `{ title, description }` → `{ flagged, reasons, messages }` (kaydetmez; K-042) |
 | GET | `/api/v1/complaints/similar?categoryId=&lat=&lng=` | 150 m / 14 gün içindeki benzer açık bildirimler, kişisel bilgisiz (K-043) |
 | POST | `/api/v1/complaints/{id}/support` | "Ben de yaşıyorum" → `{ supportCount, alreadySupported }` |
@@ -105,6 +106,7 @@ Ayrıntılı kurallar: KARARLAR K-041. Vatandaş uçları `CitizenAuth` ister; b
 | POST | `/admin/complaints/{id}/status` | STAFF+ | `{ to, message? }` — RESOLVED/REJECTED için `message` zorunlu |
 | POST | `/admin/complaints/{id}/replies` | STAFF+ | `{ text }` vatandaşa yanıt |
 | POST | `/admin/complaints/{id}/notes` | STAFF+ | `{ text }` iç not |
+| POST | `/admin/complaints/{id}/photos?kind=BEFORE\|AFTER` | STAFF+ | Çözüm öncesi/sonrası fotoğraf (vatandaşa görünür) |
 | POST | `/admin/complaints/{id}/priority` | müdür+ | `{ priority }` |
 | POST | `/admin/complaints/{id}/moderation` | müdür+ | `{ decision: APPROVE\|HIDE, message? }` |
 | POST | `/admin/complaints/{id}/merge` | müdür+ | `{ intoId }` yinelenen bildirimi birleştir |
@@ -113,6 +115,7 @@ Ayrıntılı kurallar: KARARLAR K-041. Vatandaş uçları `CitizenAuth` ister; b
 | POST | `/admin/complaint-reply-templates` | müdür+ | `{ title, body, unitId?, categoryId? }` (ortak şablon: ADMIN) |
 | PATCH | `/admin/complaint-reply-templates/{id}` | müdür+ | Düzenle / `active: false` ile arşivle |
 
-Yeni hata kodları: `COMPLAINT_ASSIGNEE_INVALID` (400), `COMPLAINT_MESSAGE_REQUIRED` (400).
+Yeni hata kodları: `COMPLAINT_ASSIGNEE_INVALID` (400), `COMPLAINT_MESSAGE_REQUIRED` (400), `MEDIA_TYPE_UNSUPPORTED` (415),
+`MEDIA_TOO_LARGE` (413), `MEDIA_LIMIT_REACHED` (409), `MEDIA_UNAVAILABLE` (503).
 
 SLA taraması (K-045): `npm run complaints:sweep -w apps/api` — yükseltme (müdür → yönetim) ve 14 günlük otomatik kapanış.

@@ -1,5 +1,21 @@
-import { Body, Controller, Get, Header, Headers, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
-import { ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Headers,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  Res,
+  UploadedFiles,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { ApiConsumes, ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { CitizenAuth, CurrentPrincipal, Principal } from '../authz';
 import { ApiError } from '../common/api-error';
@@ -20,6 +36,7 @@ import {
 } from './complaint.dto';
 import { ComplaintService, SimilarComplaint } from './complaint.service';
 import { COMPLAINT_TEXTS_TR } from './complaint.texts.tr';
+import { MAX_PHOTOS_PER_KIND, MAX_UPLOAD_BYTES, UploadedFile } from './media/complaint-media.service';
 import {
   CategoryListView,
   citizenComplaintView,
@@ -28,6 +45,12 @@ import {
   categoryListView,
   citizenDetailView,
 } from './complaint.views';
+
+/** Multipart field `photos`: at most 5 files of at most 8 MB each, read into memory only. */
+export const photoUpload = () =>
+  FilesInterceptor('photos', MAX_PHOTOS_PER_KIND, {
+    limits: { fileSize: MAX_UPLOAD_BYTES, files: MAX_PHOTOS_PER_KIND, fields: 20, fieldSize: 16 * 1024 },
+  });
 
 /** Client-generated retry key: 8–128 URL-safe characters (a UUID is ideal). */
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{8,128}$/;
@@ -47,7 +70,12 @@ export class ComplaintController {
 
   @Post('complaints')
   @CitizenAuth()
-  @ApiOperation({ summary: 'Şikayet / talep / öneri gönder (takip numarası döner)' })
+  @UseInterceptors(photoUpload())
+  @ApiConsumes('application/json', 'multipart/form-data')
+  @ApiOperation({
+    summary: 'Şikayet / talep / öneri gönder (takip numarası döner)',
+    description: 'JSON ya da çok parçalı form; çok parçalıda en çok 5 fotoğraf `photos` alanında (JPEG/PNG/WebP, 8 MB).',
+  })
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Same key on retry → same complaint, 200' })
   @ApiCreatedResponse({ type: CitizenComplaintDetailDto })
   @ApiOkResponse({ type: CitizenComplaintDetailDto, description: 'Retry of an already accepted submission' })
@@ -55,12 +83,33 @@ export class ComplaintController {
     @CurrentPrincipal() p: Principal,
     @Headers('idempotency-key') key: string | undefined,
     @Body() body: CreateComplaintDto,
+    @UploadedFiles() files: UploadedFile[] | undefined,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<CitizenComplaintDetailView> {
+  ): Promise<CitizenComplaintDetailView & { photoUploadFailed: boolean }> {
     if (!key || !IDEMPOTENCY_KEY.test(key)) throw new ApiError('IDEMPOTENCY_KEY_REQUIRED', HttpStatus.BAD_REQUEST);
-    const { complaint, created } = await this.complaints.create(p, { kind: body.kind ?? 'COMPLAINT', ...body }, key);
+    const { complaint, created, photoUploadFailed } = await this.complaints.create(
+      p,
+      { kind: body.kind ?? 'COMPLAINT', ...body },
+      key,
+      files,
+    );
     res.status(created ? HttpStatus.CREATED : HttpStatus.OK);
-    return citizenDetailView(await this.complaints.detailForCitizen(p, complaint.trackingNo));
+    return { ...citizenDetailView(await this.complaints.detailForCitizen(p, complaint.trackingNo)), photoUploadFailed };
+  }
+
+  @Post('complaints/:id/photos')
+  @CitizenAuth()
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(photoUpload())
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Bildirime fotoğraf ekle (en çok 5; konum bilgisi sunucuda silinir)' })
+  @ApiOkResponse({ type: CitizenComplaintDetailDto })
+  async photos(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @UploadedFiles() files: UploadedFile[] | undefined,
+  ): Promise<CitizenComplaintDetailView> {
+    return citizenDetailView(await this.complaints.addPhotos(p, id, files));
   }
 
   @Post('complaints/precheck')

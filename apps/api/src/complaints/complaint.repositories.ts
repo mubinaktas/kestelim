@@ -1,4 +1,6 @@
 import type {
+  ComplaintMediaKind,
+  ComplaintMediaRecord,
   ComplaintCategoryRecord,
   ComplaintEventRecord,
   ComplaintKind,
@@ -163,6 +165,13 @@ export abstract class ComplaintRepository {
 
   /** RESOLVED complaints resolved before `before`, oldest first. */
   abstract findResolvedBefore(before: Date, take: number): Promise<ComplaintRecord[]>;
+
+  abstract addMedia(
+    data: Omit<ComplaintMediaRecord, 'id' | 'scanStatus' | 'createdAt'>,
+    event: NewComplaintEvent | null,
+  ): Promise<ComplaintMediaRecord>;
+  abstract listMedia(complaintId: string): Promise<ComplaintMediaRecord[]>;
+  abstract countMedia(complaintId: string, kind: ComplaintMediaKind): Promise<number>;
 
   /** Which of `complaintIds` this citizen already supported. */
   abstract supportedBy(userId: string, complaintIds: string[]): Promise<Set<string>>;

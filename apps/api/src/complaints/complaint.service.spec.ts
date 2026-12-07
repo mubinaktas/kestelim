@@ -56,7 +56,7 @@ describe('ComplaintService (citizen side)', () => {
     it('returns the first complaint when the same Idempotency-Key is retried', async () => {
       const first = await service.create(ALI, input(), 'retry-key-1');
       const again = await service.create(ALI, input({ title: '[ÖRNEK] farklı başlık' }), 'retry-key-1');
-      expect(again).toEqual({ complaint: first.complaint, created: false });
+      expect(again).toEqual({ complaint: first.complaint, created: false, photoUploadFailed: false });
       expect(repo.complaints).toHaveLength(1);
       // Another citizen may use the same key without colliding.
       expect((await service.create(AYSE, input(), 'retry-key-1')).created).toBe(true);

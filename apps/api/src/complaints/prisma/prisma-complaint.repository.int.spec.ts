@@ -158,4 +158,17 @@ describeDb('PrismaComplaintRepository on real PostgreSQL', () => {
     await templates.update(own.id, { active: false });
     expect((await templates.list(null)).map((t) => t.id)).toEqual([shared.id]);
   });
+
+  it('stores media rows with their timeline event in one transaction', async () => {
+    const { complaint } = await repo.create(data('media-key-1'), 2042, created);
+    const media = await repo.addMedia(
+      { complaintId: complaint.id, kind: 'CITIZEN', fileKey: 'complaints/x/1.jpg', mime: 'image/jpeg', size: 10, width: 16, height: 12, uploadedBy: userId },
+      { actorId: userId, type: 'MEDIA_ADDED', payload: { author: 'CITIZEN', count: 1 }, visibleToCitizen: true },
+    );
+    expect(media).toMatchObject({ scanStatus: 'PENDING', kind: 'CITIZEN', width: 16 });
+    expect(await repo.countMedia(complaint.id, 'CITIZEN')).toBe(1);
+    expect(await repo.countMedia(complaint.id, 'AFTER')).toBe(0);
+    expect((await repo.listMedia(complaint.id)).map((m) => m.id)).toEqual([media.id]);
+    expect((await repo.listEvents(complaint.id, { citizenVisibleOnly: true })).map((e) => e.type)).toEqual(['CREATED', 'MEDIA_ADDED']);
+  });
 });

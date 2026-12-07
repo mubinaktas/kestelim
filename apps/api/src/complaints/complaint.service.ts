@@ -1,4 +1,4 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { assertOwner, Principal } from '../authz';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
@@ -14,6 +14,7 @@ import type {
 } from './complaint.types';
 import { OPEN_STATUSES } from './complaint-status';
 import { distanceMeters } from './geo';
+import { ComplaintMediaService, MediaView, UploadedFile } from './media/complaint-media.service';
 import { moderateText, ModerationResult } from './moderation/text-moderator';
 import { isTrackingNo } from './tracking-no';
 
@@ -46,6 +47,7 @@ export interface SimilarComplaint {
 export interface CitizenComplaintDetail {
   complaint: ComplaintRecord;
   events: ComplaintEventRecord[];
+  media: MediaView[];
   actions: CitizenActions;
 }
 
@@ -58,17 +60,62 @@ export interface CitizenActions {
 
 @Injectable()
 export class ComplaintService {
+  private readonly logger = new Logger(ComplaintService.name);
+
   constructor(
     private readonly repo: ComplaintRepository,
     private readonly clock: Clock,
     @Inject(COMPLAINT_RULES) private readonly rules: ComplaintRules,
+    @Optional() private readonly media?: ComplaintMediaService,
   ) {}
 
   listCategories(): Promise<ComplaintCategoryRecord[]> {
     return this.repo.listCategories();
   }
 
+  /**
+   * Photos are validated and stripped of metadata before anything is written, so a bad file never
+   * leaves a half-created complaint. If storing them fails after the complaint was saved, the
+   * complaint stands and `photoUploadFailed` tells the app to retry via POST /complaints/{id}/photos.
+   */
   async create(
+    p: Principal,
+    input: CreateComplaintInput,
+    idempotencyKey: string,
+    files?: UploadedFile[],
+  ): Promise<{ complaint: ComplaintRecord; created: boolean; photoUploadFailed: boolean }> {
+    const images = files?.length ? this.requireMedia().prepare(files) : [];
+    const result = await this.createRecord(p, input, idempotencyKey);
+    let photoUploadFailed = false;
+    if (result.created && images.length > 0) {
+      try {
+        await this.requireMedia().attach(result.complaint.id, images, 'CITIZEN', p.userId, 'CITIZEN');
+      } catch (err) {
+        photoUploadFailed = true;
+        this.logger.warn(
+          `photo upload failed for complaint=${result.complaint.trackingNo}: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    }
+    return { ...result, photoUploadFailed };
+  }
+
+  /** Add photos later (offline queue retry, or "Ek bilgi ekle"). */
+  async addPhotos(p: Principal, id: string, files: UploadedFile[] | undefined): Promise<CitizenComplaintDetail> {
+    const complaint = await this.owned(p, id);
+    if (!this.actions(complaint).canComment) throw new ApiError('COMPLAINT_STATE_INVALID', HttpStatus.CONFLICT);
+    const images = this.requireMedia().prepare(files);
+    if (images.length === 0) throw new ApiError('VALIDATION_FAILED', HttpStatus.BAD_REQUEST, { fields: ['photos'] });
+    await this.requireMedia().attach(complaint.id, images, 'CITIZEN', p.userId, 'CITIZEN');
+    return this.detail(complaint);
+  }
+
+  private requireMedia(): ComplaintMediaService {
+    if (!this.media) throw new ApiError('MEDIA_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE);
+    return this.media;
+  }
+
+  private async createRecord(
     p: Principal,
     input: CreateComplaintInput,
     idempotencyKey: string,
@@ -297,8 +344,11 @@ export class ComplaintService {
   }
 
   private async detail(complaint: ComplaintRecord): Promise<CitizenComplaintDetail> {
-    const events = await this.repo.listEvents(complaint.id, { citizenVisibleOnly: true });
-    return { complaint, events, actions: this.actions(complaint) };
+    const [events, media] = await Promise.all([
+      this.repo.listEvents(complaint.id, { citizenVisibleOnly: true }),
+      this.media ? this.media.views(complaint.id) : Promise.resolve([]),
+    ]);
+    return { complaint, events, media, actions: this.actions(complaint) };
   }
 
   private withinReopenWindow(c: ComplaintRecord, now: Date): boolean {

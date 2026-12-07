@@ -1,5 +1,6 @@
 import { isOpen } from './complaint-status';
 import { COMPLAINT_TEXTS_TR } from './complaint.texts.tr';
+import type { MediaView } from './media/complaint-media.service';
 import type { CitizenActions, CitizenComplaintDetail } from './complaint.service';
 import type {
   ComplaintCategoryRecord,
@@ -126,6 +127,7 @@ export function citizenEventView(e: ComplaintEventRecord): CitizenEventView {
 export interface CitizenComplaintDetailView {
   complaint: CitizenComplaintView;
   timeline: CitizenEventView[];
+  photos: MediaView[];
   actions: CitizenActions;
 }
 
@@ -133,6 +135,7 @@ export function citizenDetailView(d: CitizenComplaintDetail): CitizenComplaintDe
   return {
     complaint: citizenComplaintView(d.complaint),
     timeline: d.events.filter((e) => e.visibleToCitizen).map(citizenEventView),
+    photos: d.media,
     actions: d.actions,
   };
 }

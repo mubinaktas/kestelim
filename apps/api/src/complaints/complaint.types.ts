@@ -117,3 +117,20 @@ export interface NewComplaintEvent {
   payload: ComplaintEventPayload;
   visibleToCitizen: boolean;
 }
+
+export type ComplaintMediaKind = 'CITIZEN' | 'BEFORE' | 'AFTER';
+export type MediaScanStatus = 'PENDING' | 'CLEAN' | 'INFECTED' | 'FAILED';
+
+export interface ComplaintMediaRecord {
+  id: string;
+  complaintId: string;
+  kind: ComplaintMediaKind;
+  fileKey: string;
+  mime: string;
+  size: number;
+  width: number | null;
+  height: number | null;
+  scanStatus: MediaScanStatus;
+  uploadedBy: string | null;
+  createdAt: Date;
+}

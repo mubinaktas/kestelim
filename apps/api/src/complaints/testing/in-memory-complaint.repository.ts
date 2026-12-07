@@ -12,6 +12,8 @@ import {
 } from '../complaint.repositories';
 import { OPEN_STATUSES } from '../complaint-status';
 import type {
+  ComplaintMediaKind,
+  ComplaintMediaRecord,
   ComplaintCategoryRecord,
   ComplaintEventRecord,
   ComplaintRecord,
@@ -263,6 +265,26 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
         .slice(0, take)
         .map(strip),
     );
+  }
+
+  readonly media: ComplaintMediaRecord[] = [];
+
+  addMedia(
+    data: Omit<ComplaintMediaRecord, 'id' | 'scanStatus' | 'createdAt'>,
+    event: NewComplaintEvent | null,
+  ): Promise<ComplaintMediaRecord> {
+    const row: ComplaintMediaRecord = { id: randomUUID(), scanStatus: 'PENDING', createdAt: this.clock.now(), ...data };
+    this.media.push(row);
+    if (event) this.pushEvent(data.complaintId, event);
+    return Promise.resolve({ ...row });
+  }
+
+  listMedia(complaintId: string): Promise<ComplaintMediaRecord[]> {
+    return Promise.resolve(this.media.filter((m) => m.complaintId === complaintId).map((m) => ({ ...m })));
+  }
+
+  countMedia(complaintId: string, kind: ComplaintMediaKind): Promise<number> {
+    return Promise.resolve(this.media.filter((m) => m.complaintId === complaintId && m.kind === kind).length);
   }
 
   supportedBy(userId: string, complaintIds: string[]): Promise<Set<string>> {

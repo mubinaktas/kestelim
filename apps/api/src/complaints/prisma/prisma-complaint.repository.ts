@@ -14,6 +14,8 @@ import {
 } from '../complaint.repositories';
 import { OPEN_STATUSES } from '../complaint-status';
 import type {
+  ComplaintMediaKind,
+  ComplaintMediaRecord,
   ComplaintCategoryRecord,
   ComplaintEventPayload,
   ComplaintEventRecord,
@@ -371,6 +373,29 @@ export class PrismaComplaintRepository extends ComplaintRepository {
       take,
     });
     return rows.map(toRecord);
+  }
+
+  async addMedia(
+    data: Omit<ComplaintMediaRecord, 'id' | 'scanStatus' | 'createdAt'>,
+    event: NewComplaintEvent | null,
+  ): Promise<ComplaintMediaRecord> {
+    return this.prisma.$transaction(async (tx) => {
+      const row = await tx.complaintMedia.create({ data, omit: { thumbKey: true, updatedAt: true } });
+      if (event) await tx.complaintEvent.create({ data: { complaintId: data.complaintId, ...eventData(event) } });
+      return row;
+    });
+  }
+
+  listMedia(complaintId: string): Promise<ComplaintMediaRecord[]> {
+    return this.prisma.complaintMedia.findMany({
+      where: { complaintId },
+      omit: { thumbKey: true, updatedAt: true },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+  }
+
+  countMedia(complaintId: string, kind: ComplaintMediaKind): Promise<number> {
+    return this.prisma.complaintMedia.count({ where: { complaintId, kind } });
   }
 }
 

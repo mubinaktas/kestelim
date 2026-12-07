@@ -25,6 +25,10 @@ export const ERROR_MESSAGES_TR = {
   COMPLAINT_REOPEN_EXPIRED: 'Yeniden açma süresi doldu. Sorun sürüyorsa lütfen yeni bir bildirim gönderin.',
   COMPLAINT_ASSIGNEE_INVALID: 'Seçilen personel bu birimde görevli değil.',
   COMPLAINT_MESSAGE_REQUIRED: 'Bu işlem için vatandaşa bir açıklama yazmalısınız.',
+  MEDIA_TOO_LARGE: 'Fotoğraf çok büyük. Lütfen 8 MB’tan küçük bir fotoğraf seçin.',
+  MEDIA_TYPE_UNSUPPORTED: 'Bu dosya türü desteklenmiyor. Lütfen JPEG, PNG ya da WebP fotoğraf gönderin.',
+  MEDIA_LIMIT_REACHED: 'Bir bildirime en fazla 5 fotoğraf eklenebilir.',
+  MEDIA_UNAVAILABLE: 'Fotoğraf şu anda yüklenemiyor. Bildiriminiz fotoğrafsız kaydedilebilir; fotoğrafı daha sonra ekleyebilirsiniz.',
   COMPLAINT_REOPEN_LIMIT: 'Bu bildirim çok kez yeniden açıldı. Lütfen belediyeyi telefonla arayın.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;

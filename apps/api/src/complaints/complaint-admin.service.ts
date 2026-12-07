@@ -1,4 +1,4 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import type { Role } from '../auth/auth.types';
 import { assertUnitAccess, hasAllUnitsAccess, Principal, unitFilter } from '../authz';
 import { ApiError } from '../common/api-error';
@@ -7,6 +7,7 @@ import { canStaffTransition, isOpen } from './complaint-status';
 import { ComplaintNotifier } from './complaint-notifier';
 import { CitizenContact, ComplaintPatch, ComplaintRepository, ModerationView } from './complaint.repositories';
 import { COMPLAINT_TEXTS_TR } from './complaint.texts.tr';
+import { ComplaintMediaService, MediaView, UploadedFile } from './media/complaint-media.service';
 import type {
   ComplaintEventRecord,
   ComplaintPriority,
@@ -35,6 +36,7 @@ export interface InboxQuery {
 export interface StaffComplaintDetail {
   complaint: ComplaintRecord;
   events: ComplaintEventRecord[];
+  media: MediaView[];
   citizen: CitizenContact | null;
 }
 
@@ -48,6 +50,7 @@ export class ComplaintAdminService {
     private readonly repo: ComplaintRepository,
     private readonly clock: Clock,
     private readonly notifier: ComplaintNotifier,
+    @Optional() private readonly media?: ComplaintMediaService,
   ) {}
 
   async inbox(p: Principal, q: InboxQuery): Promise<{ items: ComplaintRecord[]; total: number }> {
@@ -76,11 +79,12 @@ export class ComplaintAdminService {
   /** After a successful change: the caller may no longer be in scope (moved to another unit). */
   private async build(complaint: ComplaintRecord): Promise<StaffComplaintDetail> {
     const id = complaint.id;
-    const [events, citizen] = await Promise.all([
+    const [events, citizen, media] = await Promise.all([
       this.repo.listEvents(id, { citizenVisibleOnly: false }),
       complaint.userId ? this.repo.citizenContact(complaint.userId) : Promise.resolve(null),
+      this.media ? this.media.views(id) : Promise.resolve([]),
     ]);
-    return { complaint, events, citizen };
+    return { complaint, events, media, citizen };
   }
 
   /** Route to another unit and/or a staff member of the unit. */
@@ -162,6 +166,22 @@ export class ComplaintAdminService {
       visibleToCitizen: true,
     });
     await this.notifier.notifyCitizen(c, { kind: 'REPLY' });
+    return this.build(c);
+  }
+
+  /** Before / after photos of the fix; shown to the citizen (transparency, CLAUDE.md §6.4). */
+  async addPhotos(
+    p: Principal,
+    id: string,
+    kind: 'BEFORE' | 'AFTER',
+    files: UploadedFile[] | undefined,
+  ): Promise<StaffComplaintDetail> {
+    const c = await this.load(p, id);
+    this.assertWorkable(c);
+    if (!this.media) throw new ApiError('MEDIA_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE);
+    const images = this.media.prepare(files);
+    if (images.length === 0) throw new ApiError('VALIDATION_FAILED', HttpStatus.BAD_REQUEST, { fields: ['photos'] });
+    await this.media.attach(c.id, images, kind, p.userId, 'MUNICIPALITY');
     return this.build(c);
   }
 

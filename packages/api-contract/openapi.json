@@ -172,6 +172,7 @@
     },
     "/api/v1/complaints": {
       "post": {
+        "description": "JSON ya da çok parçalı form; çok parçalıda en çok 5 fotoğraf `photos` alanında (JPEG/PNG/WebP, 8 MB).",
         "operationId": "ComplaintController_create",
         "parameters": [
           {
@@ -188,6 +189,11 @@
           "required": true,
           "content": {
             "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateComplaintDto"
+              }
+            },
+            "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/CreateComplaintDto"
               }
@@ -228,6 +234,48 @@
           }
         ],
         "summary": "Şikayet / talep / öneri gönder (takip numarası döner)",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints/{id}/photos": {
+      "post": {
+        "operationId": "ComplaintController_photos",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitizenComplaintDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bildirime fotoğraf ekle (en çok 5; konum bilgisi sunucuda silinir)",
         "tags": [
           "complaints"
         ]
@@ -926,6 +974,54 @@
           }
         ],
         "summary": "Vatandaşa yanıt (\"Belediye\" imzasıyla)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/photos": {
+      "post": {
+        "operationId": "ComplaintAdminController_photos",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "description": "Çözüm öncesi / sonrası",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BEFORE",
+                "AFTER"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Çözüm öncesi / sonrası fotoğraf (vatandaşa görünür)",
         "tags": [
           "admin · complaints"
         ]

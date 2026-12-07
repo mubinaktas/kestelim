@@ -307,3 +307,21 @@ K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda he
   alacağı (e-posta mı, panel bildirimi mi) belediyeyle netleşecek: `TODO(VERİ)`.
 - **Yanıt şablonları:** birim müdürü kendi biriminin, ADMIN ortak (birimsiz) şablonları yönetir; personel kendi birimi + ortakları
   okur. Silme yok, arşivleme (`active=false`); şablon yalnızca metin önerisidir, gönderilen yanıt yine `replies` ucundan geçer.
+
+### K-046 — Şikayet fotoğrafları: doğrulama, EXIF/GPS temizliği, depolama 🟡
+- **Kabul edilen:** JPEG, PNG, WebP; tür dosyanın **baytlarından** anlaşılır (istemcinin bildirdiği tür/dosya adı yok sayılır).
+  HEIC, GIF, SVG, PDF reddedilir (415); uygulamalar göndermeden önce JPEG'e çevirir ve sıkıştırır.
+- **Sınırlar:** dosya başına 8 MB (aşılırsa 413), istek başına ve bildirim başına en çok 5 vatandaş fotoğrafı; personelin çözüm
+  öncesi/sonrası fotoğrafları ayrıca 5'er.
+- **Metadata temizliği** (§10.2): yerel bir ayrıştırıcıyla (yerel ikili kütüphane yok) JPEG'de EXIF (GPS dahil), XMP, IPTC ve
+  yorumlar; PNG'de metin/eXIf/zaman blokları; WebP'de EXIF/XMP silinir. Piksel verisine dokunulmaz. Konum yalnızca formdaki iğneden
+  gelir. **EXIF yönü de silinir:** uygulamalar fotoğrafı dik (döndürülmüş piksellerle) yüklemeli.
+- **Depolama:** S3 API (K-019), nesneler **özel**; okumak için 10 dakikalık imzalı bağlantı. Anahtar `complaints/{şikayet-id}/{uuid}.uzantı`
+  — dosya adı ya da kişisel bilgi içermez. `STORAGE_DRIVER=disabled` iken yükleme 503 döner, şikayet fotoğrafsız gönderilebilir.
+- **Sıra:** fotoğraflar önce doğrulanır (kötü dosya şikayet kaydı oluşturmaz); şikayet kaydedildikten sonra depolama hata verirse
+  şikayet geçerli kalır, yanıtta `photoUploadFailed: true` döner ve uygulama `POST /complaints/{id}/photos` ile yeniden dener
+  (çevrimdışı kuyruk, §9). Aynı Idempotency-Key ile tekrar, fotoğrafları yeniden yüklemez.
+- **Virüs taraması (ClamAV):** her kayıt `scan_status=PENDING` başlar; tarama işi altyapı (kuyruk + ClamAV konteyneri) kurulunca
+  eklenecek. O zamana kadar panel taranmamış fotoğrafı `scanStatus` ile gösterir; `INFECTED` olanlar hiç sunulmaz.
+  Küçük önizleme (thumbnail) üretimi de aynı işe bırakıldı.
+- Bağımlılık: `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` (Apache-2.0).
