@@ -24,7 +24,7 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Kotlin 2.1 is tested against Xcode 16; newer Xcode versions on the image are not used yet.
       - name: Select Xcode 16
@@ -42,7 +42,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       # No wrapper jar is committed yet (docs/KARARLAR.md K-011) — pin the Gradle version here.
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.14.3'
       - name: Cache Kotlin/Native toolchain
@@ -83,7 +83,7 @@ jobs:
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
             build
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ios-reports
