@@ -266,6 +266,7 @@ KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar g
 - **Varsayılan kurallar** (hizmet başına `services.booking_rules` ile değiştirilebilir; belediyeyle teyit edilecek): hizmet başına 1 aktif randevu, toplam 3 aktif, aynı gün en çok 2, iptal/değişiklik başlangıçtan en geç 120 dk önce, 30 gün ileriye kadar, en az 15 dk sonrası; 90 günde 2 "gelmedi" → son gelmeyişten itibaren 30 gün yeni randevu yok (telefonla belediye yolu açık, §9).
 - **Saat dilimi:** Türkiye 2016'dan beri sabit UTC+3; yerel tarih hesapları bu ofsetle yapılır (`local-time.ts`), değişirse tek dosya değişir.
 - **Slot üretimi:** haftalık şablon (`slot_templates`) → hizmetin rezervasyon ufkuna kadar saatlik iş (advisory lock); mevcut slotlara dokunmaz, `slot_exceptions` içine slot üretmez. Halihazırda açılmış slotların istisnayla kapatılması ve etkilenen randevuların iptali + bildirimi panel diliminde.
+- **Hatırlatmalar:** 5 dakikada bir; randevuya 2–24 saat kala "yarın" hatırlatması, 0–2 saat kala "yaklaşıyor" hatırlatması. Her hatırlatma gönderilmeden önce tek `UPDATE … RETURNING` ile sahiplenilir (birden çok kopya ya da tekrar → tek gönderim). Hatırlatmayı kapatan kullanıcıya gitmez (K-029); mobil uygulama yerel bildirimle de hatırlatır.
 - **QR içeriği:** `KESTELIM:APPT:1:<randevuId>:<kod>` — kişisel veri içermez; kod okunması kolay 6 karakter (0/O, 1/I gibi karışanlar yok).
 
 ### K-032 — Bildirim gönderimi ve telefonla randevu 🟡

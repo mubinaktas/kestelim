@@ -12,6 +12,7 @@ import { AppointmentsController } from './appointments.controller';
 import { AppointmentsService } from './appointments.service';
 import { CatalogController } from './catalog.controller';
 import { CatalogService } from './catalog.service';
+import { ReminderService } from './reminder.service';
 import { SlotGenerationService } from './slot-generation.service';
 
 @Module({
@@ -29,6 +30,7 @@ import { SlotGenerationService } from './slot-generation.service';
     AppointmentsService,
     CatalogService,
     SlotGenerationService,
+    ReminderService,
     AppointmentJobsScheduler,
     AdminCatalogService,
     AdminAppointmentsService,
