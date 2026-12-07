@@ -42,9 +42,9 @@ Mobil uygulama (`apps/mobile`) Gradle ile ayrı derlenir. Derleme süreleri soru
 - **Prisma 7** + `@prisma/adapter-pg` (sürücü adaptörü). `url`, `prisma.config.ts`'te. İstemci `src/generated/prisma`'ya üretilir ve repoya girmez.
 - **TypeScript 5.9** sabit. TS 7 (yerel derleyici) NestJS'in `emitDecoratorMetadata` ihtiyacıyla doğrulanana kadar beklenir.
 - **Node 24 LTS** (CI), yerelde 24+.
-- Dependabot NestJS 12 ve TypeScript 7 ana sürümlerini önermez (`.github/dependabot.yml` ignore). Geçiş bilinçli yapılır.
+- Dependabot NestJS 12 ve TypeScript 7 ana sürümlerini önermez (`.github/dependabot.yml` ignore). Geçiş bilinçli yapılır. Mobil Gradle güncellemeleri tek grup PR'da gelir (K-021).
 - Çalışma zamanı Node 24 (`.nvmrc`, `engines`). `@types/node` ana sürümü çalışma zamanıyla aynı tutulur; Dependabot daha yeni ana sürümü önermez (PR #30 kapatıldı).
-  Node 26'ya geçiş ayrı bir karar olur (hosting sağlayıcısının desteğiyle birlikte, K-009). Mobil Gradle güncellemeleri tek grup PR'da gelir (K-021).
+  Node 26'ya geçiş ayrı bir karar olur (hosting sağlayıcısının desteğiyle birlikte, K-009).
 - npm 11, paketlerin kurulum betiklerini onaysız çalıştırmıyor (`prisma`, `@prisma/engines`, `@parcel/watcher`, `@scarf/scarf`). Derleme ve testler bunlarsız çalışıyor. Bilinçli olarak onaylanmadı.
 
 ### K-003 — CI konumu ✅
