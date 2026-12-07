@@ -3,7 +3,7 @@
 > CLAUDE.md §0.2: Production'a uydurma veri girmez. Her kaynak burada URL, izin durumu ve güncelleme
 > sıklığıyla kayıtlıdır. Doğrulanmamış her şey `TODO(VERİ)` olarak işaretlidir.
 >
-> **Son kontrol:** 2026-12-07 (Faz 0 keşfi; sayfalar o gün okundu). "İzin" sütunu teknik erişimi
+> **Son kontrol:** 2026-12-07 (Faz 0 keşfi; sayfalar o gün okundu, ikinci tur: müdürlükler, acil numaralar, AFAD, kütüphane). "İzin" sütunu teknik erişimi
 > (robots.txt) ve yazılı izni ayrı ayrı gösterir. robots.txt'nin izin vermesi **kullanım izni değildir**.
 
 ## Özet
@@ -15,10 +15,12 @@
 | Semt pazarı takvimi | Kestel Belediyesi | — | — | ❌ Yok | 🔴 `TODO(VERİ)`: sitede bulunamadı |
 | Mahalle + muhtar | Kestel Belediyesi, `kestel.bel.tr/muhtarliklar` | HTML kart listesi (35 kayıt) | Tümüne izin | ❌ Yok | 🟢 Kaynak bulundu |
 | Kurum telefonları | Kestel Belediyesi, `kestel.bel.tr/sayfa/telefon-rehberi` | HTML tablo | Tümüne izin | ❌ Yok | 🟢 Kaynak bulundu |
-| Acil numaralar | — | — | — | — | 🔴 `TODO(VERİ)` |
-| Müdürlükler / hizmetler | Kestel Belediyesi, `kestel.bel.tr/mudurlukler` | HTML | Tümüne izin | ❌ Yok | 🟡 Henüz okunmadı |
-| AFAD toplanma alanları | Kestel Belediyesi, `kestel.bel.tr/sayfa/afad` | HTML | Tümüne izin | ❌ Yok | 🟡 Henüz okunmadı |
-| Kütüphane randevu sistemi | — | — | — | — | 🔴 `TODO(VERİ)`: sağlayıcı bilinmiyor |
+| Acil numaralar | AFAD Bursa (112), BUSKİ, UEDAŞ resmî siteleri | HTML | — | Gerekmez (kamu bilgisi) | 🟢 112 / 185 / 186 doğrulandı; doğalgaz `TODO(VERİ)` |
+| Müdürlükler / hizmetler | Kestel Belediyesi, `kestel.bel.tr/mudurlukler` + başvuru kılavuzları | HTML | Tümüne izin | ❌ Yok | 🟡 Okundu (23 müdürlük, 3 kılavuz): docs/BIRIM-ENVANTERI.md; teyit bekliyor |
+| AFAD toplanma alanları | Kestel Belediyesi, `kestel.bel.tr/sayfa/afad` | HTML tablo (18 kayıt, koordinatlı) | Tümüne izin | ❌ Yok | 🟡 Okundu, tarihsiz; AFAD ile teyit gerekli |
+| Nöbetçi zabıta | Kestel Belediyesi, `kestel.bel.tr/sayfa/nobetci-zabita-listesi` | — | Tümüne izin | — | 🔴 Sayfa boş (2026-12-07) |
+| Kütüphane (katalog/ödünç) | Koha 22.11, `webportal.kestel.bel.tr` | Koha OPAC + REST API (açılması gerekir) | — | ❌ Yok | 🟡 Sistem belirlendi, API erişimi belediyeden istenecek |
+| Kütüphane (masa rezervasyonu) | `kutuphane.kestel.bel.tr/rezervasyon` | Web uygulaması | — | ❌ Yok | 🟡 Sistem bulundu, sağlayıcı/API bilinmiyor |
 | Manzara fotoğrafları | — | — | — | — | 🔴 `TODO(VERİ)`: lisanslı fotoğraf yok |
 
 ---
@@ -79,19 +81,74 @@ resmî değildir ve kaynağı belirsizdir. Bu sitelerden veri alınmaz.
 - Belediye iletişim bilgileri sitenin altbilgisinde yer alıyor (çağrı merkezi, adres, e-posta). Uygulamaya
   girilmeden önce `/iletisim` sayfasından ve belediyeyle teyit edilecek.
 
-## 5. Acil numaralar
-- 🔴 `TODO(VERİ)`: Belediye telefon rehberinde 112/110/155/177 vb. yok. CLAUDE.md §6.7'deki liste
-  (112, 110, 155, 177, 185 BUSKİ…) **Bursa için resmî kaynaktan tek tek doğrulanacak** (112 Acil Çağrı
-  Merkezi'nin Bursa'daki numara birleştirme durumu dahil). Doğrulanana kadar uygulamada gösterilmez.
+## 5. Acil ve önemli numaralar (son kontrol 2026-12-07)
+- **112 (tek numara):** AFAD Bursa İl Müdürlüğü'nün 08.10.2026 tarihli sayfası
+  (https://bursa.afad.gov.tr/acil-durumda-tek-numara-112-merkezicerik): sağlık, itfaiye, polis, jandarma, orman,
+  AFAD ve sahil güvenliğe **112'den** ulaşılır. Konuşulamayan durumlar için "Web İhbar" ve "SMS 112";
+  İngilizce/Almanca/Rusça/Arapça tercüman ve işaret dili desteği ("Engelsiz 112") var. Bursa Valiliği'nin
+  sayfası da 155, 156, 110, 122, 177, 158'in 112'de birleştirildiğini yazıyor (bursa.gov.tr, arama sonucu üzerinden görüldü).
+  → **Karar K-024:** Uygulama acil durum için yalnızca 112'yi gösterir; eski numaraları ayrı ayrı listelemez.
+- **BUSKİ su/kanalizasyon arıza: Alo 185.** buski.gov.tr ana sayfasında (2026-12-07).
+- **UEDAŞ elektrik: 186.** uedas.com.tr ana sayfasında "186" numarası ve "Talep veya Arıza Bildirimi" (2026-12-07).
+- **Doğalgaz (Bursagaz):** 🔴 `TODO(VERİ)`: bursagaz.com 2026-12-07'de TLS sertifika hatası verdi, okunamadı.
+- **Kestel Belediyesi iletişim merkezi ve WhatsApp hattı:** sitenin altbilgisinde aynı numara yayımlanıyor.
+  Cenaze işlemleri sayfasında mesai içi ve mesai dışı için **iki ayrı** numara var. Uygulamaya girmeden önce belediyeyle teyit edilir.
+- **Kurum telefonları** (Valilik, Kaymakamlık, Emniyet, İlçe Sağlık vb.): §4'teki telefon rehberi tablosu.
+- **Hastane / ASM:** 🔴 `TODO(VERİ)`: İl Sağlık Müdürlüğü kaynağından alınacak.
+- Numaralar uygulamada `emergency_contacts` tablosunda kaynak URL'si ve son kontrol tarihiyle tutulur (Faz 1).
 
 ## 6. Diğer
-- **Belediye müdürlükleri:** https://www.kestel.bel.tr/mudurlukler. Okunmadı, Faz 0 devamında envanter çıkarılacak (KARARLAR K-017).
-- **Nöbetçi zabıta:** https://www.kestel.bel.tr/sayfa/nobetci-zabita-listesi (okunmadı).
-- **AFAD toplanma alanları:** https://www.kestel.bel.tr/sayfa/afad (okunmadı; §17 afet modu için).
+- **Belediye müdürlükleri ve başvuru kılavuzları:** okundu, envanter: docs/BIRIM-ENVANTERI.md (KARARLAR K-017).
+- **Nöbetçi zabıta:** https://www.kestel.bel.tr/sayfa/nobetci-zabita-listesi. 2026-12-07'de sayfanın içerik alanı **boş**. `TODO(VERİ)`: belediyeden.
+- **AFAD toplanma alanları:** §7.
 - **Belediye KVKK belgeleri:** https://www.kestel.bel.tr/sayfa/kvkk. Kamera kaydı politikası, CCTV aydınlatma metni ve başvuru formu (.docx). Uygulama aydınlatma metni bunlardan bağımsız hazırlanacak.
 - **Kullanım şartları:** kestel.bel.tr'de telif/kullanım şartları sayfası bulunamadı. Sitede robots.txt `Allow: /`. Yine de veri kullanımı için belediyenin yazılı onayı alınacak.
-- **Kütüphane:** `TODO(VERİ)`: mevcut randevu sisteminin sağlayıcısı, API'si ve hizmetleri bilinmiyor (CLAUDE.md §6.3.1).
+- **Kütüphane:** §6.1.
 - **Fotoğraflar:** `TODO(VERİ)`: lisanslı manzara fotoğrafı yok. Uygulamada şimdilik görselsiz yer tutucu var.
+
+### 6.1 Kütüphane (Kestel Millet Kütüphanesi; KARARLAR K-023)
+- **Katalog ve ödünç: Koha 22.11** (açık kaynak kütüphane otomasyonu; sayfadaki `generator` etiketi "Koha 22.1103000").
+  OPAC: https://webportal.kestel.bel.tr (aynı sistem `kutuphane.kestel.bel.tr/cgi-bin/koha/` altında da açılıyor).
+  Ana sayfa duyurusu: ödünç/iade 11.07.2024'ten beri var, kitap ayırtma (hold) sistemden yapılıyor.
+  Koha'nın belgelenmiş bir REST API'si var (`/api/v1`, OAuth2 istemci kimliği). **Belediyenin açması ve bize kimlik vermesi gerekir.** Kazıma yapılmaz.
+- **Masa rezervasyonu:** https://kutuphane.kestel.bel.tr/rezervasyon. Koha'dan ayrı bir web uygulaması: "bugün/yarın" rezervasyon,
+  üye ol/giriş, "toplam ziyaretçi" ve "anlık doluluk" göstergesi, birden çok kütüphane seçimi ("Kütüphanelerimiz").
+  Sayfada `googlebot=noindex`. Sağlayıcı ve API: `TODO(VERİ)`, belediyeden sorulacak.
+- **Kurallar** (Koha'daki "Kütüphane Kuralları" sayfası, `opac-page.pl?page_id=23`, 2026-12-07; §6.3.1 kural motorunun gerçek girdisi):
+  - Her gün 08:00–00:00 açık. 08:00–09:00 temizlik (fiilen 09:00'da açılıyor; OPAC "Açılış 09:00" diyor).
+  - İnternet rezervasyonu zorunlu. **Karekod rezervasyon saatinden 5 dk önce ile 15 dk sonrası arasında** geçerli.
+  - **12 yaş ve üstü** hizmet alır; **12–14 yaş yalnızca alt okuma salonu** için randevu alabilir.
+  - Masadan 15 dakikadan uzun ayrılan kullanıcının masası boşaltılıp başkasına verilebilir.
+  - Kural ihlalleri sistemde **ceza puanı** olarak tanımlanıyor (puan tablosu sayfada yok, `TODO(VERİ)`).
+  - Başkası adına randevu kullanmak yasak (günlük hak kişiye özel; günlük süre/hak sayısı sayfada yok, `TODO(VERİ)`).
+  - Ödünç 15 gün, 15 gün uzatılabilir; iadeye 2 gün kala hatırlatma; gecikmede kademeli uyarı, sonunda 6 ay ödünç kısıtı.
+
+## 7. AFAD acil toplanma alanları (anlık görüntü)
+- **Kaynak:** https://www.kestel.bel.tr/sayfa/afad, "Bursa İli Kestel İlçesi Toplanma Alanları" tablosu, okuma 2026-12-07. Tabloda tarih yok.
+- Sitede koordinatlar `40.193.357` biçiminde yazılmış; aşağıda ondalık dereceye çevrildi (`40.193357`). Altyapı sütunları: elektrik, yol, WC/kanalizasyon, su.
+- **Kullanım:** Afet modu (CLAUDE.md §17) Faz 4. Yayından önce AFAD'ın e-Devlet "Toplanma Alanı Sorgulama" hizmeti ve belediyeyle
+  karşılaştırılır. Liste yalnızca 7 mahalleyi kapsıyor (ilçede 35 mahalle var), bu yüzden eksik olabilir.
+
+| # | Alan | Mahalle | Enlem | Boylam | Eksik altyapı |
+|---|---|---|---|---|---|
+| 1 | Şehitler Parkı | Ahmet Vefik Paşa | 40.193357 | 29.208584 | — |
+| 2 | Aile Parkı | Ahmet Vefik Paşa | 40.197485 | 29.210327 | — |
+| 3 | Kent Meydanı | Ahmet Vefik Paşa | 40.200433 | 29.212519 | — |
+| 4 | Barakfakih Ek Hizmet Binası ve Meydanı | Barakfakih | 40.235477 | 29.275513 | — |
+| 5 | Şehit Polis İsmail Özbek İ.Ö.O. | Esentepe | 40.201777 | 29.224540 | — |
+| 6 | Kale Parkı | Kale | 40.201675 | 29.214940 | — |
+| 7 | Bursaray Kestel İstasyonu (Kestel Terminali) | Kale | 40.202305 | 29.208218 | — |
+| 8 | Erik Parkı (Barış Parkı) | Kale | 40.203375 | 29.212456 | WC/kanalizasyon yok |
+| 9 | Uğur Mumcu Parkı | Kale | 40.202443 | 29.219091 | WC/kanalizasyon yok |
+| 10 | Serme İ.Ö.O. | Serme | 40.224896 | 29.261178 | — |
+| 11 | Mandıras Spor Tesisleri | Vani Mehmet | 40.198341 | 29.222010 | — |
+| 12 | Huzur Parkı | Vani Mehmet | 40.191819 | 29.222084 | — |
+| 13 | Tonga Parkı | Vani Mehmet | 40.197060 | 29.217423 | WC/kanalizasyon yok |
+| 14 | Piri Reis Parkı | Yeni Mahalle | 40.187226 | 29.210767 | — |
+| 15 | Pazar ve Otopark Alanı | Yeni Mahalle | 40.189879 | 29.212788 | — |
+| 16 | Yeni Mahalle İlkokulu | Yeni Mahalle | 40.191669 | 29.210948 | — |
+| 17 | Botanik Park | Yeni Mahalle | 40.188214 | 29.214469 | — |
+| 18 | Yeni Mahalle Park Alanı | Yeni Mahalle | 40.191660 | 29.205293 | — |
 
 ## Kaynak ekleme şablonu
 ```
