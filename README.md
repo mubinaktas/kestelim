@@ -36,6 +36,7 @@ npm run dev:admin
 | Komut | Ne yapar |
 |---|---|
 | `npm test` | Tüm JS/TS testleri (API: birim + HTTP e2e) |
+| `TEST_DATABASE_URL=… npm run test:db -w apps/api` | Prisma depolarının gerçek PostgreSQL testleri (**veri siler**: yalnızca atılabilir bir veritabanı verin; KARARLAR K-032) |
 | `npm run lint` | ESLint (API) |
 | `npm run typecheck` | Tip kontrolü (API, panel) |
 | `npm run build` | API ve panel derlemesi |

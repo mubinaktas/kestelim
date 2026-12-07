@@ -39,6 +39,20 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 | POST | `/api/v1/auth/refresh` | `{ refreshToken }` → 200 yeni jeton çifti |
 | POST | `/api/v1/auth/logout` | `{ refreshToken }` → 204 |
 
+## Yerel bilgi uçları (Faz 1, girişsiz)
+Hepsi herkese açık ve önbelleğe alınabilir (`Cache-Control` + ETag; tekrar istekte `If-None-Match` ile 304). Ayrıntı: KARARLAR K-030, K-031.
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/home?neighborhoodId=` | Ana sayfa özeti: bugün pazar, nöbetçi eczaneler, en çok 3 duyuru, galeri. Bozulan bölüm `null` + `unavailable` listesinde |
+| GET | `/api/v1/markets/today` | Bugün kurulan pazarlar, `openNow`; iptal/taşınma `status` + `note` ile. `configured: false` = takvim henüz girilmedi |
+| GET | `/api/v1/markets/schedule?from=&to=` | Gün gün takvim (varsayılan 7 gün, en çok 31). Tarihler İstanbul günü, `YYYY-MM-DD` |
+| GET | `/api/v1/announcements?neighborhoodId=&limit=&offset=` | Yayındaki duyurular; acil ve kesinti önce. `limit` 1–50 |
+| GET | `/api/v1/announcements/{id}` | Tek duyuru (bitmişse `active: false`) |
+| GET | `/api/v1/emergency-contacts` | Acil ve önemli numaralar, kaynak + son kontrol tarihiyle |
+| GET | `/api/v1/neighborhoods` | Mahalleler ve muhtar bilgisi (Türkçe alfabe sırası) |
+| GET | `/api/v1/gallery` | Manzara fotoğrafları; fotoğrafçı ve lisans her zaman var, `url` medya adresi ayarlanınca dolar |
+
 ### İstemci kuralı: yenileme tek seferde bir tane
 Aynı yenileme jetonu iki kez gönderilirse ikinci istek "çalıntı jeton" sayılır ve oturum kapanır.
 Mobil uygulamada (Ktor, Android + iOS ortak kod) yenileme tek bir `Mutex` arkasında yapılmalı: aynı anda tek yenileme isteği uçar, diğer istekler sonucunu bekler.
