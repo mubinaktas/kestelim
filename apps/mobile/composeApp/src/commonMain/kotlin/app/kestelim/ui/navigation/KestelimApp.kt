@@ -13,6 +13,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -29,7 +30,11 @@ import app.kestelim.feature.home.HomeScreen
 import app.kestelim.feature.home.HomeViewModel
 import app.kestelim.feature.home.QuickAction
 import app.kestelim.feature.announcement.AnnouncementDetailScreen
+import app.kestelim.feature.appointment.AppointmentDetailScreen
+import app.kestelim.feature.appointment.AppointmentDetailViewModel
 import app.kestelim.feature.appointment.AppointmentsHomeScreen
+import app.kestelim.feature.appointment.MyAppointmentsSection
+import app.kestelim.feature.appointment.MyAppointmentsViewModel
 import app.kestelim.feature.appointment.BookingScreen
 import app.kestelim.feature.appointment.BookingViewModel
 import app.kestelim.feature.announcement.AnnouncementDetailViewModel
@@ -69,6 +74,8 @@ enum class TopLevelDestination(val route: String, val label: StringResource, val
 
 private const val LOGIN_ROUTE = "login"
 private const val BOOKING_ROUTE = "booking"
+private const val ROUTE_ID = "id"
+private const val APPOINTMENT_DETAIL_ROUTE = "appointment/{$ROUTE_ID}"
 
 /** Screens opened from the Services tab or a home quick action. */
 private val ServiceEntry.route: String
@@ -121,8 +128,28 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(TopLevelDestination.APPOINTMENTS.route) {
+                val mine = viewModel { MyAppointmentsViewModel(container.tokenStore, container.appointmentRepository, container.clock) }
+                // Back from booking or a cancelled appointment: show the fresh list.
+                LaunchedEffect(mine) { mine.refresh() }
                 AppointmentsHomeScreen(
                     onNew = { navController.navigate(BOOKING_ROUTE) },
+                    onCallAlternative = callAlternative,
+                    mine = {
+                        MyAppointmentsSection(
+                            viewModel = mine,
+                            onOpen = { id -> navController.navigate("appointment/$id") },
+                            onLogin = { navController.navigate(LOGIN_ROUTE) },
+                        )
+                    },
+                )
+            }
+            composable(APPOINTMENT_DETAIL_ROUTE) { entry ->
+                val id = entry.savedStateHandle.get<String>(ROUTE_ID).orEmpty()
+                AppointmentDetailScreen(
+                    viewModel = viewModel(key = "appointment-$id") {
+                        AppointmentDetailViewModel(container.appointmentRepository, id, container.clock)
+                    },
+                    onBack = { navController.popBackStack() },
                     onCallAlternative = callAlternative,
                 )
             }

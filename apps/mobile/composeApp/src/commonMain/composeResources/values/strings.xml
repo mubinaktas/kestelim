@@ -223,6 +223,29 @@
     <string name="booking_code">Randevu kodunuz</string>
     <string name="booking_code_cd">Randevu kodunuz: %1$s</string>
 
+    <string name="appt_mine_title">Randevularım</string>
+    <string name="appt_login_to_see">Randevularınızı görmek için giriş yapın.</string>
+    <string name="appt_tab_upcoming">Yaklaşan</string>
+    <string name="appt_tab_past">Geçmiş</string>
+    <string name="appt_none_upcoming">Yaklaşan randevunuz yok.</string>
+    <string name="appt_none_past">Geçmiş randevunuz yok.</string>
+    <string name="appt_detail_title">Randevu</string>
+    <string name="appt_status_booked">Aktif</string>
+    <string name="appt_status_cancelled_by_user">İptal ettiniz</string>
+    <string name="appt_status_cancelled_by_unit">Birim iptal etti</string>
+    <string name="appt_status_completed">Tamamlandı</string>
+    <string name="appt_status_no_show">Gelinmedi</string>
+    <string name="appt_call_unit">Birimi ara</string>
+    <string name="appt_note">Notunuz: %1$s</string>
+    <string name="appt_cancel_until">En geç %1$s iptal edebilirsiniz.</string>
+    <string name="appt_cancel">Randevuyu iptal et</string>
+    <string name="appt_cancel_dialog_title">Randevu iptal edilsin mi?</string>
+    <string name="appt_cancel_dialog_body">Bu saat başka bir vatandaşa açılır. İptal ettikten sonra yeni randevu alabilirsiniz.</string>
+    <string name="appt_cancel_confirm">Evet, iptal et</string>
+    <string name="appt_cancelled">Randevunuz iptal edildi.</string>
+    <string name="appt_cancel_too_late">İptal süresi geçti. Gelemeyecekseniz lütfen birimi arayın.</string>
+    <string name="appt_cancel_not_active">Bu randevu zaten iptal edilmiş ya da tamamlanmış.</string>
+
     <!-- Offline copy -->
     <string name="offline_saved_title">İnternet bağlantısı yok</string>
     <string name="offline_saved_body">Telefonda kayıtlı son bilgi gösteriliyor (kaydedilme: %1$s).</string>
