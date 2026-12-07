@@ -3,15 +3,15 @@
 # Kotlin/Native klibs must be built with a Kotlin version ≤ ours, so library upgrades move together
 # with the Kotlin + Compose Multiplatform version.
 [versions]
-agp = "8.10.1"
+agp = "9.5.3"
 kotlin = "2.5.0"
-composeMultiplatform = "1.8.2"
+composeMultiplatform = "1.13.0"
 composeIcons = "1.7.3"
-jbLifecycle = "2.9.1"
-jbNavigation = "2.9.0-beta03"
-ktor = "3.1.3"
-kotlinxSerialization = "1.8.1"
-coroutines = "1.10.2"
+jbLifecycle = "2.11.0"
+jbNavigation = "2.10.0"
+ktor = "3.6.2"
+kotlinxSerialization = "1.13.0"
+coroutines = "1.11.0"
 multiplatformSettings = "1.3.0"
 androidxActivityCompose = "1.10.1"
 androidxCoreKtx = "1.16.0"
