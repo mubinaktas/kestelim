@@ -171,4 +171,22 @@ describeDb('PrismaComplaintRepository on real PostgreSQL', () => {
     expect((await repo.listMedia(complaint.id)).map((m) => m.id)).toEqual([media.id]);
     expect((await repo.listEvents(complaint.id, { citizenVisibleOnly: true })).map((e) => e.type)).toEqual(['CREATED', 'MEDIA_ADDED']);
   });
+
+  it('returns report rows in the window and resolves names', async () => {
+    const unit = await db.prisma.unit.create({ data: { name: '[ÖRNEK] Rapor birimi' } });
+    const hood = await db.prisma.neighborhood.create({ data: { name: '[ÖRNEK] Rapor Mahallesi' } });
+    const inWindow = (
+      await repo.create({ ...data('report-key-1'), unitId: unit.id, neighborhoodId: hood.id }, 2043, created)
+    ).complaint;
+    const rows = await repo.reportRows(
+      { unitIds: [unit.id], includeUnassigned: false, createdFrom: new Date(Date.now() - 60_000), createdTo: new Date(Date.now() + 60_000) },
+      100,
+    );
+    expect(rows.map((r) => r.trackingNo)).toEqual([inWindow.trackingNo]);
+    expect(Object.keys(rows[0])).not.toEqual(expect.arrayContaining(['title', 'description', 'userId']));
+    const names = await repo.lookupNames({ categoryIds: [categoryId], unitIds: [unit.id], neighborhoodIds: [hood.id] });
+    expect(names.units.get(unit.id)).toBe('[ÖRNEK] Rapor birimi');
+    expect(names.neighborhoods.get(hood.id)).toBe('[ÖRNEK] Rapor Mahallesi');
+    expect(names.categories.get(categoryId)).toBe('[ÖRNEK] Konu');
+  });
 });

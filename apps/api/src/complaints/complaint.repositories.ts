@@ -70,6 +70,29 @@ export interface StaffInboxFilter {
   q?: string;
 }
 
+export interface ReportScope {
+  unitIds: readonly string[] | null;
+  includeUnassigned: boolean;
+  createdFrom: Date;
+  /** Exclusive. */
+  createdTo: Date;
+}
+
+/** The few columns reports need — no text, no personal data. */
+export interface ReportRow {
+  trackingNo: string;
+  status: ComplaintStatus;
+  priority: ComplaintRecord['priority'];
+  categoryId: string;
+  unitId: string | null;
+  neighborhoodId: string | null;
+  createdAt: Date;
+  resolvedAt: Date | null;
+  slaDueAt: Date;
+  satisfactionScore: number | null;
+  supportCount: number;
+}
+
 export interface CitizenContact {
   fullName: string | null;
   phoneE164: string;
@@ -172,6 +195,14 @@ export abstract class ComplaintRepository {
   ): Promise<ComplaintMediaRecord>;
   abstract listMedia(complaintId: string): Promise<ComplaintMediaRecord[]>;
   abstract countMedia(complaintId: string, kind: ComplaintMediaKind): Promise<number>;
+
+  /** Non-hidden complaints created in the scope's window, oldest first, at most `take`. */
+  abstract reportRows(scope: ReportScope, take: number): Promise<ReportRow[]>;
+  abstract lookupNames(ids: {
+    categoryIds: string[];
+    unitIds: string[];
+    neighborhoodIds: string[];
+  }): Promise<{ categories: Map<string, string>; units: Map<string, string>; neighborhoods: Map<string, string> }>;
 
   /** Which of `complaintIds` this citizen already supported. */
   abstract supportedBy(userId: string, complaintIds: string[]): Promise<Set<string>>;

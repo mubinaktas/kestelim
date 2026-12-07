@@ -1312,6 +1312,100 @@
           "admin · complaints"
         ]
       }
+    },
+    "/api/v1/admin/complaint-reports/summary": {
+      "get": {
+        "operationId": "ComplaintReportController_summary",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul day, inclusive (default: 29 days before `to`)",
+            "schema": {
+              "example": "2026-11-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul day, inclusive (default: today); at most 366 days",
+            "schema": {
+              "example": "2026-12-07",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Özet rapor: durum/konu/birim/mahalle dağılımı, çözüm süresi, SLA uyumu, memnuniyet",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaint-reports/export.csv": {
+      "get": {
+        "operationId": "ComplaintReportController_export",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul day, inclusive (default: 29 days before `to`)",
+            "schema": {
+              "example": "2026-11-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul day, inclusive (default: today); at most 366 days",
+            "schema": {
+              "example": "2026-12-07",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dışa aktarma (CSV, Excel uyumlu; metin ve kişisel veri içermez)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
     }
   },
   "info": {

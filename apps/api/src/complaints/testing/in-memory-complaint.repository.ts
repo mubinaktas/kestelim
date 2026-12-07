@@ -6,6 +6,8 @@ import {
   NearbyComplaint,
   NearbyQuery,
   NewComplaint,
+  ReportRow,
+  ReportScope,
   ReplyTemplateRecord,
   ReplyTemplateRepository,
   StaffInboxFilter,
@@ -268,6 +270,45 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
   }
 
   readonly media: ComplaintMediaRecord[] = [];
+  readonly neighborhoodNames = new Map<string, string>();
+
+  reportRows(scope: ReportScope, take: number): Promise<ReportRow[]> {
+    return Promise.resolve(
+      this.complaints
+        .filter(
+          (c) =>
+            c.moderationStatus !== 'HIDDEN' &&
+            c.createdAt >= scope.createdFrom &&
+            c.createdAt < scope.createdTo &&
+            (c.unitId === null ? scope.includeUnassigned : scope.unitIds === null || scope.unitIds.includes(c.unitId)),
+        )
+        .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+        .slice(0, take)
+        .map((c) => ({
+          trackingNo: c.trackingNo,
+          status: c.status,
+          priority: c.priority,
+          categoryId: c.categoryId,
+          unitId: c.unitId,
+          neighborhoodId: c.neighborhoodId,
+          createdAt: c.createdAt,
+          resolvedAt: c.resolvedAt,
+          slaDueAt: c.slaDueAt,
+          satisfactionScore: c.satisfactionScore,
+          supportCount: c.supportCount,
+        })),
+    );
+  }
+
+  lookupNames(ids: { categoryIds: string[]; unitIds: string[]; neighborhoodIds: string[] }) {
+    const pick = (source: Map<string, string>, wanted: string[]) =>
+      new Map(wanted.filter((id) => source.has(id)).map((id) => [id, source.get(id)!]));
+    return Promise.resolve({
+      categories: pick(new Map(this.categories.map((c) => [c.id, c.name])), ids.categoryIds),
+      units: pick(this.units, ids.unitIds),
+      neighborhoods: pick(this.neighborhoodNames, ids.neighborhoodIds),
+    });
+  }
 
   addMedia(
     data: Omit<ComplaintMediaRecord, 'id' | 'scanStatus' | 'createdAt'>,

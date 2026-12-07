@@ -115,7 +115,10 @@ Ayrıntılı kurallar: KARARLAR K-041. Vatandaş uçları `CitizenAuth` ister; b
 | POST | `/admin/complaint-reply-templates` | müdür+ | `{ title, body, unitId?, categoryId? }` (ortak şablon: ADMIN) |
 | PATCH | `/admin/complaint-reply-templates/{id}` | müdür+ | Düzenle / `active: false` ile arşivle |
 
-Yeni hata kodları: `COMPLAINT_ASSIGNEE_INVALID` (400), `COMPLAINT_MESSAGE_REQUIRED` (400), `MEDIA_TYPE_UNSUPPORTED` (415),
+| GET | `/admin/complaint-reports/summary?from=&to=` | STAFF+ | Dağılımlar, çözüm süresi, SLA uyumu, memnuniyet (K-047) |
+| GET | `/admin/complaint-reports/export.csv?from=&to=` | STAFF+ | Excel uyumlu CSV; metin ve kişisel veri yok; denetim kaydına yazılır |
+
+Yeni hata kodları: `DATE_RANGE_INVALID` (400), `COMPLAINT_ASSIGNEE_INVALID` (400), `COMPLAINT_MESSAGE_REQUIRED` (400), `MEDIA_TYPE_UNSUPPORTED` (415),
 `MEDIA_TOO_LARGE` (413), `MEDIA_LIMIT_REACHED` (409), `MEDIA_UNAVAILABLE` (503).
 
 SLA taraması (K-045): `npm run complaints:sweep -w apps/api` — yükseltme (müdür → yönetim) ve 14 günlük otomatik kapanış.

@@ -8,6 +8,8 @@ import {
   NearbyComplaint,
   NearbyQuery,
   NewComplaint,
+  ReportRow,
+  ReportScope,
   ReplyTemplateRecord,
   ReplyTemplateRepository,
   StaffInboxFilter,
@@ -396,6 +398,46 @@ export class PrismaComplaintRepository extends ComplaintRepository {
 
   countMedia(complaintId: string, kind: ComplaintMediaKind): Promise<number> {
     return this.prisma.complaintMedia.count({ where: { complaintId, kind } });
+  }
+
+  reportRows(scope: ReportScope, take: number): Promise<ReportRow[]> {
+    const unitScope: Prisma.ComplaintWhereInput[] = [];
+    if (scope.unitIds === null) unitScope.push({ unitId: { not: null } });
+    else if (scope.unitIds.length > 0) unitScope.push({ unitId: { in: [...scope.unitIds] } });
+    if (scope.includeUnassigned) unitScope.push({ unitId: null });
+    return this.prisma.complaint.findMany({
+      where: {
+        deletedAt: null,
+        moderationStatus: { not: 'HIDDEN' },
+        createdAt: { gte: scope.createdFrom, lt: scope.createdTo },
+        OR: unitScope.length > 0 ? unitScope : [{ id: { in: [] } }],
+      },
+      select: {
+        trackingNo: true,
+        status: true,
+        priority: true,
+        categoryId: true,
+        unitId: true,
+        neighborhoodId: true,
+        createdAt: true,
+        resolvedAt: true,
+        slaDueAt: true,
+        satisfactionScore: true,
+        supportCount: true,
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take,
+    });
+  }
+
+  async lookupNames(ids: { categoryIds: string[]; unitIds: string[]; neighborhoodIds: string[] }) {
+    const [categories, units, neighborhoods] = await Promise.all([
+      this.prisma.complaintCategory.findMany({ where: { id: { in: ids.categoryIds } }, select: { id: true, name: true } }),
+      this.prisma.unit.findMany({ where: { id: { in: ids.unitIds } }, select: { id: true, name: true } }),
+      this.prisma.neighborhood.findMany({ where: { id: { in: ids.neighborhoodIds } }, select: { id: true, name: true } }),
+    ]);
+    const toMap = (rows: { id: string; name: string }[]) => new Map(rows.map((r) => [r.id, r.name]));
+    return { categories: toMap(categories), units: toMap(units), neighborhoods: toMap(neighborhoods) };
   }
 }
 

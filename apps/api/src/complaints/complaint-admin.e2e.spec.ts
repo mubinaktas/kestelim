@@ -157,4 +157,20 @@ describe('Complaint panel API (e2e, in-memory persistence)', () => {
     await http().get('/api/v1/admin/complaint-reply-templates').set('Authorization', staffB).expect(200, []);
     expect(audit.entries.some((e) => e.action === 'COMPLAINT_TEMPLATE_CREATED')).toBe(true);
   });
+
+  it('serves the summary report and a CSV export to complaint staff only', async () => {
+    await fileComplaint();
+    await http().get('/api/v1/admin/complaint-reports/summary').set('Authorization', editor).expect(403);
+    const summary = await http().get('/api/v1/admin/complaint-reports/summary').set('Authorization', staffA).expect(200);
+    expect(summary.body).toMatchObject({ from: '2026-11-08', to: '2026-12-07' });
+    expect((summary.body as { total: number }).total).toBeGreaterThan(0);
+    await http().get('/api/v1/admin/complaint-reports/summary?from=2026-12-07&to=2026-12-01').set('Authorization', staffA).expect(400);
+
+    const csv = await http().get('/api/v1/admin/complaint-reports/export.csv').set('Authorization', staffA).expect(200);
+    expect(csv.headers['content-type']).toContain('text/csv');
+    expect(csv.headers['content-disposition']).toContain('kestelim-sikayetler-2026-11-08_2026-12-07.csv');
+    expect(csv.text.split('\r\n')[0]).toContain('Takip no;Tarih;Konu');
+    expect(csv.text).not.toContain('koku var');
+    expect(audit.entries.some((e) => e.action === 'COMPLAINT_EXPORTED')).toBe(true);
+  });
 });

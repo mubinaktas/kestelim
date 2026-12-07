@@ -29,6 +29,7 @@ export const ERROR_MESSAGES_TR = {
   MEDIA_TYPE_UNSUPPORTED: 'Bu dosya türü desteklenmiyor. Lütfen JPEG, PNG ya da WebP fotoğraf gönderin.',
   MEDIA_LIMIT_REACHED: 'Bir bildirime en fazla 5 fotoğraf eklenebilir.',
   MEDIA_UNAVAILABLE: 'Fotoğraf şu anda yüklenemiyor. Bildiriminiz fotoğrafsız kaydedilebilir; fotoğrafı daha sonra ekleyebilirsiniz.',
+  DATE_RANGE_INVALID: 'Tarih aralığı geçersiz. Başlangıç bitişten sonra olamaz ve aralık en fazla bir yıl olabilir.',
   COMPLAINT_REOPEN_LIMIT: 'Bu bildirim çok kez yeniden açıldı. Lütfen belediyeyi telefonla arayın.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;

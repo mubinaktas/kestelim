@@ -325,3 +325,15 @@ K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda he
   eklenecek. O zamana kadar panel taranmamış fotoğrafı `scanStatus` ile gösterir; `INFECTED` olanlar hiç sunulmaz.
   Küçük önizleme (thumbnail) üretimi de aynı işe bırakıldı.
 - Bağımlılık: `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` (Apache-2.0).
+
+### K-047 — Şikayet raporları ve dışa aktarma 🟡
+- `GET /admin/complaint-reports/summary?from&to` (İstanbul günleri, dahil; varsayılan son 30 gün, en çok 366 gün): durum, konu,
+  birim, mahalle dağılımı; çözülen sayısı; çözüm süresi (ortalama + medyan saat, gönderimden `resolved_at`'e); **SLA uyum oranı**
+  (çözülenlerden SLA bitmeden çözülenlerin payı); şu an SLA'sı geçmiş açık bildirim; memnuniyet (adet, ortalama, 1-5 dağılımı).
+  Belediye başkanına sunulacak haftalık/aylık özetin (§16) veri kaynağıdır.
+- **Kapsam** gelen kutusuyla aynı (birim personeli kendi birimi, ADMIN hepsi); gizlenen (`HIDDEN`) bildirimler sayılmaz.
+- **CSV dışa aktarma** (`export.csv`): Excel'in Türkçe ayarlarında doğrudan açılsın diye UTF-8 BOM + `;` ayırıcı; formül enjeksiyonuna
+  karşı `= + - @` ile başlayan hücreler `'` ile etkisizleştirilir. **Şikayet metni, başlık, ad, telefon, konum içermez** (KVKK veri
+  minimizasyonu); yalnızca takip no, tarih, konu, birim, mahalle, durum, öncelik, çözüm/SLA tarihi, puan, destek sayısı.
+  Her dışa aktarma denetim kaydına yazılır. Satır sınırı 50.000.
+- XLSX ve PDF rapor (§8.1) bu verinin üstüne panel tarafında üretilecek.
