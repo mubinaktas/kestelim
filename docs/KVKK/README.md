@@ -19,4 +19,5 @@ Planlanan içerik (CLAUDE.md §10.1):
 - Yenileme jetonları yalnızca SHA-256 özetiyle saklanıyor.
 - Loglarda telefon numarası maskeleniyor (son 2 hane hariç).
 - `audit_logs` tablosu veritabanı tetikleyicisiyle değiştirilemez/silinemez.
-- Android: `allowBackup=false`, yalnızca HTTPS (debug hariç).
+- Android: `allowBackup=false`, jetonlar Keystore ile şifreli, yalnızca HTTPS (debug hariç).
+- iOS: jetonlar Keychain'de (`ThisDeviceOnly`: iCloud'a ve başka cihaza geçmez), ATS açık (yalnızca yerel geliştirme istisnası).

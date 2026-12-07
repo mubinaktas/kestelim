@@ -41,4 +41,4 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 
 ### İstemci kuralı: yenileme tek seferde bir tane
 Aynı yenileme jetonu iki kez gönderilirse ikinci istek "çalıntı jeton" sayılır ve oturum kapanır.
-Android'de OkHttp `Authenticator` senkronize çalışmalı (tek uçuşta tek yenileme).
+Mobil uygulamada (Ktor, Android + iOS ortak kod) yenileme tek bir `Mutex` arkasında yapılmalı: aynı anda tek yenileme isteği uçar, diğer istekler sonucunu bekler.

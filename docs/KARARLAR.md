@@ -14,8 +14,8 @@
 | K-007 | 2026-12-07 | Yenileme jetonu: opak, döndürmeli, aile bazlı iptal | ✅ |
 | K-008 | 2026-12-07 | Giriş yalnızca Türkiye cep numarası (+905…) | 🟡 |
 | K-009 | 2026-12-07 | Hosting sağlayıcısı | 🔴 |
-| K-010 | 2026-12-07 | Android token saklama: Keystore AES-GCM + DataStore | ✅ |
-| K-011 | 2026-12-07 | Android: applicationId, Gradle wrapper, sürüm sabitleri | 🟡 |
+| K-010 | 2026-12-07 | Token saklama: Android Keystore AES-GCM, iOS Keychain | ✅ |
+| K-011 | 2026-12-07 | Mobil: applicationId/bundle id, Gradle wrapper, sürüm sabitleri | 🟡 |
 | K-012 | 2026-12-07 | Renk paleti: doğa paleti, belediye logosu yok | 🟡 |
 | K-013 | 2026-12-07 | SMS sağlayıcısı ve maliyet | 🔴 |
 | K-014 | 2026-12-07 | 18 yaş altı kullanıcılar | 🟡 |
@@ -25,12 +25,14 @@
 | K-018 | 2026-12-07 | Nöbetçi eczane kaynağı ve izin yolu | 🟡 |
 | K-019 | 2026-12-07 | Nesne depolama (MinIO) | 🟡 |
 | K-020 | 2026-12-07 | Personel girişi vatandaş OTP'sinden ayrı | ✅ |
+| K-021 | 2026-12-07 | iOS kapsamda: Kotlin Multiplatform + Compose Multiplatform, iOS CI'da derlenir | ✅ |
+| K-022 | 2026-12-07 | App Store yayın hesabı ve iOS'u cihazda deneme (Mac) | 🔴 |
 
 ---
 
 ### K-001 — Monorepo: npm workspaces ✅
 pnpm/turbo yerine Node ile gelen npm workspaces seçildi. Ek araç kurulumu yok, tek `package-lock.json`.
-Android Gradle ile ayrı derlenir. Derleme süreleri sorun olursa Turborepo eklenebilir.
+Mobil uygulama (`apps/mobile`) Gradle ile ayrı derlenir. Derleme süreleri sorun olursa Turborepo eklenebilir.
 
 ### K-002 — Backend sürümleri ✅
 - **NestJS 11** (12.x yayımlanmış durumda). 11 bilinen ve kararlı API'ye sahip. 12'ye geçiş Faz 1 sonunda, değişiklik notları incelenerek yapılacak.
@@ -70,21 +72,23 @@ sakinler için (ör. yabancı uyruklu yurttaşlar) ihtiyaç belediyeyle teyit ed
 Gereksinim: **Türkiye'de veri merkezi** (KVKK, kamu algısı), yönetilen PostgreSQL veya yedekli VM,
 S3 uyumlu depolama, Türkiye'de CDN noktası. Adaylar teklif/SLA karşılaştırmasıyla belirlenecek
 (ör. Türk Telekom ve Turkcell bulut hizmetleri, yerli veri merkezleri). Bütçe kullanıcıdan/belediyeden bekleniyor.
-Bu karar verilene kadar Android `staging/release` adresleri `*.invalid` yer tutucusudur.
+Bu karar verilene kadar mobil uygulamanın `staging/release` adresleri (Android derleme türleri, iOS `ContentView.swift`) `*.invalid` yer tutucusudur.
 
-### K-010 — Android token saklama ✅
-`EncryptedSharedPreferences` (androidx.security-crypto) kullanımdan kaldırıldı. Yerine Android Keystore'da
-dışa aktarılamayan AES-256-GCM anahtarı + DataStore kullanılır. Anahtar geçersizleşirse jeton okunamaz ve
-kullanıcı yeniden giriş yapar. `allowBackup=false` ve yedekleme kuralları her şeyi dışlar.
+### K-010 — Token saklama ✅
+Ortak kod yalnızca `KeyValueStore` arayüzünü görür (`SecureTokenStore`, `commonMain`).
+- **Android:** `EncryptedSharedPreferences` (androidx.security-crypto) kullanımdan kaldırıldı. Yerine Android Keystore'da
+  dışa aktarılamayan AES-256-GCM anahtarı + SharedPreferences kullanılır. Anahtar geçersizleşirse jeton okunamaz ve
+  kullanıcı yeniden giriş yapar. `allowBackup=false` ve yedekleme kuralları her şeyi dışlar.
+- **iOS:** Keychain, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (iCloud Anahtar Zinciri'ne ve başka cihaza geçmez).
+  Keychain öğeleri uygulama silinince kalır. Bu yüzden kurulumdan sonraki ilk açılışta (NSUserDefaults'ta kurulum kimliği yoksa) eski jetonlar silinir. Test edildi.
 
-### K-011 — Android yapı kararları 🟡
-- `applicationId = app.kestelim` geçici. Play'e ilk yüklemeden önce alan adı/marka kararına göre kesinleşmeli (değiştirilemez).
+### K-011 — Mobil yapı kararları 🟡
+- `applicationId` ve iOS bundle id `app.kestelim` geçici. Mağazalara ilk yüklemeden önce alan adı/marka kararına göre kesinleşmeli (sonradan değiştirilemez).
 - Gradle wrapper jar'ı repoda yok (bu ortamda JDK 17/Gradle yok). Android Studio ilk açılışta oluşturur. CI Gradle 8.14.3'ü sabitler.
-  Wrapper bir kez üretilip commit'lenmeli.
-- Sürümler: AGP 8.10.1, Kotlin 2.1.21, Compose BOM 2025.06.00, Hilt 2.56.2. Bilinçli olarak kanıtlanmış bir kombinasyon seçildi.
-  Güncellemeler Dependabot PR'ları ile, CI yeşilse alınır.
-- **Bu ortamda Android derlenmedi.** İlk doğrulama CI'da ya da Android Studio'da yapılacak.
-- Room, WorkManager, Coil, Firebase ve harita kütüphaneleri onları kullanan özelliklerle birlikte eklenecek.
+  Wrapper bir kez üretilip commit'lenmeli. iOS derleme betiği wrapper varsa onu, yoksa `gradle` komutunu kullanır.
+- Sürümler K-021'de. Güncellemeler Dependabot PR'ları ile, Android ve iOS CI'ı yeşilse alınır.
+- **Bu ortamda mobil uygulama derlenmez.** Doğrulama CI'da (Android: Linux, iOS: macOS) ya da Android Studio/Xcode'da yapılır.
+- Room, arka plan işleri, Coil, Firebase ve harita kütüphaneleri onları kullanan özelliklerle birlikte eklenecek.
 
 ### K-012 — Görsel kimlik 🟡
 Kurumsal renk/logo kullanım izni olmadığı için doğa paleti kullanılıyor: orman yeşili `#2E6B3F`, toprak
@@ -133,3 +137,36 @@ sağlayıcısının nesne depolaması seçilecek. Kod yalnızca S3 API'sine bağ
 ### K-020 — Personel girişi ✅
 Vatandaş: telefon + OTP. Personel (panel): e-posta + güçlü parola + **zorunlu TOTP 2FA** (CLAUDE.md §8.2), Faz 1.
 Aynı `users` tablosu, farklı kimlik doğrulama yolu. Panel uçları `/api/v1/admin/*` altında, ayrı rate-limit ile.
+
+### K-021 — iOS: Kotlin Multiplatform + Compose Multiplatform ✅
+**Kullanıcı kararı (2026-12-07):** iOS de kapsamda; yaklaşım Kotlin Multiplatform; Mac yok, iOS CI'da derlenir.
+- **Yapı:** `apps/android` → `apps/mobile`. `composeApp` modülü Android uygulamasıdır ve iOS için `ComposeApp` framework'ünü üretir.
+  `iosApp` yalnızca SwiftUI kabuğudur. Arayüz, ViewModel'ler, giriş akışı, ağ katmanı ve testler `commonMain`/`commonTest`'te.
+  Platforma özgü kod: giriş noktası, güvenli saklama (K-010), HTTP motoru.
+- **Neden KMP:** mevcut Kotlin/Compose kodu korunur, iş kuralları (nöbet saati, randevu, SLA) tek yerde yazılıp iki platformda test edilir.
+  Flutter/React Native gibi baştan yazım gerekmez. Bedel: iOS'ta da Material 3 görünümü olur (iOS'a özgü görünüm değil).
+  Yaşlı kullanıcının iki platformda aynı ekranı görmesi ve tek kullanım rehberi avantaj sayıldı.
+- **Değişen kütüphaneler:** Hilt → elle bağımlılık (`AppContainer`), Retrofit → Ktor (Android OkHttp, iOS Darwin motoru),
+  DataStore → `KeyValueStore`, `res/values/strings.xml` → `composeResources/values/strings.xml` (iki platform tek Türkçe metin dosyası).
+  Ktor'a günlük (logging) eklentisi bilinçli olarak eklenmedi: istek gövdelerinde telefon, OTP ve jeton var.
+- **Sürümler:** Kotlin 2.1.21, Compose Multiplatform 1.8.2, JetBrains lifecycle 2.9.1 / navigation-compose 2.9.0-beta03,
+  material-icons-core 1.7.3, Ktor 3.1.3, kotlinx-serialization 1.8.1, coroutines 1.10.2, multiplatform-settings 1.3.0 (yalnızca iOS Keychain), AGP 8.10.1.
+  Kotlin/Native kütüphaneleri derleyicimizden yeni bir Kotlin ile derlenmişse kullanılamaz, bu yüzden set birlikte yükseltilir.
+  navigation-compose'un KMP sürümü bu sette beta'dır. Kararlı sürüme geçiş, Kotlin 2.2+ ve AGP 9 yükseltmesiyle birlikte ayrı bir iş olarak yapılır
+  (AGP 9'da KMP uygulama modülü yapısı değişiyor).
+- **iOS en düşük sürüm: iOS 15** (yaşlı kullanıcıların eski iPhone'ları). Yalnızca iPhone hedeflenir. iPad'de uyumluluk modunda çalışır.
+  ⚠️ Teyit bekliyor: İlk CI derlemesinde bağlayıcı uyarısı çıktı. Compose'un gömülü ICU veri nesnesi (`libicu.icudtl_dat.o`) iOS 17.2 hedefiyle derlenmiş.
+  Uygulamanın iOS 15/16'da gerçekten açıldığı bir iOS 15 simülatöründe ya da cihazda denenmeden en düşük sürüm kesin sayılmaz (K-022).
+  Sorun çıkarsa en düşük sürüm yükseltilir.
+- **Mac yok → iOS yalnızca CI'da:** `.github/workflows/ios.yml` (`macos-15`, Xcode 16 seçilir): ortak testler iOS simülatöründe koşar,
+  uygulama imzasız simülatör derlemesiyle bağlanır. `.xcodeproj` repoya girmez; `iosApp/project.yml`'den XcodeGen ile üretilir.
+- **Maliyet:** Özel depolarda macOS runner dakikaları Linux'tan kat kat pahalı sayılır (güncel çarpan GitHub faturalama sayfasında).
+  Bu yüzden `ios.yml` yalnızca `apps/mobile/**` değişen push'larda çalışır. Kota sorun olursa: iOS işi yalnızca PR'da/main'de, ya da self-hosted Mac.
+- **Geliştirme ortamı:** `debug`'da iOS simülatörü API'ye `http://localhost:3000/` ile erişir. ATS yalnızca yerel ağ için düz HTTP'ye izin verir (`NSAllowsLocalNetworking`).
+- **Sınır:** Ekranların iOS'ta gerçekten nasıl göründüğü, VoiceOver ve Dynamic Type henüz hiç denenmedi. Mac/cihaz erişimi (K-022) gerekir.
+
+### K-022 — App Store yayın hesabı ve iOS'u cihazda deneme 🔴
+- App Store'a yayın ve TestFlight için **Apple Developer Program** üyeliği gerekir (yıllık ücret). Kimin adına açılacağı (kişisel / şirket / belediye)
+  Play Store hesabı kararıyla birlikte verilmeli. Kurum adına üyelik D-U-N-S numarası ister.
+- iOS'u cihazda denemek, ekran görüntüsü almak ve mağazaya göndermek için Mac (veya bulut Mac) gerekir. CI imzasız simülatör derlemesi yapar.
+  TestFlight'a CI'dan yükleme, imzalama sertifikaları GitHub Secrets'a konduktan sonra eklenebilir (sertifikalar repoya girmez, CLAUDE.md §0.3).
