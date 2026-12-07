@@ -27,6 +27,9 @@
 | K-020 | 2026-12-07 | Personel girişi vatandaş OTP'sinden ayrı | ✅ |
 | K-021 | 2026-12-07 | iOS kapsamda: Kotlin Multiplatform + Compose Multiplatform, iOS CI'da derlenir | ✅ |
 | K-022 | 2026-12-07 | App Store yayın hesabı ve iOS'u cihazda deneme (Mac) | 🔴 |
+| K-023 | 2026-12-07 | Kütüphane: Koha'ya API ile bağlan, masa rezervasyonu için sağlayıcıyı sor | 🟡 |
+| K-024 | 2026-12-07 | Acil durumda yalnızca 112 gösterilir | ✅ |
+| K-025 | 2026-12-07 | Tasarım sistemi: sistem fontu, sabit palet, durum tonları, kontrast testi | 🟡 |
 
 ---
 
@@ -125,11 +128,16 @@ Belediyeyle teyit edilecek varsayım listesi (CLAUDE.md §13 Faz 0): Zabıta, İ
 Mali Hizmetler (tahakkuk/tahsilat), Evlendirme (nikâh), Sosyal Yardım İşleri, Kültür ve Sosyal İşler,
 Veteriner İşleri, Temizlik İşleri, Kütüphane. Gerçek liste `kestel.bel.tr/mudurlukler` sayfasından çıkarılıp belediyeyle doğrulanacak.
 Hiçbir birim, süre ya da belge listesi teyitsiz production'a girmez.
+- **2026-12-07 güncelleme:** Sitedeki 23 müdürlük ve 3 başvuru kılavuzu okundu: docs/BIRIM-ENVANTERI.md. Sitede ayrı bir
+  "Veteriner İşleri" ve "Kültür ve Sosyal İşler" var. "Sosyal Yardım" ve "Evlendirme" ayrı müdürlük olarak listelenmiyor
+  (asker aile yardımı Yazı İşleri'ne yapılıyor). Pilot sırası önerisi: Kütüphane → Evlendirme → Gelirler → İmar ve Şehircilik.
+- Cenaze/defin randevu modülüne alınmaz; telefonla yürür, uygulama yalnızca arama ve kısa rehber gösterir.
 
 ### K-018 — Nöbetçi eczane kaynağı 🟡
 Birincil kaynak Bursa Eczacı Odası'nın resmî sayfası (docs/VERI-KAYNAKLARI.md §1.1). robots.txt bu sayfayı
 yasaklamıyor ancak **yazılı izin yok**. Yol: (1) Oda'dan API/CSV veya izin talebi (belediye adına yazı),
 (2) izin gelene kadar scraper yalnızca dev/staging'de çalışır, (3) her zaman panelden manuel giriş yolu açık kalır.
+İzin talebi yazısının taslağı hazır: docs/izin/ECZACI-ODASI-IZIN-TALEBI.md (gönderen tercihen belediye; gönderilmedi).
 
 ### K-019 — Nesne depolama 🟡
 Dev ortamında MinIO. **Not:** MinIO'nun topluluk sürümü için hazır imaj/ikili dağıtımını 2025'te sınırladığı
@@ -172,3 +180,34 @@ Aynı `users` tablosu, farklı kimlik doğrulama yolu. Panel uçları `/api/v1/a
   Play Store hesabı kararıyla birlikte verilmeli. Kurum adına üyelik D-U-N-S numarası ister.
 - iOS'u cihazda denemek, ekran görüntüsü almak ve mağazaya göndermek için Mac (veya bulut Mac) gerekir. CI imzasız simülatör derlemesi yapar.
   TestFlight'a CI'dan yükleme, imzalama sertifikaları GitHub Secrets'a konduktan sonra eklenebilir (sertifikalar repoya girmez, CLAUDE.md §0.3).
+
+### K-023 — Kütüphane: mevcut sistemler ve entegrasyon yolu 🟡
+Faz 0 keşfi (docs/VERI-KAYNAKLARI.md §6.1): Kestel Millet Kütüphanesi'nde **iki ayrı sistem** çalışıyor.
+1. **Koha 22.11** (açık kaynak; katalog, ödünç/iade, kitap ayırtma). Koha'nın belgelenmiş REST API'si var.
+   → CLAUDE.md §6.3.1 seçenek **(a)**: kitap arama/ayırtma/ödünç durumu için `LibraryIntegration` adapter'ı Koha API'sine bağlanır,
+   tek doğruluk kaynağı Koha kalır. Belediyeden API'yi açması ve salt-okur + ayırtma yetkili bir OAuth2 istemcisi istenir.
+2. **Masa rezervasyon uygulaması** (`kutuphane.kestel.bel.tr/rezervasyon`; üyelik, bugün/yarın rezervasyonu, karekodla giriş, anlık doluluk).
+   Sağlayıcısı ve API'si bilinmiyor. → Belediyeden sağlayıcı, sözleşme ve dışa aktarma/API bilgisi istenir. API varsa (a), yoksa (b):
+   işlevler KESTELİM'e taşınır, geçiş döneminde kapasite bölüştürülür, üye verisi panelden içe aktarılır.
+- **İzinsiz kazıma ya da otomatik giriş yapılmaz.** Mevcut sistemlerin hesaplarına bağlanmak için belediyenin yazılı onayı gerekir.
+- **Kural motoru varsayılanları** mevcut kurallardan alınır (yayımlanmış kural sayfası): karekod penceresi −5/+15 dk, açık saatler 09:00–00:00,
+  12 yaş alt sınırı, 12–14 yaş için yalnızca alt okuma salonu, masadan 15 dk uzaklaşmada masanın boşaltılması, ceza puanı sistemi.
+  Ceza puanı tablosu ve kişi başı günlük süre/hak sitede yok: `TODO(VERİ)`. `library_rules` bu değerleri ayar olarak tutar, kodda sabit olmaz.
+- **K-014 ile ilişki:** Kütüphane 12+ yaşa hizmet veriyor, KESTELİM hesabı ise v1'de 18+. 12–17 yaş için ebeveyn hesabı üzerinden
+  rezervasyon mu, yoksa mevcut sistemin kullanılmaya devam etmesi mi? Belediye + KVKK danışmanıyla Faz 2 öncesi karar verilecek.
+
+### K-024 — Acil durumda yalnızca 112 gösterilir ✅
+Bursa'da polis (155), jandarma (156), itfaiye (110), AFAD (122), orman yangını (177) ve sahil güvenlik (158) 112'de birleşti
+(AFAD Bursa, 08.10.2026; docs/VERI-KAYNAKLARI.md §5). Uygulama acil durum ekranında ve şikayet formundaki kırmızı uyarıda yalnızca
+**112**'yi gösterir; eski numaraları ayrı ayrı listelemez (yaşlı kullanıcıda kafa karışıklığı ve yanlış numara riski).
+Konuşamayan kullanıcılar için "SMS 112" ve "Web İhbar", işitme engelliler için "Engelsiz 112" bilgisi eklenir.
+CLAUDE.md §6.4'teki "112/110/155" metni bu karara göre "112" olarak uygulanır.
+
+### K-025 — Tasarım sistemi 🟡
+Ayrıntı: docs/TASARIM-SISTEMI.md.
+- **Font:** sistem fontu (Roboto / San Francisco). Gömülü font yok: indirme boyutu küçük kalır, Türkçe karakter ve Dynamic Type sorunsuz.
+- **Renk:** K-012 doğa paleti. Material 3'ün tüm yüzey rolleri elle tanımlı (varsayılan mor tonlar sızmıyor). Bilgi/başarı/uyarı/hata/nötr
+  durum tonları eklendi. Her metin/zemin çifti WCAG AA (4,5:1); `ThemeContrastTest` iki platformda koşar ve yeni çiftler eklendikçe büyür.
+- **Bileşenler:** 56dp ana düğme, ikon+metinli durum rozeti, uyarı bandı, 112 kutusu, çıkmaz sokaksız hata ekranı.
+- **Prototip:** Figma yerine tıklanabilir HTML prototip (8 ekran, `[ÖRNEK]` veri). Belediye sunumu için yeterli; kurumsal kimlik izni
+  gelirse renkler yeniden üretilip kontrast testi tekrar koşulur. Varsayım: kullanıcı/belediye geri bildirimiyle değişebilir.

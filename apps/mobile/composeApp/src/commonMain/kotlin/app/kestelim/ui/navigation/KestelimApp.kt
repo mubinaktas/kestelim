@@ -36,6 +36,7 @@ import app.kestelim.resources.nav_home
 import app.kestelim.resources.nav_profile
 import app.kestelim.resources.nav_services
 import app.kestelim.ui.components.ComingSoonScreen
+import app.kestelim.ui.components.EmergencyCallout
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -82,8 +83,13 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                 HomeScreen(onQuickAction = { action -> navController.navigateToTab(action.destination()) })
             }
             composable(TopLevelDestination.APPOINTMENTS.route) { ComingSoonScreen(Res.string.nav_appointments) }
-            composable(TopLevelDestination.COMPLAINTS.route) { ComingSoonScreen(Res.string.nav_complaints) }
-            composable(TopLevelDestination.SERVICES.route) { ComingSoonScreen(Res.string.nav_services) }
+            // The 112 callout is real, verified content (K-024), so it is shown before the features exist.
+            composable(TopLevelDestination.COMPLAINTS.route) {
+                ComingSoonScreen(Res.string.nav_complaints, leading = { EmergencyCallout() })
+            }
+            composable(TopLevelDestination.SERVICES.route) {
+                ComingSoonScreen(Res.string.nav_services, leading = { EmergencyCallout() })
+            }
             composable(TopLevelDestination.PROFILE.route) {
                 ProfileScreen(
                     viewModel = viewModel { ProfileViewModel(container.tokenStore, container.authRepository) },
