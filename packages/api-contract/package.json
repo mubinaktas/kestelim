@@ -1,0 +1,9 @@
+{
+  "name": "@kestelim/api-contract",
+  "version": "0.0.0",
+  "private": true,
+  "description": "KESTELİM OpenAPI contract (generated from apps/api)",
+  "files": [
+    "openapi.json"
+  ]
+}

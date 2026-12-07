@@ -1,0 +1,46 @@
+# KESTELİM
+
+Kestel (Bursa) için bağımsız hemşehri uygulaması: randevu, şikayet/talep, nöbetçi eczane, semt pazarı ve yerel bilgiler.
+Android uygulaması + NestJS API + belediye personeli için Next.js yönetim paneli.
+
+> Proje kuralları ve yol haritası: [CLAUDE.md](CLAUDE.md). Kararlar: [docs/KARARLAR.md](docs/KARARLAR.md).
+> Veri kaynakları: [docs/VERI-KAYNAKLARI.md](docs/VERI-KAYNAKLARI.md).
+>
+> KESTELİM, Kestel Belediyesi ile sözleşme yapılana kadar **resmî belediye uygulaması değildir**.
+
+## Yapı
+```
+apps/api        NestJS + Prisma 7 + PostgreSQL     → http://localhost:3000 (Swagger: /api/docs)
+apps/admin      Next.js yönetim paneli             → http://localhost:3001
+apps/android    Kotlin + Jetpack Compose            → Android Studio ile açın
+packages/api-contract   OpenAPI sözleşmesi (API'den üretilir)
+infra/docker    Postgres, Redis, MinIO (geliştirme)
+docs/           Kararlar, veri kaynakları, API, RUNBOOK, KVKK
+seed/           Yalnızca dev/staging örnek verisi ([ÖRNEK] etiketli)
+```
+
+## Hızlı başlangıç
+Gereksinimler: Node 24+, Docker. Android için Android Studio (JDK 17) gerekir.
+
+```bash
+npm install
+cp infra/docker/.env.example infra/docker/.env      # yerel parolaları girin
+cp apps/api/.env.example apps/api/.env              # JWT_ACCESS_SECRET ve OTP_PEPPER üretin
+npm run dev:infra                                   # Postgres + Redis + MinIO
+npm run prisma:migrate:deploy -w apps/api           # şemayı uygula
+npm run dev:api                                     # OTP kodları konsola [DEV SMS] olarak düşer
+npm run dev:admin
+```
+
+## Komutlar
+| Komut | Ne yapar |
+|---|---|
+| `npm test` | Tüm JS/TS testleri (API: birim + HTTP e2e) |
+| `npm run lint` | ESLint (API) |
+| `npm run typecheck` | Tip kontrolü (API, panel) |
+| `npm run build` | API ve panel derlemesi |
+| `npm run openapi:export -w apps/api` | `packages/api-contract/openapi.json` üretir (önce `build`) |
+| `gradle :app:testDebugUnitTest` (apps/android) | Android birim testleri |
+
+## Faz durumu
+Bkz. [CLAUDE.md §19](CLAUDE.md#19-faz-durumu-claude-code-her-faz-sonunda-günceller).

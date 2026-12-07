@@ -1,0 +1,22 @@
+{
+  "name": "kestelim",
+  "private": true,
+  "description": "KESTELİM — Kestel (Bursa) hemşehri uygulaması monorepo",
+  "workspaces": [
+    "apps/api",
+    "apps/admin",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "dev:infra": "docker compose -f infra/docker/docker-compose.dev.yml --env-file infra/docker/.env up -d",
+    "dev:api": "npm run start:dev -w apps/api",
+    "dev:admin": "npm run dev -w apps/admin"
+  }
+}

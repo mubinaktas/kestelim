@@ -1,0 +1,135 @@
+# Kararlar Günlüğü
+
+> CLAUDE.md §0.4: Emin olunmayan iş kararlarında varsayım yapılır, buraya yazılır ve ilerlenir.
+> **Durum:** ✅ Kesin · 🟡 Varsayım (teyit bekliyor) · 🔴 Açık (karar verilmedi)
+
+| ID | Tarih | Konu | Durum |
+|---|---|---|---|
+| K-001 | 2026-12-07 | Monorepo: npm workspaces | ✅ |
+| K-002 | 2026-12-07 | Backend sürümleri: NestJS 11, Prisma 7, TypeScript 5.9 | ✅ |
+| K-003 | 2026-12-07 | CI dosyaları `.github/workflows/` altında | ✅ |
+| K-004 | 2026-12-07 | Coğrafi veri: şimdilik lat/lng, PostGIS ilk mekânsal sorguyla | ✅ |
+| K-005 | 2026-12-07 | OTP saklama: HMAC-SHA256 + gizli pepper | ✅ |
+| K-006 | 2026-12-07 | OTP hız limiti: geçici olarak veritabanı sayımı | 🟡 |
+| K-007 | 2026-12-07 | Yenileme jetonu: opak, döndürmeli, aile bazlı iptal | ✅ |
+| K-008 | 2026-12-07 | Giriş yalnızca Türkiye cep numarası (+905…) | 🟡 |
+| K-009 | 2026-12-07 | Hosting sağlayıcısı | 🔴 |
+| K-010 | 2026-12-07 | Android token saklama: Keystore AES-GCM + DataStore | ✅ |
+| K-011 | 2026-12-07 | Android: applicationId, Gradle wrapper, sürüm sabitleri | 🟡 |
+| K-012 | 2026-12-07 | Renk paleti: doğa paleti, belediye logosu yok | 🟡 |
+| K-013 | 2026-12-07 | SMS sağlayıcısı ve maliyet | 🔴 |
+| K-014 | 2026-12-07 | 18 yaş altı kullanıcılar | 🟡 |
+| K-015 | 2026-12-07 | Sağlık uçları `/api/v1` öneki dışında | ✅ |
+| K-016 | 2026-12-07 | Test katmanları: in-memory e2e şimdi, Testcontainers Faz 1 | ✅ |
+| K-017 | 2026-12-07 | Randevu verilecek birimler (envanter taslağı) | 🟡 |
+| K-018 | 2026-12-07 | Nöbetçi eczane kaynağı ve izin yolu | 🟡 |
+| K-019 | 2026-12-07 | Nesne depolama (MinIO) | 🟡 |
+| K-020 | 2026-12-07 | Personel girişi vatandaş OTP'sinden ayrı | ✅ |
+
+---
+
+### K-001 — Monorepo: npm workspaces ✅
+pnpm/turbo yerine Node ile gelen npm workspaces seçildi. Ek araç kurulumu yok, tek `package-lock.json`.
+Android Gradle ile ayrı derlenir. Derleme süreleri sorun olursa Turborepo eklenebilir.
+
+### K-002 — Backend sürümleri ✅
+- **NestJS 11** (12.x yayımlanmış durumda). 11 bilinen ve kararlı API'ye sahip. 12'ye geçiş Faz 1 sonunda, değişiklik notları incelenerek yapılacak.
+- **Prisma 7** + `@prisma/adapter-pg` (sürücü adaptörü). `url`, `prisma.config.ts`'te. İstemci `src/generated/prisma`'ya üretilir ve repoya girmez.
+- **TypeScript 5.9** sabit. TS 7 (yerel derleyici) NestJS'in `emitDecoratorMetadata` ihtiyacıyla doğrulanana kadar beklenir.
+- **Node 24 LTS** (CI), yerelde 24+.
+- npm 11, paketlerin kurulum betiklerini onaysız çalıştırmıyor (`prisma`, `@prisma/engines`, `@parcel/watcher`, `@scarf/scarf`). Derleme ve testler bunlarsız çalışıyor. Bilinçli olarak onaylanmadı.
+
+### K-003 — CI konumu ✅
+GitHub Actions yalnızca `.github/workflows/` okur. Brief'teki `infra/ci/` yardımcı betikler ve açıklama için kullanılır.
+
+### K-004 — Coğrafi veri ✅
+Faz 1 tabloları `lat/lng` (double) tutar. PostGIS ilk mekânsal sorguyla gelir: Faz 3'te yinelenen şikayet
+tespiti (yakınlık). Kurulumda eklenti ayrı bir şemaya (`extensions`) alınır. PostGIS'in `public` şemasına
+koyduğu `spatial_ref_sys` tablosu Prisma'nın sapma (drift) kontrolünü bozuyor. Bu yüzden dev/CI şimdilik düz `postgres:16` kullanır.
+
+### K-005 — OTP saklama ✅
+6 haneli kodun yalnızca 10⁶ olasılığı var. Düz SHA-256 veritabanı sızarsa saniyeler içinde kırılır.
+Bu yüzden `HMAC-SHA256(OTP_PEPPER, telefon:kod)` kullanılır. Pepper yalnızca ortam değişkeninde/secret manager'dadır.
+Deneme sayacı karşılaştırmadan **önce** tek bir koşullu `UPDATE` ile artırılır. Böylece paralel tahminler 5 sınırını aşamaz (test edildi).
+
+### K-006 — OTP hız limiti 🟡
+Numara başına 5/saat ve IP başına 20/saat sınırı şimdilik `otp_requests` tablosundan sayılıyor. Yoğun eşzamanlılıkta
+birkaç istek fazla geçebilir. **Faz 1:** Redis'te atomik sayaç (kayan pencere) + Play Integrity risk skoru.
+IP başına 20 değeri CGNAT (mobil operatörler aynı IP'yi paylaşır) nedeniyle sahada ayarlanacak.
+
+### K-007 — Yenileme jetonu ✅
+256-bit opak jeton, SHA-256 özetiyle saklanır, her kullanımda döndürülür. Döndürülmüş bir jeton tekrar gelirse
+çalınma kabul edilir ve tüm aile iptal edilir. **İstemci kuralı:** yenileme aynı anda tek istekle yapılır (docs/API.md).
+Erişim jetonu HS256 JWT, 15 dk. Panel ve vatandaş için ayrı anahtar/issuer Faz 1'de değerlendirilecek.
+
+### K-008 — Yalnızca TR cep numarası 🟡
+SMS maliyeti ve kötüye kullanım riski nedeniyle v1'de yalnızca `+905XXXXXXXXX` kabul edilir. Yabancı numaralı
+sakinler için (ör. yabancı uyruklu yurttaşlar) ihtiyaç belediyeyle teyit edilecek.
+
+### K-009 — Hosting 🔴
+Gereksinim: **Türkiye'de veri merkezi** (KVKK, kamu algısı), yönetilen PostgreSQL veya yedekli VM,
+S3 uyumlu depolama, Türkiye'de CDN noktası. Adaylar teklif/SLA karşılaştırmasıyla belirlenecek
+(ör. Türk Telekom ve Turkcell bulut hizmetleri, yerli veri merkezleri). Bütçe kullanıcıdan/belediyeden bekleniyor.
+Bu karar verilene kadar Android `staging/release` adresleri `*.invalid` yer tutucusudur.
+
+### K-010 — Android token saklama ✅
+`EncryptedSharedPreferences` (androidx.security-crypto) kullanımdan kaldırıldı. Yerine Android Keystore'da
+dışa aktarılamayan AES-256-GCM anahtarı + DataStore kullanılır. Anahtar geçersizleşirse jeton okunamaz ve
+kullanıcı yeniden giriş yapar. `allowBackup=false` ve yedekleme kuralları her şeyi dışlar.
+
+### K-011 — Android yapı kararları 🟡
+- `applicationId = app.kestelim` geçici. Play'e ilk yüklemeden önce alan adı/marka kararına göre kesinleşmeli (değiştirilemez).
+- Gradle wrapper jar'ı repoda yok (bu ortamda JDK 17/Gradle yok). Android Studio ilk açılışta oluşturur. CI Gradle 8.14.3'ü sabitler.
+  Wrapper bir kez üretilip commit'lenmeli.
+- Sürümler: AGP 8.10.1, Kotlin 2.1.21, Compose BOM 2025.06.00, Hilt 2.56.2. Bilinçli olarak kanıtlanmış bir kombinasyon seçildi.
+  Güncellemeler Dependabot PR'ları ile, CI yeşilse alınır.
+- **Bu ortamda Android derlenmedi.** İlk doğrulama CI'da ya da Android Studio'da yapılacak.
+- Room, WorkManager, Coil, Firebase ve harita kütüphaneleri onları kullanan özelliklerle birlikte eklenecek.
+
+### K-012 — Görsel kimlik 🟡
+Kurumsal renk/logo kullanım izni olmadığı için doğa paleti kullanılıyor: orman yeşili `#2E6B3F`, toprak
+`#9A4F1C`, gökyüzü `#2F6A8F`. Uygulama simgesi jenerik bir dağ+güneş işaretidir. Belediye arması
+**kullanılmaz**. Uygulama ve panel "bağımsız hemşehri uygulaması" notunu gösterir (CLAUDE.md §12).
+
+### K-013 — SMS sağlayıcısı ve maliyet 🔴
+`SmsProvider` arayüzü ve `FailoverSmsProvider` (birincil → yedek) hazır. Şu an yalnızca `ConsoleSmsProvider` var
+ve production'da açılışta reddedilir. Netgsm / İleti Merkezi / Verimor'dan teklif alınacak.
+- **Maliyet formülü:** `aylık OTP SMS ≈ aylık giriş × (1 + yeniden gönderim oranı)`. `aylık maliyet = aylık OTP SMS × birim fiyat`.
+  Yenileme jetonu 30 gün geçerli olduğundan kullanıcı başına ayda ~1 giriş varsayılır. 25.000 aylık aktif kullanıcı
+  ve %20 yeniden gönderim ≈ 30.000 SMS/ay. Birim fiyat `TODO`: tekliflerle doldurulacak.
+- `TODO`: SMS başlığı (gönderici adı) kaydı, OTP'nin İYS kapsamı dışında "bilgilendirme" mesajı olduğunun sağlayıcıyla teyidi.
+
+### K-014 — 18 yaş altı 🟡
+**Varsayım:** v1'de hesap açma 18+ içindir (aydınlatma metninde beyan). Kütüphane gibi çocukların kullandığı
+hizmetler için ebeveyn hesabı üzerinden işlem ya da yüz yüze yol açık kalır. Kesin politika belediye ve
+KVKK danışmanıyla Faz 2 öncesi belirlenecek.
+
+### K-015 — Sağlık uçları ✅
+`GET /health` (canlılık) ve `GET /health/ready` (DB) yük dengeleyici/izleme için önek dışındadır.
+API sürümlemesi `/api/v1` ile yapılır.
+
+### K-016 — Test katmanları ✅
+- Birim testleri: servisler, Prisma'dan bağımsız depo arayüzleri üzerinden in-memory sahtelerle çalışır.
+- `app.e2e.spec.ts`: gerçek `AppModule` (yönlendirme, doğrulama, hata biçimi, tam OTP akışı), kalıcılık in-memory.
+- Migration SQL'i gerçek PostgreSQL motorunda doğrulandı (PGlite: tablolar, deneme sayacı SQL'i, audit tetikleyicisi). CI'da her push'ta `migrate deploy` + sapma kontrolü var.
+- **Faz 1:** Testcontainers ile gerçek PostgreSQL entegrasyon testleri (Prisma depoları, yarış senaryoları).
+
+### K-017 — Randevu birimleri (envanter taslağı) 🟡
+Belediyeyle teyit edilecek varsayım listesi (CLAUDE.md §13 Faz 0): Zabıta, İmar ve Şehircilik, Fen İşleri,
+Mali Hizmetler (tahakkuk/tahsilat), Evlendirme (nikâh), Sosyal Yardım İşleri, Kültür ve Sosyal İşler,
+Veteriner İşleri, Temizlik İşleri, Kütüphane. Gerçek liste `kestel.bel.tr/mudurlukler` sayfasından çıkarılıp belediyeyle doğrulanacak.
+Hiçbir birim, süre ya da belge listesi teyitsiz production'a girmez.
+
+### K-018 — Nöbetçi eczane kaynağı 🟡
+Birincil kaynak Bursa Eczacı Odası'nın resmî sayfası (docs/VERI-KAYNAKLARI.md §1.1). robots.txt bu sayfayı
+yasaklamıyor ancak **yazılı izin yok**. Yol: (1) Oda'dan API/CSV veya izin talebi (belediye adına yazı),
+(2) izin gelene kadar scraper yalnızca dev/staging'de çalışır, (3) her zaman panelden manuel giriş yolu açık kalır.
+
+### K-019 — Nesne depolama 🟡
+Dev ortamında MinIO. **Not:** MinIO'nun topluluk sürümü için hazır imaj/ikili dağıtımını 2025'te sınırladığı
+bildirildi. Faz 1'de doğrulanıp gerekirse S3 uyumlu bir alternatif (ör. Garage, SeaweedFS) ya da hosting
+sağlayıcısının nesne depolaması seçilecek. Kod yalnızca S3 API'sine bağlı kalır.
+
+### K-020 — Personel girişi ✅
+Vatandaş: telefon + OTP. Personel (panel): e-posta + güçlü parola + **zorunlu TOTP 2FA** (CLAUDE.md §8.2), Faz 1.
+Aynı `users` tablosu, farklı kimlik doğrulama yolu. Panel uçları `/api/v1/admin/*` altında, ayrı rate-limit ile.

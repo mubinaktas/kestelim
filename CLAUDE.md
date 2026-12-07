@@ -1,0 +1,554 @@
+# KESTELİM — Kestel (Bursa) Hemşehri Mobil Uygulaması
+## Claude Code Proje Brief'i (CLAUDE.md olarak kullanılabilir)
+
+> Bu dosya projenin tek doğruluk kaynağıdır. Claude Code her oturumun başında bu dosyayı okumalı, her fazın sonunda "Faz Durumu" bölümünü (en alta) güncellemelidir.
+
+---
+
+## 0. Claude Code İçin Çalışma Kuralları (ÖNCE OKU)
+
+1. **Faz faz ilerle.** Bir fazı bitirmeden sonrakine geçme. Her faz sonunda: testler yeşil, uygulama derlenir, README güncel, "Faz Durumu" güncel.
+2. **Uydurma veri yok.** Eczane, pazar yeri, birim, telefon, adres verisi gerçek kaynaktan gelmeli. Gerçek veri bulunamayan yerde `TODO(VERİ)` işaretle, sahte veriyi yalnızca `seed/dev` ortamında ve `[ÖRNEK]` etiketiyle kullan. Production'a sahte veri girmesi **kabul edilemez**.
+3. **Sır yok.** API anahtarı, SMS sağlayıcı şifresi, DB şifresi, keystore repoya girmez. `.env.example` tut, gerçek değerler ortam değişkeni / secret manager'da olur.
+4. **Emin olmadığın bir iş kararı varsa** (ör. belediyenin hangi birimleri var, randevu süreleri) varsayım yapıp `docs/KARARLAR.md` dosyasına yaz ve ilerle; kullanıcıya sor yalnızca geri dönülemez ya da maliyetli kararlarda.
+5. **Her özellik için test yaz** (birim + entegrasyon). Randevu çakışması, OTP, yetkilendirme, KVKK silme akışı için test zorunlu.
+6. **Küçük, anlamlı commit'ler.** Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`).
+7. **Türkçe arayüz, İngilizce kod.** Kod, değişken, commit İngilizce; kullanıcıya görünen tüm metinler Türkçe ve `strings.xml` / i18n dosyalarında (hard-code metin yok).
+8. **Erişilebilirlik ve yaşlı kullanıcı** önceliklidir (bkz. §9).
+9. **Ölçek varsayımı:** İlçe nüfusu ~70.000. Hedef: 25.000 aylık aktif kullanıcı, 3.000 eşzamanlı kullanıcı tepe yükü (sabah randevu açılışı, pazar günü, afet/duyuru anı). Tasarımı buna göre yap (bkz. §11).
+
+---
+
+## 1. Proje Özeti
+
+**KESTELİM**, Bursa'nın Kestel ilçesinde yaşayan vatandaşların tek uygulamadan:
+
+- Belediye birimlerinden **randevu alması**,
+- Belediyeye **şikayet / talep / öneri** iletmesi ve süreci **takip etmesi**,
+- Güncel **nöbetçi eczaneleri** görmesi,
+- Hangi gün **hangi mahallede semt pazarı** kurulduğunu görmesi,
+- **Duyuru, etkinlik, kesinti, acil numara** gibi yerel bilgilere ulaşması
+
+için tasarlanmış, **gerçek veriyle çalışan** bir Android uygulamasıdır. Uygulama ayrıca belediyeye satılabilir bir ürün olarak konumlandırılacaktır; bu yüzden **belediye personeli için web yönetim paneli** de projenin ayrılmaz parçasıdır.
+
+### Ürün Hedefleri
+| Hedef | Ölçüt |
+|---|---|
+| Vatandaş zaman kazansın | Randevu alma ≤ 5 dokunuş, ≤ 60 sn |
+| Şikayet kaybolmasın | Her şikayetin takip no'su, durum geçmişi, SLA'sı olsun |
+| Veri güvenilir olsun | Nöbetçi eczane verisi her gün otomatik güncellensin; eski veri açıkça işaretlensin |
+| Belediye ikna olsun | Panelde raporlama: kaç şikayet, ortalama çözüm süresi, memnuniyet |
+| 70K nüfusa yetsin | Yük testinden geçmiş, ölçeklenebilir, KVKK uyumlu |
+
+### Kapsam Dışı (şimdilik)
+- Online ödeme / vergi borcu sorgulama (Faz 5+ opsiyonel; belediye otomasyon entegrasyonu gerekir)
+- iOS (mimari buna açık bırakılır ama ilk sürüm yalnızca Android)
+- Belediye otomasyon sistemiyle derin entegrasyon (arayüz hazır bırakılır, bkz. §8.6)
+
+---
+
+## 2. Kullanıcı Tipleri (Roller)
+
+| Rol | Açıklama | Platform |
+|---|---|---|
+| `CITIZEN` | Kestel sakini / ziyaretçi vatandaş | Android uygulama |
+| `GUEST` | Girişsiz kullanıcı: eczane, pazar, duyuru, rehber görebilir | Android uygulama |
+| `STAFF` | Birim personeli: kendi birimine ait randevu/şikayetleri yönetir | Web panel |
+| `UNIT_MANAGER` | Birim müdürü: personel atar, birim raporlarını görür | Web panel |
+| `CONTENT_EDITOR` | Duyuru, etkinlik, pazar takvimi, galeri yönetir | Web panel |
+| `ADMIN` | Belediye bilgi işlem: kullanıcı, rol, sistem ayarları | Web panel |
+| `SUPER_ADMIN` | Geliştirici (sen): tüm sistem, denetim kayıtları | Web panel |
+
+Yetkilendirme **RBAC + birim bazlı kapsam** (STAFF yalnızca kendi birimini görür) olmalı; her endpoint'te sunucu tarafı doğrulama şart.
+
+---
+
+## 3. Teknoloji Mimarisi (Öneri — gerekçeleriyle)
+
+### 3.1 Android uygulama
+- **Kotlin + Jetpack Compose** (Material 3), MVVM + Clean Architecture, tek `app` + feature modülleri
+- **Hilt** (DI), **Retrofit + OkHttp + Kotlinx Serialization**, **Room** (offline cache), **DataStore**, **WorkManager** (arka plan senkron / hatırlatma), **Coil** (görseller), **Navigation Compose**
+- **Firebase Cloud Messaging** (push), **Firebase Crashlytics** (çökme izleme)
+- Harita: **OpenStreetMap (osmdroid / MapLibre)** tercih edilir (maliyetsiz); Google Maps yalnızca "Yol tarifi al" intent'i için kullanılır
+- minSdk 24 (Android 7.0) — yaşlı kullanıcıların eski cihazları düşünülerek; targetSdk güncel Play gereksinimi
+- Tek bir `build.gradle.kts` ve version catalog (`libs.versions.toml`)
+- Ürün tipleri: `debug`, `staging`, `release` (farklı API URL'leri)
+
+### 3.2 Backend
+- **NestJS (TypeScript)** + **PostgreSQL** + **Prisma** + **Redis** (cache, rate-limit, kuyruk) + **BullMQ** (zamanlanmış işler: eczane scraper, hatırlatma, SLA kontrolü)
+- REST API, **OpenAPI/Swagger** otomatik dokümantasyon, versiyonlu (`/api/v1`)
+- Kimlik doğrulama: **JWT (kısa ömürlü access) + refresh token rotasyonu**, cihaz bazlı oturum
+- Dosya depolama: S3 uyumlu nesne depolama (MinIO veya Türkiye'deki bulut sağlayıcı)
+- Docker Compose (dev) + üretimde container tabanlı dağıtım
+- **Hosting: Türkiye'de veri merkezi** (KVKK / kamu algısı için önemli; belediyeye satışta güçlü argüman). Sağlayıcı seçimi `docs/KARARLAR.md`'ye yazılsın.
+
+### 3.3 Yönetim paneli (belediye personeli için)
+- **Next.js (React) + TypeScript + Tailwind + shadcn/ui**
+- Tablo, filtre, dışa aktarma (CSV/XLSX), grafik raporlar, rol bazlı menü
+
+### 3.4 Repo yapısı (monorepo)
+```
+kestelim/
+├── apps/
+│   ├── android/            # Kotlin Compose uygulaması
+│   ├── api/                # NestJS backend
+│   └── admin/              # Next.js yönetim paneli
+├── packages/
+│   └── api-contract/       # OpenAPI şeması / paylaşılan tipler
+├── infra/
+│   ├── docker/             # docker-compose.dev.yml, prod compose
+│   ├── ci/                 # GitHub Actions
+│   └── monitoring/         # Prometheus/Grafana/Uptime ayarları
+├── docs/
+│   ├── KARARLAR.md         # Mimari/iş kararları günlüğü
+│   ├── VERI-KAYNAKLARI.md  # Her gerçek veri kaynağı: URL, lisans/izin, güncelleme sıklığı
+│   ├── KVKK/               # Aydınlatma metni, gizlilik politikası, saklama politikası
+│   ├── API.md
+│   └── RUNBOOK.md          # Olay müdahale, yedekten dönme, SMS kesintisi planı
+├── seed/                   # Yalnızca dev/staging örnek veri
+└── CLAUDE.md               # Bu dosya
+```
+
+---
+
+## 4. Veri Modeli (PostgreSQL — ana tablolar)
+
+> Tüm tablolarda: `id (UUID)`, `created_at`, `updated_at`, gerekirse `deleted_at` (soft delete). Zaman damgaları UTC saklanır, arayüzde `Europe/Istanbul` gösterilir.
+
+**Kimlik / kullanıcı**
+- `users` (phone_e164 UNIQUE, full_name, neighborhood_id, role, status, notif_prefs JSON, kvkk_consent_at, kvkk_version, last_login_at)
+- `devices` (user_id, fcm_token, platform, app_version, last_seen_at)
+- `otp_requests` (phone, code_hash, expires_at, attempts, ip, created_at) — kod **hash'li** saklanır
+- `refresh_tokens` (user_id, device_id, token_hash, expires_at, revoked_at)
+- `neighborhoods` (ad, muhtar_adi, muhtar_tel, muhtar_adres, geo)
+
+**Belediye yapısı**
+- `units` (ad, açıklama, adres, geo, telefon, çalışma saatleri JSON, kapasite ayarları)
+- `services` (unit_id, ad, açıklama, gerekli_belgeler[], süre_dk, randevu_gerekli bool, aktif)
+- `staff_members` (user_id, unit_id, rol)
+
+**Randevu**
+- `appointment_slots` (service_id, starts_at, ends_at, capacity, booked_count) — **UNIQUE(service_id, starts_at)**
+- `appointments` (user_id, slot_id, service_id, status [`BOOKED, CANCELLED_BY_USER, CANCELLED_BY_UNIT, COMPLETED, NO_SHOW`], code (kısa doğrulama kodu), qr_payload, note, created_at, cancelled_at, reminder_sent_at)
+- `slot_exceptions` (tatil/izin/toplantı nedeniyle kapalı günler)
+- `resources` (unit_id, type [`DESK, ROOM, EVENT`], name, floor, capacity, features[], layout_x/layout_y (koltuk haritası), active) — kütüphane masa/oda/etkinlik için; `appointment_slots.resource_id` nullable
+- `library_rules` (unit_id, max_hours_per_day, checkin_grace_min, noshow_penalty_rules JSON, exam_period_ranges JSON)
+- `appointment_checkins` (appointment_id, checked_in_at, method [`QR, STAFF`], staff_id)
+- `external_sync_state` (system [`LIBRARY_LEGACY`], last_sync_at, cursor, status, error) — mevcut kütüphane sistemiyle senkron izleme
+
+**Şikayet / talep**
+- `complaints` (tracking_no UNIQUE (ör. `KST-2026-000123`), user_id, category_id, title, description, status, priority, unit_id, neighborhood_id, geo, address_text, is_anonymous_public bool, sla_due_at, resolved_at, satisfaction_score, satisfaction_note, duplicate_of)
+- `complaint_categories` (ad, varsayılan_unit_id, sla_saat, ikon)
+- `complaint_media` (complaint_id, file_key, mime, size, thumb_key, scan_status)
+- `complaint_events` (complaint_id, actor_id, type [`CREATED, ASSIGNED, STATUS_CHANGED, COMMENT, ESCALATED, REOPENED`], payload JSON, visible_to_citizen bool)
+- Durum akışı: `RECEIVED → TRIAGED → ASSIGNED → IN_PROGRESS → RESOLVED → CLOSED` (+ `REJECTED`, `REOPENED`)
+
+**Yerel bilgi (gerçek veri)**
+- `pharmacies` (ad, adres, tel, geo, neighborhood_id, resmi_kaynak_id)
+- `pharmacy_duty_days` (pharmacy_id, date, starts_at, ends_at, source, fetched_at, source_hash)
+- `markets` (ad, mahalle, adres, geo, açıklama, foto)
+- `market_schedule` (market_id, weekday 0-6, açılış, kapanış, aktif_from, aktif_to) + `market_schedule_exceptions` (bayram, hava, yol çalışması nedeniyle iptal/taşınma)
+- `announcements` (başlık, gövde, tür [`DUYURU, KESINTI, ETKINLIK, ACIL`], yayın_başlangıç/bitiş, hedef_mahalleler[], push_gönderildi)
+- `events` (başlık, mekan, geo, başlangıç, bitiş, afiş)
+- `poi` (önemli yerler: hastane, sağlık ocağı, okul, cami, park, otogar, kamu kurumları; kategori, geo, tel, saat)
+- `emergency_contacts` (ad, numara, kategori, sıra)
+- `gallery_photos` (dosya, başlık, çekim_yeri, fotoğrafçı, lisans/izin durumu, kaynak, aktif, sıra, geo)
+- `surveys`, `survey_questions`, `survey_answers` (anket modülü)
+
+**Sistem**
+- `audit_logs` (actor_id, action, entity, entity_id, diff JSON, ip, user_agent) — **silinemez/değiştirilemez** (append-only)
+- `data_source_runs` (kaynak, başladı, bitti, durum, kayıt_sayısı, hata) — scraper sağlık izleme
+- `feature_flags`, `app_config` (zorunlu minimum sürüm, bakım modu mesajı)
+
+---
+
+## 5. Kimlik Doğrulama ve Hesap Güvenliği
+
+### 5.1 Giriş yöntemi — Telefon + SMS OTP (birincil)
+- Vatandaş telefon numarasını girer → 6 haneli OTP SMS ile gelir → doğrulanır → hesap açılır.
+- **TC Kimlik No ilk sürümde toplanmaz.** Sebep: KVKK veri minimizasyonu + ihtiyaç doğduğunda (ör. belirli randevular) o işleme özel, açık rızayla ve şifreli alınır. Gerekirse alan-seviyesi şifreleme (AES-256-GCM, anahtar KMS/secret'ta).
+- OTP: 5 dk geçerli, 5 deneme hakkı, numara başına saatte 5 istek, IP başına rate-limit, kod hash'li saklama, aynı kodu tekrar kullanamama.
+- SMS sağlayıcısı soyutlanır (`SmsProvider` arayüzü): Netgsm / İleti Merkezi / Verimor gibi Türk sağlayıcılardan biri **adapter** olarak takılır; test ortamında `ConsoleSmsProvider`.
+- **SMS maliyeti ve kesintisi planı:** OTP başına maliyet hesabı `docs/KARARLAR.md`'de olsun; sağlayıcı kesintisinde ikinci sağlayıcıya otomatik geçiş (fallback) tasarla.
+- Sahte hesap / SMS bombalama koruması: cihaz parmak izi, Play Integrity API doğrulaması, CAPTCHA benzeri risk skoru (opsiyonel).
+
+### 5.2 e-Devlet ile Giriş (Faz 5 — belediye ile birlikte)
+- e-Devlet Kapısı entegrasyonu kurum başvurusu gerektirir; belediye adına yapılır. Mimari, `AuthProvider` arayüzüyle buna **hazır** bırakılır, şimdi uygulanmaz.
+
+### 5.3 Oturum
+- Access token 15 dk, refresh token 30 gün (rotasyonlu, çalınma tespitinde tüm aileyi iptal et).
+- Biyometrik kilit (opsiyonel, uygulama içi ayar).
+- "Tüm cihazlardan çıkış" ve "Hesabımı sil" (§10).
+
+---
+
+## 6. Uygulama Ekranları ve Akışlar (Android)
+
+### 6.1 Navigasyon (alt çubuk, 5 sekme)
+1. **Ana Sayfa** — manzara hero görseli, hızlı eylemler, bugünün özeti
+2. **Randevu**
+3. **Şikayet / Talep**
+4. **Hizmetler** (eczane, pazar, duyuru, rehber, etkinlik, harita)
+5. **Profil**
+
+### 6.2 Ana Sayfa
+- Üstte **Kestel manzara fotoğrafı** (günün fotoğrafı, yavaş geçişli galeri; fotoğrafçı adı + yer adı alt yazı olarak görünür).
+- "Bugün" kartı: **bugün pazar nerede**, **bugün nöbetçi eczaneler (en yakın 2)**, hava durumu (günlük), aktif duyuru/kesinti uyarısı.
+- Hızlı eylem ikonları: Randevu Al · Şikayet Yaz · Nöbetçi Eczane · Pazar Yeri · Acil Numaralar · Duyurular.
+- Aktif randevum / açık şikayetim özet şeridi (girişliyse).
+- Girişsiz kullanıcı da ana sayfayı ve bilgi modüllerini kullanabilir; randevu ve şikayette giriş istenir ("giriş duvarı" yalnızca gerektiğinde).
+
+### 6.3 Randevu Modülü
+**Akış:** Birim seç → Hizmet seç → (gerekli belgeler listesi gösterilir) → Gün seç → Saat seç → Özet/onay → Randevu kodu + QR.
+- Müsait olmayan günler/saatler gri; kapasite bittiyse "Dolu" etiketi.
+- **Çift rezervasyon asla olmamalı:** sunucuda veritabanı transaction'ı + `SELECT ... FOR UPDATE` veya atomik `booked_count < capacity` güncellemesi; idempotency-key ile çift dokunuş korunması.
+- Kullanıcı başına kısıtlar (ör. aynı hizmet için aynı anda en fazla 1 aktif randevu; günde en fazla N randevu; art arda "gelmedi" (no-show) sonrası geçici kısıt) — ayarlanabilir.
+- İptal / değiştirme (randevudan en az X saat önce; X ayarlanabilir).
+- **Hatırlatma push'u:** 1 gün önce ve 2 saat önce (WorkManager + FCM; kullanıcı kapatabilir).
+- Randevu kartı: QR kod, adres, haritada göster, yol tarifi, "Takvime ekle" (.ics).
+- Birim personeli QR'ı panelden/okuyucuyla doğrulayıp `COMPLETED` yapar.
+- Belediye tatilleri, resmi bayramlar, birim izinleri `slot_exceptions` ile kapanır; açılmış randevular için etkilenen vatandaşlara otomatik bildirim + yeniden planlama önerisi.
+- Boş slot üretimi: birim/hizmet için "haftalık şablon" → sistem N hafta ilerisini otomatik üretir (cron).
+
+#### 6.3.1 Kestel Kütüphanesi Randevu Sistemi (ENTEGRE MODÜL)
+Kestel'deki halk/belediye kütüphanesinin mevcut randevu sistemi KESTELİM'in içine alınacaktır. Kütüphane, genel randevu modülünden farklı olarak **kaynak (resource) bazlı** rezervasyon yapar; bu yüzden genel `appointments` altyapısı **kaynak türü** ile genişletilir.
+
+**Kullanıcıya sunulacak kütüphane hizmetleri (Faz 0'da mevcut sistemle birebir doğrulanacak):**
+- Çalışma masası / koltuk rezervasyonu (salon, masa no, saat aralığı; sınav dönemlerinde yoğun)
+- Sessiz çalışma odası / grup çalışma odası (kapasite, saat bloğu)
+- Kitap ayırtma / ödünç alma-iade randevusu (opsiyonel)
+- Kütüphane etkinlikleri (çocuk atölyesi, kitap okuma, söyleşi) için kontenjanlı kayıt
+- Üyelik başvurusu / kart randevusu
+
+**Tasarım:**
+- Kütüphane `units` içinde bir birimdir; salonlar/masalar/odalar `resources` tablosunda tutulur (`unit_id, type [DESK, ROOM, EVENT], name, floor, capacity, features[] (priz, pencere, sessiz), active`). Slot'lar `resource_id` ile bağlanır (`appointment_slots.resource_id` nullable; kütüphane için dolu).
+- **Koltuk haritası ekranı:** salon planı üzerinde boş/dolu masalar, saat seçimi (ör. 2 saatlik bloklar), "bana en uygun masa" önerisi.
+- Kütüphane kuralları ayarlanabilir: kullanıcı başına günlük en fazla N saat, ardışık uzatma, **check-in zorunluluğu** (QR ile randevu saatinden sonraki ilk 15 dk içinde giriş yapılmazsa rezervasyon otomatik serbest kalır), no-show sonrası geçici kısıt, sınav dönemi özel kuralları.
+- Giriş/çıkış QR doğrulama (kütüphane görevlisi paneli veya kapıdaki tablet).
+- **Mevcut sistemle ilişki (Faz 0'da karar verilecek, `KARARLAR.md`'ye yazılacak):**
+  (a) Mevcut sistem API/veri dışa aktarma sunuyorsa → `LibraryIntegration` adapter'ı ile çift yönlü senkron (tek doğruluk kaynağı mevcut sistem olabilir; KESTELİM ön yüz olur),
+  (b) API yoksa → mevcut sistemin işlevleri KESTELİM'e **taşınır**, geçiş döneminde iki sistem çakışmasın diye kapasite bölüştürülür (ör. %50/%50) ve mevcut kullanıcı/rezervasyon verisi kütüphaneden alınıp içe aktarılır (CSV/Excel import aracı panelde).
+  Mevcut sistemin yazılım sahibi/sağlayıcısı ve sözleşmesi belirlenmeli; izinsiz entegrasyon/scraping **yapılmaz**.
+- Kütüphane kullanıcıları (öğrenci, emekli, çocuk) için kullanıcı tipi/etiketi (kural ve kota farkı için); 18 yaş altı için ebeveyn rızası politikası.
+- Panel: kütüphane görevlisi rolü (`LIBRARY_STAFF`) — salon/masa yönetimi, günlük doluluk, check-in listesi, kural ayarı, doluluk/kullanım raporları (en yoğun saatler, no-show oranı → belediyeye sunulabilir veri).
+- Ana sayfada kütüphane kartı: "Şu an kütüphane doluluğu" (örn. 38/60 masa) ve "Bugünkü etkinlik".
+
+### 6.4 Şikayet / Talep / Öneri Modülü
+**Akış:** Kategori → Başlık + açıklama → Konum (haritadan iğne / GPS / adres) → Fotoğraf (en fazla 5, sıkıştırılmış) → Gönder → **Takip No** gösterilir.
+- Kategori örnekleri (belediyeyle netleştirilecek): Yol/kaldırım, Aydınlatma, Çöp/temizlik, Su/kanalizasyon (BUSKİ ile ilgili olanlar doğru kuruma yönlendirme notu), Park/bahçe, Zabıta (işgal, gürültü), Sokak hayvanları, Ulaşım, İmar/ruhsat, Öneri/teşekkür, Diğer.
+- **Doğru kuruma yönlendirme:** Belediyenin sorumluluğunda olmayan bir konu (ör. elektrik arızası, doğalgaz, CİMER konusu) için kullanıcıya "Bu konu X kurumunun sorumluluğunda, şu numaradan ulaşabilirsiniz" bilgisi gösterilir (kategori bazında yapılandırılır).
+- Takip ekranı: durum zaman çizelgesi, belediye yanıtları, "Ek bilgi ekle", çözüldüyse **memnuniyet puanı (1-5) + yorum**; "Çözülmedi, yeniden aç" seçeneği.
+- Çözüm öncesi/sonrası fotoğraf (personel yükler) → vatandaşa gösterilir.
+- Aynı yerde aynı sorun için **yinelenen şikayet tespiti** (konum yakınlığı + kategori + son 14 gün): kullanıcıya "Benzer bir bildirim var, sen de 'Ben de yaşıyorum' diyebilirsin" öner; panelde birleştirme.
+- **SLA ve yükseltme:** kategori bazlı süre; süre aşımında otomatik birim müdürüne bildirim; ikinci eşikte üst yöneticiye.
+- Spam/küfür/kişisel veri filtresi: metin ön denetimi + panelde moderasyon kuyruğu. Hakaret içeren içerik yayına/işleme alınmadan önce işaretlenir; kullanıcıya nazik uyarı gösterilir.
+- Kullanıcı şikayetini **herkese açık harita/liste** olarak paylaşmak isteyebilir (opsiyonel, varsayılan KAPALI; kişisel bilgi asla görünmez). Bu özellik Faz 4'te, belediye onayıyla.
+- Her durum değişikliğinde push + uygulama içi bildirim.
+- Acil tehlike (yangın, gaz kaçağı, yaralanma) için ekranda **kırmızı uyarı: "Acil durumda 112/110/155'i arayın"**; şikayet formu acil durumlar için değildir.
+
+### 6.5 Nöbetçi Eczane Modülü
+- Liste + harita görünümü; "Bana en yakın" sıralaması (konum izni isteğe bağlı); **ara** butonu (tel), **yol tarifi** butonu (Google/Yandex Haritalar intent).
+- Üstte: "Veri tarihi: bugün 08:30'da güncellendi" göstergesi. **Veri 24 saatten eskiyse sarı uyarı:** "Bu bilgi güncel olmayabilir; lütfen aramadan önce telefonla doğrulayın / Eczacı Odası'nı arayın."
+- Nöbet saatleri (ör. 19:00 → ertesi gün 09:00 gibi) gösterilir; "şu an nöbetçi" mantığı **gece yarısı sınırını doğru** hesaplar (saat dilimi + gün devri testi şart).
+- **Çevrimdışı:** son başarılı veri Room'da saklanır; internet yokken son bilgi + "son güncelleme zamanı" gösterilir.
+- Ana sayfa widget'ı + (opsiyonel) Android ana ekran widget'ı.
+- **Veri kaynağı ve toplama (backend):**
+  - Birincil kaynak: Bursa Eczacı Odası'nın resmi nöbetçi eczane yayını ve/veya Kestel Belediyesi'nin web sitesi (gerçek URL/yapı Faz 0'da doğrulanacak; `docs/VERI-KAYNAKLARI.md`).
+  - **Önce resmi/izinli yol:** API, RSS veya veri paylaşımı varsa onu kullan. Yoksa Eczacı Odası'ndan yazılı kullanım izni al (belediye adına yazılabilir). Web scraping yapılacaksa: `robots.txt`/kullanım şartlarına uy, düşük sıklık (günde 2-4 kez), tanımlayıcı User-Agent, önbellek.
+  - Scraper bir **adapter** olarak yazılır (`PharmacySource` arayüzü); site yapısı değişirse yalnızca adapter güncellenir. Birden fazla kaynak için **yedek kaynak** ve kaynaklar arası tutarlılık kontrolü.
+  - Ham HTML/JSON `source_hash` ile saklanır; şema doğrulaması (Zod) başarısızsa **eski veriyi bozma**, alarm üret (e-posta/Telegram/Slack webhook).
+  - İlçe filtresi: yalnızca Kestel (gerekirse çevre ilçeler "yakın ilçelerdeki nöbetçiler" olarak ayrı sekme).
+  - Admin panelinde **manuel düzeltme / manuel giriş** (kaynak çökerse belediye personeli girebilsin) ve scraper sağlık ekranı.
+
+### 6.6 Semt Pazarı Modülü
+- "Bugün pazar nerede?" büyük kartı; haftalık takvim (Pzt–Paz × mahalle/pazar yeri); her pazarın adresi, haritası, çalışma saati, otopark/ulaşım bilgisi.
+- "Yarın / bu hafta" görünümü; iptal/taşınma (bayram, hava, yol çalışması) istisnaları **öne çıkan uyarı** olarak.
+- Pazar günü sabahı **isteğe bağlı push**: "Bugün Kestel'de pazar: X Mahallesi, 08:00-18:00".
+- **Veri kaynağı:** Gerçek pazar takvimi Kestel Belediyesi'nin (Zabıta / Fen İşleri / ilgili müdürlük) resmi duyurusudur → Faz 0'da belediye sitesinden ve/veya belediyeden yazılı olarak alınır, paneldeki `CONTENT_EDITOR` bu takvimin **tek sahibi** olur. Takvimi belediye kendi güncelleyeceği için scraping'e bağımlı olma.
+- Pazar yeri fotoğrafları ve "pazarcı esnaf" bilgileri (opsiyonel, Faz 4).
+
+### 6.7 Diğer Hizmetler (Faz 3-4)
+- **Duyurular & Haberler** (push, mahalle hedefleme, "okundu" durumu)
+- **Kesinti bilgisi** (su/elektrik/yol çalışması; kaynak: ilgili kurum duyuruları — otomatik çekilecekse izin + adapter; yoksa panelden giriş)
+- **Acil ve önemli numaralar** (112, 110, 155, 177 orman yangını, 185 BUSKİ, belediye çağrı merkezi, Kestel Devlet Hastanesi/ASM'ler, muhtarlıklar — tümü doğrulanıp tek tek kontrol edilecek)
+- **Muhtarlık rehberi** (mahalle → muhtar adı/telefon/adres)
+- **Etkinlikler** (konser, şenlik, kültür-sanat, spor; takvime ekle, hatırlat)
+- **Harita & önemli yerler** (hastane, ASM, okul, cami, park, kamu binaları, pazar yerleri, eczaneler)
+- **Toplu taşıma bilgisi** (hat/saat; resmi kaynak varsa; yoksa belediye girişi)
+- **Çöp toplama / temizlik günleri** (mahalle bazlı)
+- **Anketler** ("Şu parkta ne yapılsın?") — belediye için güçlü bir satış argümanı: vatandaş katılımı
+- **Hemşehri Rehberi / Esnaf Rehberi** (yerel işletmeler; ücretli reklam alanı → belediye için gelir/destek fikri)
+- **Kayıp / bulunan ilan panosu** (moderasyonlu)
+- **Vefat ve cenaze ilanları** (birçok belediye bunu hizmet olarak sunar; aile izniyle, belediye onayıyla; hassas içerik → moderasyon şart)
+- **Geri bildirim / uygulama puanı** ve "Uygulama hakkında" ekranı
+
+---
+
+## 7. Görsel Kimlik ve "Kestel Manzarası" Fikri
+
+- **Hero galeri:** Ana sayfa ve açılış ekranında Kestel'in doğal ve tarihî güzelliklerini gösteren fotoğraflar (ilçenin kendi manzaraları, dağ-yeşil dokusu, tarihî/doğal alanlar, çarşı, parklar). Fotoğraflar uzak yapılandırma (`gallery_photos`) ile gelir; uygulama güncellemesi gerektirmeden belediye panelinden değiştirilir.
+- **"Günün Kestel'i":** her gün bir fotoğraf + kısa bilgi (yer adı, kısa tarihçe).
+- **"Kestelim Fotoğraf Yarışması / Hemşehri Objektifi" (Faz 4):** vatandaşlar fotoğraf gönderir → belediye onaylar → galeride yayınlanır, ayın fotoğrafı seçilir. Topluluk bağlılığı ve ücretsiz içerik sağlar.
+- **Fotoğraf hakları (ÖNEMLİ):** Her fotoğraf için `fotoğrafçı`, `izin/lisans` alanı zorunlu. İnternetten rastgele fotoğraf **kullanma**. Kaynaklar: (a) kendi çektiklerin, (b) belediyenin yazılı izin verdiği arşiv, (c) yarışma gönderenlerin yazılı/dijital rızası, (d) açık lisanslı (CC0/uygun CC) görseller — lisansı kayıt altında.
+- **Performans:** görseller WebP/AVIF, 3 çözünürlükte (thumb/medium/large), CDN + Coil disk önbelleği; ilk açılışta uygulamaya gömülü 3-4 yüksek kaliteli yedek görsel (internet yokken de güzel görünsün). Blurhash/placeholder.
+- **Tasarım dili:** Material 3; Kestel'e özgü renk paleti (doğadan: yeşil + toprak/turuncu + gökyüzü mavisi; logo/kurumsal renk belediyeden gelirse onu esas al — `docs/KARARLAR.md`'ye yaz). **Açık/koyu tema**, büyük yazı desteği, yuvarlak ve sıcak hatlar.
+- **Belediye logosu/arması kullanımı** belediyeden yazılı izin olmadan **uygulama yayında kullanılmaz** (pitch/demoda "örnek" amblemle çalış). Uygulama adı KESTELİM, bağımsız bir geliştirici ürünüdür; belediyenin resmî uygulaması gibi görünmemeli, **belediye ile anlaşma olmadan "resmî" iddiası yok** (§12'de ayrıntı).
+- Açılış (splash) ekranı: kısa, hafif animasyon; ilk kurulumda 3 ekranlık tanıtım (Randevu · Şikayet · Yerel bilgi).
+- Boş durumlar, hata ekranları ve yüklenme iskeletleri (skeleton) Türkçe, samimi ama saygılı dille.
+
+---
+
+## 8. Yönetim Paneli (Belediye Personeli İçin — Satış Argümanının Kalbi)
+
+### 8.1 Panel Modülleri
+- **Gösterge paneli:** bugün gelen randevu/şikayet, bekleyen/aşılmış SLA, memnuniyet ortalaması, en çok şikayet gelen mahalle/kategori (harita ısı haritası).
+- **Randevu yönetimi:** birim/hizmet/slot şablonları, kapasite, tatil, günlük liste, QR doğrulama, "gelmedi" işaretleme, toplu iptal + otomatik bildirim.
+- **Şikayet yönetimi:** gelen kutusu, filtre (durum/kategori/mahalle/öncelik/SLA), atama, iç notlar (vatandaşa görünmez), yanıt şablonları, fotoğraflı kapanış, birleştirme, dışa aktarma.
+- **İçerik yönetimi:** duyuru, etkinlik, pazar takvimi, eczane (manuel düzeltme), acil numaralar, muhtarlar, galeri, anketler, vefat ilanları.
+- **Bildirim merkezi:** hedefli push (tüm ilçe / mahalle / belirli kullanıcı grubu), zamanlama, önizleme, gönderim raporu.
+- **Kullanıcı & rol yönetimi**, **denetim kayıtları** (kim ne zaman neyi değiştirdi).
+- **Raporlar:** haftalık/aylık otomatik PDF/XLSX (belediye başkanına sunulabilir özet sayfa).
+- **Sistem sağlığı:** scraper durumu, SMS bakiyesi/başarı oranı, hata oranı.
+
+### 8.2 Panel güvenliği
+- Personel girişi: e-posta + güçlü parola + **2FA (TOTP)** zorunlu; oturum kısa; IP kısıtlaması opsiyonel.
+- Her işlem `audit_logs`'a yazılır.
+
+### 8.6 Belediye Otomasyon Entegrasyonu (hazırlık)
+- Belediyenin kullandığı otomasyon/EBYS/çağrı merkezi sistemiyle entegrasyon için **adapter arayüzü** (`MunicipalityIntegration`) tanımla: şikayet gönderme/durum çekme, randevu senkronu. Başlangıçta `NoopIntegration` + panel kullanımı. Entegrasyon belediye BT'si ile Faz 5'te yapılır.
+
+---
+
+## 9. Erişilebilirlik ve Kapsayıcılık ("İnsanlar mağdur olmasın" ilkesi)
+
+Hedef kitle çok geniş: yaşlılar, düşük dijital okuryazarlık, engelliler, eski/ucuz telefonlar, kısıtlı internet.
+
+- **Yazı boyutu:** Android sistem yazı boyutuna uyum + uygulama içi "Büyük yazı" seçeneği; minimum dokunma alanı 48dp.
+- **Yüksek kontrast**, renk körlüğüne uygun (durumlar yalnızca renkle değil ikon+metinle).
+- **TalkBack** uyumu: tüm bileşenlerde `contentDescription`, mantıklı odak sırası; test et.
+- **Sade dil:** resmî jargon yok; kısa cümleler.
+- **Yaşlı modu (isteğe bağlı):** ana sayfada 4 büyük düğme (Randevu, Şikayet, Eczane, Pazar).
+- **"Yardım" ekranı:** adım adım görsel rehber + belediye çağrı merkezi/telefonla randevu alternatifi: **uygulamayı kullanamayanlar için telefonla/yüz yüze yol hep açık kalır** (belediye iş akışı bunu desteklemeli; panelde "telefonla randevu girişi" ve "vatandaş adına şikayet girişi" özelliği olsun).
+- **Düşük veri/yavaş ağ:** sıkıştırılmış görseller, sayfalama, önbellek; temel bilgiler (eczane, pazar, acil numaralar) **çevrimdışı** çalışır.
+- **Eski cihazlar:** minSdk 24, düşük RAM'de akıcı (büyük liste → `LazyColumn`, görsel boyutu sınırı); 2 GB RAM cihazda test.
+- **Hata durumunda asla çıkmaz sokak yok:** her hata ekranında "Tekrar dene" + alternatif iletişim (belediye telefonu).
+- **Şeffaflık:** randevu/şikayet ne olduğunu her zaman kullanıcı görebilsin; hiçbir veri sessizce kaybolmasın (gönderim başarısızsa yerelde taslak olarak sakla ve ağ gelince otomatik gönder — **offline kuyruk**).
+- **Çok dilli (ileri faz):** Türkçe öncelikli; Arapça/İngilizce/Rusça gibi dil desteği için i18n altyapısı baştan hazır (Kestel'de farklı kökenli yurttaşlar var; ihtiyaç belediyeyle teyit edilir).
+- **Güvenlik ve yanlışlık önleme:** silme/iptal işlemlerinde onay; yanlışlıkla çift gönderim koruması.
+
+---
+
+## 10. Gizlilik, KVKK ve Güvenlik (Satış İçin Kritik)
+
+### 10.1 KVKK
+- **Aydınlatma metni** ilk girişte gösterilir, sürümlenir (`kvkk_version`), onay zamanı kaydedilir. **Açık rıza** gerektiren işlemler (bildirim, konum, fotoğraf paylaşımı) ayrı ve isteğe bağlı olur.
+- **Veri minimizasyonu:** yalnızca gerekli veri: ad-soyad, telefon, mahalle. TC kimlik, doğum tarihi vb. ilk sürümde alınmaz.
+- **Konum:** yalnızca kullanıcı onaylarsa ve yalnızca kullanım anında; arka planda sürekli konum **yok**.
+- **Saklama süresi politikası:** OTP kayıtları 24 saat; silinen hesaplar 30 gün içinde kalıcı anonimleştirme; şikayet kayıtları belediye mevzuatına göre saklanır (belediye ile netleşecek) ama kişisel alanlar hesap silinince anonimleşir.
+- **Haklar:** uygulama içinden "Verilerimi indir" ve **"Hesabımı sil"** (Google Play zorunluluğu da). 
+- **Veri sorumlusu** belediye olacak (belediye ile sözleşmede yazılır); geliştirici **veri işleyen** konumunda. VERBİS/aydınlatma yükümlülükleri belediyenin; teknik kontroller bizde — bunu `docs/KVKK/` altında doküman olarak hazırla (veri akış şeması, işleme envanteri taslağı, DPA/veri işleme sözleşmesi taslağı).
+- Çocuk verisi: 18 yaş altı kullanıcılar için ebeveyn rızası/kısıt politikası belirle (`docs/KARARLAR.md`).
+
+### 10.2 Teknik güvenlik (OWASP MASVS + ASVS düzeyinde)
+- Tüm trafik TLS 1.2+; Android'de **network security config**, sertifika sabitleme (pinning; döndürme planıyla birlikte).
+- Android: R8 küçültme/obfuscation, kök/emülatör tespiti (uyarı düzeyinde), **Play Integrity API**, `EncryptedSharedPreferences/Keystore` ile token saklama, ekran görüntüsü engeli yalnızca hassas ekranlarda, `allowBackup=false`.
+- Backend: parametreli sorgular (Prisma), girdi doğrulama (class-validator/Zod), çıktı kodlama, rate limiting (Redis), CORS sıkı, `helmet`, CSRF (panel), dosya yüklemede **MIME/uzantı/boyut doğrulama + antivirüs taraması (ClamAV)** + EXIF konum/kimlik verisi temizleme (vatandaş fotoğraflarından GPS EXIF'i sil, konum ayrı alandan alınır).
+- Yetkilendirme testleri: "A kullanıcısı B'nin randevusunu/şikayetini görebilir mi?" (IDOR) için otomatik testler **zorunlu**.
+- Şifreli yedek (günlük, 30 gün saklama, haftalık geri dönüş tatbikatı), dinlenme halinde şifreleme (disk/DB).
+- Bağımlılık taraması (Dependabot / `npm audit` / OWASP Dependency-Check), gizli anahtar taraması (gitleaks) CI'da.
+- **Sızma testi:** belediyeye sunmadan önce en az bir bağımsız/otomatik güvenlik taraması (OWASP ZAP + mobil için MobSF) raporu eklenir.
+- Log'larda kişisel veri maskelenir (telefon son 2 hane hariç `*`).
+
+---
+
+## 11. Ölçeklenebilirlik, Performans ve Güvenilirlik (70.000 Kişi)
+
+**Kapasite varsayımları (planlama için):**
+- Kayıtlı kullanıcı: ~30.000 (ilk yıl), aylık aktif: ~15-25 bin, tepe eşzamanlı: ~2-3 bin istek/sn kısa süreli patlamalar (pazar sabahı, kesinti anı, randevu açılışı).
+
+**Mimari önlemler:**
+- Backend **stateless**, yatay ölçeklenebilir; en az 2 uygulama örneği + yük dengeleyici; DB için bağlantı havuzu (PgBouncer), okuma yoğun uç noktalar için Redis önbelleği.
+- Eczane/pazar/duyuru/galeri gibi okuma yoğun uç noktalar: **HTTP cache başlıkları + CDN + ETag**; yük çoğunlukla önbellekten karşılanır. Eczane/pazar verisi günde birkaç kez değişir → agresif cache.
+- Ağır işler (push toplu gönderimi, rapor üretimi, görsel işleme, scraper) **kuyruğa** alınır; API'yi bloke etmez.
+- **Toplu push:** FCM topic/batch; 30 bin cihaza gönderim kuyrukla parçalanır.
+- Randevu açılış anı için: slot rezervasyonu atomik; "sanal kuyruk"/rate-limit; kullanıcıya net "yoğunluk" mesajı.
+- DB: kritik sorgularda indeks (`slot_id`, `user_id`, `status`, `created_at`, coğrafi sorgular için PostGIS), yavaş sorgu izleme, aylık bakım.
+- **Hedefler (SLO):** API p95 < 400 ms (önbelleksiz), < 100 ms (önbellekli); aylık erişilebilirlik ≥ %99,5; kritik hata oranı < %0,5; uygulama çökmesiz oturum oranı ≥ %99,5 (Crashlytics).
+- **Yük testi:** k6 ile senaryolar (OTP yoğunluğu, randevu rekabeti, ana sayfa yükü); sonuçlar `docs/` altında rapor olarak saklanır ve belediyeye gösterilebilir.
+- **Gözlemlenebilirlik:** Prometheus + Grafana (veya eşdeğeri), yapılandırılmış JSON log, Sentry (hata izleme), uptime izleme + alarm (Telegram/e-posta), scraper ve SMS sağlık panoları.
+- **Felaket/olay planı (`RUNBOOK.md`):** SMS sağlayıcı kesintisi, DB yedekten dönme, scraper bozulması, kötü sürüm geri alma (rollback), zorunlu güncelleme/bakım modu (`app_config`), kaynak kodu erişim/anahtar devri.
+- **Geriye dönük uyumluluk:** API versiyonlama; uygulamanın eski sürümleri çalışmaya devam eder; yalnızca güvenlik zorunluluğunda "zorunlu güncelleme" ekranı.
+- **Veri tutarlılığı:** randevu/şikayet işlemlerinde idempotency-key; ağ kesilirse tekrar denemede çift kayıt oluşmaz.
+
+---
+
+## 12. Yasal / Kurumsal / Yayın (Play Store ve Belediye)
+
+- **Konumlandırma:** Belediye ile resmî sözleşme yapılana kadar uygulama "bağımsız hemşehri uygulaması / pilot" olarak anılır; **"T.C. Kestel Belediyesi resmî uygulamasıdır" ifadesi kullanılmaz.** Belediye logosu/arması izinsiz kullanılmaz. Anlaşma sonrası markalama ve yayın hesabı devri/ortak yönetimi planlanır.
+- **Google Play:** (a) Kurumsal geliştirici hesabı (belediye adına yayın yapılacaksa belediyenin hesabı gerekebilir), (b) **Veri Güvenliği formu**, (c) gizlilik politikası URL'si, (d) **hesap silme** akışı + web'den silme talebi sayfası, (e) kamu hizmeti/hükümet uygulamaları politikasının güncel koşulları — Faz 0'da Play Console politikalarını kontrol et ve `docs/KARARLAR.md`'ye yaz.
+- **Marka/isim:** "KESTELİM" için marka tescil/benzerlik araştırması (TÜRKPATENT) — pazarlamadan önce yapılmalı.
+- **Lisans:** kullanılan tüm kütüphanelerin lisansı uyumlu mu (GPL bulaşması vb.) kontrol; `docs/LISANSLAR.md`.
+- **Veri kaynakları:** her kaynağın kullanım izni/lisansı `docs/VERI-KAYNAKLARI.md`'de açıkça yazılı (kim, ne zaman, hangi izinle).
+- **Hizmet sözleşmesi ve SLA taslağı** (belediye için): destek saatleri, hata müdahale süreleri, yedekleme, veri sahipliği, kaynak kodu/escrow, fesih durumunda veri devri.
+
+---
+
+## 13. Fazlar ve Yol Haritası
+
+> Her faz için: **Kabul kriterleri** karşılanmadan bitmiş sayılmaz.
+
+### Faz 0 — Keşif, Doğrulama, Altyapı (1-2 hafta)
+- Repo/monorepo, CI (lint, test, build), Docker Compose, `.env.example`, CLAUDE.md
+- **Gerçek veri kaynaklarını doğrula ve belgele** (`VERI-KAYNAKLARI.md`): nöbetçi eczane resmi kaynağı + izin durumu; semt pazarı takvimi (belediye sitesi/yazılı); mahalle listesi ve muhtar bilgileri; acil numaralar; belediye müdürlükleri ve hizmet/belge listesi; çalışma saatleri
+- Belediye müdürlük/hizmet envanteri taslağı (hangi birimlerde randevu mantıklı: ör. Zabıta, İmar, Fen İşleri, Mali Hizmetler/Tahakkuk, Nikâh, Sosyal Yardım/Destek, Kültür, Veteriner, Temizlik…) — belediyeyle teyit edilecek varsayımlar `KARARLAR.md`'de
+- Tasarım sistemi (renk, tipografi, bileşenler), 6-8 ana ekranın Figma/Compose prototipi
+- **Kabul:** monorepo derleniyor; veri kaynakları belgeli; "Hello" API + boş uygulama CI'da yeşil
+
+### Faz 1 — Çekirdek: Kimlik + Bilgi Modülleri (3-4 hafta)
+- OTP girişi, oturum, profil (ad, mahalle), KVKK onay akışı, hesap silme
+- Nöbetçi eczane (scraper + cache + offline + uyarılar + admin manuel düzeltme)
+- Semt pazarı (takvim + panel girişi + bugün kartı + istisnalar)
+- Ana sayfa (manzara galerisi + "bugün" kartları), acil numaralar, muhtarlar, duyurular (temel)
+- Panel: giriş+2FA, içerik yönetimi (duyuru, pazar, eczane düzeltme, galeri)
+- **Kabul:** girişsiz kullanıcı eczane/pazar görür; eczane verisi her gün otomatik güncellenir, bozulursa eski veri + uyarı; gece yarısı nöbet mantığı testli; çevrimdışı çalışır
+
+### Faz 2 — Randevu + Kütüphane (4 hafta)
+- **Kütüphane modülü (§6.3.1):** masa/oda rezervasyonu, koltuk haritası, check-in QR + otomatik serbest bırakma, kural motoru, mevcut sistemden veri içe aktarma/adapter, `LIBRARY_STAFF` paneli
+- Birim/hizmet/slot yönetimi, rezervasyon (atomik), iptal/değiştirme, QR, hatırlatma push, takvime ekle
+- Panel: günlük liste, QR doğrulama, no-show, toplu iptal+bildirim, telefonla randevu girişi
+- **Kabul:** 1000 eşzamanlı rezervasyon denemesinde çift rezervasyon 0; tüm hatırlatmalar zamanında; yetki (IDOR) testleri yeşil
+
+### Faz 3 — Şikayet/Talep (3-4 hafta)
+- Form (konum, fotoğraf, kategori), takip no, durum akışı, bildirimler, memnuniyet, yeniden açma, yinelenen tespiti, SLA + yükseltme
+- Panel: gelen kutusu, atama, iç not, şablon yanıtlar, fotoğraflı kapanış, raporlar
+- **Kabul:** zayıf ağda gönderim kaybolmaz (offline kuyruk); fotoğraf EXIF temizleme; moderasyon çalışıyor; SLA aşımı bildirimi çalışıyor
+
+### Faz 4 — Zenginleştirme (3-4 hafta)
+- Etkinlikler, anketler, harita/POI, çöp toplama, kesinti bildirimi, Hemşehri Objektifi fotoğraf yarışması, hemşehri/esnaf rehberi, kayıp ilanları, (belediye onaylıysa) vefat ilanları, herkese açık şikayet haritası (opsiyonel)
+- Ana ekran widget'ı, çok dilli altyapı, "yaşlı modu"
+- **Kabul:** erişilebilirlik denetimi (TalkBack + büyük yazı) geçti
+
+### Faz 5 — Sertleştirme ve Satışa Hazırlık (2-3 hafta)
+- Yük testi + rapor, güvenlik taraması + rapor, yedek/geri dönüş tatbikatı, RUNBOOK, KVKK dokümanları, Play Store hazırlığı (kapalı test → açık test → üretim kademeli yayın %5→%20→%100)
+- Demo ortamı (belediye yetkilisine canlı gösterim için sahte-olmayan ama kişisel veri içermeyen demo verisi), tanıtım materyali (ekran görüntüleri, 2 sayfalık özet, rapor örneği, fiyatlandırma/SLA taslağı)
+- (Belediye ile) e-Devlet girişi, otomasyon entegrasyonu hazırlığı
+- **Kabul:** SLO hedefleri yük testinde sağlandı; kritik/yüksek güvenlik bulgusu 0; kapalı beta (en az 50 gerçek kullanıcı, farklı yaş grupları) geri bildirimi işlendi
+
+---
+
+## 14. Test Stratejisi
+- **Birim testler:** iş kuralları (slot hesaplama, nöbet saati aralıkları/gece yarısı, SLA hesaplama, yinelenen şikayet eşleştirme)
+- **Entegrasyon testleri:** API + gerçek PostgreSQL (Testcontainers), OTP akışı, randevu yarışı (paralel istekler), yetkilendirme matrisi
+- **Scraper testleri:** kayıtlı (fixture) HTML/JSON örnekleriyle; site değişikliği simülasyonu; şema bozulmasında eski veriyi koruma
+- **Android:** ViewModel birim testleri, Compose UI testleri, kritik akış uçtan uca (Espresso/Maestro): giriş → randevu al → iptal; şikayet gönder; eczane görüntüle (çevrimdışı dahil)
+- **Cihaz matrisi:** en az 5 cihaz/API düzeyi (API 24, 28, 31, 34 ve güncel) + küçük ekran + 2 GB RAM
+- **Erişilebilirlik testi:** TalkBack, %200 yazı boyutu, yüksek kontrast
+- **Yük/stres:** k6; **kaos:** SMS sağlayıcı kapalı, Redis kapalı, DB yavaş senaryoları — uygulama zarifçe bozulmalı
+- **Yayın öncesi kontrol listesi** (`docs/RELEASE_CHECKLIST.md`): migrasyonlar, geri alma planı, sürüm notları, Crashlytics, imzalama anahtarı yedeği
+
+---
+
+## 15. API Taslağı (özet; tam OpenAPI otomatik üretilecek)
+
+```
+POST   /api/v1/auth/otp/request        { phone }
+POST   /api/v1/auth/otp/verify         { phone, code, deviceInfo } -> tokens
+POST   /api/v1/auth/refresh
+POST   /api/v1/auth/logout
+DELETE /api/v1/me                      # hesap silme
+GET    /api/v1/me   PATCH /api/v1/me
+GET    /api/v1/me/export               # KVKK veri indirme
+
+GET    /api/v1/home                    # ana sayfa özet (bugün pazar, nöbetçi, duyuru, galeri) — cache'li
+GET    /api/v1/pharmacies/duty?date=   GET /api/v1/pharmacies/{id}
+GET    /api/v1/markets/today           GET /api/v1/markets/schedule?from=&to=
+GET    /api/v1/announcements           GET /api/v1/events
+GET    /api/v1/gallery                 GET /api/v1/poi?cat=   GET /api/v1/emergency-contacts
+GET    /api/v1/neighborhoods           # muhtar bilgileriyle
+
+GET    /api/v1/units                   GET /api/v1/units/{id}/services
+GET    /api/v1/services/{id}/slots?from=&to=
+POST   /api/v1/appointments            (Idempotency-Key başlığı zorunlu)
+GET    /api/v1/appointments/mine       POST /api/v1/appointments/{id}/cancel
+
+GET    /api/v1/complaint-categories
+POST   /api/v1/complaints              (multipart; Idempotency-Key)
+GET    /api/v1/complaints/mine         GET /api/v1/complaints/{trackingNo}
+POST   /api/v1/complaints/{id}/comments POST /api/v1/complaints/{id}/rate  POST /api/v1/complaints/{id}/reopen
+
+GET/PUT /api/v1/me/notification-settings   POST /api/v1/devices (FCM token)
+GET    /api/v1/app-config              # min sürüm, bakım modu, feature flag
+# /admin/* uç noktaları panel içindir; ayrı yetki ve ayrı rate-limit
+```
+Hata formatı: `{ "code": "SLOT_FULL", "message": "...(Türkçe)", "requestId": "..." }` — kodlar istemci tarafında çevrilir/eşlenir.
+
+---
+
+## 16. Belediyeye Satış Paketi (geliştirici notu — kod değil, ürün/pazarlama)
+
+Claude Code'un `docs/satis/` altına hazırlaması beklenen çıktılar:
+1. **2 sayfalık yönetici özeti:** Sorun → Çözüm → Fayda (vatandaş memnuniyeti, çağrı merkezi yükünü azaltma, şikayet çözüm süresi, şeffaflık)
+2. **Canlı demo senaryosu** (5 dk): randevu al → şikayet yaz → personel panelde yanıtlar → vatandaşa bildirim → rapor ekranı
+3. **Rapor örneği:** haftalık şikayet/randevu/memnuniyet özeti (başkana sunulabilir)
+4. **Güvenlik & KVKK özeti** (tek sayfa) + yük testi sonuçları
+5. **Fiyatlandırma modelleri taslağı:** (a) kurulum + yıllık lisans/bakım, (b) aylık abonelik, (c) pilot (3 ay ücretsiz/indirimli) → ardından ücretli; kamu alımı mevzuatı (doğrudan temin eşikleri, 4734 sayılı Kanun kapsamı) belediye mali işler/hukuk ile **netleştirilecek** — bu konuda hukuki/mali danışmanlık al.
+6. **Pilot planı:** Kestel'de 2-3 mahallede/1 birimde başlangıç, ölçülecek göstergeler (kullanıcı sayısı, randevu sayısı, ortalama çözüm süresi)
+7. **Gelir/destek fikirleri:** esnaf rehberi reklam alanı, sponsorlu etkinlik bölümü (belediye politikasına uygun, etik sınırlarla)
+
+---
+
+## 17. Ek Fikirler (Önceliklendirilmiş)
+
+**Yüksek değer, düşük/orta efor**
+- **"Mahallem" kişiselleştirme:** kullanıcı mahallesini seçer → o mahalleye özel duyuru, pazar, çöp günü, kesinti bildirimi
+- **Pazar günü bildirimi** ve **nöbetçi eczane sabah bildirimi** (isteğe bağlı)
+- **Acil durum / afet modu:** deprem, sel, yangın, olağanüstü durumda kırmızı banner + toplanma alanları haritası + acil iletişim (AFAD verisiyle uyumlu; toplanma alanları belediyeden)
+- **Şikayet "Ben de yaşıyorum" butonu** (yinelenen sinyal → önceliği artırır)
+- **Çözüm öncesi/sonrası fotoğraf** (şeffaflık ve güven)
+- **QR kodlu etkinlik bileti / katılım** (ücretsiz etkinlikler için kontenjan)
+
+**Orta değer**
+- **Belediye hizmetleri için belge kontrol listesi** ("Nikâh için gerekli belgeler") — randevu öncesi eksik belgeyle gidip boşuna beklemeyi önler
+- **Bekleme/yoğunluk bilgisi:** "Bugün Zabıta için en uygun saat 10-11"
+- **Sokak hayvanı bildirimi** (yaralı/sahipsiz hayvan; veteriner iş birliği)
+- **Gönüllülük platformu** (sosyal yardım, gıda bankası, çevre temizliği etkinliklerine kayıt)
+- **Yerel tarih/kültür rehberi:** tarihî yerler, gezi rotaları, yürüyüş parkurları, doğal güzellikler (turizm tanıtımı; yerel fotoğraflarla)
+- **Sesli asistan/sesle şikayet yazma** (Android konuşma tanıma; yaşlı/okuma güçlüğü olanlar için)
+- **Anket → karar:** vatandaş oylamalı mini bütçe/önerge ("Hangi park yenilensin?")
+
+**Gelecek**
+- iOS sürümü, web sürümü (PWA), WhatsApp bot üzerinden şikayet/randevu, e-Devlet girişi, ödeme (su/emlak vergisi), akıllı şehir sensörleri (çöp doluluk vb.), yapay zekâ ile şikayet otomatik kategorilendirme/önceliklendirme (insan onaylı; yanlış yönlendirme riskine karşı güven skoru + personel doğrulaması)
+
+---
+
+## 18. Başlangıç Komutları (Claude Code İlk Oturum İçin)
+
+1. Bu dosyayı oku; `docs/KARARLAR.md` ve `docs/VERI-KAYNAKLARI.md` iskeletlerini oluştur.
+2. Monorepo iskeletini kur (§3.4), Docker Compose ile Postgres+Redis+MinIO'yu ayağa kaldır.
+3. NestJS API iskeleti: sağlık ucu (`/health`), Prisma şeması (§4 — Faz 1 tabloları), OTP akışı (ConsoleSmsProvider ile).
+4. Android Compose iskeleti: tema, navigasyon (§6.1), giriş akışı, ana sayfa iskeleti (hero galeri + kartlar).
+5. CI: lint + test + build (api, admin, android).
+6. **Faz 0 veri doğrulama görevi:** Nöbetçi eczane ve pazar takvimi için gerçek kaynakları araştır, bulduklarını URL + tarih + izin durumuyla `VERI-KAYNAKLARI.md`'ye yaz. Bulunamayan/emin olunmayan her şeyi `TODO(VERİ)` olarak listele ve kullanıcıya özet ver.
+
+---
+
+## 19. Faz Durumu (Claude Code her faz sonunda günceller)
+
+| Faz | Durum | Not |
+|---|---|---|
+| 0 Keşif/Altyapı | 🟡 Devam ediyor (2026-12-07) | Bitti: monorepo, Docker Compose, API iskeleti (health, Faz 1 Prisma şeması + migration, OTP/oturum, 50 test yeşil), panel iskeleti (derleniyor), Android iskeleti (**yerelde derlenmedi**: JDK 17/SDK yok), CI tanımı, KARARLAR + VERI-KAYNAKLARI. Kalan: CI'ın GitHub'da ilk yeşil koşusu (Android dahil), Gradle wrapper commit'i, müdürlük/hizmet envanteri, pazar takvimi kaynağı, Eczacı Odası izin yazısı, tasarım sistemi + ekran prototipleri |
+| 1 Çekirdek | ⬜ | |
+| 2 Randevu | ⬜ | |
+| 3 Şikayet | ⬜ | |
+| 4 Zenginleştirme | ⬜ | |
+| 5 Sertleştirme/Satış | ⬜ | |
+
+**Açık Sorular (kullanıcıdan/belediyeden teyit edilecek):**
+- Kütüphanenin mevcut randevu sistemi: hangi yazılım/sağlayıcı, API veya veri dışa aktarma var mı, hangi hizmetleri veriyor (masa, oda, kitap, etkinlik), kurallar neler, mevcut kullanıcı sayısı; entegre mi edilecek yoksa taşınacak mı
+- Belediyenin kurumsal renk/logo kullanım izni ve marka rehberi
+- Randevu verilecek birimler, hizmetler, çalışma saatleri, slot süreleri
+- Şikayet kategorileri ve birim yönlendirme/SLA süreleri
+- Nöbetçi eczane için resmî kaynak ve kullanım izni (Bursa Eczacı Odası / belediye)
+- Pazar takvimini kimin güncelleyeceği (hangi müdürlük)
+- Hosting sağlayıcısı ve bütçe (SMS, sunucu, CDN aylık maliyet tahmini)
+- Play Store yayın hesabı: kişisel/kurumsal/belediye hesabı
