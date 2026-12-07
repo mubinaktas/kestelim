@@ -138,6 +138,19 @@ Birincil kaynak Bursa Eczacı Odası'nın resmî sayfası (docs/VERI-KAYNAKLARI.
 yasaklamıyor ancak **yazılı izin yok**. Yol: (1) Oda'dan API/CSV veya izin talebi (belediye adına yazı),
 (2) izin gelene kadar scraper yalnızca dev/staging'de çalışır, (3) her zaman panelden manuel giriş yolu açık kalır.
 İzin talebi yazısının taslağı hazır: docs/izin/ECZACI-ODASI-IZIN-TALEBI.md (gönderen tercihen belediye; gönderilmedi).
+- **Faz 1 uygulaması (2026-12-08, `apps/api/src/pharmacy`):** `PharmacySource` adapter'ı + `BeoPharmacySource`. Ayrıştırıcı her
+  kaydı Zod ile doğrular. Bir çalıştırma ya doğrulanmış anlık görüntüyü tek işlemde kaydeder ya da hiçbir şeyi değiştirmez.
+  Sayfa beklenenden az kayıt verirse (< 5, düzen değişmiş olabilir) ya da Kestel'e ait olabilecek bir kayıt okunamazsa
+  çalıştırma `FAILED` olur, eski veri kalır, alarm üretilir (`AlertNotifier`; şimdilik log, e-posta/Telegram adapter'ı sonra).
+  Yalnızca başka ilçelerde okunamayan kayıt varsa Kestel verisi kaydedilir, çalıştırma `PARTIAL` olur.
+- Personelin elle girdiği (`MANUAL`) nöbet kaydını scraper asla ezmez. Kaynağın artık listelemediği aynı günlerdeki `SCRAPER` kayıtları silinir.
+- `GET /api/v1/pharmacies/duty` (şu an nöbetçi olanlar) ve `?date=YYYY-MM-DD` (o gün başlayan nöbetler). Yanıtta kaynak adı,
+  `dataUpdatedAt` (son başarılı okuma ya da elle giriş) ve `stale` (24 saatten eski) var. `Cache-Control: max-age=300` + ETag.
+- Ortam değişkenleri: `PHARMACY_SCRAPER_ENABLED` (varsayılan `false`), `PHARMACY_SOURCE_PERMISSION_REF` (production'da scraper
+  açıksa zorunlu; izin yazısının sayı/tarihi), `PHARMACY_SOURCE_USER_AGENT` (iletişim adresi içermeli), `PHARMACY_DISTRICT`
+  (varsayılan `KESTEL`), `PHARMACY_STALE_AFTER_HOURS` (varsayılan 24). Tek çalıştırma: `npm run pharmacy:ingest -w apps/api`
+  (zamanlayıcı/BullMQ işi bunu günde 2–4 kez çağıracak; Redis'li zamanlayıcı ayrı iş).
+- Eczanelerde birden çok telefon ve yol tarifi notu olabildiği için `pharmacies.phone` → `phones TEXT[]` + `address_note` (migration 20261208000000).
 
 ### K-019 — Nesne depolama 🟡
 Dev ortamında MinIO. **Not:** MinIO'nun topluluk sürümü için hazır imaj/ikili dağıtımını 2025'te sınırladığı
