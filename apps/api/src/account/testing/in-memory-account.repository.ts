@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Role } from '../../auth/auth.types';
-import { AccountRepository, DeviceRecord, DeviceRegistration, ProfileRecord } from '../account.repository';
+import { AccountRepository, ActivityExport, DeviceRecord, DeviceRegistration, ProfileRecord } from '../account.repository';
 
 export interface FakeUser {
   id: string;
@@ -152,6 +152,10 @@ export class InMemoryAccountRepository extends AccountRepository {
       this.removeDevices(userId);
     }
     return Promise.resolve();
+  }
+
+  exportActivity(): Promise<ActivityExport> {
+    return Promise.resolve({ appointments: [], libraryReservations: [] });
   }
 
   purgeOtpRequests(createdBefore: Date): Promise<number> {

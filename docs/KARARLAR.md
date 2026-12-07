@@ -247,7 +247,7 @@ K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda he
 - **30 gün sonra** (`ACCOUNT_ANONYMIZE_AFTER_DAYS`) ad, numara, mahalle, KVKK onayı, bildirim tercihleri kalıcı olarak silinir; satır (kimliği) kalır ki şikayet/randevu kayıtları ve `audit_logs` bütünlüğü bozulmasın. Şikayet içeriklerinin saklama süresi belediye mevzuatına göre netleşecek (§10.1, Açık Sorular).
 - OTP kayıtları 24 saat sonra silinir.
 - **Zamanlayıcı:** BullMQ henüz kurulu değil; saklama işi API içinde saatlik çalışır ve PostgreSQL `pg_try_advisory_xact_lock` ile birden çok kopyada yalnızca bir kez koşar (`JOBS_ENABLED`). İş idempotent; BullMQ geldiğinde yalnızca tetikleyici taşınır.
-- Faz 2/3: randevu ve şikayet modülleri hesap silmede açık randevuları iptal etmeli, `/me/export`'a kendi verilerini eklemelidir.
+- Hesap silmede ileri tarihli randevular (`CANCELLED_BY_USER`, `ACCOUNT_DELETED`) ve kütüphane rezervasyonları aynı işlemde iptal edilir, koltuklar boşalır; anonimleştirmede randevu notları silinir. `/me/export` randevuları ve kütüphane rezervasyonlarını içerir. Faz 3: şikayet modülü de aynı iki noktaya eklenmeli.
 
 ### K-029 — Bildirim tercihleri 🟡
 KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar günü ve sabah eczane bildirimleri **varsayılan kapalı**; kullanıcının başlattığı hizmetin bildirimleri (randevu hatırlatma, şikayet durumu) **varsayılan açık**; acil durum/afet uyarıları kapatılamaz. İşletim sistemi bildirim izni ayrıca istenir. Belediye ile teyit edilecek.

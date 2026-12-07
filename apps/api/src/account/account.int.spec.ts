@@ -104,6 +104,43 @@ describeDb('Citizen account + KVKK flow (real PostgreSQL, real AppModule)', () =
     );
   });
 
+  it('deleting the account frees upcoming appointment seats and library desks; export lists them; anonymization drops notes', async () => {
+    const s = await login('0532 444 55 66', 'install-del-0001');
+    const auth = { Authorization: `Bearer ${s.accessToken}` };
+    const unit = await db.prisma.unit.create({ data: { name: '[ÖRNEK] Silme Birimi' } });
+    const service = await db.prisma.service.create({ data: { unitId: unit.id, name: '[ÖRNEK] Silme Hizmeti', durationMinutes: 20 } });
+    const startsAt = new Date(Date.now() + 3 * 86400_000);
+    const slot = await db.prisma.appointmentSlot.create({
+      data: { serviceId: service.id, startsAt, endsAt: new Date(startsAt.getTime() + 20 * 60_000), capacity: 1 },
+    });
+    await http()
+      .post('/api/v1/appointments')
+      .set(auth)
+      .set('Idempotency-Key', 'delete-test-key-0001')
+      .send({ slotId: slot.id, note: 'Telefonum 0532 444 55 66' })
+      .expect(201);
+    const desk = await db.prisma.libraryResource.create({ data: { unitId: unit.id, type: 'DESK', name: 'Masa 1' } });
+    const reservation = await db.prisma.libraryReservation.create({
+      data: { resourceId: desk.id, unitId: unit.id, userId: s.user.id, startsAt, endsAt: new Date(startsAt.getTime() + 3600_000), code: 'ACD347' },
+    });
+
+    const exported = await http().get('/api/v1/me/export').set(auth).expect(200);
+    expect(exported.body).toMatchObject({
+      appointments: [{ service: '[ÖRNEK] Silme Hizmeti', status: 'BOOKED', note: 'Telefonum 0532 444 55 66' }],
+      libraryReservations: [{ id: reservation.id, resource: 'Masa 1' }],
+    });
+
+    await http().delete('/api/v1/me').set(auth).expect(204);
+    expect((await db.prisma.appointmentSlot.findUniqueOrThrow({ where: { id: slot.id } })).bookedCount).toBe(0);
+    const appt = await db.prisma.appointment.findFirstOrThrow({ where: { userId: s.user.id } });
+    expect(appt).toMatchObject({ status: 'CANCELLED_BY_USER', cancelReason: 'ACCOUNT_DELETED' });
+    expect((await db.prisma.libraryReservation.findUniqueOrThrow({ where: { id: reservation.id } })).status).toBe('CANCELLED');
+
+    await db.prisma.user.update({ where: { id: s.user.id }, data: { deletedAt: new Date(Date.now() - 31 * 86400_000) } });
+    await t.app.get(RetentionService).run();
+    expect((await db.prisma.appointment.findFirstOrThrow({ where: { userId: s.user.id } })).note).toBeNull();
+  });
+
   it('a push token follows the last account that registered it', async () => {
     const a = await login('0532 222 33 44', 'install-a-0001');
     const b = await login('0532 333 44 55', 'install-b-0001');

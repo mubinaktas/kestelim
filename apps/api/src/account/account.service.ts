@@ -93,7 +93,7 @@ export class AccountService {
   /** "Verilerimi indir": everything we hold about the user, as JSON. */
   async exportData(userId: string, meta: RequestMeta): Promise<Record<string, unknown>> {
     const record = await this.mustFind(userId);
-    const devices = await this.repo.listDevices(userId);
+    const [devices, activity] = await Promise.all([this.repo.listDevices(userId), this.repo.exportActivity(userId)]);
     await this.audit.record({ actorId: userId, action: 'PERSONAL_DATA_EXPORTED', entity: 'user', entityId: userId, ...meta });
     return {
       format: 'kestelim-personal-data/v1',
@@ -120,6 +120,8 @@ export class AccountService {
         firstSeenAt: d.createdAt.toISOString(),
         lastSeenAt: d.lastSeenAt.toISOString(),
       })),
+      appointments: activity.appointments,
+      libraryReservations: activity.libraryReservations,
     };
   }
 
