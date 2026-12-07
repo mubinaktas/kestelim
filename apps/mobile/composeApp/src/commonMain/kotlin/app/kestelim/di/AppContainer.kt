@@ -10,6 +10,9 @@ import app.kestelim.data.auth.TokenStore
 import app.kestelim.data.network.AuthApi
 import app.kestelim.data.network.createHttpClient
 import app.kestelim.data.cache.JsonCache
+import app.kestelim.data.home.HomeApi
+import app.kestelim.data.home.HomeRepository
+import app.kestelim.data.home.NetworkHomeRepository
 import app.kestelim.data.localinfo.LocalInfoApi
 import app.kestelim.data.localinfo.LocalInfoRepository
 import app.kestelim.data.localinfo.NetworkLocalInfoRepository
@@ -59,6 +62,8 @@ class AppContainer(
     val pharmacyRepository: PharmacyRepository = NetworkPharmacyRepository(PharmacyApi(httpClient), cache, clock)
 
     val marketRepository: MarketRepository = NetworkMarketRepository(MarketApi(httpClient), cache, clock)
+
+    val homeRepository: HomeRepository = NetworkHomeRepository(HomeApi(httpClient), cache, clock)
 
     val localInfoRepository: LocalInfoRepository = NetworkLocalInfoRepository(LocalInfoApi(httpClient), cache, clock)
 }

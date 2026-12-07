@@ -15,7 +15,9 @@
     <string name="home_today_title">Bugün</string>
     <string name="home_today_market">Bugün pazar nerede?</string>
     <string name="home_today_pharmacy">Nöbetçi eczaneler</string>
-    <string name="home_data_pending">Bu bilgi henüz bağlanmadı. Resmî kaynak doğrulandığında burada görünecek.</string>
+    <string name="home_section_unavailable">Bu bilgi şu an yüklenemedi. Ayrıntı için dokunun.</string>
+    <string name="home_market_changed">Değişiklik var, ayrıntıya bakın</string>
+    <string name="home_details">Ayrıntı</string>
     <string name="home_quick_actions">Hızlı işlemler</string>
     <string name="qa_appointment">Randevu Al</string>
     <string name="qa_complaint">Şikayet Yaz</string>
@@ -89,6 +91,7 @@
     <string name="pharmacy_call_cd">%1$s: telefonla ara</string>
     <string name="pharmacy_directions">Yol tarifi</string>
     <string name="pharmacy_directions_cd">%1$s: yol tarifi al</string>
+    <string name="pharmacy_empty_short">Şu an listede nöbetçi eczane yok.</string>
     <string name="pharmacy_empty">Şu an listede nöbetçi eczane yok. Güncel bilgi için kaynağı açabilirsiniz.</string>
 
     <!-- Neighbourhood markets (CLAUDE.md §6.6) -->

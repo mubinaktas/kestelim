@@ -26,6 +26,7 @@ import app.kestelim.di.LocalAppContainer
 import app.kestelim.feature.auth.LoginScreen
 import app.kestelim.feature.auth.LoginViewModel
 import app.kestelim.feature.home.HomeScreen
+import app.kestelim.feature.home.HomeViewModel
 import app.kestelim.feature.home.QuickAction
 import app.kestelim.feature.announcement.AnnouncementDetailScreen
 import app.kestelim.feature.announcement.AnnouncementDetailViewModel
@@ -109,7 +110,11 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(TopLevelDestination.HOME.route) {
-                HomeScreen(onQuickAction = { action -> navController.openQuickAction(action) })
+                HomeScreen(
+                    viewModel = viewModel { HomeViewModel(container.homeRepository, container.clock) },
+                    onQuickAction = { action -> navController.openQuickAction(action) },
+                    onOpenAnnouncement = { id -> navController.navigate("announcement/$id") },
+                )
             }
             composable(TopLevelDestination.APPOINTMENTS.route) { ComingSoonScreen(Res.string.nav_appointments) }
             // The 112 callout is real, verified content (K-024), so it is shown before the features exist.
