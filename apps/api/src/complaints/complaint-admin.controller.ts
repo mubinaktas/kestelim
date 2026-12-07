@@ -3,15 +3,19 @@ import {
   Controller,
   Get,
   Header,
+  Headers,
   HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
   Query,
+  Res,
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
+import type { Response } from 'express';
+import { ApiError } from '../common/api-error';
 import { ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { photoUpload } from './complaint.controller';
 import type { UploadedFile } from './media/complaint-media.service';
@@ -23,6 +27,7 @@ import {
   InboxQueryDto,
   MergeDto,
   ModerationDecisionDto,
+  OnBehalfComplaintDto,
   PhotoKindQueryDto,
   PriorityDto,
   StatusChangeDto,
@@ -56,6 +61,22 @@ export class ComplaintAdminController {
     const { items, total } = await this.service.inbox(p, q);
     const now = this.clock.now();
     return { items: items.map((c) => staffComplaintView(c, now)), total, page: q.page, pageSize: q.pageSize };
+  }
+
+  @Post()
+  @Audit({ action: 'COMPLAINT_ENTERED_ON_BEHALF', entity: 'complaint' })
+  @ApiOperation({ summary: 'Vatandaş adına şikayet girişi (telefon / yüz yüze); Idempotency-Key zorunlu' })
+  async createOnBehalf(
+    @CurrentPrincipal() p: Principal,
+    @Headers('idempotency-key') key: string | undefined,
+    @Body() body: OnBehalfComplaintDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    if (!key || !/^[A-Za-z0-9_-]{8,128}$/.test(key)) throw new ApiError('IDEMPOTENCY_KEY_REQUIRED', HttpStatus.BAD_REQUEST);
+    const { detail, created } = await this.service.createOnBehalf(p, { kind: body.kind ?? 'COMPLAINT', ...body }, key);
+    res.status(created ? HttpStatus.CREATED : HttpStatus.OK);
+    const view = staffDetailView(detail, this.clock.now());
+    return { id: view.complaint.id, ...view };
   }
 
   @Get(':id')

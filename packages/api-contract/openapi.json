@@ -807,6 +807,40 @@
         "tags": [
           "admin · complaints"
         ]
+      },
+      "post": {
+        "operationId": "ComplaintAdminController_createOnBehalf",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnBehalfComplaintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Vatandaş adına şikayet girişi (telefon / yüz yüze); Idempotency-Key zorunlu",
+        "tags": [
+          "admin · complaints"
+        ]
       }
     },
     "/api/v1/admin/complaints/{id}": {
@@ -2195,6 +2229,71 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "OnBehalfComplaintDto": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "PHONE",
+              "WALK_IN"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "COMPLAINT",
+              "REQUEST",
+              "SUGGESTION"
+            ],
+            "default": "COMPLAINT"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "addressText": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "contactName": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Caller name, for call-backs only"
+          },
+          "contactPhone": {
+            "type": "string",
+            "example": "0532 123 45 67",
+            "description": "Mobile links to an existing app account; landlines are kept for call-backs"
+          }
+        },
+        "required": [
+          "channel",
+          "categoryId",
+          "title",
+          "description"
         ]
       },
       "AssignDto": {

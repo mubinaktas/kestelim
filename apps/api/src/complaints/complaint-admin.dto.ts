@@ -1,7 +1,21 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Max, Min, ValidateIf } from 'class-validator';
-import { COMPLAINT_PRIORITIES, COMPLAINT_STATUSES } from './complaint.types';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsLatitude,
+  IsLongitude,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  Matches,
+  Max,
+  Min,
+  ValidateIf,
+} from 'class-validator';
+import { COMPLAINT_KINDS, COMPLAINT_PRIORITIES, COMPLAINT_STATUSES } from './complaint.types';
 
 export class InboxQueryDto {
   @ApiPropertyOptional({ enum: ['VISIBLE', 'FLAGGED', 'HIDDEN'], default: 'VISIBLE', description: 'FLAGGED = moderation queue' })
@@ -117,4 +131,63 @@ export class PhotoKindQueryDto {
   @ApiProperty({ enum: ['BEFORE', 'AFTER'], description: 'Çözüm öncesi / sonrası' })
   @IsIn(['BEFORE', 'AFTER'])
   kind!: 'BEFORE' | 'AFTER';
+}
+
+export class OnBehalfComplaintDto {
+  @ApiProperty({ enum: ['PHONE', 'WALK_IN'] })
+  @IsIn(['PHONE', 'WALK_IN'])
+  channel!: 'PHONE' | 'WALK_IN';
+
+  @ApiPropertyOptional({ enum: COMPLAINT_KINDS, default: 'COMPLAINT' })
+  @IsOptional()
+  @IsIn(COMPLAINT_KINDS)
+  kind?: (typeof COMPLAINT_KINDS)[number];
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  categoryId!: string;
+
+  @ApiProperty({ minLength: 5, maxLength: 120 })
+  @IsString()
+  @Length(5, 120)
+  title!: string;
+
+  @ApiProperty({ minLength: 10, maxLength: 2000 })
+  @IsString()
+  @Length(10, 2000)
+  description!: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  neighborhoodId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsLatitude()
+  lat?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsLongitude()
+  lng?: number;
+
+  @ApiPropertyOptional({ maxLength: 300 })
+  @IsOptional()
+  @IsString()
+  @Length(1, 300)
+  addressText?: string;
+
+  @ApiPropertyOptional({ maxLength: 120, description: 'Caller name, for call-backs only' })
+  @IsOptional()
+  @IsString()
+  @Length(1, 120)
+  contactName?: string;
+
+  @ApiPropertyOptional({ example: '0532 123 45 67', description: 'Mobile links to an existing app account; landlines are kept for call-backs' })
+  @IsOptional()
+  @Matches(/^[+\d][\d ()-]{6,19}$/)
+  contactPhone?: string;
 }

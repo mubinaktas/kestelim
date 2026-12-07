@@ -337,3 +337,13 @@ K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda he
   minimizasyonu); yalnızca takip no, tarih, konu, birim, mahalle, durum, öncelik, çözüm/SLA tarihi, puan, destek sayısı.
   Her dışa aktarma denetim kaydına yazılır. Satır sınırı 50.000.
 - XLSX ve PDF rapor (§8.1) bu verinin üstüne panel tarafında üretilecek.
+
+### K-048 — Vatandaş adına şikayet girişi (telefon / yüz yüze) 🟡
+- §9 gereği uygulamayı kullanamayanlar için: personel `POST /admin/complaints` ile `channel=PHONE|WALK_IN` şikayet girer.
+  Aynı kurallar geçerli (kategori, kurum yönlendirme, metin ön denetimi, SLA); Idempotency-Key personel başına tekildir.
+- **Hesap açılmaz** (açık rıza uygulamada verilir): arayanın cep numarası etkin bir uygulama hesabına aitse şikayet o hesaba
+  bağlanır ve vatandaş uygulamada takip eder; değilse ad ve telefon (sabit hat dahil) yalnızca geri arama için şikayette saklanır,
+  vatandaş görünümünde ve dışa aktarmada **yer almaz**. Kimin girdiği (`entered_by_id`) ve kanal kaydedilir; giriş denetim kaydına yazılır.
+- Çağrı merkezi/ön büro personeli hangi birime düşerse düşsün her konuda giriş yapabilir; şikayet kategorinin birimine gider.
+- Saklama: hesapsız girişlerdeki ad/telefon, şikayet kayıtlarının saklama süresine tabidir (belediyeyle netleşecek, §10.1): `TODO(VERİ)`.
+- Durum değişikliklerinde hesapsız vatandaşa SMS ile bilgi verilmesi SMS maliyeti nedeniyle şimdilik yok; belediye isterse eklenir.

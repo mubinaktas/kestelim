@@ -40,6 +40,10 @@ function toRecord(row: ComplaintRow): ComplaintRecord {
     trackingNo: row.trackingNo,
     userId: row.userId,
     kind: row.kind,
+    channel: row.channel,
+    enteredById: row.enteredById,
+    contactName: row.contactName,
+    contactPhone: row.contactPhone,
     categoryId: row.categoryId,
     categoryName: row.category.name,
     title: row.title,
@@ -127,7 +131,7 @@ export class PrismaComplaintRepository extends ComplaintRepository {
     trackingYear: number,
     event: NewComplaintEvent,
   ): Promise<{ complaint: ComplaintRecord; created: boolean }> {
-    const existing = await this.findByIdempotencyKey(data.userId, data.idempotencyKey);
+    const existing = await this.findByIdempotencyKey(data);
     if (existing) return { complaint: existing, created: false };
     try {
       const row = await this.prisma.$transaction(async (tx) => {
@@ -149,19 +153,29 @@ export class PrismaComplaintRepository extends ComplaintRepository {
     } catch (err) {
       // Lost a race with a retry of the same submission: return the winner.
       if (isUniqueViolation(err)) {
-        const winner = await this.findByIdempotencyKey(data.userId, data.idempotencyKey);
+        const winner = await this.findByIdempotencyKey(data);
         if (winner) return { complaint: winner, created: false };
       }
       throw err;
     }
   }
 
-  private async findByIdempotencyKey(userId: string, key: string): Promise<ComplaintRecord | null> {
-    const row = await this.prisma.complaint.findUnique({
-      where: { userId_idempotencyKey: { userId, idempotencyKey: key } },
-      include: complaintInclude,
-    });
+  private async findByIdempotencyKey(data: NewComplaint): Promise<ComplaintRecord | null> {
+    const where: Prisma.ComplaintWhereInput = data.enteredById
+      ? { enteredById: data.enteredById, idempotencyKey: data.idempotencyKey }
+      : data.userId
+        ? { userId: data.userId, idempotencyKey: data.idempotencyKey }
+        : { id: { in: [] } };
+    const row = await this.prisma.complaint.findFirst({ where, include: complaintInclude });
     return row ? toRecord(row) : null;
+  }
+
+  async findActiveUserIdByPhone(phoneE164: string): Promise<string | null> {
+    const user = await this.prisma.user.findFirst({
+      where: { phoneE164, status: 'ACTIVE', deletedAt: null },
+      select: { id: true },
+    });
+    return user?.id ?? null;
   }
 
   async findById(id: string): Promise<ComplaintRecord | null> {

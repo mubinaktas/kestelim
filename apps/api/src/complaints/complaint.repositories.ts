@@ -1,4 +1,5 @@
 import type {
+  ComplaintChannel,
   ComplaintMediaKind,
   ComplaintMediaRecord,
   ComplaintCategoryRecord,
@@ -13,8 +14,13 @@ import type {
 // in-memory one (for tests) in ./testing.
 
 export interface NewComplaint {
-  userId: string;
+  /** Null for a phone / walk-in complaint of someone without an app account. */
+  userId: string | null;
   kind: ComplaintKind;
+  channel?: ComplaintChannel;
+  enteredById?: string | null;
+  contactName?: string | null;
+  contactPhone?: string | null;
   categoryId: string;
   title: string;
   description: string;
@@ -122,11 +128,14 @@ export abstract class ComplaintRepository {
   abstract listCategories(): Promise<ComplaintCategoryRecord[]>;
   abstract findCategory(id: string): Promise<ComplaintCategoryRecord | null>;
   abstract neighborhoodExists(id: string): Promise<boolean>;
+  /** Active app account with this phone (E.164), to link a phone-channel complaint. */
+  abstract findActiveUserIdByPhone(phoneE164: string): Promise<string | null>;
 
   /**
    * Inserts the complaint with the next KST-<year>-NNNNNN number and its first event in one
-   * transaction. If (userId, idempotencyKey) already exists, nothing is written and the
-   * existing complaint is returned with created = false.
+   * transaction. Idempotency is per submitter: (enteredById, key) for staff-typed complaints,
+   * otherwise (userId, key). On a repeat nothing is written and the existing complaint is
+   * returned with created = false.
    */
   abstract create(
     data: NewComplaint,

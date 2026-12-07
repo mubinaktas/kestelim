@@ -173,4 +173,32 @@ describe('Complaint panel API (e2e, in-memory persistence)', () => {
     expect(csv.text).not.toContain('koku var');
     expect(audit.entries.some((e) => e.action === 'COMPLAINT_EXPORTED')).toBe(true);
   });
+
+  it('lets staff enter a phone complaint on a citizen’s behalf', async () => {
+    const payload = {
+      channel: 'PHONE',
+      categoryId,
+      title: '[ÖRNEK] Telefonla gelen şikayet',
+      description: '[ÖRNEK] Vatandaş çöp konteynerinin taştığını bildirdi.',
+      contactName: '[ÖRNEK] Arayan',
+      contactPhone: '0224 000 00 00',
+    };
+    await http().post('/api/v1/admin/complaints').set('Authorization', staffA).send(payload).expect(400);
+    const res = await http()
+      .post('/api/v1/admin/complaints')
+      .set('Authorization', staffA)
+      .set('Idempotency-Key', 'phone-entry-0001')
+      .send(payload)
+      .expect(201);
+    const view = res.body as StaffComplaintDetailView;
+    expect(view.complaint).toMatchObject({ channel: 'PHONE', contactName: '[ÖRNEK] Arayan', userId: null });
+    await http()
+      .post('/api/v1/admin/complaints')
+      .set('Authorization', staffA)
+      .set('Idempotency-Key', 'phone-entry-0001')
+      .send(payload)
+      .expect(200);
+    await http().post('/api/v1/admin/complaints').set('Authorization', citizen).set('Idempotency-Key', 'phone-entry-0002').send(payload).expect(401);
+    expect(audit.entries.some((e) => e.action === 'COMPLAINT_ENTERED_ON_BEHALF' && e.entityId === view.complaint.id)).toBe(true);
+  });
 });

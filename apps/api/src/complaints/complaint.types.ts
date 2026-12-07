@@ -53,11 +53,18 @@ export interface ComplaintCategoryRecord {
   active: boolean;
 }
 
+export type ComplaintChannel = 'APP' | 'PHONE' | 'WALK_IN';
+
 export interface ComplaintRecord {
   id: string;
   trackingNo: string;
   userId: string | null;
   kind: ComplaintKind;
+  channel: ComplaintChannel;
+  enteredById: string | null;
+  /** Phone / walk-in complaints of citizens without an app account; staff-only. */
+  contactName: string | null;
+  contactPhone: string | null;
   categoryId: string;
   categoryName: string;
   title: string;

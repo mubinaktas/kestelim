@@ -189,4 +189,14 @@ describeDb('PrismaComplaintRepository on real PostgreSQL', () => {
     expect(names.neighborhoods.get(hood.id)).toBe('[ÖRNEK] Rapor Mahallesi');
     expect(names.categories.get(categoryId)).toBe('[ÖRNEK] Konu');
   });
+
+  it('keeps staff-entered complaints idempotent per operator and links app accounts by phone', async () => {
+    const operator = await db.prisma.user.create({ data: { phoneE164: '+905320000888', role: 'STAFF' } });
+    const entry = { ...data('op-key-1'), userId: null, channel: 'PHONE' as const, enteredById: operator.id, contactPhone: '02240000000' };
+    const results = await Promise.all(Array.from({ length: 4 }, () => repo.create(entry, 2044, created)));
+    expect(results.filter((r) => r.created)).toHaveLength(1);
+    expect(results[0].complaint).toMatchObject({ channel: 'PHONE', enteredById: operator.id, contactPhone: '02240000000', userId: null });
+    expect(await repo.findActiveUserIdByPhone('+905320000099')).toBe(userId);
+    expect(await repo.findActiveUserIdByPhone('+905329999999')).toBeNull();
+  });
 });

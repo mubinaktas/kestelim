@@ -405,6 +405,14 @@ enum ComplaintStatus {
   REOPENED
 }
 
+/// Where the complaint came in. Phone / walk-in ones are typed by staff for citizens who cannot use
+/// the app (CLAUDE.md §9 "uygulamayı kullanamayanlar için telefonla/yüz yüze yol hep açık kalır").
+enum ComplaintChannel {
+  APP
+  PHONE
+  WALK_IN
+}
+
 enum ComplaintPriority {
   LOW
   NORMAL
@@ -484,6 +492,12 @@ model Complaint {
   /// Null once the citizen deletes their account (record kept, personal link removed — §10.1).
   userId            String?           @map("user_id") @db.Uuid
   kind              ComplaintKind     @default(COMPLAINT)
+  channel           ComplaintChannel  @default(APP)
+  /// Staff who typed a phone / walk-in complaint.
+  enteredById       String?           @map("entered_by_id") @db.Uuid
+  /// Contact of a citizen without an app account (phone / walk-in only); staff-only, never public.
+  contactName       String?           @map("contact_name")
+  contactPhone      String?           @map("contact_phone")
   categoryId        String            @map("category_id") @db.Uuid
   title             String
   description       String
@@ -524,6 +538,7 @@ model Complaint {
   supports     ComplaintSupport[]
 
   @@unique([userId, idempotencyKey])
+  @@unique([enteredById, idempotencyKey])
   @@index([userId, createdAt])
   @@index([unitId, status])
   @@index([status, slaDueAt])

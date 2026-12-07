@@ -68,6 +68,12 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
     return Promise.resolve(this.categories.find((c) => c.id === id) ?? null);
   }
 
+  readonly usersByPhone = new Map<string, string>();
+
+  findActiveUserIdByPhone(phoneE164: string): Promise<string | null> {
+    return Promise.resolve(this.usersByPhone.get(phoneE164) ?? null);
+  }
+
   neighborhoodExists(id: string): Promise<boolean> {
     return Promise.resolve(this.neighborhoods.has(id));
   }
@@ -77,7 +83,11 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
     trackingYear: number,
     event: NewComplaintEvent,
   ): Promise<{ complaint: ComplaintRecord; created: boolean }> {
-    const existing = this.complaints.find((c) => c.userId === data.userId && c.idempotencyKey === data.idempotencyKey);
+    const existing = this.complaints.find((c) =>
+      data.enteredById
+        ? c.enteredById === data.enteredById && c.idempotencyKey === data.idempotencyKey
+        : c.userId === data.userId && c.idempotencyKey === data.idempotencyKey,
+    );
     if (existing) return Promise.resolve({ complaint: strip(existing), created: false });
 
     const seq = (this.sequences.get(trackingYear) ?? 0) + 1;
@@ -87,6 +97,10 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
     const row = {
       id: randomUUID(),
       trackingNo: formatTrackingNo(trackingYear, seq),
+      channel: 'APP' as const,
+      enteredById: null,
+      contactName: null,
+      contactPhone: null,
       ...data,
       categoryName: category.name,
       unitName: data.unitId ? (this.units.get(data.unitId) ?? null) : null,

@@ -101,6 +101,7 @@ Ayrıntılı kurallar: KARARLAR K-041. Vatandaş uçları `CitizenAuth` ister; b
 | Yöntem | Yol | Kim | Açıklama |
 |---|---|---|---|
 | GET | `/admin/complaints?moderation=&status=&categoryId=&neighborhoodId=&priority=&slaBreached=&q=&page=&pageSize=` | STAFF+ | Gelen kutusu, SLA'sı en yakın önce; `moderation=FLAGGED` moderasyon kuyruğu (müdür+) |
+| POST | `/admin/complaints` | STAFF+ | Vatandaş adına giriş: `{ channel: PHONE\|WALK_IN, categoryId, title, description, contactName?, contactPhone?, … }`, Idempotency-Key zorunlu (K-048) |
 | GET | `/admin/complaints/{id}` | STAFF+ | Tüm zaman çizelgesi (iç notlar dahil) + vatandaş iletişimi; denetim kaydına yazılır |
 | POST | `/admin/complaints/{id}/assign` | STAFF+ (başka birime: müdür+) | `{ unitId?, assigneeId? }` |
 | POST | `/admin/complaints/{id}/status` | STAFF+ | `{ to, message? }` — RESOLVED/REJECTED için `message` zorunlu |

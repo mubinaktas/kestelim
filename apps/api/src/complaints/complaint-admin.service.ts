@@ -3,13 +3,18 @@ import type { Role } from '../auth/auth.types';
 import { assertUnitAccess, hasAllUnitsAccess, Principal, unitFilter } from '../authz';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
+import { istanbulDate } from '../common/istanbul-time';
+import { normalizeTrMobile } from '../common/phone';
+import { moderateText } from './moderation/text-moderator';
 import { canStaffTransition, isOpen } from './complaint-status';
 import { ComplaintNotifier } from './complaint-notifier';
 import { CitizenContact, ComplaintPatch, ComplaintRepository, ModerationView } from './complaint.repositories';
 import { COMPLAINT_TEXTS_TR } from './complaint.texts.tr';
 import { ComplaintMediaService, MediaView, UploadedFile } from './media/complaint-media.service';
 import type {
+  ComplaintChannel,
   ComplaintEventRecord,
+  ComplaintKind,
   ComplaintPriority,
   ComplaintRecord,
   ComplaintStatus,
@@ -39,6 +44,22 @@ export interface StaffComplaintDetail {
   media: MediaView[];
   citizen: CitizenContact | null;
 }
+
+export interface OnBehalfInput {
+  channel: Exclude<ComplaintChannel, 'APP'>;
+  kind: ComplaintKind;
+  categoryId: string;
+  title: string;
+  description: string;
+  neighborhoodId?: string;
+  lat?: number;
+  lng?: number;
+  addressText?: string;
+  contactName?: string;
+  contactPhone?: string;
+}
+
+const HOUR_MS = 3_600_000;
 
 function isManager(p: Principal): boolean {
   return COMPLAINT_MANAGER_ROLES.includes(p.role);
@@ -85,6 +106,71 @@ export class ComplaintAdminService {
       this.media ? this.media.views(id) : Promise.resolve([]),
     ]);
     return { complaint, events, media, citizen };
+  }
+
+  /**
+   * "Vatandaş adına şikayet girişi" (CLAUDE.md §9): a phone call or a visit typed in by staff.
+   * If the caller's mobile number belongs to an app account, the complaint is linked to it (they
+   * can follow it in the app); otherwise name/phone are kept on the complaint for call-backs only.
+   * No account is ever created on someone's behalf (KVKK: no consent was given in the app).
+   */
+  async createOnBehalf(
+    p: Principal,
+    input: OnBehalfInput,
+    idempotencyKey: string,
+  ): Promise<{ detail: StaffComplaintDetail; created: boolean }> {
+    const category = await this.repo.findCategory(input.categoryId);
+    if (!category || !category.active) throw new ApiError('COMPLAINT_CATEGORY_INVALID', HttpStatus.BAD_REQUEST);
+    if (!category.acceptsSubmissions) {
+      throw new ApiError('COMPLAINT_CATEGORY_REDIRECTED', HttpStatus.UNPROCESSABLE_ENTITY, {
+        agency: category.redirectAgency,
+        phone: category.redirectPhone,
+        note: category.redirectNote,
+      });
+    }
+    if ((input.lat === undefined) !== (input.lng === undefined)) {
+      throw new ApiError('VALIDATION_FAILED', HttpStatus.BAD_REQUEST, { fields: ['lat and lng must be sent together'] });
+    }
+    if (input.neighborhoodId && !(await this.repo.neighborhoodExists(input.neighborhoodId))) {
+      throw new ApiError('VALIDATION_FAILED', HttpStatus.BAD_REQUEST, { fields: ['neighborhoodId'] });
+    }
+
+    const mobile = input.contactPhone ? normalizeTrMobile(input.contactPhone) : null;
+    const linkedUserId = mobile ? await this.repo.findActiveUserIdByPhone(mobile) : null;
+    const phone = mobile ?? input.contactPhone?.replace(/[^\d+]/g, '') ?? null;
+    const moderation = moderateText(input.title, input.description, input.addressText);
+    const now = this.clock.now();
+
+    const { complaint, created } = await this.repo.create(
+      {
+        userId: linkedUserId,
+        kind: input.kind,
+        channel: input.channel,
+        enteredById: p.userId,
+        contactName: linkedUserId ? null : input.contactName?.trim() || null,
+        contactPhone: linkedUserId ? null : phone || null,
+        categoryId: category.id,
+        title: input.title.trim(),
+        description: input.description.trim(),
+        unitId: category.defaultUnitId,
+        neighborhoodId: input.neighborhoodId ?? null,
+        lat: input.lat ?? null,
+        lng: input.lng ?? null,
+        addressText: input.addressText?.trim() || null,
+        slaDueAt: new Date(now.getTime() + category.slaHours * HOUR_MS),
+        idempotencyKey,
+        moderationStatus: moderation.flagged ? 'FLAGGED' : 'CLEAN',
+        moderationReasons: moderation.reasons,
+      },
+      Number(istanbulDate(now).slice(0, 4)),
+      {
+        actorId: p.userId,
+        type: 'CREATED',
+        payload: { author: 'MUNICIPALITY', to: 'RECEIVED', channel: input.channel },
+        visibleToCitizen: true,
+      },
+    );
+    return { detail: await this.build(complaint), created };
   }
 
   /** Route to another unit and/or a staff member of the unit. */
