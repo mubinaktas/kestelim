@@ -44,6 +44,12 @@ export const envSchema = z
     PHARMACY_SOURCE_USER_AGENT: z.string().min(8).default('KESTELIM/0.1 (Kestel hemsehri uygulamasi)'),
     PHARMACY_DISTRICT: z.string().min(2).default('KESTEL'),
     PHARMACY_STALE_AFTER_HOURS: z.coerce.number().int().positive().default(24),
+    // Public base URL of the media bucket/CDN (gallery photos). Unset: photos are listed without a URL.
+    MEDIA_PUBLIC_BASE_URL: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined))
+      .pipe(z.url({ protocol: /^https?$/ }).optional()),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && (env.SMS_PROVIDER === 'console' || env.SMS_FALLBACK_PROVIDER === 'console')) {

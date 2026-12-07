@@ -4,6 +4,9 @@ import { AuthModule } from './auth/auth.module';
 import { RequestIdMiddleware } from './common/request-id.middleware';
 import { validateEnv } from './config/env';
 import { HealthModule } from './health/health.module';
+import { HomeModule } from './home/home.module';
+import { LocalInfoModule } from './local-info/local-info.module';
+import { MarketsModule } from './markets/markets.module';
 import { PharmacyModule } from './pharmacy/pharmacy.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -14,6 +17,9 @@ import { PrismaModule } from './prisma/prisma.module';
     HealthModule,
     AuthModule,
     PharmacyModule,
+    MarketsModule,
+    LocalInfoModule,
+    HomeModule,
   ],
 })
 export class AppModule implements NestModule {
