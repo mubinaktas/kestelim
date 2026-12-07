@@ -46,6 +46,11 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 | `IDEMPOTENCY_KEY_REQUIRED` | 400 | `Idempotency-Key` başlığı yok/geçersiz |
 | `IDEMPOTENCY_KEY_REUSED` | 422 | Aynı anahtar başka slot için kullanıldı |
 | `INVALID_DATE_RANGE` | 400 | Slot sorgusu tarih aralığı hatalı (en çok 31 gün) |
+| `CHECKIN_CODE_MISMATCH` | 400 | Panel: QR/kod randevuyla eşleşmiyor |
+| `CHECKIN_WRONG_DAY` | 409 | Panel: randevu bugün için değil |
+| `NO_SHOW_TOO_EARLY` | 409 | Panel: saat gelmeden "gelmedi" işaretlenemez |
+| `UNIT_NAME_TAKEN` | 409 | Panel: aynı adla birim/hizmet var |
+| `INVALID_TEMPLATE` / `INVALID_BOOKING_RULES` | 400 | Panel: şablon ya da kural geçersiz |
 | `REFRESH_INVALID` | 401 | Yenileme jetonu geçersiz/süresi dolmuş |
 | `REFRESH_REUSED` | 401 | Döndürülmüş jeton tekrar kullanıldı → tüm oturum ailesi iptal |
 
@@ -129,4 +134,23 @@ Giriş yanıtındaki `user.kvkkConsentRequired`, kullanıcı *güncel* sürümü
 | GET | `/api/v1/appointments/{id}/calendar.ics` | sahibi | "Takvime ekle" (2 saat önce alarm) |
 
 Başkasının randevusu her uçta **404** döner (IDOR testi: `appointments.int.spec.ts`).
+
+## Randevu — panel (Faz 2, `StaffAuth`)
+
+| Yöntem | Yol | Roller | Açıklama |
+|---|---|---|---|
+| GET | `/api/v1/admin/units` | masa rolleri | Kapsamdaki birimler |
+| POST · PATCH | `/api/v1/admin/units` · `/units/{unitId}` | ADMIN, SUPER_ADMIN | Birim ekle/düzenle (`source` zorunlu değil ama önerilir, §0.2) |
+| GET · POST | `/api/v1/admin/units/{unitId}/services` | masa / UNIT_MANAGER+ | Hizmetler; `bookingRules` K-031 |
+| PATCH | `/api/v1/admin/services/{id}` | UNIT_MANAGER+ | |
+| PUT | `/api/v1/admin/services/{id}/templates` | UNIT_MANAGER+ | Haftalık şablonu değiştir (mevcut slotlara dokunmaz) |
+| POST | `/api/v1/admin/services/{id}/slots/generate` | UNIT_MANAGER+ | `{ days? }` → `{ created }` |
+| GET | `/api/v1/admin/units/{unitId}/appointments?date=` | masa rolleri | Günlük liste (ad, telefon, kod, durum) |
+| POST | `/api/v1/admin/appointments/check-in` | masa rolleri | `{ qrPayload }` ya da `{ appointmentId, code }` → COMPLETED (yalnızca randevu günü) |
+| POST | `/api/v1/admin/appointments/{id}/no-show` | masa rolleri | Başlangıçtan sonra |
+| POST | `/api/v1/admin/appointments/{id}/cancel` | masa rolleri | `{ reason }` → vatandaşa push |
+| POST | `/api/v1/admin/slot-exceptions` | UNIT_MANAGER+ | Tatil/izin: slotlar kapanır, randevular iptal, herkese push |
+| POST | `/api/v1/admin/appointments` | masa rolleri | Telefonla randevu `{ phone, fullName?, slotId }` + `Idempotency-Key` (K-032) |
+
+Masa rolleri: STAFF, UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN — hepsi birim kapsamıyla (K-026). Tüm yazma uçları `audit_logs`'a yazılır.
 

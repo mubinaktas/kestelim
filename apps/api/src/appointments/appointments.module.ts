@@ -3,6 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { Clock, SystemClock } from '../common/clock';
 import { JobLock, PgAdvisoryJobLock } from '../common/job-lock';
 import type { Env } from '../config/env';
+import { AdminAppointmentsController } from './admin/admin-appointments.controller';
+import { AdminAppointmentsService } from './admin/admin-appointments.service';
+import { AdminCatalogService } from './admin/admin-catalog.service';
 import { APPOINTMENT_JOBS_ENABLED, AppointmentJobsScheduler } from './appointment-jobs.scheduler';
 import { AppointmentStore } from './appointment.store';
 import { AppointmentsController } from './appointments.controller';
@@ -12,7 +15,7 @@ import { CatalogService } from './catalog.service';
 import { SlotGenerationService } from './slot-generation.service';
 
 @Module({
-  controllers: [CatalogController, AppointmentsController],
+  controllers: [CatalogController, AppointmentsController, AdminAppointmentsController],
   providers: [
     { provide: Clock, useClass: SystemClock },
     { provide: JobLock, useClass: PgAdvisoryJobLock },
@@ -27,6 +30,8 @@ import { SlotGenerationService } from './slot-generation.service';
     CatalogService,
     SlotGenerationService,
     AppointmentJobsScheduler,
+    AdminCatalogService,
+    AdminAppointmentsService,
   ],
   exports: [AppointmentStore, AppointmentsService, SlotGenerationService],
 })

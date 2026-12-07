@@ -36,6 +36,7 @@
 | K-029 | 2026-12-07 | Bildirim tercihleri: bilgilendirme konuları varsayılan KAPALI, hizmet bildirimleri AÇIK, acil her zaman | 🟡 |
 | K-030 | 2026-12-07 | Panel girişi: argon2id, zorunlu TOTP (RFC 6238, şifreli sır), 10 kurtarma kodu, 5 hatada 15 dk kilit | ✅ |
 | K-031 | 2026-12-07 | Randevu: korumalı tek UPDATE ile kapasite, kullanıcı başına advisory lock, Idempotency-Key zorunlu; varsayılan kurallar | 🟡 |
+| K-032 | 2026-12-07 | Push: `PushSender` soyutlaması (şimdilik log), FCM Firebase projesi açılınca; telefonla randevuda minimal hesap | 🟡 |
 
 ---
 
@@ -266,4 +267,10 @@ KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar g
 - **Saat dilimi:** Türkiye 2016'dan beri sabit UTC+3; yerel tarih hesapları bu ofsetle yapılır (`local-time.ts`), değişirse tek dosya değişir.
 - **Slot üretimi:** haftalık şablon (`slot_templates`) → hizmetin rezervasyon ufkuna kadar saatlik iş (advisory lock); mevcut slotlara dokunmaz, `slot_exceptions` içine slot üretmez. Halihazırda açılmış slotların istisnayla kapatılması ve etkilenen randevuların iptali + bildirimi panel diliminde.
 - **QR içeriği:** `KESTELIM:APPT:1:<randevuId>:<kod>` — kişisel veri içermez; kod okunması kolay 6 karakter (0/O, 1/I gibi karışanlar yok).
+
+### K-032 — Bildirim gönderimi ve telefonla randevu 🟡
+- **Push:** `PushSender` arayüzü; varsayılan `LogPushSender` yalnızca loglar. FCM adapter'ı Firebase projesi ve servis hesabı (secret manager'da) hazır olunca eklenir — `TODO(VERİ)`: Firebase projesi kimin hesabında açılacak (geliştirici mi, belediye mi). Geçersiz jetonlar sağlayıcı bildirince silinir.
+- `UserNotifier`: kullanıcının tercihlerine uyar (K-029); kullanıcının kendi işiyle ilgili zorunlu bildirimler (birim randevusunu iptal etti, kapanış) tercihten bağımsız gider. Push hatası iş işlemini geri almaz.
+- **Telefonla / gişede randevu (§9):** personel numarayı girer; numara kayıtlıysa o hesap, değilse ad + numaradan oluşan **minimal hesap** açılır (OTP yok, KVKK onayı yok). Kişi uygulamaya hiç girmeyebilir; birim aydınlatmayı sözlü/basılı yapar (belediye ile netleşecek). Kişi sonra aynı numarayla girerse randevularını görür ve KVKK onayı istenir. Aynı kurallar ve atomiklik geçerli; `channel = PHONE`, `created_by_id` personel.
+- **Kapanış (slot_exceptions):** kayıt + çakışan slotların kapatılması + randevuların `CANCELLED_BY_UNIT` yapılması tek işlemde; ardından her etkilenen vatandaşa push. Yeniden planlama önerisi: bildirim uygulamada randevu ekranına götürür (ayrı "öneri" uç noktası şimdilik yok).
 

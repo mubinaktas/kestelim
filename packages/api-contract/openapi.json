@@ -1157,6 +1157,521 @@
           "appointments"
         ]
       }
+    },
+    "/api/v1/admin/units": {
+      "get": {
+        "operationId": "AdminAppointmentsController_units",
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Units in the caller’s scope (all for admins)",
+        "tags": [
+          "admin-appointments"
+        ]
+      },
+      "post": {
+        "operationId": "AdminAppointmentsController_createUnit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUnitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/units/{unitId}": {
+      "patch": {
+        "operationId": "AdminAppointmentsController_updateUnit",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUnitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/units/{unitId}/services": {
+      "get": {
+        "operationId": "AdminAppointmentsController_services",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      },
+      "post": {
+        "operationId": "AdminAppointmentsController_createService",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateServiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/services/{id}": {
+      "patch": {
+        "operationId": "AdminAppointmentsController_updateService",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateServiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/services/{id}/templates": {
+      "put": {
+        "operationId": "AdminAppointmentsController_templates",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceTemplatesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/services/{id}/slots/generate": {
+      "post": {
+        "operationId": "AdminAppointmentsController_generate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateSlotsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/units/{unitId}/appointments": {
+      "get": {
+        "operationId": "AdminAppointmentsController_day",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "serviceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Daily list (local date) with contact data for the desk",
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/appointments/check-in": {
+      "post": {
+        "operationId": "AdminAppointmentsController_checkIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/appointments/{id}/no-show": {
+      "post": {
+        "operationId": "AdminAppointmentsController_noShow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/appointments/{id}/cancel": {
+      "post": {
+        "operationId": "AdminAppointmentsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitCancelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/slot-exceptions": {
+      "post": {
+        "operationId": "AdminAppointmentsController_exception",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSlotExceptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Close a period: slots closed, bookings cancelled, citizens notified",
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/appointments": {
+      "post": {
+        "operationId": "AdminAppointmentsController_bookByPhone",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneBookingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Book for a citizen who called or came in (channel PHONE)",
+        "tags": [
+          "admin-appointments"
+        ]
+      }
     }
   },
   "info": {
@@ -2129,6 +2644,294 @@
           }
         },
         "required": [
+          "slotId"
+        ]
+      },
+      "CreateUnitDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "workingHours": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the data comes from (CLAUDE.md §0.2)"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateUnitDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "workingHours": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the data comes from (CLAUDE.md §0.2)"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateServiceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "requiredDocuments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "durationMinutes": {
+            "type": "number",
+            "example": 20
+          },
+          "requiresAppointment": {
+            "type": "boolean",
+            "default": true
+          },
+          "bookingRules": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "K-031 rule overrides"
+          }
+        },
+        "required": [
+          "name",
+          "durationMinutes"
+        ]
+      },
+      "UpdateServiceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "requiredDocuments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "durationMinutes": {
+            "type": "number",
+            "example": 20
+          },
+          "requiresAppointment": {
+            "type": "boolean",
+            "default": true
+          },
+          "bookingRules": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "K-031 rule overrides"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SlotTemplateDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "0 = Monday"
+          },
+          "startMinute": {
+            "type": "number",
+            "example": 510,
+            "description": "Minutes after local midnight (08:30 = 510)"
+          },
+          "endMinute": {
+            "type": "number",
+            "example": 720
+          },
+          "slotMinutes": {
+            "type": "number",
+            "example": 20
+          },
+          "capacity": {
+            "type": "number",
+            "example": 2
+          },
+          "activeFrom": {
+            "type": "string",
+            "example": "2026-12-08"
+          },
+          "activeTo": {
+            "type": "string",
+            "example": "2027-06-30"
+          }
+        },
+        "required": [
+          "weekday",
+          "startMinute",
+          "endMinute",
+          "slotMinutes",
+          "capacity",
+          "activeFrom"
+        ]
+      },
+      "ReplaceTemplatesDto": {
+        "type": "object",
+        "properties": {
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotTemplateDto"
+            }
+          }
+        },
+        "required": [
+          "templates"
+        ]
+      },
+      "GenerateSlotsDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "description": "Days ahead; default = the service booking horizon"
+          }
+        }
+      },
+      "CheckInDto": {
+        "type": "object",
+        "properties": {
+          "qrPayload": {
+            "type": "string",
+            "description": "Scanned QR content"
+          },
+          "appointmentId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "ACD347",
+            "description": "Code read out by the citizen"
+          }
+        }
+      },
+      "UnitCancelDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "Personel izni"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreateSlotExceptionDto": {
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string"
+          },
+          "serviceId": {
+            "type": "string",
+            "description": "Only this service; omit for the whole unit"
+          },
+          "startsAt": {
+            "type": "string",
+            "example": "2026-12-31T21:00:00.000Z"
+          },
+          "endsAt": {
+            "type": "string",
+            "example": "2027-01-01T21:00:00.000Z"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Yılbaşı tatili"
+          }
+        },
+        "required": [
+          "unitId",
+          "startsAt",
+          "endsAt",
+          "reason"
+        ]
+      },
+      "PhoneBookingDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0532 123 45 67"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Ayşe Yılmaz"
+          },
+          "slotId": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
           "slotId"
         ]
       }
