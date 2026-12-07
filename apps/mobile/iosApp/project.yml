@@ -42,4 +42,5 @@ targets:
             exit 0
           fi
           cd "$SRCROOT/.."
-          ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode
+          if [ -x ./gradlew ]; then GRADLE=./gradlew; else GRADLE=gradle; fi
+          "$GRADLE" :composeApp:embedAndSignAppleFrameworkForXcode

@@ -40,8 +40,8 @@ npm run dev:admin
 | `npm run typecheck` | Tip kontrolü (API, panel) |
 | `npm run build` | API ve panel derlemesi |
 | `npm run openapi:export -w apps/api` | `packages/api-contract/openapi.json` üretir (önce `build`) |
-| `gradle :composeApp:testDebugUnitTest` (apps/mobile) | Ortak + Android birim testleri |
-| `gradle :composeApp:iosSimulatorArm64Test` (apps/mobile, yalnızca Mac) | Ortak testler iOS simülatöründe |
+| `./gradlew :composeApp:testDebugUnitTest` (apps/mobile, JDK 17) | Ortak + Android birim testleri |
+| `./gradlew :composeApp:iosSimulatorArm64Test` (apps/mobile, yalnızca Mac) | Ortak testler iOS simülatöründe |
 
 ## Faz durumu
 Bkz. [CLAUDE.md §19](CLAUDE.md#19-faz-durumu-claude-code-her-faz-sonunda-günceller).

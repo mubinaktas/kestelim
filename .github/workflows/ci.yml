@@ -33,7 +33,7 @@ jobs:
       DATABASE_URL: postgresql://ci:ci-only-password@localhost:5432/kestelim_ci?schema=public
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -57,7 +57,7 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -77,9 +77,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      # The committed wrapper pins Gradle 8.14.3 (docs/KARARLAR.md K-011); setup-gradle checks the
-      # wrapper jar against Gradle's published checksums and caches dependencies.
+      # Uses the committed wrapper (apps/mobile/gradlew); its jar is checked against Gradle's official checksums.
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          validate-wrappers: true
       # iOS targets are skipped on Linux (kotlin.native.ignoreDisabledTargets); see ios.yml.
       - run: ./gradlew :composeApp:testDebugUnitTest :composeApp:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v7
