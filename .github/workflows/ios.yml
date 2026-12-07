@@ -41,10 +41,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      # No wrapper jar is committed yet (docs/KARARLAR.md K-011) — pin the Gradle version here.
+      # Uses the committed wrapper (apps/mobile/gradlew); its jar is checked against Gradle's official checksums.
       - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.14.3'
+          validate-wrappers: true
       - name: Cache Kotlin/Native toolchain
         uses: actions/cache@v4
         with:
@@ -63,7 +63,7 @@ jobs:
             echo "No iPhone simulator available"; xcrun simctl list devices available; exit 1
           fi
           echo "Simulator: $UDID"
-          gradle :composeApp:iosSimulatorArm64Test --device "$UDID" --stacktrace
+          ./gradlew :composeApp:iosSimulatorArm64Test --device "$UDID" --stacktrace
 
       - name: Generate Xcode project (XcodeGen)
         working-directory: apps/mobile/iosApp

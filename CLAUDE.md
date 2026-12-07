@@ -537,7 +537,7 @@ Claude Code'un `docs/satis/` altına hazırlaması beklenen çıktılar:
 
 | Faz | Durum | Not |
 |---|---|---|
-| 0 Keşif/Altyapı | 🟡 Devam ediyor (2026-12-07) | Bitti: monorepo (özel GitHub deposu), Docker Compose, API iskeleti (health, Faz 1 Prisma şeması + migration, OTP/oturum, 50 test yeşil), panel iskeleti, **mobil iskelet Android + iOS** (Kotlin Multiplatform, K-021; Android Linux CI'da, iOS macOS CI'da derleniyor ve ortak testler iki platformda yeşil), CI (api, admin, android, ios, gitleaks), KARARLAR + VERI-KAYNAKLARI. Kalan: Gradle wrapper commit'i, iOS'un gerçek cihazda/iOS 15'te denenmesi (Mac yok, K-022), müdürlük/hizmet envanteri, pazar takvimi kaynağı, Eczacı Odası izin yazısı, tasarım sistemi + ekran prototipleri |
+| 0 Keşif/Altyapı | 🟡 Devam ediyor (2026-12-07) | Bitti: monorepo (özel GitHub deposu), Docker Compose, API iskeleti (health, Faz 1 Prisma şeması + migration, OTP/oturum, 50 test yeşil), panel iskeleti, **mobil iskelet Android + iOS** (Kotlin Multiplatform, K-021; Android Linux CI'da, iOS macOS CI'da derleniyor ve ortak testler iki platformda yeşil), CI (api, admin, android, ios, gitleaks; Gradle wrapper doğrulamalı), KARARLAR + VERI-KAYNAKLARI. Kalan: iOS'un gerçek cihazda/iOS 15'te denenmesi (Mac yok, K-022), müdürlük/hizmet envanteri, pazar takvimi kaynağı, Eczacı Odası izin yazısı, tasarım sistemi + ekran prototipleri |
 | 1 Çekirdek | ⬜ | |
 | 2 Randevu | ⬜ | |
 | 3 Şikayet | ⬜ | |

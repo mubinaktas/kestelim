@@ -77,12 +77,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      # No wrapper jar is committed yet (docs/KARARLAR.md K-011) — pin the Gradle version here.
+      # Uses the committed wrapper (apps/mobile/gradlew); its jar is checked against Gradle's official checksums.
       - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.14.3'
+          validate-wrappers: true
       # iOS targets are skipped on Linux (kotlin.native.ignoreDisabledTargets); see ios.yml.
-      - run: gradle :composeApp:testDebugUnitTest :composeApp:assembleDebug --stacktrace
+      - run: ./gradlew :composeApp:testDebugUnitTest :composeApp:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v7
         if: always()
         with:
