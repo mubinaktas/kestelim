@@ -58,6 +58,17 @@
     <string name="error_network">İnternet bağlantısı kurulamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="error_unknown">Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.</string>
 
+    <!-- Emergency (docs/KARARLAR.md K-024: only 112 is shown) -->
+    <string name="emergency_title">Acil bir durum mu var?</string>
+    <string name="emergency_body">Hayati tehlike, yangın, gaz kaçağı veya kaza varsa hemen 112’yi arayın. Polis, jandarma, itfaiye, sağlık ve AFAD’a 112’den ulaşılır. Bu uygulama acil durumlar için değildir.</string>
+    <string name="emergency_silent">Konuşamadığınız durumlarda SMS 112 ve Web İhbar ile de bildirim yapılabilir.</string>
+    <string name="emergency_call">112’yi ara</string>
+
+    <!-- Shared states and actions -->
+    <string name="error_state_title">Bir sorun oluştu</string>
+    <string name="action_retry">Tekrar dene</string>
+    <string name="action_call_alternative">Telefonla ulaşın</string>
+
     <!-- Accessibility -->
     <string name="cd_back">Geri</string>
     <string name="cd_loading">Yükleniyor</string>
