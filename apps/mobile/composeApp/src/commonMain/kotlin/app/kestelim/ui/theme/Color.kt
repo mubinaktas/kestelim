@@ -39,3 +39,37 @@ val Neutral6 = Color(0xFF111411)
 val Neutral90 = Color(0xFFE1E3DE)
 val NeutralVariant80 = Color(0xFFC0C9BE)
 val NeutralVariant60 = Color(0xFF8A9389)
+
+// Surface tones (Material 3 "surface container" roles). Set explicitly so cards, sheets and the
+// navigation bar use the green-tinted neutrals instead of Material's default lavender tones.
+val NeutralLowest = Color(0xFFFFFFFF)
+val Neutral96 = Color(0xFFF2F4EF)
+val Neutral94 = Color(0xFFECEFE9)
+val Neutral92 = Color(0xFFE6E9E4)
+val Neutral87 = Color(0xFFD8DBD5)
+val Neutral20 = Color(0xFF2E312E)
+val Neutral95 = Color(0xFFEFF1EC)
+val Neutral4 = Color(0xFF0C0F0C)
+val Neutral12 = Color(0xFF1D201D)
+val Neutral17 = Color(0xFF272B27)
+val Neutral22 = Color(0xFF323531)
+val Neutral24 = Color(0xFF373A36)
+val Error10 = Color(0xFF410002)
+val Error30 = Color(0xFF93000A)
+
+// Status tones (light / dark). Material 3 only defines "error"; KESTELİM also needs info,
+// success and warning (e.g. "data may be outdated", "resolved"). Text on each container
+// meets WCAG AA (≥ 4.5:1), checked by ThemeContrastTest.
+val SuccessContainerLight = Color(0xFFD3F0D8)
+val OnSuccessContainerLight = Color(0xFF0B3D1A)
+val SuccessContainerDark = Color(0xFF1E4D2B)
+val OnSuccessContainerDark = Color(0xFFC1EFC9)
+val WarningContainerLight = Color(0xFFFFE08A)
+val OnWarningContainerLight = Color(0xFF3D2E00)
+val WarningContainerDark = Color(0xFF4D3A00)
+val OnWarningContainerDark = Color(0xFFFFE08A)
+
+// The home hero keeps dark colours in both themes: its text is always white.
+val HeroTop = Sky40
+val HeroBottom = Forest40
+val OnHero = Color(0xFFFFFFFF)

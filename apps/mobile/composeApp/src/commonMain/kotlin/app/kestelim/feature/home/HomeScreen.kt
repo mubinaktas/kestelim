@@ -31,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -51,6 +50,12 @@ import app.kestelim.resources.qa_complaint
 import app.kestelim.resources.qa_emergency
 import app.kestelim.resources.qa_market
 import app.kestelim.resources.qa_pharmacy
+import app.kestelim.ui.components.SectionHeader
+import app.kestelim.ui.theme.HeroBottom
+import app.kestelim.ui.theme.HeroTop
+import app.kestelim.ui.theme.OnHero
+import app.kestelim.ui.theme.Sizes
+import app.kestelim.ui.theme.Spacing
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -76,14 +81,14 @@ fun HomeScreen(onQuickAction: (QuickAction) -> Unit, modifier: Modifier = Modifi
     ) {
         HeroGallery()
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.padding(Spacing.l),
+            verticalArrangement = Arrangement.spacedBy(Spacing.l),
         ) {
-            SectionTitle(Res.string.home_today_title)
+            SectionHeader(stringResource(Res.string.home_today_title))
             TodayCard(Res.string.home_today_market)
             TodayCard(Res.string.home_today_pharmacy)
 
-            SectionTitle(Res.string.home_quick_actions)
+            SectionHeader(stringResource(Res.string.home_quick_actions))
             QuickActionGrid(onQuickAction)
         }
     }
@@ -95,43 +100,34 @@ fun HomeScreen(onQuickAction: (QuickAction) -> Unit, modifier: Modifier = Modifi
  */
 @Composable
 private fun HeroGallery() {
-    val colors = MaterialTheme.colorScheme
+    // Fixed dark colours in both themes: the text on the hero is always white (≥ 4.5:1).
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(220.dp)
-            .background(Brush.verticalGradient(listOf(colors.tertiary, colors.primary))),
+            .background(Brush.verticalGradient(listOf(HeroTop, HeroBottom))),
         contentAlignment = Alignment.BottomStart,
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+        Column(modifier = Modifier.padding(Spacing.xl)) {
             Text(
                 text = stringResource(Res.string.home_hero_title),
                 style = MaterialTheme.typography.headlineMedium,
-                color = Color.White,
+                color = OnHero,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = stringResource(Res.string.home_hero_caption),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.9f),
+                color = OnHero,
             )
         }
     }
 }
 
 @Composable
-private fun SectionTitle(res: StringResource) {
-    Text(
-        text = stringResource(res),
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.semantics { heading() },
-    )
-}
-
-@Composable
 private fun TodayCard(titleRes: StringResource) {
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(modifier = Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(stringResource(titleRes), style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(Res.string.home_data_pending),
@@ -144,9 +140,9 @@ private fun TodayCard(titleRes: StringResource) {
 
 @Composable
 private fun QuickActionGrid(onQuickAction: (QuickAction) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         QuickAction.entries.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 row.forEach { action ->
                     QuickActionTile(action, onClick = { onQuickAction(action) }, modifier = Modifier.weight(1f))
                 }
@@ -166,12 +162,12 @@ private fun QuickActionTile(action: QuickAction, onClick: () -> Unit, modifier: 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(Spacing.m),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
             // Label text describes the action; the icon is decorative for TalkBack / VoiceOver.
-            Icon(action.icon, contentDescription = null, modifier = Modifier.size(32.dp))
+            Icon(action.icon, contentDescription = null, modifier = Modifier.size(Sizes.iconLarge))
             Text(
                 text = stringResource(action.label),
                 style = MaterialTheme.typography.labelLarge,
