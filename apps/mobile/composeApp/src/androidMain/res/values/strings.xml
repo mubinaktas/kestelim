@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what the Android system itself shows (launcher label). App text: commonMain/composeResources. -->
+<resources>
+    <string name="app_name">KESTELİM</string>
+</resources>

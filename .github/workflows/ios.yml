@@ -1,0 +1,91 @@
+name: iOS
+
+# macOS runners cost several times more Actions minutes than Linux on private repositories
+# (docs/KARARLAR.md K-021), so this workflow runs only when a push changes the mobile app
+# (any branch, so PR branches are covered without a second pull_request run).
+on:
+  push:
+    paths: ['apps/mobile/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: iOS (shared tests on simulator · Xcode build)
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      # Kotlin 2.1 is tested against Xcode 16; newer Xcode versions on the image are not used yet.
+      - name: Select Xcode 16
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$XCODE" ]; then
+            sudo xcode-select -s "$XCODE"
+          else
+            echo "::warning::Xcode 16 not found on the runner, using the default Xcode"
+          fi
+          xcodebuild -version
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      # No wrapper jar is committed yet (docs/KARARLAR.md K-011) — pin the Gradle version here.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Cache Kotlin/Native toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/mobile/gradle/libs.versions.toml') }}
+
+      - name: Shared tests on an iOS simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r '
+            .devices | to_entries
+            | map(select(.key | test("\\.iOS-")))
+            | sort_by(.key | sub(".*\\.iOS-"; "") | split("-") | map(tonumber))
+            | map(.value[] | select(.name | startswith("iPhone")))
+            | last | .udid // empty')
+          if [ -z "$UDID" ]; then
+            echo "No iPhone simulator available"; xcrun simctl list devices available; exit 1
+          fi
+          echo "Simulator: $UDID"
+          gradle :composeApp:iosSimulatorArm64Test --device "$UDID" --stacktrace
+
+      - name: Generate Xcode project (XcodeGen)
+        working-directory: apps/mobile/iosApp
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      # Unsigned simulator build: proves the Kotlin framework links into the Swift app.
+      # Device/TestFlight builds need an Apple Developer account and signing secrets (not set up yet).
+      - name: Build iOS app for the simulator
+        working-directory: apps/mobile/iosApp
+        run: |
+          set -o pipefail
+          xcodebuild -project iosApp.xcodeproj -scheme iosApp -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-reports
+          path: apps/mobile/composeApp/build/reports
+          if-no-files-found: ignore

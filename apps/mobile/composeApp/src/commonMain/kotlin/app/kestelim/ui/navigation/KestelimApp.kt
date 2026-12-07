@@ -1,0 +1,122 @@
+package app.kestelim.ui.navigation
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import app.kestelim.di.LocalAppContainer
+import app.kestelim.feature.auth.LoginScreen
+import app.kestelim.feature.auth.LoginViewModel
+import app.kestelim.feature.home.HomeScreen
+import app.kestelim.feature.home.QuickAction
+import app.kestelim.feature.profile.ProfileScreen
+import app.kestelim.feature.profile.ProfileViewModel
+import app.kestelim.resources.Res
+import app.kestelim.resources.nav_appointments
+import app.kestelim.resources.nav_complaints
+import app.kestelim.resources.nav_home
+import app.kestelim.resources.nav_profile
+import app.kestelim.resources.nav_services
+import app.kestelim.ui.components.ComingSoonScreen
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+/** The five bottom tabs (CLAUDE.md §6.1). */
+enum class TopLevelDestination(val route: String, val label: StringResource, val icon: ImageVector) {
+    HOME("home", Res.string.nav_home, Icons.Filled.Home),
+    APPOINTMENTS("appointments", Res.string.nav_appointments, Icons.Filled.DateRange),
+    COMPLAINTS("complaints", Res.string.nav_complaints, Icons.Filled.Edit),
+    SERVICES("services", Res.string.nav_services, Icons.AutoMirrored.Filled.List),
+    PROFILE("profile", Res.string.nav_profile, Icons.Filled.Person),
+}
+
+private const val LOGIN_ROUTE = "login"
+
+@Composable
+fun KestelimApp(navController: NavHostController = rememberNavController()) {
+    val container = LocalAppContainer.current
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    val showBottomBar = currentRoute != LOGIN_ROUTE
+
+    Scaffold(
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar {
+                    TopLevelDestination.entries.forEach { dest ->
+                        NavigationBarItem(
+                            selected = currentRoute == dest.route,
+                            onClick = { navController.navigateToTab(dest) },
+                            icon = { Icon(dest.icon, contentDescription = null) },
+                            label = { Text(stringResource(dest.label)) },
+                        )
+                    }
+                }
+            }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = TopLevelDestination.HOME.route,
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            composable(TopLevelDestination.HOME.route) {
+                HomeScreen(onQuickAction = { action -> navController.navigateToTab(action.destination()) })
+            }
+            composable(TopLevelDestination.APPOINTMENTS.route) { ComingSoonScreen(Res.string.nav_appointments) }
+            composable(TopLevelDestination.COMPLAINTS.route) { ComingSoonScreen(Res.string.nav_complaints) }
+            composable(TopLevelDestination.SERVICES.route) { ComingSoonScreen(Res.string.nav_services) }
+            composable(TopLevelDestination.PROFILE.route) {
+                ProfileScreen(
+                    viewModel = viewModel { ProfileViewModel(container.tokenStore, container.authRepository) },
+                    onLoginClick = { navController.navigate(LOGIN_ROUTE) },
+                )
+            }
+            composable(LOGIN_ROUTE) {
+                LoginScreen(
+                    viewModel = viewModel { LoginViewModel(container.authRepository) },
+                    onBack = { navController.popBackStack() },
+                    onLoggedIn = { navController.popBackStack() },
+                )
+            }
+        }
+    }
+}
+
+/** Quick actions open the tab that will host the feature (pharmacy/market/etc. live under Services). */
+private fun QuickAction.destination(): TopLevelDestination = when (this) {
+    QuickAction.APPOINTMENT -> TopLevelDestination.APPOINTMENTS
+    QuickAction.COMPLAINT -> TopLevelDestination.COMPLAINTS
+    QuickAction.PHARMACY,
+    QuickAction.MARKET,
+    QuickAction.EMERGENCY,
+    QuickAction.ANNOUNCEMENTS,
+    -> TopLevelDestination.SERVICES
+}
+
+private fun NavHostController.navigateToTab(dest: TopLevelDestination) {
+    navigate(dest.route) {
+        // Home is the start destination: tabs never stack on top of each other.
+        popUpTo(TopLevelDestination.HOME.route) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
