@@ -2,6 +2,7 @@ package app.kestelim.data.remote
 
 import app.kestelim.data.network.ApiErrorBody
 import app.kestelim.data.network.ApiJson
+import app.kestelim.data.auth.NotLoggedInException
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.CancellationException
@@ -12,6 +13,12 @@ import kotlinx.io.IOException
  * error body `{ code, message, requestId }` (CLAUDE.md §15); the Turkish text is chosen by the app.
  */
 data class ApiError(val kind: Kind, val code: String? = null, val requestId: String? = null) {
+    val isUnauthenticated: Boolean get() = code == UNAUTHENTICATED
+
+    companion object {
+        const val UNAUTHENTICATED = "UNAUTHENTICATED"
+    }
+
     enum class Kind {
         /** No connection, DNS, timeout: the user can fix it or wait. */
         NETWORK,
@@ -34,6 +41,8 @@ suspend fun <T> apiCall(block: suspend () -> T): ApiResult<T> = try {
     ApiResult.Success(block())
 } catch (e: CancellationException) {
     throw e
+} catch (e: NotLoggedInException) {
+    ApiResult.Failure(ApiError(ApiError.Kind.SERVER, ApiError.UNAUTHENTICATED))
 } catch (e: ResponseException) {
     val body = errorBody(e)
     ApiResult.Failure(ApiError(ApiError.Kind.SERVER, body?.code, body?.requestId))

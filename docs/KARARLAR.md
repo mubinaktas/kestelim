@@ -30,6 +30,10 @@
 | K-023 | 2026-12-07 | Kütüphane: Koha'ya API ile bağlan, masa rezervasyonu için sağlayıcıyı sor | 🟡 |
 | K-024 | 2026-12-07 | Acil durumda yalnızca 112 gösterilir | ✅ |
 | K-025 | 2026-12-07 | Tasarım sistemi: sistem fontu, sabit palet, durum tonları, kontrast testi | 🟡 |
+| K-050 | 2026-12-08 | Mobil çevrimdışı önbellek: herkese açık listeler için JSON (Room Faz 2-3'te) | 🟡 |
+| K-051 | 2026-12-08 | Mobil saat dilimi: kotlinx-datetime + Android desugaring | ✅ |
+| K-052 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
+| K-053 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 
 ---
 
@@ -241,3 +245,12 @@ CLAUDE.md §9 her hata ekranında telefon alternatifi ister. Belediye çağrı m
 Numaralar** ekranını açar: en üstte uygulamaya gömülü 112 kutusu (K-024, internet olmadan da görünür), altında API'den gelen
 ve kaynağı/son kontrol tarihi kayıtlı numaralar (çevrimdışı kopyayla). Çağrı merkezi numarası doğrulanınca bu listeye panelden eklenir;
 uygulama değişikliği gerekmez.
+
+### K-053 — Mobil oturum ve "Tüm cihazlardan çıkış" 🟡
+- Oturum gerektiren çağrılar `AuthorizedClient`'tan geçer: erişim jetonu eklenir, 401'de yenileme **tek bir `Mutex` arkasında
+  bir kez** yapılır (docs/API.md); bekleyen istekler yeni jetonla tekrar dener. Yenileme reddedilirse (geçersiz/yeniden kullanılmış
+  jeton, silinmiş hesap) cihazdaki oturum kapanır ve Profil giriş ekranına döner. Ağ hatasında oturum silinmez.
+- **Eksik:** CLAUDE.md §5.3 "Tüm cihazlardan çıkış" için API'de uç yok (yalnızca `DELETE /me` tüm oturumları kapatıyor).
+  Çalışmayan düğme gösterilmez; API'ye `POST /api/v1/auth/logout-all` (kullanıcının tüm yenileme jetonlarını iptal eder → 204)
+  eklendiğinde Profil > Hesap bölümüne düğme konur. Backend tarafına iş olarak bırakıldı.
+- "Verilerimi indir" (`GET /me/export`): dosyayı kaydetme/paylaşma platforma özgü (Android SAF / iOS paylaşım sayfası); ayrı dilimde.

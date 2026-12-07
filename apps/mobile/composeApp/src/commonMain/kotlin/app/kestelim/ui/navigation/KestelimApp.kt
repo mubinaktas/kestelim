@@ -171,8 +171,16 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
             }
             composable(TopLevelDestination.PROFILE.route) {
                 ProfileScreen(
-                    viewModel = viewModel { ProfileViewModel(container.tokenStore, container.authRepository) },
+                    viewModel = viewModel {
+                        ProfileViewModel(
+                            tokenStore = container.tokenStore,
+                            authRepository = container.authRepository,
+                            repository = container.profileRepository,
+                            loadNeighborhoods = container.localInfoRepository::neighborhoods,
+                        )
+                    },
                     onLoginClick = { navController.navigate(LOGIN_ROUTE) },
+                    onCallAlternative = callAlternative,
                 )
             }
             composable(LOGIN_ROUTE) {

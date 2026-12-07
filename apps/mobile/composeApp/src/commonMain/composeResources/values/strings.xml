@@ -33,7 +33,44 @@
     <!-- Profile -->
     <string name="profile_logged_out">Randevu almak ve şikayetlerinizi takip etmek için telefon numaranızla giriş yapın.</string>
     <string name="profile_login">Telefonla giriş yap</string>
-    <string name="profile_logged_in">Giriş yaptınız.</string>
+    <string name="profile_info_title">Bilgilerim</string>
+    <string name="profile_phone">Telefon: %1$s</string>
+    <string name="profile_name_label">Ad soyad</string>
+    <string name="profile_name_invalid">Lütfen adınızı ve soyadınızı harflerle yazın (en az 2 harf).</string>
+    <string name="profile_neighborhood_label">Mahallem</string>
+    <string name="profile_neighborhood_none">Seçilmedi</string>
+    <string name="profile_save">Kaydet</string>
+    <string name="profile_saved">Bilgileriniz kaydedildi.</string>
+    <string name="profile_account_title">Hesap</string>
+    <string name="profile_delete">Hesabımı sil</string>
+    <string name="profile_delete_dialog_title">Hesabınız silinsin mi?</string>
+    <string name="profile_delete_dialog_body">Tüm cihazlarda oturumunuz kapanır. Adınız, telefon numaranız ve mahalleniz 30 gün içinde kalıcı olarak silinir. Bu işlem geri alınamaz. Aynı numarayla daha sonra yeni bir hesap açabilirsiniz.</string>
+    <string name="profile_delete_confirm">Evet, hesabımı sil</string>
+    <string name="profile_deleted">Hesabınız silindi. Tüm cihazlardaki oturumlarınız kapatıldı.</string>
+
+    <!-- KVKK notice, version 1.0 (feature/profile/ProfileRules.kt KVKK_NOTICE_VERSION; docs/KVKK/aydinlatma-metni.md) -->
+    <string name="kvkk_title">Kişisel verileriniz hakkında</string>
+    <string name="kvkk_body_intro">KESTELİM’i kullanırken yalnızca hizmet için gereken bilgileri işleriz.</string>
+    <string name="kvkk_body_data">İşlenen bilgiler: giriş için cep telefonu numaranız; randevu ve şikayetlerinizde sizi tanımak ve mahallenize özel bilgi göstermek için adınız ve mahalleniz; randevu ve şikayet kayıtlarınız; bildirim gönderebilmek için cihaz bilgisi. T.C. kimlik numaranız istenmez.</string>
+    <string name="kvkk_body_purpose">Amaç: belediye hizmetlerine randevu almanız, şikayet ve taleplerinizi iletip takip etmeniz ve size bilgi verilmesi. Konumunuz yalnızca siz izin verirseniz ve kullandığınız anda alınır; arka planda konum toplanmaz.</string>
+    <string name="kvkk_body_retention">Hesabınızı istediğiniz an Profil bölümünden silebilirsiniz. Silinen hesapların kişisel bilgileri 30 gün içinde kalıcı olarak silinir. Hesap açmak için 18 yaşını doldurmuş olmanız gerekir.</string>
+    <string name="kvkk_body_rights">6698 sayılı KVKK’nın 11. maddesi uyarınca bilgilerinize erişme, düzeltilmesini ve silinmesini isteme haklarınız vardır.</string>
+    <string name="kvkk_body_draft">Bu metin pilot sürüm içindir; veri sorumlusunun adı ve başvuru adresi yayından önce, hukuki incelemeden sonra eklenecektir.</string>
+    <string name="kvkk_accept">Okudum, onaylıyorum</string>
+    <string name="kvkk_read_again">Aydınlatma metnini tekrar oku</string>
+    <string name="kvkk_update_app">Aydınlatma metni güncellendi. Lütfen uygulamayı güncelleyip yeni metni okuyun.</string>
+
+    <!-- Notification preferences (K-029: informational topics are off until turned on) -->
+    <string name="notif_title">Bildirimler</string>
+    <string name="notif_appointments">Randevu hatırlatmaları</string>
+    <string name="notif_complaints">Şikayetimdeki gelişmeler</string>
+    <string name="notif_news">Duyurular</string>
+    <string name="notif_outages">Su, elektrik ve yol kesintileri</string>
+    <string name="notif_events">Etkinlikler</string>
+    <string name="notif_market_day">Bugün pazar nerede (sabah)</string>
+    <string name="notif_pharmacy_morning">Nöbetçi eczaneler (sabah)</string>
+    <string name="notif_emergency">Acil durum ve afet uyarıları</string>
+    <string name="notif_emergency_note">Acil durum ve afet uyarıları güvenliğiniz için kapatılamaz.</string>
     <string name="profile_logout">Çıkış yap</string>
     <string name="independent_app_notice">KESTELİM bağımsız bir hemşehri uygulamasıdır; Kestel Belediyesi’nin resmî uygulaması değildir.</string>
 
@@ -70,6 +107,7 @@
     <!-- Shared states and actions -->
     <string name="error_state_title">Bir sorun oluştu</string>
     <string name="action_retry">Tekrar dene</string>
+    <string name="action_cancel">Vazgeç</string>
     <string name="action_call_alternative">Telefonla ulaşın</string>
 
     <!-- Services hub -->

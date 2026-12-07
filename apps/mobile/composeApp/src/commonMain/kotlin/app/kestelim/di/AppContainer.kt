@@ -3,6 +3,10 @@ package app.kestelim.di
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.kestelim.core.PlatformInfo
 import app.kestelim.data.auth.AuthRepository
+import app.kestelim.data.auth.AuthorizedClient
+import app.kestelim.data.profile.NetworkProfileRepository
+import app.kestelim.data.profile.ProfileApi
+import app.kestelim.data.profile.ProfileRepository
 import app.kestelim.data.auth.InstallationIdProvider
 import app.kestelim.data.auth.NetworkAuthRepository
 import app.kestelim.data.auth.SecureTokenStore
@@ -47,8 +51,10 @@ class AppContainer(
 
     private val httpClient = createHttpClient(httpEngine, apiBaseUrl)
 
+    private val authApi = AuthApi(httpClient)
+
     val authRepository: AuthRepository = NetworkAuthRepository(
-        api = AuthApi(httpClient),
+        api = authApi,
         tokenStore = tokenStore,
         installationId = installation::get,
         platform = platformInfo,
@@ -66,6 +72,11 @@ class AppContainer(
     val homeRepository: HomeRepository = NetworkHomeRepository(HomeApi(httpClient), cache, clock)
 
     val localInfoRepository: LocalInfoRepository = NetworkLocalInfoRepository(LocalInfoApi(httpClient), cache, clock)
+
+    /** Calls that need the citizen's session; refreshes tokens single-flight (docs/API.md). */
+    private val authorizedClient = AuthorizedClient(httpClient, authApi, tokenStore)
+
+    val profileRepository: ProfileRepository = NetworkProfileRepository(ProfileApi(authorizedClient), tokenStore)
 }
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer is not provided") }
