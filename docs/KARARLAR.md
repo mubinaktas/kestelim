@@ -233,3 +233,26 @@ Ayrıntı: docs/TASARIM-SISTEMI.md.
 ### K-027 — Gerçek PostgreSQL entegrasyon testleri ✅
 K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda her test dosyası kendi geçici veritabanını açar, `prisma migrate deploy` ile tüm migration'ları uygular, sonunda siler (`*.int.spec.ts`). Gerekçe: CI zaten PostgreSQL servisi çalıştırıyor; Docker-in-Docker gerektirmez, migration'ları da her seferinde sınar. CI'da `REQUIRE_DB_TESTS=1` → değişken yoksa testler atlanmaz, **hata verir**. Yerelde `TEST_DATABASE_URL` yoksa bu dosyalar atlanır (README'de komut).
 
+
+### K-041 — Şikayet/talep çekirdeği (Faz 3) 🟡
+- **Numara aralığı:** bu ajanın kararları K-040'tan başlar (paralel PR'larla çakışmasın diye).
+- **Takip no:** `KST-YYYY-NNNNNN`; yıl Europe/Istanbul'a göre (31 Aralık 23:30 → o yıl, 00:30 → yeni yıl). Her yıl için tek satırlık
+  `complaint_sequences` sayacı `INSERT … ON CONFLICT DO UPDATE … RETURNING` ile atomik artar; eşzamanlı 50 gönderim gerçek
+  PostgreSQL'de boşluksuz, tekrarsız numara aldı. Yılda 999.999 sınırı ilçe ölçeğinde (~70 bin nüfus) yeterli.
+  Aynı Idempotency-Key ile yarışan bir tekrar, kaybettiği durumda bir numarayı "yakabilir"; numaralarda nadir boşluk kabul edilir.
+- **Idempotency-Key zorunlu** (`POST /complaints`): 8-128 URL-güvenli karakter; (kullanıcı, anahtar) benzersiz. Tekrar → aynı şikayet, 200.
+- **Kullanıcı kısıtı:** 24 saatte en çok 10 bildirim (`COMPLAINT_RATE_LIMITED`); fazlası için belediye telefonu önerilir.
+- **SLA:** kategori `sla_hours` (varsayılan 72) **takvim saati** olarak; mesai saati takvimi belediyeyle netleşince değişebilir.
+  Vatandaşa açık bildirimlerde `expectedBy` olarak gösterilir (şeffaflık).
+- **Vatandaş eylemleri:** ek bilgi (kapanana/reddedilene kadar); puan 1-5 yalnızca `RESOLVED` iken ve bildirimi `CLOSED` yapar;
+  yeniden açma yalnızca `RESOLVED` iken, çözümden sonraki **14 gün** içinde ve en çok **3 kez** (sonrası telefonla). Yeniden açılan
+  bildirim yeni SLA alır, yükseltme seviyesi sıfırlanır.
+- **Durum akışı (personel):** `RECEIVED→TRIAGED→ASSIGNED→IN_PROGRESS→RESOLVED→CLOSED`, her açık durumdan `REJECTED`;
+  `RESOLVED→IN_PROGRESS` (yanlışlıkla çözüldü işaretlendiyse). `REOPENED` yalnızca vatandaştan gelir. `CLOSED` ve `REJECTED` son durumdur.
+- **Eşzamanlılık:** durum değişiklikleri "beklenen durumdaysa uygula" (compare-and-set) ile yapılır; personel ve vatandaş aynı anda
+  işlem yaparsa biri `COMPLAINT_STATE_INVALID` (409) alır, kimsenin değişikliği sessizce ezilmez.
+- **Gizlilik:** vatandaş yanıtında atanan personel, iç not, moderasyon gerekçesi, idempotency anahtarı yok; zaman çizelgesi
+  beyaz listeli alanlarla (yazan: VATANDAŞ/BELEDİYE/SİSTEM — personel adı asla). Başkasının bildirimi 404 (IDOR, §10.2).
+- **Hesap silinince** şikayet kaydı kalır, `user_id` boşalır (`ON DELETE SET NULL`, §10.1); "Ben de yaşıyorum" kayıtları silinir.
+- **Başka kuruma yönlendirme:** kategori `accepts_submissions=false` ise form yerine `redirect_agency/phone/note` gösterilir, gönderim
+  422 `COMPLAINT_CATEGORY_REDIRECTED`. Kategori listesi ve kurum numaraları belediyeyle netleşecek: `TODO(VERİ)`.

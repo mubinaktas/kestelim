@@ -1,0 +1,210 @@
+import { Injectable } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
+import { PrismaService } from '../../prisma/prisma.service';
+import { ComplaintPatch, ComplaintRepository, NewComplaint } from '../complaint.repositories';
+import type {
+  ComplaintCategoryRecord,
+  ComplaintEventPayload,
+  ComplaintEventRecord,
+  ComplaintRecord,
+  ComplaintStatus,
+  NewComplaintEvent,
+} from '../complaint.types';
+import { formatTrackingNo } from '../tracking-no';
+
+const complaintInclude = {
+  category: { select: { name: true } },
+  unit: { select: { name: true } },
+} satisfies Prisma.ComplaintInclude;
+
+type ComplaintRow = Prisma.ComplaintGetPayload<{ include: typeof complaintInclude }>;
+
+function toRecord(row: ComplaintRow): ComplaintRecord {
+  return {
+    id: row.id,
+    trackingNo: row.trackingNo,
+    userId: row.userId,
+    kind: row.kind,
+    categoryId: row.categoryId,
+    categoryName: row.category.name,
+    title: row.title,
+    description: row.description,
+    status: row.status,
+    priority: row.priority,
+    unitId: row.unitId,
+    unitName: row.unit?.name ?? null,
+    assigneeId: row.assigneeId,
+    neighborhoodId: row.neighborhoodId,
+    lat: row.lat,
+    lng: row.lng,
+    addressText: row.addressText,
+    isPublic: row.isPublic,
+    moderationStatus: row.moderationStatus,
+    moderationReasons: row.moderationReasons,
+    slaDueAt: row.slaDueAt,
+    escalationLevel: row.escalationLevel,
+    reopenCount: row.reopenCount,
+    supportCount: row.supportCount,
+    resolvedAt: row.resolvedAt,
+    closedAt: row.closedAt,
+    satisfactionScore: row.satisfactionScore,
+    satisfactionNote: row.satisfactionNote,
+    duplicateOfId: row.duplicateOfId,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+function toEvent(row: {
+  id: string;
+  complaintId: string;
+  actorId: string | null;
+  type: ComplaintEventRecord['type'];
+  payload: Prisma.JsonValue;
+  visibleToCitizen: boolean;
+  createdAt: Date;
+}): ComplaintEventRecord {
+  const payload: ComplaintEventPayload =
+    row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload) ? row.payload : {};
+  return { ...row, payload };
+}
+
+function eventData(e: NewComplaintEvent) {
+  return {
+    actorId: e.actorId,
+    type: e.type,
+    payload: e.payload as Prisma.InputJsonObject,
+    visibleToCitizen: e.visibleToCitizen,
+  };
+}
+
+function isUniqueViolation(err: unknown): boolean {
+  return err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
+}
+
+@Injectable()
+export class PrismaComplaintRepository extends ComplaintRepository {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  listCategories(): Promise<ComplaintCategoryRecord[]> {
+    return this.prisma.complaintCategory.findMany({
+      where: { active: true },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      omit: { createdAt: true, updatedAt: true, source: true, sourceCheckedAt: true },
+    });
+  }
+
+  findCategory(id: string): Promise<ComplaintCategoryRecord | null> {
+    return this.prisma.complaintCategory.findUnique({
+      where: { id },
+      omit: { createdAt: true, updatedAt: true, source: true, sourceCheckedAt: true },
+    });
+  }
+
+  async neighborhoodExists(id: string): Promise<boolean> {
+    return (await this.prisma.neighborhood.count({ where: { id } })) > 0;
+  }
+
+  async create(
+    data: NewComplaint,
+    trackingYear: number,
+    event: NewComplaintEvent,
+  ): Promise<{ complaint: ComplaintRecord; created: boolean }> {
+    const existing = await this.findByIdempotencyKey(data.userId, data.idempotencyKey);
+    if (existing) return { complaint: existing, created: false };
+    try {
+      const row = await this.prisma.$transaction(async (tx) => {
+        // Atomic per-year counter: concurrent submissions never get the same number.
+        const [{ last_value }] = await tx.$queryRaw<{ last_value: number }[]>`
+          INSERT INTO complaint_sequences (year, last_value, updated_at) VALUES (${trackingYear}, 1, now())
+          ON CONFLICT (year) DO UPDATE SET last_value = complaint_sequences.last_value + 1, updated_at = now()
+          RETURNING last_value`;
+        return tx.complaint.create({
+          data: {
+            ...data,
+            trackingNo: formatTrackingNo(trackingYear, Number(last_value)),
+            events: { create: eventData(event) },
+          },
+          include: complaintInclude,
+        });
+      });
+      return { complaint: toRecord(row), created: true };
+    } catch (err) {
+      // Lost a race with a retry of the same submission: return the winner.
+      if (isUniqueViolation(err)) {
+        const winner = await this.findByIdempotencyKey(data.userId, data.idempotencyKey);
+        if (winner) return { complaint: winner, created: false };
+      }
+      throw err;
+    }
+  }
+
+  private async findByIdempotencyKey(userId: string, key: string): Promise<ComplaintRecord | null> {
+    const row = await this.prisma.complaint.findUnique({
+      where: { userId_idempotencyKey: { userId, idempotencyKey: key } },
+      include: complaintInclude,
+    });
+    return row ? toRecord(row) : null;
+  }
+
+  async findById(id: string): Promise<ComplaintRecord | null> {
+    const row = await this.prisma.complaint.findFirst({ where: { id, deletedAt: null }, include: complaintInclude });
+    return row ? toRecord(row) : null;
+  }
+
+  async findByTrackingNo(trackingNo: string): Promise<ComplaintRecord | null> {
+    const row = await this.prisma.complaint.findFirst({ where: { trackingNo, deletedAt: null }, include: complaintInclude });
+    return row ? toRecord(row) : null;
+  }
+
+  countCreatedByUserSince(userId: string, since: Date): Promise<number> {
+    return this.prisma.complaint.count({ where: { userId, createdAt: { gte: since } } });
+  }
+
+  async listByUser(userId: string, page: { skip: number; take: number }): Promise<{ items: ComplaintRecord[]; total: number }> {
+    const where = { userId, deletedAt: null };
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.complaint.findMany({
+        where,
+        include: complaintInclude,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: page.skip,
+        take: page.take,
+      }),
+      this.prisma.complaint.count({ where }),
+    ]);
+    return { items: rows.map(toRecord), total };
+  }
+
+  async listEvents(complaintId: string, opts: { citizenVisibleOnly: boolean }): Promise<ComplaintEventRecord[]> {
+    const rows = await this.prisma.complaintEvent.findMany({
+      where: { complaintId, ...(opts.citizenVisibleOnly ? { visibleToCitizen: true } : {}) },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    return rows.map(toEvent);
+  }
+
+  async updateIfStatus(
+    id: string,
+    expectedStatus: ComplaintStatus,
+    patch: ComplaintPatch,
+    events: NewComplaintEvent[],
+  ): Promise<ComplaintRecord | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.complaint.updateMany({ where: { id, status: expectedStatus, deletedAt: null }, data: patch });
+      if (count === 0) return null;
+      if (events.length > 0) {
+        await tx.complaintEvent.createMany({ data: events.map((e) => ({ complaintId: id, ...eventData(e) })) });
+      }
+      const row = await tx.complaint.findUniqueOrThrow({ where: { id }, include: complaintInclude });
+      return toRecord(row);
+    });
+  }
+
+  async addEvent(complaintId: string, event: NewComplaintEvent): Promise<ComplaintEventRecord> {
+    const row = await this.prisma.complaintEvent.create({ data: { complaintId, ...eventData(event) } });
+    return toEvent(row);
+  }
+}

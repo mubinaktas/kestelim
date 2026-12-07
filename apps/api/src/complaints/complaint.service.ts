@@ -1,0 +1,211 @@
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { assertOwner, Principal } from '../authz';
+import { ApiError } from '../common/api-error';
+import { Clock } from '../common/clock';
+import { istanbulDate } from '../common/istanbul-time';
+import { COMPLAINT_RULES, ComplaintRules } from './complaint.config';
+import { ComplaintRepository } from './complaint.repositories';
+import type {
+  ComplaintCategoryRecord,
+  ComplaintEventRecord,
+  ComplaintKind,
+  ComplaintRecord,
+  NewComplaintEvent,
+} from './complaint.types';
+import { isTrackingNo } from './tracking-no';
+
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
+
+export interface CreateComplaintInput {
+  kind: ComplaintKind;
+  categoryId: string;
+  title: string;
+  description: string;
+  neighborhoodId?: string;
+  lat?: number;
+  lng?: number;
+  addressText?: string;
+}
+
+export interface CitizenComplaintDetail {
+  complaint: ComplaintRecord;
+  events: ComplaintEventRecord[];
+  actions: CitizenActions;
+}
+
+/** What the citizen may do right now; the app shows only these buttons. */
+export interface CitizenActions {
+  canComment: boolean;
+  canRate: boolean;
+  canReopen: boolean;
+}
+
+@Injectable()
+export class ComplaintService {
+  constructor(
+    private readonly repo: ComplaintRepository,
+    private readonly clock: Clock,
+    @Inject(COMPLAINT_RULES) private readonly rules: ComplaintRules,
+  ) {}
+
+  listCategories(): Promise<ComplaintCategoryRecord[]> {
+    return this.repo.listCategories();
+  }
+
+  async create(
+    p: Principal,
+    input: CreateComplaintInput,
+    idempotencyKey: string,
+  ): Promise<{ complaint: ComplaintRecord; created: boolean }> {
+    const category = await this.repo.findCategory(input.categoryId);
+    if (!category || !category.active) throw new ApiError('COMPLAINT_CATEGORY_INVALID', HttpStatus.BAD_REQUEST);
+    if (!category.acceptsSubmissions) {
+      throw new ApiError('COMPLAINT_CATEGORY_REDIRECTED', HttpStatus.UNPROCESSABLE_ENTITY, {
+        agency: category.redirectAgency,
+        phone: category.redirectPhone,
+        note: category.redirectNote,
+      });
+    }
+    if ((input.lat === undefined) !== (input.lng === undefined)) {
+      throw new ApiError('VALIDATION_FAILED', HttpStatus.BAD_REQUEST, { fields: ['lat and lng must be sent together'] });
+    }
+    if (input.neighborhoodId && !(await this.repo.neighborhoodExists(input.neighborhoodId))) {
+      throw new ApiError('VALIDATION_FAILED', HttpStatus.BAD_REQUEST, { fields: ['neighborhoodId'] });
+    }
+
+    const now = this.clock.now();
+    const recent = await this.repo.countCreatedByUserSince(p.userId, new Date(now.getTime() - DAY_MS));
+    if (recent >= this.rules.maxPerUserPerDay) {
+      throw new ApiError('COMPLAINT_RATE_LIMITED', HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    return this.repo.create(
+      {
+        userId: p.userId,
+        kind: input.kind,
+        categoryId: category.id,
+        title: input.title.trim(),
+        description: input.description.trim(),
+        unitId: category.defaultUnitId,
+        neighborhoodId: input.neighborhoodId ?? null,
+        lat: input.lat ?? null,
+        lng: input.lng ?? null,
+        addressText: input.addressText?.trim() || null,
+        slaDueAt: new Date(now.getTime() + category.slaHours * HOUR_MS),
+        idempotencyKey,
+      },
+      Number(istanbulDate(now).slice(0, 4)),
+      { actorId: p.userId, type: 'CREATED', payload: { author: 'CITIZEN', to: 'RECEIVED' }, visibleToCitizen: true },
+    );
+  }
+
+  listMine(p: Principal, page: number, pageSize: number): Promise<{ items: ComplaintRecord[]; total: number }> {
+    return this.repo.listByUser(p.userId, { skip: (page - 1) * pageSize, take: pageSize });
+  }
+
+  async detailForCitizen(p: Principal, trackingNo: string): Promise<CitizenComplaintDetail> {
+    if (!isTrackingNo(trackingNo)) throw new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
+    const complaint = await this.repo.findByTrackingNo(trackingNo);
+    assertOwner(p, complaint?.userId);
+    return this.detail(complaint!);
+  }
+
+  /** "Ek bilgi ekle": a citizen note on their own complaint. */
+  async addCitizenComment(p: Principal, id: string, text: string): Promise<CitizenComplaintDetail> {
+    const complaint = await this.owned(p, id);
+    if (!this.actions(complaint).canComment) throw new ApiError('COMPLAINT_STATE_INVALID', HttpStatus.CONFLICT);
+    await this.repo.addEvent(complaint.id, {
+      actorId: p.userId,
+      type: 'COMMENT',
+      payload: { author: 'CITIZEN', text: text.trim() },
+      visibleToCitizen: true,
+    });
+    return this.detail(complaint);
+  }
+
+  /** Satisfaction 1–5 on a resolved complaint; closes it. */
+  async rate(p: Principal, id: string, score: number, note?: string): Promise<CitizenComplaintDetail> {
+    const complaint = await this.owned(p, id);
+    if (complaint.status !== 'RESOLVED') throw new ApiError('COMPLAINT_STATE_INVALID', HttpStatus.CONFLICT);
+    const now = this.clock.now();
+    const trimmed = note?.trim() || null;
+    const updated = await this.repo.updateIfStatus(
+      complaint.id,
+      'RESOLVED',
+      { status: 'CLOSED', closedAt: now, satisfactionScore: score, satisfactionNote: trimmed },
+      [
+        {
+          actorId: p.userId,
+          type: 'RATED',
+          payload: { author: 'CITIZEN', score, ...(trimmed ? { text: trimmed } : {}), from: 'RESOLVED', to: 'CLOSED' },
+          visibleToCitizen: true,
+        },
+      ],
+    );
+    if (!updated) throw new ApiError('COMPLAINT_STATE_INVALID', HttpStatus.CONFLICT);
+    return this.detail(updated);
+  }
+
+  /** "Çözülmedi, yeniden aç": back to the unit with a fresh SLA. */
+  async reopen(p: Principal, id: string, reason: string): Promise<CitizenComplaintDetail> {
+    const complaint = await this.owned(p, id);
+    if (complaint.status !== 'RESOLVED') throw new ApiError('COMPLAINT_STATE_INVALID', HttpStatus.CONFLICT);
+    if (complaint.reopenCount >= this.rules.maxReopens) {
+      throw new ApiError('COMPLAINT_REOPEN_LIMIT', HttpStatus.CONFLICT);
+    }
+    const now = this.clock.now();
+    if (!this.withinReopenWindow(complaint, now)) throw new ApiError('COMPLAINT_REOPEN_EXPIRED', HttpStatus.CONFLICT);
+
+    const category = await this.repo.findCategory(complaint.categoryId);
+    const slaHours = category?.slaHours ?? 72;
+    const events: NewComplaintEvent[] = [
+      {
+        actorId: p.userId,
+        type: 'REOPENED',
+        payload: { author: 'CITIZEN', from: 'RESOLVED', to: 'REOPENED', text: reason.trim() },
+        visibleToCitizen: true,
+      },
+    ];
+    const updated = await this.repo.updateIfStatus(
+      complaint.id,
+      'RESOLVED',
+      {
+        status: 'REOPENED',
+        reopenCount: complaint.reopenCount + 1,
+        resolvedAt: null,
+        escalationLevel: 0,
+        slaDueAt: new Date(now.getTime() + slaHours * HOUR_MS),
+      },
+      events,
+    );
+    if (!updated) throw new ApiError('COMPLAINT_STATE_INVALID', HttpStatus.CONFLICT);
+    return this.detail(updated);
+  }
+
+  private async owned(p: Principal, id: string): Promise<ComplaintRecord> {
+    const complaint = await this.repo.findById(id);
+    assertOwner(p, complaint?.userId);
+    return complaint!;
+  }
+
+  private async detail(complaint: ComplaintRecord): Promise<CitizenComplaintDetail> {
+    const events = await this.repo.listEvents(complaint.id, { citizenVisibleOnly: true });
+    return { complaint, events, actions: this.actions(complaint) };
+  }
+
+  private withinReopenWindow(c: ComplaintRecord, now: Date): boolean {
+    const since = c.resolvedAt ?? c.updatedAt;
+    return now.getTime() - since.getTime() <= this.rules.reopenWindowDays * DAY_MS;
+  }
+
+  actions(c: ComplaintRecord): CitizenActions {
+    const now = this.clock.now();
+    return {
+      canComment: c.status !== 'CLOSED' && c.status !== 'REJECTED',
+      canRate: c.status === 'RESOLVED',
+      canReopen:
+        c.status === 'RESOLVED' && c.reopenCount < this.rules.maxReopens && this.withinReopenWindow(c, now),
+    };
+  }
+}

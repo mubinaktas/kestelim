@@ -56,10 +56,12 @@ model User {
   updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt      DateTime?  @map("deleted_at") @db.Timestamptz(3)
 
-  neighborhood  Neighborhood?  @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
-  devices       Device[]
-  refreshTokens RefreshToken[]
-  staffUnits    StaffMember[]
+  neighborhood      Neighborhood?      @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  devices           Device[]
+  refreshTokens     RefreshToken[]
+  staffUnits        StaffMember[]
+  complaints        Complaint[]
+  complaintSupports ComplaintSupport[]
 
   @@index([neighborhoodId])
   @@map("users")
@@ -141,6 +143,7 @@ model Neighborhood {
   users      User[]
   pharmacies Pharmacy[]
   markets    Market[]
+  complaints Complaint[]
 
   @@map("neighborhoods")
 }
@@ -167,7 +170,9 @@ model Unit {
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  staff StaffMember[]
+  staff               StaffMember[]
+  complaints          Complaint[]
+  complaintCategories ComplaintCategory[]
 
   @@map("units")
 }
@@ -212,7 +217,7 @@ model Pharmacy {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  neighborhood Neighborhood?      @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  neighborhood Neighborhood?     @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
   dutyDays     PharmacyDutyDay[]
 
   @@map("pharmacies")
@@ -375,6 +380,212 @@ model EmergencyContact {
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("emergency_contacts")
+}
+
+// ───────────────────────────── Complaints / requests (Faz 3) ─────────────────────────────
+
+/// Şikayet / talep / öneri (CLAUDE.md §6.4).
+enum ComplaintKind {
+  COMPLAINT
+  REQUEST
+  SUGGESTION
+}
+
+/// RECEIVED → TRIAGED → ASSIGNED → IN_PROGRESS → RESOLVED → CLOSED (+ REJECTED, REOPENED).
+/// Allowed transitions live in src/complaints/complaint-status.ts.
+enum ComplaintStatus {
+  RECEIVED
+  TRIAGED
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REJECTED
+  REOPENED
+}
+
+enum ComplaintPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+/// Text pre-check result (CLAUDE.md §6.4): FLAGGED complaints wait in the moderation queue.
+enum ModerationStatus {
+  CLEAN
+  FLAGGED
+  APPROVED
+  HIDDEN
+}
+
+enum ComplaintEventType {
+  CREATED
+  ASSIGNED
+  STATUS_CHANGED
+  COMMENT
+  ESCALATED
+  REOPENED
+  RATED
+  MERGED
+  MEDIA_ADDED
+  MODERATED
+}
+
+enum MediaScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  FAILED
+}
+
+/// BEFORE/AFTER: staff photos of the fix (shown to the citizen); CITIZEN: attached by the citizen.
+enum ComplaintMediaKind {
+  CITIZEN
+  BEFORE
+  AFTER
+}
+
+/// Configured by the municipality in the panel. When `acceptsSubmissions` is false the topic is
+/// another institution's job: the app shows `redirect*` instead of a form (CLAUDE.md §6.4).
+model ComplaintCategory {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  slug               String    @unique
+  name               String
+  description        String?
+  icon               String?
+  defaultUnitId      String?   @map("default_unit_id") @db.Uuid
+  slaHours           Int       @default(72) @map("sla_hours")
+  acceptsSubmissions Boolean   @default(true) @map("accepts_submissions")
+  redirectAgency     String?   @map("redirect_agency")
+  redirectPhone      String?   @map("redirect_phone")
+  redirectNote       String?   @map("redirect_note")
+  sortOrder          Int       @default(0) @map("sort_order")
+  active             Boolean   @default(true)
+  source             String?
+  sourceCheckedAt    DateTime? @map("source_checked_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  defaultUnit Unit?       @relation(fields: [defaultUnitId], references: [id], onDelete: SetNull)
+  complaints  Complaint[]
+
+  @@map("complaint_categories")
+}
+
+model Complaint {
+  id                String            @id @default(uuid(7)) @db.Uuid
+  /// KST-YYYY-NNNNNN, year in Europe/Istanbul, sequence per year (complaint_sequences).
+  trackingNo        String            @unique @map("tracking_no")
+  /// Null once the citizen deletes their account (record kept, personal link removed — §10.1).
+  userId            String?           @map("user_id") @db.Uuid
+  kind              ComplaintKind     @default(COMPLAINT)
+  categoryId        String            @map("category_id") @db.Uuid
+  title             String
+  description       String
+  status            ComplaintStatus   @default(RECEIVED)
+  priority          ComplaintPriority @default(NORMAL)
+  unitId            String?           @map("unit_id") @db.Uuid
+  assigneeId        String?           @map("assignee_id") @db.Uuid
+  neighborhoodId    String?           @map("neighborhood_id") @db.Uuid
+  lat               Float?
+  lng               Float?
+  addressText       String?           @map("address_text")
+  isPublic          Boolean           @default(false) @map("is_public")
+  moderationStatus  ModerationStatus  @default(CLEAN) @map("moderation_status")
+  moderationReasons String[]          @default([]) @map("moderation_reasons")
+  slaDueAt          DateTime          @map("sla_due_at") @db.Timestamptz(3)
+  escalationLevel   Int               @default(0) @map("escalation_level") @db.SmallInt
+  reopenCount       Int               @default(0) @map("reopen_count") @db.SmallInt
+  supportCount      Int               @default(0) @map("support_count")
+  resolvedAt        DateTime?         @map("resolved_at") @db.Timestamptz(3)
+  closedAt          DateTime?         @map("closed_at") @db.Timestamptz(3)
+  satisfactionScore Int?              @map("satisfaction_score") @db.SmallInt
+  satisfactionNote  String?           @map("satisfaction_note")
+  duplicateOfId     String?           @map("duplicate_of_id") @db.Uuid
+  /// Client-generated key: a retried submission returns the first complaint (CLAUDE.md §11).
+  idempotencyKey    String?           @map("idempotency_key")
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt         DateTime?         @map("deleted_at") @db.Timestamptz(3)
+
+  user         User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  category     ComplaintCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  unit         Unit?              @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  neighborhood Neighborhood?      @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  duplicateOf  Complaint?         @relation("ComplaintDuplicates", fields: [duplicateOfId], references: [id], onDelete: SetNull)
+  duplicates   Complaint[]        @relation("ComplaintDuplicates")
+  events       ComplaintEvent[]
+  media        ComplaintMedia[]
+  supports     ComplaintSupport[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([unitId, status])
+  @@index([status, slaDueAt])
+  @@index([categoryId, createdAt])
+  @@index([moderationStatus])
+  @@map("complaints")
+}
+
+/// One counter row per Istanbul calendar year; incremented atomically for tracking numbers.
+model ComplaintSequence {
+  year      Int      @id
+  lastValue Int      @default(0) @map("last_value")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("complaint_sequences")
+}
+
+/// Timeline. Internal notes have visible_to_citizen = false and never leave the panel.
+model ComplaintEvent {
+  id               String             @id @default(uuid(7)) @db.Uuid
+  complaintId      String             @map("complaint_id") @db.Uuid
+  actorId          String?            @map("actor_id") @db.Uuid
+  type             ComplaintEventType
+  payload          Json               @default("{}")
+  visibleToCitizen Boolean            @map("visible_to_citizen")
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@index([complaintId, createdAt])
+  @@map("complaint_events")
+}
+
+model ComplaintMedia {
+  id          String             @id @default(uuid(7)) @db.Uuid
+  complaintId String             @map("complaint_id") @db.Uuid
+  kind        ComplaintMediaKind @default(CITIZEN)
+  fileKey     String             @map("file_key")
+  thumbKey    String?            @map("thumb_key")
+  mime        String
+  size        Int
+  width       Int?
+  height      Int?
+  scanStatus  MediaScanStatus    @default(PENDING) @map("scan_status")
+  uploadedBy  String?            @map("uploaded_by") @db.Uuid
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@index([complaintId])
+  @@map("complaint_media")
+}
+
+/// "Ben de yaşıyorum": one row per citizen per complaint (CLAUDE.md §6.4, §17).
+model ComplaintSupport {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  complaintId String   @map("complaint_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([complaintId, userId])
+  @@map("complaint_supports")
 }
 
 // ───────────────────────────── System ─────────────────────────────

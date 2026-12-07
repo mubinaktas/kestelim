@@ -67,3 +67,27 @@ assign(@CurrentPrincipal() p: Principal, …) { const c = load(id); assertUnitAc
 ### İstemci kuralı: yenileme tek seferde bir tane
 Aynı yenileme jetonu iki kez gönderilirse ikinci istek "çalıntı jeton" sayılır ve oturum kapanır.
 Mobil uygulamada (Ktor, Android + iOS ortak kod) yenileme tek bir `Mutex` arkasında yapılmalı: aynı anda tek yenileme isteği uçar, diğer istekler sonucunu bekler.
+
+## Şikayet / talep (Faz 3 — çekirdek)
+
+Ayrıntılı kurallar: KARARLAR K-041. Vatandaş uçları `CitizenAuth` ister; başkasının kaydı her zaman 404.
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/complaint-categories` | Girişsiz. Konular + `redirect` (başka kurum) + `emergencyNotice` (112) |
+| POST | `/api/v1/complaints` | `Idempotency-Key` başlığı zorunlu. 201 yeni, 200 aynı anahtarla tekrar. Gövde JSON (fotoğraflı çok parçalı gönderim sonraki dilimde) |
+| GET | `/api/v1/complaints/mine?page=&pageSize=` | Bildirimlerim, yeniden eskiye |
+| GET | `/api/v1/complaints/{trackingNo}` | Ayrıntı + zaman çizelgesi + `actions` (canComment/canRate/canReopen) |
+| POST | `/api/v1/complaints/{id}/comments` | `{ text }` ek bilgi |
+| POST | `/api/v1/complaints/{id}/rate` | `{ score: 1-5, note? }` yalnızca `RESOLVED`; bildirimi kapatır |
+| POST | `/api/v1/complaints/{id}/reopen` | `{ reason }` yalnızca `RESOLVED`, 14 gün içinde, en çok 3 kez |
+
+| code | HTTP | Ne zaman |
+|---|---|---|
+| `IDEMPOTENCY_KEY_REQUIRED` | 400 | Başlık yok / biçimi yanlış |
+| `COMPLAINT_CATEGORY_INVALID` | 400 | Konu yok ya da pasif |
+| `COMPLAINT_CATEGORY_REDIRECTED` | 422 | Konu başka kurumun; `details: { agency, phone, note }` |
+| `COMPLAINT_RATE_LIMITED` | 429 | 24 saatte 10 bildirim aşıldı |
+| `COMPLAINT_STATE_INVALID` | 409 | Bu durumda yapılamaz / aynı anda başka bir değişiklik oldu |
+| `COMPLAINT_REOPEN_EXPIRED` | 409 | Çözümün üzerinden 14 gün geçti |
+| `COMPLAINT_REOPEN_LIMIT` | 409 | 3 kez yeniden açıldı |

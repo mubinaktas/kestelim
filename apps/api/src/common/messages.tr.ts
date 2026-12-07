@@ -17,6 +17,13 @@ export const ERROR_MESSAGES_TR = {
   FORBIDDEN: 'Bu işlem için yetkiniz yok.',
   RATE_LIMITED: 'Çok fazla istek gönderildi. Lütfen bir süre sonra tekrar deneyin.',
   NOT_FOUND: 'Aradığınız kayıt bulunamadı.',
+  IDEMPOTENCY_KEY_REQUIRED: 'İstek tanımlayıcısı eksik. Lütfen uygulamayı güncelleyip tekrar deneyin.',
+  COMPLAINT_CATEGORY_INVALID: 'Seçtiğiniz konu artık kullanılmıyor. Lütfen listeden yeniden seçin.',
+  COMPLAINT_CATEGORY_REDIRECTED: 'Bu konu belediyenin değil, başka bir kurumun sorumluluğunda. Lütfen o kurumla iletişime geçin.',
+  COMPLAINT_RATE_LIMITED: 'Bugün çok sayıda bildirim gönderdiniz. Lütfen yarın tekrar deneyin ya da belediyeyi arayın.',
+  COMPLAINT_STATE_INVALID: 'Bu işlem bildiriminizin şu anki durumunda yapılamıyor. Sayfayı yenileyip tekrar deneyin.',
+  COMPLAINT_REOPEN_EXPIRED: 'Yeniden açma süresi doldu. Sorun sürüyorsa lütfen yeni bir bildirim gönderin.',
+  COMPLAINT_REOPEN_LIMIT: 'Bu bildirim çok kez yeniden açıldı. Lütfen belediyeyi telefonla arayın.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 

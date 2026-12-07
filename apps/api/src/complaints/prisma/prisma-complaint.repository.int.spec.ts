@@ -1,0 +1,75 @@
+import { PrismaService } from '../../prisma/prisma.service';
+import { createTestDatabase, describeDb, TestDatabase } from '../../testing/db';
+import type { NewComplaint } from '../complaint.repositories';
+import { PrismaComplaintRepository } from './prisma-complaint.repository';
+
+describeDb('PrismaComplaintRepository on real PostgreSQL', () => {
+  let db: TestDatabase;
+  let repo: PrismaComplaintRepository;
+  let userId: string;
+  let categoryId: string;
+
+  const data = (key: string): NewComplaint => ({
+    userId,
+    kind: 'COMPLAINT',
+    categoryId,
+    title: '[ÖRNEK] Başlık',
+    description: '[ÖRNEK] Açıklama metni',
+    unitId: null,
+    neighborhoodId: null,
+    lat: null,
+    lng: null,
+    addressText: null,
+    slaDueAt: new Date('2026-12-10T09:00:00Z'),
+    idempotencyKey: key,
+  });
+  const created = { actorId: null, type: 'CREATED' as const, payload: { author: 'CITIZEN' as const }, visibleToCitizen: true };
+
+  beforeAll(async () => {
+    db = await createTestDatabase();
+    repo = new PrismaComplaintRepository(db.prisma as unknown as PrismaService);
+    userId = (await db.prisma.user.create({ data: { phoneE164: '+905320000099' } })).id;
+    categoryId = (await db.prisma.complaintCategory.create({ data: { slug: 'ornek', name: '[ÖRNEK] Konu' } })).id;
+  }, 60_000);
+  afterAll(() => db?.drop());
+
+  it('gives 50 concurrent submissions 50 distinct, gap-free tracking numbers', async () => {
+    const results = await Promise.all(Array.from({ length: 50 }, (_, i) => repo.create(data(`par-${i}-key`), 2031, created)));
+    const numbers = results.map((r) => r.complaint.trackingNo).sort();
+    expect(new Set(numbers).size).toBe(50);
+    expect(numbers[0]).toBe('KST-2031-000001');
+    expect(numbers[49]).toBe('KST-2031-000050');
+  });
+
+  it('turns concurrent retries with one Idempotency-Key into exactly one complaint', async () => {
+    const results = await Promise.all(Array.from({ length: 10 }, () => repo.create(data('same-key-1'), 2032, created)));
+    expect(results.filter((r) => r.created)).toHaveLength(1);
+    expect(new Set(results.map((r) => r.complaint.id)).size).toBe(1);
+    expect(await db.prisma.complaint.count({ where: { idempotencyKey: 'same-key-1' } })).toBe(1);
+    expect(await db.prisma.complaintEvent.count({ where: { complaint: { idempotencyKey: 'same-key-1' } } })).toBe(1);
+  });
+
+  it('applies a status change only from the expected status, with its events atomically', async () => {
+    const { complaint } = await repo.create(data('cas-key-1'), 2033, created);
+    const event = { actorId: null, type: 'STATUS_CHANGED' as const, payload: { from: 'RECEIVED' as const, to: 'TRIAGED' as const }, visibleToCitizen: true };
+    const [a, b] = await Promise.all([
+      repo.updateIfStatus(complaint.id, 'RECEIVED', { status: 'TRIAGED' }, [event]),
+      repo.updateIfStatus(complaint.id, 'RECEIVED', { status: 'REJECTED' }, [event]),
+    ]);
+    expect([a, b].filter(Boolean)).toHaveLength(1);
+    expect(await repo.listEvents(complaint.id, { citizenVisibleOnly: true })).toHaveLength(2);
+  });
+
+  it('enforces the score range and tracking-number format in the database', async () => {
+    const { complaint } = await repo.create(data('check-key-1'), 2034, created);
+    await expect(db.prisma.complaint.update({ where: { id: complaint.id }, data: { satisfactionScore: 6 } })).rejects.toThrow();
+    await expect(db.prisma.complaint.update({ where: { id: complaint.id }, data: { trackingNo: 'X-1' } })).rejects.toThrow();
+  });
+
+  it('keeps internal events out of the citizen view', async () => {
+    const { complaint } = await repo.create(data('internal-key-1'), 2035, created);
+    await repo.addEvent(complaint.id, { actorId: null, type: 'COMMENT', payload: { text: 'iç not' }, visibleToCitizen: false });
+    expect(await repo.listEvents(complaint.id, { citizenVisibleOnly: true })).toHaveLength(1);
+    expect(await repo.listEvents(complaint.id, { citizenVisibleOnly: false })).toHaveLength(2);
+  });
+});
