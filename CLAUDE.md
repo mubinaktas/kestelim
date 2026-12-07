@@ -16,6 +16,12 @@
 7. **Türkçe arayüz, İngilizce kod.** Kod, değişken, commit İngilizce; kullanıcıya görünen tüm metinler Türkçe ve `strings.xml` / i18n dosyalarında (hard-code metin yok).
 8. **Erişilebilirlik ve yaşlı kullanıcı** önceliklidir (bkz. §9).
 9. **Ölçek varsayımı:** İlçe nüfusu ~70.000. Hedef: 25.000 aylık aktif kullanıcı, 3.000 eşzamanlı kullanıcı tepe yükü (sabah randevu açılışı, pazar günü, afet/duyuru anı). Tasarımı buna göre yap (bkz. §11).
+10. **Paralel ajan kuralları (birden çok Claude oturumu aynı anda çalışır — yerel ve bulut).**
+    - İşe başlamadan: `git fetch origin main` ve açık PR'ları listele (`gh api repos/mubinaktas/kestelim/pulls`). Açık bir PR'ın kapsadığı işe **başlama**; başka bir iş seç.
+    - İşi sahiplen: ilk commit'ten hemen sonra **taslak (draft) PR** aç; başlık fazı ve kapsamı söylesin (ör. `Faz 1: semt pazarı API`). Böylece diğer ajanlar o işi görür.
+    - Küçük PR'lar. Birleştirmeden önce `main` üzerine rebase et; Prisma migration çakışırsa migration'ı yeniden üret. **Yalnızca tüm CI kontrolleri yeşil ve PR çakışmasızken** squash-merge et, sonra dalı sil.
+    - Kullanıcıyı bekleme: iş kararlarını `docs/KARARLAR.md`'ye yazıp ilerle; dış teyit gerektiren her şeyi `TODO(VERİ)` / Açık Sorular'a ekle ve sıradaki işe geç. Bir faz bittiğinde §19'u güncelle ve bir sonraki faza geç.
+    - `.claude/settings.json` ortak izin listesidir; force-push ve sır dosyası okuma yasaktır.
 
 ---
 
