@@ -280,7 +280,7 @@ model Announcement {
   publishStartAt        DateTime         @map("publish_start_at") @db.Timestamptz(3)
   publishEndAt          DateTime?        @map("publish_end_at") @db.Timestamptz(3)
   /// Empty = whole district.
-  targetNeighborhoodIds String[]         @map("target_neighborhood_ids") @db.Uuid
+  targetNeighborhoodIds String[]         @default([]) @map("target_neighborhood_ids") @db.Uuid
   pushSentAt            DateTime?        @map("push_sent_at") @db.Timestamptz(3)
   createdById           String?          @map("created_by_id") @db.Uuid
   createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
