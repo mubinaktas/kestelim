@@ -285,6 +285,7 @@ private fun Done(booked: AppointmentDto, onOpenMine: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         InfoBanner(title = stringResource(Res.string.booking_done_title), tone = StatusTone.SUCCESS)
         AppointmentCodeCard(booked.code)
+        AppointmentQr(booked.qrPayload)
         Text(booked.unit.name, style = MaterialTheme.typography.titleMedium)
         Text(booked.service.name, style = MaterialTheme.typography.bodyLarge)
         startsAt?.let {
