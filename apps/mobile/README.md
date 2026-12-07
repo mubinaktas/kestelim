@@ -24,8 +24,7 @@ iosApp/                          SwiftUI kabuğu; Xcode projesi project.yml'den 
 ```
 
 ## Android
-1. Android Studio ile `apps/mobile` klasörünü açın. Gradle wrapper yoksa Studio önerir;
-   ya da yüklü Gradle ile bir kez: `gradle wrapper --gradle-version 8.14.3` (docs/KARARLAR.md K-011).
+1. Android Studio ile `apps/mobile` klasörünü açın (Gradle wrapper repoda; ayrıca Gradle kurmak gerekmez).
 2. API'yi yerelde başlatın (`npm run dev:api`, kök dizinden). Emülatör API'ye `http://10.0.2.2:3000/` üzerinden erişir.
 3. `composeApp` → `debug` çalıştırın. OTP kodu API konsolunda `[DEV SMS]` satırında görünür.
 
@@ -47,8 +46,8 @@ Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama g
 
 ## Test
 ```
-gradle :composeApp:testDebugUnitTest          # ortak + Android testleri (her ortamda)
-gradle :composeApp:iosSimulatorArm64Test      # ortak testler iOS simülatöründe (yalnızca Mac)
+./gradlew :composeApp:testDebugUnitTest          # ortak + Android testleri (JDK 17)
+./gradlew :composeApp:iosSimulatorArm64Test      # ortak testler iOS simülatöründe (yalnızca Mac)
 ```
 
 Kullanıcıya görünen metinler kodda yazılmaz; yalnızca `composeResources/values/strings.xml` içindedir (CLAUDE.md §0.7).

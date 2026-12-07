@@ -84,8 +84,9 @@ Ortak kod yalnızca `KeyValueStore` arayüzünü görür (`SecureTokenStore`, `c
 
 ### K-011 — Mobil yapı kararları 🟡
 - `applicationId` ve iOS bundle id `app.kestelim` geçici. Mağazalara ilk yüklemeden önce alan adı/marka kararına göre kesinleşmeli (sonradan değiştirilemez).
-- Gradle wrapper jar'ı repoda yok (bu ortamda JDK 17/Gradle yok). Android Studio ilk açılışta oluşturur. CI Gradle 8.14.3'ü sabitler.
-  Wrapper bir kez üretilip commit'lenmeli. iOS derleme betiği wrapper varsa onu, yoksa `gradle` komutunu kullanır.
+- Gradle wrapper (8.14.3) repoda: `apps/mobile/gradlew`. Yerelde JDK 17 olmadığı için CI'da üretildi (2026-12-07).
+  `gradle-wrapper.jar`'ın SHA-256'sı Gradle'ın yayımladığı değerle eşleşiyor. Dağıtım `distributionSha256Sum` ile sabit.
+  CI her koşuda wrapper'ı doğrular (`validate-wrappers`). Xcode derleme betiği de wrapper'ı kullanır.
 - Sürümler K-021'de. Güncellemeler Dependabot PR'ları ile, Android ve iOS CI'ı yeşilse alınır.
 - **Bu ortamda mobil uygulama derlenmez.** Doğrulama CI'da (Android: Linux, iOS: macOS) ya da Android Studio/Xcode'da yapılır.
 - Room, arka plan işleri, Coil, Firebase ve harita kütüphaneleri onları kullanan özelliklerle birlikte eklenecek.
