@@ -32,6 +32,8 @@ import { TokenService } from './token.service';
         accessTokenTtlSeconds: config.get('ACCESS_TOKEN_TTL_SECONDS', { infer: true }),
         refreshTokenTtlDays: config.get('REFRESH_TOKEN_TTL_DAYS', { infer: true }),
         kvkkNoticeVersion: config.get('KVKK_NOTICE_VERSION', { infer: true }),
+        staffAccessTokenTtlSeconds: config.get('STAFF_ACCESS_TOKEN_TTL_SECONDS', { infer: true }),
+        staffRefreshTokenTtlHours: config.get('STAFF_REFRESH_TOKEN_TTL_HOURS', { infer: true }),
       }),
     },
     { provide: Clock, useClass: SystemClock },

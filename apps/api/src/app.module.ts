@@ -8,6 +8,7 @@ import { RequestIdMiddleware } from './common/request-id.middleware';
 import { validateEnv } from './config/env';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { StaffAuthModule } from './staff-auth/staff-auth.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { PrismaModule } from './prisma/prisma.module';
     HealthModule,
     AuthModule,
     AccountModule,
+    StaffAuthModule,
   ],
 })
 export class AppModule implements NestModule {

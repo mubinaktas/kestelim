@@ -28,6 +28,15 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 | `UNAUTHENTICATED` | 401 | Jeton yok / geçersiz / süresi dolmuş / yanlış oturum türü / hesap aktif değil |
 | `FORBIDDEN` | 403 | Rol ya da birim kapsamı yetmiyor |
 | `RATE_LIMITED` | 429 | Genel istek sınırı aşıldı |
+| `INVALID_CREDENTIALS` | 401 | Panel: e-posta ya da parola hatalı (hangisi olduğu söylenmez) |
+| `STAFF_ACCOUNT_LOCKED` | 423 | Panel: 5 hatalı denemeden sonra 15 dk kilit (`details.lockedUntil`) |
+| `CHALLENGE_INVALID` | 401 | Panel: giriş adımı jetonu geçersiz/süresi dolmuş → baştan giriş |
+| `TOTP_INVALID` | 401 | Panel: doğrulama/kurtarma kodu yanlış ya da kullanılmış |
+| `TOTP_ALREADY_ENABLED` | 409 | Panel: 2FA zaten kurulu |
+| `PASSWORD_POLICY` | 400 | Parola politikaya uymuyor (`details.violations`) |
+| `EMAIL_TAKEN` | 409 | Bu e-postayla personel hesabı var |
+| `KVKK_VERSION_MISMATCH` | 409 | Onaylanan aydınlatma metni sürümü güncel değil |
+| `NEIGHBORHOOD_NOT_FOUND` | 400 | Mahalle bulunamadı |
 | `REFRESH_INVALID` | 401 | Yenileme jetonu geçersiz/süresi dolmuş |
 | `REFRESH_REUSED` | 401 | Döndürülmüş jeton tekrar kullanıldı → tüm oturum ailesi iptal |
 
@@ -81,4 +90,17 @@ Mobil uygulamada (Ktor, Android + iOS ortak kod) yenileme tek bir `Mutex` arkas�
 | DELETE | `/api/v1/me` | "Hesabımı sil" → 204; tüm oturumlar kapanır, 30 gün sonra anonimleştirme (K-028) |
 
 Giriş yanıtındaki `user.kvkkConsentRequired`, kullanıcı *güncel* sürümü (`KVKK_NOTICE_VERSION`) onaylayana kadar `true` döner.
+
+## Panel girişi (Faz 1, K-030)
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| POST | `/api/v1/admin/auth/login` | `{ email, password }` → `{ next: TOTP_SETUP \| TOTP_VERIFY, challengeToken }` |
+| POST | `/api/v1/admin/auth/totp/setup` | `{ challengeToken }` → `{ secret, otpauthUrl }` (QR olarak gösterin) |
+| POST | `/api/v1/admin/auth/totp/activate` | `{ challengeToken, code }` → jetonlar + `recoveryCodes` (bir kez) |
+| POST | `/api/v1/admin/auth/totp/verify` | `{ challengeToken, code }` ya da `{ challengeToken, recoveryCode }` → jetonlar |
+| POST | `/api/v1/admin/auth/refresh` · `/logout` | `{ refreshToken }` (yalnızca personel jetonları) |
+| GET | `/api/v1/admin/auth/me` | `StaffAuth` — e-posta, rol, birimler, kalan kurtarma kodu |
+| POST | `/api/v1/admin/auth/password` | `StaffAuth` — `{ currentPassword, newPassword }` → 204, tüm panel oturumları kapanır |
+| POST | `/api/v1/admin/auth/totp/recovery-codes` | `StaffAuth` — `{ code }` → yeni 10 kod (eskiler geçersiz) |
 

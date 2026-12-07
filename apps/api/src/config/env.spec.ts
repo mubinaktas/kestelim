@@ -4,6 +4,7 @@ const BASE = {
   DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
   JWT_ACCESS_SECRET: 'a'.repeat(32),
   OTP_PEPPER: 'b'.repeat(32),
+  TOTP_ENCRYPTION_KEY: 'c'.repeat(32),
 };
 
 describe('validateEnv', () => {

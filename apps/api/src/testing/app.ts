@@ -20,6 +20,7 @@ export async function createDbTestApp(databaseUrl: string, env: Record<string, s
     DATABASE_URL: databaseUrl,
     JWT_ACCESS_SECRET: 'int-jwt-secret-int-jwt-secret-int-jwt-0001',
     OTP_PEPPER: 'int-pepper-int-pepper-int-pepper-int-0001',
+    TOTP_ENCRYPTION_KEY: 'test-totp-key-test-totp-key-test-totp-0001',
     SMS_PROVIDER: 'console',
     JOBS_ENABLED: 'false',
     ...env,
