@@ -46,11 +46,11 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // api: KestelimRoot is a public @Composable that :androidApp calls.
-            api(compose.runtime)
-            implementation(compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.ui)
-            implementation(compose.components.resources)
+            api(libs.compose.runtime)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.material3)
+            implementation(libs.compose.ui)
+            implementation(libs.compose.components.resources)
             implementation(libs.compose.material.icons.core)
             implementation(libs.jb.lifecycle.viewmodel)
             implementation(libs.jb.lifecycle.viewmodel.compose)
