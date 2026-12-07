@@ -35,7 +35,7 @@ npm run dev:admin
 ## Komutlar
 | Komut | Ne yapar |
 |---|---|
-| `npm test` | Tüm JS/TS testleri (API: birim + HTTP e2e) |
+| `npm test` | Tüm JS/TS testleri (API: birim + HTTP e2e; panel: renk kontrastı) |
 | `npm run lint` | ESLint (API) |
 | `npm run typecheck` | Tip kontrolü (API, panel) |
 | `npm run build` | API ve panel derlemesi |

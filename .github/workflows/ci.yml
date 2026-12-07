@@ -51,7 +51,7 @@ jobs:
         working-directory: apps/api
 
   admin:
-    name: Admin panel (build · typecheck)
+    name: Admin panel (build · typecheck · test)
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: '1'
@@ -64,6 +64,7 @@ jobs:
       - run: npm ci
       - run: npm run build -w apps/admin
       - run: npm run typecheck -w apps/admin
+      - run: npm test -w apps/admin
 
   android:
     name: Android (shared + Android unit tests · assembleDebug)
