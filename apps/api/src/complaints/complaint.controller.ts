@@ -10,10 +10,16 @@ import {
   CommentDto,
   CreateComplaintDto,
   PageQueryDto,
+  PrecheckDto,
+  PrecheckResultDto,
   RateDto,
   ReopenDto,
+  SimilarListDto,
+  SimilarQueryDto,
+  SupportResultDto,
 } from './complaint.dto';
-import { ComplaintService } from './complaint.service';
+import { ComplaintService, SimilarComplaint } from './complaint.service';
+import { COMPLAINT_TEXTS_TR } from './complaint.texts.tr';
 import {
   CategoryListView,
   citizenComplaintView,
@@ -55,6 +61,42 @@ export class ComplaintController {
     const { complaint, created } = await this.complaints.create(p, { kind: body.kind ?? 'COMPLAINT', ...body }, key);
     res.status(created ? HttpStatus.CREATED : HttpStatus.OK);
     return citizenDetailView(await this.complaints.detailForCitizen(p, complaint.trackingNo));
+  }
+
+  @Post('complaints/precheck')
+  @CitizenAuth()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Göndermeden önce metin ön denetimi (kırıcı ifade, kişisel bilgi uyarısı)' })
+  @ApiOkResponse({ type: PrecheckResultDto })
+  precheck(@Body() body: PrecheckDto): { flagged: boolean; reasons: string[]; messages: string[] } {
+    const r = this.complaints.precheck(body.title, body.description);
+    return {
+      ...r,
+      messages: r.reasons.map((reason) =>
+        reason === 'PROFANITY' ? COMPLAINT_TEXTS_TR.precheckProfanity : COMPLAINT_TEXTS_TR.precheckPersonalData,
+      ),
+    };
+  }
+
+  @Get('complaints/similar')
+  @CitizenAuth()
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Yakındaki benzer açık bildirimler ("Ben de yaşıyorum" önerisi için)' })
+  @ApiOkResponse({ type: SimilarListDto })
+  async similar(@CurrentPrincipal() p: Principal, @Query() q: SimilarQueryDto): Promise<{ items: SimilarComplaint[] }> {
+    return { items: await this.complaints.similar(p, q.categoryId, q.lat, q.lng) };
+  }
+
+  @Post('complaints/:id/support')
+  @CitizenAuth()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Ben de yaşıyorum (aynı sorunu yaşayan vatandaş desteği)' })
+  @ApiOkResponse({ type: SupportResultDto })
+  support(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ): Promise<{ supportCount: number; alreadySupported: boolean }> {
+    return this.complaints.support(p, id);
   }
 
   @Get('complaints/mine')

@@ -76,6 +76,34 @@ export class ReopenDto {
   reason!: string;
 }
 
+export class PrecheckDto {
+  @ApiProperty({ maxLength: 120 })
+  @IsString()
+  @Length(0, 120)
+  title!: string;
+
+  @ApiProperty({ maxLength: 2000 })
+  @IsString()
+  @Length(0, 2000)
+  description!: string;
+}
+
+export class SimilarQueryDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  categoryId!: string;
+
+  @ApiProperty({ example: 40.1987 })
+  @Type(() => Number)
+  @IsLatitude()
+  lat!: number;
+
+  @ApiProperty({ example: 29.2123 })
+  @Type(() => Number)
+  @IsLongitude()
+  lng!: number;
+}
+
 export class PageQueryDto {
   @ApiPropertyOptional({ default: 1, minimum: 1 })
   @IsOptional()
@@ -179,4 +207,29 @@ export class CitizenComplaintDetailDto {
   @ApiProperty({ type: CitizenComplaintDto }) complaint!: CitizenComplaintDto;
   @ApiProperty({ type: [CitizenEventDto] }) timeline!: CitizenEventDto[];
   @ApiProperty({ type: CitizenActionsDto }) actions!: CitizenActionsDto;
+}
+
+export class PrecheckResultDto {
+  @ApiProperty() flagged!: boolean;
+  @ApiProperty({ type: [String], enum: ['PROFANITY', 'PERSONAL_DATA'] }) reasons!: string[];
+  @ApiProperty({ type: [String], description: 'Polite Turkish warnings to show before sending' }) messages!: string[];
+}
+
+export class SimilarComplaintDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty() categoryName!: string;
+  @ApiProperty({ enum: COMPLAINT_STATUSES }) status!: string;
+  @ApiProperty({ description: 'Rounded to 10 m' }) distanceMeters!: number;
+  @ApiProperty() supportCount!: number;
+  @ApiProperty({ format: 'date-time' }) createdAt!: Date;
+  @ApiProperty() supportedByMe!: boolean;
+}
+
+export class SimilarListDto {
+  @ApiProperty({ type: [SimilarComplaintDto] }) items!: SimilarComplaintDto[];
+}
+
+export class SupportResultDto {
+  @ApiProperty() supportCount!: number;
+  @ApiProperty({ description: 'True if this citizen had already supported it (idempotent)' }) alreadySupported!: boolean;
 }

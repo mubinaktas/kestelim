@@ -22,6 +22,8 @@ describeDb('PrismaComplaintRepository on real PostgreSQL', () => {
     addressText: null,
     slaDueAt: new Date('2026-12-10T09:00:00Z'),
     idempotencyKey: key,
+    moderationStatus: 'CLEAN',
+    moderationReasons: [],
   });
   const created = { actorId: null, type: 'CREATED' as const, payload: { author: 'CITIZEN' as const }, visibleToCitizen: true };
 
@@ -71,5 +73,30 @@ describeDb('PrismaComplaintRepository on real PostgreSQL', () => {
     await repo.addEvent(complaint.id, { actorId: null, type: 'COMMENT', payload: { text: 'iç not' }, visibleToCitizen: false });
     expect(await repo.listEvents(complaint.id, { citizenVisibleOnly: true })).toHaveLength(1);
     expect(await repo.listEvents(complaint.id, { citizenVisibleOnly: false })).toHaveLength(2);
+  });
+
+  it('counts concurrent supports exactly once per citizen', async () => {
+    const { complaint } = await repo.create({ ...data('support-key-1'), lat: 40.2, lng: 29.21 }, 2036, created);
+    const users = await Promise.all(
+      Array.from({ length: 8 }, (_, i) => db.prisma.user.create({ data: { phoneE164: `+9053200001${String(i).padStart(2, '0')}` } })),
+    );
+    const results = await Promise.all([
+      ...users.map((u) => repo.addSupport(complaint.id, u.id)),
+      ...users.map((u) => repo.addSupport(complaint.id, u.id)),
+    ]);
+    expect(results.filter((r) => r !== null)).toHaveLength(8);
+    expect((await repo.findById(complaint.id))?.supportCount).toBe(8);
+    expect((await repo.supportedBy(users[0].id, [complaint.id])).has(complaint.id)).toBe(true);
+
+    const nearby = await repo.findNearby({
+      categoryId,
+      minLat: 40.19,
+      maxLat: 40.21,
+      minLng: 29.2,
+      maxLng: 29.22,
+      createdSince: new Date('2000-01-01T00:00:00Z'),
+      statuses: ['RECEIVED'],
+    });
+    expect(nearby.map((n) => n.id)).toEqual([complaint.id]);
   });
 });

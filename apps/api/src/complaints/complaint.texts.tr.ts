@@ -6,4 +6,9 @@ export const COMPLAINT_TEXTS_TR = {
   /** Shown on a complaint whose text was held for review by the moderation pre-check. */
   moderationNotice:
     'Bildiriminiz kısa bir ön incelemeden sonra ilgili birime iletilecek. Lütfen kişisel bilgi ve kırıcı ifadeler kullanmayın.',
+  /** Polite pre-send warnings (POST /complaints/precheck). */
+  precheckProfanity:
+    'Metninizde kırıcı olabilecek ifadeler var. Bildiriminiz daha hızlı işlensin diye bunları çıkarmanızı rica ederiz.',
+  precheckPersonalData:
+    'Metninizde telefon numarası, e-posta, IBAN ya da kimlik numarası gibi kişisel bilgi var. Güvenliğiniz için lütfen bunları silin; size kayıtlı numaranızdan ulaşılır.',
 } as const;

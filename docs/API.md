@@ -81,6 +81,9 @@ Ayrıntılı kurallar: KARARLAR K-041. Vatandaş uçları `CitizenAuth` ister; b
 | POST | `/api/v1/complaints/{id}/comments` | `{ text }` ek bilgi |
 | POST | `/api/v1/complaints/{id}/rate` | `{ score: 1-5, note? }` yalnızca `RESOLVED`; bildirimi kapatır |
 | POST | `/api/v1/complaints/{id}/reopen` | `{ reason }` yalnızca `RESOLVED`, 14 gün içinde, en çok 3 kez |
+| POST | `/api/v1/complaints/precheck` | `{ title, description }` → `{ flagged, reasons, messages }` (kaydetmez; K-042) |
+| GET | `/api/v1/complaints/similar?categoryId=&lat=&lng=` | 150 m / 14 gün içindeki benzer açık bildirimler, kişisel bilgisiz (K-043) |
+| POST | `/api/v1/complaints/{id}/support` | "Ben de yaşıyorum" → `{ supportCount, alreadySupported }` |
 
 | code | HTTP | Ne zaman |
 |---|---|---|

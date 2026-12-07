@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import { ComplaintPatch, ComplaintRepository, NewComplaint } from '../complaint.repositories';
+import { ComplaintPatch, ComplaintRepository, NearbyComplaint, NearbyQuery, NewComplaint } from '../complaint.repositories';
 import type {
   ComplaintCategoryRecord,
   ComplaintEventPayload,
@@ -206,5 +206,67 @@ export class PrismaComplaintRepository extends ComplaintRepository {
   async addEvent(complaintId: string, event: NewComplaintEvent): Promise<ComplaintEventRecord> {
     const row = await this.prisma.complaintEvent.create({ data: { complaintId, ...eventData(event) } });
     return toEvent(row);
+  }
+
+  async findNearby(q: NearbyQuery): Promise<NearbyComplaint[]> {
+    const rows = await this.prisma.complaint.findMany({
+      where: {
+        categoryId: q.categoryId,
+        deletedAt: null,
+        duplicateOfId: null,
+        moderationStatus: { not: 'HIDDEN' },
+        status: { in: [...q.statuses] },
+        createdAt: { gte: q.createdSince },
+        lat: { gte: q.minLat, lte: q.maxLat },
+        lng: { gte: q.minLng, lte: q.maxLng },
+      },
+      select: {
+        id: true,
+        userId: true,
+        status: true,
+        lat: true,
+        lng: true,
+        supportCount: true,
+        createdAt: true,
+        category: { select: { name: true } },
+      },
+      take: 50,
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      userId: r.userId,
+      categoryName: r.category.name,
+      status: r.status,
+      lat: r.lat!,
+      lng: r.lng!,
+      supportCount: r.supportCount,
+      createdAt: r.createdAt,
+    }));
+  }
+
+  async addSupport(complaintId: string, userId: string): Promise<number | null> {
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        await tx.complaintSupport.create({ data: { complaintId, userId } });
+        const row = await tx.complaint.update({
+          where: { id: complaintId },
+          data: { supportCount: { increment: 1 } },
+          select: { supportCount: true },
+        });
+        return row.supportCount;
+      });
+    } catch (err) {
+      if (isUniqueViolation(err)) return null;
+      throw err;
+    }
+  }
+
+  async supportedBy(userId: string, complaintIds: string[]): Promise<Set<string>> {
+    if (complaintIds.length === 0) return new Set();
+    const rows = await this.prisma.complaintSupport.findMany({
+      where: { userId, complaintId: { in: complaintIds } },
+      select: { complaintId: true },
+    });
+    return new Set(rows.map((r) => r.complaintId));
   }
 }

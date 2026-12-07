@@ -233,6 +233,152 @@
         ]
       }
     },
+    "/api/v1/complaints/precheck": {
+      "post": {
+        "operationId": "ComplaintController_precheck",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrecheckDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrecheckResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Göndermeden önce metin ön denetimi (kırıcı ifade, kişisel bilgi uyarısı)",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints/similar": {
+      "get": {
+        "operationId": "ComplaintController_similar",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lat",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": 40.1987,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lng",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": 29.2123,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarListDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yakındaki benzer açık bildirimler (\"Ben de yaşıyorum\" önerisi için)",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints/{id}/support": {
+      "post": {
+        "operationId": "ComplaintController_support",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ben de yaşıyorum (aynı sorunu yaşayan vatandaş desteği)",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
     "/api/v1/complaints/mine": {
       "get": {
         "operationId": "ComplaintController_mine",
@@ -1079,6 +1225,131 @@
           "complaint",
           "timeline",
           "actions"
+        ]
+      },
+      "PrecheckDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ]
+      },
+      "PrecheckResultDto": {
+        "type": "object",
+        "properties": {
+          "flagged": {
+            "type": "boolean"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PROFANITY",
+                "PERSONAL_DATA"
+              ]
+            }
+          },
+          "messages": {
+            "description": "Polite Turkish warnings to show before sending",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "flagged",
+          "reasons",
+          "messages"
+        ]
+      },
+      "SimilarComplaintDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RECEIVED",
+              "TRIAGED",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED",
+              "REJECTED",
+              "REOPENED"
+            ]
+          },
+          "distanceMeters": {
+            "type": "number",
+            "description": "Rounded to 10 m"
+          },
+          "supportCount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "supportedByMe": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "categoryName",
+          "status",
+          "distanceMeters",
+          "supportCount",
+          "createdAt",
+          "supportedByMe"
+        ]
+      },
+      "SimilarListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SimilarComplaintDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "SupportResultDto": {
+        "type": "object",
+        "properties": {
+          "supportCount": {
+            "type": "number"
+          },
+          "alreadySupported": {
+            "type": "boolean",
+            "description": "True if this citizen had already supported it (idempotent)"
+          }
+        },
+        "required": [
+          "supportCount",
+          "alreadySupported"
         ]
       },
       "CitizenComplaintPageDto": {

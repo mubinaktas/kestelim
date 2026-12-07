@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ComplaintPatch, ComplaintRepository, NewComplaint } from '../complaint.repositories';
+import { ComplaintPatch, ComplaintRepository, NearbyComplaint, NearbyQuery, NewComplaint } from '../complaint.repositories';
 import type {
   ComplaintCategoryRecord,
   ComplaintEventRecord,
@@ -79,8 +79,6 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
       priority: 'NORMAL' as const,
       assigneeId: null,
       isPublic: false,
-      moderationStatus: 'CLEAN' as const,
-      moderationReasons: [],
       escalationLevel: 0,
       reopenCount: 0,
       supportCount: 0,
@@ -140,6 +138,51 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
 
   addEvent(complaintId: string, event: NewComplaintEvent): Promise<ComplaintEventRecord> {
     return Promise.resolve(this.pushEvent(complaintId, event));
+  }
+
+  readonly supports = new Set<string>();
+
+  findNearby(q: NearbyQuery): Promise<NearbyComplaint[]> {
+    return Promise.resolve(
+      this.complaints
+        .filter(
+          (c) =>
+            c.categoryId === q.categoryId &&
+            c.lat !== null &&
+            c.lng !== null &&
+            c.lat >= q.minLat &&
+            c.lat <= q.maxLat &&
+            c.lng >= q.minLng &&
+            c.lng <= q.maxLng &&
+            c.createdAt >= q.createdSince &&
+            q.statuses.includes(c.status) &&
+            c.moderationStatus !== 'HIDDEN' &&
+            c.duplicateOfId === null,
+        )
+        .map((c) => ({
+          id: c.id,
+          userId: c.userId,
+          categoryName: c.categoryName,
+          status: c.status,
+          lat: c.lat!,
+          lng: c.lng!,
+          supportCount: c.supportCount,
+          createdAt: c.createdAt,
+        })),
+    );
+  }
+
+  addSupport(complaintId: string, userId: string): Promise<number | null> {
+    const key = `${complaintId}|${userId}`;
+    const c = this.complaints.find((x) => x.id === complaintId);
+    if (!c || this.supports.has(key)) return Promise.resolve(null);
+    this.supports.add(key);
+    c.supportCount += 1;
+    return Promise.resolve(c.supportCount);
+  }
+
+  supportedBy(userId: string, complaintIds: string[]): Promise<Set<string>> {
+    return Promise.resolve(new Set(complaintIds.filter((id) => this.supports.has(`${id}|${userId}`))));
   }
 
   private pushEvent(complaintId: string, e: NewComplaintEvent): ComplaintEventRecord {

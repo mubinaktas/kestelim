@@ -256,3 +256,23 @@ K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda he
 - **Hesap silinince** şikayet kaydı kalır, `user_id` boşalır (`ON DELETE SET NULL`, §10.1); "Ben de yaşıyorum" kayıtları silinir.
 - **Başka kuruma yönlendirme:** kategori `accepts_submissions=false` ise form yerine `redirect_agency/phone/note` gösterilir, gönderim
   422 `COMPLAINT_CATEGORY_REDIRECTED`. Kategori listesi ve kurum numaraları belediyeyle netleşecek: `TODO(VERİ)`.
+
+### K-042 — Şikayet metni ön denetimi (moderasyon) 🟡
+- Başlık, açıklama, adres ve vatandaş yorumları gönderimde otomatik denetlenir: **kırıcı ifade** (kısa, yalnızca ağır küfür listesi;
+  Türkçe harf katlama + "l33t" + tekrar harf normalizasyonu; kısa kökler yalnızca tam kelime olarak — "sik" ⊄ "şikayet") ve
+  **kişisel veri** (cep telefonu, e-posta, IBAN, kontrol hanesi geçerli TC kimlik no).
+- Denetim **reddetmez**, işaretler: şikayet `FLAGGED` olur, birime düşmeden önce moderatör kuyruğuna girer; vatandaşa nazik bir not
+  gösterilir (gerekçe kodu gösterilmez). Gerekçe: yanlış pozitif bir yaşlı vatandaşın bildirimini kaybettirmemeli, yalnızca geciktirmeli.
+- Hafif hakaretler ("salak", "aptal") listede **yok**: yolu/hizmeti eleştiren meşru şikayetleri gereksiz bekletmemek için.
+  Liste belediyeyle birlikte gözden geçirilecek (`TODO(VERİ)`); yapay olarak üretilmez, insan tarafından tutulur.
+- `POST /complaints/precheck`: uygulama göndermeden önce uyarı gösterebilir (hiçbir şey kaydedilmez).
+- Sabit hat numaraları (0224 …) işaretlenmez: işyeri/kurum numarası olarak meşru kullanılır.
+
+### K-043 — Benzer bildirim ve "Ben de yaşıyorum" 🟡
+- Öneri ölçütü: aynı kategori, açık durumda, birleştirilmemiş, gizlenmemiş, son **14 gün**, iğneye **150 m** içinde; en yakın 10.
+  Mesafe haversine ile; PostGIS gelene kadar sınırlayıcı kutu + uygulamada kesin mesafe (K-004).
+- **Gizlilik:** listede başlık, açıklama, takip no ve sahip **yok**; yalnızca kategori, durum, 10 m'ye yuvarlanmış mesafe, tarih,
+  destek sayısı. Başka vatandaşın yazdığı metin, o kişi herkese açık paylaşmayı seçmedikçe (Faz 4) gösterilmez.
+- Destek: vatandaş başına bir kez (veritabanı tekil kısıtı, eşzamanlı isteklerde de); kendi bildirimine ve kapanmış bildirime verilemez.
+  **5 destekte** NORMAL/LOW öncelik otomatik HIGH olur (bir kez; iç olay olarak kaydedilir). Eşik belediyeyle ayarlanabilir.
+- Panelde birleştirme (`duplicate_of`) panel dilimiyle gelir.

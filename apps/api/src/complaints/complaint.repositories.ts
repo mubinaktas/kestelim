@@ -23,6 +23,31 @@ export interface NewComplaint {
   addressText: string | null;
   slaDueAt: Date;
   idempotencyKey: string;
+  moderationStatus: 'CLEAN' | 'FLAGGED';
+  moderationReasons: string[];
+}
+
+/** Minimal, non-personal view of an open complaint near a location (duplicate suggestion). */
+export interface NearbyComplaint {
+  id: string;
+  userId: string | null;
+  categoryName: string;
+  status: ComplaintStatus;
+  lat: number;
+  lng: number;
+  supportCount: number;
+  createdAt: Date;
+}
+
+export interface NearbyQuery {
+  categoryId: string;
+  /** Bounding box; the service filters by exact distance afterwards. */
+  minLat: number;
+  maxLat: number;
+  minLng: number;
+  maxLng: number;
+  createdSince: Date;
+  statuses: readonly ComplaintStatus[];
 }
 
 export type ComplaintPatch = Partial<
@@ -81,4 +106,16 @@ export abstract class ComplaintRepository {
   ): Promise<ComplaintRecord | null>;
 
   abstract addEvent(complaintId: string, event: NewComplaintEvent): Promise<ComplaintEventRecord>;
+
+  /** Open, non-hidden, non-merged complaints of a category inside the box. */
+  abstract findNearby(q: NearbyQuery): Promise<NearbyComplaint[]>;
+
+  /**
+   * "Ben de yaşıyorum": records one support per citizen and bumps support_count atomically.
+   * Returns the new count, or null if this citizen already supported the complaint.
+   */
+  abstract addSupport(complaintId: string, userId: string): Promise<number | null>;
+
+  /** Which of `complaintIds` this citizen already supported. */
+  abstract supportedBy(userId: string, complaintIds: string[]): Promise<Set<string>>;
 }

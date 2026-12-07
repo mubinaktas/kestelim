@@ -189,4 +189,37 @@ describe('Complaints API (e2e, in-memory persistence)', () => {
       .send({ score: 6 })
       .expect(400);
   });
+
+  it('precheck warns politely before sending', async () => {
+    const res = await http()
+      .post('/api/v1/complaints/precheck')
+      .set('Authorization', ali)
+      .send({ title: 'Lamba', description: 'Beni 0532 111 22 33 ten arayın' })
+      .expect(200);
+    expect(res.body).toMatchObject({ flagged: true, reasons: ['PERSONAL_DATA'] });
+    await http().post('/api/v1/complaints/precheck').send({ title: '', description: '' }).expect(401);
+  });
+
+  it('suggests similar complaints and records "Ben de yaşıyorum"', async () => {
+    const res = await http()
+      .post('/api/v1/complaints')
+      .set('Authorization', ali)
+      .set('Idempotency-Key', 'key-similar-0001')
+      .send(body())
+      .expect(201);
+    const { id } = (res.body as CitizenComplaintDetailView).complaint;
+
+    const similar = await http()
+      .get(`/api/v1/complaints/similar?categoryId=${categoryId}&lat=40.2003&lng=29.21`)
+      .set('Authorization', ayse)
+      .expect(200);
+    const items = (similar.body as { items: { id: string; distanceMeters: number }[] }).items;
+    expect(items.map((i) => i.id)).toContain(id);
+    expect(JSON.stringify(similar.body)).not.toMatch(/title|description|trackingNo/);
+
+    await http().post(`/api/v1/complaints/${id}/support`).set('Authorization', ayse).expect(200, { supportCount: 1, alreadySupported: false });
+    await http().post(`/api/v1/complaints/${id}/support`).set('Authorization', ayse).expect(200, { supportCount: 1, alreadySupported: true });
+    await http().post(`/api/v1/complaints/${id}/support`).set('Authorization', ali).expect(409);
+    await http().get('/api/v1/complaints/similar?categoryId=x&lat=1&lng=1').set('Authorization', ayse).expect(400);
+  });
 });

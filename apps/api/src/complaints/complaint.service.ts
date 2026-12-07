@@ -12,6 +12,9 @@ import type {
   ComplaintRecord,
   NewComplaintEvent,
 } from './complaint.types';
+import { OPEN_STATUSES } from './complaint-status';
+import { distanceMeters } from './geo';
+import { moderateText, ModerationResult } from './moderation/text-moderator';
 import { isTrackingNo } from './tracking-no';
 
 const HOUR_MS = 3_600_000;
@@ -26,6 +29,18 @@ export interface CreateComplaintInput {
   lat?: number;
   lng?: number;
   addressText?: string;
+}
+
+/** An open complaint near the citizen's pin; deliberately without title, text or owner. */
+export interface SimilarComplaint {
+  id: string;
+  categoryName: string;
+  status: ComplaintRecord['status'];
+  /** Rounded to 10 m. */
+  distanceMeters: number;
+  supportCount: number;
+  createdAt: Date;
+  supportedByMe: boolean;
 }
 
 export interface CitizenComplaintDetail {
@@ -74,6 +89,7 @@ export class ComplaintService {
       throw new ApiError('VALIDATION_FAILED', HttpStatus.BAD_REQUEST, { fields: ['neighborhoodId'] });
     }
 
+    const moderation = moderateText(input.title, input.description, input.addressText);
     const now = this.clock.now();
     const recent = await this.repo.countCreatedByUserSince(p.userId, new Date(now.getTime() - DAY_MS));
     if (recent >= this.rules.maxPerUserPerDay) {
@@ -94,10 +110,95 @@ export class ComplaintService {
         addressText: input.addressText?.trim() || null,
         slaDueAt: new Date(now.getTime() + category.slaHours * HOUR_MS),
         idempotencyKey,
+        moderationStatus: moderation.flagged ? 'FLAGGED' : 'CLEAN',
+        moderationReasons: moderation.reasons,
       },
       Number(istanbulDate(now).slice(0, 4)),
       { actorId: p.userId, type: 'CREATED', payload: { author: 'CITIZEN', to: 'RECEIVED' }, visibleToCitizen: true },
     );
+  }
+
+  /** Lets the app warn politely before sending (insults, phone numbers, TC kimlik …). */
+  precheck(title: string, description: string): ModerationResult {
+    return moderateText(title, description);
+  }
+
+  /**
+   * Open complaints of the same category near the pin from the last 14 days, so the citizen can
+   * say "Ben de yaşıyorum" instead of filing a duplicate (CLAUDE.md §6.4). Own complaints excluded.
+   */
+  async similar(p: Principal, categoryId: string, lat: number, lng: number): Promise<SimilarComplaint[]> {
+    const r = this.rules.similarRadiusMeters;
+    const dLat = r / 111_320;
+    const dLng = r / (111_320 * Math.cos((lat * Math.PI) / 180));
+    const nearby = await this.repo.findNearby({
+      categoryId,
+      minLat: lat - dLat,
+      maxLat: lat + dLat,
+      minLng: lng - dLng,
+      maxLng: lng + dLng,
+      createdSince: new Date(this.clock.now().getTime() - this.rules.similarWindowDays * DAY_MS),
+      statuses: OPEN_STATUSES,
+    });
+    const result: SimilarComplaint[] = [];
+    for (const c of nearby) {
+      if (c.userId === p.userId) continue;
+      const d = distanceMeters(lat, lng, c.lat, c.lng);
+      if (d > r) continue;
+      result.push({
+        id: c.id,
+        categoryName: c.categoryName,
+        status: c.status,
+        distanceMeters: Math.round(d / 10) * 10,
+        supportCount: c.supportCount,
+        createdAt: c.createdAt,
+        supportedByMe: false,
+      });
+    }
+    const top = result.sort((a, b) => a.distanceMeters - b.distanceMeters).slice(0, 10);
+    const mine = await this.repo.supportedBy(
+      p.userId,
+      top.map((c) => c.id),
+    );
+    return top.map((c) => ({ ...c, supportedByMe: mine.has(c.id) }));
+  }
+
+  /** "Ben de yaşıyorum": +1 to an open complaint of someone else; raises priority at a threshold. */
+  async support(p: Principal, id: string): Promise<{ supportCount: number; alreadySupported: boolean }> {
+    const c = await this.repo.findById(id);
+    if (!c || c.moderationStatus === 'HIDDEN' || c.duplicateOfId !== null) {
+      throw new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
+    }
+    if (c.userId === p.userId || !OPEN_STATUSES.includes(c.status)) {
+      throw new ApiError('COMPLAINT_STATE_INVALID', HttpStatus.CONFLICT);
+    }
+    const count = await this.repo.addSupport(c.id, p.userId);
+    if (count === null) return { supportCount: c.supportCount, alreadySupported: true };
+
+    await this.repo.addEvent(c.id, {
+      actorId: p.userId,
+      type: 'SUPPORTED',
+      payload: { supportCount: count },
+      visibleToCitizen: false,
+    });
+    if (count >= this.rules.supportsForHighPriority && (c.priority === 'LOW' || c.priority === 'NORMAL')) {
+      await this.raisePriority(c);
+    }
+    return { supportCount: count, alreadySupported: false };
+  }
+
+  private async raisePriority(c: ComplaintRecord): Promise<void> {
+    // Re-read: the status may have moved on; a lost race simply skips the automatic bump.
+    const fresh = await this.repo.findById(c.id);
+    if (!fresh || (fresh.priority !== 'LOW' && fresh.priority !== 'NORMAL')) return;
+    await this.repo.updateIfStatus(fresh.id, fresh.status, { priority: 'HIGH' }, [
+      {
+        actorId: null,
+        type: 'PRIORITY_CHANGED',
+        payload: { author: 'SYSTEM', fromPriority: fresh.priority, toPriority: 'HIGH', reason: 'SUPPORT_THRESHOLD' },
+        visibleToCitizen: false,
+      },
+    ]);
   }
 
   listMine(p: Principal, page: number, pageSize: number): Promise<{ items: ComplaintRecord[]; total: number }> {
@@ -115,10 +216,16 @@ export class ComplaintService {
   async addCitizenComment(p: Principal, id: string, text: string): Promise<CitizenComplaintDetail> {
     const complaint = await this.owned(p, id);
     if (!this.actions(complaint).canComment) throw new ApiError('COMPLAINT_STATE_INVALID', HttpStatus.CONFLICT);
+    const moderation = moderateText(text);
     await this.repo.addEvent(complaint.id, {
       actorId: p.userId,
       type: 'COMMENT',
-      payload: { author: 'CITIZEN', text: text.trim() },
+      // `flagged` / `moderationReasons` are staff-only keys; the citizen view never shows them.
+      payload: {
+        author: 'CITIZEN',
+        text: text.trim(),
+        ...(moderation.flagged ? { flagged: true, moderationReasons: moderation.reasons } : {}),
+      },
       visibleToCitizen: true,
     });
     return this.detail(complaint);
