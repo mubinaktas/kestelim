@@ -1,0 +1,29 @@
+import 'reflect-metadata';
+import { ConsoleLogger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { SwaggerModule } from '@nestjs/swagger';
+import { AppModule } from './app.module';
+import { buildOpenApiDocument, configureApp } from './app.setup';
+import type { Env } from './config/env';
+
+async function bootstrap(): Promise<void> {
+  const structuredLogs = ['production', 'staging'].includes(process.env.NODE_ENV ?? '');
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    logger: new ConsoleLogger({ json: structuredLogs, colors: !structuredLogs }),
+  });
+  const config = app.get<ConfigService<Env, true>>(ConfigService);
+
+  if (config.get('TRUST_PROXY', { infer: true })) app.set('trust proxy', 1);
+  configureApp(app, { corsOrigins: config.get('CORS_ORIGINS', { infer: true }) });
+  app.enableShutdownHooks();
+
+  if (config.get('NODE_ENV', { infer: true }) !== 'production') {
+    SwaggerModule.setup('api/docs', app, buildOpenApiDocument(app));
+  }
+
+  await app.listen(config.get('PORT', { infer: true }));
+}
+
+void bootstrap();

@@ -1,0 +1,46 @@
+import { Body, Controller, HttpCode, HttpStatus, Ip, Post } from '@nestjs/common';
+import { ApiAcceptedResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  LoginResponseDto,
+  RefreshTokenDto,
+  RequestOtpDto,
+  RequestOtpResponseDto,
+  TokenPairDto,
+  VerifyOtpDto,
+} from './auth.dto';
+import { AuthService, LoginResult } from './auth.service';
+import { TokenPair } from './auth.types';
+
+@ApiTags('auth')
+@Controller('auth')
+export class AuthController {
+  constructor(private readonly auth: AuthService) {}
+
+  @Post('otp/request')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiAcceptedResponse({ type: RequestOtpResponseDto })
+  requestOtp(@Body() dto: RequestOtpDto, @Ip() ip: string): Promise<RequestOtpResponseDto> {
+    return this.auth.requestOtp(dto.phone, ip || null);
+  }
+
+  @Post('otp/verify')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: LoginResponseDto })
+  verifyOtp(@Body() dto: VerifyOtpDto): Promise<LoginResult> {
+    return this.auth.verifyOtp(dto.phone, dto.code, dto.device);
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: TokenPairDto })
+  refresh(@Body() dto: RefreshTokenDto): Promise<TokenPair> {
+    return this.auth.refresh(dto.refreshToken);
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  logout(@Body() dto: RefreshTokenDto): Promise<void> {
+    return this.auth.logout(dto.refreshToken);
+  }
+}
