@@ -1,6 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AccountModule } from './account/account.module';
+import { AppointmentsModule } from './appointments/appointments.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { AuthzModule } from './authz/authz.module';
@@ -20,6 +21,7 @@ import { StaffAuthModule } from './staff-auth/staff-auth.module';
     AuthModule,
     AccountModule,
     StaffAuthModule,
+    AppointmentsModule,
   ],
 })
 export class AppModule implements NestModule {

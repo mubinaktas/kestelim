@@ -37,6 +37,15 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 | `EMAIL_TAKEN` | 409 | Bu e-postayla personel hesabı var |
 | `KVKK_VERSION_MISMATCH` | 409 | Onaylanan aydınlatma metni sürümü güncel değil |
 | `NEIGHBORHOOD_NOT_FOUND` | 400 | Mahalle bulunamadı |
+| `SLOT_FULL` | 409 | Slot doldu |
+| `SLOT_NOT_AVAILABLE` | 409 | Slot kapalı / geçmiş / rezervasyon ufku dışında |
+| `APPOINTMENT_LIMIT` | 409 | Kullanıcı kuralı (`details.rule`: `maxActivePerService`, `maxActiveTotal`, `maxPerDay`) |
+| `APPOINTMENT_BLOCKED` | 403 | Art arda "gelmedi" sonrası geçici kısıt (`details.until`) |
+| `CANCEL_TOO_LATE` | 409 | İptal/değişiklik süresi geçti (`details.minutesBefore`) |
+| `APPOINTMENT_NOT_ACTIVE` | 409 | Randevu zaten iptal/tamamlandı |
+| `IDEMPOTENCY_KEY_REQUIRED` | 400 | `Idempotency-Key` başlığı yok/geçersiz |
+| `IDEMPOTENCY_KEY_REUSED` | 422 | Aynı anahtar başka slot için kullanıldı |
+| `INVALID_DATE_RANGE` | 400 | Slot sorgusu tarih aralığı hatalı (en çok 31 gün) |
 | `REFRESH_INVALID` | 401 | Yenileme jetonu geçersiz/süresi dolmuş |
 | `REFRESH_REUSED` | 401 | Döndürülmüş jeton tekrar kullanıldı → tüm oturum ailesi iptal |
 
@@ -103,4 +112,21 @@ Giriş yanıtındaki `user.kvkkConsentRequired`, kullanıcı *güncel* sürümü
 | GET | `/api/v1/admin/auth/me` | `StaffAuth` — e-posta, rol, birimler, kalan kurtarma kodu |
 | POST | `/api/v1/admin/auth/password` | `StaffAuth` — `{ currentPassword, newPassword }` → 204, tüm panel oturumları kapanır |
 | POST | `/api/v1/admin/auth/totp/recovery-codes` | `StaffAuth` — `{ code }` → yeni 10 kod (eskiler geçersiz) |
+
+## Randevu (Faz 2, K-031)
+
+| Yöntem | Yol | Erişim | Açıklama |
+|---|---|---|---|
+| GET | `/api/v1/units` | herkese açık | Aktif birimler (önbellek 5 dk) |
+| GET | `/api/v1/units/{id}/services` | herkese açık | Birimin hizmetleri, gerekli belgeler |
+| GET | `/api/v1/services/{id}` | herkese açık | Hizmet + birim adresi |
+| GET | `/api/v1/services/{id}/slots?from=&to=` | herkese açık | Yerel tarih (YYYY-MM-DD), en çok 31 gün; `state`: AVAILABLE / FULL / CLOSED / PAST |
+| POST | `/api/v1/appointments` | vatandaş | `{ slotId, note? }` + **`Idempotency-Key`** → 201 (tekrar: 200 + `Idempotent-Replayed: true`) |
+| GET | `/api/v1/appointments/mine?scope=upcoming\|past` | vatandaş | |
+| GET | `/api/v1/appointments/{id}` | sahibi | Kod, `qrPayload`, adres, `changeable`/`changeableUntil` |
+| POST | `/api/v1/appointments/{id}/cancel` | sahibi | `{ reason? }` |
+| POST | `/api/v1/appointments/{id}/reschedule` | sahibi | `{ slotId }` + `Idempotency-Key` — atomik taşıma |
+| GET | `/api/v1/appointments/{id}/calendar.ics` | sahibi | "Takvime ekle" (2 saat önce alarm) |
+
+Başkasının randevusu her uçta **404** döner (IDOR testi: `appointments.int.spec.ts`).
 

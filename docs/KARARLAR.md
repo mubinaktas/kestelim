@@ -35,6 +35,7 @@
 | K-028 | 2026-12-07 | Hesap silme: numara hemen serbest, 30 gün sonra anonimleştirme; saklama işi uygulama içi + DB kilidi | 🟡 |
 | K-029 | 2026-12-07 | Bildirim tercihleri: bilgilendirme konuları varsayılan KAPALI, hizmet bildirimleri AÇIK, acil her zaman | 🟡 |
 | K-030 | 2026-12-07 | Panel girişi: argon2id, zorunlu TOTP (RFC 6238, şifreli sır), 10 kurtarma kodu, 5 hatada 15 dk kilit | ✅ |
+| K-031 | 2026-12-07 | Randevu: korumalı tek UPDATE ile kapasite, kullanıcı başına advisory lock, Idempotency-Key zorunlu; varsayılan kurallar | 🟡 |
 
 ---
 
@@ -256,4 +257,13 @@ KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar g
 - **Kaba kuvvet:** hesap başına 5 hatalı deneme (parola ya da kod) → 15 dk kilit (tek SQL ifadesiyle atomik sayaç); IP başına 15 dk'da 30 giriş isteği (şimdilik süreç içi sayaç, Redis gelince ortak sınırlayıcıya taşınır — K-006). Bilinmeyen e-posta ile yanlış parola aynı yanıtı ve aynı süreyi alır.
 - **Oturum:** personel erişim jetonu 10 dk, yenileme jetonu 12 saat (`STAFF_*_TTL`); yenileme jetonu tablosunda `audience` sütunu var, vatandaş ve personel jetonları birbirinin uçlarında dönmez. Panel (Next.js) yenileme jetonunu yalnızca sunucu tarafında, httpOnly çerezde tutmalı.
 - **İlk yönetici:** `npm run staff:create -w apps/api` (parola ortam değişkeninden). Diğer hesaplar panelden açılacak (kullanıcı yönetimi dilimi).
+
+### K-031 — Randevu çekirdeği 🟡
+- **Çift rezervasyon yok:** koltuk yalnızca `UPDATE appointment_slots SET booked_count = booked_count + 1 WHERE … AND booked_count < capacity` ile alınır (okuma-değiştirme-yazma yok) + `CHECK (booked_count <= capacity)`. Gerçek PostgreSQL'de 10 kişilik slota **1000 eşzamanlı** deneme → tam 10 randevu (test).
+- **Kullanıcı kuralları ve çift dokunuş:** her rezervasyon işlemi kullanıcı kimliğine bağlı `pg_advisory_xact_lock` alır; aynı kullanıcının paralel istekleri sıraya girer. `Idempotency-Key` başlığı **zorunlu** (`UNIQUE(user_id, idempotency_key)`); aynı anahtar → aynı randevu (200 + `Idempotent-Replayed`), aynı anahtar farklı slot → 422.
+- **Yeniden planlama** tek işlemde: önce yeni koltuk alınır, sonra eskisi iptal edilip boşaltılır; yeni slot doluysa eski randevu aynen kalır.
+- **Varsayılan kurallar** (hizmet başına `services.booking_rules` ile değiştirilebilir; belediyeyle teyit edilecek): hizmet başına 1 aktif randevu, toplam 3 aktif, aynı gün en çok 2, iptal/değişiklik başlangıçtan en geç 120 dk önce, 30 gün ileriye kadar, en az 15 dk sonrası; 90 günde 2 "gelmedi" → son gelmeyişten itibaren 30 gün yeni randevu yok (telefonla belediye yolu açık, §9).
+- **Saat dilimi:** Türkiye 2016'dan beri sabit UTC+3; yerel tarih hesapları bu ofsetle yapılır (`local-time.ts`), değişirse tek dosya değişir.
+- **Slot üretimi:** haftalık şablon (`slot_templates`) → hizmetin rezervasyon ufkuna kadar saatlik iş (advisory lock); mevcut slotlara dokunmaz, `slot_exceptions` içine slot üretmez. Halihazırda açılmış slotların istisnayla kapatılması ve etkilenen randevuların iptali + bildirimi panel diliminde.
+- **QR içeriği:** `KESTELIM:APPT:1:<randevuId>:<kod>` — kişisel veri içermez; kod okunması kolay 6 karakter (0/O, 1/I gibi karışanlar yok).
 
