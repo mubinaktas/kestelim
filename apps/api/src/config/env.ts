@@ -35,6 +35,15 @@ export const envSchema = z
     OTP_MAX_PER_IP_PER_HOUR: z.coerce.number().int().positive().default(20),
     ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+    // Duty pharmacies (CLAUDE.md §6.5, docs/KARARLAR.md K-018)
+    PHARMACY_SCRAPER_ENABLED: bool,
+    PHARMACY_SOURCE_PERMISSION_REF: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined)),
+    PHARMACY_SOURCE_USER_AGENT: z.string().min(8).default('KESTELIM/0.1 (Kestel hemsehri uygulamasi)'),
+    PHARMACY_DISTRICT: z.string().min(2).default('KESTEL'),
+    PHARMACY_STALE_AFTER_HOURS: z.coerce.number().int().positive().default(24),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && (env.SMS_PROVIDER === 'console' || env.SMS_FALLBACK_PROVIDER === 'console')) {
@@ -42,6 +51,14 @@ export const envSchema = z
         code: 'custom',
         path: ['SMS_PROVIDER'],
         message: 'ConsoleSmsProvider prints OTP codes to logs and is not allowed in production',
+      });
+    }
+    if (env.NODE_ENV === 'production' && env.PHARMACY_SCRAPER_ENABLED && !env.PHARMACY_SOURCE_PERMISSION_REF) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['PHARMACY_SOURCE_PERMISSION_REF'],
+        message:
+          'reading the pharmacy source automatically in production needs written permission (docs/KARARLAR.md K-018); set this to its reference',
       });
     }
   });
