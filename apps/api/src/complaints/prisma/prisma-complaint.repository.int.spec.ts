@@ -1,7 +1,7 @@
 import { PrismaService } from '../../prisma/prisma.service';
 import { createTestDatabase, describeDb, TestDatabase } from '../../testing/db';
 import type { NewComplaint } from '../complaint.repositories';
-import { PrismaComplaintRepository } from './prisma-complaint.repository';
+import { PrismaComplaintRepository, PrismaReplyTemplateRepository } from './prisma-complaint.repository';
 
 describeDb('PrismaComplaintRepository on real PostgreSQL', () => {
   let db: TestDatabase;
@@ -132,5 +132,30 @@ describeDb('PrismaComplaintRepository on real PostgreSQL', () => {
     expect(await repo.isStaffOfUnit(staffUser.id, unitA.id)).toBe(true);
     expect(await repo.isStaffOfUnit(staffUser.id, unitB.id)).toBe(false);
     expect(await repo.citizenContact(userId)).toEqual({ fullName: null, phoneE164: '+905320000099' });
+  });
+
+  it('escalates once under concurrent sweeps and finds overdue / long-resolved complaints', async () => {
+    const { complaint } = await repo.create({ ...data('sla-key-1'), slaDueAt: new Date('2026-01-01T00:00:00Z') }, 2041, created);
+    const overdue = await repo.findOverdue(0, new Date('2026-01-02T00:00:00Z'), 500);
+    expect(overdue.map((c) => c.id)).toContain(complaint.id);
+    const ev = { actorId: null, type: 'ESCALATED' as const, payload: { level: 1 }, visibleToCitizen: false };
+    const results = await Promise.all(Array.from({ length: 5 }, () => repo.escalate(complaint.id, 0, 1, ev)));
+    expect(results.filter(Boolean)).toHaveLength(1);
+    expect(await db.prisma.complaintEvent.count({ where: { complaintId: complaint.id, type: 'ESCALATED' } })).toBe(1);
+
+    await repo.updateIfStatus(complaint.id, 'RECEIVED', { status: 'RESOLVED', resolvedAt: new Date('2026-01-03T00:00:00Z') }, []);
+    expect((await repo.findResolvedBefore(new Date('2026-01-04T00:00:00Z'), 10)).map((c) => c.id)).toContain(complaint.id);
+    expect((await repo.findResolvedBefore(new Date('2026-01-02T00:00:00Z'), 10)).map((c) => c.id)).not.toContain(complaint.id);
+  });
+
+  it('stores reply templates scoped by unit and category', async () => {
+    const templates = new PrismaReplyTemplateRepository(db.prisma as unknown as PrismaService);
+    const unit = await db.prisma.unit.create({ data: { name: '[ÖRNEK] Şablon birimi' } });
+    const shared = await templates.create({ title: '[ÖRNEK] Ortak', body: '[ÖRNEK] metin', unitId: null, categoryId: null });
+    const own = await templates.create({ title: '[ÖRNEK] Birim', body: '[ÖRNEK] metin', unitId: unit.id, categoryId });
+    expect((await templates.list([unit.id])).map((t) => t.id).sort()).toEqual([shared.id, own.id].sort());
+    expect((await templates.list([])).map((t) => t.id)).toEqual([shared.id]);
+    await templates.update(own.id, { active: false });
+    expect((await templates.list(null)).map((t) => t.id)).toEqual([shared.id]);
   });
 });

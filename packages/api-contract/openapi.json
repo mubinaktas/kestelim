@@ -1110,6 +1110,112 @@
           "admin · complaints"
         ]
       }
+    },
+    "/api/v1/admin/complaint-reply-templates": {
+      "get": {
+        "operationId": "ReplyTemplateController_list",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yanıt şablonları (birimim + ortak)",
+        "tags": [
+          "admin · complaints"
+        ]
+      },
+      "post": {
+        "operationId": "ReplyTemplateController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Şablon ekle (birim müdürü kendi birimine; ortak şablon: ADMIN)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaint-reply-templates/{id}": {
+      "patch": {
+        "operationId": "ReplyTemplateController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Şablonu düzenle / arşivle",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
     }
   },
   "info": {
@@ -2005,6 +2111,56 @@
         "required": [
           "intoId"
         ]
+      },
+      "CreateTemplateDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "null = shared by all units (ADMIN)"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
+      },
+      "UpdateTemplateDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean",
+            "description": "false = archive"
+          }
+        }
       }
     }
   }

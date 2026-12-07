@@ -8,6 +8,8 @@ import {
   NearbyComplaint,
   NearbyQuery,
   NewComplaint,
+  ReplyTemplateRecord,
+  ReplyTemplateRepository,
   StaffInboxFilter,
 } from '../complaint.repositories';
 import { OPEN_STATUSES } from '../complaint-status';
@@ -331,5 +333,87 @@ export class PrismaComplaintRepository extends ComplaintRepository {
 
   async isStaffOfUnit(userId: string, unitId: string): Promise<boolean> {
     return (await this.prisma.staffMember.count({ where: { userId, unitId, user: { status: 'ACTIVE' } } })) > 0;
+  }
+
+  async findOverdue(escalationLevel: number, dueBefore: Date, take: number): Promise<ComplaintRecord[]> {
+    const rows = await this.prisma.complaint.findMany({
+      where: {
+        deletedAt: null,
+        status: { in: [...OPEN_STATUSES] },
+        moderationStatus: { not: 'HIDDEN' },
+        escalationLevel,
+        slaDueAt: { lt: dueBefore },
+      },
+      include: complaintInclude,
+      orderBy: [{ slaDueAt: 'asc' }, { id: 'asc' }],
+      take,
+    });
+    return rows.map(toRecord);
+  }
+
+  async escalate(id: string, fromLevel: number, toLevel: number, event: NewComplaintEvent): Promise<ComplaintRecord | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.complaint.updateMany({
+        where: { id, escalationLevel: fromLevel, status: { in: [...OPEN_STATUSES] }, deletedAt: null },
+        data: { escalationLevel: toLevel },
+      });
+      if (count === 0) return null;
+      await tx.complaintEvent.create({ data: { complaintId: id, ...eventData(event) } });
+      return toRecord(await tx.complaint.findUniqueOrThrow({ where: { id }, include: complaintInclude }));
+    });
+  }
+
+  async findResolvedBefore(before: Date, take: number): Promise<ComplaintRecord[]> {
+    const rows = await this.prisma.complaint.findMany({
+      where: { deletedAt: null, status: 'RESOLVED', resolvedAt: { lt: before } },
+      include: complaintInclude,
+      orderBy: [{ resolvedAt: 'asc' }, { id: 'asc' }],
+      take,
+    });
+    return rows.map(toRecord);
+  }
+}
+
+const templateSelect = {
+  id: true,
+  title: true,
+  body: true,
+  unitId: true,
+  categoryId: true,
+  active: true,
+  updatedAt: true,
+} as const;
+
+@Injectable()
+export class PrismaReplyTemplateRepository extends ReplyTemplateRepository {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  list(unitIds: readonly string[] | null, categoryId?: string): Promise<ReplyTemplateRecord[]> {
+    return this.prisma.complaintReplyTemplate.findMany({
+      where: {
+        active: true,
+        ...(unitIds === null ? {} : { OR: [{ unitId: null }, { unitId: { in: [...unitIds] } }] }),
+        ...(categoryId ? { AND: [{ OR: [{ categoryId: null }, { categoryId }] }] } : {}),
+      },
+      select: templateSelect,
+      orderBy: [{ title: 'asc' }, { id: 'asc' }],
+    });
+  }
+
+  findById(id: string): Promise<ReplyTemplateRecord | null> {
+    return this.prisma.complaintReplyTemplate.findUnique({ where: { id }, select: templateSelect });
+  }
+
+  create(data: Omit<ReplyTemplateRecord, 'id' | 'active' | 'updatedAt'>): Promise<ReplyTemplateRecord> {
+    return this.prisma.complaintReplyTemplate.create({ data, select: templateSelect });
+  }
+
+  update(
+    id: string,
+    patch: Partial<Pick<ReplyTemplateRecord, 'title' | 'body' | 'categoryId' | 'active'>>,
+  ): Promise<ReplyTemplateRecord> {
+    return this.prisma.complaintReplyTemplate.update({ where: { id }, data: patch, select: templateSelect });
   }
 }

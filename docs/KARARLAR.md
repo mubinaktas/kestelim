@@ -293,3 +293,17 @@ K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda he
   `COMPLAINT_VIEWED` olarak denetim kaydına yazılır. Tüm panel yazma işlemleri `@Audit` ile kayıtlıdır.
 - **Bildirimler:** durum değişikliği, yanıt ve birleştirmede vatandaşa bildirim `ComplaintNotifier` üzerinden gider; push modülü
   gelene kadar yalnızca log (metin/kişisel veri içermez).
+
+### K-045 — SLA yükseltme, otomatik kapanış ve yanıt şablonları 🟡
+- **Yükseltme:** SLA dolunca (`sla_due_at` geçti, bildirim açık, gizli değil) seviye 1 → birim müdürü(leri)ne bildirim; SLA'dan
+  **48 saat** sonra hâlâ açıksa seviye 2 → yönetime (ADMIN) bildirim. Seviye geçişi veritabanında compare-and-set ile yapılır:
+  aynı anda iki tarama çalışsa da her seviye bir kez. Yükseltme iç olaydır; vatandaşa gösterilmez.
+- **Yeniden açılan** bildirimde seviye 0'a döner ve yeni SLA başlar.
+- **Otomatik kapanış:** `RESOLVED` olup **14 gün** içinde puanlanmayan / yeniden açılmayan bildirim sistem tarafından `CLOSED`
+  olur (vatandaşın zaman çizelgesinde "SİSTEM" olarak görünür). 14 gün yeniden açma penceresiyle aynıdır (K-041).
+- **Çalıştırma:** `npm run complaints:sweep -w apps/api` tek tur çalışır; zamanlayıcı (BullMQ/cron) her **5 dakikada** bir
+  çağıracak (zamanlayıcı altyapısı eczane işiyle ortak kurulacak). Tur başına en çok 200 kayıt/adım; birikmişse sonraki tur devam eder.
+- **Bildirim kanalı:** `ComplaintNotifier.notifyEscalation` — push/e-posta modülü gelene kadar log. Hangi müdürün/yöneticinin
+  alacağı (e-posta mı, panel bildirimi mi) belediyeyle netleşecek: `TODO(VERİ)`.
+- **Yanıt şablonları:** birim müdürü kendi biriminin, ADMIN ortak (birimsiz) şablonları yönetir; personel kendi birimi + ortakları
+  okur. Silme yok, arşivleme (`active=false`); şablon yalnızca metin önerisidir, gönderilen yanıt yine `replies` ucundan geçer.

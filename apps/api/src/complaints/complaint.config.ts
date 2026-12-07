@@ -12,6 +12,10 @@ export interface ComplaintRules {
   similarWindowDays: number;
   /** "Ben de yaşıyorum" count at which a NORMAL/LOW complaint is raised to HIGH priority. */
   supportsForHighPriority: number;
+  /** Second escalation (to the administration) this many hours after the SLA was missed. */
+  secondEscalationAfterHours: number;
+  /** A resolved complaint the citizen neither rated nor reopened closes itself after this many days. */
+  autoCloseResolvedAfterDays: number;
 }
 
 export const COMPLAINT_RULES = Symbol('COMPLAINT_RULES');
@@ -23,4 +27,6 @@ export const DEFAULT_COMPLAINT_RULES: ComplaintRules = {
   similarRadiusMeters: 150,
   similarWindowDays: 14,
   supportsForHighPriority: 5,
+  secondEscalationAfterHours: 48,
+  autoCloseResolvedAfterDays: 14,
 };

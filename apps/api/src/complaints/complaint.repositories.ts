@@ -150,6 +150,38 @@ export abstract class ComplaintRepository {
   abstract unitExists(unitId: string): Promise<boolean>;
   abstract isStaffOfUnit(userId: string, unitId: string): Promise<boolean>;
 
+  /** Open, non-hidden complaints at `escalationLevel` whose SLA ended before `dueBefore`, oldest first. */
+  abstract findOverdue(escalationLevel: number, dueBefore: Date, take: number): Promise<ComplaintRecord[]>;
+
+  /** Compare-and-set on the escalation level (two concurrent sweeps never escalate twice). */
+  abstract escalate(
+    id: string,
+    fromLevel: number,
+    toLevel: number,
+    event: NewComplaintEvent,
+  ): Promise<ComplaintRecord | null>;
+
+  /** RESOLVED complaints resolved before `before`, oldest first. */
+  abstract findResolvedBefore(before: Date, take: number): Promise<ComplaintRecord[]>;
+
   /** Which of `complaintIds` this citizen already supported. */
   abstract supportedBy(userId: string, complaintIds: string[]): Promise<Set<string>>;
+}
+
+export interface ReplyTemplateRecord {
+  id: string;
+  title: string;
+  body: string;
+  unitId: string | null;
+  categoryId: string | null;
+  active: boolean;
+  updatedAt: Date;
+}
+
+export abstract class ReplyTemplateRepository {
+  /** Active templates of these units plus the shared ones (unit_id null); null = all units. */
+  abstract list(unitIds: readonly string[] | null, categoryId?: string): Promise<ReplyTemplateRecord[]>;
+  abstract findById(id: string): Promise<ReplyTemplateRecord | null>;
+  abstract create(data: Omit<ReplyTemplateRecord, 'id' | 'active' | 'updatedAt'>): Promise<ReplyTemplateRecord>;
+  abstract update(id: string, patch: Partial<Pick<ReplyTemplateRecord, 'title' | 'body' | 'categoryId' | 'active'>>): Promise<ReplyTemplateRecord>;
 }

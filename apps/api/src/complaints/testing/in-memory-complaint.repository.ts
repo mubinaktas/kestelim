@@ -6,6 +6,8 @@ import {
   NearbyComplaint,
   NearbyQuery,
   NewComplaint,
+  ReplyTemplateRecord,
+  ReplyTemplateRepository,
   StaffInboxFilter,
 } from '../complaint.repositories';
 import { OPEN_STATUSES } from '../complaint-status';
@@ -228,6 +230,41 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
     return Promise.resolve(this.staff.get(unitId)?.has(userId) ?? false);
   }
 
+  findOverdue(escalationLevel: number, dueBefore: Date, take: number): Promise<ComplaintRecord[]> {
+    return Promise.resolve(
+      this.complaints
+        .filter(
+          (c) =>
+            OPEN_STATUSES.includes(c.status) &&
+            c.moderationStatus !== 'HIDDEN' &&
+            c.escalationLevel === escalationLevel &&
+            c.slaDueAt < dueBefore,
+        )
+        .sort((a, b) => a.slaDueAt.getTime() - b.slaDueAt.getTime())
+        .slice(0, take)
+        .map(strip),
+    );
+  }
+
+  escalate(id: string, fromLevel: number, toLevel: number, event: NewComplaintEvent): Promise<ComplaintRecord | null> {
+    const c = this.complaints.find((x) => x.id === id);
+    if (!c || c.escalationLevel !== fromLevel || !OPEN_STATUSES.includes(c.status)) return Promise.resolve(null);
+    c.escalationLevel = toLevel;
+    c.updatedAt = this.clock.now();
+    this.pushEvent(id, event);
+    return Promise.resolve(strip(c));
+  }
+
+  findResolvedBefore(before: Date, take: number): Promise<ComplaintRecord[]> {
+    return Promise.resolve(
+      this.complaints
+        .filter((c) => c.status === 'RESOLVED' && c.resolvedAt !== null && c.resolvedAt < before)
+        .sort((a, b) => a.resolvedAt!.getTime() - b.resolvedAt!.getTime())
+        .slice(0, take)
+        .map(strip),
+    );
+  }
+
   supportedBy(userId: string, complaintIds: string[]): Promise<Set<string>> {
     return Promise.resolve(new Set(complaintIds.filter((id) => this.supports.has(`${id}|${userId}`))));
   }
@@ -243,4 +280,41 @@ function strip(row: ComplaintRecord & { idempotencyKey?: string | null }): Compl
   const copy = { ...row };
   delete copy.idempotencyKey;
   return copy;
+}
+
+export class InMemoryReplyTemplateRepository extends ReplyTemplateRepository {
+  readonly rows: ReplyTemplateRecord[] = [];
+
+  constructor(private readonly clock: Clock) {
+    super();
+  }
+
+  list(unitIds: readonly string[] | null, categoryId?: string): Promise<ReplyTemplateRecord[]> {
+    return Promise.resolve(
+      this.rows
+        .filter(
+          (t) =>
+            t.active &&
+            (t.unitId === null || unitIds === null || unitIds.includes(t.unitId)) &&
+            (!categoryId || t.categoryId === null || t.categoryId === categoryId),
+        )
+        .sort((a, b) => a.title.localeCompare(b.title, 'tr')),
+    );
+  }
+
+  findById(id: string): Promise<ReplyTemplateRecord | null> {
+    return Promise.resolve(this.rows.find((t) => t.id === id) ?? null);
+  }
+
+  create(data: Omit<ReplyTemplateRecord, 'id' | 'active' | 'updatedAt'>): Promise<ReplyTemplateRecord> {
+    const row = { id: randomUUID(), active: true, updatedAt: this.clock.now(), ...data };
+    this.rows.push(row);
+    return Promise.resolve({ ...row });
+  }
+
+  update(id: string, patch: Partial<Pick<ReplyTemplateRecord, 'title' | 'body' | 'categoryId' | 'active'>>): Promise<ReplyTemplateRecord> {
+    const row = this.rows.find((t) => t.id === id)!;
+    Object.assign(row, patch, { updatedAt: this.clock.now() });
+    return Promise.resolve({ ...row });
+  }
 }

@@ -5,12 +5,15 @@ import { ComplaintAdminController } from './complaint-admin.controller';
 import { ComplaintAdminService } from './complaint-admin.service';
 import { ComplaintNotifier, LoggingComplaintNotifier } from './complaint-notifier';
 import { ComplaintController } from './complaint.controller';
-import { ComplaintRepository } from './complaint.repositories';
+import { ComplaintRepository, ReplyTemplateRepository } from './complaint.repositories';
+import { ComplaintSlaService } from './complaint-sla.service';
+import { ReplyTemplateController } from './reply-template.controller';
+import { ReplyTemplateService } from './reply-template.service';
 import { ComplaintService } from './complaint.service';
-import { PrismaComplaintRepository } from './prisma/prisma-complaint.repository';
+import { PrismaComplaintRepository, PrismaReplyTemplateRepository } from './prisma/prisma-complaint.repository';
 
 @Module({
-  controllers: [ComplaintController, ComplaintAdminController],
+  controllers: [ComplaintController, ComplaintAdminController, ReplyTemplateController],
   providers: [
     { provide: Clock, useClass: SystemClock },
     { provide: COMPLAINT_RULES, useValue: DEFAULT_COMPLAINT_RULES },
@@ -18,7 +21,10 @@ import { PrismaComplaintRepository } from './prisma/prisma-complaint.repository'
     { provide: ComplaintNotifier, useClass: LoggingComplaintNotifier },
     ComplaintService,
     ComplaintAdminService,
+    { provide: ReplyTemplateRepository, useClass: PrismaReplyTemplateRepository },
+    ReplyTemplateService,
+    ComplaintSlaService,
   ],
-  exports: [ComplaintService, ComplaintAdminService, ComplaintRepository, ComplaintNotifier],
+  exports: [ComplaintService, ComplaintAdminService, ComplaintSlaService, ComplaintRepository, ComplaintNotifier],
 })
 export class ComplaintModule {}

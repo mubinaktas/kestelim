@@ -10,9 +10,9 @@ import { signTestToken, TEST_JWT_SECRET, testJwt } from '../authz/testing';
 import { Clock } from '../common/clock';
 import { PrismaService } from '../prisma/prisma.service';
 import type { StaffComplaintDetailView } from './complaint-admin.views';
-import { ComplaintRepository } from './complaint.repositories';
+import { ComplaintRepository, ReplyTemplateRepository } from './complaint.repositories';
 import type { CitizenComplaintDetailView } from './complaint.views';
-import { InMemoryComplaintRepository } from './testing/in-memory-complaint.repository';
+import { InMemoryComplaintRepository, InMemoryReplyTemplateRepository } from './testing/in-memory-complaint.repository';
 
 const UNIT_A = '00000000-0000-7000-8000-00000000000a';
 const UNIT_B = '00000000-0000-7000-8000-00000000000b';
@@ -67,6 +67,8 @@ describe('Complaint panel API (e2e, in-memory persistence)', () => {
       .useValue(principals)
       .overrideProvider(ComplaintRepository)
       .useValue(repo)
+      .overrideProvider(ReplyTemplateRepository)
+      .useValue(new InMemoryReplyTemplateRepository(clock))
       .overrideProvider(AuditRepository)
       .useValue(audit)
       .compile();
@@ -137,5 +139,22 @@ describe('Complaint panel API (e2e, in-memory persistence)', () => {
     await http().get('/api/v1/admin/complaints?moderation=FLAGGED').set('Authorization', staffA).expect(403);
     await http().get('/api/v1/admin/complaints?moderation=FLAGGED').set('Authorization', managerA).expect(200);
     await http().get('/api/v1/admin/complaints?moderation=NOPE').set('Authorization', managerA).expect(400);
+  });
+
+  it('serves reply templates: managers write, staff read', async () => {
+    await http()
+      .post('/api/v1/admin/complaint-reply-templates')
+      .set('Authorization', staffA)
+      .send({ title: '[ÖRNEK] Yönlendirildi', body: '[ÖRNEK] Ekibimize iletildi.', unitId: UNIT_A })
+      .expect(403);
+    const created = await http()
+      .post('/api/v1/admin/complaint-reply-templates')
+      .set('Authorization', managerA)
+      .send({ title: '[ÖRNEK] Yönlendirildi', body: '[ÖRNEK] Ekibimize iletildi.', unitId: UNIT_A })
+      .expect(201);
+    const list = await http().get('/api/v1/admin/complaint-reply-templates').set('Authorization', staffA).expect(200);
+    expect((list.body as { id: string }[]).map((t) => t.id)).toEqual([(created.body as { id: string }).id]);
+    await http().get('/api/v1/admin/complaint-reply-templates').set('Authorization', staffB).expect(200, []);
+    expect(audit.entries.some((e) => e.action === 'COMPLAINT_TEMPLATE_CREATED')).toBe(true);
   });
 });

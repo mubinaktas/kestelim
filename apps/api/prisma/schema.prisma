@@ -173,6 +173,7 @@ model Unit {
   staff               StaffMember[]
   complaints          Complaint[]
   complaintCategories ComplaintCategory[]
+  replyTemplates      ComplaintReplyTemplate[]
 
   @@map("units")
 }
@@ -469,8 +470,9 @@ model ComplaintCategory {
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  defaultUnit Unit?       @relation(fields: [defaultUnitId], references: [id], onDelete: SetNull)
-  complaints  Complaint[]
+  defaultUnit    Unit?                    @relation(fields: [defaultUnitId], references: [id], onDelete: SetNull)
+  complaints     Complaint[]
+  replyTemplates ComplaintReplyTemplate[]
 
   @@map("complaint_categories")
 }
@@ -574,6 +576,24 @@ model ComplaintMedia {
 
   @@index([complaintId])
   @@map("complaint_media")
+}
+
+/// Canned answers for the panel (CLAUDE.md §8.1 "yanıt şablonları"). unit_id null = every unit.
+model ComplaintReplyTemplate {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  title      String
+  body       String
+  unitId     String?  @map("unit_id") @db.Uuid
+  categoryId String?  @map("category_id") @db.Uuid
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  unit     Unit?              @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  category ComplaintCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([unitId, active])
+  @@map("complaint_reply_templates")
 }
 
 /// "Ben de yaşıyorum": one row per citizen per complaint (CLAUDE.md §6.4, §17).
