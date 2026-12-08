@@ -36,10 +36,14 @@ npm run dev:admin
 | Komut | Ne yapar |
 |---|---|
 | `npm test` | Tüm JS/TS testleri (API: birim + HTTP e2e) |
+| `TEST_DATABASE_URL=postgresql://kullanici:parola@localhost:5432/postgres npm test -w apps/api` | API testleri + gerçek PostgreSQL entegrasyon testleri (`*.int.spec.ts`, suite başına geçici veritabanı; K-027) |
 | `npm run lint` | ESLint (API) |
 | `npm run typecheck` | Tip kontrolü (API, panel) |
 | `npm run build` | API ve panel derlemesi |
+| `STAFF_EMAIL=… STAFF_NAME="…" STAFF_ROLE=SUPER_ADMIN STAFF_PASSWORD=… npm run staff:create -w apps/api` | İlk panel hesabını açar (önce `build`; TOTP ilk girişte kurulur — K-030) |
 | `npm run openapi:export -w apps/api` | `packages/api-contract/openapi.json` üretir (önce `build`) |
+| `npm run complaints:sweep -w apps/api` | Şikayet SLA yükseltme + otomatik kapanış turu (önce `build`; zamanlayıcı 5 dk'da bir çağırır) |
+| `TEST_DATABASE_URL=… npm test -w apps/api` | Gerçek PostgreSQL testleri dahil (`*.int.spec.ts`) |
 | `./gradlew :composeApp:testAndroidHostTest` (apps/mobile, JDK 17) | Ortak mobil testler (JVM) |
 | `./gradlew :androidApp:assembleDebug` (apps/mobile, JDK 17) | Android debug APK |
 | `./gradlew :composeApp:iosSimulatorArm64Test` (apps/mobile, yalnızca Mac) | Ortak testler iOS simülatöründe |

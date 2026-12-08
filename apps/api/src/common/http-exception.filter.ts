@@ -11,6 +11,15 @@ interface ErrorBody {
   details?: Record<string, unknown>;
 }
 
+const STATUS_CODES: Partial<Record<number, ErrorCode>> = {
+  [HttpStatus.BAD_REQUEST]: 'VALIDATION_FAILED',
+  [HttpStatus.UNAUTHORIZED]: 'UNAUTHENTICATED',
+  [HttpStatus.FORBIDDEN]: 'FORBIDDEN',
+  [HttpStatus.NOT_FOUND]: 'NOT_FOUND',
+  [HttpStatus.PAYLOAD_TOO_LARGE]: 'MEDIA_TOO_LARGE',
+  [HttpStatus.TOO_MANY_REQUESTS]: 'RATE_LIMITED',
+};
+
 /** Every error leaves the API as { code, message (TR), requestId } — CLAUDE.md §15. */
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -31,12 +40,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       if (exception.details) body.details = exception.details;
     } else if (exception instanceof HttpException) {
       status = exception.getStatus();
-      const code: ErrorCode =
-        status === HttpStatus.BAD_REQUEST
-          ? 'VALIDATION_FAILED'
-          : status === HttpStatus.NOT_FOUND
-            ? 'NOT_FOUND'
-            : 'INTERNAL_ERROR';
+      const code: ErrorCode = STATUS_CODES[status] ?? 'INTERNAL_ERROR';
       body = { code, message: ERROR_MESSAGES_TR[code], requestId };
       if (code === 'VALIDATION_FAILED') {
         const response = exception.getResponse();

@@ -32,11 +32,14 @@ export abstract class OtpRepository {
   abstract consume(id: string, at: Date): Promise<boolean>;
 }
 
+export type SessionAudience = 'CITIZEN' | 'STAFF';
+
 export interface RefreshTokenRecord {
   id: string;
   userId: string;
   deviceId: string | null;
   familyId: string;
+  audience: SessionAudience;
   tokenHash: string;
   expiresAt: Date;
   revokedAt: Date | null;
@@ -48,6 +51,7 @@ export abstract class RefreshTokenRepository {
     userId: string;
     deviceId: string | null;
     familyId: string;
+    audience: SessionAudience;
     tokenHash: string;
     expiresAt: Date;
   }): Promise<RefreshTokenRecord>;
@@ -56,6 +60,8 @@ export abstract class RefreshTokenRepository {
   abstract revokeIfActive(id: string, at: Date): Promise<boolean>;
   /** Revokes all still-active tokens of the family; returns how many were revoked. */
   abstract revokeFamily(familyId: string, at: Date): Promise<number>;
+  /** Revokes every active session of the user for one audience (password change, "log out everywhere"). */
+  abstract revokeAllForUser(userId: string, audience: SessionAudience, at: Date, exceptFamilyId?: string): Promise<number>;
 }
 
 export abstract class UserRepository {

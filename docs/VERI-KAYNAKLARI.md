@@ -33,7 +33,11 @@
   Her kayıt: `<AD> ECZANESİ - <İLÇE>`, adres, telefon, Google Maps bağlantısı ve nöbet aralığı
   (ör. `07.12.2026 18:00 / 08.12.2026 08:30`). Bu aralık gece yarısını geçiyor; veri modeli buna göre
   tasarlandı (`pharmacy_duty_days.starts_at/ends_at`).
-- **Biçim:** HTML blokları. Tablo, JSON ya da RSS değil. İlçe süzmenin URL parametresiyle mi yapıldığı doğrulanmadı.
+- **Biçim:** HTML blokları. Tablo, JSON ya da RSS değil. Sayfada tarih (`tarih1`, 2027-01-01'e kadar) ve ilçe (`ilce`, Kestel = `1285`)
+  seçilen bir POST formu var; ileri tarihli liste bununla alınabilir görünüyor ama **denenmedi** (izin gelmeden istek sayısı artırılmıyor).
+  Alt bölgeler `İLÇE - BÖLGE` biçiminde yazılıyor (ör. `MUDANYA - GÜZELYALI`); ayrıştırıcı `KESTEL - …` kayıtlarını da Kestel sayar.
+- **Ayrıştırıcı denemesi (2026-12-08):** Sayfanın tek bir kopyasıyla 31 kaydın 31'i hatasız okundu, Kestel'den 1 kayıt (18:00 → ertesi gün 08:30).
+  Depodaki test sayfası (`apps/api/src/pharmacy/testing/fixtures/`) yalnızca yapıyı taklit eder; içindeki bütün veriler `[ÖRNEK]`.
 - **robots.txt (2026-12-07):** `User-agent: *` için `/yonetim`, `/eczaci`, `/dosyalar/...` yasak, `Allow: /`. `/nobetci-eczaneler` yasak değil.
 - **Telif:** Altbilgi "© 2019 Bursa Eczacı Odası Tüm hakları saklıdır."
 - **İzin durumu:** ❌ **Yazılı izin yok.** CLAUDE.md §6.5'e göre önce API/veri paylaşımı istenir. Yoksa

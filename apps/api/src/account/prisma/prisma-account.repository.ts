@@ -1,0 +1,199 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import {
+  AccountRepository,
+  ActivityExport,
+  DeviceRecord,
+  DeviceRegistration,
+  ProfileRecord,
+} from '../account.repository';
+
+@Injectable()
+export class PrismaAccountRepository extends AccountRepository {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  async findProfile(userId: string): Promise<ProfileRecord | null> {
+    const u = await this.prisma.user.findFirst({
+      where: { id: userId, status: 'ACTIVE' },
+      select: {
+        id: true,
+        phoneE164: true,
+        fullName: true,
+        role: true,
+        kvkkVersion: true,
+        kvkkConsentAt: true,
+        notifPrefs: true,
+        createdAt: true,
+        neighborhood: { select: { id: true, name: true } },
+      },
+    });
+    return u ?? null;
+  }
+
+  async neighborhoodExists(id: string): Promise<boolean> {
+    return (await this.prisma.neighborhood.count({ where: { id } })) > 0;
+  }
+
+  async updateProfile(userId: string, data: { fullName?: string; neighborhoodId?: string | null }): Promise<void> {
+    await this.prisma.user.update({ where: { id: userId }, data });
+  }
+
+  async recordKvkkConsent(userId: string, version: string, at: Date): Promise<void> {
+    await this.prisma.user.update({ where: { id: userId }, data: { kvkkVersion: version, kvkkConsentAt: at } });
+  }
+
+  async setNotificationPrefs(userId: string, prefs: Record<string, boolean>): Promise<void> {
+    await this.prisma.user.update({ where: { id: userId }, data: { notifPrefs: prefs } });
+  }
+
+  async registerDevice(userId: string, d: DeviceRegistration, at: Date): Promise<{ id: string }> {
+    return this.prisma.$transaction(async (tx) => {
+      if (d.fcmToken) {
+        await tx.device.updateMany({
+          where: { fcmToken: d.fcmToken, NOT: { userId, installationId: d.installationId } },
+          data: { fcmToken: null },
+        });
+      }
+      const data = { platform: d.platform, fcmToken: d.fcmToken, appVersion: d.appVersion, model: d.model, lastSeenAt: at };
+      return tx.device.upsert({
+        where: { userId_installationId: { userId, installationId: d.installationId } },
+        create: { userId, installationId: d.installationId, ...data },
+        update: data,
+        select: { id: true },
+      });
+    });
+  }
+
+  async listDevices(userId: string): Promise<DeviceRecord[]> {
+    const rows = await this.prisma.device.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } });
+    return rows.map((r) => ({
+      id: r.id,
+      installationId: r.installationId,
+      platform: r.platform,
+      appVersion: r.appVersion,
+      model: r.model,
+      hasPushToken: r.fcmToken !== null,
+      lastSeenAt: r.lastSeenAt,
+      createdAt: r.createdAt,
+    }));
+  }
+
+  async markDeleted(userId: string, at: Date): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findFirst({ where: { id: userId, status: 'ACTIVE' }, select: { phoneE164: true } });
+      if (!user) return false;
+      const updated = await tx.user.updateMany({
+        where: { id: userId, status: 'ACTIVE' },
+        data: { status: 'DELETED', deletedAt: at, deletedPhoneE164: user.phoneE164, phoneE164: null },
+      });
+      if (updated.count !== 1) return false;
+      await tx.refreshToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: at } });
+      await tx.device.deleteMany({ where: { userId } });
+
+      // Free the seats the person will never use (K-028).
+      const upcoming = await tx.appointment.findMany({
+        where: { userId, status: 'BOOKED', slot: { startsAt: { gt: at } } },
+        select: { id: true, slotId: true },
+      });
+      if (upcoming.length) {
+        await tx.appointment.updateMany({
+          where: { id: { in: upcoming.map((a) => a.id) }, status: 'BOOKED' },
+          data: { status: 'CANCELLED_BY_USER', cancelledAt: at, cancelReason: 'ACCOUNT_DELETED' },
+        });
+        await tx.$executeRaw`
+          UPDATE appointment_slots SET booked_count = GREATEST(booked_count - c.n, 0), updated_at = ${at}
+          FROM (SELECT slot_id, count(*)::int AS n FROM unnest(${upcoming.map((a) => a.slotId)}::uuid[]) AS slot_id GROUP BY slot_id) c
+          WHERE appointment_slots.id = c.slot_id`;
+      }
+      await tx.libraryReservation.updateMany({
+        where: { userId, status: { in: ['BOOKED', 'CHECKED_IN'] }, endsAt: { gt: at } },
+        data: { status: 'CANCELLED', releasedAt: at },
+      });
+      return true;
+    });
+  }
+
+  async exportActivity(userId: string): Promise<ActivityExport> {
+    const [appointments, reservations] = await Promise.all([
+      this.prisma.appointment.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          status: true,
+          channel: true,
+          note: true,
+          createdAt: true,
+          slot: { select: { startsAt: true } },
+          service: { select: { name: true, unit: { select: { name: true } } } },
+        },
+      }),
+      this.prisma.libraryReservation.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, status: true, startsAt: true, endsAt: true, createdAt: true, resource: { select: { name: true } } },
+      }),
+    ]);
+    return {
+      appointments: appointments.map((a) => ({
+        id: a.id,
+        status: a.status,
+        service: a.service.name,
+        unit: a.service.unit.name,
+        startsAt: a.slot.startsAt.toISOString(),
+        channel: a.channel,
+        note: a.note,
+        createdAt: a.createdAt.toISOString(),
+      })),
+      libraryReservations: reservations.map((r) => ({
+        id: r.id,
+        status: r.status,
+        resource: r.resource.name,
+        startsAt: r.startsAt.toISOString(),
+        endsAt: r.endsAt.toISOString(),
+        createdAt: r.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  async findDueForAnonymization(deletedBefore: Date, limit: number): Promise<string[]> {
+    const rows = await this.prisma.user.findMany({
+      where: { status: 'DELETED', anonymizedAt: null, deletedAt: { lte: deletedBefore } },
+      select: { id: true },
+      orderBy: { deletedAt: 'asc' },
+      take: limit,
+    });
+    return rows.map((r) => r.id);
+  }
+
+  async anonymize(userId: string, at: Date): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.user.updateMany({
+        where: { id: userId, status: 'DELETED', anonymizedAt: null },
+        data: {
+          phoneE164: null,
+          deletedPhoneE164: null,
+          fullName: null,
+          neighborhoodId: null,
+          notifPrefs: {},
+          kvkkVersion: null,
+          kvkkConsentAt: null,
+          lastLoginAt: null,
+          anonymizedAt: at,
+        },
+      }),
+      this.prisma.refreshToken.deleteMany({ where: { userId } }),
+      this.prisma.device.deleteMany({ where: { userId } }),
+      // Free-text notes may hold personal details; the booking facts stay for statistics.
+      this.prisma.appointment.updateMany({ where: { userId }, data: { note: null, idempotencyKey: null } }),
+      this.prisma.libraryReservation.updateMany({ where: { userId }, data: { idempotencyKey: null } }),
+    ]);
+  }
+
+  async purgeOtpRequests(createdBefore: Date): Promise<number> {
+    const { count } = await this.prisma.otpRequest.deleteMany({ where: { createdAt: { lt: createdBefore } } });
+    return count;
+  }
+}
