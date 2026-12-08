@@ -19,7 +19,8 @@
     "prisma:migrate:dev": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
     "openapi:export": "node dist/scripts/export-openapi.js",
-    "staff:create": "node dist/scripts/create-staff.js"
+    "staff:create": "node dist/scripts/create-staff.js",
+    "pharmacy:ingest": "node dist/scripts/ingest-pharmacies.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.0",

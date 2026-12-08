@@ -124,6 +124,34 @@ Giriş yanıtındaki `user.kvkkConsentRequired`, kullanıcı *güncel* sürümü
 | POST | `/api/v1/admin/auth/password` | `StaffAuth` — `{ currentPassword, newPassword }` → 204, tüm panel oturumları kapanır |
 | POST | `/api/v1/admin/auth/totp/recovery-codes` | `StaffAuth` — `{ code }` → yeni 10 kod (eskiler geçersiz) |
 
+## Panelden nöbetçi eczane düzeltme (Faz 1, K-050)
+
+`StaffAuth` — CONTENT_EDITOR, ADMIN, SUPER_ADMIN. Saatler açık saat dilimiyle (`2026-12-08T18:30:00+03:00`). Her değişiklik denetim kaydıyla birlikte yazılır.
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/admin/pharmacies?q=` | Tüm eczaneler (gizliler dahil); `sourceManaged` kaynaktan gelenleri işaretler |
+| POST | `/api/v1/admin/pharmacies` | Kaynakta olmayan eczane ekler: `{ name, address, addressNote?, phones[], lat?, lng? }` |
+| PATCH | `/api/v1/admin/pharmacies/{id}` | Elle eklenen eczaneyi düzenler; kaynaktan gelende yalnızca `{ active }` (`PHARMACY_SOURCE_MANAGED`) |
+| GET | `/api/v1/admin/pharmacy-shifts?date=YYYY-MM-DD` | O gün (İstanbul) başlayan nöbetler, `source`: `SCRAPER` / `MANUAL` |
+| POST | `/api/v1/admin/pharmacy-shifts` | `{ pharmacyId, startsAt, endsAt }`; aynı başlangıçtaki kaynak nöbetini devralır, elle girilmiş varsa `SHIFT_CONFLICT` |
+| PATCH | `/api/v1/admin/pharmacy-shifts/{id}` | Yalnızca elle girilmiş nöbet (`SHIFT_NOT_MANUAL`); en çok 48 saat (`SHIFT_INVALID`) |
+| DELETE | `/api/v1/admin/pharmacy-shifts/{id}` | Yalnızca elle girilmiş nöbet → 204 |
+
+## Uygulama yapılandırması (`GET /api/v1/app-config`)
+
+Girişsiz; uygulama her açılışta çağırır. İsteğe bağlı `?platform=ANDROID|IOS&version=0.1.0` (ikisi birlikte).
+`Cache-Control: public, max-age=60` (bakım modu en geç ~1 dakikada yayılır). Ayrıntı: KARARLAR K-040.
+
+```json
+{
+  "versions": { "android": { "min": "0.1.0", "latest": "0.2.0" }, "ios": { "min": null, "latest": null } },
+  "maintenance": { "enabled": false, "message": null },
+  "features": { "library_booking": false },
+  "client": { "platform": "ANDROID", "version": "0.1.5", "updateRequired": false, "updateAvailable": true },
+  "serverTime": "2026-12-07T09:00:00.000Z"
+}
+```
 ## Randevu (Faz 2, K-031)
 
 | Yöntem | Yol | Erişim | Açıklama |

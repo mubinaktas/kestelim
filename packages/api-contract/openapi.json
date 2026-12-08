@@ -1028,6 +1028,420 @@
         ]
       }
     },
+    "/api/v1/pharmacies/duty": {
+      "get": {
+        "operationId": "PharmacyController_duty",
+        "parameters": [
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul calendar day; shifts that start on it. Omit for pharmacies on duty right now.",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DutyListingDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Nöbetçi eczaneler (şu an ya da verilen gün)",
+        "tags": [
+          "pharmacies"
+        ]
+      }
+    },
+    "/api/v1/pharmacies/{id}": {
+      "get": {
+        "operationId": "PharmacyController_pharmacy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "pharmacies"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacies": {
+      "get": {
+        "operationId": "PharmacyAdminController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPharmacyDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      },
+      "post": {
+        "operationId": "PharmacyAdminController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PharmacyInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPharmacyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacies/{id}": {
+      "patch": {
+        "operationId": "PharmacyAdminController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PharmacyPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPharmacyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacy-shifts": {
+      "get": {
+        "operationId": "PharmacyAdminController_shifts",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "Istanbul day; shifts that start on it",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminShiftDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      },
+      "post": {
+        "operationId": "PharmacyAdminController_createShift",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShiftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminShiftDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacy-shifts/{id}": {
+      "patch": {
+        "operationId": "PharmacyAdminController_updateShift",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShiftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminShiftDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      },
+      "delete": {
+        "operationId": "PharmacyAdminController_deleteShift",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      }
+    },
+    "/api/v1/app-config": {
+      "get": {
+        "operationId": "AppConfigController_get",
+        "parameters": [
+          {
+            "name": "platform",
+            "required": false,
+            "in": "query",
+            "description": "Send together with version to get client.updateRequired",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ANDROID",
+                "IOS"
+              ]
+            }
+          },
+          {
+            "name": "version",
+            "required": false,
+            "in": "query",
+            "description": "App version as MAJOR.MINOR.PATCH",
+            "schema": {
+              "example": "0.1.0",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppConfigDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Asgari/güncel sürüm, bakım modu ve özellik bayrakları (uygulama açılışında)",
+        "tags": [
+          "app-config"
+        ]
+      }
+    },
     "/api/v1/units": {
       "get": {
         "operationId": "CatalogController_units",
@@ -3191,6 +3605,531 @@
             ]
           }
         }
+      },
+      "DutySourceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Bursa Eczacı Odası"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://www.beo.org.tr/nobetci-eczaneler"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ]
+      },
+      "DutyPharmacyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "ÖRNEK ECZANESİ"
+          },
+          "address": {
+            "type": "string"
+          },
+          "addressNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Directions from the source, e.g. \"(… ASM KARŞISI)\""
+          },
+          "phones": {
+            "example": [
+              "0224 000 00 00"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Exclusive; a shift may end the next day"
+          },
+          "onDutyNow": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "addressNote",
+          "phones",
+          "lat",
+          "lng",
+          "startsAt",
+          "endsAt",
+          "onDutyNow"
+        ]
+      },
+      "DutyListingDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "now",
+              "date"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-08",
+            "description": "Istanbul calendar day of the listing"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DutySourceDto"
+          },
+          "dataUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "Show the \"may be out of date\" warning when true"
+          },
+          "pharmacies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DutyPharmacyDto"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "at",
+          "date",
+          "source",
+          "dataUpdatedAt",
+          "stale",
+          "pharmacies"
+        ]
+      },
+      "PharmacyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "ÖRNEK ECZANESİ"
+          },
+          "address": {
+            "type": "string"
+          },
+          "addressNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Directions from the source, e.g. \"(… ASM KARŞISI)\""
+          },
+          "phones": {
+            "example": [
+              "0224 000 00 00"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "addressNote",
+          "phones",
+          "lat",
+          "lng"
+        ]
+      },
+      "AdminPharmacyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "ÖRNEK ECZANESİ"
+          },
+          "address": {
+            "type": "string"
+          },
+          "addressNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Directions from the source, e.g. \"(… ASM KARŞISI)\""
+          },
+          "phones": {
+            "example": [
+              "0224 000 00 00"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "sourceManaged": {
+            "type": "boolean",
+            "description": "Kept up to date by the official source; only `active` can be changed"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "addressNote",
+          "phones",
+          "lat",
+          "lng",
+          "active",
+          "sourceManaged"
+        ]
+      },
+      "PharmacyInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "[ÖRNEK] ECZANESİ"
+          },
+          "address": {
+            "type": "string"
+          },
+          "addressNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "phones": {
+            "example": [
+              "0224 000 00 00"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "example": 40.2
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "example": 29.21
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "phones"
+        ]
+      },
+      "PharmacyPatchDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "[ÖRNEK] ECZANESİ"
+          },
+          "address": {
+            "type": "string"
+          },
+          "addressNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "phones": {
+            "example": [
+              "0224 000 00 00"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "example": 40.2
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "example": 29.21
+          },
+          "active": {
+            "type": "boolean",
+            "description": "false hides the pharmacy from the app (also for source-managed ones)"
+          }
+        }
+      },
+      "ShiftPharmacyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminShiftDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pharmacy": {
+            "$ref": "#/components/schemas/ShiftPharmacyDto"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-08"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "SCRAPER",
+              "MANUAL"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "pharmacy",
+          "date",
+          "startsAt",
+          "endsAt",
+          "source",
+          "updatedAt"
+        ]
+      },
+      "CreateShiftDto": {
+        "type": "object",
+        "properties": {
+          "pharmacyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "example": "2026-12-08T18:30:00+03:00"
+          },
+          "endsAt": {
+            "type": "string",
+            "example": "2026-12-09T08:30:00+03:00",
+            "description": "Exclusive; at most 48 hours after the start"
+          }
+        },
+        "required": [
+          "pharmacyId",
+          "startsAt",
+          "endsAt"
+        ]
+      },
+      "UpdateShiftDto": {
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "example": "2026-12-08T18:30:00+03:00"
+          },
+          "endsAt": {
+            "type": "string",
+            "example": "2026-12-09T08:30:00+03:00"
+          }
+        }
+      },
+      "PlatformVersionsDto": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "string",
+            "nullable": true,
+            "example": "0.1.0"
+          },
+          "latest": {
+            "type": "string",
+            "nullable": true,
+            "example": "0.2.0"
+          }
+        },
+        "required": [
+          "min",
+          "latest"
+        ]
+      },
+      "VersionsDto": {
+        "type": "object",
+        "properties": {
+          "android": {
+            "$ref": "#/components/schemas/PlatformVersionsDto"
+          },
+          "ios": {
+            "$ref": "#/components/schemas/PlatformVersionsDto"
+          }
+        },
+        "required": [
+          "android",
+          "ios"
+        ]
+      },
+      "MaintenanceDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true,
+            "description": "Turkish text shown on the maintenance screen"
+          }
+        },
+        "required": [
+          "enabled",
+          "message"
+        ]
+      },
+      "ClientVersionStatusDto": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ANDROID",
+              "IOS"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "updateRequired": {
+            "type": "boolean",
+            "description": "Blocking \"update required\" screen"
+          },
+          "updateAvailable": {
+            "type": "boolean",
+            "description": "Dismissible \"update available\" hint"
+          }
+        },
+        "required": [
+          "platform",
+          "version",
+          "updateRequired",
+          "updateAvailable"
+        ]
+      },
+      "AppConfigDto": {
+        "type": "object",
+        "properties": {
+          "versions": {
+            "$ref": "#/components/schemas/VersionsDto"
+          },
+          "maintenance": {
+            "$ref": "#/components/schemas/MaintenanceDto"
+          },
+          "features": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "example": {
+              "library_booking": false
+            }
+          },
+          "client": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientVersionStatusDto"
+              }
+            ]
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "versions",
+          "maintenance",
+          "features",
+          "client",
+          "serverTime"
+        ]
       },
       "PublicUnitDto": {
         "type": "object",
