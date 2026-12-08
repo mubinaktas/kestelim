@@ -183,6 +183,12 @@ Girişsiz; uygulama her açılışta çağırır. İsteğe bağlı `?platform=AN
 
 Başkasının randevusu her uçta **404** döner (IDOR testi: `appointments.int.spec.ts`).
 
+## Panel gösterge özeti (K-035, `StaffAuth`)
+
+| Yöntem | Yol | Roller | Açıklama |
+|---|---|---|---|
+| GET | `/api/v1/admin/dashboard/summary?date=` | STAFF, UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Günün randevuları, gelen/açık/SLA aşan/moderasyon bekleyen şikayetler, 30 günlük memnuniyet ortalaması; birim kapsamlı |
+
 ## Randevu — panel (Faz 2, `StaffAuth`)
 
 | Yöntem | Yol | Roller | Açıklama |

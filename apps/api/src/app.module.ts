@@ -14,6 +14,7 @@ import { HomeModule } from './home/home.module';
 import { LocalInfoModule } from './local-info/local-info.module';
 import { MarketsModule } from './markets/markets.module';
 import { PharmacyModule } from './pharmacy/pharmacy.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 import { LibraryModule } from './library/library.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -36,6 +37,7 @@ import { StorageModule } from './storage/storage.module';
     AppConfigModule,
     AppointmentsModule,
     LibraryModule,
+    DashboardModule,
     ComplaintModule,
     MarketsModule,
     LocalInfoModule,

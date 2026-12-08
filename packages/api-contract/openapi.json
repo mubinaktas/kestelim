@@ -2865,6 +2865,40 @@
         ]
       }
     },
+    "/api/v1/admin/dashboard/summary": {
+      "get": {
+        "operationId": "DashboardController_summary",
+        "parameters": [
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "Local date (Europe/Istanbul); default today",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Panel home: today’s appointments, open/overdue complaints, satisfaction (unit-scoped)",
+        "tags": [
+          "admin-dashboard"
+        ]
+      }
+    },
     "/api/v1/complaint-categories": {
       "get": {
         "operationId": "ComplaintController_categories",

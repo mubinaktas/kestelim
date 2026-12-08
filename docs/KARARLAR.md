@@ -38,6 +38,7 @@
 | K-031 | 2026-12-07 | Randevu: korumalı tek UPDATE ile kapasite, kullanıcı başına advisory lock, Idempotency-Key zorunlu; varsayılan kurallar | 🟡 |
 | K-032 | 2026-12-07 | Push: `PushSender` soyutlaması (şimdilik log), FCM Firebase projesi açılınca; telefonla randevuda minimal hesap | 🟡 |
 | K-033 | 2026-12-07 | Kütüphane: kaynak başına zaman aralığı rezervasyonu, PostgreSQL exclusion constraint, kurallar tabloda | 🟡 |
+| K-035 | 2026-12-08 | Panel gösterge özeti: "bugün" anlık görüntüsü, birim kapsamlı; uzun dönem istatistik şikayet raporlarında | ✅ |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 | K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
 | K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
@@ -521,3 +522,6 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-035 — Panel gösterge özeti ✅
+`GET /api/v1/admin/dashboard/summary?date=` (CLAUDE.md §8.1): seçilen yerel günün randevuları (toplam / bekleyen / tamamlanan / gelmedi / iptal), o gün gelen şikayetler, açık ve SLA'sı aşılmış şikayetler, moderasyon bekleyenler, son 30 günde çözülen şikayetlerin memnuniyet ortalaması. **Birim kapsamı** (K-026): STAFF / UNIT_MANAGER / LIBRARY_STAFF yalnızca kendi birimleri; ADMIN / SUPER_ADMIN tümü ve henüz birime yönlendirilmemiş şikayetler; CONTENT_EDITOR birim verisi görmez (403). Uzun dönem istatistik, mahalle/kategori dağılımı ve dışa aktarma `/admin/complaint-reports` uçlarında kalır; bu uç onları tekrarlamaz. Isı haritası verisi ayrı dilim.
