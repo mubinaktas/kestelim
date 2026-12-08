@@ -22,7 +22,7 @@ class ComplaintsHomeViewModel(private val repository: ComplaintRepository) : Vie
     private val _state = MutableStateFlow(ComplaintsHomeUiState(pending = repository.pending()))
     val state: StateFlow<ComplaintsHomeUiState> = _state.asStateFlow()
 
-    /** Called when the tab is shown and by "Şimdi gönder" (K-054). */
+    /** Called when the tab is shown and by "Şimdi gönder" (K-064). */
     fun sendPending() {
         if (_state.value.isSending) return
         _state.update { it.copy(pending = repository.pending()) }

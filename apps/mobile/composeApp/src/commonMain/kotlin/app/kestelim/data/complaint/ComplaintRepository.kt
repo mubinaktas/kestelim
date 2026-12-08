@@ -14,7 +14,7 @@ import kotlinx.coroutines.sync.withLock
 sealed interface SubmitOutcome {
     data class Sent(val detail: ComplaintDetailDto) : SubmitOutcome
 
-    /** No network: kept in the outbox and retried later with the same key (K-054). */
+    /** No network: kept in the outbox and retried later with the same key (K-064). */
     data object Queued : SubmitOutcome
 
     /** The outbox is full; nothing was saved, the form keeps the text. */

@@ -50,7 +50,7 @@ class AppContainer(
 ) {
     private val installation = InstallationIdProvider(prefsStore)
 
-    /** Complaints that could not be sent yet; secure store, cleared on logout (K-054). */
+    /** Complaints that could not be sent yet; secure store, cleared on logout (K-064). */
     private val complaintOutbox = ComplaintOutbox(secureStore)
 
     val tokenStore: TokenStore = SecureTokenStore(secureStore, startFresh = installation.isFreshInstall)
@@ -73,7 +73,7 @@ class AppContainer(
 
     val clock: Clock = Clock.System
 
-    /** Offline copies of public lists (pharmacies, markets, numbers); see docs/KARARLAR.md K-050. */
+    /** Offline copies of public lists (pharmacies, markets, numbers); see docs/KARARLAR.md K-060. */
     private val cache = JsonCache(prefsStore, clock)
 
     val pharmacyRepository: PharmacyRepository = NetworkPharmacyRepository(PharmacyApi(httpClient), cache, clock)

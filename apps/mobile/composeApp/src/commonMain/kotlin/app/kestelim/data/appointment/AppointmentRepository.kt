@@ -15,7 +15,7 @@ interface AppointmentRepository {
 
 /**
  * Appointment data is personal and changes by the minute, so nothing here is cached on the phone
- * (K-050: personal data waits for Room in Faz 2-3).
+ * (K-060: personal data waits for Room in Faz 2-3).
  */
 class NetworkAppointmentRepository(private val api: AppointmentApi) : AppointmentRepository {
     override suspend fun units() = apiCall { api.units() }

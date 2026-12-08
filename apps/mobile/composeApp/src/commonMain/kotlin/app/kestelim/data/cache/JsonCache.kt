@@ -14,7 +14,7 @@ import kotlinx.serialization.json.JsonElement
  * Last successful answer of a read-only endpoint, kept so that pharmacies, markets and emergency
  * numbers still show without internet (CLAUDE.md §6.5, §9). Stored as JSON in the plain
  * key-value store: the data is public, small and replaced on every successful load
- * (docs/KARARLAR.md K-050). Room can replace this once lists grow.
+ * (docs/KARARLAR.md K-060). Room can replace this once lists grow.
  */
 class JsonCache(private val store: KeyValueStore, private val clock: Clock = Clock.System) {
 

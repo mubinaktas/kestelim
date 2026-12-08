@@ -174,7 +174,7 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
             // The 112 callout is real, verified content (K-024), so it is shown before the features exist.
             composable(TopLevelDestination.COMPLAINTS.route) {
                 val home = viewModel { ComplaintsHomeViewModel(container.complaintRepository) }
-                // Each visit retries complaints that were saved offline (K-054).
+                // Each visit retries complaints that were saved offline (K-064).
                 LaunchedEffect(home) { home.sendPending() }
                 val mineComplaints = viewModel { MyComplaintsViewModel(container.tokenStore, container.complaintRepository) }
                 LaunchedEffect(mineComplaints) { mineComplaints.refresh() }

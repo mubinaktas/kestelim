@@ -13,14 +13,14 @@ composeApp/                      ortak KMP kütüphanesi: ekranlar + iş kuralla
     │   ├── data/auth/           AuthRepository (Ktor), SecureTokenStore, kurulum kimliği
     │   ├── data/network/        HTTP istemcisi, API + DTO
     │   ├── data/remote/         ApiResult: hata gövdesi { code, message, requestId } → ApiError
-    │   ├── data/cache/          JsonCache: son başarılı yanıt, çevrimdışı gösterim (K-050)
+    │   ├── data/cache/          JsonCache: son başarılı yanıt, çevrimdışı gösterim (K-060)
     │   ├── data/pharmacy/       nöbetçi eczane API'si + depo
     │   ├── data/market/, data/localinfo/, data/home/   pazar, numaralar/muhtarlar/duyurular, ana sayfa özeti
-    │   ├── data/auth/           giriş, güvenli jeton deposu, AuthorizedClient (tek seferde yenileme, K-053)
+    │   ├── data/auth/           giriş, güvenli jeton deposu, AuthorizedClient (tek seferde yenileme, K-063)
     │   ├── data/profile/        /me: profil, KVKK onayı, bildirim tercihleri, hesap silme
     │   ├── data/storage/        KeyValueStore arayüzü
     │   ├── di/                  AppContainer (elle bağımlılık)
-    │   ├── core/time/           Europe/Istanbul saat yardımcıları (K-051)
+    │   ├── core/time/           Europe/Istanbul saat yardımcıları (K-061)
     │   ├── feature/             home (Bugün kartı), auth, profile (KVKK, bildirimler, hesap silme), services,
     │   │                        pharmacy, market, emergency (numaralar), neighborhood (muhtarlar), announcement
     │   └── ui/                  tema, navigasyon (5 sekme), ortak bileşenler

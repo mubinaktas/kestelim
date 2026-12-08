@@ -5,7 +5,7 @@ import app.kestelim.data.storage.KeyValueStore
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 
-/** A complaint that could not be sent yet (K-054). */
+/** A complaint that could not be sent yet (K-064). */
 @Serializable
 data class PendingComplaint(
     /** Also the Idempotency-Key: every retry is the same submission for the server. */

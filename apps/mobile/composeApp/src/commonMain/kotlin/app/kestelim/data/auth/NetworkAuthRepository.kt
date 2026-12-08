@@ -18,7 +18,7 @@ class NetworkAuthRepository(
     private val tokenStore: TokenStore,
     private val installationId: () -> String,
     private val platform: PlatformInfo,
-    /** Clears personal data kept on the phone (e.g. the complaint outbox, K-054). */
+    /** Clears personal data kept on the phone (e.g. the complaint outbox, K-064). */
     private val onLogout: () -> Unit = {},
 ) : AuthRepository {
 
