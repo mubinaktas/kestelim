@@ -148,7 +148,10 @@ fun AppointmentDetailScreen(
                     )
                 }
                 a.status?.let { StatusBadge(stringResource(it.label), it.tone) }
-                if (a.status == AppointmentStatus.BOOKED) AppointmentCodeCard(a.code)
+                if (a.status == AppointmentStatus.BOOKED) {
+                    AppointmentCodeCard(a.code)
+                    AppointmentQr(a.qrPayload)
+                }
                 Text(a.serviceName, style = MaterialTheme.typography.headlineSmall)
                 Text(whenText(a.startsAt), style = MaterialTheme.typography.titleMedium)
                 Text(a.unitName, style = MaterialTheme.typography.bodyLarge)

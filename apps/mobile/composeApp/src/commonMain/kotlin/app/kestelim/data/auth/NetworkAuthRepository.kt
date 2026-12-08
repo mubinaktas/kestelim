@@ -18,6 +18,8 @@ class NetworkAuthRepository(
     private val tokenStore: TokenStore,
     private val installationId: () -> String,
     private val platform: PlatformInfo,
+    /** Clears personal data kept on the phone (e.g. the complaint outbox, K-064). */
+    private val onLogout: () -> Unit = {},
 ) : AuthRepository {
 
     override suspend fun requestOtp(phoneE164: String): AuthResult<Unit> = call {
@@ -45,6 +47,7 @@ class NetworkAuthRepository(
         val tokens = tokenStore.read()
         // Local logout always succeeds; the server call is best-effort.
         tokenStore.clear()
+        onLogout()
         if (tokens != null) {
             try {
                 api.logout(RefreshTokenBody(tokens.refreshToken))

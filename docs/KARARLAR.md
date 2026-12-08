@@ -39,13 +39,14 @@
 | K-032 | 2026-12-07 | Push: `PushSender` soyutlaması (şimdilik log), FCM Firebase projesi açılınca; telefonla randevuda minimal hesap | 🟡 |
 | K-033 | 2026-12-07 | Kütüphane: kaynak başına zaman aralığı rezervasyonu, PostgreSQL exclusion constraint, kurallar tabloda | 🟡 |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
+| K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
+| K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
+| K-053 | 2026-12-08 | Yerel bilgi depoları gerçek PostgreSQL'de test edilir; duyuru hedefi boş dizi varsayılanlı | ✅ |
 | K-060 | 2026-12-08 | Mobil çevrimdışı önbellek: herkese açık listeler için JSON (Room Faz 2-3'te) | 🟡 |
 | K-061 | 2026-12-08 | Mobil saat dilimi: kotlinx-datetime + Android desugaring | ✅ |
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
-| K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
-| K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
-| K-053 | 2026-12-08 | Yerel bilgi depoları gerçek PostgreSQL'de test edilir; duyuru hedefi boş dizi varsayılanlı | ✅ |
+| K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
 
 ---
 
@@ -509,3 +510,14 @@ Aynı dosyadaki testler arasında tablolar `testing/truncate.ts` ile boşaltıl�
   "suite başına veritabanı" yerelde aynı veritabanına düşer, CI'daki PostgreSQL'de gerçekten ayrıdır. Yarış testleri yalnızca CI'da anlamlıdır.
 - İlk bulgu: `announcements.target_neighborhood_ids` varsayılansızdı; boş bırakılınca NULL oluyor ve tüm ilçe duyuruları mahalle
   süzmesinde kayboluyordu. `@default([])` + eski satırları düzelten migration (20261208200000) eklendi.
+
+### K-064 — Şikayet gönderimi için offline kuyruk (giden kutusu) 🟡
+CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf ağda gönderim kaybolmaz"):
+- Gönderim **ağ hatasıyla** başarısız olursa bildirim telefonda "Gönderilmeyi bekliyor" olarak saklanır ve kullanıcıya açıkça
+  gösterilir. Şikayet sekmesi her açıldığında ve "Şimdi gönder" ile yeniden denenir. Her bekleyen bildirim **ilk denemedeki
+  `Idempotency-Key` ile** gönderilir: cevabı kaybolan bir gönderim sunucuda ikinci kayıt oluşturmaz.
+- Sunucu reddederse (ör. konu başka kurumun, günlük sınır) bildirim kuyrukta "gönderilemedi" olarak kalır; kullanıcı silebilir.
+  Sessizce silinmez.
+- Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
+  kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
+- Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.

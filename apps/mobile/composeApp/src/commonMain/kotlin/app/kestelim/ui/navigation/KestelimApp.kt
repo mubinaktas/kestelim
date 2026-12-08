@@ -40,6 +40,14 @@ import app.kestelim.feature.appointment.BookingViewModel
 import app.kestelim.feature.announcement.AnnouncementDetailViewModel
 import app.kestelim.feature.announcement.AnnouncementsScreen
 import app.kestelim.feature.announcement.AnnouncementsViewModel
+import app.kestelim.feature.complaint.ComplaintDetailScreen
+import app.kestelim.feature.complaint.ComplaintDetailViewModel
+import app.kestelim.feature.complaint.ComplaintFormScreen
+import app.kestelim.feature.complaint.MyComplaintsSection
+import app.kestelim.feature.complaint.MyComplaintsViewModel
+import app.kestelim.feature.complaint.ComplaintFormViewModel
+import app.kestelim.feature.complaint.ComplaintsHomeScreen
+import app.kestelim.feature.complaint.ComplaintsHomeViewModel
 import app.kestelim.feature.emergency.EmergencyContactsScreen
 import app.kestelim.feature.emergency.EmergencyContactsViewModel
 import app.kestelim.feature.market.MarketScreen
@@ -58,8 +66,6 @@ import app.kestelim.resources.nav_complaints
 import app.kestelim.resources.nav_home
 import app.kestelim.resources.nav_profile
 import app.kestelim.resources.nav_services
-import app.kestelim.ui.components.ComingSoonScreen
-import app.kestelim.ui.components.EmergencyCallout
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -74,8 +80,10 @@ enum class TopLevelDestination(val route: String, val label: StringResource, val
 
 private const val LOGIN_ROUTE = "login"
 private const val BOOKING_ROUTE = "booking"
+private const val COMPLAINT_FORM_ROUTE = "complaint/new"
 private const val ROUTE_ID = "id"
 private const val APPOINTMENT_DETAIL_ROUTE = "appointment/{$ROUTE_ID}"
+private const val COMPLAINT_DETAIL_ROUTE = "complaints/{$ROUTE_ID}"
 
 /** Screens opened from the Services tab or a home quick action. */
 private val ServiceEntry.route: String
@@ -165,7 +173,39 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
             }
             // The 112 callout is real, verified content (K-024), so it is shown before the features exist.
             composable(TopLevelDestination.COMPLAINTS.route) {
-                ComingSoonScreen(Res.string.nav_complaints, leading = { EmergencyCallout() })
+                val home = viewModel { ComplaintsHomeViewModel(container.complaintRepository) }
+                // Each visit retries complaints that were saved offline (K-064).
+                LaunchedEffect(home) { home.sendPending() }
+                val mineComplaints = viewModel { MyComplaintsViewModel(container.tokenStore, container.complaintRepository) }
+                LaunchedEffect(mineComplaints) { mineComplaints.refresh() }
+                ComplaintsHomeScreen(
+                    viewModel = home,
+                    onNew = { navController.navigate(COMPLAINT_FORM_ROUTE) },
+                    mine = {
+                        MyComplaintsSection(
+                            viewModel = mineComplaints,
+                            onOpen = { trackingNo -> navController.navigate("complaints/$trackingNo") },
+                            onLogin = { navController.navigate(LOGIN_ROUTE) },
+                        )
+                    },
+                )
+            }
+            composable(COMPLAINT_DETAIL_ROUTE) { entry ->
+                val trackingNo = entry.savedStateHandle.get<String>(ROUTE_ID).orEmpty()
+                ComplaintDetailScreen(
+                    viewModel = viewModel(key = "complaint-$trackingNo") { ComplaintDetailViewModel(container.complaintRepository, trackingNo) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(COMPLAINT_FORM_ROUTE) {
+                ComplaintFormScreen(
+                    viewModel = viewModel { ComplaintFormViewModel(container.complaintRepository) },
+                    onBack = { navController.popBackStack() },
+                    onLogin = { navController.navigate(LOGIN_ROUTE) },
+                    onOpenProfile = { navController.navigateToTab(TopLevelDestination.PROFILE) },
+                    onCallAlternative = callAlternative,
+                )
             }
             composable(TopLevelDestination.SERVICES.route) {
                 ServicesScreen(onOpen = { navController.navigate(it.route) })
