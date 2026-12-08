@@ -530,6 +530,8 @@ model Announcement {
   publishEndAt          DateTime?        @map("publish_end_at") @db.Timestamptz(3)
   /// Empty = whole district.
   targetNeighborhoodIds String[]         @default([]) @map("target_neighborhood_ids") @db.Uuid
+  /// Staff asked for a push when published (K-080); the notification centre sends it and sets push_sent_at.
+  pushRequestedAt       DateTime?        @map("push_requested_at") @db.Timestamptz(3)
   pushSentAt            DateTime?        @map("push_sent_at") @db.Timestamptz(3)
   createdById           String?          @map("created_by_id") @db.Uuid
   createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -537,6 +539,7 @@ model Announcement {
   deletedAt             DateTime?        @map("deleted_at") @db.Timestamptz(3)
 
   @@index([publishStartAt, publishEndAt])
+  @@index([pushRequestedAt])
   @@map("announcements")
 }
 

@@ -70,6 +70,10 @@ export const ERROR_MESSAGES_TR = {
   MEDIA_UNAVAILABLE: 'Fotoğraf şu anda yüklenemiyor. Bildiriminiz fotoğrafsız kaydedilebilir; fotoğrafı daha sonra ekleyebilirsiniz.',
   DATE_RANGE_INVALID: 'Tarih aralığı geçersiz. Başlangıç bitişten sonra olamaz ve aralık en fazla bir yıl olabilir.',
   COMPLAINT_REOPEN_LIMIT: 'Bu bildirim çok kez yeniden açıldı. Lütfen belediyeyi telefonla arayın.',
+  MARKET_RULE_EXISTS: 'Bu pazar için aynı gün ve aynı başlangıç tarihli bir takvim kuralı zaten var. Var olan kuralı düzenleyin.',
+  MARKET_EXCEPTION_EXISTS: 'Bu pazar için o güne ait bir değişiklik (iptal / taşınma / saat) zaten girilmiş. Var olanı düzenleyin.',
+  NEIGHBORHOOD_NAME_TAKEN: 'Bu adla kayıtlı bir mahalle zaten var.',
+  ANNOUNCEMENT_PUSH_SENT: 'Bu duyurunun bildirimi gönderildi; bildirim geri alınamaz.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 

@@ -152,6 +152,38 @@ Giriş yanıtındaki `user.kvkkConsentRequired`, kullanıcı *güncel* sürümü
 | PATCH | `/api/v1/admin/pharmacy-shifts/{id}` | Yalnızca elle girilmiş nöbet (`SHIFT_NOT_MANUAL`); en çok 48 saat (`SHIFT_INVALID`) |
 | DELETE | `/api/v1/admin/pharmacy-shifts/{id}` | Yalnızca elle girilmiş nöbet → 204 |
 
+## Panel içerik yönetimi (Faz 1, K-080)
+
+`StaffAuth` — **CONTENT_EDITOR, ADMIN, SUPER_ADMIN** (birim kapsamı yok; içerik ilçe geneli). Her yazma, değişen alanların önce/sonra
+hâliyle `audit_logs` satırıyla **aynı işlemde** yazılır. Yazmadan sonra ilgili okuma uçlarının önbelleği geçersiz kılınır
+(`ContentCacheInvalidator`; sunucuda kopya yok, CDN temizleme adaptörü barındırma seçilince — K-080). Listeler `Cache-Control: no-store`.
+Tarih: `YYYY-MM-DD` (İstanbul günü); saat: `HH:MM` (`24:00` = gün sonu); an: açık saat dilimli ISO (`2026-12-08T09:00:00+03:00`).
+Kaynak zorunlu alanlar: `source` (metin) + `sourceCheckedOn` (gelecekte olamaz).
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/admin/markets` | Tüm pazarlar (pasifler dahil) + haftalık kurallar + son 7 günden itibaren istisnalar |
+| GET | `/api/v1/admin/markets/{id}` | Tek pazar, aynı biçim |
+| POST | `/api/v1/admin/markets` | `{ name, address, neighborhoodId?, lat?, lng?, description?, transportInfo?, source, sourceCheckedOn }` |
+| PATCH | `/api/v1/admin/markets/{id}` | Aynı alanlar + `{ active }` (pasif = listeden kalkar, silinmez) |
+| POST | `/api/v1/admin/markets/{id}/schedule` | Haftalık kural `{ weekday (0=Pzt…6=Paz), opensAt, closesAt, activeFrom, activeTo? }`; aynı gün + aynı `activeFrom` → `MARKET_RULE_EXISTS` |
+| PATCH / DELETE | `/api/v1/admin/market-schedules/{id}` | Kuralı düzeltir / siler (204) |
+| POST | `/api/v1/admin/markets/{id}/exceptions` | `{ date, type: CANCELLED\|MOVED\|TIME_CHANGED, note, movedAddress?, movedLat?, movedLng?, newOpensAt?, newClosesAt? }`; MOVED adres, TIME_CHANGED iki saat ister; fazlası saklanmaz. Aynı gün → `MARKET_EXCEPTION_EXISTS`. Tarih −31…+366 gün |
+| PATCH / DELETE | `/api/v1/admin/market-exceptions/{id}` | İstisnayı düzeltir / siler (204) |
+| GET | `/api/v1/admin/announcements?type=&page=&pageSize=` | Silinmemiş tüm duyurular; `state`: `SCHEDULED` / `LIVE` / `ENDED` |
+| GET | `/api/v1/admin/announcements/{id}` | Tek duyuru |
+| POST | `/api/v1/admin/announcements` | `{ title, body, type: ANNOUNCEMENT\|OUTAGE\|EVENT\|EMERGENCY, publishStartAt, publishEndAt?, targetNeighborhoodIds? (boş = tüm ilçe), requestPush? }`; bitiş başlangıçtan sonra, en çok 1 yıl (`DATE_RANGE_INVALID`) |
+| PATCH | `/api/v1/admin/announcements/{id}` | Aynı alanlar; `requestPush: false` gönderilmemiş bildirimi geri çeker, gönderilmişse `ANNOUNCEMENT_PUSH_SENT` |
+| DELETE | `/api/v1/admin/announcements/{id}` | Yumuşak silme (204); vatandaş tarafında 404 |
+| GET / POST | `/api/v1/admin/emergency-contacts` | `{ name, number, category, sortOrder?, source, sourceCheckedOn }` |
+| PATCH / DELETE | `/api/v1/admin/emergency-contacts/{id}` | Numara değişirse yeni `sourceCheckedOn` zorunlu |
+| GET / POST | `/api/v1/admin/neighborhoods` | `{ name, muhtarName?, muhtarPhone?, muhtarAddress?, lat?, lng?, source, sourceCheckedOn }`; aynı ad → `NEIGHBORHOOD_NAME_TAKEN` |
+| PATCH | `/api/v1/admin/neighborhoods/{id}` | Muhtar bilgisi değişirse yeni `sourceCheckedOn` zorunlu. Silme yok (kullanıcılar bağlı) |
+| GET | `/api/v1/admin/gallery` | Tüm fotoğraflar (pasifler dahil), `previewUrl` 10 dk'lık imzalı bağlantı |
+| POST | `/api/v1/admin/gallery` | `multipart/form-data`: `photo` (JPEG/PNG/WebP ≤ 8 MB, EXIF/GPS silinir) + `title, photographer, license, licenseNote?, sourceUrl?, locationName?, sortOrder?, lat?, lng?`. `MUNICIPALITY_PERMISSION`/`CONTEST_CONSENT` → `licenseNote` (izin kaydı) zorunlu; `CC0`/`CC_BY`/`CC_BY_SA` → `sourceUrl` zorunlu |
+| PATCH | `/api/v1/admin/gallery/{id}` | JSON: aynı metin alanları + `{ active }` |
+| DELETE | `/api/v1/admin/gallery/{id}` | Kaydı ve dosyayı siler (ör. izin geri çekildi); denetim kaydı kalır |
+
 ## Uygulama yapılandırması (`GET /api/v1/app-config`)
 
 Girişsiz; uygulama her açılışta çağırır. İsteğe bağlı `?platform=ANDROID|IOS&version=0.1.0` (ikisi birlikte).
