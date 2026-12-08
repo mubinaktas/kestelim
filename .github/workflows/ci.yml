@@ -86,12 +86,15 @@ jobs:
         with:
           validate-wrappers: true
       # iOS targets are skipped on Linux (kotlin.native.ignoreDisabledTargets); see ios.yml.
-      - run: ./gradlew :composeApp:testDebugUnitTest :composeApp:assembleDebug --stacktrace
+      # Shared tests (commonTest) on the JVM host, then the Android app (separate module since AGP 9, K-021).
+      - run: ./gradlew :composeApp:testAndroidHostTest :androidApp:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: android-reports
-          path: apps/mobile/composeApp/build/reports
+          path: |
+            apps/mobile/composeApp/build/reports
+            apps/mobile/androidApp/build/reports
           if-no-files-found: ignore
 
   secrets:

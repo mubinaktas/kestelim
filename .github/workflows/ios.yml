@@ -2,10 +2,11 @@ name: iOS
 
 # macOS runners cost several times more Actions minutes than Linux on private repositories
 # (docs/KARARLAR.md K-021), so this workflow runs only when a push changes the mobile app
-# (any branch, so PR branches are covered without a second pull_request run).
+# (any branch, so PR branches are covered without a second pull_request run). Changes only in
+# the Android entry module (apps/mobile/androidApp) cannot affect iOS and are skipped.
 on:
   push:
-    paths: ['apps/mobile/**', '!apps/mobile/**/*.md', '.github/workflows/ios.yml']
+    paths: ['apps/mobile/**', '!apps/mobile/**/*.md', '!apps/mobile/androidApp/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 permissions:

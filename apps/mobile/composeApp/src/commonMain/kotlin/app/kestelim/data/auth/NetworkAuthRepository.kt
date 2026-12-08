@@ -22,7 +22,6 @@ class NetworkAuthRepository(
 
     override suspend fun requestOtp(phoneE164: String): AuthResult<Unit> = call {
         api.requestOtp(RequestOtpBody(phoneE164))
-        Unit
     }
 
     override suspend fun verifyOtp(phoneE164: String, code: String): AuthResult<LoginOutcome> = call {
