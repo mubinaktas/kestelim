@@ -32,6 +32,8 @@
 | K-025 | 2026-12-07 | Tasarım sistemi: sistem fontu, sabit palet, durum tonları, kontrast testi | 🟡 |
 | K-026 | 2026-12-07 | Yetkilendirme: rota bazlı `CitizenAuth`/`StaffAuth`, rol DB'den her istekte, birim kapsamı `staff_members` | ✅ |
 | K-027 | 2026-12-07 | Gerçek PostgreSQL testleri: suite başına geçici veritabanı (`TEST_DATABASE_URL`), Testcontainers yerine | ✅ |
+| K-028 | 2026-12-07 | Hesap silme: numara hemen serbest, 30 gün sonra anonimleştirme; saklama işi uygulama içi + DB kilidi | 🟡 |
+| K-029 | 2026-12-07 | Bildirim tercihleri: bilgilendirme konuları varsayılan KAPALI, hizmet bildirimleri AÇIK, acil her zaman | 🟡 |
 
 ---
 
@@ -236,4 +238,15 @@ Ayrıntı: docs/TASARIM-SISTEMI.md.
 
 ### K-027 — Gerçek PostgreSQL entegrasyon testleri ✅
 K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda her test dosyası kendi geçici veritabanını açar, `prisma migrate deploy` ile tüm migration'ları uygular, sonunda siler (`*.int.spec.ts`). Gerekçe: CI zaten PostgreSQL servisi çalıştırıyor; Docker-in-Docker gerektirmez, migration'ları da her seferinde sınar. CI'da `REQUIRE_DB_TESTS=1` → değişken yoksa testler atlanmaz, **hata verir**. Yerelde `TEST_DATABASE_URL` yoksa bu dosyalar atlanır (README'de komut).
+
+### K-028 — Hesap silme ve saklama işi 🟡
+- `DELETE /me` tek işlemde: hesap `DELETED`, **tüm yenileme jetonları iptal**, cihazlar (push jetonları) silinir; erişim jetonu da guard'ın DB kontrolü sayesinde anında geçersizleşir.
+- **Telefon numarası hemen serbest kalır** (`phone_e164` → `deleted_phone_e164`); aynı numarayla giriş yeni, boş bir hesap açar. 30 günlük süre yalnızca kötüye kullanım/şikayet incelemesi içindir; geri yükleme akışı yoktur.
+- **30 gün sonra** (`ACCOUNT_ANONYMIZE_AFTER_DAYS`) ad, numara, mahalle, KVKK onayı, bildirim tercihleri kalıcı olarak silinir; satır (kimliği) kalır ki şikayet/randevu kayıtları ve `audit_logs` bütünlüğü bozulmasın. Şikayet içeriklerinin saklama süresi belediye mevzuatına göre netleşecek (§10.1, Açık Sorular).
+- OTP kayıtları 24 saat sonra silinir.
+- **Zamanlayıcı:** BullMQ henüz kurulu değil; saklama işi API içinde saatlik çalışır ve PostgreSQL `pg_try_advisory_xact_lock` ile birden çok kopyada yalnızca bir kez koşar (`JOBS_ENABLED`). İş idempotent; BullMQ geldiğinde yalnızca tetikleyici taşınır.
+- Faz 2/3: randevu ve şikayet modülleri hesap silmede açık randevuları iptal etmeli, `/me/export`'a kendi verilerini eklemelidir.
+
+### K-029 — Bildirim tercihleri 🟡
+KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar günü ve sabah eczane bildirimleri **varsayılan kapalı**; kullanıcının başlattığı hizmetin bildirimleri (randevu hatırlatma, şikayet durumu) **varsayılan açık**; acil durum/afet uyarıları kapatılamaz. İşletim sistemi bildirim izni ayrıca istenir. Belediye ile teyit edilecek.
 

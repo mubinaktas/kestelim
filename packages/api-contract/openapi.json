@@ -147,6 +147,293 @@
           "auth"
         ]
       }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "AccountController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "patch": {
+        "operationId": "AccountController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "AccountController_remove",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "KVKK / store requirement: delete my account (logs out everywhere)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/kvkk-consent": {
+      "post": {
+        "operationId": "AccountController_consent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KvkkConsentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept the current KVKK notice (409 KVKK_VERSION_MISMATCH if outdated)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/notification-settings": {
+      "get": {
+        "operationId": "AccountController_getSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "AccountController_putSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/devices": {
+      "post": {
+        "operationId": "AccountController_device",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceRegisteredDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register / refresh this install and its push token",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/export": {
+      "get": {
+        "operationId": "AccountController_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "KVKK: download all personal data (JSON)",
+        "tags": [
+          "me"
+        ]
+      }
     }
   },
   "info": {
@@ -331,6 +618,244 @@
           "accessTokenExpiresIn",
           "refreshToken",
           "refreshTokenExpiresAt"
+        ]
+      },
+      "NeighborhoodRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "KvkkStatusDto": {
+        "type": "object",
+        "properties": {
+          "currentVersion": {
+            "type": "string",
+            "example": "1.0"
+          },
+          "acceptedVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "acceptedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "consentRequired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "currentVersion",
+          "acceptedVersion",
+          "acceptedAt",
+          "consentRequired"
+        ]
+      },
+      "NotificationSettingsResponseDto": {
+        "type": "object",
+        "properties": {
+          "appointmentReminders": {
+            "type": "boolean"
+          },
+          "complaintUpdates": {
+            "type": "boolean"
+          },
+          "announcements": {
+            "type": "boolean"
+          },
+          "outages": {
+            "type": "boolean"
+          },
+          "events": {
+            "type": "boolean"
+          },
+          "marketDay": {
+            "type": "boolean"
+          },
+          "pharmacyMorning": {
+            "type": "boolean"
+          },
+          "emergency": {
+            "type": "boolean",
+            "description": "Emergency alerts cannot be turned off",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "appointmentReminders",
+          "complaintUpdates",
+          "announcements",
+          "outages",
+          "events",
+          "marketDay",
+          "pharmacyMorning",
+          "emergency"
+        ]
+      },
+      "ProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+905321234567"
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "neighborhood": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NeighborhoodRefDto"
+              }
+            ]
+          },
+          "kvkk": {
+            "$ref": "#/components/schemas/KvkkStatusDto"
+          },
+          "notificationSettings": {
+            "$ref": "#/components/schemas/NotificationSettingsResponseDto"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "phone",
+          "fullName",
+          "neighborhood",
+          "kvkk",
+          "notificationSettings",
+          "createdAt"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "example": "Ayşe Yılmaz",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "neighborhoodId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "null clears the neighborhood"
+          }
+        }
+      },
+      "KvkkConsentDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "example": "1.0",
+            "description": "The notice version the app showed to the user"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "NotificationSettingsDto": {
+        "type": "object",
+        "properties": {
+          "appointmentReminders": {
+            "type": "boolean"
+          },
+          "complaintUpdates": {
+            "type": "boolean"
+          },
+          "announcements": {
+            "type": "boolean"
+          },
+          "outages": {
+            "type": "boolean"
+          },
+          "events": {
+            "type": "boolean"
+          },
+          "marketDay": {
+            "type": "boolean"
+          },
+          "pharmacyMorning": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "appointmentReminders",
+          "complaintUpdates",
+          "announcements",
+          "outages",
+          "events",
+          "marketDay",
+          "pharmacyMorning"
+        ]
+      },
+      "RegisterDeviceDto": {
+        "type": "object",
+        "properties": {
+          "installationId": {
+            "type": "string",
+            "description": "Stable random id generated once per app install"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ANDROID",
+              "IOS",
+              "WEB"
+            ]
+          },
+          "fcmToken": {
+            "type": "object",
+            "nullable": true,
+            "description": "FCM registration token; null when push is off"
+          },
+          "appVersion": {
+            "type": "string",
+            "example": "0.1.0"
+          },
+          "model": {
+            "type": "string",
+            "example": "Pixel 7"
+          }
+        },
+        "required": [
+          "installationId",
+          "platform"
+        ]
+      },
+      "DeviceRegisteredDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ]
       }
     }

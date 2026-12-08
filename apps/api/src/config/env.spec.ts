@@ -16,6 +16,10 @@ describe('validateEnv', () => {
     expect(env.ACCESS_TOKEN_TTL_SECONDS).toBe(900);
     expect(env.REFRESH_TOKEN_TTL_DAYS).toBe(30);
     expect(env.TRUST_PROXY).toBe(false);
+    expect(env.KVKK_NOTICE_VERSION).toBe('1.0');
+    expect(env.ACCOUNT_ANONYMIZE_AFTER_DAYS).toBe(30);
+    expect(env.JOBS_ENABLED).toBe(true);
+    expect(validateEnv({ ...BASE, JOBS_ENABLED: 'false' }).JOBS_ENABLED).toBe(false);
   });
 
   it('rejects short secrets', () => {

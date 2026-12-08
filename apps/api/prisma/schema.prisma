@@ -42,19 +42,24 @@ enum DevicePlatform {
 }
 
 model User {
-  id             String     @id @default(uuid(7)) @db.Uuid
-  phoneE164      String     @unique @map("phone_e164")
-  fullName       String?    @map("full_name")
-  neighborhoodId String?    @map("neighborhood_id") @db.Uuid
-  role           UserRole   @default(CITIZEN)
-  status         UserStatus @default(ACTIVE)
-  notifPrefs     Json       @default("{}") @map("notif_prefs")
-  kvkkConsentAt  DateTime?  @map("kvkk_consent_at") @db.Timestamptz(3)
-  kvkkVersion    String?    @map("kvkk_version")
-  lastLoginAt    DateTime?  @map("last_login_at") @db.Timestamptz(3)
-  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt      DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  id               String     @id @default(uuid(7)) @db.Uuid
+  /// Null for staff without a phone and for deleted accounts (the number is freed at deletion).
+  phoneE164        String?    @unique @map("phone_e164")
+  fullName         String?    @map("full_name")
+  neighborhoodId   String?    @map("neighborhood_id") @db.Uuid
+  role             UserRole   @default(CITIZEN)
+  status           UserStatus @default(ACTIVE)
+  notifPrefs       Json       @default("{}") @map("notif_prefs")
+  kvkkConsentAt    DateTime?  @map("kvkk_consent_at") @db.Timestamptz(3)
+  kvkkVersion      String?    @map("kvkk_version")
+  lastLoginAt      DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt        DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  /// Deleted accounts keep the number here during the 30-day grace period, then it is erased
+  /// (CLAUDE.md §10.1, docs/KARARLAR.md K-028).
+  deletedPhoneE164 String?    @map("deleted_phone_e164")
+  anonymizedAt     DateTime?  @map("anonymized_at") @db.Timestamptz(3)
 
   neighborhood  Neighborhood?  @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
   devices       Device[]
@@ -62,6 +67,7 @@ model User {
   staffUnits    StaffMember[]
 
   @@index([neighborhoodId])
+  @@index([status, deletedAt])
   @@map("users")
 }
 
@@ -212,7 +218,7 @@ model Pharmacy {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  neighborhood Neighborhood?      @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  neighborhood Neighborhood?     @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
   dutyDays     PharmacyDutyDay[]
 
   @@map("pharmacies")
