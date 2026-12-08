@@ -61,10 +61,11 @@ model User {
   deletedPhoneE164 String?    @map("deleted_phone_e164")
   anonymizedAt     DateTime?  @map("anonymized_at") @db.Timestamptz(3)
 
-  neighborhood  Neighborhood?  @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
-  devices       Device[]
-  refreshTokens RefreshToken[]
-  staffUnits    StaffMember[]
+  neighborhood    Neighborhood?    @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  devices         Device[]
+  refreshTokens   RefreshToken[]
+  staffUnits      StaffMember[]
+  staffCredential StaffCredential?
 
   @@index([neighborhoodId])
   @@index([status, deletedAt])
@@ -110,18 +111,25 @@ model OtpRequest {
   @@map("otp_requests")
 }
 
+enum SessionAudience {
+  CITIZEN
+  STAFF
+}
+
 /// Opaque refresh tokens, stored as SHA-256 hashes. Rotated on every use; all tokens of a
 /// login share family_id so a replayed (stolen) token revokes the whole family (CLAUDE.md §5.3).
 model RefreshToken {
-  id        String    @id @default(uuid(7)) @db.Uuid
-  userId    String    @map("user_id") @db.Uuid
-  deviceId  String?   @map("device_id") @db.Uuid
-  familyId  String    @map("family_id") @db.Uuid
-  tokenHash String    @unique @map("token_hash")
-  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
-  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id        String          @id @default(uuid(7)) @db.Uuid
+  userId    String          @map("user_id") @db.Uuid
+  deviceId  String?         @map("device_id") @db.Uuid
+  familyId  String          @map("family_id") @db.Uuid
+  /// Which login path started the family; rotation keeps it (a citizen session never becomes staff).
+  audience  SessionAudience @default(CITIZEN)
+  tokenHash String          @unique @map("token_hash")
+  expiresAt DateTime        @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime?       @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
@@ -149,6 +157,46 @@ model Neighborhood {
   markets    Market[]
 
   @@map("neighborhoods")
+}
+
+/// Panel login (docs/KARARLAR.md K-020, K-030): e-mail + argon2id password + mandatory TOTP.
+model StaffCredential {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  userId            String    @unique @map("user_id") @db.Uuid
+  /// Stored lower-cased.
+  email             String    @unique
+  passwordHash      String    @map("password_hash")
+  passwordChangedAt DateTime  @map("password_changed_at") @db.Timestamptz(3)
+  /// AES-256-GCM encrypted base32 secret; set at setup, active once totp_enabled_at is set.
+  totpSecretEnc     String?   @map("totp_secret_enc")
+  totpEnabledAt     DateTime? @map("totp_enabled_at") @db.Timestamptz(3)
+  /// Last accepted 30 s time step — a code can never be used twice.
+  totpLastStep      BigInt?   @map("totp_last_step")
+  failedAttempts    Int       @default(0) @map("failed_attempts")
+  lockedUntil       DateTime? @map("locked_until") @db.Timestamptz(3)
+  lastLoginAt       DateTime? @map("last_login_at") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recoveryCodes StaffRecoveryCode[]
+
+  @@map("staff_credentials")
+}
+
+/// One-time 2FA recovery codes, stored as HMAC hashes.
+model StaffRecoveryCode {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  credentialId String    @map("credential_id") @db.Uuid
+  codeHash     String    @map("code_hash")
+  usedAt       DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  credential StaffCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+
+  @@unique([credentialId, codeHash])
+  @@map("staff_recovery_codes")
 }
 
 // ───────────────────────────── Municipality structure ─────────────────────────────

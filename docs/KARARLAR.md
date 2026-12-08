@@ -34,6 +34,7 @@
 | K-027 | 2026-12-07 | Gerçek PostgreSQL testleri: suite başına geçici veritabanı (`TEST_DATABASE_URL`), Testcontainers yerine | ✅ |
 | K-028 | 2026-12-07 | Hesap silme: numara hemen serbest, 30 gün sonra anonimleştirme; saklama işi uygulama içi + DB kilidi | 🟡 |
 | K-029 | 2026-12-07 | Bildirim tercihleri: bilgilendirme konuları varsayılan KAPALI, hizmet bildirimleri AÇIK, acil her zaman | 🟡 |
+| K-030 | 2026-12-07 | Panel girişi: argon2id, zorunlu TOTP (RFC 6238, şifreli sır), 10 kurtarma kodu, 5 hatada 15 dk kilit | ✅ |
 
 ---
 
@@ -249,4 +250,12 @@ K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda he
 
 ### K-029 — Bildirim tercihleri 🟡
 KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar günü ve sabah eczane bildirimleri **varsayılan kapalı**; kullanıcının başlattığı hizmetin bildirimleri (randevu hatırlatma, şikayet durumu) **varsayılan açık**; acil durum/afet uyarıları kapatılamaz. İşletim sistemi bildirim izni ayrıca istenir. Belediye ile teyit edilecek.
+
+### K-030 — Panel girişi ayrıntıları ✅
+- **Akış:** `POST /admin/auth/login` (e-posta + parola) → 5 dk'lık *challenge* jetonu → ilk girişte TOTP kurulumu (`totp/setup` → `totp/activate`, 10 kurtarma kodu **bir kez** gösterilir), sonraki girişlerde `totp/verify` (6 haneli kod ya da tek kullanımlık kurtarma kodu). Personel oturumu yalnızca bu yoldan açılır; TOTP atlanamaz.
+- **Parola:** argon2id (OWASP taban: 19 MiB, t=2, p=1). Politika (NIST 800-63B): en az 12, en çok 128 karakter; 16'dan kısaysa en az 3 karakter sınıfı; yaygın parolalar (Türkçe dahil kısa liste) ve e-posta/ad içeren parolalar reddedilir; zorunlu periyodik değişim yok. Parola değişince tüm panel oturumları ve açık challenge'lar düşer.
+- **TOTP:** RFC 6238 (SHA-1, 6 hane, 30 sn, ±1 adım sapma), bağımlılıksız uygulama + RFC test vektörleri. Sır AES-256-GCM ile şifreli (`TOTP_ENCRYPTION_KEY`, secret manager'da); her kod adımı **bir kez** kabul edilir (atomik `totp_last_step`). Kurtarma kodları HMAC ile hash'li.
+- **Kaba kuvvet:** hesap başına 5 hatalı deneme (parola ya da kod) → 15 dk kilit (tek SQL ifadesiyle atomik sayaç); IP başına 15 dk'da 30 giriş isteği (şimdilik süreç içi sayaç, Redis gelince ortak sınırlayıcıya taşınır — K-006). Bilinmeyen e-posta ile yanlış parola aynı yanıtı ve aynı süreyi alır.
+- **Oturum:** personel erişim jetonu 10 dk, yenileme jetonu 12 saat (`STAFF_*_TTL`); yenileme jetonu tablosunda `audience` sütunu var, vatandaş ve personel jetonları birbirinin uçlarında dönmez. Panel (Next.js) yenileme jetonunu yalnızca sunucu tarafında, httpOnly çerezde tutmalı.
+- **İlk yönetici:** `npm run staff:create -w apps/api` (parola ortam değişkeninden). Diğer hesaplar panelden açılacak (kullanıcı yönetimi dilimi).
 

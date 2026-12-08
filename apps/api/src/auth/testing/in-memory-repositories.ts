@@ -6,6 +6,7 @@ import {
   OtpRepository,
   RefreshTokenRecord,
   RefreshTokenRepository,
+  SessionAudience,
   UserRepository,
 } from '../auth.repositories';
 import { AuthConfig, AuthUser, DeviceInfo } from '../auth.types';
@@ -92,6 +93,7 @@ export class InMemoryRefreshTokenRepository extends RefreshTokenRepository {
     userId: string;
     deviceId: string | null;
     familyId: string;
+    audience: SessionAudience;
     tokenHash: string;
     expiresAt: Date;
   }): Promise<RefreshTokenRecord> {
@@ -116,6 +118,17 @@ export class InMemoryRefreshTokenRepository extends RefreshTokenRepository {
     let n = 0;
     for (const r of this.rows) {
       if (r.familyId === familyId && !r.revokedAt) {
+        r.revokedAt = at;
+        n += 1;
+      }
+    }
+    return Promise.resolve(n);
+  }
+
+  revokeAllForUser(userId: string, audience: SessionAudience, at: Date, exceptFamilyId?: string): Promise<number> {
+    let n = 0;
+    for (const r of this.rows) {
+      if (r.userId === userId && r.audience === audience && !r.revokedAt && r.familyId !== exceptFamilyId) {
         r.revokedAt = at;
         n += 1;
       }
@@ -201,4 +214,6 @@ export const TEST_AUTH_CONFIG: AuthConfig = {
   accessTokenTtlSeconds: 900,
   refreshTokenTtlDays: 30,
   kvkkNoticeVersion: '1.0',
+  staffAccessTokenTtlSeconds: 600,
+  staffRefreshTokenTtlHours: 12,
 };

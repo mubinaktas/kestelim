@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { RefreshTokenRecord, RefreshTokenRepository } from '../auth.repositories';
+import { RefreshTokenRecord, RefreshTokenRepository, SessionAudience } from '../auth.repositories';
 
 @Injectable()
 export class PrismaRefreshTokenRepository extends RefreshTokenRepository {
@@ -12,6 +12,7 @@ export class PrismaRefreshTokenRepository extends RefreshTokenRepository {
     userId: string;
     deviceId: string | null;
     familyId: string;
+    audience: SessionAudience;
     tokenHash: string;
     expiresAt: Date;
   }): Promise<RefreshTokenRecord> {
@@ -33,6 +34,14 @@ export class PrismaRefreshTokenRepository extends RefreshTokenRepository {
   async revokeFamily(familyId: string, at: Date): Promise<number> {
     const { count } = await this.prisma.refreshToken.updateMany({
       where: { familyId, revokedAt: null },
+      data: { revokedAt: at },
+    });
+    return count;
+  }
+
+  async revokeAllForUser(userId: string, audience: SessionAudience, at: Date, exceptFamilyId?: string): Promise<number> {
+    const { count } = await this.prisma.refreshToken.updateMany({
+      where: { userId, audience, revokedAt: null, ...(exceptFamilyId ? { NOT: { familyId: exceptFamilyId } } : {}) },
       data: { revokedAt: at },
     });
     return count;

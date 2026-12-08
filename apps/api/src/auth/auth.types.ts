@@ -40,6 +40,9 @@ export interface AuthConfig {
   refreshTokenTtlDays: number;
   /** Current KVKK notice version (KVKK_NOTICE_VERSION). */
   kvkkNoticeVersion: string;
+  /** Panel sessions are short (CLAUDE.md §8.2). */
+  staffAccessTokenTtlSeconds: number;
+  staffRefreshTokenTtlHours: number;
 }
 
 export const AUTH_CONFIG = Symbol('AUTH_CONFIG');

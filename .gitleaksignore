@@ -1,0 +1,2 @@
+# False positives only (test fixtures). Format: <commit>:<file>:<rule>:<line>
+9e1aa0c15df6eb655f591d871665934e2de9e630:apps/api/src/staff-auth/staff-auth.service.spec.ts:generic-api-key:200

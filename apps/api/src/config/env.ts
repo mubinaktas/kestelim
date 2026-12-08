@@ -35,6 +35,12 @@ export const envSchema = z
     OTP_MAX_PER_IP_PER_HOUR: z.coerce.number().int().positive().default(20),
     ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+    STAFF_ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(600),
+    STAFF_REFRESH_TOKEN_TTL_HOURS: z.coerce.number().int().positive().default(12),
+    /** Encrypts staff TOTP secrets at rest (AES-256-GCM, key = SHA-256 of this value). */
+    TOTP_ENCRYPTION_KEY: secret,
+    /** Issuer label shown in authenticator apps. */
+    TOTP_ISSUER: z.string().min(1).max(40).default('KESTELIM Panel'),
     /** Current KVKK notice (aydınlatma metni) version; bumping it asks every user to re-accept. */
     KVKK_NOTICE_VERSION: z
       .string()
