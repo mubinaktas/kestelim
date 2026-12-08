@@ -521,3 +521,19 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-100 — Yetki envanteri ve IDOR taraması ✅
+CLAUDE.md §10.2 ("A, B'nin kaydını görebilir mi?") için iki katmanlı test:
+- **Rota envanteri** (`apps/api/src/authz/route-inventory.spec.ts`): kaynak ağacındaki tüm controller'lar taranır; her rotanın
+  yetki kararı bilinçli olmalıdır. Herkese açık rotalar elle yazılmış bir listededir (liste eskirse de test kırılır); yalnızca
+  okuma (GET) ve giriş adımları açık olabilir. `/admin/*` yalnızca personel jetonu, diğerleri yalnızca vatandaş jetonu alır.
+  `:unitId` içeren personel rotaları birim kapsamını korumada (guard) denetler. Rol adı vermeyen personel rotaları yalnızca
+  kişinin kendi panel hesabı uçlarıdır. Henüz main'de olmayan dalların açık rotaları (`feat/library-events`) "bekleyen" listededir.
+- **IDOR e2e** (`apps/api/src/authz/idor.int.spec.ts`, gerçek PostgreSQL): modül testlerinde uçtan uca kapsanmayan uçlar —
+  vatandaş şikayetine yazma uçları (ek bilgi, puan, yeniden açma, fotoğraf), panelde başka birimin şikayeti (görme, atama, durum,
+  yanıt, not, öncelik, moderasyon, birleştirme, gelen kutusu, rapor ve CSV), başka birimin yanıt şablonu, hizmet şablonu,
+  slot üretimi, telefonla randevu, kütüphane masası ve personel yönetimi.
+- Kural: başkasının kaydı **404** (kimlik yoklanamasın), başka birimin birim rotası **403** (guard, aramadan önce reddeder);
+  yalnızca yöneticiye açık işlemler düz personeli rolden ötürü her kimlik için aynı **403** ile reddeder (yoklama yok).
+- Bulgu: açık bir IDOR bulunmadı. `PATCH /admin/units/:unitId` yalnızca yöneticilere açıktı ama birim kapsamı guard'da
+  yoktu; tutarlılık için eklendi (ADMIN/SUPER_ADMIN tüm birimlere erişir, davranış değişmez).
