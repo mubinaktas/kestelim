@@ -1,5 +1,32 @@
 package app.kestelim.feature.complaint
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import app.kestelim.core.photo.PhotoRules
+import app.kestelim.core.photo.rememberPhotoPicker
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.decodeToImageBitmap
+import app.kestelim.resources.complaint_photo_item
+import app.kestelim.resources.complaint_photo_remove
+import app.kestelim.resources.complaint_photos_camera
+import app.kestelim.resources.complaint_photos_count
+import app.kestelim.resources.complaint_photos_denied
+import app.kestelim.resources.complaint_photos_gallery
+import app.kestelim.resources.complaint_photos_hint
+import app.kestelim.resources.complaint_photos_limit
+import app.kestelim.resources.complaint_photos_no_camera
+import app.kestelim.resources.complaint_photos_not_saved
+import app.kestelim.resources.complaint_photos_some_failed
+import app.kestelim.resources.complaint_photos_title
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -183,6 +210,9 @@ fun ComplaintFormScreen(
                         body = stringResource(Res.string.complaint_sent_body, state.sentTrackingNo!!),
                         tone = StatusTone.SUCCESS,
                     )
+                    if (state.photosNotSaved) {
+                        InfoBanner(title = stringResource(Res.string.complaint_photos_not_saved), tone = StatusTone.WARNING)
+                    }
                     PrimaryButton(text = stringResource(Res.string.nav_complaints), onClick = onBack, modifier = Modifier.fillMaxWidth())
                 }
                 state.queued -> {
@@ -257,6 +287,7 @@ private fun Form(state: ComplaintFormUiState, viewModel: ComplaintFormViewModel,
         modifier = Modifier.fillMaxWidth(),
     )
     LocationSection(state, viewModel)
+    PhotoSection(state, viewModel)
     SimilarSection(state, viewModel)
     state.problem?.let { problem ->
         val text = when (problem) {
@@ -352,6 +383,75 @@ private fun LocationSection(state: ComplaintFormUiState, viewModel: ComplaintFor
         }
     }
 }
+
+/** Up to five photos from the gallery or camera, resized and without EXIF on the phone (CLAUDE.md §6.4, K-068). */
+@Composable
+private fun PhotoSection(state: ComplaintFormUiState, viewModel: ComplaintFormViewModel) {
+    val picker = rememberPhotoPicker()
+    SectionHeader(stringResource(Res.string.complaint_photos_title))
+    Text(stringResource(Res.string.complaint_photos_hint, PhotoRules.MAX_PHOTOS), style = MaterialTheme.typography.bodyMedium)
+    if (state.photos.isNotEmpty()) {
+        Text(
+            stringResource(Res.string.complaint_photos_count, state.photos.size, PhotoRules.MAX_PHOTOS),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            state.photos.forEachIndexed { index, photo -> PhotoThumb(photo, index + 1) { viewModel.removePhoto(photo.id) } }
+        }
+    }
+    val canAdd = state.photoSlotsLeft > 0 && !state.isPickingPhoto
+    SecondaryButton(
+        text = stringResource(Res.string.complaint_photos_gallery),
+        icon = Icons.Filled.Add,
+        onClick = { viewModel.pickPhotos(picker) },
+        enabled = canAdd,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    SecondaryButton(
+        text = stringResource(Res.string.complaint_photos_camera),
+        onClick = { viewModel.takePhoto(picker) },
+        enabled = canAdd,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    if (state.isPickingPhoto) LoadingState(Modifier.heightIn(max = Sizes.buttonHeight))
+    state.photoNotice?.let { notice ->
+        val text = when (notice) {
+            PhotoNotice.DENIED -> stringResource(Res.string.complaint_photos_denied)
+            PhotoNotice.NO_CAMERA -> stringResource(Res.string.complaint_photos_no_camera)
+            PhotoNotice.SOME_FAILED -> stringResource(Res.string.complaint_photos_some_failed)
+            PhotoNotice.LIMIT -> stringResource(Res.string.complaint_photos_limit, PhotoRules.MAX_PHOTOS)
+        }
+        InfoBanner(title = text, tone = StatusTone.INFO)
+    }
+}
+
+@OptIn(ExperimentalResourceApi::class)
+@Composable
+private fun PhotoThumb(photo: PhotoAttachment, number: Int, onRemove: () -> Unit) {
+    val bitmap = remember(photo.id) { runCatching { photo.jpeg.decodeToImageBitmap() }.getOrNull() }
+    val label = stringResource(Res.string.complaint_photo_item, number)
+    Box(modifier = Modifier.size(PHOTO_THUMB)) {
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap,
+                contentDescription = label,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.medium),
+            )
+        } else {
+            Surface(modifier = Modifier.fillMaxSize(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
+                Box(contentAlignment = Alignment.Center) { Text(label, style = MaterialTheme.typography.bodySmall) }
+            }
+        }
+        // 48 dp touch target in the corner (CLAUDE.md §9).
+        FilledTonalIconButton(onClick = onRemove, modifier = Modifier.align(Alignment.TopEnd).size(Sizes.minTouchTarget)) {
+            Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.complaint_photo_remove, number))
+        }
+    }
+}
+
+private val PHOTO_THUMB = 104.dp
 
 /** "Benzer bir bildirim var, sen de 'Ben de yaşıyorum' diyebilirsin" (CLAUDE.md §6.4). */
 @Composable

@@ -37,6 +37,8 @@
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Şikayetinize sorunu gösteren bir fotoğraf eklemek için kamera yalnızca siz istediğinizde açılır. Fotoğraftaki konum ve cihaz bilgileri gönderilmeden önce silinir.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Şikayetinizin yerini belediyeye iletmek ve yakındaki benzer bildirimleri göstermek için konumunuz yalnızca siz istediğinizde kullanılır.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

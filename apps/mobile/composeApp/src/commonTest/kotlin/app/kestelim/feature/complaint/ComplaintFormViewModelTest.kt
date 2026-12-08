@@ -1,5 +1,9 @@
 package app.kestelim.feature.complaint
 
+import app.kestelim.core.photo.PhotoPickResult
+import app.kestelim.core.photo.PhotoPicker
+import app.kestelim.core.photo.PhotoRules
+import app.kestelim.core.photo.TestJpeg
 import app.kestelim.data.cache.CachedResult
 import app.kestelim.data.complaint.CategoryDto
 import app.kestelim.data.complaint.CategoryListDto
@@ -23,6 +27,8 @@ import app.kestelim.data.remote.ApiResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertNull
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -40,13 +46,15 @@ internal fun detailDto(trackingNo: String = "KST-2026-000123", status: String = 
 
 internal open class FakeComplaintRepository : ComplaintRepository {
     val submissions = mutableListOf<Pair<CreateComplaintBody, String>>()
+    val submittedPhotos = mutableListOf<List<ByteArray>>()
     var outcome: SubmitOutcome = SubmitOutcome.Sent(detailDto())
     val outbox = mutableListOf<PendingComplaint>()
     var flushSends = false
 
     override suspend fun categories() = CachedResult(CategoryListDto("[ÖRNEK] Acil durumda 112", listOf(LIGHTING, ELECTRICITY)), null, null)
-    override suspend fun submit(body: CreateComplaintBody, key: String): SubmitOutcome {
+    override suspend fun submit(body: CreateComplaintBody, key: String, photos: List<ByteArray>): SubmitOutcome {
         submissions += body to key
+        submittedPhotos += photos
         return outcome
     }
     override fun pending(): List<PendingComplaint> = outbox.toList()
@@ -196,6 +204,82 @@ class ComplaintFormViewModelTest {
 
         assertTrue(vm.state.value.similar.isEmpty())
         assertEquals(null, vm.state.value.location)
+    }
+
+    private class FakePhotoPicker(var next: PhotoPickResult) : PhotoPicker {
+        val galleryRequests = mutableListOf<Int>()
+        override suspend fun pickFromGallery(maxCount: Int): PhotoPickResult {
+            galleryRequests += maxCount
+            return next
+        }
+        override suspend fun takePhoto(): PhotoPickResult = next
+    }
+
+    @Test
+    fun photosAreStrippedOfExifAndSentWithTheComplaint() {
+        fill()
+        val picker = FakePhotoPicker(PhotoPickResult.Picked(listOf(TestJpeg.withMetadata(), TestJpeg.clean())))
+
+        vm.pickPhotos(picker)
+        assertEquals(listOf(5), picker.galleryRequests, "asks for as many as are still allowed")
+        assertEquals(2, vm.state.value.photos.size)
+        vm.submit()
+
+        val sent = repo.submittedPhotos.single()
+        assertEquals(2, sent.size)
+        sent.forEach { assertContentEquals(TestJpeg.clean(), it, "no EXIF/GPS leaves the phone") }
+    }
+
+    @Test
+    fun atMostFivePhotosAndTheRestIsSaid() {
+        val picker = FakePhotoPicker(PhotoPickResult.Picked(List(4) { TestJpeg.clean() }))
+        vm.pickPhotos(picker)
+        vm.takePhoto(picker)
+
+        assertEquals(PhotoRules.MAX_PHOTOS, vm.state.value.photos.size)
+        assertEquals(PhotoNotice.LIMIT, vm.state.value.photoNotice)
+
+        vm.pickPhotos(picker)
+        assertEquals(listOf(5), picker.galleryRequests, "no picker opens when the form is full")
+        assertEquals(PhotoNotice.LIMIT, vm.state.value.photoNotice)
+
+        vm.removePhoto(vm.state.value.photos.first().id)
+        assertEquals(4, vm.state.value.photos.size)
+        assertNull(vm.state.value.photoNotice)
+    }
+
+    @Test
+    fun brokenFilesAreLeftOutAndSaid() {
+        vm.pickPhotos(FakePhotoPicker(PhotoPickResult.Picked(listOf("not a jpeg".encodeToByteArray(), TestJpeg.clean()), failed = 1)))
+
+        assertEquals(1, vm.state.value.photos.size)
+        assertEquals(PhotoNotice.SOME_FAILED, vm.state.value.photoNotice)
+    }
+
+    @Test
+    fun deniedCameraKeepsTheFormUsable() {
+        vm.takePhoto(FakePhotoPicker(PhotoPickResult.Denied))
+        assertEquals(PhotoNotice.DENIED, vm.state.value.photoNotice)
+        vm.takePhoto(FakePhotoPicker(PhotoPickResult.Unavailable))
+        assertEquals(PhotoNotice.NO_CAMERA, vm.state.value.photoNotice)
+        vm.pickPhotos(FakePhotoPicker(PhotoPickResult.Cancelled))
+        assertNull(vm.state.value.photoNotice)
+        assertFalse(vm.state.value.isPickingPhoto)
+
+        fill()
+        vm.submit()
+        assertEquals(emptyList(), repo.submittedPhotos.single())
+    }
+
+    @Test
+    fun serverNotStoringThePhotosIsShownWithTheTrackingNumber() {
+        repo.outcome = SubmitOutcome.Sent(detailDto().copy(photoUploadFailed = true))
+        fill()
+        vm.pickPhotos(FakePhotoPicker(PhotoPickResult.Picked(listOf(TestJpeg.clean()))))
+        vm.submit()
+
+        assertEquals("KST-2026-000123", vm.state.value.sentTrackingNo)
+        assertTrue(vm.state.value.photosNotSaved)
     }
 }
 

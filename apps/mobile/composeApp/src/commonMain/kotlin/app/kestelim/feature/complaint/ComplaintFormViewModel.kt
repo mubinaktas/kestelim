@@ -10,6 +10,10 @@ import app.kestelim.data.complaint.SubmitOutcome
 import app.kestelim.core.location.GeoPoint
 import app.kestelim.core.location.LocationProvider
 import app.kestelim.core.location.LocationResult
+import app.kestelim.core.photo.JpegMetadata
+import app.kestelim.core.photo.PhotoPickResult
+import app.kestelim.core.photo.PhotoPicker
+import app.kestelim.core.photo.PhotoRules
 import app.kestelim.data.remote.ApiResult
 import app.kestelim.data.remote.ApiError
 import kotlin.uuid.ExperimentalUuidApi
@@ -47,6 +51,15 @@ enum class ComplaintProblem {
     }
 }
 
+/** A photo ready to send: resized, re-encoded JPEG without metadata (K-068). */
+class PhotoAttachment(val id: Int, val jpeg: ByteArray) {
+    override fun equals(other: Any?) = other is PhotoAttachment && other.id == id
+    override fun hashCode() = id
+}
+
+/** What happened at the last "Fotoğraf ekle" (shown as a short note under the photos). */
+enum class PhotoNotice { DENIED, NO_CAMERA, SOME_FAILED, LIMIT }
+
 data class ComplaintFormUiState(
     val isLoading: Boolean = true,
     val loadError: ApiError? = null,
@@ -66,6 +79,12 @@ data class ComplaintFormUiState(
     val similar: List<SimilarComplaintDto> = emptyList(),
     val supportingId: String? = null,
     val supportError: ApiError? = null,
+    /** At most [PhotoRules.MAX_PHOTOS]; sent with the complaint or queued with it (K-068). */
+    val photos: List<PhotoAttachment> = emptyList(),
+    val isPickingPhoto: Boolean = false,
+    val photoNotice: PhotoNotice? = null,
+    /** The complaint was accepted but the server could not store its photos. */
+    val photosNotSaved: Boolean = false,
     val showErrors: Boolean = false,
     val isSubmitting: Boolean = false,
     val problem: ComplaintProblem? = null,
@@ -82,6 +101,7 @@ data class ComplaintFormUiState(
     /** A category of another agency: the form is replaced by who to call (CLAUDE.md §6.4). */
     val isRedirected: Boolean get() = category?.redirect != null || category?.acceptsSubmissions == false
     val isFinished: Boolean get() = sentTrackingNo != null || queued
+    val photoSlotsLeft: Int get() = PhotoRules.MAX_PHOTOS - photos.size
 }
 
 @OptIn(ExperimentalUuidApi::class)
@@ -169,6 +189,48 @@ class ComplaintFormViewModel(
             }
         }
     }
+    fun pickPhotos(picker: PhotoPicker) = addPhotos { picker.pickFromGallery(_state.value.photoSlotsLeft) }
+
+    fun takePhoto(picker: PhotoPicker) = addPhotos { picker.takePhoto() }
+
+    private fun addPhotos(pick: suspend () -> PhotoPickResult) {
+        val s = _state.value
+        if (s.isPickingPhoto || s.isFinished) return
+        if (s.photoSlotsLeft <= 0) {
+            _state.update { it.copy(photoNotice = PhotoNotice.LIMIT) }
+            return
+        }
+        _state.update { it.copy(isPickingPhoto = true, photoNotice = null) }
+        viewModelScope.launch {
+            val result = pick()
+            _state.update { st ->
+                when (result) {
+                    is PhotoPickResult.Picked -> {
+                        // Defence in depth: platforms re-encode without EXIF; strip again and drop anything that is not a JPEG.
+                        val clean = result.photos.mapNotNull { bytes ->
+                            JpegMetadata.strip(bytes)?.takeIf { it.size <= PhotoRules.SERVER_MAX_BYTES }
+                        }
+                        val room = st.photoSlotsLeft
+                        val added = clean.take(room).map { PhotoAttachment(nextPhotoId++, it) }
+                        val notice = when {
+                            clean.size > room -> PhotoNotice.LIMIT
+                            result.failed > 0 || clean.size < result.photos.size -> PhotoNotice.SOME_FAILED
+                            else -> null
+                        }
+                        st.copy(isPickingPhoto = false, photos = st.photos + added, photoNotice = notice)
+                    }
+                    PhotoPickResult.Cancelled -> st.copy(isPickingPhoto = false)
+                    PhotoPickResult.Denied -> st.copy(isPickingPhoto = false, photoNotice = PhotoNotice.DENIED)
+                    PhotoPickResult.Unavailable -> st.copy(isPickingPhoto = false, photoNotice = PhotoNotice.NO_CAMERA)
+                }
+            }
+        }
+    }
+
+    fun removePhoto(id: Int) = _state.update { st -> st.copy(photos = st.photos.filterNot { it.id == id }, photoNotice = null) }
+
+    private var nextPhotoId = 1
+
     fun onTitle(value: String) = _state.update { it.copy(title = value.take(ComplaintRules.TITLE.last)) }
     fun onDescription(value: String) = _state.update { it.copy(description = value.take(ComplaintRules.DESCRIPTION.last)) }
     fun onAddress(value: String) = _state.update { it.copy(addressText = value.take(ComplaintRules.ADDRESS_MAX)) }
@@ -195,8 +257,14 @@ class ComplaintFormViewModel(
         viewModelScope.launch {
             // A new key per attempt: a network failure keeps this key in the outbox; a refusal means
             // the user will change something, which is a different submission.
-            when (val outcome = repository.submit(body, newKey())) {
-                is SubmitOutcome.Sent -> _state.update { it.copy(isSubmitting = false, sentTrackingNo = outcome.detail.complaint.trackingNo) }
+            when (val outcome = repository.submit(body, newKey(), s.photos.map { it.jpeg })) {
+                is SubmitOutcome.Sent -> _state.update {
+                    it.copy(
+                        isSubmitting = false,
+                        sentTrackingNo = outcome.detail.complaint.trackingNo,
+                        photosNotSaved = outcome.detail.photoUploadFailed,
+                    )
+                }
                 SubmitOutcome.Queued -> _state.update { it.copy(isSubmitting = false, queued = true) }
                 SubmitOutcome.OutboxFull -> _state.update { it.copy(isSubmitting = false, problem = ComplaintProblem.OUTBOX_FULL) }
                 is SubmitOutcome.Rejected -> _state.update {

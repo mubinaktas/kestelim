@@ -28,7 +28,7 @@ data class FlushResult(val sent: List<ComplaintDetailDto>, val stillPending: Int
 
 interface ComplaintRepository {
     suspend fun categories(): CachedResult<CategoryListDto>
-    suspend fun submit(body: CreateComplaintBody, key: String): SubmitOutcome
+    suspend fun submit(body: CreateComplaintBody, key: String, photos: List<ByteArray> = emptyList()): SubmitOutcome
     fun pending(): List<PendingComplaint>
     fun discardPending(key: String)
 
@@ -56,12 +56,12 @@ class NetworkComplaintRepository(
     override suspend fun categories() =
         cache.fetchOrCached(CATEGORIES, CategoryListDto.serializer(), clock) { apiCall { api.categories() } }
 
-    override suspend fun submit(body: CreateComplaintBody, key: String): SubmitOutcome = sendMutex.withLock {
-        when (val r = apiCall { api.submit(body, key) }) {
+    override suspend fun submit(body: CreateComplaintBody, key: String, photos: List<ByteArray>): SubmitOutcome = sendMutex.withLock {
+        when (val r = apiCall { api.submit(body, key, photos) }) {
             is ApiResult.Success -> SubmitOutcome.Sent(r.value)
             is ApiResult.Failure -> when {
                 r.error.kind == ApiError.Kind.NETWORK ->
-                    if (outbox.add(PendingComplaint(key, body, clock.now().toEpochMilliseconds()))) SubmitOutcome.Queued else SubmitOutcome.OutboxFull
+                    if (outbox.add(PendingComplaint(key, body, clock.now().toEpochMilliseconds()), photos)) SubmitOutcome.Queued else SubmitOutcome.OutboxFull
                 else -> SubmitOutcome.Rejected(r.error)
             }
         }
@@ -74,7 +74,7 @@ class NetworkComplaintRepository(
     override suspend fun flushPending(): FlushResult = sendMutex.withLock {
         val sent = mutableListOf<ComplaintDetailDto>()
         for (item in outbox.all().filter { it.rejectedCode == null }) {
-            when (val r = apiCall { api.submit(item.body, item.key) }) {
+            when (val r = apiCall { api.submit(item.body, item.key, outbox.photosOf(item)) }) {
                 is ApiResult.Success -> {
                     outbox.remove(item.key)
                     sent += r.value

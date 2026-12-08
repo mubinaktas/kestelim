@@ -7,6 +7,7 @@ import app.kestelim.data.appointment.AppointmentRepository
 import app.kestelim.data.appointment.NetworkAppointmentRepository
 import app.kestelim.data.auth.AuthRepository
 import app.kestelim.data.complaint.ComplaintApi
+import app.kestelim.core.photo.BlobStore
 import app.kestelim.data.complaint.ComplaintOutbox
 import app.kestelim.data.complaint.ComplaintRepository
 import app.kestelim.data.complaint.NetworkComplaintRepository
@@ -47,11 +48,13 @@ class AppContainer(
     secureStore: KeyValueStore,
     prefsStore: KeyValueStore,
     platformInfo: PlatformInfo,
+    /** App-private, not backed up: photos of complaints waiting to be sent (K-068). */
+    complaintPhotoStore: BlobStore,
 ) {
     private val installation = InstallationIdProvider(prefsStore)
 
     /** Complaints that could not be sent yet; secure store, cleared on logout (K-064). */
-    private val complaintOutbox = ComplaintOutbox(secureStore)
+    private val complaintOutbox = ComplaintOutbox(secureStore, complaintPhotoStore)
 
     val tokenStore: TokenStore = SecureTokenStore(secureStore, startFresh = installation.isFreshInstall)
 
