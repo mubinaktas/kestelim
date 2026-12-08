@@ -177,6 +177,8 @@ export class CitizenComplaintDto {
   @ApiProperty({ format: 'date-time' }) updatedAt!: Date;
   @ApiProperty({ nullable: true, type: String, format: 'date-time' }) resolvedAt!: Date | null;
   @ApiProperty({ nullable: true, type: String, format: 'date-time' }) closedAt!: Date | null;
+  @ApiProperty({ description: 'Son açılıştan beri bildirim gönderilen bir değişiklik var (uygulama içi "yeni" işareti)' })
+  hasUpdate!: boolean;
 }
 
 export class CitizenComplaintPageDto {

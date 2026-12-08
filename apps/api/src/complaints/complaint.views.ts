@@ -71,6 +71,8 @@ export interface CitizenComplaintView {
   updatedAt: Date;
   resolvedAt: Date | null;
   closedAt: Date | null;
+  /** Something changed since the citizen last opened it (in-app notification mark, K-082). */
+  hasUpdate: boolean;
 }
 
 export function citizenComplaintView(c: ComplaintRecord): CitizenComplaintView {
@@ -95,7 +97,12 @@ export function citizenComplaintView(c: ComplaintRecord): CitizenComplaintView {
     updatedAt: c.updatedAt,
     resolvedAt: c.resolvedAt,
     closedAt: c.closedAt,
+    hasUpdate: hasCitizenUpdate(c),
   };
+}
+
+export function hasCitizenUpdate(c: Pick<ComplaintRecord, 'citizenUpdateAt' | 'citizenSeenAt'>): boolean {
+  return c.citizenUpdateAt !== null && (c.citizenSeenAt === null || c.citizenUpdateAt > c.citizenSeenAt);
 }
 
 export interface CitizenEventView {

@@ -24,4 +24,28 @@ export const PUSH_TR = {
     title: 'Randevunuz oluşturuldu',
     body: `${service} için ${TIME.format(startsAt)} randevunuz belediye tarafından oluşturuldu.`,
   }),
+  complaintStatus: (trackingNo: string, label: string, hint: string) => ({
+    title: 'Bildiriminiz güncellendi',
+    body: `${trackingNo} numaralı bildiriminizin durumu: ${label}. ${hint}`,
+  }),
+  complaintReply: (trackingNo: string) => ({
+    title: 'Belediyeden yanıt var',
+    body: `${trackingNo} numaralı bildiriminize yanıt yazıldı. Okumak için dokunun.`,
+  }),
+  complaintMerged: (trackingNo: string) => ({
+    title: 'Bildiriminiz birleştirildi',
+    body: `${trackingNo} numaralı bildiriminiz aynı sorunla ilgili başka bir bildirimle birleştirildi. Ayrıntılar uygulamada.`,
+  }),
 };
+
+/** Citizen-facing complaint status names in pushes (same wording as the app's timeline). */
+export const COMPLAINT_STATUS_TR = {
+  RECEIVED: { label: 'Alındı', hint: 'Ayrıntılar uygulamada.' },
+  TRIAGED: { label: 'İnceleniyor', hint: 'Ayrıntılar uygulamada.' },
+  ASSIGNED: { label: 'İlgili birime iletildi', hint: 'Ayrıntılar uygulamada.' },
+  IN_PROGRESS: { label: 'Üzerinde çalışılıyor', hint: 'Ayrıntılar uygulamada.' },
+  RESOLVED: { label: 'Çözüldü', hint: 'Sorun gerçekten çözüldüyse puan verebilir, çözülmediyse yeniden açabilirsiniz.' },
+  CLOSED: { label: 'Kapatıldı', hint: 'Ayrıntılar uygulamada.' },
+  REJECTED: { label: 'İşleme alınamadı', hint: 'Nedeni uygulamada yazıyor.' },
+  REOPENED: { label: 'Yeniden açıldı', hint: 'Ayrıntılar uygulamada.' },
+} as const;
