@@ -61,6 +61,11 @@
     <string name="kvkk_update_app">Aydınlatma metni güncellendi. Lütfen uygulamayı güncelleyip yeni metni okuyun.</string>
 
     <!-- Notification preferences (K-029: informational topics are off until turned on) -->
+    <string name="display_title">Görünüm</string>
+    <string name="display_large_text">Büyük yazı</string>
+    <string name="display_large_text_note">Yazılar telefonunuzun yazı boyutu ayarının da üzerine büyütülür.</string>
+    <string name="display_senior_mode">Kolay kullanım (yaşlı modu)</string>
+    <string name="display_senior_mode_note">Ana sayfa dört büyük düğmeyle açılır: Randevu, Şikayet, Nöbetçi eczane, Pazar yeri.</string>
     <string name="notif_title">Bildirimler</string>
     <string name="notif_appointments">Randevu hatırlatmaları</string>
     <string name="notif_complaints">Şikayetimdeki gelişmeler</string>

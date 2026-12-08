@@ -1,5 +1,11 @@
 package app.kestelim.feature.profile
 
+import app.kestelim.data.settings.DisplayPrefs
+import app.kestelim.resources.display_large_text
+import app.kestelim.resources.display_large_text_note
+import app.kestelim.resources.display_senior_mode
+import app.kestelim.resources.display_senior_mode_note
+import app.kestelim.resources.display_title
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -103,6 +109,9 @@ fun ProfileScreen(
     onLoginClick: () -> Unit,
     onCallAlternative: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    display: DisplayPrefs = DisplayPrefs(),
+    onLargeText: (Boolean) -> Unit = {},
+    onSeniorMode: (Boolean) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -146,6 +155,7 @@ fun ProfileScreen(
                 ReadNoticeAgain()
             }
         }
+        DisplaySection(display, onLargeText, onSeniorMode)
         // Positioning rule: never look like the municipality's official app (CLAUDE.md §7, §12).
         Text(
             stringResource(Res.string.independent_app_notice),
@@ -153,6 +163,24 @@ fun ProfileScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/** "Görünüm": usable without login, stored on the phone (CLAUDE.md §9, K-092). */
+@Composable
+private fun DisplaySection(display: DisplayPrefs, onLargeText: (Boolean) -> Unit, onSeniorMode: (Boolean) -> Unit) {
+    SectionHeader(stringResource(Res.string.display_title))
+    SwitchRow(stringResource(Res.string.display_large_text), checked = display.largeText, onChange = onLargeText)
+    Text(
+        stringResource(Res.string.display_large_text_note),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    SwitchRow(stringResource(Res.string.display_senior_mode), checked = display.seniorMode, onChange = onSeniorMode)
+    Text(
+        stringResource(Res.string.display_senior_mode_note),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable

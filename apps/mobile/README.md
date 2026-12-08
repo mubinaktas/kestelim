@@ -71,6 +71,9 @@ Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama g
 | Duyurular | `GET /announcements`, `/announcements/{id}` | ilk sayfa |
 | Profil | `/me`, `/me/kvkk-consent`, `/me/notification-settings`, `DELETE /me` | — (giriş gerekir) |
 
+**Görünüm (K-092):** Profil → Görünüm'de "Büyük yazı" (sistem yazı boyutunun üzerine ×1,3, en çok %200) ve
+"Kolay kullanım (yaşlı modu)" (ana sayfada dört büyük düğme). Girişsiz çalışır, yalnızca telefonda saklanır.
+
 Uç henüz sunucuda yoksa ekran "Tekrar dene" + "Telefonla ulaşın" gösterir; sahte veri yoktur. Testlerdeki örnek veriler `[ÖRNEK]` etiketlidir.
 
 Kullanıcıya görünen metinler kodda yazılmaz; yalnızca `composeResources/values/strings.xml` içindedir (CLAUDE.md §0.7).

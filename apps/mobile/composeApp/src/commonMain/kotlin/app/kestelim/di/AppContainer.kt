@@ -35,6 +35,7 @@ import app.kestelim.data.pharmacy.PharmacyApi
 import app.kestelim.data.pharmacy.PharmacyRepository
 import app.kestelim.data.storage.KeyValueStore
 import io.ktor.client.engine.HttpClientEngine
+import app.kestelim.data.settings.DisplaySettings
 import kotlin.time.Clock
 
 /**
@@ -72,6 +73,9 @@ class AppContainer(
     )
 
     val clock: Clock = Clock.System
+
+    /** "Büyük yazı" and "Yaşlı modu" (K-092); work without login. */
+    val displaySettings = DisplaySettings(prefsStore)
 
     /** Offline copies of public lists (pharmacies, markets, numbers); see docs/KARARLAR.md K-060. */
     private val cache = JsonCache(prefsStore, clock)

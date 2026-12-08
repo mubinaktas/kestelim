@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -129,7 +130,9 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(TopLevelDestination.HOME.route) {
+                val display by container.displaySettings.state.collectAsStateWithLifecycle()
                 HomeScreen(
+                    seniorMode = display.seniorMode,
                     viewModel = viewModel { HomeViewModel(container.homeRepository, container.clock) },
                     onQuickAction = { action -> navController.openQuickAction(action) },
                     onOpenAnnouncement = { id -> navController.navigate("announcement/$id") },
@@ -256,7 +259,11 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(TopLevelDestination.PROFILE.route) {
+                val display by container.displaySettings.state.collectAsStateWithLifecycle()
                 ProfileScreen(
+                    display = display,
+                    onLargeText = container.displaySettings::setLargeText,
+                    onSeniorMode = container.displaySettings::setSeniorMode,
                     viewModel = viewModel {
                         ProfileViewModel(
                             tokenStore = container.tokenStore,

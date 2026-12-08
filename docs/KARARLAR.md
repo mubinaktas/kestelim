@@ -47,6 +47,7 @@
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
+| K-092 | 2026-12-08 | Mobil "Büyük yazı" (sistem ölçeğine ×1,3, en çok %200) ve "Yaşlı modu" (4 büyük düğme), girişsiz | 🟡 |
 
 ---
 
@@ -521,3 +522,13 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-092 — Mobil "Büyük yazı" ve "Yaşlı modu" (§9) 🟡
+- Profil → **Görünüm** bölümü girişsiz de görünür; seçimler yalnızca telefonda (anahtar-değer deposu) tutulur, sunucuya gitmez.
+- **Büyük yazı:** sistem yazı ölçeği (Android yazı boyutu / iOS Dynamic Type) her zaman uygulanır; bu seçenek onu ×1,3 büyütür.
+  Birleşik ölçek en çok %200 (CLAUDE.md §14 test üst sınırı); kullanıcının sistemde seçtiği daha büyük ölçek asla küçültülmez.
+- **Yaşlı modu:** ana sayfa manzara galerisi ve küçük kutucuklar olmadan, en üstte dört tam genişlikte düğmeyle açılır
+  (Randevu, Şikayet, Nöbetçi eczane, Pazar yeri; 88 dp yükseklik, başlık boyu yazı). Acil duyurular ve "Bugün" kartı yerinde kalır.
+- Erişilebilirlik denetimi (TalkBack/VoiceOver, %200 ve en büyük Dynamic Type ile gerçek cihazda gezinti) Faz 4 kabulü için
+  ayrıca yapılacak (`TODO`: cihaz/emülatör ve Mac gerekir, K-022); bu iş yalnızca ayarları ve düzeni getirir.
+- Harita/POI ve etkinlikler ekranları API'de `/poi` ve `/events` ucu olmadığından yapılmadı (uydurma uç/veri yok); uçlar gelince eklenecek.

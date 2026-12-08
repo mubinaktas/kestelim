@@ -1,5 +1,6 @@
 package app.kestelim.feature.home
 
+import androidx.compose.material3.Button
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -108,6 +109,8 @@ fun HomeScreen(
     onQuickAction: (QuickAction) -> Unit,
     onOpenAnnouncement: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /** "Yaşlı modu" (CLAUDE.md §9, K-092): four large buttons first, no photo gallery or small tiles. */
+    seniorMode: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
@@ -121,11 +124,12 @@ fun HomeScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
     ) {
-        HeroGallery()
+        if (!seniorMode) HeroGallery()
         Column(
             modifier = Modifier.padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.l),
         ) {
+            if (seniorMode) SeniorButtons(onQuickAction)
             state.urgent.forEach { a ->
                 InfoBanner(
                     title = a.title,
@@ -159,8 +163,10 @@ fun HomeScreen(
                 )
             }
 
-            SectionHeader(stringResource(Res.string.home_quick_actions))
-            QuickActionGrid(onQuickAction)
+            if (!seniorMode) {
+                SectionHeader(stringResource(Res.string.home_quick_actions))
+                QuickActionGrid(onQuickAction)
+            }
         }
     }
 }
@@ -290,6 +296,31 @@ private fun QuickActionGrid(onQuickAction: (QuickAction) -> Unit) {
         }
     }
 }
+
+/** The four things most people come for, as full-width buttons with large text and icons. */
+internal val SENIOR_ACTIONS = listOf(QuickAction.APPOINTMENT, QuickAction.COMPLAINT, QuickAction.PHARMACY, QuickAction.MARKET)
+
+@Composable
+private fun SeniorButtons(onQuickAction: (QuickAction) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        SENIOR_ACTIONS.forEach { action ->
+            Button(
+                onClick = { onQuickAction(action) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = SENIOR_BUTTON_HEIGHT),
+                shape = MaterialTheme.shapes.large,
+            ) {
+                Icon(action.icon, contentDescription = null, modifier = Modifier.size(Sizes.iconLarge))
+                Text(
+                    text = stringResource(action.label),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(start = Spacing.m),
+                )
+            }
+        }
+    }
+}
+
+private val SENIOR_BUTTON_HEIGHT = 88.dp
 
 @Composable
 private fun QuickActionTile(action: QuickAction, onClick: () -> Unit, modifier: Modifier = Modifier) {

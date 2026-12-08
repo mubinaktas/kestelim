@@ -1,5 +1,8 @@
 package app.kestelim.ui.theme
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import app.kestelim.data.settings.DisplaySettings
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -103,9 +106,16 @@ private val KestelimShapes = Shapes(
 @Composable
 fun KestelimTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    largeText: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalStatusColors provides if (darkTheme) DarkStatusColors else LightStatusColors) {
+    // System font size (Android font scale / iOS Dynamic Type) is always honoured; "Büyük yazı" adds to it (K-092).
+    val density = LocalDensity.current
+    val scaled = Density(density.density, DisplaySettings.fontScale(density.fontScale, largeText))
+    CompositionLocalProvider(
+        LocalStatusColors provides if (darkTheme) DarkStatusColors else LightStatusColors,
+        LocalDensity provides scaled,
+    ) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
             typography = KestelimTypography,

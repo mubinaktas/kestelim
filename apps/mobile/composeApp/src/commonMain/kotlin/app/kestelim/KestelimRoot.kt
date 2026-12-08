@@ -1,5 +1,7 @@
 package app.kestelim
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import app.kestelim.di.AppContainer
@@ -11,7 +13,8 @@ import app.kestelim.ui.theme.KestelimTheme
 @Composable
 fun KestelimRoot(container: AppContainer) {
     CompositionLocalProvider(LocalAppContainer provides container) {
-        KestelimTheme {
+        val display by container.displaySettings.state.collectAsState()
+        KestelimTheme(largeText = display.largeText) {
             KestelimApp()
         }
     }
