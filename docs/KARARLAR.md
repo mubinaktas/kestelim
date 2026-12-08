@@ -47,6 +47,7 @@
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
+| K-066 | 2026-12-08 | Takvime ekle: sistemin etkinlik ekranı, takvim okuma izni yok | ✅ |
 
 ---
 
@@ -521,3 +522,13 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-066 — "Takvime ekle": sistemin kendi etkinlik ekranı ✅
+CLAUDE.md §6.3 "Takvime ekle (.ics)". Uygulama .ics dosyası indirip açmak yerine randevu bilgileriyle doldurulmuş **sistem
+etkinlik ekranını** açar; kullanıcı orada kaydeder:
+- Android: `Intent.ACTION_INSERT` (`CalendarContract`) — takvim izni gerekmez; takvim uygulaması yoksa uyarı gösterilir.
+- iOS: `EKEventEditViewController`, 2 saat önce alarm. iOS 17+ bu ekran için izin istemez; iOS 15–16'da yalnızca bu ekrandan
+  önce erişim sorulur (`NSCalendarsUsageDescription`). Uygulama takvimdeki kayıtları okumaz.
+- Etkinlik: "Randevu: {hizmet}", birim + adres, randevu kodu ve gerekli belgeler. Sunucudaki `GET /appointments/{id}/calendar.ics`
+  ucu değişmedi (web/e-posta için kullanılabilir).
+- Gerekçe: oturum gerektiren dosya indirme + paylaşım sayfası yerine tek dokunuş; ek izin ve dosya saklama yok.

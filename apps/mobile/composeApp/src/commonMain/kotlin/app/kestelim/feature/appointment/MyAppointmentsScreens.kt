@@ -11,6 +11,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import app.kestelim.core.calendar.rememberCalendarLauncher
+import app.kestelim.resources.appt_calendar_add
+import app.kestelim.resources.appt_calendar_code
+import app.kestelim.resources.appt_calendar_failed
+import app.kestelim.resources.appt_calendar_title
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -151,6 +162,7 @@ fun AppointmentDetailScreen(
                 if (a.status == AppointmentStatus.BOOKED) {
                     AppointmentCodeCard(a.code)
                     AppointmentQr(a.qrPayload)
+                    AddToCalendar(a)
                 }
                 Text(a.serviceName, style = MaterialTheme.typography.headlineSmall)
                 Text(whenText(a.startsAt), style = MaterialTheme.typography.titleMedium)
@@ -221,4 +233,22 @@ fun AppointmentDetailScreen(
             },
         )
     }
+}
+
+/** "Takvime ekle" (CLAUDE.md §6.3): the system calendar's own screen, filled in (K-066). */
+@Composable
+private fun AddToCalendar(a: Appointment) {
+    val launcher = rememberCalendarLauncher()
+    val scope = rememberCoroutineScope()
+    var failed by remember { mutableStateOf(false) }
+    val title = stringResource(Res.string.appt_calendar_title, a.serviceName)
+    val codeLine = stringResource(Res.string.appt_calendar_code, a.code)
+    val documents = stringResource(Res.string.booking_documents)
+    SecondaryButton(
+        text = stringResource(Res.string.appt_calendar_add),
+        icon = Icons.Filled.DateRange,
+        onClick = { scope.launch { failed = !launcher.add(a.toCalendarEvent(title, codeLine, documents)) } },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    if (failed) InfoBanner(title = stringResource(Res.string.appt_calendar_failed), tone = StatusTone.WARNING)
 }

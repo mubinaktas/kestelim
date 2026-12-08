@@ -37,6 +37,10 @@
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Randevunuzu takviminize eklemek için kullanılır; takviminizdeki diğer kayıtlar okunmaz.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Randevunuzu takviminize eklemek için kullanılır.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSAppTransportSecurity</key>
