@@ -6,7 +6,7 @@ Planlanan içerik (CLAUDE.md §10.1):
 
 | Doküman | Durum |
 |---|---|
-| Aydınlatma metni (sürümlü, `kvkk_version`) | ⬜ Faz 1 |
+| Aydınlatma metni (sürümlü, `kvkk_version`) | 🟡 Taslak 1.0: [aydinlatma-metni.md](aydinlatma-metni.md) — hukuki inceleme ve veri sorumlusu bilgisi bekliyor |
 | Açık rıza metinleri (bildirim, konum, fotoğraf) | ⬜ Faz 1 |
 | Gizlilik politikası (Play Store URL'si) | ⬜ Faz 1 |
 | Saklama ve imha politikası | ⬜ Faz 1 |

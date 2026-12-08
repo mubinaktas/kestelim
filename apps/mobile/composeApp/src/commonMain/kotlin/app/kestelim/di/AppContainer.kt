@@ -2,15 +2,36 @@ package app.kestelim.di
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.kestelim.core.PlatformInfo
+import app.kestelim.data.appointment.AppointmentApi
+import app.kestelim.data.appointment.AppointmentRepository
+import app.kestelim.data.appointment.NetworkAppointmentRepository
 import app.kestelim.data.auth.AuthRepository
+import app.kestelim.data.auth.AuthorizedClient
+import app.kestelim.data.profile.NetworkProfileRepository
+import app.kestelim.data.profile.ProfileApi
+import app.kestelim.data.profile.ProfileRepository
 import app.kestelim.data.auth.InstallationIdProvider
 import app.kestelim.data.auth.NetworkAuthRepository
 import app.kestelim.data.auth.SecureTokenStore
 import app.kestelim.data.auth.TokenStore
 import app.kestelim.data.network.AuthApi
 import app.kestelim.data.network.createHttpClient
+import app.kestelim.data.cache.JsonCache
+import app.kestelim.data.home.HomeApi
+import app.kestelim.data.home.HomeRepository
+import app.kestelim.data.home.NetworkHomeRepository
+import app.kestelim.data.localinfo.LocalInfoApi
+import app.kestelim.data.localinfo.LocalInfoRepository
+import app.kestelim.data.localinfo.NetworkLocalInfoRepository
+import app.kestelim.data.market.MarketApi
+import app.kestelim.data.market.MarketRepository
+import app.kestelim.data.market.NetworkMarketRepository
+import app.kestelim.data.pharmacy.NetworkPharmacyRepository
+import app.kestelim.data.pharmacy.PharmacyApi
+import app.kestelim.data.pharmacy.PharmacyRepository
 import app.kestelim.data.storage.KeyValueStore
 import io.ktor.client.engine.HttpClientEngine
+import kotlin.time.Clock
 
 /**
  * Manual dependency wiring shared by Android and iOS (docs/KARARLAR.md K-021).
@@ -33,12 +54,35 @@ class AppContainer(
 
     private val httpClient = createHttpClient(httpEngine, apiBaseUrl)
 
+    private val authApi = AuthApi(httpClient)
+
     val authRepository: AuthRepository = NetworkAuthRepository(
-        api = AuthApi(httpClient),
+        api = authApi,
         tokenStore = tokenStore,
         installationId = installation::get,
         platform = platformInfo,
     )
+
+    val clock: Clock = Clock.System
+
+    /** Offline copies of public lists (pharmacies, markets, numbers); see docs/KARARLAR.md K-060. */
+    private val cache = JsonCache(prefsStore, clock)
+
+    val pharmacyRepository: PharmacyRepository = NetworkPharmacyRepository(PharmacyApi(httpClient), cache, clock)
+
+    val marketRepository: MarketRepository = NetworkMarketRepository(MarketApi(httpClient), cache, clock)
+
+    val homeRepository: HomeRepository = NetworkHomeRepository(HomeApi(httpClient), cache, clock)
+
+    val localInfoRepository: LocalInfoRepository = NetworkLocalInfoRepository(LocalInfoApi(httpClient), cache, clock)
+
+    /** Calls that need the citizen's session; refreshes tokens single-flight (docs/API.md). */
+    private val authorizedClient = AuthorizedClient(httpClient, authApi, tokenStore)
+
+    val profileRepository: ProfileRepository = NetworkProfileRepository(ProfileApi(authorizedClient), tokenStore)
+
+    val appointmentRepository: AppointmentRepository =
+        NetworkAppointmentRepository(AppointmentApi(httpClient, authorizedClient))
 }
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer is not provided") }

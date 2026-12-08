@@ -28,6 +28,37 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Refresh
+import app.kestelim.core.time.KestelTime
+import app.kestelim.feature.market.MarketStatus
+import app.kestelim.resources.action_retry
+import app.kestelim.resources.cd_loading
+import app.kestelim.resources.home_details
+import app.kestelim.resources.home_market_changed
+import app.kestelim.resources.home_section_unavailable
+import app.kestelim.resources.market_hours
+import app.kestelim.resources.market_none_today
+import app.kestelim.resources.market_not_configured_title
+import app.kestelim.resources.market_open_now
+import app.kestelim.resources.offline_saved_body
+import app.kestelim.resources.offline_saved_title
+import app.kestelim.resources.pharmacy_data_time
+import app.kestelim.resources.pharmacy_data_time_unknown
+import app.kestelim.resources.pharmacy_empty_short
+import app.kestelim.resources.pharmacy_on_duty_now
+import app.kestelim.resources.pharmacy_stale_title
+import app.kestelim.resources.pharmacy_starts_at
+import app.kestelim.ui.components.InfoBanner
+import app.kestelim.ui.components.SecondaryButton
+import app.kestelim.ui.components.StatusBadge
+import app.kestelim.ui.components.StatusTone
+import app.kestelim.ui.components.relativeDateTime
+import kotlin.time.Instant
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -37,7 +68,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kestelim.resources.Res
-import app.kestelim.resources.home_data_pending
 import app.kestelim.resources.home_hero_caption
 import app.kestelim.resources.home_hero_title
 import app.kestelim.resources.home_quick_actions
@@ -69,11 +99,23 @@ enum class QuickAction(val label: StringResource, val icon: ImageVector) {
 }
 
 /**
- * Home skeleton (CLAUDE.md §6.2). The "today" cards deliberately show an honest
- * "not connected yet" state — no invented pharmacy or market data (CLAUDE.md §0.2).
+ * Home (CLAUDE.md §6.2): urgent notices, the "today" card (market, duty pharmacies) and quick
+ * actions. Works without login. Each section fails on its own; nothing is invented (§0.2).
  */
 @Composable
-fun HomeScreen(onQuickAction: (QuickAction) -> Unit, modifier: Modifier = Modifier) {
+fun HomeScreen(
+    viewModel: HomeViewModel,
+    onQuickAction: (QuickAction) -> Unit,
+    onOpenAnnouncement: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) {
+        while (true) {
+            delay(60_000)
+            viewModel.tick()
+        }
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -84,14 +126,111 @@ fun HomeScreen(onQuickAction: (QuickAction) -> Unit, modifier: Modifier = Modifi
             modifier = Modifier.padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.l),
         ) {
+            state.urgent.forEach { a ->
+                InfoBanner(
+                    title = a.title,
+                    body = stringResource(a.type.label),
+                    tone = a.type.tone,
+                    actionLabel = stringResource(Res.string.home_details),
+                    onAction = { onOpenAnnouncement(a.id) },
+                )
+            }
             SectionHeader(stringResource(Res.string.home_today_title))
-            TodayCard(Res.string.home_today_market)
-            TodayCard(Res.string.home_today_pharmacy)
+            val now = state.now
+            if (state.offlineSavedAt != null && now != null) {
+                InfoBanner(
+                    title = stringResource(Res.string.offline_saved_title),
+                    body = stringResource(Res.string.offline_saved_body, relativeDateTime(state.offlineSavedAt!!, now)),
+                    tone = StatusTone.INFO,
+                )
+            }
+            TodayCard(Res.string.home_today_market, onClick = { onQuickAction(QuickAction.MARKET) }) {
+                MarketSection(state.markets, now)
+            }
+            TodayCard(Res.string.home_today_pharmacy, onClick = { onQuickAction(QuickAction.PHARMACY) }) {
+                PharmacySection(state.pharmacies, now)
+            }
+            state.failed?.let {
+                SecondaryButton(
+                    text = stringResource(Res.string.action_retry),
+                    onClick = viewModel::refresh,
+                    icon = Icons.Filled.Refresh,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
 
             SectionHeader(stringResource(Res.string.home_quick_actions))
             QuickActionGrid(onQuickAction)
         }
     }
+}
+
+@Composable
+private fun MarketSection(section: Section<TodayMarkets>, now: Instant?) {
+    when (section) {
+        Section.Loading -> Muted(stringResource(Res.string.cd_loading))
+        Section.Unavailable -> Muted(stringResource(Res.string.home_section_unavailable))
+        is Section.Ready -> {
+            val today = section.value
+            when {
+                !today.configured -> Muted(stringResource(Res.string.market_not_configured_title))
+                today.markets.isEmpty() -> Muted(stringResource(Res.string.market_none_today))
+                else -> today.markets.forEach { m ->
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        Text(
+                            listOfNotNull(m.name, m.neighborhoodName).joinToString(" · "),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        if (m.status.isNotice) {
+                            StatusBadge(
+                                stringResource(Res.string.home_market_changed),
+                                if (m.status == MarketStatus.CANCELLED) StatusTone.ERROR else StatusTone.WARNING,
+                            )
+                        } else if (now != null && m.isOpenAt(now)) {
+                            StatusBadge(stringResource(Res.string.market_open_now), StatusTone.SUCCESS)
+                        }
+                        if (m.opensAtLocal != null && m.closesAtLocal != null && m.status != MarketStatus.CANCELLED) {
+                            Muted(stringResource(Res.string.market_hours, m.opensAtLocal, m.closesAtLocal))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PharmacySection(section: Section<TodayPharmacies>, now: Instant?) {
+    when (section) {
+        Section.Loading -> Muted(stringResource(Res.string.cd_loading))
+        Section.Unavailable -> Muted(stringResource(Res.string.home_section_unavailable))
+        is Section.Ready -> {
+            val p = section.value
+            if (p.isStale) StatusBadge(stringResource(Res.string.pharmacy_stale_title), StatusTone.WARNING)
+            if (p.first.isEmpty()) Muted(stringResource(Res.string.pharmacy_empty_short))
+            p.first.forEach { ph ->
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Text(ph.name, style = MaterialTheme.typography.bodyLarge)
+                    if (now != null && ph.isOnDutyAt(now)) {
+                        StatusBadge(stringResource(Res.string.pharmacy_on_duty_now), StatusTone.SUCCESS)
+                    } else {
+                        Muted(stringResource(Res.string.pharmacy_starts_at, KestelTime.hhmm(ph.startsAt)))
+                    }
+                }
+            }
+            if (now != null) {
+                Muted(
+                    p.updatedAt?.let { stringResource(Res.string.pharmacy_data_time, relativeDateTime(it, now)) }
+                        ?: stringResource(Res.string.pharmacy_data_time_unknown),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Muted(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /**
@@ -124,16 +263,16 @@ private fun HeroGallery() {
     }
 }
 
+/** Whole card opens the full screen; the title says where it leads (screen readers read it first). */
 @Composable
-private fun TodayCard(titleRes: StringResource) {
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Text(stringResource(titleRes), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(Res.string.home_data_pending),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+private fun TodayCard(titleRes: StringResource, onClick: () -> Unit, content: @Composable () -> Unit) {
+    ElevatedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(titleRes), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            }
+            content()
         }
     }
 }

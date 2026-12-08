@@ -31,6 +31,7 @@ describe('KESTELİM API (e2e, in-memory persistence)', () => {
       DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
       JWT_ACCESS_SECRET: 'e2e-jwt-secret-e2e-jwt-secret-e2e-0001',
       OTP_PEPPER: 'e2e-pepper-e2e-pepper-e2e-pepper-0001',
+      TOTP_ENCRYPTION_KEY: 'test-totp-key-test-totp-key-test-totp-0001',
       SMS_PROVIDER: 'console',
     });
     // AppModule validates the environment when it is first imported, so import it after setting env.

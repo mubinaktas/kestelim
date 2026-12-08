@@ -1,0 +1,144 @@
+package app.kestelim.feature.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.kestelim.core.time.KestelTime
+import app.kestelim.data.home.HomeRepository
+import app.kestelim.data.home.HomeSummaryDto
+import app.kestelim.data.home.TodayMarketDto
+import app.kestelim.data.remote.ApiError
+import app.kestelim.feature.announcement.Announcement
+import app.kestelim.feature.announcement.AnnouncementType
+import app.kestelim.feature.announcement.toDomain
+import app.kestelim.feature.market.MarketDay
+import app.kestelim.feature.market.MarketStatus
+import app.kestelim.feature.pharmacy.DutyListing
+import app.kestelim.feature.pharmacy.DutyPharmacy
+import app.kestelim.feature.pharmacy.DutyRules
+import app.kestelim.feature.pharmacy.toDomain
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+
+/** A section of the "today" card: loaded, or failed on its own without breaking the others. */
+sealed interface Section<out T> {
+    data object Loading : Section<Nothing>
+    data object Unavailable : Section<Nothing>
+    data class Ready<T>(val value: T) : Section<T>
+}
+
+data class TodayMarkets(val configured: Boolean, val markets: List<MarketDay>)
+
+data class TodayPharmacies(val first: List<DutyPharmacy>, val isStale: Boolean, val updatedAt: Instant?)
+
+data class HomeUiState(
+    val now: Instant? = null,
+    val markets: Section<TodayMarkets> = Section.Loading,
+    val pharmacies: Section<TodayPharmacies> = Section.Loading,
+    /** Active emergency and outage notices, shown above everything (CLAUDE.md §6.2). */
+    val urgent: List<Announcement> = emptyList(),
+    val offlineSavedAt: Instant? = null,
+    /** True when nothing could be loaded at all (no network and no saved copy). */
+    val failed: ApiError? = null,
+)
+
+class HomeViewModel(
+    private val repository: HomeRepository,
+    private val clock: Clock = Clock.System,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(HomeUiState())
+    val state: StateFlow<HomeUiState> = _state.asStateFlow()
+
+    private var summary: HomeSummaryDto? = null
+
+    init {
+        refresh()
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            val result = repository.summary()
+            val dto = result.value
+            if (dto == null) {
+                _state.update {
+                    it.copy(
+                        now = clock.now(),
+                        markets = Section.Unavailable,
+                        pharmacies = Section.Unavailable,
+                        failed = result.error ?: ApiError(ApiError.Kind.UNKNOWN),
+                    )
+                }
+                return@launch
+            }
+            summary = dto
+            _state.update { it.copy(offlineSavedAt = if (result.isFromCache) result.savedAt else null, failed = null) }
+            recompute()
+        }
+    }
+
+    /** Called every minute by the screen: on-duty status, ended notices and the day change. */
+    fun tick() = recompute()
+
+    private fun recompute() {
+        val dto = summary ?: return
+        val now = clock.now()
+        _state.update {
+            it.copy(
+                now = now,
+                markets = HomeMapping.markets(dto, KestelTime.date(now)),
+                pharmacies = HomeMapping.pharmacies(dto, now),
+                urgent = HomeMapping.urgent(dto, now),
+            )
+        }
+    }
+}
+
+object HomeMapping {
+    /** Shows at most this many pharmacies on the home card (CLAUDE.md §6.2: "en yakın 2"). */
+    const val PHARMACIES_ON_HOME = 2
+
+    fun markets(dto: HomeSummaryDto, today: LocalDate): Section<TodayMarkets> {
+        val m = dto.markets ?: return Section.Unavailable
+        // A saved copy from yesterday must not claim to be today's markets.
+        if (runCatching { LocalDate.parse(m.date) }.getOrNull() != today) return Section.Unavailable
+        val markets = runCatching { m.markets.map { it.toMarketDay() } }.getOrElse { return Section.Unavailable }
+        return Section.Ready(TodayMarkets(m.configured, markets))
+    }
+
+    fun pharmacies(dto: HomeSummaryDto, now: Instant): Section<TodayPharmacies> {
+        val listing: DutyListing = dto.pharmacies?.let { runCatching { it.toDomain() }.getOrNull() } ?: return Section.Unavailable
+        val visible = DutyRules.visible(listing.pharmacies, now)
+        return Section.Ready(
+            TodayPharmacies(visible.take(PHARMACIES_ON_HOME), DutyRules.isStale(listing, now), listing.dataUpdatedAt),
+        )
+    }
+
+    fun urgent(dto: HomeSummaryDto, now: Instant): List<Announcement> =
+        dto.announcements?.items.orEmpty()
+            .mapNotNull { runCatching { it.toDomain() }.getOrNull() }
+            .filter { it.type == AnnouncementType.EMERGENCY || it.type == AnnouncementType.OUTAGE }
+            .filter { it.isActiveAt(now) }
+
+    private fun TodayMarketDto.toMarketDay() = MarketDay(
+        id = market.id,
+        name = market.name,
+        neighborhoodName = market.neighborhoodName,
+        date = LocalDate.parse(date),
+        status = MarketStatus.from(status),
+        opensAt = opensAt?.let(Instant::parse),
+        closesAt = closesAt?.let(Instant::parse),
+        opensAtLocal = opensAtLocal,
+        closesAtLocal = closesAtLocal,
+        address = address,
+        lat = lat,
+        lng = lng,
+        note = note,
+        transportInfo = market.transportInfo,
+    )
+}

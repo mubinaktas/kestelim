@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { JwtModule } from '@nestjs/jwt';
 import { Clock, SystemClock } from '../common/clock';
 import type { Env } from '../config/env';
 import { SmsModule } from '../sms/sms.module';
@@ -16,15 +15,8 @@ import { TokenService } from './token.service';
 
 @Module({
   imports: [
+    // JwtModule comes from the global AuthzModule.
     SmsModule,
-    JwtModule.registerAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) => ({
-        secret: config.get('JWT_ACCESS_SECRET', { infer: true }),
-        signOptions: { algorithm: 'HS256', issuer: 'kestelim-api' },
-        verifyOptions: { algorithms: ['HS256'], issuer: 'kestelim-api' },
-      }),
-    }),
   ],
   controllers: [AuthController],
   providers: [
@@ -39,6 +31,9 @@ import { TokenService } from './token.service';
         otpMaxPerIpPerHour: config.get('OTP_MAX_PER_IP_PER_HOUR', { infer: true }),
         accessTokenTtlSeconds: config.get('ACCESS_TOKEN_TTL_SECONDS', { infer: true }),
         refreshTokenTtlDays: config.get('REFRESH_TOKEN_TTL_DAYS', { infer: true }),
+        kvkkNoticeVersion: config.get('KVKK_NOTICE_VERSION', { infer: true }),
+        staffAccessTokenTtlSeconds: config.get('STAFF_ACCESS_TOKEN_TTL_SECONDS', { infer: true }),
+        staffRefreshTokenTtlHours: config.get('STAFF_REFRESH_TOKEN_TTL_HOURS', { infer: true }),
       }),
     },
     { provide: Clock, useClass: SystemClock },
@@ -49,6 +44,6 @@ import { TokenService } from './token.service';
     TokenService,
     AuthService,
   ],
-  exports: [TokenService],
+  exports: [TokenService, UserRepository, AUTH_CONFIG],
 })
 export class AuthModule {}

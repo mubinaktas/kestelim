@@ -15,7 +15,9 @@
     <string name="home_today_title">Bugün</string>
     <string name="home_today_market">Bugün pazar nerede?</string>
     <string name="home_today_pharmacy">Nöbetçi eczaneler</string>
-    <string name="home_data_pending">Bu bilgi henüz bağlanmadı. Resmî kaynak doğrulandığında burada görünecek.</string>
+    <string name="home_section_unavailable">Bu bilgi şu an yüklenemedi. Ayrıntı için dokunun.</string>
+    <string name="home_market_changed">Değişiklik var, ayrıntıya bakın</string>
+    <string name="home_details">Ayrıntı</string>
     <string name="home_quick_actions">Hızlı işlemler</string>
     <string name="qa_appointment">Randevu Al</string>
     <string name="qa_complaint">Şikayet Yaz</string>
@@ -31,7 +33,44 @@
     <!-- Profile -->
     <string name="profile_logged_out">Randevu almak ve şikayetlerinizi takip etmek için telefon numaranızla giriş yapın.</string>
     <string name="profile_login">Telefonla giriş yap</string>
-    <string name="profile_logged_in">Giriş yaptınız.</string>
+    <string name="profile_info_title">Bilgilerim</string>
+    <string name="profile_phone">Telefon: %1$s</string>
+    <string name="profile_name_label">Ad soyad</string>
+    <string name="profile_name_invalid">Lütfen adınızı ve soyadınızı harflerle yazın (en az 2 harf).</string>
+    <string name="profile_neighborhood_label">Mahallem</string>
+    <string name="profile_neighborhood_none">Seçilmedi</string>
+    <string name="profile_save">Kaydet</string>
+    <string name="profile_saved">Bilgileriniz kaydedildi.</string>
+    <string name="profile_account_title">Hesap</string>
+    <string name="profile_delete">Hesabımı sil</string>
+    <string name="profile_delete_dialog_title">Hesabınız silinsin mi?</string>
+    <string name="profile_delete_dialog_body">Tüm cihazlarda oturumunuz kapanır. Adınız, telefon numaranız ve mahalleniz 30 gün içinde kalıcı olarak silinir. Bu işlem geri alınamaz. Aynı numarayla daha sonra yeni bir hesap açabilirsiniz.</string>
+    <string name="profile_delete_confirm">Evet, hesabımı sil</string>
+    <string name="profile_deleted">Hesabınız silindi. Tüm cihazlardaki oturumlarınız kapatıldı.</string>
+
+    <!-- KVKK notice, version 1.0 (feature/profile/ProfileRules.kt KVKK_NOTICE_VERSION; docs/KVKK/aydinlatma-metni.md) -->
+    <string name="kvkk_title">Kişisel verileriniz hakkında</string>
+    <string name="kvkk_body_intro">KESTELİM’i kullanırken yalnızca hizmet için gereken bilgileri işleriz.</string>
+    <string name="kvkk_body_data">İşlenen bilgiler: giriş için cep telefonu numaranız; randevu ve şikayetlerinizde sizi tanımak ve mahallenize özel bilgi göstermek için adınız ve mahalleniz; randevu ve şikayet kayıtlarınız; bildirim gönderebilmek için cihaz bilgisi. T.C. kimlik numaranız istenmez.</string>
+    <string name="kvkk_body_purpose">Amaç: belediye hizmetlerine randevu almanız, şikayet ve taleplerinizi iletip takip etmeniz ve size bilgi verilmesi. Konumunuz yalnızca siz izin verirseniz ve kullandığınız anda alınır; arka planda konum toplanmaz.</string>
+    <string name="kvkk_body_retention">Hesabınızı istediğiniz an Profil bölümünden silebilirsiniz. Silinen hesapların kişisel bilgileri 30 gün içinde kalıcı olarak silinir. Hesap açmak için 18 yaşını doldurmuş olmanız gerekir.</string>
+    <string name="kvkk_body_rights">6698 sayılı KVKK’nın 11. maddesi uyarınca bilgilerinize erişme, düzeltilmesini ve silinmesini isteme haklarınız vardır.</string>
+    <string name="kvkk_body_draft">Bu metin pilot sürüm içindir; veri sorumlusunun adı ve başvuru adresi yayından önce, hukuki incelemeden sonra eklenecektir.</string>
+    <string name="kvkk_accept">Okudum, onaylıyorum</string>
+    <string name="kvkk_read_again">Aydınlatma metnini tekrar oku</string>
+    <string name="kvkk_update_app">Aydınlatma metni güncellendi. Lütfen uygulamayı güncelleyip yeni metni okuyun.</string>
+
+    <!-- Notification preferences (K-029: informational topics are off until turned on) -->
+    <string name="notif_title">Bildirimler</string>
+    <string name="notif_appointments">Randevu hatırlatmaları</string>
+    <string name="notif_complaints">Şikayetimdeki gelişmeler</string>
+    <string name="notif_news">Duyurular</string>
+    <string name="notif_outages">Su, elektrik ve yol kesintileri</string>
+    <string name="notif_events">Etkinlikler</string>
+    <string name="notif_market_day">Bugün pazar nerede (sabah)</string>
+    <string name="notif_pharmacy_morning">Nöbetçi eczaneler (sabah)</string>
+    <string name="notif_emergency">Acil durum ve afet uyarıları</string>
+    <string name="notif_emergency_note">Acil durum ve afet uyarıları güvenliğiniz için kapatılamaz.</string>
     <string name="profile_logout">Çıkış yap</string>
     <string name="independent_app_notice">KESTELİM bağımsız bir hemşehri uygulamasıdır; Kestel Belediyesi’nin resmî uygulaması değildir.</string>
 
@@ -56,6 +95,7 @@
     <string name="error_sms_unavailable">SMS şu anda gönderilemiyor. Lütfen birkaç dakika sonra tekrar deneyin.</string>
     <string name="error_account_disabled">Hesabınız şu anda kullanıma kapalı.</string>
     <string name="error_network">İnternet bağlantısı kurulamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="error_server">Sunucuda bir sorun oluştu. Lütfen biraz sonra tekrar deneyin.</string>
     <string name="error_unknown">Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.</string>
 
     <!-- Emergency (docs/KARARLAR.md K-024: only 112 is shown) -->
@@ -67,7 +107,152 @@
     <!-- Shared states and actions -->
     <string name="error_state_title">Bir sorun oluştu</string>
     <string name="action_retry">Tekrar dene</string>
+    <string name="action_cancel">Vazgeç</string>
     <string name="action_call_alternative">Telefonla ulaşın</string>
+
+    <!-- Services hub -->
+    <string name="service_pharmacy_desc">Bugün nöbette olan eczaneler, telefon ve yol tarifi</string>
+
+    <!-- Duty pharmacies (CLAUDE.md §6.5) -->
+    <string name="pharmacy_title">Nöbetçi Eczaneler</string>
+    <string name="pharmacy_data_time">Veri tarihi: %1$s</string>
+    <string name="pharmacy_data_time_unknown">Veri tarihi bilinmiyor</string>
+    <string name="pharmacy_source">Kaynak: %1$s</string>
+    <string name="pharmacy_stale_title">Bu bilgi güncel olmayabilir</string>
+    <string name="pharmacy_stale_body">Gitmeden önce eczaneyi telefonla arayıp nöbette olduğunu doğrulayın.</string>
+    <string name="pharmacy_open_source">Kaynağı aç</string>
+    <string name="pharmacy_on_duty_now">Şu an nöbetçi</string>
+    <string name="pharmacy_starts_at">Nöbet başlangıcı: %1$s</string>
+    <string name="pharmacy_hours">Nöbet saatleri: %1$s – %2$s</string>
+    <string name="pharmacy_hours_next_day">Nöbet saatleri: %1$s – ertesi gün %2$s</string>
+    <string name="pharmacy_call">Ara</string>
+    <string name="pharmacy_call_cd">%1$s: telefonla ara</string>
+    <string name="pharmacy_directions">Yol tarifi</string>
+    <string name="pharmacy_directions_cd">%1$s: yol tarifi al</string>
+    <string name="pharmacy_empty_short">Şu an listede nöbetçi eczane yok.</string>
+    <string name="pharmacy_empty">Şu an listede nöbetçi eczane yok. Güncel bilgi için kaynağı açabilirsiniz.</string>
+
+    <!-- Neighbourhood markets (CLAUDE.md §6.6) -->
+    <string name="service_market_desc">Bugün ve bu hafta hangi mahallede pazar kuruluyor</string>
+    <string name="market_title">Semt Pazarları</string>
+    <string name="market_today_title">Bugün pazar nerede?</string>
+    <string name="market_this_week">Bu hafta</string>
+    <string name="market_day_title">%1$s, %2$s</string>
+    <string name="market_none_today">Bugün Kestel’de kurulan semt pazarı yok.</string>
+    <string name="market_none_that_day">Bu gün pazar yok.</string>
+    <string name="market_not_configured_title">Pazar takvimi henüz eklenmedi</string>
+    <string name="market_not_configured_body">Belediyenin resmî semt pazarı takvimi uygulamaya girildiğinde burada görünecek.</string>
+    <string name="market_open_now">Şu an açık</string>
+    <string name="market_hours">Saat: %1$s – %2$s</string>
+    <string name="market_transport">Ulaşım ve otopark: %1$s</string>
+    <string name="market_cancelled">Bu tarihte kurulmayacak</string>
+    <string name="market_moved">Yeri değişti</string>
+    <string name="market_time_changed">Saati değişti</string>
+    <string name="market_other_change">Değişiklik var</string>
+    <string name="market_directions_cd">%1$s: yol tarifi al</string>
+    <string name="weekday_0">Pazartesi</string>
+    <string name="weekday_1">Salı</string>
+    <string name="weekday_2">Çarşamba</string>
+    <string name="weekday_3">Perşembe</string>
+    <string name="weekday_4">Cuma</string>
+    <string name="weekday_5">Cumartesi</string>
+    <string name="weekday_6">Pazar</string>
+
+    <!-- Emergency and important numbers (K-024) -->
+    <string name="service_contacts_desc">112 ve doğrulanmış önemli telefon numaraları</string>
+    <string name="contacts_title">Acil ve Önemli Numaralar</string>
+    <string name="contacts_empty">Önemli numaralar listesi henüz eklenmedi. Acil durumda 112’yi arayın.</string>
+    <string name="contact_checked">Son kontrol: %1$s</string>
+    <string name="contact_call_cd">%1$s, %2$s numarasını ara</string>
+
+    <!-- Muhtar directory -->
+    <string name="service_neighborhoods_desc">Mahalle muhtarlarının adı, telefonu ve adresi</string>
+    <string name="neighborhoods_title">Muhtarlık Rehberi</string>
+    <string name="neighborhoods_search">Mahalle veya muhtar ara</string>
+    <string name="neighborhoods_empty">Mahalle listesi henüz eklenmedi.</string>
+    <string name="neighborhoods_no_match">Aramanıza uygun mahalle bulunamadı.</string>
+    <string name="muhtar_name">Muhtar: %1$s</string>
+    <string name="muhtar_address">Adres: %1$s</string>
+    <string name="muhtar_missing">Muhtar bilgisi henüz eklenmedi.</string>
+    <string name="muhtar_call_cd">%1$s muhtarlığını ara, %2$s</string>
+
+    <!-- Announcements -->
+    <string name="service_announcements_desc">Duyurular, kesintiler ve etkinlikler</string>
+    <string name="announcements_title">Duyurular</string>
+    <string name="announcements_empty">Şu an yayında duyuru yok.</string>
+    <string name="announcements_load_more">Daha fazla göster</string>
+    <string name="announcement_published">Yayın: %1$s</string>
+    <string name="announcement_until">Geçerlilik sonu: %1$s</string>
+    <string name="announcement_ended">Bu duyurunun yayın süresi bitti.</string>
+    <string name="announcement_type_emergency">Acil</string>
+    <string name="announcement_type_outage">Kesinti</string>
+    <string name="announcement_type_event">Etkinlik</string>
+    <string name="announcement_type_announcement">Duyuru</string>
+
+    <!-- Appointments (CLAUDE.md §6.3) -->
+    <string name="appointments_intro">Belediye birimlerinden sırada beklemeden randevu alın. Randevunuzu iptal edebilir, kodunuzu masada gösterebilirsiniz.</string>
+    <string name="appointments_new">Yeni randevu al</string>
+    <string name="appointments_phone_alt">Uygulamayı kullanamıyorsanız randevuyu telefonla da alabilirsiniz.</string>
+    <string name="booking_title">Randevu al</string>
+    <string name="booking_choose_unit">Hangi birim?</string>
+    <string name="booking_choose_service">Hangi hizmet?</string>
+    <string name="booking_choose_day">Hangi gün?</string>
+    <string name="booking_choose_time">Hangi saat?</string>
+    <string name="booking_no_units">Şu an randevu veren birim yok.</string>
+    <string name="booking_no_services">Bu birimde randevuyla verilen hizmet yok.</string>
+    <string name="booking_no_days">Önümüzdeki günlerde boş randevu yok. Daha sonra tekrar bakabilir ya da birimi arayabilirsiniz.</string>
+    <string name="booking_duration">Yaklaşık %1$d dakika</string>
+    <string name="booking_documents">Yanınızda getirmeniz gerekenler</string>
+    <string name="booking_day_open">Müsait</string>
+    <string name="booking_day_full">Dolu</string>
+    <string name="booking_day_closed">Kapalı</string>
+    <string name="booking_time_full">Dolu</string>
+    <string name="booking_summary">Randevu özeti</string>
+    <string name="booking_when">%1$s, saat %2$s</string>
+    <string name="booking_note_label">Birime notunuz (isteğe bağlı; sağlık veya kimlik bilgisi yazmayın)</string>
+    <string name="booking_confirm">Randevuyu onayla</string>
+    <string name="booking_problem_slot_taken">Bu saat az önce doldu. Lütfen başka bir saat seçin.</string>
+    <string name="booking_problem_limit">Bu hizmet için zaten aktif bir randevunuz var ya da günlük randevu sınırına ulaştınız.</string>
+    <string name="booking_problem_blocked">Gelinmeyen randevular nedeniyle bir süre yeni randevu alamıyorsunuz. Birimi telefonla arayabilirsiniz.</string>
+    <string name="booking_problem_kvkk">Randevu almadan önce Profil bölümünden aydınlatma metnini onaylamanız gerekiyor.</string>
+    <string name="booking_problem_login">Randevu almak için telefon numaranızla giriş yapın.</string>
+    <string name="booking_go_login">Giriş yap</string>
+    <string name="booking_go_profile">Profil’e git</string>
+    <string name="booking_go_mine">Randevularım</string>
+    <string name="booking_done_title">Randevunuz alındı</string>
+    <string name="booking_code">Randevu kodunuz</string>
+    <string name="booking_code_cd">Randevu kodunuz: %1$s</string>
+
+    <string name="appt_mine_title">Randevularım</string>
+    <string name="appt_login_to_see">Randevularınızı görmek için giriş yapın.</string>
+    <string name="appt_tab_upcoming">Yaklaşan</string>
+    <string name="appt_tab_past">Geçmiş</string>
+    <string name="appt_none_upcoming">Yaklaşan randevunuz yok.</string>
+    <string name="appt_none_past">Geçmiş randevunuz yok.</string>
+    <string name="appt_detail_title">Randevu</string>
+    <string name="appt_status_booked">Aktif</string>
+    <string name="appt_status_cancelled_by_user">İptal ettiniz</string>
+    <string name="appt_status_cancelled_by_unit">Birim iptal etti</string>
+    <string name="appt_status_completed">Tamamlandı</string>
+    <string name="appt_status_no_show">Gelinmedi</string>
+    <string name="appt_call_unit">Birimi ara</string>
+    <string name="appt_note">Notunuz: %1$s</string>
+    <string name="appt_cancel_until">En geç %1$s iptal edebilirsiniz.</string>
+    <string name="appt_cancel">Randevuyu iptal et</string>
+    <string name="appt_cancel_dialog_title">Randevu iptal edilsin mi?</string>
+    <string name="appt_cancel_dialog_body">Bu saat başka bir vatandaşa açılır. İptal ettikten sonra yeni randevu alabilirsiniz.</string>
+    <string name="appt_cancel_confirm">Evet, iptal et</string>
+    <string name="appt_cancelled">Randevunuz iptal edildi.</string>
+    <string name="appt_cancel_too_late">İptal süresi geçti. Gelemeyecekseniz lütfen birimi arayın.</string>
+    <string name="appt_cancel_not_active">Bu randevu zaten iptal edilmiş ya da tamamlanmış.</string>
+
+    <!-- Offline copy -->
+    <string name="offline_saved_title">İnternet bağlantısı yok</string>
+    <string name="offline_saved_body">Telefonda kayıtlı son bilgi gösteriliyor (kaydedilme: %1$s).</string>
+
+    <!-- Dates and times (Istanbul) -->
+    <string name="time_today_at">bugün %1$s</string>
+    <string name="time_date_at">%1$s %2$s</string>
 
     <!-- Accessibility -->
     <string name="cd_back">Geri</string>

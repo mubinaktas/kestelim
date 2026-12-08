@@ -1,83 +1,150 @@
 package app.kestelim.feature.profile
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
-import app.kestelim.data.auth.AuthRepository
-import app.kestelim.data.auth.TokenStore
+import app.kestelim.data.profile.NotificationSettingsDto
 import app.kestelim.resources.Res
+import app.kestelim.resources.action_cancel
 import app.kestelim.resources.independent_app_notice
+import app.kestelim.resources.kvkk_accept
+import app.kestelim.resources.kvkk_body_data
+import app.kestelim.resources.kvkk_body_draft
+import app.kestelim.resources.kvkk_body_intro
+import app.kestelim.resources.kvkk_body_purpose
+import app.kestelim.resources.kvkk_body_retention
+import app.kestelim.resources.kvkk_body_rights
+import app.kestelim.resources.kvkk_read_again
+import app.kestelim.resources.kvkk_title
+import app.kestelim.resources.kvkk_update_app
 import app.kestelim.resources.nav_profile
-import app.kestelim.resources.profile_logged_in
-import app.kestelim.resources.profile_logged_out
+import app.kestelim.resources.notif_appointments
+import app.kestelim.resources.notif_complaints
+import app.kestelim.resources.notif_emergency
+import app.kestelim.resources.notif_emergency_note
+import app.kestelim.resources.notif_events
+import app.kestelim.resources.notif_market_day
+import app.kestelim.resources.notif_news
+import app.kestelim.resources.notif_outages
+import app.kestelim.resources.notif_pharmacy_morning
+import app.kestelim.resources.notif_title
+import app.kestelim.resources.profile_account_title
+import app.kestelim.resources.profile_delete
+import app.kestelim.resources.profile_delete_confirm
+import app.kestelim.resources.profile_delete_dialog_body
+import app.kestelim.resources.profile_delete_dialog_title
+import app.kestelim.resources.profile_deleted
+import app.kestelim.resources.profile_info_title
 import app.kestelim.resources.profile_login
+import app.kestelim.resources.profile_logged_out
 import app.kestelim.resources.profile_logout
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
+import app.kestelim.resources.profile_name_invalid
+import app.kestelim.resources.profile_name_label
+import app.kestelim.resources.profile_neighborhood_label
+import app.kestelim.resources.profile_neighborhood_none
+import app.kestelim.resources.profile_phone
+import app.kestelim.resources.profile_save
+import app.kestelim.resources.profile_saved
+import app.kestelim.ui.components.ErrorState
+import app.kestelim.ui.components.InfoBanner
+import app.kestelim.ui.components.LoadingState
+import app.kestelim.ui.components.PrimaryButton
+import app.kestelim.ui.components.SecondaryButton
+import app.kestelim.ui.components.SectionHeader
+import app.kestelim.ui.components.StatusTone
+import app.kestelim.ui.components.apiErrorMessage
+import app.kestelim.ui.theme.Sizes
+import app.kestelim.ui.theme.Spacing
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-class ProfileViewModel(
-    tokenStore: TokenStore,
-    private val authRepository: AuthRepository,
-) : ViewModel() {
-    val isLoggedIn: StateFlow<Boolean> = tokenStore.isLoggedIn
-
-    fun logout() {
-        viewModelScope.launch { authRepository.logout() }
-    }
-}
-
+/**
+ * Profile (CLAUDE.md §5.3, §10.1): KVKK notice, name and neighbourhood, notification choices,
+ * logout and account deletion. Until the current KVKK notice is accepted only the notice is shown.
+ */
 @Composable
 fun ProfileScreen(
     viewModel: ProfileViewModel,
     onLoginClick: () -> Unit,
+    onCallAlternative: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val loggedIn by viewModel.isLoggedIn.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(Spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(Spacing.l),
     ) {
         Text(
             stringResource(Res.string.nav_profile),
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.semantics { heading() },
         )
-        if (loggedIn) {
-            Text(stringResource(Res.string.profile_logged_in), style = MaterialTheme.typography.bodyLarge)
-            OutlinedButton(
-                onClick = viewModel::logout,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp),
-            ) { Text(stringResource(Res.string.profile_logout)) }
-        } else {
-            Text(stringResource(Res.string.profile_logged_out), style = MaterialTheme.typography.bodyLarge)
-            Button(
-                onClick = onLoginClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp),
-            ) { Text(stringResource(Res.string.profile_login), style = MaterialTheme.typography.titleMedium) }
+        val profile = state.profile
+        when {
+            !state.loggedIn -> LoggedOut(state.deleted, onLoginClick)
+            profile == null && state.isLoading -> LoadingState()
+            profile == null -> state.loadError?.let { error ->
+                ErrorState(message = apiErrorMessage(error), onRetry = viewModel::load, onCallAlternative = onCallAlternative)
+                SecondaryButton(
+                    text = stringResource(Res.string.profile_logout),
+                    onClick = viewModel::logout,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            state.needsKvkk -> {
+                KvkkNotice(state, onAccept = viewModel::acceptKvkk)
+                SecondaryButton(
+                    text = stringResource(Res.string.profile_logout),
+                    icon = Icons.AutoMirrored.Filled.ExitToApp,
+                    onClick = viewModel::logout,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            else -> {
+                ProfileForm(state, viewModel)
+                NotificationSettings(state, viewModel)
+                Account(state, viewModel)
+                ReadNoticeAgain()
+            }
         }
         // Positioning rule: never look like the municipality's official app (CLAUDE.md §7, §12).
         Text(
@@ -86,4 +153,204 @@ fun ProfileScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@Composable
+private fun LoggedOut(deleted: Boolean, onLoginClick: () -> Unit) {
+    if (deleted) InfoBanner(title = stringResource(Res.string.profile_deleted), tone = StatusTone.SUCCESS)
+    Text(stringResource(Res.string.profile_logged_out), style = MaterialTheme.typography.bodyLarge)
+    PrimaryButton(text = stringResource(Res.string.profile_login), onClick = onLoginClick, modifier = Modifier.fillMaxWidth())
+}
+
+@Composable
+private fun KvkkText() {
+    listOf(
+        Res.string.kvkk_body_intro,
+        Res.string.kvkk_body_data,
+        Res.string.kvkk_body_purpose,
+        Res.string.kvkk_body_retention,
+        Res.string.kvkk_body_rights,
+        Res.string.kvkk_body_draft,
+    ).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyLarge) }
+}
+
+@Composable
+private fun KvkkNotice(state: ProfileUiState, onAccept: () -> Unit) {
+    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            SectionHeader(stringResource(Res.string.kvkk_title))
+            KvkkText()
+            when {
+                state.kvkkNeedsAppUpdate -> InfoBanner(title = stringResource(Res.string.kvkk_update_app), tone = StatusTone.WARNING)
+                state.kvkkError != null -> InfoBanner(title = apiErrorMessage(state.kvkkError), tone = StatusTone.ERROR)
+            }
+            PrimaryButton(
+                text = stringResource(Res.string.kvkk_accept),
+                onClick = onAccept,
+                enabled = !state.isAcceptingKvkk && !state.kvkkNeedsAppUpdate,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProfileForm(state: ProfileUiState, viewModel: ProfileViewModel) {
+    SectionHeader(stringResource(Res.string.profile_info_title))
+    state.profile?.phone?.let { Text(stringResource(Res.string.profile_phone, it), style = MaterialTheme.typography.bodyLarge) }
+    OutlinedTextField(
+        value = state.nameInput,
+        onValueChange = viewModel::onNameChange,
+        label = { Text(stringResource(Res.string.profile_name_label)) },
+        isError = state.nameInvalid,
+        supportingText = if (state.nameInvalid) {
+            { Text(stringResource(Res.string.profile_name_invalid)) }
+        } else {
+            null
+        },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val noneLabel = stringResource(Res.string.profile_neighborhood_none)
+    val selected = state.neighborhoods.firstOrNull { it.id == state.neighborhoodId }?.name
+        ?: state.profile?.neighborhood?.takeIf { it.id == state.neighborhoodId }?.name
+        ?: noneLabel
+    Text(stringResource(Res.string.profile_neighborhood_label), style = MaterialTheme.typography.titleSmall)
+    Box {
+        OutlinedButton(
+            onClick = { expanded = true },
+            modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.buttonHeight),
+        ) {
+            Text(selected, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(noneLabel) },
+                onClick = {
+                    viewModel.onNeighborhoodChange(null)
+                    expanded = false
+                },
+                modifier = Modifier.heightIn(min = Sizes.minTouchTarget),
+            )
+            state.neighborhoods.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option.name) },
+                    onClick = {
+                        viewModel.onNeighborhoodChange(option.id)
+                        expanded = false
+                    },
+                    modifier = Modifier.heightIn(min = Sizes.minTouchTarget),
+                )
+            }
+        }
+    }
+    state.saveError?.let { InfoBanner(title = apiErrorMessage(it), tone = StatusTone.ERROR) }
+    if (state.saved) InfoBanner(title = stringResource(Res.string.profile_saved), tone = StatusTone.SUCCESS)
+    PrimaryButton(
+        text = stringResource(Res.string.profile_save),
+        onClick = viewModel::save,
+        enabled = state.canSave,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+private data class Topic(val label: StringResource, val get: (NotificationSettingsDto) -> Boolean, val set: NotificationSettingsDto.(Boolean) -> NotificationSettingsDto)
+
+private val TOPICS = listOf(
+    Topic(Res.string.notif_appointments, { it.appointmentReminders }, { copy(appointmentReminders = it) }),
+    Topic(Res.string.notif_complaints, { it.complaintUpdates }, { copy(complaintUpdates = it) }),
+    Topic(Res.string.notif_news, { it.announcements }, { copy(announcements = it) }),
+    Topic(Res.string.notif_outages, { it.outages }, { copy(outages = it) }),
+    Topic(Res.string.notif_events, { it.events }, { copy(events = it) }),
+    Topic(Res.string.notif_market_day, { it.marketDay }, { copy(marketDay = it) }),
+    Topic(Res.string.notif_pharmacy_morning, { it.pharmacyMorning }, { copy(pharmacyMorning = it) }),
+)
+
+@Composable
+private fun NotificationSettings(state: ProfileUiState, viewModel: ProfileViewModel) {
+    val settings = state.profile?.notificationSettings ?: return
+    SectionHeader(stringResource(Res.string.notif_title))
+    state.notificationError?.let { InfoBanner(title = apiErrorMessage(it), tone = StatusTone.ERROR) }
+    TOPICS.forEach { topic ->
+        SwitchRow(stringResource(topic.label), checked = topic.get(settings), onChange = { on ->
+            viewModel.setNotification { topic.set(it, on) }
+        })
+    }
+    SwitchRow(stringResource(Res.string.notif_emergency), checked = true, enabled = false, onChange = {})
+    Text(
+        stringResource(Res.string.notif_emergency_note),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Whole row is one 48dp+ toggle for TalkBack/VoiceOver: "Pazar günü bildirimi, açık". */
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.minTouchTarget)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+@Composable
+private fun Account(state: ProfileUiState, viewModel: ProfileViewModel) {
+    SectionHeader(stringResource(Res.string.profile_account_title))
+    SecondaryButton(
+        text = stringResource(Res.string.profile_logout),
+        icon = Icons.AutoMirrored.Filled.ExitToApp,
+        onClick = viewModel::logout,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedButton(
+        onClick = viewModel::askDelete,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.buttonHeight),
+    ) { Text(stringResource(Res.string.profile_delete), style = MaterialTheme.typography.labelLarge) }
+
+    if (state.confirmDelete) {
+        AlertDialog(
+            onDismissRequest = viewModel::cancelDelete,
+            title = { Text(stringResource(Res.string.profile_delete_dialog_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    Text(stringResource(Res.string.profile_delete_dialog_body))
+                    state.deleteError?.let { Text(apiErrorMessage(it), color = MaterialTheme.colorScheme.error) }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = viewModel::confirmDelete,
+                    enabled = !state.isDeleting,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.heightIn(min = Sizes.minTouchTarget),
+                ) { Text(stringResource(Res.string.profile_delete_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::cancelDelete, modifier = Modifier.heightIn(min = Sizes.minTouchTarget)) {
+                    Text(stringResource(Res.string.action_cancel))
+                }
+            },
+            icon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+        )
+    }
+}
+
+@Composable
+private fun ReadNoticeAgain() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { open = !open }, modifier = Modifier.heightIn(min = Sizes.minTouchTarget)) {
+        Text(stringResource(Res.string.kvkk_read_again))
+    }
+    if (open) KvkkText()
 }

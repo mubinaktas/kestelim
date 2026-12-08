@@ -1,0 +1,76 @@
+import type { Platform, Role } from '../auth/auth.types';
+
+export interface ProfileRecord {
+  id: string;
+  phoneE164: string | null;
+  fullName: string | null;
+  neighborhood: { id: string; name: string } | null;
+  role: Role;
+  kvkkVersion: string | null;
+  kvkkConsentAt: Date | null;
+  notifPrefs: unknown;
+  createdAt: Date;
+}
+
+export interface DeviceRecord {
+  id: string;
+  installationId: string;
+  platform: Platform;
+  appVersion: string | null;
+  model: string | null;
+  hasPushToken: boolean;
+  lastSeenAt: Date;
+  createdAt: Date;
+}
+
+export interface DeviceRegistration {
+  installationId: string;
+  platform: Platform;
+  fcmToken: string | null;
+  appVersion: string | null;
+  model: string | null;
+}
+
+export interface ActivityExport {
+  appointments: {
+    id: string;
+    status: string;
+    service: string;
+    unit: string;
+    startsAt: string;
+    channel: string;
+    note: string | null;
+    createdAt: string;
+  }[];
+  libraryReservations: { id: string; status: string; resource: string; startsAt: string; endsAt: string; createdAt: string }[];
+}
+
+/** Persistence for the citizen's own account (profile, consent, devices, deletion). */
+export abstract class AccountRepository {
+  /** Active accounts only. */
+  abstract findProfile(userId: string): Promise<ProfileRecord | null>;
+  abstract neighborhoodExists(id: string): Promise<boolean>;
+  abstract updateProfile(userId: string, data: { fullName?: string; neighborhoodId?: string | null }): Promise<void>;
+  abstract recordKvkkConsent(userId: string, version: string, at: Date): Promise<void>;
+  abstract setNotificationPrefs(userId: string, prefs: Record<string, boolean>): Promise<void>;
+  /**
+   * Upserts the device by (user, installationId). A push token is moved, not copied: if another
+   * account had the same token (shared phone, re-login), it is cleared there.
+   */
+  abstract registerDevice(userId: string, device: DeviceRegistration, at: Date): Promise<{ id: string }>;
+  abstract listDevices(userId: string): Promise<DeviceRecord[]>;
+  /**
+   * In one transaction: status DELETED, phone moved to deleted_phone_e164 (freeing the number),
+   * all refresh tokens revoked, devices (push tokens) removed, upcoming appointments and library
+   * reservations cancelled (their seats freed). False if not an active account.
+   */
+  abstract markDeleted(userId: string, at: Date): Promise<boolean>;
+  /** Deleted, not yet anonymized accounts whose deletion is older than `deletedBefore`. */
+  abstract findDueForAnonymization(deletedBefore: Date, limit: number): Promise<string[]>;
+  /** Erases personal fields for good (idempotent). */
+  abstract anonymize(userId: string, at: Date): Promise<void>;
+  /** The user's appointments and library reservations for "Verilerimi indir". */
+  abstract exportActivity(userId: string): Promise<ActivityExport>;
+  /** OTP rows are kept 24 h (CLAUDE.md §10.1). Returns how many were removed. */
+  abstract purgeOtpRequests(createdBefore: Date): Promise<number>;
+}
