@@ -27,6 +27,11 @@ export const ERROR_MESSAGES_TR = {
   KVKK_VERSION_MISMATCH: 'Aydınlatma metni güncellendi. Lütfen güncel metni okuyup yeniden onaylayın.',
   KVKK_CONSENT_REQUIRED: 'Devam etmek için aydınlatma metnini onaylamanız gerekiyor.',
   NEIGHBORHOOD_NOT_FOUND: 'Seçtiğiniz mahalle bulunamadı. Lütfen listeden seçin.',
+  PHARMACY_SOURCE_MANAGED:
+    'Bu eczanenin bilgileri resmî kaynaktan otomatik güncelleniyor; burada değiştirilemez. Nöbet saatini elle girebilirsiniz.',
+  SHIFT_INVALID: 'Nöbet saatleri geçersiz. Bitiş başlangıçtan sonra olmalı ve nöbet en fazla 48 saat sürmeli.',
+  SHIFT_CONFLICT: 'Bu eczane için aynı başlangıç saatinde elle girilmiş bir nöbet zaten var.',
+  SHIFT_NOT_MANUAL: 'Bu nöbet resmî kaynaktan geldi; düzeltmek için aynı başlangıç saatiyle elle nöbet girin.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 

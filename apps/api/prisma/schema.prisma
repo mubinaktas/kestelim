@@ -254,7 +254,9 @@ model Pharmacy {
   id               String    @id @default(uuid(7)) @db.Uuid
   name             String
   address          String
-  phone            String?
+  /// Directions given by the source, e.g. "(… ASM KARŞISI)".
+  addressNote      String?   @map("address_note")
+  phones           String[]  @default([])
   lat              Float?
   lng              Float?
   neighborhoodId   String?   @map("neighborhood_id") @db.Uuid
