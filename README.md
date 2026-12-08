@@ -48,5 +48,16 @@ npm run dev:admin
 | `./gradlew :androidApp:assembleDebug` (apps/mobile, JDK 17) | Android debug APK |
 | `./gradlew :composeApp:iosSimulatorArm64Test` (apps/mobile, yalnızca Mac) | Ortak testler iOS simülatöründe |
 
+## Uygulamayı telefonda denemek (Android)
+Android Studio kurmadan: CI her `main` derlemesinde kurulabilir bir debug APK saklar (14 gün).
+1. GitHub → **Actions** → **CI** → en son başarılı `main` çalışması → **Artifacts** → `kestelim-android-debug-apk` indir.
+   Başka bir dalı denemek için: **Run workflow** → dalı seç; bitince aynı yerden indir.
+2. Zip'i açın, `.apk` dosyasını telefona atın, açın. Android "bilinmeyen kaynaklardan yükleme" izni ister; yalnızca bu dosya için verin.
+3. Uygulama "KESTELİM" adıyla, mağaza sürümünden ayrı (`app.kestelim.debug`) kurulur.
+
+Debug sürümü sunucu olarak emülatörün bilgisayar adresine (`10.0.2.2:3000`) bakar; gerçek telefonda sunucudan veri gelen
+ekranlar bağlantı hatası gösterir. Ekranları ve akışı görmek için yeterlidir; gerçek veriyle denemek staging sunucusu kurulunca
+(K-009) mümkün olur. iOS için TestFlight gerekir (K-022).
+
 ## Faz durumu
 Bkz. [CLAUDE.md §19](CLAUDE.md#19-faz-durumu-claude-code-her-faz-sonunda-günceller).
