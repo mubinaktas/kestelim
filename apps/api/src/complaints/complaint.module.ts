@@ -10,6 +10,7 @@ import { ComplaintReportController } from './reports/complaint-report.controller
 import { ComplaintReportService } from './reports/complaint-report.service';
 import { ComplaintRepository, ReplyTemplateRepository } from './complaint.repositories';
 import { ComplaintSlaService } from './complaint-sla.service';
+import { ComplaintJobs } from './complaint.jobs';
 import { ReplyTemplateController } from './reply-template.controller';
 import { ReplyTemplateService } from './reply-template.service';
 import { ComplaintService } from './complaint.service';
@@ -28,6 +29,7 @@ import { PrismaComplaintRepository, PrismaReplyTemplateRepository } from './pris
     { provide: ReplyTemplateRepository, useClass: PrismaReplyTemplateRepository },
     ReplyTemplateService,
     ComplaintSlaService,
+    ComplaintJobs,
     ComplaintReportService,
   ],
   exports: [ComplaintService, ComplaintAdminService, ComplaintSlaService, ComplaintRepository, ComplaintNotifier],

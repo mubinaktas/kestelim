@@ -1,3 +1,4 @@
+import './disable-jobs';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { mkdirSync, writeFileSync } from 'node:fs';

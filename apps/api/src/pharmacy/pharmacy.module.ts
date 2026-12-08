@@ -9,6 +9,7 @@ import { PharmacyAdminService } from './admin/pharmacy-admin.service';
 import { PharmacyController } from './pharmacy.controller';
 import { DEFAULT_MIN_TOTAL_RECORDS, PHARMACY_CONFIG, PharmacyConfig } from './pharmacy.config';
 import { PharmacyIngestionService } from './pharmacy-ingestion.service';
+import { PharmacyJobs } from './pharmacy.jobs';
 import { PharmacyQueryService } from './pharmacy-query.service';
 import { DataSourceRunRepository, PharmacyRepository } from './pharmacy.repositories';
 import { PrismaDataSourceRunRepository } from './prisma/prisma-data-source-run.repository';
@@ -48,6 +49,7 @@ import { PharmacySource } from './sources/pharmacy-source';
     { provide: PharmacyAdminRepository, useClass: PrismaPharmacyAdminRepository },
     PharmacyQueryService,
     PharmacyIngestionService,
+    PharmacyJobs,
     PharmacyAdminService,
   ],
   exports: [PharmacyIngestionService, PharmacyQueryService],

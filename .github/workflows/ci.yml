@@ -28,12 +28,20 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U ci -d kestelim_ci"
           --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       # CI-only throwaway values; real secrets never live in the repo.
       DATABASE_URL: postgresql://ci:ci-only-password@localhost:5432/kestelim_ci?schema=public
       # Integration tests create one throwaway database per suite on this server (K-027).
       TEST_DATABASE_URL: postgresql://ci:ci-only-password@localhost:5432/postgres
       REQUIRE_DB_TESTS: '1'
+      # BullMQ job queue tests against a real Redis (K-054).
+      TEST_REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

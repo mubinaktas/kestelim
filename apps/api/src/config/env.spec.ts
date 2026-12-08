@@ -80,4 +80,10 @@ describe('validateEnv', () => {
     expect(env).toMatchObject({ S3_ENDPOINT: 'http://localhost:9000', S3_FORCE_PATH_STYLE: true, S3_REGION: 'us-east-1' });
     expect(() => validateEnv({ ...BASE, S3_ENDPOINT: 'not a url' })).toThrow(/S3_ENDPOINT/);
   });
+
+  it('accepts only redis:// URLs for the job queue', () => {
+    expect(validateEnv(BASE).REDIS_URL).toBeUndefined();
+    expect(validateEnv({ ...BASE, REDIS_URL: 'redis://localhost:6379' }).REDIS_URL).toBe('redis://localhost:6379');
+    expect(() => validateEnv({ ...BASE, REDIS_URL: 'http://localhost:6379' })).toThrow(/REDIS_URL/);
+  });
 });

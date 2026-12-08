@@ -16,6 +16,7 @@ import { MarketsModule } from './markets/markets.module';
 import { PharmacyModule } from './pharmacy/pharmacy.module';
 import { LibraryModule } from './library/library.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { JobsModule } from './jobs/jobs.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { StaffAuthModule } from './staff-auth/staff-auth.module';
 import { StorageModule } from './storage/storage.module';
@@ -24,6 +25,7 @@ import { StorageModule } from './storage/storage.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true, cache: true, validate: validateEnv }),
     PrismaModule,
+    JobsModule,
     StorageModule,
     AuthzModule,
     AuditModule,

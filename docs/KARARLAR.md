@@ -42,6 +42,7 @@
 | K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
 | K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
 | K-053 | 2026-12-08 | Yerel bilgi depoları gerçek PostgreSQL'de test edilir; duyuru hedefi boş dizi varsayılanlı | ✅ |
+| K-054 | 2026-12-08 | Zamanlanmış işler: BullMQ (Redis) + DB advisory kilidi; Redis yoksa/çökükse süreç içi zamanlayıcı | 🟡 |
 | K-060 | 2026-12-08 | Mobil çevrimdışı önbellek: herkese açık listeler için JSON (Room Faz 2-3'te) | 🟡 |
 | K-061 | 2026-12-08 | Mobil saat dilimi: kotlinx-datetime + Android desugaring | ✅ |
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
@@ -521,3 +522,21 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-054 — Zamanlanmış işler: BullMQ + Redis, kilit korunur 🟡
+- **Tek yer:** her modül tekrarlayan işini `JobRegistry`'ye kaydeder; `JobsModule` uygulama açılınca hepsini başlatır. Eski modül
+  başına `setInterval` zamanlayıcıları kaldırıldı.
+- **İşler ve sıklıklar:** `retention` (saatte bir, K-028), `slot-generation` (saatte bir), `appointment-reminders` (5 dk),
+  `library-housekeeping` (1 dk), `complaint-sla-sweep` (5 dk, K-045), `pharmacy-ingestion` (6 saatte bir = günde 4; izin
+  gelene kadar `PHARMACY_SCRAPER_ENABLED` kapalı olduğu için boş döner, K-018).
+- **`REDIS_URL` varsa BullMQ:** iş başına bir *job scheduler*; kaç API kopyası çalışırsa çalışsın her aralık kümede **bir kez**
+  tetiklenir, hangi kopyanın worker'ı boşsa o çalıştırır (gerçek Redis testinde iki kopya → aralık başına tek çalışma). Kayıttan
+  kalkan işlerin zamanlayıcısı açılışta silinir. Başarısız iş yeniden denenmez (bir sonraki aralık zaten çalışır; işler idempotent).
+- **Tek kopya kilidi korunur:** her çalışma yine PostgreSQL advisory kilidini alır (K-028); yavaş bir çalışma bir sonrakiyle
+  çakışmaz, Redis kesintisinde iki yol aynı anda çalışsa bile tek kopya iş yapar.
+- **Zarif bozulma (§14 kaos):** `REDIS_URL` yoksa ya da açılışta Redis 5 sn içinde yanıt vermezse süreç içi zamanlayıcıya düşülür
+  (log'a hata yazılır). Redis sonradan çökerse BullMQ yeniden bağlanmayı dener; işler o sürede gecikir ama veri bozulmaz.
+- Tek seferlik betikler (`complaints:sweep`, `pharmacy:ingest`, `create-staff`, `openapi:export`) zamanlayıcıyı başlatmaz.
+- Üretimde Redis için kalıcılık (AOF) ve parola/TLS (`rediss://`) barındırma kararıyla netleşecek; panelden "şimdi çalıştır" ve iş
+  sağlık ekranı (`JobsService.runNow`) sonraki dilim.
+
