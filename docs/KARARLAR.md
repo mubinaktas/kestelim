@@ -30,9 +30,9 @@
 | K-023 | 2026-12-07 | Kütüphane: Koha'ya API ile bağlan, masa rezervasyonu için sağlayıcıyı sor | 🟡 |
 | K-024 | 2026-12-07 | Acil durumda yalnızca 112 gösterilir | ✅ |
 | K-025 | 2026-12-07 | Tasarım sistemi: sistem fontu, sabit palet, durum tonları, kontrast testi | 🟡 |
-| K-040 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
-| K-041 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
-| K-042 | 2026-12-08 | Yerel bilgi depoları gerçek PostgreSQL'de test edilir; duyuru hedefi boş dizi varsayılanlı | ✅ |
+| K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
+| K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
+| K-053 | 2026-12-08 | Yerel bilgi depoları gerçek PostgreSQL'de test edilir; duyuru hedefi boş dizi varsayılanlı | ✅ |
 
 ---
 
@@ -237,7 +237,7 @@ Ayrıntı: docs/TASARIM-SISTEMI.md.
 - **Prototip:** Figma yerine tıklanabilir HTML prototip (8 ekran, `[ÖRNEK]` veri). Belediye sunumu için yeterli; kurumsal kimlik izni
   gelirse renkler yeniden üretilip kontrast testi tekrar koşulur. Varsayım: kullanıcı/belediye geri bildirimiyle değişebilir.
 
-### K-040 — Yerel bilgi uçları 🟡
+### K-051 — Yerel bilgi uçları 🟡
 Faz 1, CLAUDE.md §6.2, §6.6, §6.7. Kod: `apps/api/src/markets`, `apps/api/src/local-info`.
 - **Semt pazarı:** Haftalık kural (`market_schedule`, 0 = Pazartesi) + gün istisnası (`market_schedule_exceptions`). Aynı güne birden çok
   mevsimlik kural düşerse **en son başlayan** geçerlidir. İstisna yalnızca var olan bir pazar gününü değiştirir (iptal / taşındı / saat
@@ -252,7 +252,7 @@ Faz 1, CLAUDE.md §6.2, §6.6, §6.7. Kod: `apps/api/src/markets`, `apps/api/src
 - **Galeri:** `MEDIA_PUBLIC_BASE_URL` (env, http/https) ayarlanana kadar fotoğraflar `url: null` döner. Fotoğrafçı ve lisans her zaman yanıtta.
 - Varsayım: belediyenin geri bildirimiyle (özellikle duyuru sırası ve mahalle süzmesi) değişebilir.
 
-### K-041 — Ana sayfa özeti ✅
+### K-052 — Ana sayfa özeti ✅
 `GET /api/v1/home` bugünün pazarını, nöbetçi eczaneleri, en çok 3 duyuruyu ve galeriyi **tek istekte** verir (zayıf ağda tek gidiş-dönüş).
 - Gündüz henüz nöbet başlamamışsa "şu an nöbetçi" listesi boştur; özet o zaman **bugün başlayan** nöbetleri verir (`mode: "date"`).
 - Bir bölümün kaynağı hata verirse o bölüm `null` olur ve `unavailable` içinde adı geçer; diğer bölümler yine gelir (CLAUDE.md §9, çıkmaz sokak yok).
@@ -260,7 +260,7 @@ Faz 1, CLAUDE.md §6.2, §6.6, §6.7. Kod: `apps/api/src/markets`, `apps/api/src
 - **Konum sunucuya gitmez:** "en yakın eczane" sıralamasını uygulama kendi konumuyla yapar (CLAUDE.md §10.1 veri minimizasyonu).
 - Önbellek: `Cache-Control: public, max-age=60, stale-while-revalidate=300` + ETag. Diğer yerel bilgi uçları `max-age=300`.
 
-### K-042 — Yerel bilgi depoları gerçek PostgreSQL'de ✅
+### K-053 — Yerel bilgi depoları gerçek PostgreSQL'de ✅
 Pazar ve yerel bilgi Prisma depoları `*.int.spec.ts` dosyalarında gerçek PostgreSQL'e karşı test edilir. Yöntem K-027'dir
 (PR #40, `apps/api/src/testing/db.ts`): her test dosyası kendi geçici veritabanını açar, `prisma migrate deploy` uygular, sonunda siler.
 Aynı dosyadaki testler arasında tablolar `testing/truncate.ts` ile boşaltılır.
