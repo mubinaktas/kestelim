@@ -163,22 +163,24 @@ model Neighborhood {
 
 /// Panel login (docs/KARARLAR.md K-020, K-030): e-mail + argon2id password + mandatory TOTP.
 model StaffCredential {
-  id                String    @id @default(uuid(7)) @db.Uuid
-  userId            String    @unique @map("user_id") @db.Uuid
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  userId             String    @unique @map("user_id") @db.Uuid
   /// Stored lower-cased.
-  email             String    @unique
-  passwordHash      String    @map("password_hash")
-  passwordChangedAt DateTime  @map("password_changed_at") @db.Timestamptz(3)
+  email              String    @unique
+  passwordHash       String    @map("password_hash")
+  passwordChangedAt  DateTime  @map("password_changed_at") @db.Timestamptz(3)
   /// AES-256-GCM encrypted base32 secret; set at setup, active once totp_enabled_at is set.
-  totpSecretEnc     String?   @map("totp_secret_enc")
-  totpEnabledAt     DateTime? @map("totp_enabled_at") @db.Timestamptz(3)
+  totpSecretEnc      String?   @map("totp_secret_enc")
+  totpEnabledAt      DateTime? @map("totp_enabled_at") @db.Timestamptz(3)
   /// Last accepted 30 s time step — a code can never be used twice.
-  totpLastStep      BigInt?   @map("totp_last_step")
-  failedAttempts    Int       @default(0) @map("failed_attempts")
-  lockedUntil       DateTime? @map("locked_until") @db.Timestamptz(3)
-  lastLoginAt       DateTime? @map("last_login_at") @db.Timestamptz(3)
-  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  totpLastStep       BigInt?   @map("totp_last_step")
+  /// Set when an admin issued a temporary password; the panel forces a change.
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  failedAttempts     Int       @default(0) @map("failed_attempts")
+  lockedUntil        DateTime? @map("locked_until") @db.Timestamptz(3)
+  lastLoginAt        DateTime? @map("last_login_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   recoveryCodes StaffRecoveryCode[]

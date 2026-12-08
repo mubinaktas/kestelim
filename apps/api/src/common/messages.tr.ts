@@ -47,6 +47,8 @@ export const ERROR_MESSAGES_TR = {
   TOTP_ALREADY_ENABLED: 'İki adımlı doğrulama bu hesapta zaten etkin.',
   PASSWORD_POLICY: 'Parola yeterince güçlü değil. En az 12 karakter kullanın; kişisel bilgiler ve yaygın parolalar kabul edilmez.',
   EMAIL_TAKEN: 'Bu e-posta adresiyle kayıtlı bir personel hesabı zaten var.',
+  ROLE_NOT_ALLOWED: 'Bu rolü atama yetkiniz yok.',
+  SELF_CHANGE_NOT_ALLOWED: 'Kendi rolünüzü ya da hesap durumunuzu buradan değiştiremezsiniz.',
   KVKK_VERSION_MISMATCH: 'Aydınlatma metni güncellendi. Lütfen güncel metni okuyup yeniden onaylayın.',
   KVKK_CONSENT_REQUIRED: 'Devam etmek için aydınlatma metnini onaylamanız gerekiyor.',
   NEIGHBORHOOD_NOT_FOUND: 'Seçtiğiniz mahalle bulunamadı. Lütfen listeden seçin.',

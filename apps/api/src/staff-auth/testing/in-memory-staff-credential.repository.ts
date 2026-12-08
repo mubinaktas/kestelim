@@ -26,6 +26,7 @@ export class InMemoryStaffCredentialRepository extends StaffCredentialRepository
       totpSecretEnc: null,
       totpEnabledAt: null,
       totpLastStep: null,
+      mustChangePassword: false,
       failedAttempts: 0,
       lockedUntil: null,
       user: { id: userId, role: d.role, status: 'ACTIVE', fullName: d.fullName },
@@ -90,7 +91,7 @@ export class InMemoryStaffCredentialRepository extends StaffCredentialRepository
   }
 
   setPassword(id: string, passwordHash: string, at: Date): Promise<void> {
-    Object.assign(this.get(id), { passwordHash, passwordChangedAt: at });
+    Object.assign(this.get(id), { passwordHash, passwordChangedAt: at, mustChangePassword: false });
     return Promise.resolve();
   }
 

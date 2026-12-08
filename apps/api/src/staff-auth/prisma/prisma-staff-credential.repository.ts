@@ -11,6 +11,7 @@ const SELECT = {
   totpSecretEnc: true,
   totpEnabledAt: true,
   totpLastStep: true,
+  mustChangePassword: true,
   failedAttempts: true,
   lockedUntil: true,
   user: { select: { id: true, role: true, status: true, fullName: true } },
@@ -118,6 +119,6 @@ export class PrismaStaffCredentialRepository extends StaffCredentialRepository {
   }
 
   async setPassword(id: string, passwordHash: string, at: Date): Promise<void> {
-    await this.prisma.staffCredential.update({ where: { id }, data: { passwordHash, passwordChangedAt: at } });
+    await this.prisma.staffCredential.update({ where: { id }, data: { passwordHash, passwordChangedAt: at, mustChangePassword: false } });
   }
 }

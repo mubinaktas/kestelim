@@ -81,5 +81,6 @@ export class StaffMeDto {
   @ApiProperty() role!: string;
   @ApiProperty({ type: [String] }) unitIds!: string[];
   @ApiProperty() totpEnabled!: boolean;
+  @ApiProperty({ description: 'Temporary password issued by an admin: the panel must force a change' }) mustChangePassword!: boolean;
   @ApiProperty() recoveryCodesLeft!: number;
 }
