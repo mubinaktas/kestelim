@@ -15,6 +15,8 @@ class AuthApi(private val client: HttpClient) {
 
     suspend fun verifyOtp(body: VerifyOtpBody): LoginResponse = postJson("api/v1/auth/otp/verify", body).body()
 
+    suspend fun refresh(body: RefreshTokenBody): TokenPairResponse = postJson("api/v1/auth/refresh", body).body()
+
     suspend fun logout(body: RefreshTokenBody) {
         postJson("api/v1/auth/logout", body)
     }
@@ -57,6 +59,14 @@ data class LoginResponse(
 
 @Serializable
 data class RefreshTokenBody(val refreshToken: String)
+
+@Serializable
+data class TokenPairResponse(
+    val accessToken: String,
+    val accessTokenExpiresIn: Int,
+    val refreshToken: String,
+    val refreshTokenExpiresAt: String,
+)
 
 /** Standard API error body: { code, message, requestId } (CLAUDE.md §15). */
 @Serializable

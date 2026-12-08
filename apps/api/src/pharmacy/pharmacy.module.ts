@@ -3,6 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { AlertNotifier, LogAlertNotifier } from '../common/alert-notifier';
 import { Clock, SystemClock } from '../common/clock';
 import type { Env } from '../config/env';
+import { PharmacyAdminController } from './admin/pharmacy-admin.controller';
+import { PharmacyAdminRepository } from './admin/pharmacy-admin.repository';
+import { PharmacyAdminService } from './admin/pharmacy-admin.service';
 import { PharmacyController } from './pharmacy.controller';
 import { DEFAULT_MIN_TOTAL_RECORDS, PHARMACY_CONFIG, PharmacyConfig } from './pharmacy.config';
 import { PharmacyIngestionService } from './pharmacy-ingestion.service';
@@ -10,11 +13,12 @@ import { PharmacyQueryService } from './pharmacy-query.service';
 import { DataSourceRunRepository, PharmacyRepository } from './pharmacy.repositories';
 import { PrismaDataSourceRunRepository } from './prisma/prisma-data-source-run.repository';
 import { PrismaPharmacyRepository } from './prisma/prisma-pharmacy.repository';
+import { PrismaPharmacyAdminRepository } from './prisma/prisma-pharmacy-admin.repository';
 import { BeoPharmacySource } from './sources/beo-pharmacy.source';
 import { PharmacySource } from './sources/pharmacy-source';
 
 @Module({
-  controllers: [PharmacyController],
+  controllers: [PharmacyController, PharmacyAdminController],
   providers: [
     {
       provide: PHARMACY_CONFIG,
@@ -41,8 +45,10 @@ import { PharmacySource } from './sources/pharmacy-source';
     },
     { provide: PharmacyRepository, useClass: PrismaPharmacyRepository },
     { provide: DataSourceRunRepository, useClass: PrismaDataSourceRunRepository },
+    { provide: PharmacyAdminRepository, useClass: PrismaPharmacyAdminRepository },
     PharmacyQueryService,
     PharmacyIngestionService,
+    PharmacyAdminService,
   ],
   exports: [PharmacyIngestionService, PharmacyQueryService],
 })

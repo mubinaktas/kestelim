@@ -27,7 +27,9 @@ describe('GET /api/v1/pharmacies (e2e, in-memory persistence)', () => {
       DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
       JWT_ACCESS_SECRET: 'e2e-jwt-secret-e2e-jwt-secret-e2e-0002',
       OTP_PEPPER: 'e2e-pepper-e2e-pepper-e2e-pepper-0002',
+      TOTP_ENCRYPTION_KEY: 'test-totp-key-test-totp-key-test-totp-0002',
       SMS_PROVIDER: 'console',
+      JOBS_ENABLED: 'false',
     });
     const { AppModule } = await import('../app.module');
     const clock = new FakeClock(t('08.12.2026 00:30'));

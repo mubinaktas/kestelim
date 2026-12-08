@@ -1,5 +1,14 @@
 import { randomUUID } from 'node:crypto';
+import { AuditEntry, InMemoryAuditRepository } from '../../audit/audit.repository';
 import { Clock } from '../../common/clock';
+import {
+  AdminPharmacyView,
+  AdminShiftView,
+  AuditFor,
+  PharmacyAdminRepository,
+  PharmacyInput,
+  ShiftInput,
+} from '../admin/pharmacy-admin.repository';
 import { DutySnapshot, PharmacySource } from '../sources/pharmacy-source';
 import { dutyDayOf } from '../duty-window';
 import {
@@ -217,5 +226,128 @@ export class StubPharmacySource extends PharmacySource {
 
   fetchSnapshot(): Promise<DutySnapshot> {
     return this.next();
+  }
+}
+
+/** Staff corrections over the same in-memory rows; audit rows go to the in-memory audit log. */
+export class InMemoryPharmacyAdminRepository extends PharmacyAdminRepository {
+  constructor(
+    private readonly base: InMemoryPharmacyRepository,
+    private readonly audit: InMemoryAuditRepository,
+  ) {
+    super();
+  }
+
+  listPharmacies(search: string | null): Promise<AdminPharmacyView[]> {
+    const needle = search?.toLocaleLowerCase('tr-TR') ?? null;
+    return Promise.resolve(
+      this.base.pharmacies
+        .filter((p) => needle === null || p.name.toLocaleLowerCase('tr-TR').includes(needle))
+        .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
+        .map((p) => this.adminView(p)),
+    );
+  }
+
+  findPharmacy(id: string): Promise<AdminPharmacyView | null> {
+    const p = this.base.pharmacies.find((row) => row.id === id);
+    return Promise.resolve(p ? this.adminView(p) : null);
+  }
+
+  async createPharmacy(input: PharmacyInput, at: Date, audit: AuditFor<AdminPharmacyView>): Promise<AdminPharmacyView> {
+    const row: PharmacyRow = { id: randomUUID(), officialSourceId: null, active: true, ...input, phones: [...input.phones] };
+    this.base.pharmacies.push(row);
+    const saved = this.adminView(row);
+    await this.audit.append(audit(saved));
+    return saved;
+  }
+
+  async updatePharmacy(
+    id: string,
+    patch: Partial<PharmacyInput> & { active?: boolean },
+    at: Date,
+    audit: AuditFor<AdminPharmacyView>,
+  ): Promise<AdminPharmacyView> {
+    const row = this.base.pharmacies.find((p) => p.id === id);
+    if (!row) throw new Error(`no pharmacy ${id}`);
+    Object.assign(row, patch);
+    const saved = this.adminView(row);
+    await this.audit.append(audit(saved));
+    return saved;
+  }
+
+  listShiftsStartingBetween(start: Date, end: Date): Promise<AdminShiftView[]> {
+    return Promise.resolve(
+      this.base.shifts
+        .filter((s) => s.startsAt.getTime() >= start.getTime() && s.startsAt.getTime() < end.getTime())
+        .map((s) => this.shiftView(s))
+        .sort(
+          (a, b) => a.startsAt.getTime() - b.startsAt.getTime() || a.pharmacy.name.localeCompare(b.pharmacy.name, 'tr'),
+        ),
+    );
+  }
+
+  findShift(id: string): Promise<AdminShiftView | null> {
+    const s = this.base.shifts.find((row) => row.id === id);
+    return Promise.resolve(s ? this.shiftView(s) : null);
+  }
+
+  findShiftByStart(pharmacyId: string, startsAt: Date): Promise<AdminShiftView | null> {
+    const s = this.base.shifts.find(
+      (row) => row.pharmacyId === pharmacyId && row.startsAt.getTime() === startsAt.getTime(),
+    );
+    return Promise.resolve(s ? this.shiftView(s) : null);
+  }
+
+  async saveManualShift(input: ShiftInput, at: Date, audit: AuditFor<AdminShiftView>): Promise<AdminShiftView> {
+    const fields = { date: input.date, endsAt: input.endsAt, source: 'MANUAL' as const, fetchedAt: at, sourceHash: null, updatedAt: at };
+    let row = this.base.shifts.find(
+      (s) => s.pharmacyId === input.pharmacyId && s.startsAt.getTime() === input.startsAt.getTime(),
+    );
+    if (row) Object.assign(row, fields);
+    else {
+      row = { id: randomUUID(), pharmacyId: input.pharmacyId, startsAt: input.startsAt, ...fields };
+      this.base.shifts.push(row);
+    }
+    const saved = this.shiftView(row);
+    await this.audit.append(audit(saved));
+    return saved;
+  }
+
+  async updateShift(
+    id: string,
+    input: Omit<ShiftInput, 'pharmacyId'>,
+    at: Date,
+    audit: AuditFor<AdminShiftView>,
+  ): Promise<AdminShiftView> {
+    const row = this.base.shifts.find((s) => s.id === id);
+    if (!row) throw new Error(`no shift ${id}`);
+    Object.assign(row, { ...input, fetchedAt: at, updatedAt: at });
+    const saved = this.shiftView(row);
+    await this.audit.append(audit(saved));
+    return saved;
+  }
+
+  async deleteShift(id: string, at: Date, audit: AuditEntry): Promise<void> {
+    const i = this.base.shifts.findIndex((s) => s.id === id);
+    if (i >= 0) this.base.shifts.splice(i, 1);
+    await this.audit.append(audit);
+  }
+
+  private adminView(p: PharmacyRow): AdminPharmacyView {
+    const { officialSourceId, ...rest } = p;
+    return { ...rest, phones: [...p.phones], sourceManaged: officialSourceId !== null };
+  }
+
+  private shiftView(s: ShiftRow): AdminShiftView {
+    const p = this.base.pharmacies.find((row) => row.id === s.pharmacyId);
+    return {
+      id: s.id,
+      pharmacy: { id: s.pharmacyId, name: p?.name ?? '?' },
+      date: s.date,
+      startsAt: s.startsAt,
+      endsAt: s.endsAt,
+      source: s.source,
+      updatedAt: s.updatedAt,
+    };
   }
 }

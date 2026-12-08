@@ -6,6 +6,7 @@ import {
   OtpRepository,
   RefreshTokenRecord,
   RefreshTokenRepository,
+  SessionAudience,
   UserRepository,
 } from '../auth.repositories';
 import { AuthConfig, AuthUser, DeviceInfo } from '../auth.types';
@@ -92,6 +93,7 @@ export class InMemoryRefreshTokenRepository extends RefreshTokenRepository {
     userId: string;
     deviceId: string | null;
     familyId: string;
+    audience: SessionAudience;
     tokenHash: string;
     expiresAt: Date;
   }): Promise<RefreshTokenRecord> {
@@ -122,6 +124,17 @@ export class InMemoryRefreshTokenRepository extends RefreshTokenRepository {
     }
     return Promise.resolve(n);
   }
+
+  revokeAllForUser(userId: string, audience: SessionAudience, at: Date, exceptFamilyId?: string): Promise<number> {
+    let n = 0;
+    for (const r of this.rows) {
+      if (r.userId === userId && r.audience === audience && !r.revokedAt && r.familyId !== exceptFamilyId) {
+        r.revokedAt = at;
+        n += 1;
+      }
+    }
+    return Promise.resolve(n);
+  }
 }
 
 export class InMemoryUserRepository extends UserRepository {
@@ -137,6 +150,7 @@ export class InMemoryUserRepository extends UserRepository {
       role: 'CITIZEN' as const,
       status: 'ACTIVE' as const,
       kvkkConsentAt: null,
+      kvkkVersion: null,
       lastLoginAt: null,
     };
     this.users.set(user.id, user);
@@ -167,7 +181,7 @@ export class InMemoryUserRepository extends UserRepository {
 }
 
 function toAuthUser(u: AuthUser): AuthUser {
-  return { id: u.id, role: u.role, status: u.status, kvkkConsentAt: u.kvkkConsentAt };
+  return { id: u.id, role: u.role, status: u.status, kvkkConsentAt: u.kvkkConsentAt, kvkkVersion: u.kvkkVersion };
 }
 
 /** Captures outgoing SMS; can be switched to fail. */
@@ -199,4 +213,7 @@ export const TEST_AUTH_CONFIG: AuthConfig = {
   otpMaxPerIpPerHour: 20,
   accessTokenTtlSeconds: 900,
   refreshTokenTtlDays: 30,
+  kvkkNoticeVersion: '1.0',
+  staffAccessTokenTtlSeconds: 600,
+  staffRefreshTokenTtlHours: 12,
 };

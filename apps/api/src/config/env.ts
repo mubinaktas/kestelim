@@ -35,6 +35,24 @@ export const envSchema = z
     OTP_MAX_PER_IP_PER_HOUR: z.coerce.number().int().positive().default(20),
     ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+    STAFF_ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(600),
+    STAFF_REFRESH_TOKEN_TTL_HOURS: z.coerce.number().int().positive().default(12),
+    /** Encrypts staff TOTP secrets at rest (AES-256-GCM, key = SHA-256 of this value). */
+    TOTP_ENCRYPTION_KEY: secret,
+    /** Issuer label shown in authenticator apps. */
+    TOTP_ISSUER: z.string().min(1).max(40).default('KESTELIM Panel'),
+    /** Current KVKK notice (aydınlatma metni) version; bumping it asks every user to re-accept. */
+    KVKK_NOTICE_VERSION: z
+      .string()
+      .regex(/^[0-9A-Za-z.-]{1,32}$/)
+      .default('1.0'),
+    /** Deleted accounts are anonymized this many days after deletion (CLAUDE.md §10.1). */
+    ACCOUNT_ANONYMIZE_AFTER_DAYS: z.coerce.number().int().positive().default(30),
+    /** Runs in-process scheduled jobs (retention). Turn off on extra replicas if desired; a DB lock prevents double runs. */
+    JOBS_ENABLED: z
+      .enum(['true', 'false', '1', '0'])
+      .default('true')
+      .transform((v) => v === 'true' || v === '1'),
     // Duty pharmacies (CLAUDE.md §6.5, docs/KARARLAR.md K-018)
     PHARMACY_SCRAPER_ENABLED: bool,
     PHARMACY_SOURCE_PERMISSION_REF: z
@@ -44,6 +62,18 @@ export const envSchema = z
     PHARMACY_SOURCE_USER_AGENT: z.string().min(8).default('KESTELIM/0.1 (Kestel hemsehri uygulamasi)'),
     PHARMACY_DISTRICT: z.string().min(2).default('KESTEL'),
     PHARMACY_STALE_AFTER_HOURS: z.coerce.number().int().positive().default(24),
+    // Object storage for photos (S3 API; MinIO in dev — docs/KARARLAR.md K-019, K-046).
+    STORAGE_DRIVER: z.enum(['disabled', 's3']).default('disabled'),
+    S3_ENDPOINT: z
+      .string()
+      .optional()
+      .transform((v) => (v ? v : undefined))
+      .pipe(z.url().optional()),
+    S3_REGION: z.string().default('us-east-1'),
+    S3_BUCKET: z.string().optional(),
+    S3_ACCESS_KEY_ID: z.string().optional(),
+    S3_SECRET_ACCESS_KEY: z.string().optional(),
+    S3_FORCE_PATH_STYLE: bool,
     // Public base URL of the media bucket/CDN (gallery photos). Unset: photos are listed without a URL.
     MEDIA_PUBLIC_BASE_URL: z
       .string()
@@ -52,6 +82,11 @@ export const envSchema = z
       .pipe(z.url({ protocol: /^https?$/ }).optional()),
   })
   .superRefine((env, ctx) => {
+    if (env.STORAGE_DRIVER === 's3') {
+      for (const key of ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const) {
+        if (!env[key]) ctx.addIssue({ code: 'custom', path: [key], message: 'required when STORAGE_DRIVER=s3' });
+      }
+    }
     if (env.NODE_ENV === 'production' && (env.SMS_PROVIDER === 'console' || env.SMS_FALLBACK_PROVIDER === 'console')) {
       ctx.addIssue({
         code: 'custom',
