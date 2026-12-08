@@ -9,7 +9,7 @@ import {
   ScrapedShift,
 } from '../pharmacy.repositories';
 
-const PHARMACY_SELECT = {
+export const PHARMACY_SELECT = {
   id: true,
   name: true,
   address: true,
@@ -22,7 +22,7 @@ const PHARMACY_SELECT = {
 const SHIFT_SELECT = { startsAt: true, endsAt: true, source: true, pharmacy: { select: PHARMACY_SELECT } } as const;
 
 /** `pharmacy_duty_days.date` is a DATE column; Prisma maps it to a Date at UTC midnight. */
-function dateColumn(day: string): Date {
+export function dateColumn(day: string): Date {
   return new Date(`${day}T00:00:00.000Z`);
 }
 

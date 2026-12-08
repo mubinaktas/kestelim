@@ -21,6 +21,11 @@ export const ERROR_MESSAGES_TR = {
   STAFF_ENROLL_INVALID: 'Kurulum bağlantısı geçersiz ya da süresi dolmuş. Lütfen yöneticinizden yeni bağlantı isteyin.',
   PASSWORD_WEAK: 'Parola yeterince güçlü değil. En az 12 karakterli, tahmin edilmesi zor bir parola seçin.',
   TOTP_INVALID: 'Doğrulama kodu hatalı. Doğrulama uygulamasındaki güncel 6 haneli kodu girin.',
+  PHARMACY_SOURCE_MANAGED:
+    'Bu eczanenin bilgileri resmî kaynaktan otomatik güncelleniyor; burada değiştirilemez. Nöbet saatini elle girebilirsiniz.',
+  SHIFT_INVALID: 'Nöbet saatleri geçersiz. Bitiş başlangıçtan sonra olmalı ve nöbet en fazla 48 saat sürmeli.',
+  SHIFT_CONFLICT: 'Bu eczane için aynı başlangıç saatinde elle girilmiş bir nöbet zaten var.',
+  SHIFT_NOT_MANUAL: 'Bu nöbet resmî kaynaktan geldi; düzeltmek için aynı başlangıç saatiyle elle nöbet girin.',
   NOT_FOUND: 'Aradığınız kayıt bulunamadı.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
