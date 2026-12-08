@@ -6,6 +6,7 @@ import { SmsModule } from '../sms/sms.module';
 import { AuthController } from './auth.controller';
 import { OtpRepository, RefreshTokenRepository, UserRepository } from './auth.repositories';
 import { AuthService } from './auth.service';
+import { SmsOtpAuthProvider } from './sms-otp-auth.provider';
 import { AUTH_CONFIG, AuthConfig } from './auth.types';
 import { OtpService } from './otp.service';
 import { PrismaOtpRepository } from './prisma/prisma-otp.repository';
@@ -41,6 +42,7 @@ import { TokenService } from './token.service';
     { provide: RefreshTokenRepository, useClass: PrismaRefreshTokenRepository },
     { provide: UserRepository, useClass: PrismaUserRepository },
     OtpService,
+    SmsOtpAuthProvider,
     TokenService,
     AuthService,
   ],

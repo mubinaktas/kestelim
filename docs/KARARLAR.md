@@ -38,6 +38,7 @@
 | K-031 | 2026-12-07 | Randevu: korumalı tek UPDATE ile kapasite, kullanıcı başına advisory lock, Idempotency-Key zorunlu; varsayılan kurallar | 🟡 |
 | K-032 | 2026-12-07 | Push: `PushSender` soyutlaması (şimdilik log), FCM Firebase projesi açılınca; telefonla randevuda minimal hesap | 🟡 |
 | K-033 | 2026-12-07 | Kütüphane: kaynak başına zaman aralığı rezervasyonu, PostgreSQL exclusion constraint, kurallar tabloda | 🟡 |
+| K-039 | 2026-12-08 | e-Devlet hazırlığı: `AuthProvider` arayüzü, SMS OTP onun ilk uygulaması; TC kimlik no saklanmaz (anahtarlı özet) | 🟡 |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 | K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
 | K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
@@ -307,6 +308,11 @@ KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar g
 - **Otomatik serbest bırakma:** her dakika; başlangıçtan 15 dk sonra hâlâ check-in yoksa `RELEASED_NO_SHOW` (masa boşalır, ceza sayacına girer). Erken çıkış: vatandaş "bırak" der, kalan süre serbest kalır.
 - **Check-in:** kapıdaki tablet / görevli paneli QR'ı okur (`LIBRARY_STAFF`, birim kapsamı). Masadan 15 dk uzaklaşma kuralı fiziksel denetimdir, uygulamada yok.
 - **Henüz yok:** mevcut rezervasyon sisteminden üye/rezervasyon içe aktarma (sağlayıcı/API bilinmiyor, K-023), Koha kitap ayırtma adapter'ı (API erişimi bekleniyor), etkinlik kontenjanlı kayıt, 12–17 yaş politikası (K-014: hesaplar 18+).
+
+### K-039 — e-Devlet ile girişe hazırlık (§5.2) 🟡
+- Giriş yöntemleri `AuthProvider` arayüzüyle soyutlandı: yöntem yalnızca kişiyi doğrular ve `VerifiedIdentity` döner; hesap, oturum, jeton, KVKK onayı yönteme bağlı değildir. Bugünkü SMS OTP girişi `SmsOtpAuthProvider` üzerinden geçer (davranış ve uçlar değişmedi).
+- e-Devlet **uygulanmadı** (kurum başvurusu ve protokol gerekir). Plan `docs/EDEVLET.md`'de: sistem tarayıcısında PKCE'li yönlendirme (WebView yok), TC kimlik no yalnız bellekte, saklanan tek değer anahtarlı özet (HMAC, düz SHA-256 değil), mevcut SMS hesabına profilden bağlama, e-Devlet her zaman isteğe bağlı.
+- `TODO(VERİ)`: belediyenin başvurusu ve resmî entegrasyon belgesi.
 
 ### K-050 — Eczane verisinde elle düzeltme ✅
 Panel uçları `/api/v1/admin/pharmacies` ve `/api/v1/admin/pharmacy-shifts`; `@StaffAuth(['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'])`
