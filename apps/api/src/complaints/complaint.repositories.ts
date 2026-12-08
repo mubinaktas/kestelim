@@ -199,7 +199,7 @@ export abstract class ComplaintRepository {
   abstract findResolvedBefore(before: Date, take: number): Promise<ComplaintRecord[]>;
 
   abstract addMedia(
-    data: Omit<ComplaintMediaRecord, 'id' | 'scanStatus' | 'createdAt'>,
+    data: Omit<ComplaintMediaRecord, 'id' | 'scanStatus' | 'createdAt' | 'thumbKey'>,
     event: NewComplaintEvent | null,
   ): Promise<ComplaintMediaRecord>;
   abstract listMedia(complaintId: string): Promise<ComplaintMediaRecord[]>;

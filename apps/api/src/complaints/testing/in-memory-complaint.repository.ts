@@ -325,10 +325,10 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
   }
 
   addMedia(
-    data: Omit<ComplaintMediaRecord, 'id' | 'scanStatus' | 'createdAt'>,
+    data: Omit<ComplaintMediaRecord, 'id' | 'scanStatus' | 'createdAt' | 'thumbKey'>,
     event: NewComplaintEvent | null,
   ): Promise<ComplaintMediaRecord> {
-    const row: ComplaintMediaRecord = { id: randomUUID(), scanStatus: 'PENDING', createdAt: this.clock.now(), ...data };
+    const row: ComplaintMediaRecord = { id: randomUUID(), scanStatus: 'PENDING', createdAt: this.clock.now(), thumbKey: null, ...data };
     this.media.push(row);
     if (event) this.pushEvent(data.complaintId, event);
     return Promise.resolve({ ...row });

@@ -57,6 +57,15 @@ services:
       timeout: 5s
       retries: 10
 
+  # Optional virus scanner for complaint photos (K-081): docker compose --profile scan up -d clamav
+  # (first start downloads signatures, ~2-3 min). Separate process over TCP; ClamAV's GPL does not reach the API.
+  clamav:
+    image: clamav/clamav:stable
+    profiles: ["scan"]
+    restart: unless-stopped
+    ports:
+      - "${CLAMAV_PORT:-3310}:3310"
+
 volumes:
   pgdata:
   redisdata:

@@ -540,3 +540,20 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Üretimde Redis için kalıcılık (AOF) ve parola/TLS (`rediss://`) barındırma kararıyla netleşecek; panelden "şimdi çalıştır" ve iş
   sağlık ekranı (`JobsService.runNow`) sonraki dilim.
 
+### K-081 — Şikayet fotoğrafı: arka planda virüs taraması ve küçük resim 🟡
+Faz 3, CLAUDE.md §10.2. Kod: `apps/api/src/complaints/media` (`media-processing.service.ts`, `virus-scanner.ts`, `thumbnail.ts`).
+K-054 kuyruk dalının (`feat/jobs-bullmq`) üstüne kuruludur: `complaint-media-scan` işi dakikada bir çalışır.
+- **Kuyruk = veritabanı:** iş `scan_status IN (PENDING[, UNSCANNED])` ve `scan_attempts < 5` satırlarını en eskiden 50'şer alır. Ayrı mesaj
+  kuyruğu yok; Redis düşse de (süreç içi zamanlayıcı) hiçbir fotoğraf kaybolmaz. Danışma kilidi (K-028) tek kopyanın çalışmasını sağlar.
+- **ClamAV yoksa** (`CLAMAV_HOST` boş): durum `UNSCANNED`, **asla `CLEAN` değil**; her çalışmada tek uyarı. Tarayıcı sonradan ayarlanınca
+  `UNSCANNED` olanlar da taranır. Tarayıcı/depo hatası: sonraki çalışmalarda yeniden denenir, 5. denemede `FAILED` + uyarı.
+- **Virüs bulunursa:** dosya ve küçük resim depodan silinir, satır `INFECTED` kalır (görünümlerde zaten gizli), operatöre uyarı (yalnızca
+  medya kimliği + imza adı; kişisel veri yok). Vatandaşa ayrıca bildirim gönderilmez.
+- **clamd INSTREAM:** baytlar 64 KiB'lik parçalarla TCP'den akıtılır; ortak diske dosya yazılmaz. Yanıt "OK" / "FOUND" dışında bir şeyse
+  (ör. boyut sınırı) hata sayılır. ClamAV GPL'dir ama ayrı süreçtir; API'ye bağlanmaz (docs/LISANSLAR.md).
+- **Küçük resim:** en uzun kenar 320 px, JPEG %75, anahtar `<asıl anahtar>.thumb.jpg`. Saf JavaScript (jpeg-js, pngjs): `sharp`'ın
+  libvips'i LGPL olduğu için kullanılmadı. **WebP için küçük resim üretilmez** (izinli saf JS çözücü yok; uygulamalar JPEG yükler) — istemci
+  `thumbUrl: null` görünce asıl fotoğrafı kullanır. Çözme sınırlı (50 MP, 512 MB) → sıkıştırma bombası işi düşürmez. Şeffaf PNG beyaza oturtulur.
+- Küçük resim hatası iş hatası değildir: fotoğraf yine `CLEAN`/`UNSCANNED` olur, `thumbKey` boş kalır.
+- Dev: `docker compose --profile scan up -d clamav` (infra/docker). Üretimde clamd ayrı konteyner; imza güncellemesi (freshclam) onun işi.
+

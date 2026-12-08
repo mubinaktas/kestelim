@@ -643,11 +643,13 @@ enum ComplaintEventType {
   PRIORITY_CHANGED
 }
 
+/// UNSCANNED: no virus scanner was configured when the photo was processed (K-081) — never reported as CLEAN.
 enum MediaScanStatus {
   PENDING
   CLEAN
   INFECTED
   FAILED
+  UNSCANNED
 }
 
 /// BEFORE/AFTER: staff photos of the fix (shown to the citizen); CITIZEN: attached by the citizen.
@@ -773,23 +775,26 @@ model ComplaintEvent {
 }
 
 model ComplaintMedia {
-  id          String             @id @default(uuid(7)) @db.Uuid
-  complaintId String             @map("complaint_id") @db.Uuid
-  kind        ComplaintMediaKind @default(CITIZEN)
-  fileKey     String             @map("file_key")
-  thumbKey    String?            @map("thumb_key")
-  mime        String
-  size        Int
-  width       Int?
-  height      Int?
-  scanStatus  MediaScanStatus    @default(PENDING) @map("scan_status")
-  uploadedBy  String?            @map("uploaded_by") @db.Uuid
-  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id           String             @id @default(uuid(7)) @db.Uuid
+  complaintId  String             @map("complaint_id") @db.Uuid
+  kind         ComplaintMediaKind @default(CITIZEN)
+  fileKey      String             @map("file_key")
+  thumbKey     String?            @map("thumb_key")
+  mime         String
+  size         Int
+  width        Int?
+  height       Int?
+  scanStatus   MediaScanStatus    @default(PENDING) @map("scan_status")
+  scanAttempts Int                @default(0) @map("scan_attempts") @db.SmallInt
+  scannedAt    DateTime?          @map("scanned_at") @db.Timestamptz(3)
+  uploadedBy   String?            @map("uploaded_by") @db.Uuid
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
 
   @@index([complaintId])
+  @@index([scanStatus, createdAt])
   @@map("complaint_media")
 }
 
