@@ -50,6 +50,8 @@ import app.kestelim.feature.complaint.ComplaintsHomeScreen
 import app.kestelim.feature.complaint.ComplaintsHomeViewModel
 import app.kestelim.feature.emergency.EmergencyContactsScreen
 import app.kestelim.feature.emergency.EmergencyContactsViewModel
+import app.kestelim.feature.library.LibraryScreen
+import app.kestelim.feature.library.LibraryViewModel
 import app.kestelim.feature.market.MarketScreen
 import app.kestelim.feature.neighborhood.NeighborhoodsScreen
 import app.kestelim.feature.neighborhood.NeighborhoodsViewModel
@@ -90,6 +92,7 @@ private val ServiceEntry.route: String
     get() = when (this) {
         ServiceEntry.PHARMACIES -> "pharmacies"
         ServiceEntry.MARKETS -> "markets"
+        ServiceEntry.LIBRARY -> "library"
         ServiceEntry.ANNOUNCEMENTS -> "announcements"
         ServiceEntry.CONTACTS -> "contacts"
         ServiceEntry.NEIGHBORHOODS -> "neighborhoods"
@@ -245,6 +248,15 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                         AnnouncementDetailViewModel(container.localInfoRepository, container.clock, id)
                     },
                     onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ServiceEntry.LIBRARY.route) {
+                LibraryScreen(
+                    viewModel = viewModel { LibraryViewModel(container.tokenStore, container.libraryRepository, container.clock) },
+                    onBack = { navController.popBackStack() },
+                    onLogin = { navController.navigate(LOGIN_ROUTE) },
+                    onOpenProfile = { navController.navigateToTab(TopLevelDestination.PROFILE) },
                     onCallAlternative = callAlternative,
                 )
             }

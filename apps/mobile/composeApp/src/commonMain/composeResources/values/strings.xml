@@ -321,6 +321,45 @@
     <string name="cdetail_satisfaction">Puanınız: %1$d / 5</string>
     <string name="action_load_more">Daha fazla göster</string>
 
+    <!-- Library desk/room booking (CLAUDE.md §6.3.1) -->
+    <string name="service_library_desc">Kütüphanede masa veya oda ayırtın, doluluğu görün</string>
+    <string name="lib_title">Kütüphane</string>
+    <string name="lib_no_library">Şu an uygulamadan masa ayırtılabilen bir kütüphane yok.</string>
+    <string name="lib_occupancy">Şu an %1$d / %2$d masa dolu</string>
+    <string name="lib_day">Hangi gün?</string>
+    <string name="lib_start">Başlangıç saati</string>
+    <string name="lib_no_times">Bu gün için kalan saat yok. Başka bir gün seçin.</string>
+    <string name="lib_duration">Süre</string>
+    <string name="lib_duration_hours">%1$d saat</string>
+    <string name="lib_map_title">Salon planı</string>
+    <string name="lib_free_count">%1$d / %2$d yer boş</string>
+    <string name="lib_best_desk">Bana en uygun masayı seç</string>
+    <string name="lib_power">Prizli masa olsun</string>
+    <string name="lib_unplaced">Diğer masa ve odalar</string>
+    <string name="lib_seat_free">boş</string>
+    <string name="lib_seat_taken">dolu</string>
+    <string name="lib_seat_selected">seçildi</string>
+    <string name="lib_taken_mark"> ✕</string>
+    <string name="lib_reserve">Rezervasyon yap</string>
+    <string name="lib_booked">%1$s ayırtıldı</string>
+    <string name="lib_ok">Tamam</string>
+    <string name="lib_when">%1$s, %2$s – %3$s</string>
+    <string name="lib_mine">Rezervasyonlarım</string>
+    <string name="lib_status_booked">Ayırtıldı</string>
+    <string name="lib_status_checked_in">Giriş yapıldı</string>
+    <string name="lib_cancel">Rezervasyonu iptal et</string>
+    <string name="lib_leave">Ayrıldım, masayı bırak</string>
+    <string name="lib_checkin_rule">Rezervasyon saatinizden sonraki 15 dakika içinde girişte karekodunuzu okutmazsanız masa başkasına açılır.</string>
+    <string name="lib_problem_taken">Bu yer az önce doldu. Lütfen başka bir yer seçin.</string>
+    <string name="lib_problem_no_free">Seçtiğiniz saatte uygun boş masa kalmadı. Başka bir saat deneyin.</string>
+    <string name="lib_problem_daily">Bugün için kullanabileceğiniz süreyi doldurdunuz.</string>
+    <string name="lib_problem_overlap">Bu saatlerde zaten bir rezervasyonunuz var.</string>
+    <string name="lib_problem_blocked">Kullanılmayan rezervasyonlar nedeniyle bir süre yeni rezervasyon yapamıyorsunuz.</string>
+    <string name="lib_problem_not_open">Kütüphane bu gün açık değil.</string>
+    <string name="lib_problem_window">Bu saat aralığı kütüphane kurallarına uymuyor (çalışma saatleri veya en uzun süre). Lütfen başka bir saat seçin.</string>
+    <string name="lib_problem_login">Rezervasyon için telefon numaranızla giriş yapın.</string>
+    <string name="lib_problem_kvkk">Rezervasyondan önce Profil bölümünden aydınlatma metnini onaylamanız gerekiyor.</string>
+
     <!-- Offline copy -->
     <string name="offline_saved_title">İnternet bağlantısı yok</string>
     <string name="offline_saved_body">Telefonda kayıtlı son bilgi gösteriliyor (kaydedilme: %1$s).</string>

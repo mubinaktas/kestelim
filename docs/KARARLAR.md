@@ -47,6 +47,7 @@
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
+| K-067 | 2026-12-08 | Mobil kütüphane: birim bulma, saat seçenekleri, koltuk haritası | 🟡 |
 
 ---
 
@@ -521,3 +522,20 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-067 — Mobil kütüphane ekranı 🟡
+CLAUDE.md §6.3.1, API K-033.
+- **Kütüphane birimini bulma:** herkese açık API'de "hangi birimler kütüphane" ucu yok (`/units` bayrak taşımıyor, kurallar
+  yalnızca panelde). Uygulama `/units` listesindeki her birim için bir kez `GET /library/units/{id}/occupancy` sorar
+  (404 = kütüphane değil), sonucu 24 saat saklar. Yaklaşık 25 birimle bu günde en çok bir tur istektir.
+  **API'ye istek:** `GET /api/v1/library/units` (id, ad, adres, açık saatler, en uzun blok) eklenince uygulama bunu kullanacak ve
+  saat seçenekleri sunucu kurallarından gelecek.
+- **Saat seçenekleri:** kurallar herkese açık olmadığından seçici K-033 varsayılanlarıyla kurulur (09:00–24:00, 30 dk adım,
+  1/2/3 saat). Kurallara uymayan pencereyi sunucu reddeder; uygulama Türkçe açıklar (`LIBRARY_WINDOW_INVALID`, `LIBRARY_DAY_NOT_OPEN`,
+  `LIBRARY_DAILY_LIMIT` …). Bugün için başlangıç İstanbul saatine göre bir sonraki yarım saattir.
+- **Koltuk haritası:** `layoutX/layoutY` (0–1000) ile kare plan üzerinde 48dp düğmeler; her biri "Masa 12, boş/dolu/seçildi" diye
+  okunur, dolu olan seçilemez ve "✕" işareti taşır (yalnızca renge dayanmaz). Konumu olmayan masa/odalar plan altında liste olarak.
+- **"Bana en uygun masa":** varsayılan seçim; `resourceId` gönderilmez, isteğe bağlı "prizli" (`POWER`) özelliği istenir.
+- Aynı seçim için tekrar denemede aynı `Idempotency-Key`; yer dolduysa plan yenilenir ve yeni anahtar üretilir.
+- Rezervasyonlarım: kod + karekod (girişte okutulur, −5/+15 dk), başlamadan "iptal", başladıktan sonra "ayrıldım, masayı bırak".
+- 12–17 yaş politikası (K-014/K-023) netleşene kadar hesap 18+ kuralı geçerli; ayrı bir kütüphane yaş kontrolü yok.
