@@ -47,6 +47,7 @@
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
+| K-070 | 2026-12-08 | Panel oturumu: jetonlar yalnızca panel sunucusunda (httpOnly çerez + `/bff/*`), CSRF, tek seferde yenileme | ✅ |
 
 ---
 
@@ -521,3 +522,36 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-070 — Panel oturumu ve personel girişi arayüzü ✅
+(K-070…K-079 panel arayüzü oturumuna ayrıldı.)
+- **Jetonlar tarayıcı JavaScript'ine hiç girmez.** Panel (Next.js) API'ye kendi sunucusundan konuşur: tarayıcı yalnızca
+  panelin `/bff/*` yollarını çağırır. Erişim, yenileme ve giriş adımı (challenge) jetonları `httpOnly`, `SameSite=Strict`
+  çerezlerde; HTTPS'te `Secure` + `__Host-` ön eki (alt alan adı çerezi ezemez). XSS olsa bile jeton çalınamaz.
+  Çerez ömürleri API'nin yanıtından: erişim çerezi jetondan 30 sn önce düşer, yenileme çerezi jetonla birlikte (12 saat, K-030).
+- **CSRF:** her durum değiştiren `/bff/*` isteğinde (POST/PATCH/PUT/DELETE) `Origin` panelin kendi kökeni olmalı ve
+  `x-csrf-token` başlığı `kt_csrf` çerezine eşit olmalı (double-submit; bu çerez okunabilir ama başka site okuyamaz).
+  `SameSite=Strict` ek katmandır. Ters vekil arkasında köken `ADMIN_PUBLIC_ORIGIN` ile verilir.
+- **Kapı ve sessiz yenileme `src/proxy.ts`'te** (Next 16'da `middleware` → `proxy`): giriş adımları dışındaki her sayfa ve
+  `/bff/*` oturum ister; sayfalar `/login?next=…`'e yönlenir (`next` yalnızca aynı site yolu, açık yönlendirme yok).
+  Erişim çerezi düşmüşse yenileme çerezi ile **jeton başına tek** yenileme yapılır; aynı anda gelen istekler aynı cevabı
+  bekler ve 30 sn boyunca yeniden kullanır. Sebep: yenileme jetonu döner, eski jetonun ikinci kullanımı tüm oturum ailesini
+  iptal eder (K-030). Bu kilit süreç içidir: panel birden çok kopyayla çalışırsa yük dengeleyicide oturum yapışkanlığı
+  (sticky) gerekir ya da kilit Redis'e taşınır.
+- **Giriş akışı:** e-posta + parola → ilk girişte karekod (SVG panel sunucusunda `qrcode` kütüphanesiyle üretilir; sır
+  üçüncü taraf bir karekod servisine gitmez) + elle giriş anahtarı → ilk kod → 10 kurtarma kodu **bir kez** (kopyala /
+  .txt indir / "kaydettim" onayı olmadan devam yok) → panel. Sonraki girişlerde 6 haneli kod ya da kurtarma kodu; kurtarma
+  koduyla girilince kalan kod sayısı gösterilir. `mustChangePassword` olan hesap panelin hiçbir sayfasını göremez,
+  parola değişimine yönlenir; değişince API tüm oturumları kapatır, panel çerezleri siler ve yeniden giriş ister.
+- **Hata metinleri** API `code`'una göre panelde Türkçe (`src/lib/api/errors.ts`); bilinmeyen kodda API'nin `message`'ı.
+- **Testler:** birim (çerez, CSRF, tek seferde yenileme, güvenli `next`, hata metinleri) + Playwright uçtan uca
+  (`npm run test:e2e -w apps/admin`): üretim derlemesi + sahte API ile ilk giriş/TOTP kurulumu/kurtarma kodları/zorunlu
+  parola değişimi/yenileme/CSRF/çıkış/kurtarma koduyla giriş. Sahte API `packages/api-contract/openapi.json`'daki
+  şekillere göre yazıldı; gerçek API'ye karşı koşum Faz 5 yük/güvenlik testlerinde. Playwright projeye bağımlılık olarak
+  eklenmedi (ortamdaki Chromium'la sürüm uyumu); CI'da e2e için ayrı iş gerekir.
+- **API için not (API ajanına iletilecek, panel kodu değil):** panel API'yi kendi sunucusundan çağırdığı için API, bütün
+  personel girişlerini panel sunucusunun IP'sinden görür; K-030'daki IP başına giriş sınırı (15 dk'da 30) o zaman tüm
+  personeli birlikte sayar ve denetim kaydına yanlış IP yazılır. Panel gelen `x-forwarded-for` ve `user-agent`
+  başlıklarını API'ye aynen iletir. Üretimde API'nin `TRUST_PROXY` ayarı (şu an tek atlama, `trust proxy = 1`) yük
+  dengeleyici + panel zincirine göre ayarlanmalı ya da API panelden gelen istemci IP'sini ayrı, imzalı bir başlıkla almalı.
+  `TODO`: dağıtım şeması (K-009) netleşince karar.
