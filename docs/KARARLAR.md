@@ -50,6 +50,7 @@
 | K-070 | 2026-12-08 | Panel oturumu: jetonlar yalnızca panel sunucusunda (httpOnly çerez + `/bff/*`), CSRF, tek seferde yenileme | ✅ |
 | K-071 | 2026-12-08 | Panel iskeleti: rol bazlı menü API rol listeleriyle aynı, `/bff/api` yalnızca `/admin/*` (oturum uçları hariç) | ✅ |
 | K-072 | 2026-12-08 | Panel personel/rol yönetimi ve denetim kaydı ekranı: API rol tavanını formda uygula, gizli bilgiyi bir kez göster | ✅ |
+| K-073 | 2026-12-08 | Panel nöbetçi eczane düzeltme ekranı: gün bazlı nöbet listesi, saatler Türkiye saatiyle, kaynak kayıtları salt okunur | ✅ |
 
 ---
 
@@ -594,3 +595,17 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
   (`packages/api-contract` boş 200 gösteriyor); panel tipleri servis koduna (`view()`, `auditLogs()`) bakılarak yazıldı —
   DTO'lar eklenince tipler sözleşmeden üretilmeli. Denetim kaydındaki IP panel üzerinden gelen işlemlerde panel sunucusunun
   IP'si olabilir (bkz. K-070 API notu).
+
+### K-073 — Panel: nöbetçi eczane elle düzeltme ekranı ✅
+`/content/pharmacies` (CONTENT_EDITOR, ADMIN, SUPER_ADMIN; K-050 uçları).
+- **Gün bazlı:** seçilen günde (İstanbul) başlayan nöbetler; önceki/sonraki gün/bugün bağlantıları adreste (`?date=`).
+  Saatler "08.12 18:30 → 09.12 08:30" biçiminde; gece yarısını geçen nöbette bitiş günü yazılır.
+- **Kaynak kaydı salt okunur:** kaynaktan gelen nöbet ve eczanede düzenle düğmesi yok (yalnızca eczane gizlenebilir).
+  Elle nöbet formunda "aynı saatte başlayan nöbet kaynağınkini devralır" açıklaması. Elle girilen nöbet düzeltilir ya da
+  onayla silinir; eczane gizleme onay ister.
+- **Saat girişi Türkiye saatiyle** (gün + saat alanları) → API'ye açık ofsetli zaman (`+03:00`, K-031). Bitiş başlangıçtan
+  sonra ve en çok 48 saat kuralı API'ye gitmeden de denetlenir (aynı kural, `SHIFT_INVALID`). Varsayılan saat yazılmaz:
+  nöbet saatleri değişken, uydurma varsayılan yok (§0.2); bitiş günü varsayılanı ertesi gün.
+- Elle eczane: ad + adres + en az bir telefon zorunlu (her satıra bir numara, yinelenen atılır); koordinat isteğe bağlı,
+  virgüllü ondalık kabul.
+- Kayıtlar API tarafında denetim kaydına yazılır (K-050); panel ayrıca bir şey tutmaz.

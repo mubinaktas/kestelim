@@ -56,6 +56,14 @@ export function errorMessage(error: ApiError | null | undefined): string {
       return e.selfChange;
     case 'NOT_FOUND':
       return e.notFound;
+    case 'SHIFT_CONFLICT':
+      return e.shiftConflict;
+    case 'SHIFT_INVALID':
+      return e.shiftInvalid;
+    case 'SHIFT_NOT_MANUAL':
+      return e.shiftNotManual;
+    case 'PHARMACY_SOURCE_MANAGED':
+      return e.pharmacySourceManaged;
     case 'CSRF_FAILED':
       return e.csrf;
     case 'API_UNREACHABLE':
