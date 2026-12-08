@@ -7,6 +7,7 @@ import { AuthzModule } from './authz/authz.module';
 import { RequestIdMiddleware } from './common/request-id.middleware';
 import { validateEnv } from './config/env';
 import { HealthModule } from './health/health.module';
+import { PharmacyModule } from './pharmacy/pharmacy.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { StaffAuthModule } from './staff-auth/staff-auth.module';
 
@@ -20,6 +21,7 @@ import { StaffAuthModule } from './staff-auth/staff-auth.module';
     AuthModule,
     AccountModule,
     StaffAuthModule,
+    PharmacyModule,
   ],
 })
 export class AppModule implements NestModule {

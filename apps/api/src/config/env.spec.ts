@@ -33,6 +33,23 @@ describe('validateEnv', () => {
     );
   });
 
+  it('keeps the pharmacy scraper off by default', () => {
+    const env = validateEnv(BASE);
+    expect(env.PHARMACY_SCRAPER_ENABLED).toBe(false);
+    expect(env.PHARMACY_DISTRICT).toBe('KESTEL');
+    expect(env.PHARMACY_STALE_AFTER_HOURS).toBe(24);
+  });
+
+  it('refuses the pharmacy scraper in production without a permission reference', () => {
+    const prod = { ...BASE, NODE_ENV: 'production', SMS_PROVIDER: 'console', PHARMACY_SCRAPER_ENABLED: 'true' };
+    expect(() => validateEnv(prod)).toThrow(/PHARMACY_SOURCE_PERMISSION_REF/);
+    expect(() => validateEnv({ ...prod, PHARMACY_SOURCE_PERMISSION_REF: '   ' })).toThrow(/PHARMACY_SOURCE_PERMISSION_REF/);
+  });
+
+  it('allows the pharmacy scraper in staging without a permission reference', () => {
+    expect(validateEnv({ ...BASE, NODE_ENV: 'staging', PHARMACY_SCRAPER_ENABLED: 'true' }).PHARMACY_SCRAPER_ENABLED).toBe(true);
+  });
+
   it('parses CORS origins', () => {
     expect(validateEnv({ ...BASE, CORS_ORIGINS: 'http://a.test, http://b.test' }).CORS_ORIGINS).toEqual([
       'http://a.test',
