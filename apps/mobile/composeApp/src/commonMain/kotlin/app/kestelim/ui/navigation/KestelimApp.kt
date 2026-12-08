@@ -13,6 +13,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -26,7 +27,29 @@ import app.kestelim.di.LocalAppContainer
 import app.kestelim.feature.auth.LoginScreen
 import app.kestelim.feature.auth.LoginViewModel
 import app.kestelim.feature.home.HomeScreen
+import app.kestelim.feature.home.HomeViewModel
 import app.kestelim.feature.home.QuickAction
+import app.kestelim.feature.announcement.AnnouncementDetailScreen
+import app.kestelim.feature.appointment.AppointmentDetailScreen
+import app.kestelim.feature.appointment.AppointmentDetailViewModel
+import app.kestelim.feature.appointment.AppointmentsHomeScreen
+import app.kestelim.feature.appointment.MyAppointmentsSection
+import app.kestelim.feature.appointment.MyAppointmentsViewModel
+import app.kestelim.feature.appointment.BookingScreen
+import app.kestelim.feature.appointment.BookingViewModel
+import app.kestelim.feature.announcement.AnnouncementDetailViewModel
+import app.kestelim.feature.announcement.AnnouncementsScreen
+import app.kestelim.feature.announcement.AnnouncementsViewModel
+import app.kestelim.feature.emergency.EmergencyContactsScreen
+import app.kestelim.feature.emergency.EmergencyContactsViewModel
+import app.kestelim.feature.market.MarketScreen
+import app.kestelim.feature.neighborhood.NeighborhoodsScreen
+import app.kestelim.feature.neighborhood.NeighborhoodsViewModel
+import app.kestelim.feature.market.MarketViewModel
+import app.kestelim.feature.pharmacy.PharmacyScreen
+import app.kestelim.feature.pharmacy.PharmacyViewModel
+import app.kestelim.feature.services.ServiceEntry
+import app.kestelim.feature.services.ServicesScreen
 import app.kestelim.feature.profile.ProfileScreen
 import app.kestelim.feature.profile.ProfileViewModel
 import app.kestelim.resources.Res
@@ -50,6 +73,22 @@ enum class TopLevelDestination(val route: String, val label: StringResource, val
 }
 
 private const val LOGIN_ROUTE = "login"
+private const val BOOKING_ROUTE = "booking"
+private const val ROUTE_ID = "id"
+private const val APPOINTMENT_DETAIL_ROUTE = "appointment/{$ROUTE_ID}"
+
+/** Screens opened from the Services tab or a home quick action. */
+private val ServiceEntry.route: String
+    get() = when (this) {
+        ServiceEntry.PHARMACIES -> "pharmacies"
+        ServiceEntry.MARKETS -> "markets"
+        ServiceEntry.ANNOUNCEMENTS -> "announcements"
+        ServiceEntry.CONTACTS -> "contacts"
+        ServiceEntry.NEIGHBORHOODS -> "neighborhoods"
+    }
+
+private const val ANNOUNCEMENT_ID = "id"
+private const val ANNOUNCEMENT_DETAIL_ROUTE = "announcement/{$ANNOUNCEMENT_ID}"
 
 @Composable
 fun KestelimApp(navController: NavHostController = rememberNavController()) {
@@ -57,6 +96,8 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = currentRoute != LOGIN_ROUTE
+    // "Telefonla ulaşın" on error screens: the verified numbers list (CLAUDE.md §9).
+    val callAlternative: () -> Unit = { navController.navigate(ServiceEntry.CONTACTS.route) { launchSingleTop = true } }
 
     Scaffold(
         bottomBar = {
@@ -80,20 +121,112 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(TopLevelDestination.HOME.route) {
-                HomeScreen(onQuickAction = { action -> navController.navigateToTab(action.destination()) })
+                HomeScreen(
+                    viewModel = viewModel { HomeViewModel(container.homeRepository, container.clock) },
+                    onQuickAction = { action -> navController.openQuickAction(action) },
+                    onOpenAnnouncement = { id -> navController.navigate("announcement/$id") },
+                )
             }
-            composable(TopLevelDestination.APPOINTMENTS.route) { ComingSoonScreen(Res.string.nav_appointments) }
+            composable(TopLevelDestination.APPOINTMENTS.route) {
+                val mine = viewModel { MyAppointmentsViewModel(container.tokenStore, container.appointmentRepository, container.clock) }
+                // Back from booking or a cancelled appointment: show the fresh list.
+                LaunchedEffect(mine) { mine.refresh() }
+                AppointmentsHomeScreen(
+                    onNew = { navController.navigate(BOOKING_ROUTE) },
+                    onCallAlternative = callAlternative,
+                    mine = {
+                        MyAppointmentsSection(
+                            viewModel = mine,
+                            onOpen = { id -> navController.navigate("appointment/$id") },
+                            onLogin = { navController.navigate(LOGIN_ROUTE) },
+                        )
+                    },
+                )
+            }
+            composable(APPOINTMENT_DETAIL_ROUTE) { entry ->
+                val id = entry.savedStateHandle.get<String>(ROUTE_ID).orEmpty()
+                AppointmentDetailScreen(
+                    viewModel = viewModel(key = "appointment-$id") {
+                        AppointmentDetailViewModel(container.appointmentRepository, id, container.clock)
+                    },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(BOOKING_ROUTE) {
+                BookingScreen(
+                    viewModel = viewModel { BookingViewModel(container.appointmentRepository, container.clock) },
+                    onExit = { navController.popBackStack() },
+                    onLogin = { navController.navigate(LOGIN_ROUTE) },
+                    onOpenProfile = { navController.navigateToTab(TopLevelDestination.PROFILE) },
+                    onOpenMine = { navController.navigateToTab(TopLevelDestination.APPOINTMENTS) },
+                    onCallAlternative = callAlternative,
+                )
+            }
             // The 112 callout is real, verified content (K-024), so it is shown before the features exist.
             composable(TopLevelDestination.COMPLAINTS.route) {
                 ComingSoonScreen(Res.string.nav_complaints, leading = { EmergencyCallout() })
             }
             composable(TopLevelDestination.SERVICES.route) {
-                ComingSoonScreen(Res.string.nav_services, leading = { EmergencyCallout() })
+                ServicesScreen(onOpen = { navController.navigate(it.route) })
+            }
+            composable(ServiceEntry.PHARMACIES.route) {
+                PharmacyScreen(
+                    viewModel = viewModel { PharmacyViewModel(container.pharmacyRepository, container.clock) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ServiceEntry.CONTACTS.route) {
+                EmergencyContactsScreen(
+                    viewModel = viewModel { EmergencyContactsViewModel(container.localInfoRepository, container.clock) },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(ServiceEntry.NEIGHBORHOODS.route) {
+                NeighborhoodsScreen(
+                    viewModel = viewModel { NeighborhoodsViewModel(container.localInfoRepository, container.clock) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ServiceEntry.ANNOUNCEMENTS.route) {
+                AnnouncementsScreen(
+                    viewModel = viewModel { AnnouncementsViewModel(container.localInfoRepository, container.clock) },
+                    onOpen = { id -> navController.navigate("announcement/$id") },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ANNOUNCEMENT_DETAIL_ROUTE) { entry ->
+                val id = entry.savedStateHandle.get<String>(ANNOUNCEMENT_ID).orEmpty()
+                AnnouncementDetailScreen(
+                    viewModel = viewModel(key = "announcement-$id") {
+                        AnnouncementDetailViewModel(container.localInfoRepository, container.clock, id)
+                    },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ServiceEntry.MARKETS.route) {
+                MarketScreen(
+                    viewModel = viewModel { MarketViewModel(container.marketRepository, container.clock) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
             }
             composable(TopLevelDestination.PROFILE.route) {
                 ProfileScreen(
-                    viewModel = viewModel { ProfileViewModel(container.tokenStore, container.authRepository) },
+                    viewModel = viewModel {
+                        ProfileViewModel(
+                            tokenStore = container.tokenStore,
+                            authRepository = container.authRepository,
+                            repository = container.profileRepository,
+                            loadNeighborhoods = container.localInfoRepository::neighborhoods,
+                        )
+                    },
                     onLoginClick = { navController.navigate(LOGIN_ROUTE) },
+                    onCallAlternative = callAlternative,
                 )
             }
             composable(LOGIN_ROUTE) {
@@ -107,15 +240,24 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
     }
 }
 
-/** Quick actions open the tab that will host the feature (pharmacy/market/etc. live under Services). */
-private fun QuickAction.destination(): TopLevelDestination = when (this) {
-    QuickAction.APPOINTMENT -> TopLevelDestination.APPOINTMENTS
-    QuickAction.COMPLAINT -> TopLevelDestination.COMPLAINTS
-    QuickAction.PHARMACY,
-    QuickAction.MARKET,
-    QuickAction.EMERGENCY,
-    QuickAction.ANNOUNCEMENTS,
-    -> TopLevelDestination.SERVICES
+/**
+ * Quick actions open the feature screen when it exists, otherwise the tab that will host it.
+ * Feature screens are pushed on top of the Services tab so "back" lands somewhere sensible.
+ */
+private fun NavHostController.openQuickAction(action: QuickAction) {
+    val service = when (action) {
+        QuickAction.PHARMACY -> ServiceEntry.PHARMACIES
+        QuickAction.MARKET -> ServiceEntry.MARKETS
+        QuickAction.EMERGENCY -> ServiceEntry.CONTACTS
+        QuickAction.ANNOUNCEMENTS -> ServiceEntry.ANNOUNCEMENTS
+        else -> null
+    }
+    when {
+        service != null -> navigate(service.route)
+        action == QuickAction.APPOINTMENT -> navigateToTab(TopLevelDestination.APPOINTMENTS)
+        action == QuickAction.COMPLAINT -> navigateToTab(TopLevelDestination.COMPLAINTS)
+        else -> navigateToTab(TopLevelDestination.SERVICES)
+    }
 }
 
 private fun NavHostController.navigateToTab(dest: TopLevelDestination) {

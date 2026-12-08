@@ -39,6 +39,10 @@
 | K-032 | 2026-12-07 | Push: `PushSender` soyutlaması (şimdilik log), FCM Firebase projesi açılınca; telefonla randevuda minimal hesap | 🟡 |
 | K-033 | 2026-12-07 | Kütüphane: kaynak başına zaman aralığı rezervasyonu, PostgreSQL exclusion constraint, kurallar tabloda | 🟡 |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
+| K-060 | 2026-12-08 | Mobil çevrimdışı önbellek: herkese açık listeler için JSON (Room Faz 2-3'te) | 🟡 |
+| K-061 | 2026-12-08 | Mobil saat dilimi: kotlinx-datetime + Android desugaring | ✅ |
+| K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
+| K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 
 ---
 
@@ -442,3 +446,32 @@ gerektiğinde nöbeti devralır. (Bu dosyadaki K-040…K-049 aralığı başka b
 - Çağrı merkezi/ön büro personeli hangi birime düşerse düşsün her konuda giriş yapabilir; şikayet kategorinin birimine gider.
 - Saklama: hesapsız girişlerdeki ad/telefon, şikayet kayıtlarının saklama süresine tabidir (belediyeyle netleşecek, §10.1): `TODO(VERİ)`.
 - Durum değişikliklerinde hesapsız vatandaşa SMS ile bilgi verilmesi SMS maliyeti nedeniyle şimdilik yok; belediye isterse eklenir.
+### K-060 — Mobil çevrimdışı önbellek: önce anahtar-değer deposunda JSON 🟡
+Nöbetçi eczane, pazar takvimi, acil numaralar ve muhtar rehberi gibi herkese açık, küçük listelerin son başarılı yanıtı
+telefonda JSON olarak saklanır (`JsonCache`: Android SharedPreferences / iOS NSUserDefaults, kayıt zamanıyla birlikte).
+İnternet yokken bu kopya "kaydedilme zamanı" ile gösterilir; eczane listesinde "şu an nöbetçi" ve "24 saatten eski" kontrolleri
+telefonda **o anki saate göre yeniden hesaplanır** (kayıtlı liste gece yarısından sonra da doğru kalır).
+- Gerekçe: veriler kişisel değil ve birkaç KB; Room (KMP) eklemek KSP + şema göçü getirir, Faz 1 için gereksiz.
+- Kişisel veri (randevu, şikayet taslağı, offline kuyruk) bu depoya **konmaz**; Faz 2-3'te Room'a geçilir ve bu karar güncellenir.
+- Şema değişince bozulan kayıt sessizce silinir, uygulama çökmez.
+
+### K-061 — Mobil saat dilimi: kotlinx-datetime + Android desugaring ✅
+Zamanlar UTC gelir, `Europe/Istanbul` ile gösterilir (CLAUDE.md §4). Türkiye 2016'dan beri sabit UTC+3 olsa da dilim sabit
+yazılmaz, platformun tz verisinden okunur (kural değişirse işletim sistemi güncellemesiyle düzelir). kotlinx-datetime Android'de
+`java.time` kullandığı ve minSdk 24 olduğu için `androidApp`'te core library desugaring açıldı (`desugar_jdk_libs`).
+
+### K-062 — Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi 🟡
+CLAUDE.md §9 her hata ekranında telefon alternatifi ister. Belediye çağrı merkezi numarası henüz belediyeyle teyit edilmedi
+(docs/VERI-KAYNAKLARI.md §4, `TODO(VERİ)`), bu yüzden uygulamaya sabit yazılmaz. "Telefonla ulaşın" düğmesi **Acil ve Önemli
+Numaralar** ekranını açar: en üstte uygulamaya gömülü 112 kutusu (K-024, internet olmadan da görünür), altında API'den gelen
+ve kaynağı/son kontrol tarihi kayıtlı numaralar (çevrimdışı kopyayla). Çağrı merkezi numarası doğrulanınca bu listeye panelden eklenir;
+uygulama değişikliği gerekmez.
+
+### K-063 — Mobil oturum ve "Tüm cihazlardan çıkış" 🟡
+- Oturum gerektiren çağrılar `AuthorizedClient`'tan geçer: erişim jetonu eklenir, 401'de yenileme **tek bir `Mutex` arkasında
+  bir kez** yapılır (docs/API.md); bekleyen istekler yeni jetonla tekrar dener. Yenileme reddedilirse (geçersiz/yeniden kullanılmış
+  jeton, silinmiş hesap) cihazdaki oturum kapanır ve Profil giriş ekranına döner. Ağ hatasında oturum silinmez.
+- **Eksik:** CLAUDE.md §5.3 "Tüm cihazlardan çıkış" için API'de uç yok (yalnızca `DELETE /me` tüm oturumları kapatıyor).
+  Çalışmayan düğme gösterilmez; API'ye `POST /api/v1/auth/logout-all` (kullanıcının tüm yenileme jetonlarını iptal eder → 204)
+  eklendiğinde Profil > Hesap bölümüne düğme konur. Backend tarafına iş olarak bırakıldı.
+- "Verilerimi indir" (`GET /me/export`): dosyayı kaydetme/paylaşma platforma özgü (Android SAF / iOS paylaşım sayfası); ayrı dilimde.

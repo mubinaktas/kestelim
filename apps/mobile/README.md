@@ -12,9 +12,17 @@ composeApp/                      ortak KMP kütüphanesi: ekranlar + iş kuralla
     │   ├── core/                saf Kotlin yardımcıları (telefon numarası, platform bilgisi)
     │   ├── data/auth/           AuthRepository (Ktor), SecureTokenStore, kurulum kimliği
     │   ├── data/network/        HTTP istemcisi, API + DTO
+    │   ├── data/remote/         ApiResult: hata gövdesi { code, message, requestId } → ApiError
+    │   ├── data/cache/          JsonCache: son başarılı yanıt, çevrimdışı gösterim (K-060)
+    │   ├── data/pharmacy/       nöbetçi eczane API'si + depo
+    │   ├── data/market/, data/localinfo/, data/home/   pazar, numaralar/muhtarlar/duyurular, ana sayfa özeti
+    │   ├── data/auth/           giriş, güvenli jeton deposu, AuthorizedClient (tek seferde yenileme, K-063)
+    │   ├── data/profile/        /me: profil, KVKK onayı, bildirim tercihleri, hesap silme
     │   ├── data/storage/        KeyValueStore arayüzü
     │   ├── di/                  AppContainer (elle bağımlılık)
-    │   ├── feature/             home, auth (giriş), profile
+    │   ├── core/time/           Europe/Istanbul saat yardımcıları (K-061)
+    │   ├── feature/             home (Bugün kartı), auth, profile (KVKK, bildirimler, hesap silme), services,
+    │   │                        pharmacy, market, emergency (numaralar), neighborhood (muhtarlar), announcement
     │   └── ui/                  tema, navigasyon (5 sekme), ortak bileşenler
     ├── commonMain/composeResources/values/strings.xml   tüm kullanıcı metinleri (iki platform)
     ├── commonTest/              ortak testler (JVM'de ve iOS simülatöründe koşar)
@@ -51,5 +59,18 @@ Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama g
 ./gradlew :androidApp:assembleDebug              # Android uygulaması (debug APK)
 ./gradlew :composeApp:iosSimulatorArm64Test      # ortak testler iOS simülatöründe (yalnızca Mac)
 ```
+
+## Faz 1 ekranları ve API bağımlılıkları
+| Ekran | API ucu | Çevrimdışı |
+|---|---|---|
+| Ana sayfa "Bugün" | `GET /home` | son kopya (dünkü pazar "bugün" diye gösterilmez) |
+| Nöbetçi eczane | `GET /pharmacies/duty` | son kopya; "şu an nöbetçi" ve 24 saat uyarısı telefonda yeniden hesaplanır |
+| Semt pazarı | `GET /markets/schedule` | son kopya |
+| Acil ve önemli numaralar | `GET /emergency-contacts` | 112 kutusu gömülü + son kopya |
+| Muhtarlık rehberi | `GET /neighborhoods` | son kopya |
+| Duyurular | `GET /announcements`, `/announcements/{id}` | ilk sayfa |
+| Profil | `/me`, `/me/kvkk-consent`, `/me/notification-settings`, `DELETE /me` | — (giriş gerekir) |
+
+Uç henüz sunucuda yoksa ekran "Tekrar dene" + "Telefonla ulaşın" gösterir; sahte veri yoktur. Testlerdeki örnek veriler `[ÖRNEK]` etiketlidir.
 
 Kullanıcıya görünen metinler kodda yazılmaz; yalnızca `composeResources/values/strings.xml` içindedir (CLAUDE.md §0.7).
