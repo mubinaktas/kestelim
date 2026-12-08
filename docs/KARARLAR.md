@@ -38,6 +38,7 @@
 | K-031 | 2026-12-07 | Randevu: korumalı tek UPDATE ile kapasite, kullanıcı başına advisory lock, Idempotency-Key zorunlu; varsayılan kurallar | 🟡 |
 | K-032 | 2026-12-07 | Push: `PushSender` soyutlaması (şimdilik log), FCM Firebase projesi açılınca; telefonla randevuda minimal hesap | 🟡 |
 | K-033 | 2026-12-07 | Kütüphane: kaynak başına zaman aralığı rezervasyonu, PostgreSQL exclusion constraint, kurallar tabloda | 🟡 |
+| K-038 | 2026-12-08 | Randevu raporları: haftalık (Pzt–Paz) / aylık, slot gününe göre sayım, yalnız toplamlar; bağımlılıksız XLSX | 🟡 |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 | K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
 | K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
@@ -307,6 +308,14 @@ KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar g
 - **Otomatik serbest bırakma:** her dakika; başlangıçtan 15 dk sonra hâlâ check-in yoksa `RELEASED_NO_SHOW` (masa boşalır, ceza sayacına girer). Erken çıkış: vatandaş "bırak" der, kalan süre serbest kalır.
 - **Check-in:** kapıdaki tablet / görevli paneli QR'ı okur (`LIBRARY_STAFF`, birim kapsamı). Masadan 15 dk uzaklaşma kuralı fiziksel denetimdir, uygulamada yok.
 - **Henüz yok:** mevcut rezervasyon sisteminden üye/rezervasyon içe aktarma (sağlayıcı/API bilinmiyor, K-023), Koha kitap ayırtma adapter'ı (API erişimi bekleniyor), etkinlik kontenjanlı kayıt, 12–17 yaş politikası (K-014: hesaplar 18+).
+
+### K-038 — Randevu ve kütüphane kullanım raporları (§8.1) 🟡
+- **Dönem:** `period=week` (İstanbul saatiyle Pazartesi–Pazar) ya da `month` (takvim ayı), `date` dönemi seçer; ya da açık `from`–`to` (en çok 366 gün). Randevu, **slotunun günü**ne sayılır (alındığı güne değil); Pazar 23:30 o haftadadır.
+- **Göstergeler:** durum dağılımı (bekleyen, gerçekleşen, gelmedi, vatandaş/birim iptali), kanal (uygulama / telefonla / yüz yüze — telefonla yolun kullanımı da görünür, §9), açılan kontenjan (yalnız `OPEN` slotlar), **doluluk** = (bekleyen + gerçekleşen + gelmedi) / açılan kontenjan, **gelmeme oranı** = gelmedi / (gerçekleşen + gelmedi), gün gün döküm, saat bazında yoğunluk (iptaller hariç), birim ve hizmet tabloları; kütüphane için rezervasyon, giriş yapılan, serbest bırakılan (gelmedi), gelmeme oranı, kullanılan saat (§6.3.1 "belediyeye sunulabilir veri").
+- **Kişisel veri yok:** yalnızca toplamlar; ad, telefon, not çıkmaz (testli). Dışa aktarmalar denetim kaydına yazılır.
+- **Kapsam:** `UNIT_MANAGER` ve `LIBRARY_STAFF` kendi birimleri, `ADMIN`/`SUPER_ADMIN` tümü; kapsam dışı `unitId` 404. `STAFF` ve `CONTENT_EDITOR` rapor görmez.
+- **Biçimler:** JSON özet (panel grafikleri), CSV (hizmet tablosu; şikayet raporuyla aynı Excel-Türkçe biçimi: BOM, `;`), XLSX (Özet, Birimler, Hizmetler, Günler, Saatler, Kütüphane sayfaları). XLSX **bağımlılıksız** küçük bir yazıcıyla üretilir (Node `zlib`; metinler satır içi dize — formül olarak çalışamaz; openpyxl ile açıldığı doğrulandı). Gerekçe: tek ihtiyaç tablo yazmak; büyük bir kütüphane tedarik zinciri ve lisans yükü getirir.
+- **Henüz yok:** PDF ve otomatik haftalık e-posta (kuyruk altyapısı K-054 ve e-posta sağlayıcısı gerekli), etkinlik katılım raporu, panel ekranı.
 
 ### K-050 — Eczane verisinde elle düzeltme ✅
 Panel uçları `/api/v1/admin/pharmacies` ve `/api/v1/admin/pharmacy-shifts`; `@StaffAuth(['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'])`

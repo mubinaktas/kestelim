@@ -13,10 +13,12 @@ import { AppointmentsService } from './appointments.service';
 import { CatalogController } from './catalog.controller';
 import { CatalogService } from './catalog.service';
 import { ReminderService } from './reminder.service';
+import { AppointmentReportController } from './reports/appointment-report.controller';
+import { AppointmentReportService } from './reports/appointment-report.service';
 import { SlotGenerationService } from './slot-generation.service';
 
 @Module({
-  controllers: [CatalogController, AppointmentsController, AdminAppointmentsController],
+  controllers: [CatalogController, AppointmentsController, AdminAppointmentsController, AppointmentReportController],
   providers: [
     { provide: Clock, useClass: SystemClock },
     { provide: JobLock, useClass: PgAdvisoryJobLock },
@@ -34,6 +36,7 @@ import { SlotGenerationService } from './slot-generation.service';
     AppointmentJobsScheduler,
     AdminCatalogService,
     AdminAppointmentsService,
+    AppointmentReportService,
   ],
   exports: [AppointmentStore, AppointmentsService, SlotGenerationService],
 })

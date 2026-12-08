@@ -2386,6 +2386,246 @@
         ]
       }
     },
+    "/api/v1/admin/appointment-reports/summary": {
+      "get": {
+        "operationId": "AppointmentReportController_summary",
+        "parameters": [
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "description": "Monday–Sunday week or calendar month containing `date`",
+            "schema": {
+              "default": "week",
+              "type": "string",
+              "enum": [
+                "week",
+                "month"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "Any Istanbul day inside the period (default today)",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Explicit range start (with `to`; overrides period)",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Explicit range end, inclusive; at most 366 days",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "unitId",
+            "required": false,
+            "in": "query",
+            "description": "One unit only (must be in the caller’s scope)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Weekly/monthly summary: status, channel, capacity use, no-show rate, busiest hours, library use",
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/appointment-reports/export.csv": {
+      "get": {
+        "operationId": "AppointmentReportController_csv",
+        "parameters": [
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "description": "Monday–Sunday week or calendar month containing `date`",
+            "schema": {
+              "default": "week",
+              "type": "string",
+              "enum": [
+                "week",
+                "month"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "Any Istanbul day inside the period (default today)",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Explicit range start (with `to`; overrides period)",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Explicit range end, inclusive; at most 366 days",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "unitId",
+            "required": false,
+            "in": "query",
+            "description": "One unit only (must be in the caller’s scope)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Per-service table as CSV (Excel, Turkish locale); aggregates only",
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/appointment-reports/export.xlsx": {
+      "get": {
+        "operationId": "AppointmentReportController_xlsx",
+        "parameters": [
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "description": "Monday–Sunday week or calendar month containing `date`",
+            "schema": {
+              "default": "week",
+              "type": "string",
+              "enum": [
+                "week",
+                "month"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "Any Istanbul day inside the period (default today)",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Explicit range start (with `to`; overrides period)",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Explicit range end, inclusive; at most 366 days",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "unitId",
+            "required": false,
+            "in": "query",
+            "description": "One unit only (must be in the caller’s scope)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Full report as XLSX: summary, units, services, days, hours, library",
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
     "/api/v1/library/units/{unitId}/resources": {
       "get": {
         "operationId": "LibraryController_resources",
