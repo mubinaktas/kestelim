@@ -40,7 +40,11 @@ import app.kestelim.feature.appointment.BookingViewModel
 import app.kestelim.feature.announcement.AnnouncementDetailViewModel
 import app.kestelim.feature.announcement.AnnouncementsScreen
 import app.kestelim.feature.announcement.AnnouncementsViewModel
+import app.kestelim.feature.complaint.ComplaintDetailScreen
+import app.kestelim.feature.complaint.ComplaintDetailViewModel
 import app.kestelim.feature.complaint.ComplaintFormScreen
+import app.kestelim.feature.complaint.MyComplaintsSection
+import app.kestelim.feature.complaint.MyComplaintsViewModel
 import app.kestelim.feature.complaint.ComplaintFormViewModel
 import app.kestelim.feature.complaint.ComplaintsHomeScreen
 import app.kestelim.feature.complaint.ComplaintsHomeViewModel
@@ -79,6 +83,7 @@ private const val BOOKING_ROUTE = "booking"
 private const val COMPLAINT_FORM_ROUTE = "complaint/new"
 private const val ROUTE_ID = "id"
 private const val APPOINTMENT_DETAIL_ROUTE = "appointment/{$ROUTE_ID}"
+private const val COMPLAINT_DETAIL_ROUTE = "complaints/{$ROUTE_ID}"
 
 /** Screens opened from the Services tab or a home quick action. */
 private val ServiceEntry.route: String
@@ -171,7 +176,27 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                 val home = viewModel { ComplaintsHomeViewModel(container.complaintRepository) }
                 // Each visit retries complaints that were saved offline (K-054).
                 LaunchedEffect(home) { home.sendPending() }
-                ComplaintsHomeScreen(viewModel = home, onNew = { navController.navigate(COMPLAINT_FORM_ROUTE) })
+                val mineComplaints = viewModel { MyComplaintsViewModel(container.tokenStore, container.complaintRepository) }
+                LaunchedEffect(mineComplaints) { mineComplaints.refresh() }
+                ComplaintsHomeScreen(
+                    viewModel = home,
+                    onNew = { navController.navigate(COMPLAINT_FORM_ROUTE) },
+                    mine = {
+                        MyComplaintsSection(
+                            viewModel = mineComplaints,
+                            onOpen = { trackingNo -> navController.navigate("complaints/$trackingNo") },
+                            onLogin = { navController.navigate(LOGIN_ROUTE) },
+                        )
+                    },
+                )
+            }
+            composable(COMPLAINT_DETAIL_ROUTE) { entry ->
+                val trackingNo = entry.savedStateHandle.get<String>(ROUTE_ID).orEmpty()
+                ComplaintDetailScreen(
+                    viewModel = viewModel(key = "complaint-$trackingNo") { ComplaintDetailViewModel(container.complaintRepository, trackingNo) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
             }
             composable(COMPLAINT_FORM_ROUTE) {
                 ComplaintFormScreen(
