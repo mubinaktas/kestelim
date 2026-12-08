@@ -49,6 +49,7 @@
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
 | K-070 | 2026-12-08 | Panel oturumu: jetonlar yalnızca panel sunucusunda (httpOnly çerez + `/bff/*`), CSRF, tek seferde yenileme | ✅ |
 | K-071 | 2026-12-08 | Panel iskeleti: rol bazlı menü API rol listeleriyle aynı, `/bff/api` yalnızca `/admin/*` (oturum uçları hariç) | ✅ |
+| K-072 | 2026-12-08 | Panel personel/rol yönetimi ve denetim kaydı ekranı: API rol tavanını formda uygula, gizli bilgiyi bir kez göster | ✅ |
 
 ---
 
@@ -575,3 +576,21 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
   `aria-current="page"`; telefon genişliğinde menü düğmesi `aria-expanded` ile, yatay kaydırma yok (e2e).
 - **Hesabım:** e-posta/rol, parola değiştirme bağlantısı, kalan kurtarma kodu (3 ve altında uyarı), TOTP koduyla yeni kurtarma
   kodları (bir kez gösterilir).
+
+### K-072 — Panel: personel ve rol yönetimi, denetim kaydı görüntüleyici ✅
+- **Form yalnızca API'nin kabul edeceğini sunar** (`src/lib/staff/rules.ts`, K-030 kuralları): ADMIN rol listesinde yönetici
+  rolleri yok; ADMIN yönetici hesabını, kimse kendi hesabını düzenleyemez (salt okunur + açıklama). Birim seçimi
+  STAFF/UNIT_MANAGER/LIBRARY_STAFF için zorunlu, CONTENT_EDITOR ve yöneticilerde gizli. PATCH yalnızca değişen alanları
+  gönderir (denetim kaydında gürültü olmasın). Son söz API'de.
+- **Geçici parola bir kez gösterilir** (hesap açılışı ve "Geçici parola ver"); kopyala düğmesi, "yüz yüze ya da telefonla
+  iletin" ve K-030'daki bilinen risk uyarısı. Parola, 2FA sıfırlama ve kilit açma satır içi onay ister (modal yok;
+  klavye/ekran okuyucu sırası basit kalır).
+- Durumlar ikon + metin rozetleri: Askıda, Kilitli, 2FA kurulmadı, Geçici parola, Etkin.
+- **Denetim kaydı:** süzgeç (kişi, işlem kodu, kayıt türü/numarası, Istanbul günü aralığı → UTC sınırları) GET formu
+  olarak adrese yazılır (paylaşılabilir bağlantı); anahtar sayfalama (`before`), 50'şer. İşlemi yapan kişinin adı personel
+  listesinden; kaydı silinmiş kişi "bilinmeyen kullanıcı", `actorId` boş ise "Sistem". Değişiklik (`diff`) açılır JSON.
+- **API eksikleri (API ajanına):** tek personel için GET ucu yok (ayrıntı sayfası listeyi çekip süzüyor; personel sayısı
+  onlarla sınırlı olduğu için şimdilik yeterli). `GET /admin/staff` ve `/admin/audit-logs` yanıt şemaları OpenAPI'de yok
+  (`packages/api-contract` boş 200 gösteriyor); panel tipleri servis koduna (`view()`, `auditLogs()`) bakılarak yazıldı —
+  DTO'lar eklenince tipler sözleşmeden üretilmeli. Denetim kaydındaki IP panel üzerinden gelen işlemlerde panel sunucusunun
+  IP'si olabilir (bkz. K-070 API notu).

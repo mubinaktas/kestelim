@@ -24,9 +24,27 @@ export type FakeStaff = {
   units: Array<{ id: string; name: string }>;
 };
 
+export type FakeStaffRow = {
+  id: string;
+  email: string | null;
+  fullName: string | null;
+  role: string;
+  status: string;
+  unitIds: string[];
+  totpEnabled: boolean;
+  mustChangePassword: boolean;
+  locked: boolean;
+  lastLoginAt: string | null;
+};
+
+export type FakeAudit = { id: string; actorId: string | null; action: string; entity: string; entityId: string | null; diff: unknown; ip: string | null; createdAt: string };
+
 export type FakeApi = {
   url: string;
   staff: FakeStaff;
+  /** Other panel accounts for /admin/staff (the signed-in one is added from `staff`). */
+  others: FakeStaffRow[];
+  audit: FakeAudit[];
   calls: Record<string, number>;
   /** Seconds the API reports for access tokens (the panel keeps the cookie 30 s shorter). */
   accessTokenExpiresIn: number;
@@ -58,7 +76,17 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const revokedFamilies = new Set<string>();
   const calls: Record<string, number> = {};
 
-  const api: FakeApi = { url: '', staff, calls, accessTokenExpiresIn: 600, close: async () => {} };
+  const api: FakeApi = { url: '', staff, others: [], audit: [], calls, accessTokenExpiresIn: 600, close: async () => {} };
+  let auditSeq = 1000;
+  const record = (action: string, entityId: string, diff: unknown = {}) =>
+    api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity: 'user', entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
+  const selfRow = (): FakeStaffRow => ({
+    id: staff.id, email: staff.email, fullName: staff.fullName, role: staff.role, status: 'ACTIVE', unitIds: staff.unitIds,
+    totpEnabled: staff.totpEnabled, mustChangePassword: staff.mustChangePassword, locked: false, lastLoginAt: null,
+  });
+  const ADMIN_GIVES = ['STAFF', 'UNIT_MANAGER', 'CONTENT_EDITOR', 'LIBRARY_STAFF'];
+  const mayGive = (role: string) => staff.role === 'SUPER_ADMIN' || (staff.role === 'ADMIN' && ADMIN_GIVES.includes(role));
+  const isAdmin = () => staff.role === 'ADMIN' || staff.role === 'SUPER_ADMIN';
 
   const issue = (family = token()) => {
     const at = token();
@@ -105,6 +133,37 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       res.end(data === undefined ? undefined : JSON.stringify(data));
     };
     const fail = (status: number, code: string, details?: unknown) => send(status, { code, message: code, requestId: 'req-test', details });
+
+    const m = /^admin\/staff\/([^/]+)(?:\/(reset-password|reset-2fa|unlock))?$/.exec(path);
+    if (m) {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      if (!isAdmin()) return fail(403, 'FORBIDDEN');
+      if (m[1] === staff.id) return fail(403, 'SELF_CHANGE_NOT_ALLOWED');
+      const row = api.others.find((o) => o.id === m[1]);
+      if (!row) return fail(404, 'NOT_FOUND');
+      if (!mayGive(row.role)) return fail(403, 'ROLE_NOT_ALLOWED');
+      if (req.method === 'PATCH' && !m[2]) {
+        if (body.role && !mayGive(body.role)) return fail(403, 'ROLE_NOT_ALLOWED');
+        Object.assign(row, body);
+        record('STAFF_UPDATED', row.id, body);
+        return send(200, row);
+      }
+      if (req.method === 'POST' && m[2] === 'reset-password') {
+        row.mustChangePassword = true;
+        record('STAFF_PASSWORD_RESET', row.id);
+        return send(200, { temporaryPassword: 'Yeni-Gecici-' + randomBytes(6).toString('hex') });
+      }
+      if (req.method === 'POST' && m[2] === 'reset-2fa') {
+        row.totpEnabled = false;
+        record('STAFF_2FA_RESET', row.id);
+        return send(200, row);
+      }
+      if (req.method === 'POST' && m[2] === 'unlock') {
+        row.locked = false;
+        record('STAFF_UNLOCKED', row.id);
+        return send(200, row);
+      }
+    }
 
     switch (`${req.method} ${path}`) {
       case 'POST admin/auth/login': {
@@ -164,6 +223,31 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
         if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
         const all = staff.role === 'ADMIN' || staff.role === 'SUPER_ADMIN';
         return send(200, staff.units.filter((u) => all || staff.unitIds.includes(u.id)));
+      }
+      case 'GET admin/staff': {
+        if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+        if (!isAdmin()) return fail(403, 'FORBIDDEN');
+        return send(200, [selfRow(), ...api.others]);
+      }
+      case 'POST admin/staff': {
+        if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+        if (!isAdmin()) return fail(403, 'FORBIDDEN');
+        if (!mayGive(body.role)) return fail(403, 'ROLE_NOT_ALLOWED');
+        if (api.others.some((o) => o.email === body.email)) return fail(409, 'EMAIL_TAKEN');
+        const row: FakeStaffRow = { id: `staff-${api.others.length + 2}`, email: body.email, fullName: body.fullName, role: body.role, status: 'ACTIVE', unitIds: body.unitIds, totpEnabled: false, mustChangePassword: true, locked: false, lastLoginAt: null };
+        api.others.push(row);
+        record('STAFF_CREATED', row.id, { role: row.role });
+        return send(201, { ...row, temporaryPassword: 'Gecici-' + randomBytes(6).toString('hex') });
+      }
+      case 'GET admin/audit-logs': {
+        if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+        if (!isAdmin()) return fail(403, 'FORBIDDEN');
+        const q = new URL(req.url ?? '', 'http://x').searchParams;
+        const limit = Number(q.get('limit') ?? 50);
+        let rows = api.audit.filter((r) => (!q.get('actorId') || r.actorId === q.get('actorId')) && (!q.get('action') || r.action === q.get('action')));
+        if (q.get('before')) rows = rows.filter((r) => r.id < q.get('before')!);
+        const items = rows.slice(0, limit);
+        return send(200, { items, nextBefore: items.length === limit ? items[items.length - 1].id : null });
       }
       case 'POST admin/auth/password': {
         if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
