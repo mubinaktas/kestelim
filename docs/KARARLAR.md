@@ -30,6 +30,7 @@
 | K-023 | 2026-12-07 | Kütüphane: Koha'ya API ile bağlan, masa rezervasyonu için sağlayıcıyı sor | 🟡 |
 | K-024 | 2026-12-07 | Acil durumda yalnızca 112 gösterilir | ✅ |
 | K-025 | 2026-12-07 | Tasarım sistemi: sistem fontu, sabit palet, durum tonları, kontrast testi | 🟡 |
+| K-026 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 
 ---
 
@@ -161,6 +162,34 @@ sağlayıcısının nesne depolaması seçilecek. Kod yalnızca S3 API'sine bağ
 Vatandaş: telefon + OTP. Personel (panel): e-posta + güçlü parola + **zorunlu TOTP 2FA** (CLAUDE.md §8.2), Faz 1.
 Aynı `users` tablosu, farklı kimlik doğrulama yolu. Panel uçları `/api/v1/admin/*` altında, ayrı rate-limit ile.
 
+**Uygulama (2026-12-08, `src/staff/`):**
+- **Hesap açma davetle:** `npm run staff:invite -- --email … --name … --role …` hesabı açar (ya da mevcut hesabın parolasını,
+  doğrulama uygulamasını ve oturumlarını sıfırlar) ve tek kullanımlık kurulum kodunu bir kez yazar (72 saat geçerli, veritabanında
+  yalnızca özeti). Personel `POST /admin/auth/enroll` ile QR'ı alır, `enroll/confirm` ile parolasını ve ilk kodu girip oturum açar.
+  Panelin kendi kullanıcı yönetimi ekranı gelince betik yalnızca ilk yönetici için kalır.
+- **Giriş iki adım, her seferinde:** `POST /admin/auth/login` (e-posta + parola) 5 dk geçerli ara jeton verir, oturum vermez;
+  `login/totp` kodu doğrular ve oturum açar. "Bu cihazı hatırla" yok. Ara jeton erişim jetonundan türetilmiş ayrı anahtarla
+  imzalanır, erişim jetonu yerine geçemez.
+- **Parola:** scrypt (node:crypto, N=2^17, r=8, p=1; OWASP asgarisi), parametre yükselirse girişte yeniden özetlenir.
+  Kural: en az 12 karakter, yaygın/tekrarlı parola ve e-postanın kendisi yasak (NIST 800-63B; karmaşıklık kuralı yok).
+- **TOTP:** RFC 6238 (SHA-1, 30 sn, 6 hane; Google/Microsoft Authenticator uyumlu), ±1 adım saat kayması. Her kod bir kez
+  kabul edilir (son kabul edilen adım saklanır). Tohum AES-256-GCM ile şifreli saklanır, anahtar `TOTP_ENCRYPTION_KEY`'den.
+- **Kilitleme:** art arda 5 hatalı parola ya da kod → hesap 15 dk kilit. Bilinmeyen e-posta, yanlış parola, yanlış kod ve kilit
+  aynı yanıtı alır (`STAFF_LOGIN_FAILED`); bilinmeyen e-postada da parola özeti hesaplanır (süre farkı e-postayı ele vermesin).
+- **Oturum ayrımı:** jetonda `scp` (citizen/staff) alanı, refresh jetonunda `scope` sütunu. Vatandaş jetonu (rolü ne olursa olsun)
+  panel uçlarını açmaz, refresh jetonları yalnızca kendi kapısında yenilenir. Personel refresh jetonu 12 saat (`STAFF_REFRESH_TOKEN_TTL_HOURS`).
+- **Yetki:** `StaffGuard` her istekte kullanıcıyı veritabanından okur: askıya alınan ya da rolü düşürülen kişi jeton süresini
+  beklemeden dışarıda kalır. `@StaffRoles(...)` uç bazında rol sınırlar; SUPER_ADMIN her yerden geçer.
+- **Denetim:** davet, kurulum, giriş, başarısız giriş (nedeniyle) ve kilitlenme `audit_logs`'a yazılır. Parola, kod, tohum ve
+  bilinmeyen e-posta adresleri yazılmaz.
+- **Personel hesabı ayrı kullanıcı satırıdır:** `users.phone_e164` artık boş olabilir. Aynı kişinin vatandaş hesabı (telefon) ile
+  personel hesabı (e-posta) birleşmez.
+- **Yeni ortam değişkenleri** (`.env.example`'a eklenmeli, bu oturumda dosyaya erişim izni yoktu):
+  `TOTP_ENCRYPTION_KEY` (32 bayt base64, `openssl rand -base64 32`; staging/production'da zorunlu, geliştirmede yoksa
+  `JWT_ACCESS_SECRET`'tan türetilir ve uyarı yazılır), `STAFF_REFRESH_TOKEN_TTL_HOURS` (varsayılan 12, en çok 168).
+- **Kalan:** `/admin/*` için IP başına istek sınırı (Redis gelince; şimdilik hesap kilidi var), panelde (Next.js) giriş ve kurulum
+  ekranları; refresh jetonunun panelde httpOnly çerezde tutulması (panel sunucusu üzerinden) o ekranlarla birlikte gelecek.
+
 ### K-021 — iOS: Kotlin Multiplatform + Compose Multiplatform ✅
 **Kullanıcı kararı (2026-12-07):** iOS de kapsamda; yaklaşım Kotlin Multiplatform; Mac yok, iOS CI'da derlenir.
 - **Yapı:** `apps/android` → `apps/mobile`. `composeApp` modülü Android uygulamasıdır ve iOS için `ComposeApp` framework'ünü üretir.
@@ -224,3 +253,19 @@ Ayrıntı: docs/TASARIM-SISTEMI.md.
 - **Bileşenler:** 56dp ana düğme, ikon+metinli durum rozeti, uyarı bandı, 112 kutusu, çıkmaz sokaksız hata ekranı.
 - **Prototip:** Figma yerine tıklanabilir HTML prototip (8 ekran, `[ÖRNEK]` veri). Belediye sunumu için yeterli; kurumsal kimlik izni
   gelirse renkler yeniden üretilip kontrast testi tekrar koşulur. Varsayım: kullanıcı/belediye geri bildirimiyle değişebilir.
+
+### K-026 — Eczane verisinde elle düzeltme ✅
+Panel uçları `/api/v1/admin/pharmacies` ve `/api/v1/admin/pharmacy-shifts` (CONTENT_EDITOR, ADMIN). Kural: **kaynaktan gelen veri
+kaynağındır**; personel kaynağı ezmez, gerektiğinde nöbeti devralır.
+- Kaynakta olmayan eczane elle eklenebilir ve düzenlenebilir. Kaynaktan gelen eczanenin adı/adresi/telefonu panelden
+  değiştirilemez (bir sonraki okumada geri yazılırdı; hata Eczacı Odası'na bildirilir). Ama **gizlenebilir** (`active=false`);
+  kaynak okuması bu alana dokunmaz.
+- Elle nöbet: kaynak çöktüğünde ya da yanlış olduğunda girilir. Aynı eczane + aynı başlangıçta kaynaktan gelmiş bir nöbet varsa
+  elle giriş onu **devralır** (kaynak MANUAL olur, kaynağın söylediği saat denetim kaydında kalır) ve kaynak okuması artık ona
+  dokunmaz. Aynı yerde zaten elle girilmiş nöbet varsa üzerine yazılmaz (`SHIFT_CONFLICT`); düzenlenir.
+- Yalnızca elle girilmiş nöbetler düzenlenir/silinir. Saatler açık saat dilimiyle gelir (`2026-12-08T18:30:00+03:00`);
+  nöbet en çok 48 saat, başlangıç bugünden en çok 31 gün önce / 366 gün sonra (yanlış yıl gibi yazım hatalarını yakalar).
+  Koordinatlar Türkiye sınırları dışındaysa reddedilir (enlem/boylam yer değiştirmesini yakalar).
+- Her değişiklik ve denetim kaydı **aynı veritabanı işleminde** yazılır: kayıtsız değişiklik olmaz. Kayıtta önceki ve sonraki
+  değer bulunur.
+- Elle değişiklik herkese açık listedeki "veri tarihi"ni günceller; uygulama en geç 5 dk (önbellek) sonra görür.
