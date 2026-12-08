@@ -69,7 +69,7 @@ Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama g
 | Acil ve önemli numaralar | `GET /emergency-contacts` | 112 kutusu gömülü + son kopya |
 | Muhtarlık rehberi | `GET /neighborhoods` | son kopya |
 | Duyurular | `GET /announcements`, `/announcements/{id}` | ilk sayfa |
-| Profil | `/me`, `/me/kvkk-consent`, `/me/notification-settings`, `DELETE /me` | — (giriş gerekir) |
+| Profil | `/me`, `/me/kvkk-consent`, `/me/notification-settings`, `GET /me/export` (Verilerimi indir), `DELETE /me` | — (giriş gerekir) |
 
 Uç henüz sunucuda yoksa ekran "Tekrar dene" + "Telefonla ulaşın" gösterir; sahte veri yoktur. Testlerdeki örnek veriler `[ÖRNEK]` etiketlidir.
 

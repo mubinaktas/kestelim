@@ -1,5 +1,7 @@
 package app.kestelim.feature.profile
 
+import app.kestelim.core.files.SaveResult
+import app.kestelim.core.files.FileSaver
 import app.kestelim.data.auth.AuthError
 import app.kestelim.data.auth.AuthRepository
 import app.kestelim.data.auth.AuthResult
@@ -50,6 +52,8 @@ private class FakeProfileRepository(private val tokens: SecureTokenStore) : Prof
     )
     override suspend fun setNotifications(settings: NotificationSettingsDto): ApiResult<NotificationSettingsDto> =
         if (notificationsFail) ApiResult.Failure(ApiError(ApiError.Kind.NETWORK)) else ApiResult.Success(settings)
+    var exportResult: ApiResult<String> = ApiResult.Success("{\n  \"format\": \"kestelim-personal-data/v1\"\n}")
+    override suspend fun exportData() = exportResult
     override suspend fun deleteAccount(): ApiResult<Unit> {
         if (deleteFails) return ApiResult.Failure(ApiError(ApiError.Kind.NETWORK))
         tokens.clear()
@@ -189,5 +193,44 @@ class ProfileViewModelTest {
         assertTrue(vm.state.value.loggedIn)
         assertTrue(vm.state.value.confirmDelete)
         assertEquals(ApiError.Kind.NETWORK, vm.state.value.deleteError?.kind)
+    }
+
+    private class FakeSaver(var result: SaveResult) : FileSaver {
+        val saved = mutableListOf<Triple<String, String, String>>()
+        override suspend fun save(suggestedName: String, mimeType: String, bytes: ByteArray): SaveResult {
+            saved += Triple(suggestedName, mimeType, bytes.decodeToString())
+            return result
+        }
+    }
+
+    @Test
+    fun personalDataIsSavedWhereTheUserChooses() = runTest {
+        val vm = loggedInVm()
+        val saver = FakeSaver(SaveResult.SAVED)
+
+        vm.downloadData(saver)
+
+        val (name, mime, text) = saver.saved.single()
+        assertTrue(name.matches(Regex("kestelim-verilerim-\\d{4}-\\d{2}-\\d{2}\\.json")), name)
+        assertEquals("application/json", mime)
+        assertTrue("kestelim-personal-data/v1" in text)
+        assertEquals(SaveResult.SAVED, vm.state.value.exportResult)
+        assertFalse(vm.state.value.isExporting)
+    }
+
+    @Test
+    fun cancellingTheSaveShowsNothingAndAFailureIsSaid() = runTest {
+        val vm = loggedInVm()
+        vm.downloadData(FakeSaver(SaveResult.CANCELLED))
+        assertNull(vm.state.value.exportResult)
+
+        vm.downloadData(FakeSaver(SaveResult.FAILED))
+        assertEquals(SaveResult.FAILED, vm.state.value.exportResult)
+
+        repo.exportResult = ApiResult.Failure(ApiError(ApiError.Kind.NETWORK))
+        val saver = FakeSaver(SaveResult.SAVED)
+        vm.downloadData(saver)
+        assertTrue(saver.saved.isEmpty(), "nothing to save without the data")
+        assertEquals(ApiError.Kind.NETWORK, vm.state.value.exportError?.kind)
     }
 }

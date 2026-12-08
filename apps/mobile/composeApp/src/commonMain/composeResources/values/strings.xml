@@ -42,6 +42,10 @@
     <string name="profile_save">Kaydet</string>
     <string name="profile_saved">Bilgileriniz kaydedildi.</string>
     <string name="profile_account_title">Hesap</string>
+    <string name="profile_export">Verilerimi indir</string>
+    <string name="profile_export_hint">Hakkınızda tuttuğumuz tüm bilgileri (hesap, onaylar, cihazlar, randevular) bir dosya olarak telefonunuza kaydedebilirsiniz.</string>
+    <string name="profile_export_saved">Verileriniz seçtiğiniz yere kaydedildi.</string>
+    <string name="profile_export_failed">Dosya kaydedilemedi. Başka bir yer seçerek tekrar deneyin.</string>
     <string name="profile_delete">Hesabımı sil</string>
     <string name="profile_delete_dialog_title">Hesabınız silinsin mi?</string>
     <string name="profile_delete_dialog_body">Tüm cihazlarda oturumunuz kapanır. Adınız, telefon numaranız ve mahalleniz 30 gün içinde kalıcı olarak silinir. Bu işlem geri alınamaz. Aynı numarayla daha sonra yeni bir hesap açabilirsiniz.</string>

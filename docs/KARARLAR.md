@@ -47,6 +47,7 @@
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
+| K-090 | 2026-12-08 | Mobil "Verilerimi indir": sunucu JSON'u, kullanıcının seçtiği yere kaydetme (izinsiz) | 🟡 |
 
 ---
 
@@ -521,3 +522,13 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-090 — Mobil "Verilerimi indir" (KVKK) 🟡
+- Profil → Hesap → "Verilerimi indir": `GET /me/export` (sunucu denetim kaydı tutar) yanıtı okunur hale getirilip (girintili JSON,
+  içerik değişmeden) `kestelim-verilerim-YYYY-MM-DD.json` adıyla **kullanıcının seçtiği yere** kaydedilir.
+- Android: sistemin "farklı kaydet" ekranı (`ACTION_CREATE_DOCUMENT`); depolama izni yok, uygulama başka dosya görmez.
+  iOS: Dosyalar'a dışa aktarma (`UIDocumentPickerViewController(forExportingURLs:asCopy:)`); geçici kopya hemen silinir.
+  Paylaşım menüsü bilinçli olarak kullanılmadı: kişisel veri kullanıcı açıkça bir uygulama seçmeden başka uygulamaya gitmez.
+- Dosya şifresizdir (kullanıcının kendi verisi, kendi seçtiği yerde); ekranda bu yüzden "telefonunuza kaydedebilirsiniz" denir.
+- Dışa aktarma şikayetleri henüz içermiyorsa bu API tarafındadır (`account.service` `exportData`); mobil, sunucunun verdiğini olduğu gibi kaydeder.
+- "Tüm cihazlardan çıkış" bu dalda yok: `POST /auth/logout-all` yalnızca `feat/logout-all-devices` dalında, main'de değil (K-063). Main'e girince bağlanacak.

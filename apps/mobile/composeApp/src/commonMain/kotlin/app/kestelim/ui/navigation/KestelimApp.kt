@@ -263,6 +263,7 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                             authRepository = container.authRepository,
                             repository = container.profileRepository,
                             loadNeighborhoods = container.localInfoRepository::neighborhoods,
+                            clock = container.clock,
                         )
                     },
                     onLoginClick = { navController.navigate(LOGIN_ROUTE) },

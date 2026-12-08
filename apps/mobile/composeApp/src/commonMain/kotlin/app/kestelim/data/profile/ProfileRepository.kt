@@ -10,6 +10,9 @@ interface ProfileRepository {
     suspend fun acceptKvkk(version: String): ApiResult<ProfileDto>
     suspend fun setNotifications(settings: NotificationSettingsDto): ApiResult<NotificationSettingsDto>
 
+    /** "Verilerimi indir": the server's export, pretty-printed (K-090). */
+    suspend fun exportData(): ApiResult<String>
+
     /** On success the local session is cleared too: the server has ended every session (K-028). */
     suspend fun deleteAccount(): ApiResult<Unit>
 }
@@ -38,6 +41,8 @@ class NetworkProfileRepository(
             ),
         )
     }
+
+    override suspend fun exportData() = apiCall { PersonalDataExport.prettyJson(api.export()) }
 
     override suspend fun deleteAccount(): ApiResult<Unit> {
         val result = apiCall { api.deleteAccount() }

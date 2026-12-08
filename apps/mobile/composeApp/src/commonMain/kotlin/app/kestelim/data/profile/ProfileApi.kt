@@ -2,6 +2,7 @@ package app.kestelim.data.profile
 
 import app.kestelim.data.auth.AuthorizedClient
 import io.ktor.client.call.body
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
@@ -44,6 +45,9 @@ class ProfileApi(private val client: AuthorizedClient) {
         contentType(ContentType.Application.Json)
         setBody(body)
     }.body()
+
+    /** KVKK export: every personal record the server holds about the user, as JSON. */
+    suspend fun export(): String = client.request { url("api/v1/me/export") }.bodyAsText()
 
     suspend fun deleteAccount() {
         client.request {
