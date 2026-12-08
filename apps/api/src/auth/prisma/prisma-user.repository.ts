@@ -3,7 +3,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { UserRepository } from '../auth.repositories';
 import { AuthUser, DeviceInfo } from '../auth.types';
 
-const AUTH_USER_SELECT = { id: true, role: true, status: true, kvkkConsentAt: true } as const;
+const AUTH_USER_SELECT = { id: true, role: true, status: true, kvkkConsentAt: true, kvkkVersion: true } as const;
 
 @Injectable()
 export class PrismaUserRepository extends UserRepository {

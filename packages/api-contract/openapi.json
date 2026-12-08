@@ -148,6 +148,955 @@
         ]
       }
     },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "AccountController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "patch": {
+        "operationId": "AccountController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "AccountController_remove",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "KVKK / store requirement: delete my account (logs out everywhere)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/kvkk-consent": {
+      "post": {
+        "operationId": "AccountController_consent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KvkkConsentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept the current KVKK notice (409 KVKK_VERSION_MISMATCH if outdated)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/notification-settings": {
+      "get": {
+        "operationId": "AccountController_getSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "AccountController_putSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/devices": {
+      "post": {
+        "operationId": "AccountController_device",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceRegisteredDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register / refresh this install and its push token",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/export": {
+      "get": {
+        "operationId": "AccountController_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "KVKK: download all personal data (JSON)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/login": {
+      "post": {
+        "operationId": "StaffAuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginStepDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Step 1: e-mail + password → challenge (TOTP setup on first login, else TOTP code)",
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/totp/setup": {
+      "post": {
+        "operationId": "StaffAuthController_setup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChallengeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TotpSetupDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "First login: get the authenticator secret / otpauth URL",
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/totp/activate": {
+      "post": {
+        "operationId": "StaffAuthController_activate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TotpCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivatedSessionDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "First login: confirm a code → 2FA on, recovery codes (shown once), session",
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/totp/verify": {
+      "post": {
+        "operationId": "StaffAuthController_verify",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondFactorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSessionDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Step 2: TOTP code (or one recovery code) → session",
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/refresh": {
+      "post": {
+        "operationId": "StaffAuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPairDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/logout": {
+      "post": {
+        "operationId": "StaffAuthController_logout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/me": {
+      "get": {
+        "operationId": "StaffAuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/password": {
+      "post": {
+        "operationId": "StaffAuthController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change password; every panel session (this one too) is logged out",
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/totp/recovery-codes": {
+      "post": {
+        "operationId": "StaffAuthController_recoveryCodes",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TotpConfirmDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "New recovery codes (old ones stop working); needs a current TOTP code",
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/pharmacies/duty": {
+      "get": {
+        "operationId": "PharmacyController_duty",
+        "parameters": [
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul calendar day; shifts that start on it. Omit for pharmacies on duty right now.",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DutyListingDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Nöbetçi eczaneler (şu an ya da verilen gün)",
+        "tags": [
+          "pharmacies"
+        ]
+      }
+    },
+    "/api/v1/pharmacies/{id}": {
+      "get": {
+        "operationId": "PharmacyController_pharmacy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "pharmacies"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacies": {
+      "get": {
+        "operationId": "PharmacyAdminController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPharmacyDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      },
+      "post": {
+        "operationId": "PharmacyAdminController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PharmacyInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPharmacyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacies/{id}": {
+      "patch": {
+        "operationId": "PharmacyAdminController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PharmacyPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPharmacyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacy-shifts": {
+      "get": {
+        "operationId": "PharmacyAdminController_shifts",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "Istanbul day; shifts that start on it",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminShiftDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      },
+      "post": {
+        "operationId": "PharmacyAdminController_createShift",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShiftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminShiftDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      }
+    },
+    "/api/v1/admin/pharmacy-shifts/{id}": {
+      "patch": {
+        "operationId": "PharmacyAdminController_updateShift",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShiftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminShiftDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      },
+      "delete": {
+        "operationId": "PharmacyAdminController_deleteShift",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-pharmacies"
+        ]
+      }
+    },
     "/api/v1/app-config": {
       "get": {
         "operationId": "AppConfigController_get",
@@ -378,6 +1327,896 @@
           "refreshToken",
           "refreshTokenExpiresAt"
         ]
+      },
+      "NeighborhoodRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "KvkkStatusDto": {
+        "type": "object",
+        "properties": {
+          "currentVersion": {
+            "type": "string",
+            "example": "1.0"
+          },
+          "acceptedVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "acceptedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "consentRequired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "currentVersion",
+          "acceptedVersion",
+          "acceptedAt",
+          "consentRequired"
+        ]
+      },
+      "NotificationSettingsResponseDto": {
+        "type": "object",
+        "properties": {
+          "appointmentReminders": {
+            "type": "boolean"
+          },
+          "complaintUpdates": {
+            "type": "boolean"
+          },
+          "announcements": {
+            "type": "boolean"
+          },
+          "outages": {
+            "type": "boolean"
+          },
+          "events": {
+            "type": "boolean"
+          },
+          "marketDay": {
+            "type": "boolean"
+          },
+          "pharmacyMorning": {
+            "type": "boolean"
+          },
+          "emergency": {
+            "type": "boolean",
+            "description": "Emergency alerts cannot be turned off",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "appointmentReminders",
+          "complaintUpdates",
+          "announcements",
+          "outages",
+          "events",
+          "marketDay",
+          "pharmacyMorning",
+          "emergency"
+        ]
+      },
+      "ProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+905321234567"
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "neighborhood": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NeighborhoodRefDto"
+              }
+            ]
+          },
+          "kvkk": {
+            "$ref": "#/components/schemas/KvkkStatusDto"
+          },
+          "notificationSettings": {
+            "$ref": "#/components/schemas/NotificationSettingsResponseDto"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "phone",
+          "fullName",
+          "neighborhood",
+          "kvkk",
+          "notificationSettings",
+          "createdAt"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "example": "Ayşe Yılmaz",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "neighborhoodId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "null clears the neighborhood"
+          }
+        }
+      },
+      "KvkkConsentDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "example": "1.0",
+            "description": "The notice version the app showed to the user"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "NotificationSettingsDto": {
+        "type": "object",
+        "properties": {
+          "appointmentReminders": {
+            "type": "boolean"
+          },
+          "complaintUpdates": {
+            "type": "boolean"
+          },
+          "announcements": {
+            "type": "boolean"
+          },
+          "outages": {
+            "type": "boolean"
+          },
+          "events": {
+            "type": "boolean"
+          },
+          "marketDay": {
+            "type": "boolean"
+          },
+          "pharmacyMorning": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "appointmentReminders",
+          "complaintUpdates",
+          "announcements",
+          "outages",
+          "events",
+          "marketDay",
+          "pharmacyMorning"
+        ]
+      },
+      "RegisterDeviceDto": {
+        "type": "object",
+        "properties": {
+          "installationId": {
+            "type": "string",
+            "description": "Stable random id generated once per app install"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ANDROID",
+              "IOS",
+              "WEB"
+            ]
+          },
+          "fcmToken": {
+            "type": "object",
+            "nullable": true,
+            "description": "FCM registration token; null when push is off"
+          },
+          "appVersion": {
+            "type": "string",
+            "example": "0.1.0"
+          },
+          "model": {
+            "type": "string",
+            "example": "Pixel 7"
+          }
+        },
+        "required": [
+          "installationId",
+          "platform"
+        ]
+      },
+      "DeviceRegisteredDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "StaffLoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "personel@example.org"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "LoginStepDto": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "enum": [
+              "TOTP_SETUP",
+              "TOTP_VERIFY"
+            ]
+          },
+          "challengeToken": {
+            "type": "string"
+          },
+          "challengeExpiresIn": {
+            "type": "number",
+            "example": 300
+          }
+        },
+        "required": [
+          "next",
+          "challengeToken",
+          "challengeExpiresIn"
+        ]
+      },
+      "ChallengeDto": {
+        "type": "object",
+        "properties": {
+          "challengeToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "challengeToken"
+        ]
+      },
+      "TotpSetupDto": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string",
+            "description": "Base32 secret for manual entry"
+          },
+          "otpauthUrl": {
+            "type": "string",
+            "description": "otpauth:// URL — render as a QR code in the panel"
+          }
+        },
+        "required": [
+          "secret",
+          "otpauthUrl"
+        ]
+      },
+      "TotpCodeDto": {
+        "type": "object",
+        "properties": {
+          "challengeToken": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "challengeToken",
+          "code"
+        ]
+      },
+      "ActivatedSessionDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "accessTokenExpiresIn": {
+            "type": "number",
+            "example": 900
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "refreshTokenExpiresAt": {
+            "type": "string",
+            "example": "2027-01-06T08:00:00.000Z"
+          },
+          "recoveryCodes": {
+            "description": "Shown once; store them offline",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "accessToken",
+          "accessTokenExpiresIn",
+          "refreshToken",
+          "refreshTokenExpiresAt",
+          "recoveryCodes"
+        ]
+      },
+      "SecondFactorDto": {
+        "type": "object",
+        "properties": {
+          "challengeToken": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "123456"
+          },
+          "recoveryCode": {
+            "type": "string",
+            "example": "abcde-fghij"
+          }
+        },
+        "required": [
+          "challengeToken"
+        ]
+      },
+      "StaffSessionDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "accessTokenExpiresIn": {
+            "type": "number",
+            "example": 900
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "refreshTokenExpiresAt": {
+            "type": "string",
+            "example": "2027-01-06T08:00:00.000Z"
+          },
+          "recoveryCodesLeft": {
+            "type": "number",
+            "description": "Only after a recovery-code login"
+          }
+        },
+        "required": [
+          "accessToken",
+          "accessTokenExpiresIn",
+          "refreshToken",
+          "refreshTokenExpiresAt"
+        ]
+      },
+      "StaffMeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string"
+          },
+          "unitIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "totpEnabled": {
+            "type": "boolean"
+          },
+          "recoveryCodesLeft": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "fullName",
+          "role",
+          "unitIds",
+          "totpEnabled",
+          "recoveryCodesLeft"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "TotpConfirmDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "RecoveryCodesDto": {
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "recoveryCodes"
+        ]
+      },
+      "DutySourceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Bursa Eczacı Odası"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://www.beo.org.tr/nobetci-eczaneler"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ]
+      },
+      "DutyPharmacyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "ÖRNEK ECZANESİ"
+          },
+          "address": {
+            "type": "string"
+          },
+          "addressNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Directions from the source, e.g. \"(… ASM KARŞISI)\""
+          },
+          "phones": {
+            "example": [
+              "0224 000 00 00"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Exclusive; a shift may end the next day"
+          },
+          "onDutyNow": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "addressNote",
+          "phones",
+          "lat",
+          "lng",
+          "startsAt",
+          "endsAt",
+          "onDutyNow"
+        ]
+      },
+      "DutyListingDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "now",
+              "date"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-08",
+            "description": "Istanbul calendar day of the listing"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DutySourceDto"
+          },
+          "dataUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "Show the \"may be out of date\" warning when true"
+          },
+          "pharmacies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DutyPharmacyDto"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "at",
+          "date",
+          "source",
+          "dataUpdatedAt",
+          "stale",
+          "pharmacies"
+        ]
+      },
+      "PharmacyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "ÖRNEK ECZANESİ"
+          },
+          "address": {
+            "type": "string"
+          },
+          "addressNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Directions from the source, e.g. \"(… ASM KARŞISI)\""
+          },
+          "phones": {
+            "example": [
+              "0224 000 00 00"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "addressNote",
+          "phones",
+          "lat",
+          "lng"
+        ]
+      },
+      "AdminPharmacyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "ÖRNEK ECZANESİ"
+          },
+          "address": {
+            "type": "string"
+          },
+          "addressNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Directions from the source, e.g. \"(… ASM KARŞISI)\""
+          },
+          "phones": {
+            "example": [
+              "0224 000 00 00"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "sourceManaged": {
+            "type": "boolean",
+            "description": "Kept up to date by the official source; only `active` can be changed"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "addressNote",
+          "phones",
+          "lat",
+          "lng",
+          "active",
+          "sourceManaged"
+        ]
+      },
+      "PharmacyInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "[ÖRNEK] ECZANESİ"
+          },
+          "address": {
+            "type": "string"
+          },
+          "addressNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "phones": {
+            "example": [
+              "0224 000 00 00"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "example": 40.2
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "example": 29.21
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "phones"
+        ]
+      },
+      "PharmacyPatchDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "[ÖRNEK] ECZANESİ"
+          },
+          "address": {
+            "type": "string"
+          },
+          "addressNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "phones": {
+            "example": [
+              "0224 000 00 00"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "example": 40.2
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "example": 29.21
+          },
+          "active": {
+            "type": "boolean",
+            "description": "false hides the pharmacy from the app (also for source-managed ones)"
+          }
+        }
+      },
+      "ShiftPharmacyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminShiftDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pharmacy": {
+            "$ref": "#/components/schemas/ShiftPharmacyDto"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-08"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "SCRAPER",
+              "MANUAL"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "pharmacy",
+          "date",
+          "startsAt",
+          "endsAt",
+          "source",
+          "updatedAt"
+        ]
+      },
+      "CreateShiftDto": {
+        "type": "object",
+        "properties": {
+          "pharmacyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "example": "2026-12-08T18:30:00+03:00"
+          },
+          "endsAt": {
+            "type": "string",
+            "example": "2026-12-09T08:30:00+03:00",
+            "description": "Exclusive; at most 48 hours after the start"
+          }
+        },
+        "required": [
+          "pharmacyId",
+          "startsAt",
+          "endsAt"
+        ]
+      },
+      "UpdateShiftDto": {
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "example": "2026-12-08T18:30:00+03:00"
+          },
+          "endsAt": {
+            "type": "string",
+            "example": "2026-12-09T08:30:00+03:00"
+          }
+        }
       },
       "PlatformVersionsDto": {
         "type": "object",

@@ -30,6 +30,12 @@
 | K-023 | 2026-12-07 | Kütüphane: Koha'ya API ile bağlan, masa rezervasyonu için sağlayıcıyı sor | 🟡 |
 | K-024 | 2026-12-07 | Acil durumda yalnızca 112 gösterilir | ✅ |
 | K-025 | 2026-12-07 | Tasarım sistemi: sistem fontu, sabit palet, durum tonları, kontrast testi | 🟡 |
+| K-026 | 2026-12-07 | Yetkilendirme: rota bazlı `CitizenAuth`/`StaffAuth`, rol DB'den her istekte, birim kapsamı `staff_members` | ✅ |
+| K-027 | 2026-12-07 | Gerçek PostgreSQL testleri: suite başına geçici veritabanı (`TEST_DATABASE_URL`), Testcontainers yerine | ✅ |
+| K-028 | 2026-12-07 | Hesap silme: numara hemen serbest, 30 gün sonra anonimleştirme; saklama işi uygulama içi + DB kilidi | 🟡 |
+| K-029 | 2026-12-07 | Bildirim tercihleri: bilgilendirme konuları varsayılan KAPALI, hizmet bildirimleri AÇIK, acil her zaman | 🟡 |
+| K-030 | 2026-12-07 | Panel girişi: argon2id, zorunlu TOTP (RFC 6238, şifreli sır), 10 kurtarma kodu, 5 hatada 15 dk kilit | ✅ |
+| K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 
 ---
 
@@ -140,6 +146,19 @@ Birincil kaynak Bursa Eczacı Odası'nın resmî sayfası (docs/VERI-KAYNAKLARI.
 yasaklamıyor ancak **yazılı izin yok**. Yol: (1) Oda'dan API/CSV veya izin talebi (belediye adına yazı),
 (2) izin gelene kadar scraper yalnızca dev/staging'de çalışır, (3) her zaman panelden manuel giriş yolu açık kalır.
 İzin talebi yazısının taslağı hazır: docs/izin/ECZACI-ODASI-IZIN-TALEBI.md (gönderen tercihen belediye; gönderilmedi).
+- **Faz 1 uygulaması (2026-12-08, `apps/api/src/pharmacy`):** `PharmacySource` adapter'ı + `BeoPharmacySource`. Ayrıştırıcı her
+  kaydı Zod ile doğrular. Bir çalıştırma ya doğrulanmış anlık görüntüyü tek işlemde kaydeder ya da hiçbir şeyi değiştirmez.
+  Sayfa beklenenden az kayıt verirse (< 5, düzen değişmiş olabilir) ya da Kestel'e ait olabilecek bir kayıt okunamazsa
+  çalıştırma `FAILED` olur, eski veri kalır, alarm üretilir (`AlertNotifier`; şimdilik log, e-posta/Telegram adapter'ı sonra).
+  Yalnızca başka ilçelerde okunamayan kayıt varsa Kestel verisi kaydedilir, çalıştırma `PARTIAL` olur.
+- Personelin elle girdiği (`MANUAL`) nöbet kaydını scraper asla ezmez. Kaynağın artık listelemediği aynı günlerdeki `SCRAPER` kayıtları silinir.
+- `GET /api/v1/pharmacies/duty` (şu an nöbetçi olanlar) ve `?date=YYYY-MM-DD` (o gün başlayan nöbetler). Yanıtta kaynak adı,
+  `dataUpdatedAt` (son başarılı okuma ya da elle giriş) ve `stale` (24 saatten eski) var. `Cache-Control: max-age=300` + ETag.
+- Ortam değişkenleri: `PHARMACY_SCRAPER_ENABLED` (varsayılan `false`), `PHARMACY_SOURCE_PERMISSION_REF` (production'da scraper
+  açıksa zorunlu; izin yazısının sayı/tarihi), `PHARMACY_SOURCE_USER_AGENT` (iletişim adresi içermeli), `PHARMACY_DISTRICT`
+  (varsayılan `KESTEL`), `PHARMACY_STALE_AFTER_HOURS` (varsayılan 24). Tek çalıştırma: `npm run pharmacy:ingest -w apps/api`
+  (zamanlayıcı/BullMQ işi bunu günde 2–4 kez çağıracak; Redis'li zamanlayıcı ayrı iş).
+- Eczanelerde birden çok telefon ve yol tarifi notu olabildiği için `pharmacies.phone` → `phones TEXT[]` + `address_note` (migration 20261208000000).
 
 ### K-019 — Nesne depolama 🟡
 Dev ortamında MinIO. **Not:** MinIO'nun topluluk sürümü için hazır imaj/ikili dağıtımını 2025'te sınırladığı
@@ -180,7 +199,9 @@ Aynı `users` tablosu, farklı kimlik doğrulama yolu. Panel uçları `/api/v1/a
 - **Mac yok → iOS yalnızca CI'da:** `.github/workflows/ios.yml` (`macos-15`, Xcode 16 seçilir): ortak testler iOS simülatöründe koşar,
   uygulama imzasız simülatör derlemesiyle bağlanır. `.xcodeproj` repoya girmez; `iosApp/project.yml`'den XcodeGen ile üretilir.
 - **Maliyet:** Özel depolarda macOS runner dakikaları Linux'tan kat kat pahalı sayılır (güncel çarpan GitHub faturalama sayfasında).
-  Bu yüzden `ios.yml` yalnızca `apps/mobile/**` değişen push'larda çalışır. Kota sorun olursa: iOS işi yalnızca PR'da/main'de, ya da self-hosted Mac.
+  Bu yüzden `ios.yml` yalnızca mobil uygulamayı değiştiren PR'larda ve böyle bir birleştirmeden sonra main'de çalışır (2026-12-08'den beri;
+  önceden her dalda push'ta çalışıyordu ve main'i alan API/npm dallarında da boşuna tetikleniyordu). Yalnızca `androidApp` değişirse çalışmaz.
+  Kota yine sorun olursa: self-hosted Mac.
 - **Geliştirme ortamı:** `debug`'da iOS simülatörü API'ye `http://localhost:3000/` ile erişir. ATS yalnızca yerel ağ için düz HTTP'ye izin verir (`NSAllowsLocalNetworking`).
 - **Sınır:** Ekranların iOS'ta gerçekten nasıl göründüğü, VoiceOver ve Dynamic Type henüz hiç denenmedi. Mac/cihaz erişimi (K-022) gerekir.
 
@@ -221,6 +242,54 @@ Ayrıntı: docs/TASARIM-SISTEMI.md.
 - **Prototip:** Figma yerine tıklanabilir HTML prototip (8 ekran, `[ÖRNEK]` veri). Belediye sunumu için yeterli; kurumsal kimlik izni
   gelirse renkler yeniden üretilip kontrast testi tekrar koşulur. Varsayım: kullanıcı/belediye geri bildirimiyle değişebilir.
 
+### K-026 — Yetkilendirme (RBAC + birim kapsamı) ✅
+- **Rota bazlı, açıkça işaretli:** vatandaş uçları `@CitizenAuth()`, panel uçları `@StaffAuth(roller, { unitParam })`. Global "her şey kapalı" guard'ı yerine bu seçildi; çünkü aynı anda birden çok ajan herkese açık bilgi uçları (eczane, pazar, duyuru) yazıyor ve global guard onları sessizce kırardı. Kural: `/admin/*` altındaki **her** uç `@StaffAuth` taşır (kod incelemesinde kontrol edilir).
+- **İki ayrı oturum türü:** erişim jetonunda `typ` = `citizen` (SMS OTP) ya da `staff` (parola + TOTP). Vatandaş jetonu panelde, personel jetonu mobil uçlarda geçmez (401).
+- **Rol ve durum her istekte veritabanından** okunur (PK sorgusu); jetondaki rol iddiasına güvenilmez. Rolü düşürülen, askıya alınan ya da silinen hesap 15 dakikalık jeton süresini beklemeden erişimi kaybeder.
+- **Birim kapsamı:** `users.role` *ne* yapabileceğini, `staff_members` *nerede* yapabileceğini söyler. STAFF / UNIT_MANAGER / LIBRARY_STAFF yalnızca üye oldukları birimler; ADMIN / SUPER_ADMIN tüm birimler; CONTENT_EDITOR birim verisine (randevu, şikayet) erişemez.
+- **IDOR:** başkasına ait (ya da başka birimin) kayıt **404** döner, 403 değil — kimlikler yoklanamasın. Servislerde `assertOwner` / `assertUnitAccess`, listelerde `unitFilter`.
+- **Denetim kaydı:** panel yazma uçları `@Audit({ action, entity })` taşır; gövde gizli alanlardan arındırılıp (parola, kod, jeton → `[REDACTED]`) telefonlar maskelenerek `audit_logs`'a yazılır. Tablo veritabanı tetikleyicisiyle salt-eklemelidir.
+- **Log maskeleme:** uygulama logger'ı (`RedactingLogger`) tüm mesajlardaki telefon numaralarını son iki hane hariç maskeler (§10.2).
+
+### K-027 — Gerçek PostgreSQL entegrasyon testleri ✅
+K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda her test dosyası kendi geçici veritabanını açar, `prisma migrate deploy` ile tüm migration'ları uygular, sonunda siler (`*.int.spec.ts`). Gerekçe: CI zaten PostgreSQL servisi çalıştırıyor; Docker-in-Docker gerektirmez, migration'ları da her seferinde sınar. CI'da `REQUIRE_DB_TESTS=1` → değişken yoksa testler atlanmaz, **hata verir**. Yerelde `TEST_DATABASE_URL` yoksa bu dosyalar atlanır (README'de komut).
+
+### K-028 — Hesap silme ve saklama işi 🟡
+- `DELETE /me` tek işlemde: hesap `DELETED`, **tüm yenileme jetonları iptal**, cihazlar (push jetonları) silinir; erişim jetonu da guard'ın DB kontrolü sayesinde anında geçersizleşir.
+- **Telefon numarası hemen serbest kalır** (`phone_e164` → `deleted_phone_e164`); aynı numarayla giriş yeni, boş bir hesap açar. 30 günlük süre yalnızca kötüye kullanım/şikayet incelemesi içindir; geri yükleme akışı yoktur.
+- **30 gün sonra** (`ACCOUNT_ANONYMIZE_AFTER_DAYS`) ad, numara, mahalle, KVKK onayı, bildirim tercihleri kalıcı olarak silinir; satır (kimliği) kalır ki şikayet/randevu kayıtları ve `audit_logs` bütünlüğü bozulmasın. Şikayet içeriklerinin saklama süresi belediye mevzuatına göre netleşecek (§10.1, Açık Sorular).
+- OTP kayıtları 24 saat sonra silinir.
+- **Zamanlayıcı:** BullMQ henüz kurulu değil; saklama işi API içinde saatlik çalışır ve PostgreSQL `pg_try_advisory_xact_lock` ile birden çok kopyada yalnızca bir kez koşar (`JOBS_ENABLED`). İş idempotent; BullMQ geldiğinde yalnızca tetikleyici taşınır.
+- Faz 2/3: randevu ve şikayet modülleri hesap silmede açık randevuları iptal etmeli, `/me/export`'a kendi verilerini eklemelidir.
+
+### K-029 — Bildirim tercihleri 🟡
+KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar günü ve sabah eczane bildirimleri **varsayılan kapalı**; kullanıcının başlattığı hizmetin bildirimleri (randevu hatırlatma, şikayet durumu) **varsayılan açık**; acil durum/afet uyarıları kapatılamaz. İşletim sistemi bildirim izni ayrıca istenir. Belediye ile teyit edilecek.
+
+### K-030 — Panel girişi ayrıntıları ✅
+- **Akış:** `POST /admin/auth/login` (e-posta + parola) → 5 dk'lık *challenge* jetonu → ilk girişte TOTP kurulumu (`totp/setup` → `totp/activate`, 10 kurtarma kodu **bir kez** gösterilir), sonraki girişlerde `totp/verify` (6 haneli kod ya da tek kullanımlık kurtarma kodu). Personel oturumu yalnızca bu yoldan açılır; TOTP atlanamaz.
+- **Parola:** argon2id (OWASP taban: 19 MiB, t=2, p=1). Politika (NIST 800-63B): en az 12, en çok 128 karakter; 16'dan kısaysa en az 3 karakter sınıfı; yaygın parolalar (Türkçe dahil kısa liste) ve e-posta/ad içeren parolalar reddedilir; zorunlu periyodik değişim yok. Parola değişince tüm panel oturumları ve açık challenge'lar düşer.
+- **TOTP:** RFC 6238 (SHA-1, 6 hane, 30 sn, ±1 adım sapma), bağımlılıksız uygulama + RFC test vektörleri. Sır AES-256-GCM ile şifreli (`TOTP_ENCRYPTION_KEY`, secret manager'da); her kod adımı **bir kez** kabul edilir (atomik `totp_last_step`). Kurtarma kodları HMAC ile hash'li.
+- **Kaba kuvvet:** hesap başına 5 hatalı deneme (parola ya da kod) → 15 dk kilit (tek SQL ifadesiyle atomik sayaç); IP başına 15 dk'da 30 giriş isteği (şimdilik süreç içi sayaç, Redis gelince ortak sınırlayıcıya taşınır — K-006). Bilinmeyen e-posta ile yanlış parola aynı yanıtı ve aynı süreyi alır.
+- **Oturum:** personel erişim jetonu 10 dk, yenileme jetonu 12 saat (`STAFF_*_TTL`); yenileme jetonu tablosunda `audience` sütunu var, vatandaş ve personel jetonları birbirinin uçlarında dönmez. Panel (Next.js) yenileme jetonunu yalnızca sunucu tarafında, httpOnly çerezde tutmalı.
+- **İlk yönetici:** `npm run staff:create -w apps/api` (parola ortam değişkeninden). Diğer hesaplar panelden açılacak (kullanıcı yönetimi dilimi).
+
+### K-050 — Eczane verisinde elle düzeltme ✅
+Panel uçları `/api/v1/admin/pharmacies` ve `/api/v1/admin/pharmacy-shifts`; `@StaffAuth(['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'])`
+(eczane verisi içeriktir, birime bağlı değildir; K-026). Kural: **kaynaktan gelen veri kaynağındır**; personel kaynağı ezmez,
+gerektiğinde nöbeti devralır. (Bu dosyadaki K-040…K-049 aralığı başka bir çalışma oturumuna ayrıldı.)
+- Kaynakta olmayan eczane elle eklenebilir ve düzenlenebilir. Kaynaktan gelen eczanenin adı/adresi/telefonu panelden
+  değiştirilemez (bir sonraki okumada geri yazılırdı; hata Eczacı Odası'na bildirilir). Ama **gizlenebilir** (`active=false`);
+  kaynak okuması bu alana dokunmaz.
+- Elle nöbet: kaynak çöktüğünde ya da yanlış olduğunda girilir. Aynı eczane + aynı başlangıçta kaynaktan gelmiş bir nöbet varsa
+  elle giriş onu **devralır** (kaynak MANUAL olur, kaynağın söylediği saat denetim kaydında kalır) ve kaynak okuması artık ona
+  dokunmaz. Aynı yerde zaten elle girilmiş nöbet varsa üzerine yazılmaz (`SHIFT_CONFLICT`); düzenlenir.
+- Yalnızca elle girilmiş nöbetler düzenlenir/silinir. Saatler açık saat dilimiyle gelir (`2026-12-08T18:30:00+03:00`);
+  nöbet en çok 48 saat, başlangıç bugünden en çok 31 gün önce / 366 gün sonra (yanlış yıl gibi yazım hatalarını yakalar).
+  Koordinatlar Türkiye sınırları dışındaysa reddedilir (enlem/boylam yer değiştirmesini yakalar).
+- **Denetim kaydı:** diğer panel uçları `@Audit` ile işlem bittikten sonra kayıt yazar. Burada değişiklik ve `audit_logs`
+  satırı **aynı veritabanı işleminde** yazılır: kayıtsız düzeltme olmaz ve kayıtta önceki/sonraki değer ile devralınan kaynak
+  nöbeti bulunur (istek gövdesi bunu söylemez). Telefon numaraları `AuditService` ile aynı kuralla maskelenir.
+- Elle değişiklik herkese açık listedeki "veri tarihi"ni günceller; uygulama en geç 5 dk (önbellek) sonra görür.
 ### K-040 — Uygulama yapılandırması (`app_config`) ✅
 - Numara aralığı: bu ajanın kararları K-040'tan başlar (paralel PR'larda K-026…K-039 çakışmasın diye).
 - `app_config` anahtarları (JSON değer): `min_version_android`, `min_version_ios`, `latest_version_android`, `latest_version_ios`

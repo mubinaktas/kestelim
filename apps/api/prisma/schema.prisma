@@ -42,25 +42,33 @@ enum DevicePlatform {
 }
 
 model User {
-  id             String     @id @default(uuid(7)) @db.Uuid
-  phoneE164      String     @unique @map("phone_e164")
-  fullName       String?    @map("full_name")
-  neighborhoodId String?    @map("neighborhood_id") @db.Uuid
-  role           UserRole   @default(CITIZEN)
-  status         UserStatus @default(ACTIVE)
-  notifPrefs     Json       @default("{}") @map("notif_prefs")
-  kvkkConsentAt  DateTime?  @map("kvkk_consent_at") @db.Timestamptz(3)
-  kvkkVersion    String?    @map("kvkk_version")
-  lastLoginAt    DateTime?  @map("last_login_at") @db.Timestamptz(3)
-  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt      DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  id               String     @id @default(uuid(7)) @db.Uuid
+  /// Null for staff without a phone and for deleted accounts (the number is freed at deletion).
+  phoneE164        String?    @unique @map("phone_e164")
+  fullName         String?    @map("full_name")
+  neighborhoodId   String?    @map("neighborhood_id") @db.Uuid
+  role             UserRole   @default(CITIZEN)
+  status           UserStatus @default(ACTIVE)
+  notifPrefs       Json       @default("{}") @map("notif_prefs")
+  kvkkConsentAt    DateTime?  @map("kvkk_consent_at") @db.Timestamptz(3)
+  kvkkVersion      String?    @map("kvkk_version")
+  lastLoginAt      DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt        DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  /// Deleted accounts keep the number here during the 30-day grace period, then it is erased
+  /// (CLAUDE.md §10.1, docs/KARARLAR.md K-028).
+  deletedPhoneE164 String?    @map("deleted_phone_e164")
+  anonymizedAt     DateTime?  @map("anonymized_at") @db.Timestamptz(3)
 
-  neighborhood  Neighborhood?  @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
-  devices       Device[]
-  refreshTokens RefreshToken[]
+  neighborhood    Neighborhood?    @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  devices         Device[]
+  refreshTokens   RefreshToken[]
+  staffUnits      StaffMember[]
+  staffCredential StaffCredential?
 
   @@index([neighborhoodId])
+  @@index([status, deletedAt])
   @@map("users")
 }
 
@@ -103,18 +111,25 @@ model OtpRequest {
   @@map("otp_requests")
 }
 
+enum SessionAudience {
+  CITIZEN
+  STAFF
+}
+
 /// Opaque refresh tokens, stored as SHA-256 hashes. Rotated on every use; all tokens of a
 /// login share family_id so a replayed (stolen) token revokes the whole family (CLAUDE.md §5.3).
 model RefreshToken {
-  id        String    @id @default(uuid(7)) @db.Uuid
-  userId    String    @map("user_id") @db.Uuid
-  deviceId  String?   @map("device_id") @db.Uuid
-  familyId  String    @map("family_id") @db.Uuid
-  tokenHash String    @unique @map("token_hash")
-  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
-  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id        String          @id @default(uuid(7)) @db.Uuid
+  userId    String          @map("user_id") @db.Uuid
+  deviceId  String?         @map("device_id") @db.Uuid
+  familyId  String          @map("family_id") @db.Uuid
+  /// Which login path started the family; rotation keeps it (a citizen session never becomes staff).
+  audience  SessionAudience @default(CITIZEN)
+  tokenHash String          @unique @map("token_hash")
+  expiresAt DateTime        @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime?       @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
@@ -144,6 +159,90 @@ model Neighborhood {
   @@map("neighborhoods")
 }
 
+/// Panel login (docs/KARARLAR.md K-020, K-030): e-mail + argon2id password + mandatory TOTP.
+model StaffCredential {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  userId            String    @unique @map("user_id") @db.Uuid
+  /// Stored lower-cased.
+  email             String    @unique
+  passwordHash      String    @map("password_hash")
+  passwordChangedAt DateTime  @map("password_changed_at") @db.Timestamptz(3)
+  /// AES-256-GCM encrypted base32 secret; set at setup, active once totp_enabled_at is set.
+  totpSecretEnc     String?   @map("totp_secret_enc")
+  totpEnabledAt     DateTime? @map("totp_enabled_at") @db.Timestamptz(3)
+  /// Last accepted 30 s time step — a code can never be used twice.
+  totpLastStep      BigInt?   @map("totp_last_step")
+  failedAttempts    Int       @default(0) @map("failed_attempts")
+  lockedUntil       DateTime? @map("locked_until") @db.Timestamptz(3)
+  lastLoginAt       DateTime? @map("last_login_at") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recoveryCodes StaffRecoveryCode[]
+
+  @@map("staff_credentials")
+}
+
+/// One-time 2FA recovery codes, stored as HMAC hashes.
+model StaffRecoveryCode {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  credentialId String    @map("credential_id") @db.Uuid
+  codeHash     String    @map("code_hash")
+  usedAt       DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  credential StaffCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+
+  @@unique([credentialId, codeHash])
+  @@map("staff_recovery_codes")
+}
+
+// ───────────────────────────── Municipality structure ─────────────────────────────
+
+/// A municipal directorate / service point (CLAUDE.md §4 "Belediye yapısı").
+/// Real data only (docs/BIRIM-ENVANTERI.md); every row carries its source.
+model Unit {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  name            String    @unique
+  description     String?
+  address         String?
+  lat             Float?
+  lng             Float?
+  phone           String?
+  /// e.g. {"mon":[["08:30","12:00"],["13:00","17:30"]], ...} — Europe/Istanbul wall-clock times.
+  workingHours    Json      @default("{}") @map("working_hours")
+  /// Booking capacity settings (defaults per service live on services).
+  settings        Json      @default("{}")
+  active          Boolean   @default(true)
+  source          String?
+  sourceCheckedAt DateTime? @map("source_checked_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  staff StaffMember[]
+
+  @@map("units")
+}
+
+/// Unit membership of a staff user. The user's global role (users.role) says *what* they may do;
+/// membership says *where* (RBAC + unit scope, CLAUDE.md §2, docs/KARARLAR.md K-026).
+model StaffMember {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  unitId    String   @map("unit_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, unitId])
+  @@index([unitId])
+  @@map("staff_members")
+}
+
 // ───────────────────────────── Local information (real data) ─────────────────────────────
 
 enum DutySource {
@@ -155,7 +254,9 @@ model Pharmacy {
   id               String    @id @default(uuid(7)) @db.Uuid
   name             String
   address          String
-  phone            String?
+  /// Directions given by the source, e.g. "(… ASM KARŞISI)".
+  addressNote      String?   @map("address_note")
+  phones           String[]  @default([])
   lat              Float?
   lng              Float?
   neighborhoodId   String?   @map("neighborhood_id") @db.Uuid
@@ -167,7 +268,7 @@ model Pharmacy {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  neighborhood Neighborhood?      @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  neighborhood Neighborhood?     @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
   dutyDays     PharmacyDutyDay[]
 
   @@map("pharmacies")

@@ -4,6 +4,7 @@ const BASE = {
   DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
   JWT_ACCESS_SECRET: 'a'.repeat(32),
   OTP_PEPPER: 'b'.repeat(32),
+  TOTP_ENCRYPTION_KEY: 'c'.repeat(32),
 };
 
 describe('validateEnv', () => {
@@ -16,6 +17,10 @@ describe('validateEnv', () => {
     expect(env.ACCESS_TOKEN_TTL_SECONDS).toBe(900);
     expect(env.REFRESH_TOKEN_TTL_DAYS).toBe(30);
     expect(env.TRUST_PROXY).toBe(false);
+    expect(env.KVKK_NOTICE_VERSION).toBe('1.0');
+    expect(env.ACCOUNT_ANONYMIZE_AFTER_DAYS).toBe(30);
+    expect(env.JOBS_ENABLED).toBe(true);
+    expect(validateEnv({ ...BASE, JOBS_ENABLED: 'false' }).JOBS_ENABLED).toBe(false);
   });
 
   it('rejects short secrets', () => {
@@ -26,6 +31,23 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...BASE, NODE_ENV: 'production', SMS_PROVIDER: 'console' })).toThrow(
       /not allowed in production/,
     );
+  });
+
+  it('keeps the pharmacy scraper off by default', () => {
+    const env = validateEnv(BASE);
+    expect(env.PHARMACY_SCRAPER_ENABLED).toBe(false);
+    expect(env.PHARMACY_DISTRICT).toBe('KESTEL');
+    expect(env.PHARMACY_STALE_AFTER_HOURS).toBe(24);
+  });
+
+  it('refuses the pharmacy scraper in production without a permission reference', () => {
+    const prod = { ...BASE, NODE_ENV: 'production', SMS_PROVIDER: 'console', PHARMACY_SCRAPER_ENABLED: 'true' };
+    expect(() => validateEnv(prod)).toThrow(/PHARMACY_SOURCE_PERMISSION_REF/);
+    expect(() => validateEnv({ ...prod, PHARMACY_SOURCE_PERMISSION_REF: '   ' })).toThrow(/PHARMACY_SOURCE_PERMISSION_REF/);
+  });
+
+  it('allows the pharmacy scraper in staging without a permission reference', () => {
+    expect(validateEnv({ ...BASE, NODE_ENV: 'staging', PHARMACY_SCRAPER_ENABLED: 'true' }).PHARMACY_SCRAPER_ENABLED).toBe(true);
   });
 
   it('parses CORS origins', () => {

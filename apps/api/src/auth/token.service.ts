@@ -4,10 +4,11 @@ import { randomUUID } from 'node:crypto';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { generateOpaqueToken, sha256Hex } from '../common/crypto';
-import { RefreshTokenRepository, UserRepository } from './auth.repositories';
+import { RefreshTokenRepository, SessionAudience, UserRepository } from './auth.repositories';
 import { AccessTokenClaims, AUTH_CONFIG, AuthConfig, AuthUser, TokenPair } from './auth.types';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
 
 /**
  * Short-lived JWT access tokens + opaque, rotating refresh tokens (CLAUDE.md §5.3).
@@ -26,33 +27,53 @@ export class TokenService {
     @Inject(AUTH_CONFIG) private readonly config: AuthConfig,
   ) {}
 
-  async issue(user: AuthUser, deviceId: string | null, familyId: string = randomUUID()): Promise<TokenPair> {
+  /**
+   * Citizen sessions come from SMS OTP login, staff sessions only from password + TOTP
+   * (StaffAuthService). The audience is stored on the refresh token and kept on rotation.
+   */
+  async issue(
+    user: AuthUser,
+    deviceId: string | null,
+    familyId: string = randomUUID(),
+    audience: SessionAudience = 'CITIZEN',
+  ): Promise<TokenPair> {
     const now = this.clock.now();
-    const claims: AccessTokenClaims = { sub: user.id, role: user.role, ...(deviceId ? { did: deviceId } : {}) };
-    const accessToken = await this.jwt.signAsync(claims, { expiresIn: this.config.accessTokenTtlSeconds });
+    const staff = audience === 'STAFF';
+    const accessTtl = staff ? this.config.staffAccessTokenTtlSeconds : this.config.accessTokenTtlSeconds;
+    const claims: AccessTokenClaims = {
+      sub: user.id,
+      role: user.role,
+      typ: staff ? 'staff' : 'citizen',
+      ...(deviceId ? { did: deviceId } : {}),
+    };
+    const accessToken = await this.jwt.signAsync(claims, { expiresIn: accessTtl });
 
     const refreshToken = generateOpaqueToken();
-    const expiresAt = new Date(now.getTime() + this.config.refreshTokenTtlDays * DAY_MS);
+    const expiresAt = new Date(
+      now.getTime() + (staff ? this.config.staffRefreshTokenTtlHours * HOUR_MS : this.config.refreshTokenTtlDays * DAY_MS),
+    );
     await this.refreshTokens.create({
       userId: user.id,
       deviceId,
       familyId,
+      audience,
       tokenHash: sha256Hex(refreshToken),
       expiresAt,
     });
 
     return {
       accessToken,
-      accessTokenExpiresIn: this.config.accessTokenTtlSeconds,
+      accessTokenExpiresIn: accessTtl,
       refreshToken,
       refreshTokenExpiresAt: expiresAt.toISOString(),
     };
   }
 
-  async rotate(rawRefreshToken: string): Promise<TokenPair> {
+  /** Rotates a refresh token of the given audience (citizen and panel refresh endpoints are separate). */
+  async rotate(rawRefreshToken: string, audience: SessionAudience = 'CITIZEN'): Promise<TokenPair> {
     const now = this.clock.now();
     const record = await this.refreshTokens.findByHash(sha256Hex(rawRefreshToken));
-    if (!record) throw new ApiError('REFRESH_INVALID', HttpStatus.UNAUTHORIZED);
+    if (!record || record.audience !== audience) throw new ApiError('REFRESH_INVALID', HttpStatus.UNAUTHORIZED);
 
     if (record.revokedAt) {
       const revoked = await this.refreshTokens.revokeFamily(record.familyId, now);
@@ -75,12 +96,22 @@ export class TokenService {
       throw new ApiError('REFRESH_INVALID', HttpStatus.UNAUTHORIZED);
     }
 
-    return this.issue(user, record.deviceId, record.familyId);
+    return this.issue(user, record.deviceId, record.familyId, record.audience);
   }
 
-  /** Logout: revokes the token's whole family. Silent if the token is unknown. */
-  async revoke(rawRefreshToken: string): Promise<void> {
+  /** Logout: revokes the token's whole family. Silent if the token is unknown or of another audience. */
+  async revoke(rawRefreshToken: string, audience: SessionAudience = 'CITIZEN'): Promise<void> {
     const record = await this.refreshTokens.findByHash(sha256Hex(rawRefreshToken));
-    if (record) await this.refreshTokens.revokeFamily(record.familyId, this.clock.now());
+    if (record && record.audience === audience) await this.refreshTokens.revokeFamily(record.familyId, this.clock.now());
+  }
+
+  revokeAllForUser(userId: string, audience: SessionAudience, exceptFamilyId?: string): Promise<number> {
+    return this.refreshTokens.revokeAllForUser(userId, audience, this.clock.now(), exceptFamilyId);
+  }
+
+  /** Family id of a (still valid) refresh token, e.g. to keep the current session on password change. */
+  async familyOf(rawRefreshToken: string): Promise<string | null> {
+    const record = await this.refreshTokens.findByHash(sha256Hex(rawRefreshToken));
+    return record && !record.revokedAt ? record.familyId : null;
   }
 }

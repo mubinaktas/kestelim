@@ -16,6 +16,7 @@ describe('GET /api/v1/app-config (e2e, in-memory persistence)', () => {
       DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
       JWT_ACCESS_SECRET: 'e2e-jwt-secret-e2e-jwt-secret-e2e-0004',
       OTP_PEPPER: 'e2e-pepper-e2e-pepper-e2e-pepper-0004',
+      TOTP_ENCRYPTION_KEY: 'test-totp-key-test-totp-key-test-totp-0004',
       SMS_PROVIDER: 'console',
     });
     const { AppModule } = await import('../app.module');
