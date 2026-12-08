@@ -8,5 +8,5 @@ GitHub Actions iş akışları GitHub'ın zorunlu kıldığı konumda, `.github/
 | `.github/workflows/ci.yml` → `api` | npm ci, Prisma generate, lint, typecheck, test, build |
 | `.github/workflows/ci.yml` → `admin` | npm ci, typecheck, build |
 | `.github/workflows/ci.yml` → `android` | JDK 17 + Gradle wrapper: ortak testler JVM'de (`:composeApp:testAndroidHostTest`), `:androidApp:assembleDebug` (`apps/mobile`) |
-| `.github/workflows/ios.yml` → `ios` | macOS + Xcode 16: ortak testler iOS simülatöründe, XcodeGen + imzasız simülatör derlemesi. Yalnızca `apps/mobile/**` değişince çalışır; yalnızca `apps/mobile/androidApp/**` değiştiyse çalışmaz (macOS dakikaları pahalı, K-021) |
+| `.github/workflows/ios.yml` → `ios` | macOS + Xcode 16: ortak testler iOS simülatöründe, XcodeGen + imzasız simülatör derlemesi. Yalnızca `apps/mobile/**`'ı değiştiren PR'larda ve sonrasında main'de çalışır; yalnızca `apps/mobile/androidApp/**` değiştiyse çalışmaz (macOS dakikaları pahalı, K-021) |
 | `.github/workflows/ci.yml` → `secrets` | gitleaks ile gizli anahtar taraması |

@@ -338,11 +338,13 @@ export class PrismaComplaintRepository extends ComplaintRepository {
     return { items: rows.map(toRecord), total };
   }
 
-  citizenContact(userId: string): Promise<CitizenContact | null> {
-    return this.prisma.user.findFirst({
+  async citizenContact(userId: string): Promise<CitizenContact | null> {
+    const user = await this.prisma.user.findFirst({
       where: { id: userId, deletedAt: null },
       select: { fullName: true, phoneE164: true },
     });
+    // The phone column is nullable since account deletion frees the number (K-028); no phone, no contact.
+    return user?.phoneE164 ? { fullName: user.fullName, phoneE164: user.phoneE164 } : null;
   }
 
   async unitExists(unitId: string): Promise<boolean> {

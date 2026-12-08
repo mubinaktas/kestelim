@@ -1,8 +1,8 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { UserRepository } from './auth.repositories';
-import { DeviceInfo, TokenPair } from './auth.types';
+import { AUTH_CONFIG, AuthConfig, DeviceInfo, TokenPair } from './auth.types';
 import { OtpService } from './otp.service';
 import { TokenService } from './token.service';
 
@@ -10,7 +10,7 @@ export interface LoginResult extends TokenPair {
   user: {
     id: string;
     isNewUser: boolean;
-    /** True until the user accepts the current KVKK notice (CLAUDE.md §10.1). */
+    /** True until the user accepts the *current* KVKK notice version (CLAUDE.md §10.1). */
     kvkkConsentRequired: boolean;
   };
 }
@@ -22,6 +22,7 @@ export class AuthService {
     private readonly tokens: TokenService,
     private readonly users: UserRepository,
     private readonly clock: Clock,
+    @Inject(AUTH_CONFIG) private readonly config: AuthConfig,
   ) {}
 
   requestOtp(phone: string, ip: string | null): Promise<{ phone: string; expiresInSeconds: number }> {
@@ -40,7 +41,11 @@ export class AuthService {
 
     return {
       ...tokens,
-      user: { id: user.id, isNewUser: created, kvkkConsentRequired: user.kvkkConsentAt === null },
+      user: {
+        id: user.id,
+        isNewUser: created,
+        kvkkConsentRequired: user.kvkkConsentAt === null || user.kvkkVersion !== this.config.kvkkNoticeVersion,
+      },
     };
   }
 

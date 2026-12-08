@@ -40,6 +40,7 @@ npm run dev:admin
 | `npm run lint` | ESLint (API) |
 | `npm run typecheck` | Tip kontrolü (API, panel) |
 | `npm run build` | API ve panel derlemesi |
+| `STAFF_EMAIL=… STAFF_NAME="…" STAFF_ROLE=SUPER_ADMIN STAFF_PASSWORD=… npm run staff:create -w apps/api` | İlk panel hesabını açar (önce `build`; TOTP ilk girişte kurulur — K-030) |
 | `npm run openapi:export -w apps/api` | `packages/api-contract/openapi.json` üretir (önce `build`) |
 | `npm run complaints:sweep -w apps/api` | Şikayet SLA yükseltme + otomatik kapanış turu (önce `build`; zamanlayıcı 5 dk'da bir çağırır) |
 | `TEST_DATABASE_URL=… npm test -w apps/api` | Gerçek PostgreSQL testleri dahil (`*.int.spec.ts`) |

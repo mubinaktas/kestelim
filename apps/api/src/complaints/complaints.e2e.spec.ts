@@ -40,6 +40,7 @@ describe('Complaints API (e2e, in-memory persistence)', () => {
       DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
       JWT_ACCESS_SECRET: TEST_JWT_SECRET,
       OTP_PEPPER: 'e2e-pepper-e2e-pepper-e2e-pepper-0005',
+      TOTP_ENCRYPTION_KEY: 'test-totp-key-test-totp-key-test-totp-0005',
       SMS_PROVIDER: 'console',
     });
     const { AppModule } = await import('../app.module');

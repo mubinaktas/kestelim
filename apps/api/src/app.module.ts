@@ -1,13 +1,20 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AccountModule } from './account/account.module';
+import { AppointmentsModule } from './appointments/appointments.module';
 import { AuditModule } from './audit/audit.module';
+import { AppConfigModule } from './app-config/app-config.module';
 import { AuthModule } from './auth/auth.module';
 import { AuthzModule } from './authz/authz.module';
 import { ComplaintModule } from './complaints/complaint.module';
 import { RequestIdMiddleware } from './common/request-id.middleware';
 import { validateEnv } from './config/env';
 import { HealthModule } from './health/health.module';
+import { PharmacyModule } from './pharmacy/pharmacy.module';
+import { LibraryModule } from './library/library.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { StaffAuthModule } from './staff-auth/staff-auth.module';
 import { StorageModule } from './storage/storage.module';
 
 @Module({
@@ -17,8 +24,15 @@ import { StorageModule } from './storage/storage.module';
     StorageModule,
     AuthzModule,
     AuditModule,
+    NotificationsModule,
     HealthModule,
     AuthModule,
+    AccountModule,
+    StaffAuthModule,
+    PharmacyModule,
+    AppConfigModule,
+    AppointmentsModule,
+    LibraryModule,
     ComplaintModule,
   ],
 })

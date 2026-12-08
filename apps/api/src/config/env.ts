@@ -35,11 +35,36 @@ export const envSchema = z
     OTP_MAX_PER_IP_PER_HOUR: z.coerce.number().int().positive().default(20),
     ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+    STAFF_ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(600),
+    STAFF_REFRESH_TOKEN_TTL_HOURS: z.coerce.number().int().positive().default(12),
+    /** Encrypts staff TOTP secrets at rest (AES-256-GCM, key = SHA-256 of this value). */
+    TOTP_ENCRYPTION_KEY: secret,
+    /** Issuer label shown in authenticator apps. */
+    TOTP_ISSUER: z.string().min(1).max(40).default('KESTELIM Panel'),
+    /** Current KVKK notice (aydınlatma metni) version; bumping it asks every user to re-accept. */
+    KVKK_NOTICE_VERSION: z
+      .string()
+      .regex(/^[0-9A-Za-z.-]{1,32}$/)
+      .default('1.0'),
+    /** Deleted accounts are anonymized this many days after deletion (CLAUDE.md §10.1). */
+    ACCOUNT_ANONYMIZE_AFTER_DAYS: z.coerce.number().int().positive().default(30),
+    /** Runs in-process scheduled jobs (retention). Turn off on extra replicas if desired; a DB lock prevents double runs. */
+    JOBS_ENABLED: z
+      .enum(['true', 'false', '1', '0'])
+      .default('true')
+      .transform((v) => v === 'true' || v === '1'),
+    // Duty pharmacies (CLAUDE.md §6.5, docs/KARARLAR.md K-018)
+    PHARMACY_SCRAPER_ENABLED: bool,
+    PHARMACY_SOURCE_PERMISSION_REF: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined)),
+    PHARMACY_SOURCE_USER_AGENT: z.string().min(8).default('KESTELIM/0.1 (Kestel hemsehri uygulamasi)'),
+    PHARMACY_DISTRICT: z.string().min(2).default('KESTEL'),
+    PHARMACY_STALE_AFTER_HOURS: z.coerce.number().int().positive().default(24),
     // Object storage for photos (S3 API; MinIO in dev — docs/KARARLAR.md K-019, K-046).
     STORAGE_DRIVER: z.enum(['disabled', 's3']).default('disabled'),
     S3_ENDPOINT: z
-      .string()
-      .optional()
       .transform((v) => (v ? v : undefined))
       .pipe(z.url().optional()),
     S3_REGION: z.string().default('us-east-1'),
@@ -59,6 +84,14 @@ export const envSchema = z
         code: 'custom',
         path: ['SMS_PROVIDER'],
         message: 'ConsoleSmsProvider prints OTP codes to logs and is not allowed in production',
+      });
+    }
+    if (env.NODE_ENV === 'production' && env.PHARMACY_SCRAPER_ENABLED && !env.PHARMACY_SOURCE_PERMISSION_REF) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['PHARMACY_SOURCE_PERMISSION_REF'],
+        message:
+          'reading the pharmacy source automatically in production needs written permission (docs/KARARLAR.md K-018); set this to its reference',
       });
     }
   });
