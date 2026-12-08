@@ -1,5 +1,9 @@
 package app.kestelim.feature.home
 
+import app.kestelim.data.library.LibraryRepository
+import app.kestelim.data.remote.ApiResult
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.Job
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.kestelim.core.time.KestelTime
@@ -36,6 +40,9 @@ data class TodayMarkets(val configured: Boolean, val markets: List<MarketDay>)
 
 data class TodayPharmacies(val first: List<DutyPharmacy>, val isStale: Boolean, val updatedAt: Instant?)
 
+/** "Şu an kütüphane doluluğu" (CLAUDE.md §6.3.1): shown only when the server lists a library. */
+data class LibraryNow(val unitName: String, val occupied: Int, val total: Int, val at: Instant)
+
 data class HomeUiState(
     val now: Instant? = null,
     val markets: Section<TodayMarkets> = Section.Loading,
@@ -43,6 +50,7 @@ data class HomeUiState(
     /** Active emergency and outage notices, shown above everything (CLAUDE.md §6.2). */
     val urgent: List<Announcement> = emptyList(),
     val offlineSavedAt: Instant? = null,
+    val library: LibraryNow? = null,
     /** True when nothing could be loaded at all (no network and no saved copy). */
     val failed: ApiError? = null,
 )
@@ -50,6 +58,7 @@ data class HomeUiState(
 class HomeViewModel(
     private val repository: HomeRepository,
     private val clock: Clock = Clock.System,
+    private val libraryRepository: LibraryRepository? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeUiState())
@@ -62,6 +71,7 @@ class HomeViewModel(
     }
 
     fun refresh() {
+        refreshLibrary()
         viewModelScope.launch {
             val result = repository.summary()
             val dto = result.value
@@ -83,7 +93,37 @@ class HomeViewModel(
     }
 
     /** Called every minute by the screen: on-duty status, ended notices and the day change. */
-    fun tick() = recompute()
+    fun tick() {
+        recompute()
+        val shown = _state.value.library
+        if (shown == null || clock.now() - shown.at >= LIBRARY_REFRESH) refreshLibrary()
+    }
+
+    /** Best effort: no library, no network or an error simply hides the card (never a stale number as "now"). */
+    private fun refreshLibrary() {
+        val repo = libraryRepository ?: return
+        if (libraryJob?.isActive == true) return
+        libraryJob = viewModelScope.launch {
+            val unit = (repo.libraries() as? ApiResult.Success)?.value?.firstOrNull()
+            val occupancy = unit?.let { (repo.occupancy(it.id) as? ApiResult.Success)?.value }
+            _state.update {
+                it.copy(
+                    library = if (unit != null && occupancy != null && occupancy.totalDesks > 0) {
+                        LibraryNow(unit.name, occupancy.occupiedDesks, occupancy.totalDesks, clock.now())
+                    } else {
+                        null
+                    },
+                )
+            }
+        }
+    }
+
+    private var libraryJob: Job? = null
+
+    companion object {
+        /** Occupancy changes slowly; the public endpoint is cached for 15 s on the server. */
+        val LIBRARY_REFRESH = 5.minutes
+    }
 
     private fun recompute() {
         val dto = summary ?: return

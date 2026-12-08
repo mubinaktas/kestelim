@@ -1,5 +1,9 @@
 package app.kestelim.feature.home
 
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import app.kestelim.resources.home_library_title
+import app.kestelim.resources.lib_occupancy
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -108,6 +112,7 @@ fun HomeScreen(
     onQuickAction: (QuickAction) -> Unit,
     onOpenAnnouncement: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenLibrary: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
@@ -149,6 +154,16 @@ fun HomeScreen(
             }
             TodayCard(Res.string.home_today_pharmacy, onClick = { onQuickAction(QuickAction.PHARMACY) }) {
                 PharmacySection(state.pharmacies, now)
+            }
+            state.library?.let { lib ->
+                TodayCard(Res.string.home_library_title, onClick = onOpenLibrary) {
+                    Text(lib.unitName, style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(Res.string.lib_occupancy, lib.occupied, lib.total), style = MaterialTheme.typography.bodyLarge)
+                    LinearProgressIndicator(
+                        progress = { (lib.occupied.toFloat() / lib.total).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
+                    )
+                }
             }
             state.failed?.let {
                 SecondaryButton(

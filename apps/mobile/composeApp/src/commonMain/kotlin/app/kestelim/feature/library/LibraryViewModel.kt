@@ -48,6 +48,18 @@ data class LibraryUiState(
     val mine: List<LibraryReservationDto> = emptyList(),
     val releasingId: String? = null,
 ) {
+    /** Door check-in hint for one of [mine] at [now] (K-069). */
+    fun checkInPhase(r: LibraryReservationDto): CheckInPhase? {
+        val at = now ?: return null
+        val starts = runCatching { Instant.parse(r.startsAt) }.getOrNull() ?: return null
+        val checkedIn = r.checkedInAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
+        return CheckInPhase.of(ReservationStatus.from(r.status), starts, checkedIn, at)
+    }
+
+    /** While a scan is due (or just missed) the list is refreshed so the card follows the desk. */
+    val needsLiveRefresh: Boolean
+        get() = mine.any { checkInPhase(it).let { p -> p is CheckInPhase.Open || p == CheckInPhase.Missed } }
+
     val startOptions: List<Int> get() = date?.let { d -> now?.let { LibraryTimes.startMinutes(d, it) } }.orEmpty()
     val durationOptions: List<Int> get() = startMinute?.let(LibraryTimes::durationsFrom).orEmpty()
     val endMinute: Int? get() = startMinute?.let { it + durationMinutes }
@@ -176,6 +188,12 @@ class LibraryViewModel(
         }
     }
 
+    /** Called by the screen every [TICK_MS]: moves the check-in hints on and follows the desk's scan. */
+    fun tick() {
+        _state.update { it.copy(now = clock.now()) }
+        if (_state.value.needsLiveRefresh) refreshMine()
+    }
+
     fun refreshMine() {
         if (!_state.value.loggedIn) return
         viewModelScope.launch {
@@ -214,5 +232,8 @@ class LibraryViewModel(
     companion object {
         /** Feature tag for a desk with a power socket (server's resource features). */
         const val POWER = "POWER"
+
+        /** Check-in hints move on and a desk scan shows up within half a minute. */
+        const val TICK_MS = 30_000L
     }
 }

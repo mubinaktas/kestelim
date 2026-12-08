@@ -15,6 +15,7 @@
     <string name="home_today_title">Bugün</string>
     <string name="home_today_market">Bugün pazar nerede?</string>
     <string name="home_today_pharmacy">Nöbetçi eczaneler</string>
+    <string name="home_library_title">Kütüphane şu an</string>
     <string name="home_section_unavailable">Bu bilgi şu an yüklenemedi. Ayrıntı için dokunun.</string>
     <string name="home_market_changed">Değişiklik var, ayrıntıya bakın</string>
     <string name="home_details">Ayrıntı</string>
@@ -350,6 +351,11 @@
     <string name="lib_cancel">Rezervasyonu iptal et</string>
     <string name="lib_leave">Ayrıldım, masayı bırak</string>
     <string name="lib_checkin_rule">Rezervasyon saatinizden sonraki 15 dakika içinde girişte karekodunuzu okutmazsanız masa başkasına açılır.</string>
+    <string name="lib_checkin_upcoming">Girişte karekodunuzu %1$s itibarıyla görevliye okutabilirsiniz.</string>
+    <string name="lib_checkin_open">Şimdi girişte karekodunuzu okutun</string>
+    <string name="lib_checkin_open_until">Saat %1$s olana kadar okutmazsanız masa başkasına açılır.</string>
+    <string name="lib_checkin_missed">Giriş süresi geçti. Masanız başkasına açılmış olabilir; görevliye danışın ya da yeni rezervasyon yapın.</string>
+    <string name="lib_checkin_done_at">Giriş saati: %1$s</string>
     <string name="lib_problem_taken">Bu yer az önce doldu. Lütfen başka bir yer seçin.</string>
     <string name="lib_problem_no_free">Seçtiğiniz saatte uygun boş masa kalmadı. Başka bir saat deneyin.</string>
     <string name="lib_problem_daily">Bugün için kullanabileceğiniz süreyi doldurdunuz.</string>

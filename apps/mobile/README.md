@@ -71,6 +71,9 @@ Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama g
 | Duyurular | `GET /announcements`, `/announcements/{id}` | ilk sayfa |
 | Profil | `/me`, `/me/kvkk-consent`, `/me/notification-settings`, `DELETE /me` | — (giriş gerekir) |
 
+**Kütüphane girişi (K-069):** karekodu görevli okutur; kartta okutma penceresi (−5/+15 dk) ve canlı durum gösterilir.
+Ana sayfadaki "Kütüphane şu an" kartı `GET /library/units/{id}/occupancy` ile 5 dakikada bir yenilenir.
+
 Uç henüz sunucuda yoksa ekran "Tekrar dene" + "Telefonla ulaşın" gösterir; sahte veri yoktur. Testlerdeki örnek veriler `[ÖRNEK]` etiketlidir.
 
 Kullanıcıya görünen metinler kodda yazılmaz; yalnızca `composeResources/values/strings.xml` içindedir (CLAUDE.md §0.7).
