@@ -38,6 +38,7 @@
 | K-031 | 2026-12-07 | Randevu: korumalı tek UPDATE ile kapasite, kullanıcı başına advisory lock, Idempotency-Key zorunlu; varsayılan kurallar | 🟡 |
 | K-032 | 2026-12-07 | Push: `PushSender` soyutlaması (şimdilik log), FCM Firebase projesi açılınca; telefonla randevuda minimal hesap | 🟡 |
 | K-033 | 2026-12-07 | Kütüphane: kaynak başına zaman aralığı rezervasyonu, PostgreSQL exclusion constraint, kurallar tabloda | 🟡 |
+| K-034 | 2026-12-08 | "Tüm cihazlardan çıkış": `POST /auth/logout-all` vatandaşın tüm yenileme jetonlarını iptal eder | ✅ |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 | K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
 | K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
@@ -521,3 +522,6 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-034 — Tüm cihazlardan çıkış ✅
+CLAUDE.md §5.3, mobil K-063'ün beklediği uç: `POST /api/v1/auth/logout-all` (vatandaş erişim jetonu gerekir) → kullanıcının **tüm vatandaş** yenileme jetonlarını iptal eder, 204. Panel (personel) oturumlarına dokunmaz. Erişim jetonları en çok 15 dk daha geçerli kalır (jeton kara listesi tutulmaz; kısa ömür bilinçli tercih). Hesap silmeden farkı: hesap ve veriler kalır, yeniden giriş normal çalışır.

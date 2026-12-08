@@ -1,5 +1,7 @@
 import { Body, Controller, HttpCode, HttpStatus, Ip, Post } from '@nestjs/common';
-import { ApiAcceptedResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiAcceptedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { CitizenAuth, CurrentPrincipal } from '../authz/auth.decorators';
+import type { Principal } from '../authz/principal';
 import {
   LoginResponseDto,
   RefreshTokenDto,
@@ -42,5 +44,15 @@ export class AuthController {
   @ApiNoContentResponse()
   logout(@Body() dto: RefreshTokenDto): Promise<void> {
     return this.auth.logout(dto.refreshToken);
+  }
+
+  /** CLAUDE.md §5.3 "Tüm cihazlardan çıkış": every citizen session of the caller ends (K-034). */
+  @Post('logout-all')
+  @CitizenAuth()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Log out on every device: revokes all refresh tokens of the caller' })
+  @ApiNoContentResponse()
+  logoutAll(@CurrentPrincipal() p: Principal): Promise<void> {
+    return this.auth.logoutAll(p.userId);
   }
 }
