@@ -38,6 +38,16 @@
 | K-031 | 2026-12-07 | Randevu: korumalı tek UPDATE ile kapasite, kullanıcı başına advisory lock, Idempotency-Key zorunlu; varsayılan kurallar | 🟡 |
 | K-032 | 2026-12-07 | Push: `PushSender` soyutlaması (şimdilik log), FCM Firebase projesi açılınca; telefonla randevuda minimal hesap | 🟡 |
 | K-033 | 2026-12-07 | Kütüphane: kaynak başına zaman aralığı rezervasyonu, PostgreSQL exclusion constraint, kurallar tabloda | 🟡 |
+| K-040 | 2026-12-07 | Uygulama yapılandırması: sürüm/bakım/bayrak; bozuk değer istemciyi kilitlemez | ✅ |
+| K-041 | 2026-12-07 | Şikayet çekirdeği: yıllık atomik takip no, Idempotency-Key, günlük sınır, durum akışı, CAS | 🟡 |
+| K-042 | 2026-12-07 | Şikayet metni ön denetimi: ağır küfür + kişisel veri işaretler, reddetmez | 🟡 |
+| K-043 | 2026-12-07 | Benzer bildirim (150 m, 14 gün, kişisel bilgisiz) ve "Ben de yaşıyorum" | 🟡 |
+| K-044 | 2026-12-07 | Şikayet paneli yetkileri, moderasyon kuyruğu, birleştirme | 🟡 |
+| K-045 | 2026-12-07 | SLA yükseltme (müdür → yönetim), 14 günde otomatik kapanış, yanıt şablonları | 🟡 |
+| K-046 | 2026-12-07 | Şikayet fotoğrafları: bayt doğrulama, EXIF/GPS temizliği, özel S3 | 🟡 |
+| K-047 | 2026-12-07 | Şikayet raporları ve kişisel verisiz CSV | 🟡 |
+| K-048 | 2026-12-07 | Vatandaş adına şikayet girişi (telefon / yüz yüze), hesap açılmaz | 🟡 |
+| K-049 | 2026-12-08 | KVKK × şikayet: dışa aktarmada şikayetler; anonimleştirmede kayıt kalır, kişi bağı ve kendi yazdıkları silinir | 🟡 |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 | K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
 | K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
@@ -271,7 +281,7 @@ K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda he
 - **30 gün sonra** (`ACCOUNT_ANONYMIZE_AFTER_DAYS`) ad, numara, mahalle, KVKK onayı, bildirim tercihleri kalıcı olarak silinir; satır (kimliği) kalır ki şikayet/randevu kayıtları ve `audit_logs` bütünlüğü bozulmasın. Şikayet içeriklerinin saklama süresi belediye mevzuatına göre netleşecek (§10.1, Açık Sorular).
 - OTP kayıtları 24 saat sonra silinir.
 - **Zamanlayıcı:** BullMQ henüz kurulu değil; saklama işi API içinde saatlik çalışır ve PostgreSQL `pg_try_advisory_xact_lock` ile birden çok kopyada yalnızca bir kez koşar (`JOBS_ENABLED`). İş idempotent; BullMQ geldiğinde yalnızca tetikleyici taşınır.
-- Hesap silmede ileri tarihli randevular (`CANCELLED_BY_USER`, `ACCOUNT_DELETED`) ve kütüphane rezervasyonları aynı işlemde iptal edilir, koltuklar boşalır; anonimleştirmede randevu notları silinir. `/me/export` randevuları ve kütüphane rezervasyonlarını içerir. Faz 3: şikayet modülü de aynı iki noktaya eklenmeli.
+- Hesap silmede ileri tarihli randevular (`CANCELLED_BY_USER`, `ACCOUNT_DELETED`) ve kütüphane rezervasyonları aynı işlemde iptal edilir, koltuklar boşalır; anonimleştirmede randevu notları silinir. `/me/export` randevuları ve kütüphane rezervasyonlarını içerir. Şikayetler için bkz. K-049.
 
 ### K-029 — Bildirim tercihleri 🟡
 KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar günü ve sabah eczane bildirimleri **varsayılan kapalı**; kullanıcının başlattığı hizmetin bildirimleri (randevu hatırlatma, şikayet durumu) **varsayılan açık**; acil durum/afet uyarıları kapatılamaz. İşletim sistemi bildirim izni ayrıca istenir. Belediye ile teyit edilecek.
@@ -450,6 +460,22 @@ gerektiğinde nöbeti devralır. (Bu dosyadaki K-040…K-049 aralığı başka b
 - Çağrı merkezi/ön büro personeli hangi birime düşerse düşsün her konuda giriş yapabilir; şikayet kategorinin birimine gider.
 - Saklama: hesapsız girişlerdeki ad/telefon, şikayet kayıtlarının saklama süresine tabidir (belediyeyle netleşecek, §10.1): `TODO(VERİ)`.
 - Durum değişikliklerinde hesapsız vatandaşa SMS ile bilgi verilmesi SMS maliyeti nedeniyle şimdilik yok; belediye isterse eklenir.
+
+### K-049 — KVKK × şikayet: dışa aktarma ve anonimleştirme 🟡
+- **"Verilerimi indir"** (`GET /me/export`) vatandaşın şikayetlerini içerir: takip no, tür, konu, başlık, açıklama, durum, adres ve
+  iğne konumu, puan ve notu, tarihler, **kendi yazdığı** ek bilgiler ve yüklediği fotoğraf sayısı; ayrıca verdiği "Ben de yaşıyorum"
+  destekleri (takip no + tarih). Personelin iç notları ve başka kişilerin verisi dahil edilmez (vatandaşın kişisel verisi değil).
+- **Hesap silindiği an** şikayet kaydına dokunulmaz (açık iş belediye için sürer); vatandaş artık ona erişemez, personel iletişim
+  bilgisini göremez (telefon `deleted_phone_e164`'e taşınmıştır, K-028).
+- **30 gün sonra anonimleştirmede** (K-028 işiyle aynı işlemde): şikayet belediye kaydı olarak kalır (takip no, konu, birim, konum,
+  durum, tarihler, puan rakamı — istatistik ve mevzuat saklaması için), ama `user_id` boşaltılır; puan notu, idempotency anahtarı,
+  iletişim adı/telefonu silinir; zaman çizelgesinde vatandaşın kendi olaylarının `actor_id`'si boşaltılır ve yazdığı metinler
+  (ek bilgi, puan notu, yeniden açma gerekçesi) "[kişisel veri silindi]" ile değiştirilir; verdiği destek kayıtları silinir (destek
+  sayısı istatistik olarak kalır); fotoğrafların yükleyen bağı kaldırılır.
+- **Başlık ve açıklama kalır:** bunlar şikayetin konusudur ve belediyenin saklama yükümlülüğü kapsamındadır; içlerindeki kişisel veri
+  zaten ön denetimle işaretlenir (K-042). Saklama süresi ve süre sonunda bunların da silinmesi belediye mevzuatına göre netleşecek:
+  `TODO(VERİ)`. Fotoğraf dosyalarının kendisi de aynı saklama kararına bağlı.
+
 ### K-060 — Mobil çevrimdışı önbellek: önce anahtar-değer deposunda JSON 🟡
 Nöbetçi eczane, pazar takvimi, acil numaralar ve muhtar rehberi gibi herkese açık, küçük listelerin son başarılı yanıtı
 telefonda JSON olarak saklanır (`JsonCache`: Android SharedPreferences / iOS NSUserDefaults, kayıt zamanıyla birlikte).

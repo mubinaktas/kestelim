@@ -116,7 +116,7 @@ export class PrismaAccountRepository extends AccountRepository {
   }
 
   async exportActivity(userId: string): Promise<ActivityExport> {
-    const [appointments, reservations] = await Promise.all([
+    const [appointments, reservations, complaints, supports] = await Promise.all([
       this.prisma.appointment.findMany({
         where: { userId },
         orderBy: { createdAt: 'desc' },
@@ -134,6 +134,37 @@ export class PrismaAccountRepository extends AccountRepository {
         where: { userId },
         orderBy: { createdAt: 'desc' },
         select: { id: true, status: true, startsAt: true, endsAt: true, createdAt: true, resource: { select: { name: true } } },
+      }),
+      this.prisma.complaint.findMany({
+        where: { userId, deletedAt: null },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          trackingNo: true,
+          kind: true,
+          title: true,
+          description: true,
+          status: true,
+          addressText: true,
+          lat: true,
+          lng: true,
+          satisfactionScore: true,
+          satisfactionNote: true,
+          createdAt: true,
+          resolvedAt: true,
+          category: { select: { name: true } },
+          events: {
+            where: { actorId: userId, type: 'COMMENT', visibleToCitizen: true },
+            orderBy: { createdAt: 'asc' },
+            select: { payload: true, createdAt: true },
+          },
+          _count: { select: { media: { where: { uploadedBy: userId } } } },
+        },
+      }),
+      this.prisma.complaintSupport.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true, complaint: { select: { trackingNo: true } } },
       }),
     ]);
     return {
@@ -155,6 +186,28 @@ export class PrismaAccountRepository extends AccountRepository {
         endsAt: r.endsAt.toISOString(),
         createdAt: r.createdAt.toISOString(),
       })),
+      complaints: complaints.map((c) => ({
+        trackingNo: c.trackingNo,
+        kind: c.kind,
+        category: c.category.name,
+        title: c.title,
+        description: c.description,
+        status: c.status,
+        addressText: c.addressText,
+        lat: c.lat,
+        lng: c.lng,
+        satisfactionScore: c.satisfactionScore,
+        satisfactionNote: c.satisfactionNote,
+        createdAt: c.createdAt.toISOString(),
+        resolvedAt: c.resolvedAt?.toISOString() ?? null,
+        myComments: c.events.flatMap((e) => {
+          const p = e.payload;
+          const text = p && typeof p === 'object' && !Array.isArray(p) && typeof p.text === 'string' ? p.text : null;
+          return text ? [{ text, createdAt: e.createdAt.toISOString() }] : [];
+        }),
+        photoCount: c._count.media,
+      })),
+      complaintSupports: supports.map((s) => ({ trackingNo: s.complaint.trackingNo, createdAt: s.createdAt.toISOString() })),
     };
   }
 
@@ -189,6 +242,19 @@ export class PrismaAccountRepository extends AccountRepository {
       // Free-text notes may hold personal details; the booking facts stay for statistics.
       this.prisma.appointment.updateMany({ where: { userId }, data: { note: null, idempotencyKey: null } }),
       this.prisma.libraryReservation.updateMany({ where: { userId }, data: { idempotencyKey: null } }),
+      // Complaints (K-049): the record stays for the municipality, the person does not.
+      // Their own words in the timeline (comments, rating note, reopen reason) are blanked; the
+      // event type and time stay so the case history remains readable.
+      this.prisma.$executeRaw`
+        UPDATE complaint_events SET actor_id = NULL,
+          payload = CASE WHEN payload ? 'text' THEN jsonb_set(payload, '{text}', '"[kişisel veri silindi]"') ELSE payload END
+        WHERE actor_id = ${userId}::uuid`,
+      this.prisma.complaintMedia.updateMany({ where: { uploadedBy: userId }, data: { uploadedBy: null } }),
+      this.prisma.complaintSupport.deleteMany({ where: { userId } }),
+      this.prisma.complaint.updateMany({
+        where: { userId },
+        data: { userId: null, satisfactionNote: null, idempotencyKey: null, contactName: null, contactPhone: null },
+      }),
     ]);
   }
 

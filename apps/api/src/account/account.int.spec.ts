@@ -141,6 +141,82 @@ describeDb('Citizen account + KVKK flow (real PostgreSQL, real AppModule)', () =
     expect((await db.prisma.appointment.findFirstOrThrow({ where: { userId: s.user.id } })).note).toBeNull();
   });
 
+  it('complaints: export includes them; deletion keeps the municipal record but anonymization unlinks the person (K-049)', async () => {
+    const s = await login('0532 777 88 99', 'install-cmp-0001');
+    const other = await login('0532 777 88 00', 'install-cmp-0002');
+    const auth = { Authorization: `Bearer ${s.accessToken}` };
+    const otherAuth = { Authorization: `Bearer ${other.accessToken}` };
+    const unit = await db.prisma.unit.create({ data: { name: '[ÖRNEK] Şikayet Birimi' } });
+    const category = await db.prisma.complaintCategory.create({
+      data: { slug: 'kvkk-ornek', name: '[ÖRNEK] Yol', defaultUnitId: unit.id },
+    });
+    const body = {
+      categoryId: category.id,
+      title: '[ÖRNEK] Kaldırım kırık',
+      description: '[ÖRNEK] Evimin önündeki kaldırım kırık.',
+      addressText: '[ÖRNEK] Örnek Sk. No:1',
+      lat: 40.2,
+      lng: 29.21,
+    };
+    const mine = await http().post('/api/v1/complaints').set(auth).set('Idempotency-Key', 'kvkk-complaint-0001').send(body).expect(201);
+    const { id, trackingNo } = (mine.body as { complaint: { id: string; trackingNo: string } }).complaint;
+    await http().post(`/api/v1/complaints/${id}/comments`).set(auth).send({ text: '[ÖRNEK] Akşam 18:00 sonrası evdeyim' }).expect(200);
+    const theirs = await http()
+      .post('/api/v1/complaints')
+      .set(otherAuth)
+      .set('Idempotency-Key', 'kvkk-complaint-0002')
+      .send({ ...body, lat: 40.2001 })
+      .expect(201);
+    const theirsId = (theirs.body as { complaint: { id: string; trackingNo: string } }).complaint.id;
+    await http().post(`/api/v1/complaints/${theirsId}/support`).set(auth).expect(200);
+    await db.prisma.complaint.update({ where: { id }, data: { status: 'RESOLVED', resolvedAt: new Date() } });
+    await http().post(`/api/v1/complaints/${id}/rate`).set(auth).send({ score: 4, note: '[ÖRNEK] Teşekkürler Ayşe Hanım' }).expect(200);
+
+    const exported = await http().get('/api/v1/me/export').set(auth).expect(200);
+    expect(exported.body).toMatchObject({
+      complaints: [
+        {
+          trackingNo,
+          category: '[ÖRNEK] Yol',
+          title: '[ÖRNEK] Kaldırım kırık',
+          status: 'CLOSED',
+          satisfactionScore: 4,
+          satisfactionNote: '[ÖRNEK] Teşekkürler Ayşe Hanım',
+          myComments: [{ text: '[ÖRNEK] Akşam 18:00 sonrası evdeyim' }],
+          photoCount: 0,
+        },
+      ],
+      complaintSupports: [{ trackingNo: (theirs.body as { complaint: { trackingNo: string } }).complaint.trackingNo }],
+    });
+
+    // Deleting does not touch the municipal record yet; the person can no longer reach it.
+    await http().delete('/api/v1/me').set(auth).expect(204);
+    expect((await db.prisma.complaint.findUniqueOrThrow({ where: { id } })).userId).toBe(s.user.id);
+
+    await db.prisma.user.update({ where: { id: s.user.id }, data: { deletedAt: new Date(Date.now() - 31 * 86400_000) } });
+    await t.app.get(RetentionService).run();
+
+    const kept = await db.prisma.complaint.findUniqueOrThrow({ where: { id } });
+    expect(kept).toMatchObject({
+      userId: null,
+      trackingNo,
+      status: 'CLOSED',
+      satisfactionScore: 4,
+      satisfactionNote: null,
+      idempotencyKey: null,
+      categoryId: category.id,
+    });
+    const events = await db.prisma.complaintEvent.findMany({ where: { complaintId: id } });
+    expect(events.some((e) => e.actorId === s.user.id)).toBe(false);
+    expect(JSON.stringify(events.map((e) => e.payload))).not.toMatch(/18:00|Ayşe/);
+    expect(events.map((e) => e.type)).toEqual(expect.arrayContaining(['CREATED', 'COMMENT', 'RATED']));
+    expect(await db.prisma.complaintSupport.count({ where: { userId: s.user.id } })).toBe(0);
+    // The supported complaint keeps its count: the signal is statistics, not personal data.
+    expect((await db.prisma.complaint.findUniqueOrThrow({ where: { id: theirsId } })).supportCount).toBe(1);
+    // Other people's records are untouched.
+    expect((await db.prisma.complaint.findUniqueOrThrow({ where: { id: theirsId } })).userId).toBe(other.user.id);
+  });
+
   it('a push token follows the last account that registered it', async () => {
     const a = await login('0532 222 33 44', 'install-a-0001');
     const b = await login('0532 333 44 55', 'install-b-0001');
