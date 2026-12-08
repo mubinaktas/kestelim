@@ -16,6 +16,14 @@
 7. **Türkçe arayüz, İngilizce kod.** Kod, değişken, commit İngilizce; kullanıcıya görünen tüm metinler Türkçe ve `strings.xml` / i18n dosyalarında (hard-code metin yok).
 8. **Erişilebilirlik ve yaşlı kullanıcı** önceliklidir (bkz. §9).
 9. **Ölçek varsayımı:** İlçe nüfusu ~70.000. Hedef: 25.000 aylık aktif kullanıcı, 3.000 eşzamanlı kullanıcı tepe yükü (sabah randevu açılışı, pazar günü, afet/duyuru anı). Tasarımı buna göre yap (bkz. §11).
+10. **Paralel ajan kuralları (birden çok Claude oturumu aynı anda çalışır — yerel ve bulut).**
+    - İşe başlamadan: `git fetch origin main` ve açık PR'ları listele (`gh pr list --state open` ya da `gh api repos/mubinaktas/kestelim/pulls`). Açık bir PR'ın kapsadığı işe **başlama**; başka bir iş seç.
+    - İşi sahiplen: ilk commit'ten hemen sonra **taslak (draft) PR** aç; başlık fazı ve kapsamı söylesin (ör. `Faz 1: semt pazarı API`). Böylece diğer ajanlar o işi görür.
+    - `docs/KARARLAR.md`'ye yeni K-numarası vermeden önce açık PR'larda kullanılan numaralara bak; aynı numarayı iki PR kullanmasın.
+    - Küçük PR'lar. Dalı güncel tutmak için `main`'i dala **merge et** (zorla gönderme yasak olduğundan gönderilmiş dalda rebase yapma); Prisma migration çakışırsa migration'ı yeniden üret.
+    - **PR birleştirmek kullanıcının işidir.** Ajan PR açar, CI'ı yeşile getirir ve PR'ın incelemeye hazır olduğunu yazar; kendi PR'ını ya da başkasınınkini birleştirmez, uzak dal silmez.
+    - Kullanıcıyı bekleme: iş kararlarını `docs/KARARLAR.md`'ye yazıp ilerle; dış teyit gerektiren her şeyi `TODO(VERİ)` / Açık Sorular'a ekle ve sıradaki işe geç. İstisna (§0.4): geri dönülemez ya da para harcatan kararlar, PR birleştirme ve izin/ayar değişiklikleri kullanıcıya sorulur. Bir faz bittiğinde §19'u güncelle ve bir sonraki faza geç.
+    - `.claude/settings.json` ortak izin listesidir ve **ajanlar bu dosyayı değiştirmez** (değişiklik yalnızca kullanıcının onayladığı bir PR ile yapılır). Listede engelli olanlar: zorla gönderme ve uzak dal silme, PR birleştirme, depo/sır/kimlik ayarı değiştiren `gh` komutları, `.env` ve imza anahtarlarını okuma, izin dosyasını ve `.git/hooks`'u değiştirme. `curl` ve rastgele `npx`/`node -e` listede yok: gerekirse izin istenir.
 
 ---
 
