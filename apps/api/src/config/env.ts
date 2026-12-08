@@ -65,6 +65,8 @@ export const envSchema = z
     // Object storage for photos (S3 API; MinIO in dev — docs/KARARLAR.md K-019, K-046).
     STORAGE_DRIVER: z.enum(['disabled', 's3']).default('disabled'),
     S3_ENDPOINT: z
+      .string()
+      .optional()
       .transform((v) => (v ? v : undefined))
       .pipe(z.url().optional()),
     S3_REGION: z.string().default('us-east-1'),
@@ -72,6 +74,12 @@ export const envSchema = z
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),
     S3_FORCE_PATH_STYLE: bool,
+    // Public base URL of the media bucket/CDN (gallery photos). Unset: photos are listed without a URL.
+    MEDIA_PUBLIC_BASE_URL: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined))
+      .pipe(z.url({ protocol: /^https?$/ }).optional()),
   })
   .superRefine((env, ctx) => {
     if (env.STORAGE_DRIVER === 's3') {

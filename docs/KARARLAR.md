@@ -43,6 +43,9 @@
 | K-061 | 2026-12-08 | Mobil saat dilimi: kotlinx-datetime + Android desugaring | ✅ |
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
+| K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
+| K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
+| K-053 | 2026-12-08 | Yerel bilgi depoları gerçek PostgreSQL'de test edilir; duyuru hedefi boş dizi varsayılanlı | ✅ |
 
 ---
 
@@ -475,3 +478,34 @@ uygulama değişikliği gerekmez.
   Çalışmayan düğme gösterilmez; API'ye `POST /api/v1/auth/logout-all` (kullanıcının tüm yenileme jetonlarını iptal eder → 204)
   eklendiğinde Profil > Hesap bölümüne düğme konur. Backend tarafına iş olarak bırakıldı.
 - "Verilerimi indir" (`GET /me/export`): dosyayı kaydetme/paylaşma platforma özgü (Android SAF / iOS paylaşım sayfası); ayrı dilimde.
+### K-051 — Yerel bilgi uçları 🟡
+Faz 1, CLAUDE.md §6.2, §6.6, §6.7. Kod: `apps/api/src/markets`, `apps/api/src/local-info`.
+- **Semt pazarı:** Haftalık kural (`market_schedule`, 0 = Pazartesi) + gün istisnası (`market_schedule_exceptions`). Aynı güne birden çok
+  mevsimlik kural düşerse **en son başlayan** geçerlidir. İstisna yalnızca var olan bir pazar gününü değiştirir (iptal / taşındı / saat
+  değişti); takvimde olmayan bir günü pazar günü yapmaz. İptal edilen pazar listeden çıkmaz, `note` ile öne çıkan uyarı olarak gösterilir.
+  Saat aralığı yarı açık: açılış dakikasında açık, kapanış dakikasında kapalı. Geçersiz saatli istisna yok sayılır, olağan saat kalır.
+- **"Henüz eklenmedi" ile "bugün yok" ayrı:** Takvim panelden girilene kadar `configured: false` döner. Uygulama "Bugün pazar yok"
+  demez, "Pazar takvimi henüz eklenmedi" der (CLAUDE.md §0.2). Takvimin kaynağı belediyedir (VERI-KAYNAKLARI §2, `TODO(VERİ)`).
+- **Duyuru sırası:** ACİL → KESİNTİ → DUYURU → ETKİNLİK; tür içinde yeni olan önce. Bir etkinlik afişi kesinti uyarısını aşağı itmez.
+- **Mahalle süzmesi:** `neighborhoodId` verilirse tüm ilçeye yönelik + o mahalleye yönelik duyurular gelir. Verilmezse (misafir ya da
+  mahalle seçmemiş kullanıcı) **hepsi** gelir ve her duyuru hangi mahalleler için olduğunu söyler: mahallesini seçmemiş biri bir kesintiyi kaçırmasın.
+  Bitmiş duyuru kimliğiyle açılabilir (eski bildirim bağlantıları), `active: false` işaretlidir.
+- **Galeri:** `MEDIA_PUBLIC_BASE_URL` (env, http/https) ayarlanana kadar fotoğraflar `url: null` döner. Fotoğrafçı ve lisans her zaman yanıtta.
+- Varsayım: belediyenin geri bildirimiyle (özellikle duyuru sırası ve mahalle süzmesi) değişebilir.
+
+### K-052 — Ana sayfa özeti ✅
+`GET /api/v1/home` bugünün pazarını, nöbetçi eczaneleri, en çok 3 duyuruyu ve galeriyi **tek istekte** verir (zayıf ağda tek gidiş-dönüş).
+- Gündüz henüz nöbet başlamamışsa "şu an nöbetçi" listesi boştur; özet o zaman **bugün başlayan** nöbetleri verir (`mode: "date"`).
+- Bir bölümün kaynağı hata verirse o bölüm `null` olur ve `unavailable` içinde adı geçer; diğer bölümler yine gelir (CLAUDE.md §9, çıkmaz sokak yok).
+- Telefonda saklanan mahalle kimliği artık yoksa duyurular tüm ilçe için gelir, istek hata vermez.
+- **Konum sunucuya gitmez:** "en yakın eczane" sıralamasını uygulama kendi konumuyla yapar (CLAUDE.md §10.1 veri minimizasyonu).
+- Önbellek: `Cache-Control: public, max-age=60, stale-while-revalidate=300` + ETag. Diğer yerel bilgi uçları `max-age=300`.
+
+### K-053 — Yerel bilgi depoları gerçek PostgreSQL'de ✅
+Pazar ve yerel bilgi Prisma depoları `*.int.spec.ts` dosyalarında gerçek PostgreSQL'e karşı test edilir. Yöntem K-027'dir
+(PR #40, `apps/api/src/testing/db.ts`): her test dosyası kendi geçici veritabanını açar, `prisma migrate deploy` uygular, sonunda siler.
+Aynı dosyadaki testler arasında tablolar `testing/truncate.ts` ile boşaltılır.
+- Bu makinede Docker yok: boş bir PGlite (`@electric-sql/pglite-socket`, 127.0.0.1) ile denendi. PGlite tek veritabanı sunar;
+  "suite başına veritabanı" yerelde aynı veritabanına düşer, CI'daki PostgreSQL'de gerçekten ayrıdır. Yarış testleri yalnızca CI'da anlamlıdır.
+- İlk bulgu: `announcements.target_neighborhood_ids` varsayılansızdı; boş bırakılınca NULL oluyor ve tüm ilçe duyuruları mahalle
+  süzmesinde kayboluyordu. `@default([])` + eski satırları düzelten migration (20261208200000) eklendi.

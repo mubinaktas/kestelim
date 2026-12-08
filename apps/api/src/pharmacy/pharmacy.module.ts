@@ -50,6 +50,6 @@ import { PharmacySource } from './sources/pharmacy-source';
     PharmacyIngestionService,
     PharmacyAdminService,
   ],
-  exports: [PharmacyIngestionService],
+  exports: [PharmacyIngestionService, PharmacyQueryService],
 })
 export class PharmacyModule {}

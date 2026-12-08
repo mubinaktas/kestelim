@@ -4157,6 +4157,263 @@
           "admin · complaints"
         ]
       }
+    },
+    "/api/v1/markets/today": {
+      "get": {
+        "operationId": "MarketsController_today",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketsTodayDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Bugün kurulan semt pazarları (iptal/taşınma uyarılarıyla)",
+        "tags": [
+          "markets"
+        ]
+      }
+    },
+    "/api/v1/markets/schedule": {
+      "get": {
+        "operationId": "MarketsController_schedule",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul calendar day; default today",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Inclusive; default from + 6 days, at most 31 days",
+            "schema": {
+              "example": "2026-12-14",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketScheduleDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Gün gün pazar takvimi (varsayılan 7 gün, en çok 31)",
+        "tags": [
+          "markets"
+        ]
+      }
+    },
+    "/api/v1/announcements": {
+      "get": {
+        "operationId": "AnnouncementsController_list",
+        "parameters": [
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "description": "Only district-wide announcements and those for this neighborhood",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "default": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Yayındaki duyurular, kesintiler ve etkinlikler (acil olanlar önce)",
+        "tags": [
+          "announcements"
+        ]
+      }
+    },
+    "/api/v1/announcements/{id}": {
+      "get": {
+        "operationId": "AnnouncementsController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "announcements"
+        ]
+      }
+    },
+    "/api/v1/emergency-contacts": {
+      "get": {
+        "operationId": "EmergencyContactsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmergencyContactDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Acil ve önemli numaralar (kaynak ve son kontrol tarihiyle)",
+        "tags": [
+          "emergency-contacts"
+        ]
+      }
+    },
+    "/api/v1/neighborhoods": {
+      "get": {
+        "operationId": "NeighborhoodsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NeighborhoodDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mahalleler ve muhtar bilgileri",
+        "tags": [
+          "neighborhoods"
+        ]
+      }
+    },
+    "/api/v1/gallery": {
+      "get": {
+        "operationId": "GalleryController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GalleryPhotoDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ana sayfa manzara fotoğrafları (fotoğrafçı ve lisansıyla)",
+        "tags": [
+          "gallery"
+        ]
+      }
+    },
+    "/api/v1/home": {
+      "get": {
+        "operationId": "HomeController_summary",
+        "parameters": [
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "description": "The user’s neighborhood (\"Mahallem\") for announcements",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ana sayfa özeti: bugün pazar, nöbetçi eczane, duyurular, galeri",
+        "tags": [
+          "home"
+        ]
+      }
     }
   },
   "info": {
@@ -7073,6 +7330,597 @@
             "description": "false = archive"
           }
         }
+      },
+      "MarketInfoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "[ÖRNEK] Çarşamba Pazarı"
+          },
+          "neighborhoodName": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "description": "Usual location"
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "transportInfo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Parking / public transport"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "neighborhoodName",
+          "address",
+          "lat",
+          "lng",
+          "description",
+          "transportInfo"
+        ]
+      },
+      "TodayMarketDto": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "$ref": "#/components/schemas/MarketInfoDto"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-09"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "CANCELLED",
+              "MOVED",
+              "TIME_CHANGED"
+            ],
+            "description": "Anything but SCHEDULED must be shown as a prominent notice with `note`"
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "opensAtLocal": {
+            "type": "string",
+            "example": "08:00",
+            "nullable": true
+          },
+          "closesAtLocal": {
+            "type": "string",
+            "example": "18:00",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "description": "Where it is set up that day (moved location if MOVED)"
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "openNow": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "market",
+          "date",
+          "status",
+          "opensAt",
+          "closesAt",
+          "opensAtLocal",
+          "closesAtLocal",
+          "address",
+          "lat",
+          "lng",
+          "note",
+          "openNow"
+        ]
+      },
+      "MarketsTodayDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-09"
+          },
+          "configured": {
+            "type": "boolean",
+            "description": "False until the municipality schedule is entered; say \"not added yet\", not \"no market\""
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TodayMarketDto"
+            }
+          }
+        },
+        "required": [
+          "at",
+          "date",
+          "configured",
+          "markets"
+        ]
+      },
+      "MarketOccurrenceDto": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "$ref": "#/components/schemas/MarketInfoDto"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-09"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "CANCELLED",
+              "MOVED",
+              "TIME_CHANGED"
+            ],
+            "description": "Anything but SCHEDULED must be shown as a prominent notice with `note`"
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "opensAtLocal": {
+            "type": "string",
+            "example": "08:00",
+            "nullable": true
+          },
+          "closesAtLocal": {
+            "type": "string",
+            "example": "18:00",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "description": "Where it is set up that day (moved location if MOVED)"
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "market",
+          "date",
+          "status",
+          "opensAt",
+          "closesAt",
+          "opensAtLocal",
+          "closesAtLocal",
+          "address",
+          "lat",
+          "lng",
+          "note"
+        ]
+      },
+      "MarketScheduleDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-09"
+          },
+          "weekday": {
+            "type": "number",
+            "description": "0 = Monday … 6 = Sunday"
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketOccurrenceDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "weekday",
+          "markets"
+        ]
+      },
+      "MarketScheduleDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketScheduleDayDto"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "configured",
+          "days"
+        ]
+      },
+      "AnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "ANNOUNCEMENT",
+              "OUTAGE",
+              "EVENT",
+              "EMERGENCY"
+            ],
+            "description": "EMERGENCY and OUTAGE are listed first"
+          },
+          "publishStartAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishEndAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "targetNeighborhoodIds": {
+            "description": "Empty = whole district",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "districtWide": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "False once the publish window has ended"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "type",
+          "publishStartAt",
+          "publishEndAt",
+          "targetNeighborhoodIds",
+          "districtWide",
+          "active"
+        ]
+      },
+      "AnnouncementPageDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnouncementDto"
+            }
+          }
+        },
+        "required": [
+          "at",
+          "total",
+          "items"
+        ]
+      },
+      "EmergencyContactDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Acil Çağrı Merkezi"
+          },
+          "number": {
+            "type": "string",
+            "example": "112"
+          },
+          "category": {
+            "type": "string",
+            "example": "ACIL"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where the number was verified"
+          },
+          "sourceCheckedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "number",
+          "category",
+          "sortOrder",
+          "source",
+          "sourceCheckedAt"
+        ]
+      },
+      "MuhtarDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "phone",
+          "address"
+        ]
+      },
+      "NeighborhoodDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "muhtar": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MuhtarDto"
+              }
+            ]
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceCheckedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "muhtar",
+          "lat",
+          "lng",
+          "source",
+          "sourceCheckedAt"
+        ]
+      },
+      "GalleryPhotoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "locationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "photographer": {
+            "type": "string",
+            "description": "Always shown as the caption credit"
+          },
+          "license": {
+            "type": "string",
+            "enum": [
+              "OWN_WORK",
+              "MUNICIPALITY_PERMISSION",
+              "CONTEST_CONSENT",
+              "CC0",
+              "CC_BY",
+              "CC_BY_SA"
+            ]
+          },
+          "licenseNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null until the media CDN is configured"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "locationName",
+          "photographer",
+          "license",
+          "licenseNote",
+          "sourceUrl",
+          "url"
+        ]
+      },
+      "HomeSummaryDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-09"
+          },
+          "markets": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MarketsTodayDto"
+              }
+            ]
+          },
+          "pharmacies": {
+            "nullable": true,
+            "description": "On duty now, or today’s shifts during the day",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DutyListingDto"
+              }
+            ]
+          },
+          "announcements": {
+            "nullable": true,
+            "description": "At most 3, urgent first",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnnouncementPageDto"
+              }
+            ]
+          },
+          "gallery": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GalleryPhotoDto"
+            }
+          },
+          "unavailable": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "markets",
+                "pharmacies",
+                "announcements",
+                "gallery"
+              ]
+            }
+          }
+        },
+        "required": [
+          "at",
+          "date",
+          "markets",
+          "pharmacies",
+          "announcements",
+          "gallery",
+          "unavailable"
+        ]
       }
     }
   }
