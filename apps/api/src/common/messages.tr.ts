@@ -70,6 +70,12 @@ export const ERROR_MESSAGES_TR = {
   MEDIA_UNAVAILABLE: 'Fotoğraf şu anda yüklenemiyor. Bildiriminiz fotoğrafsız kaydedilebilir; fotoğrafı daha sonra ekleyebilirsiniz.',
   DATE_RANGE_INVALID: 'Tarih aralığı geçersiz. Başlangıç bitişten sonra olamaz ve aralık en fazla bir yıl olabilir.',
   COMPLAINT_REOPEN_LIMIT: 'Bu bildirim çok kez yeniden açıldı. Lütfen belediyeyi telefonla arayın.',
+  LIBRARY_EVENT_CLOSED: 'Bu etkinliğe kayıt şu anda açık değil: kayıt henüz açılmadı, etkinlik başladı ya da iptal edildi.',
+  LIBRARY_EVENT_FULL: 'Etkinlikte ve bekleme listesinde yer kalmadı.',
+  LIBRARY_EVENT_ALREADY_REGISTERED: 'Bu etkinliğe zaten kaydınız ya da bekleme listesinde yeriniz var.',
+  LIBRARY_EVENT_SEATS_INVALID: 'Bir kayıtla bu etkinlik için izin verilenden fazla yer ayıramazsınız.',
+  LIBRARY_EVENT_CHECKIN_WINDOW: 'Etkinlik girişi başlangıçtan 30 dakika önce açılır ve etkinlik bitince kapanır.',
+  LIBRARY_EVENT_CAPACITY_TOO_LOW: 'Kontenjan, şu an kayıtlı kişi sayısının altına düşürülemez.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 

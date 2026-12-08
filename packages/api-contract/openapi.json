@@ -2865,6 +2865,404 @@
         ]
       }
     },
+    "/api/v1/library/units/{unitId}/events": {
+      "get": {
+        "operationId": "LibraryEventsController_upcoming",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Upcoming events with seats left and waiting-list length",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/events/{id}": {
+      "get": {
+        "operationId": "LibraryEventsController_event",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/events/{id}/registrations": {
+      "post": {
+        "operationId": "LibraryEventsController_register",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register (or join the waiting list when full)",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/event-registrations/mine": {
+      "get": {
+        "operationId": "LibraryEventsController_mine",
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/event-registrations/{id}": {
+      "get": {
+        "operationId": "LibraryEventsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/event-registrations/{id}/cancel": {
+      "post": {
+        "operationId": "LibraryEventsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel before the start; the seat goes to the waiting list",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/units/{unitId}/events": {
+      "get": {
+        "operationId": "AdminLibraryEventsController_list",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      },
+      "post": {
+        "operationId": "AdminLibraryEventsController_create",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/events/check-in": {
+      "post": {
+        "operationId": "AdminLibraryEventsController_checkIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryCheckInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Scan an event ticket QR (30 min before start until the end)",
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/events/{id}": {
+      "patch": {
+        "operationId": "AdminLibraryEventsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLibraryEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/events/{id}/cancel": {
+      "post": {
+        "operationId": "AdminLibraryEventsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelLibraryEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/events/{id}/registrations": {
+      "get": {
+        "operationId": "AdminLibraryEventsController_registrations",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
     "/api/v1/complaint-categories": {
       "get": {
         "operationId": "ComplaintController_categories",
@@ -6505,6 +6903,93 @@
             "type": "boolean"
           }
         }
+      },
+      "RegisterEventDto": {
+        "type": "object",
+        "properties": {
+          "seats": {
+            "type": "number",
+            "default": 1
+          }
+        }
+      },
+      "LibraryEventDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          },
+          "audienceNote": {
+            "type": "string",
+            "example": "7–12 yaş, bir veli ile"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "number"
+          },
+          "waitlistCapacity": {
+            "type": "number",
+            "default": 10
+          },
+          "maxSeatsPerRegistration": {
+            "type": "number",
+            "default": 1
+          },
+          "registrationOpensAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "startsAt",
+          "endsAt",
+          "capacity"
+        ]
+      },
+      "UpdateLibraryEventDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          },
+          "audienceNote": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "number"
+          },
+          "waitlistCapacity": {
+            "type": "number"
+          }
+        }
+      },
+      "CancelLibraryEventDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "CategoryRedirectDto": {
         "type": "object",

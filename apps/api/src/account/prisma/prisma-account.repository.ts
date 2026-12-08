@@ -111,12 +111,17 @@ export class PrismaAccountRepository extends AccountRepository {
         where: { userId, status: { in: ['BOOKED', 'CHECKED_IN'] }, endsAt: { gt: at } },
         data: { status: 'CANCELLED', releasedAt: at },
       });
+      // Event seats freed here go to the waiting list on the next library housekeeping run (K-037).
+      await tx.libraryEventRegistration.updateMany({
+        where: { userId, status: { in: ['REGISTERED', 'WAITLISTED'] }, event: { startsAt: { gt: at } } },
+        data: { status: 'CANCELLED', cancelledAt: at },
+      });
       return true;
     });
   }
 
   async exportActivity(userId: string): Promise<ActivityExport> {
-    const [appointments, reservations] = await Promise.all([
+    const [appointments, reservations, eventRegistrations] = await Promise.all([
       this.prisma.appointment.findMany({
         where: { userId },
         orderBy: { createdAt: 'desc' },
@@ -134,6 +139,11 @@ export class PrismaAccountRepository extends AccountRepository {
         where: { userId },
         orderBy: { createdAt: 'desc' },
         select: { id: true, status: true, startsAt: true, endsAt: true, createdAt: true, resource: { select: { name: true } } },
+      }),
+      this.prisma.libraryEventRegistration.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, status: true, seats: true, createdAt: true, event: { select: { title: true, startsAt: true } } },
       }),
     ]);
     return {
@@ -153,6 +163,14 @@ export class PrismaAccountRepository extends AccountRepository {
         resource: r.resource.name,
         startsAt: r.startsAt.toISOString(),
         endsAt: r.endsAt.toISOString(),
+        createdAt: r.createdAt.toISOString(),
+      })),
+      libraryEventRegistrations: eventRegistrations.map((r) => ({
+        id: r.id,
+        status: r.status,
+        event: r.event.title,
+        startsAt: r.event.startsAt.toISOString(),
+        seats: r.seats,
         createdAt: r.createdAt.toISOString(),
       })),
     };
@@ -189,6 +207,7 @@ export class PrismaAccountRepository extends AccountRepository {
       // Free-text notes may hold personal details; the booking facts stay for statistics.
       this.prisma.appointment.updateMany({ where: { userId }, data: { note: null, idempotencyKey: null } }),
       this.prisma.libraryReservation.updateMany({ where: { userId }, data: { idempotencyKey: null } }),
+      this.prisma.libraryEventRegistration.updateMany({ where: { userId }, data: { idempotencyKey: null } }),
     ]);
   }
 

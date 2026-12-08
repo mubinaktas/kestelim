@@ -43,6 +43,7 @@ export interface ActivityExport {
     createdAt: string;
   }[];
   libraryReservations: { id: string; status: string; resource: string; startsAt: string; endsAt: string; createdAt: string }[];
+  libraryEventRegistrations: { id: string; status: string; event: string; startsAt: string; seats: number; createdAt: string }[];
 }
 
 /** Persistence for the citizen's own account (profile, consent, devices, deletion). */

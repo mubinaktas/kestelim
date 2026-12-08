@@ -78,3 +78,13 @@ export function parseLibraryQr(payload: string): { reservationId: string; code: 
   const m = /^KESTELIM:LIB:1:([0-9a-f-]{36}):([A-Z0-9]{6})$/.exec(payload.trim());
   return m ? { reservationId: m[1], code: m[2] } : null;
 }
+
+/** Event registrations have their own QR prefix so a desk QR can never check someone into an event. */
+export function libraryEventQrPayload(id: string, code: string): string {
+  return `KESTELIM:LEV:1:${id}:${code}`;
+}
+
+export function parseLibraryEventQr(payload: string): { registrationId: string; code: string } | null {
+  const m = /^KESTELIM:LEV:1:([0-9a-f-]{36}):([A-Z0-9]{6})$/.exec(payload.trim());
+  return m ? { registrationId: m[1], code: m[2] } : null;
+}

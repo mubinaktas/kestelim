@@ -4,12 +4,14 @@ import { Clock, SystemClock } from '../common/clock';
 import { JobLock, PgAdvisoryJobLock } from '../common/job-lock';
 import type { Env } from '../config/env';
 import { LibraryAdminService } from './library-admin.service';
+import { AdminLibraryEventsController, LibraryEventsController } from './library-events.controller';
+import { LibraryEventsService } from './library-events.service';
 import { AdminLibraryController, LibraryController } from './library.controller';
 import { LibraryService } from './library.service';
 
 const LIBRARY_JOBS_ENABLED = Symbol('LIBRARY_JOBS_ENABLED');
 
-/** Every minute: release unclaimed reservations, complete finished ones (K-033). */
+/** Every minute: release unclaimed reservations, complete finished ones (K-033); event waiting lists (K-037). */
 @Injectable()
 export class LibraryJobsScheduler implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(LibraryJobsScheduler.name);
@@ -17,6 +19,7 @@ export class LibraryJobsScheduler implements OnApplicationBootstrap, OnApplicati
 
   constructor(
     private readonly library: LibraryService,
+    private readonly events: LibraryEventsService,
     private readonly lock: JobLock,
     @Inject(LIBRARY_JOBS_ENABLED) private readonly enabled: boolean,
   ) {}
@@ -35,6 +38,7 @@ export class LibraryJobsScheduler implements OnApplicationBootstrap, OnApplicati
     try {
       await this.lock.runExclusive('library-housekeeping', async () => {
         await this.library.housekeeping();
+        await this.events.housekeeping();
       });
     } catch (err) {
       this.logger.error(`Library housekeeping failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -43,7 +47,7 @@ export class LibraryJobsScheduler implements OnApplicationBootstrap, OnApplicati
 }
 
 @Module({
-  controllers: [LibraryController, AdminLibraryController],
+  controllers: [LibraryController, AdminLibraryController, LibraryEventsController, AdminLibraryEventsController],
   providers: [
     { provide: Clock, useClass: SystemClock },
     { provide: JobLock, useClass: PgAdvisoryJobLock },
@@ -55,6 +59,7 @@ export class LibraryJobsScheduler implements OnApplicationBootstrap, OnApplicati
     },
     LibraryService,
     LibraryAdminService,
+    LibraryEventsService,
     LibraryJobsScheduler,
   ],
   exports: [LibraryService],

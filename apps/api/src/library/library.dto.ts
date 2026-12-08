@@ -4,6 +4,7 @@ import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
+  IsDateString,
   IsIn,
   IsInt,
   IsOptional,
@@ -97,4 +98,36 @@ export class LibraryRulesDto {
   @ValidateNested({ each: true })
   @Type(() => ExamPeriodDto)
   examPeriods!: ExamPeriodDto[];
+}
+
+// ───────────── events (K-037) ─────────────
+
+export class LibraryEventDto {
+  @ApiProperty() @IsString() @Length(3, 120) title!: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(2000) description?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(120) place?: string;
+  @ApiPropertyOptional({ example: '7–12 yaş, bir veli ile' }) @IsOptional() @IsString() @MaxLength(200) audienceNote?: string;
+  @ApiProperty() @IsDateString() startsAt!: string;
+  @ApiProperty() @IsDateString() endsAt!: string;
+  @ApiProperty() @IsInt() @Min(1) @Max(2000) capacity!: number;
+  @ApiPropertyOptional({ default: 10 }) @IsOptional() @IsInt() @Min(0) @Max(500) waitlistCapacity?: number;
+  @ApiPropertyOptional({ default: 1 }) @IsOptional() @IsInt() @Min(1) @Max(6) maxSeatsPerRegistration?: number;
+  @ApiPropertyOptional() @IsOptional() @IsDateString() registrationOpensAt?: string;
+}
+
+export class UpdateLibraryEventDto {
+  @ApiPropertyOptional() @IsOptional() @IsString() @Length(3, 120) title?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(2000) description?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(120) place?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200) audienceNote?: string;
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(1) @Max(2000) capacity?: number;
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) @Max(500) waitlistCapacity?: number;
+}
+
+export class CancelLibraryEventDto {
+  @ApiProperty() @IsString() @Length(3, 300) reason!: string;
+}
+
+export class RegisterEventDto {
+  @ApiPropertyOptional({ default: 1 }) @IsOptional() @IsInt() @Min(1) @Max(6) seats?: number;
 }

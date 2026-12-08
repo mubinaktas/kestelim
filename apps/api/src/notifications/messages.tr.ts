@@ -24,4 +24,12 @@ export const PUSH_TR = {
     title: 'Randevunuz oluşturuldu',
     body: `${service} için ${TIME.format(startsAt)} randevunuz belediye tarafından oluşturuldu.`,
   }),
+  libraryEventPromoted: (title: string, startsAt: Date) => ({
+    title: 'Etkinlikte yer açıldı',
+    body: `Bekleme listesindeydiniz: ${TIME.format(startsAt)} tarihli "${title}" etkinliğine kaydınız kesinleşti. Gelemeyecekseniz lütfen kaydınızı iptal edin.`,
+  }),
+  libraryEventCancelled: (title: string, startsAt: Date, reason: string) => ({
+    title: 'Etkinlik iptal edildi',
+    body: `${TIME.format(startsAt)} tarihli "${title}" etkinliği kütüphane tarafından iptal edildi: ${reason}.`,
+  }),
 };

@@ -122,6 +122,7 @@ export class AccountService {
       })),
       appointments: activity.appointments,
       libraryReservations: activity.libraryReservations,
+      libraryEventRegistrations: activity.libraryEventRegistrations,
     };
   }
 
