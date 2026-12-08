@@ -71,6 +71,11 @@ Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama g
 | Duyurular | `GET /announcements`, `/announcements/{id}` | ilk sayfa |
 | Profil | `/me`, `/me/kvkk-consent`, `/me/notification-settings`, `DELETE /me` | — (giriş gerekir) |
 
+**Anlık bildirim (K-091):** Firebase değerleri depoda değildir; `~/.gradle/gradle.properties` içine
+`kestelim.firebase.appId`, `kestelim.firebase.apiKey`, `kestelim.firebase.projectId`, `kestelim.firebase.senderId`
+(ya da CI'da `KESTELIM_FIREBASE_APPID` …) yazılırsa Android'de push açılır. Boşsa uygulama push'suz çalışır.
+İzin yalnızca Profil → Bildirimler'deki düğmeyle istenir; jeton `POST /devices` ile kaydedilir.
+
 Uç henüz sunucuda yoksa ekran "Tekrar dene" + "Telefonla ulaşın" gösterir; sahte veri yoktur. Testlerdeki örnek veriler `[ÖRNEK]` etiketlidir.
 
 Kullanıcıya görünen metinler kodda yazılmaz; yalnızca `composeResources/values/strings.xml` içindedir (CLAUDE.md §0.7).

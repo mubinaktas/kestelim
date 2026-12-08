@@ -14,5 +14,6 @@ Yeni bağımlılık eklerken bu tabloya ekleyin.
 | desugar_jdk_libs | GPL-2.0 **with Classpath Exception** | Android derleme aracı; sınıf yolu istisnası sayesinde uygulama koduna bulaşmaz (Google'ın resmi önerisi) |
 | multiplatform-settings (russhwolf) | Apache-2.0 | yalnızca iOS |
 | qrose (alexzhirkevich) | MIT | randevu karekodu |
+| Firebase Cloud Messaging (firebase-messaging, Android) | Apache-2.0 (SDK; hizmet Google Firebase şartlarına tabi) | anlık bildirim jetonu, K-091 |
 
 API (`apps/api`) ve panel (`apps/admin`) için tablo: `TODO` — `npx license-checker --production --summary` ile üretilecek.

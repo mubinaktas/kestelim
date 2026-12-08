@@ -1,5 +1,6 @@
 package app.kestelim.feature.profile
 
+import app.kestelim.core.push.NotificationPermission
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.kestelim.data.auth.AuthRepository
@@ -42,6 +43,11 @@ data class ProfileUiState(
     val isDeleting: Boolean = false,
     val deleteError: ApiError? = null,
     val deleted: Boolean = false,
+    // OS notification permission (K-091); null until checked
+    val pushConfigured: Boolean = false,
+    val pushAllowed: Boolean? = null,
+    /** The prompt was shown in this session and refused: point to system settings instead. */
+    val pushRefused: Boolean = false,
 ) {
     val needsKvkk: Boolean get() = profile?.kvkk?.consentRequired == true
 
@@ -61,10 +67,14 @@ class ProfileViewModel(
     private val tokenStore: TokenStore,
     private val authRepository: AuthRepository,
     private val repository: ProfileRepository,
+    /** True when this build can receive push (Firebase configured). */
+    pushConfigured: Boolean = false,
+    /** Tells the device registrar to send the new token / "no push" to the server. */
+    private val onPushChanged: () -> Unit = {},
     private val loadNeighborhoods: suspend () -> CachedResult<List<NeighborhoodDto>>,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ProfileUiState())
+    private val _state = MutableStateFlow(ProfileUiState(pushConfigured = pushConfigured))
     val state: StateFlow<ProfileUiState> = _state.asStateFlow()
 
     init {
@@ -75,7 +85,7 @@ class ProfileViewModel(
                     load()
                 } else {
                     // Logged out here, on another screen, or the session ended on the server.
-                    _state.update { ProfileUiState(loggedIn = false, deleted = it.deleted) }
+                    _state.update { ProfileUiState(loggedIn = false, deleted = it.deleted, pushConfigured = it.pushConfigured) }
                 }
             }
         }
@@ -150,6 +160,25 @@ class ProfileViewModel(
 
     fun logout() {
         viewModelScope.launch { authRepository.logout() }
+    }
+
+    /** On screen start and on every return to the app (the user may have changed system settings). */
+    fun checkNotifications(permission: NotificationPermission) {
+        viewModelScope.launch {
+            val allowed = permission.isGranted()
+            val before = _state.value.pushAllowed
+            _state.update { it.copy(pushAllowed = allowed, pushRefused = it.pushRefused && !allowed) }
+            if (before != null && before != allowed) onPushChanged()
+        }
+    }
+
+    /** Only on the user's tap (CLAUDE.md §10.1), never at app start. */
+    fun allowNotifications(permission: NotificationPermission) {
+        viewModelScope.launch {
+            val allowed = permission.request()
+            _state.update { it.copy(pushAllowed = allowed, pushRefused = !allowed) }
+            onPushChanged()
+        }
     }
 
     fun askDelete() = _state.update { it.copy(confirmDelete = true, deleteError = null) }

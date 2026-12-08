@@ -2,4 +2,6 @@
 <!-- Only what the Android system itself shows (launcher label). App text: commonMain/composeResources. -->
 <resources>
     <string name="app_name">KESTELİM</string>
+    <!-- Notification channel name shown in Android settings -->
+    <string name="notification_channel_general">Genel bildirimler</string>
 </resources>

@@ -1,5 +1,13 @@
 package app.kestelim.feature.profile
 
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.kestelim.core.push.rememberNotificationPermission
+import app.kestelim.resources.push_allow
+import app.kestelim.resources.push_not_available
+import app.kestelim.resources.push_off_body
+import app.kestelim.resources.push_off_title
+import app.kestelim.resources.push_open_settings
+import app.kestelim.resources.push_refused
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -273,6 +281,7 @@ private val TOPICS = listOf(
 private fun NotificationSettings(state: ProfileUiState, viewModel: ProfileViewModel) {
     val settings = state.profile?.notificationSettings ?: return
     SectionHeader(stringResource(Res.string.notif_title))
+    PushPermission(state, viewModel)
     state.notificationError?.let { InfoBanner(title = apiErrorMessage(it), tone = StatusTone.ERROR) }
     TOPICS.forEach { topic ->
         SwitchRow(stringResource(topic.label), checked = topic.get(settings), onChange = { on ->
@@ -285,6 +294,37 @@ private fun NotificationSettings(state: ProfileUiState, viewModel: ProfileViewMo
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** Phone-level permission above the topic switches: without it no topic can reach the phone (K-091). */
+@Composable
+private fun PushPermission(state: ProfileUiState, viewModel: ProfileViewModel) {
+    val permission = rememberNotificationPermission()
+    LifecycleResumeEffect(permission) {
+        viewModel.checkNotifications(permission)
+        onPauseOrDispose { }
+    }
+    when {
+        !state.pushConfigured -> Text(
+            stringResource(Res.string.push_not_available),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        state.pushAllowed == false && state.pushRefused -> InfoBanner(
+            title = stringResource(Res.string.push_refused),
+            tone = StatusTone.INFO,
+            actionLabel = stringResource(Res.string.push_open_settings),
+            onAction = permission::openSystemSettings,
+        )
+        state.pushAllowed == false -> InfoBanner(
+            title = stringResource(Res.string.push_off_title),
+            body = stringResource(Res.string.push_off_body),
+            tone = StatusTone.INFO,
+            actionLabel = stringResource(Res.string.push_allow),
+            onAction = { viewModel.allowNotifications(permission) },
+        )
+        else -> Unit
+    }
 }
 
 /** Whole row is one 48dp+ toggle for TalkBack/VoiceOver: "Pazar günü bildirimi, açık". */
