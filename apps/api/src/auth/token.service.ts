@@ -28,7 +28,12 @@ export class TokenService {
 
   async issue(user: AuthUser, deviceId: string | null, familyId: string = randomUUID()): Promise<TokenPair> {
     const now = this.clock.now();
-    const claims: AccessTokenClaims = { sub: user.id, role: user.role, ...(deviceId ? { did: deviceId } : {}) };
+    const claims: AccessTokenClaims = {
+      sub: user.id,
+      role: user.role,
+      typ: 'citizen',
+      ...(deviceId ? { did: deviceId } : {}),
+    };
     const accessToken = await this.jwt.signAsync(claims, { expiresIn: this.config.accessTokenTtlSeconds });
 
     const refreshToken = generateOpaqueToken();

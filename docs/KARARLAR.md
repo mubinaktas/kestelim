@@ -30,6 +30,8 @@
 | K-023 | 2026-12-07 | Kütüphane: Koha'ya API ile bağlan, masa rezervasyonu için sağlayıcıyı sor | 🟡 |
 | K-024 | 2026-12-07 | Acil durumda yalnızca 112 gösterilir | ✅ |
 | K-025 | 2026-12-07 | Tasarım sistemi: sistem fontu, sabit palet, durum tonları, kontrast testi | 🟡 |
+| K-026 | 2026-12-07 | Yetkilendirme: rota bazlı `CitizenAuth`/`StaffAuth`, rol DB'den her istekte, birim kapsamı `staff_members` | ✅ |
+| K-027 | 2026-12-07 | Gerçek PostgreSQL testleri: suite başına geçici veritabanı (`TEST_DATABASE_URL`), Testcontainers yerine | ✅ |
 
 ---
 
@@ -222,3 +224,16 @@ Ayrıntı: docs/TASARIM-SISTEMI.md.
 - **Bileşenler:** 56dp ana düğme, ikon+metinli durum rozeti, uyarı bandı, 112 kutusu, çıkmaz sokaksız hata ekranı.
 - **Prototip:** Figma yerine tıklanabilir HTML prototip (8 ekran, `[ÖRNEK]` veri). Belediye sunumu için yeterli; kurumsal kimlik izni
   gelirse renkler yeniden üretilip kontrast testi tekrar koşulur. Varsayım: kullanıcı/belediye geri bildirimiyle değişebilir.
+
+### K-026 — Yetkilendirme (RBAC + birim kapsamı) ✅
+- **Rota bazlı, açıkça işaretli:** vatandaş uçları `@CitizenAuth()`, panel uçları `@StaffAuth(roller, { unitParam })`. Global "her şey kapalı" guard'ı yerine bu seçildi; çünkü aynı anda birden çok ajan herkese açık bilgi uçları (eczane, pazar, duyuru) yazıyor ve global guard onları sessizce kırardı. Kural: `/admin/*` altındaki **her** uç `@StaffAuth` taşır (kod incelemesinde kontrol edilir).
+- **İki ayrı oturum türü:** erişim jetonunda `typ` = `citizen` (SMS OTP) ya da `staff` (parola + TOTP). Vatandaş jetonu panelde, personel jetonu mobil uçlarda geçmez (401).
+- **Rol ve durum her istekte veritabanından** okunur (PK sorgusu); jetondaki rol iddiasına güvenilmez. Rolü düşürülen, askıya alınan ya da silinen hesap 15 dakikalık jeton süresini beklemeden erişimi kaybeder.
+- **Birim kapsamı:** `users.role` *ne* yapabileceğini, `staff_members` *nerede* yapabileceğini söyler. STAFF / UNIT_MANAGER / LIBRARY_STAFF yalnızca üye oldukları birimler; ADMIN / SUPER_ADMIN tüm birimler; CONTENT_EDITOR birim verisine (randevu, şikayet) erişemez.
+- **IDOR:** başkasına ait (ya da başka birimin) kayıt **404** döner, 403 değil — kimlikler yoklanamasın. Servislerde `assertOwner` / `assertUnitAccess`, listelerde `unitFilter`.
+- **Denetim kaydı:** panel yazma uçları `@Audit({ action, entity })` taşır; gövde gizli alanlardan arındırılıp (parola, kod, jeton → `[REDACTED]`) telefonlar maskelenerek `audit_logs`'a yazılır. Tablo veritabanı tetikleyicisiyle salt-eklemelidir.
+- **Log maskeleme:** uygulama logger'ı (`RedactingLogger`) tüm mesajlardaki telefon numaralarını son iki hane hariç maskeler (§10.2).
+
+### K-027 — Gerçek PostgreSQL entegrasyon testleri ✅
+K-016'daki Testcontainers planı yerine: `TEST_DATABASE_URL` verilen sunucuda her test dosyası kendi geçici veritabanını açar, `prisma migrate deploy` ile tüm migration'ları uygular, sonunda siler (`*.int.spec.ts`). Gerekçe: CI zaten PostgreSQL servisi çalıştırıyor; Docker-in-Docker gerektirmez, migration'ları da her seferinde sınar. CI'da `REQUIRE_DB_TESTS=1` → değişken yoksa testler atlanmaz, **hata verir**. Yerelde `TEST_DATABASE_URL` yoksa bu dosyalar atlanır (README'de komut).
+

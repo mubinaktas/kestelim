@@ -13,6 +13,9 @@ export const ERROR_MESSAGES_TR = {
   REFRESH_INVALID: 'Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.',
   REFRESH_REUSED: 'Güvenlik nedeniyle oturumunuz kapatıldı. Lütfen tekrar giriş yapın.',
   ACCOUNT_DISABLED: 'Hesabınız şu anda kullanıma kapalı. Lütfen belediye ile iletişime geçin.',
+  UNAUTHENTICATED: 'Bu işlem için giriş yapmanız gerekiyor.',
+  FORBIDDEN: 'Bu işlem için yetkiniz yok.',
+  RATE_LIMITED: 'Çok fazla istek gönderildi. Lütfen bir süre sonra tekrar deneyin.',
   NOT_FOUND: 'Aradığınız kayıt bulunamadı.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;

@@ -25,8 +25,33 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 | `OTP_TOO_MANY_ATTEMPTS` | 429 | 5 hatalı deneme; yeni kod gerekir |
 | `SMS_UNAVAILABLE` | 503 | Tüm SMS sağlayıcıları başarısız |
 | `ACCOUNT_DISABLED` | 403 | Hesap askıya alınmış |
+| `UNAUTHENTICATED` | 401 | Jeton yok / geçersiz / süresi dolmuş / yanlış oturum türü / hesap aktif değil |
+| `FORBIDDEN` | 403 | Rol ya da birim kapsamı yetmiyor |
+| `RATE_LIMITED` | 429 | Genel istek sınırı aşıldı |
 | `REFRESH_INVALID` | 401 | Yenileme jetonu geçersiz/süresi dolmuş |
 | `REFRESH_REUSED` | 401 | Döndürülmüş jeton tekrar kullanıldı → tüm oturum ailesi iptal |
+
+## Yetkilendirme (geliştiriciler için, K-026)
+
+```ts
+import { CitizenAuth, CurrentPrincipal, StaffAuth, assertOwner, assertUnitAccess, unitFilter, Principal } from '../authz';
+import { Audit } from '../audit/audit.interceptor';
+
+@Get('appointments/mine') @CitizenAuth()                       // mobil: SMS OTP jetonu
+mine(@CurrentPrincipal() p: Principal) { … }
+
+@Get('admin/units/:unitId/appointments')                        // panel: parola + TOTP jetonu
+@StaffAuth(['STAFF', 'UNIT_MANAGER', 'ADMIN', 'SUPER_ADMIN'], { unitParam: 'unitId' })
+day(…) { … }
+
+@Post('admin/complaints/:id/assign') @StaffAuth(['UNIT_MANAGER', 'ADMIN', 'SUPER_ADMIN'])
+@Audit({ action: 'COMPLAINT_ASSIGNED', entity: 'complaint', idParam: 'id' })
+assign(@CurrentPrincipal() p: Principal, …) { const c = load(id); assertUnitAccess(p, c.unitId); … }
+```
+
+- Dekoratörsüz uç **herkese açıktır** (eczane, pazar, duyuru gibi). `/admin/*` altındaki her uç `@StaffAuth` taşımalı.
+- Başkasının kaydı → `assertOwner` / `assertUnitAccess` → **404** (403 değil). Listelerde `unitFilter(p)`: `null` = tüm birimler.
+- Panel yazma uçlarına `@Audit(...)` ekleyin; gövde gizli alanlardan arındırılarak `audit_logs`'a yazılır.
 
 ## Mevcut uç noktalar (Faz 0)
 
