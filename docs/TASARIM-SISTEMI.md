@@ -1,7 +1,7 @@
 # Tasarım Sistemi
 
 > CLAUDE.md §7 ve §9. Kod: `apps/mobile/composeApp/src/commonMain/kotlin/app/kestelim/ui/` (`theme/`, `components/`).
-> Android ve iOS aynı Compose kodunu kullanır (K-021). Panel (Next.js) aynı renk belirteçlerini Faz 1'de alır.
+> Android ve iOS aynı Compose kodunu kullanır (K-021). Panel (Next.js) aynı renk belirteçlerini CSS değişkenleri olarak kullanır (`apps/admin/src/app/globals.css`, bkz. `apps/admin/README.md`).
 > Kurumsal renk/logo izni gelirse yalnızca `theme/Color.kt` değişir (K-012).
 
 ## 1. İlkeler
@@ -79,5 +79,4 @@ Prototip tasarım konuşması içindir; davranışın kaynağı Compose kodudur.
 - Gerçek fotoğraflı hero galerisi (lisanslı fotoğraf yok, VERI-KAYNAKLARI §6), splash ve 3 ekranlık tanıtım.
 - Yüklenme iskeleti (skeleton), boş durum çizimleri.
 - Uygulama içi "Büyük yazı" ve "Yaşlı modu" ayarları (Faz 4).
-- Panel (Next.js + Tailwind) için aynı belirteçlerin CSS değişkenleri (Faz 1, panel ekranlarıyla birlikte).
 - TalkBack/VoiceOver ile gerçek cihaz testi (iOS için Mac gerekir, K-022).
