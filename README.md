@@ -41,6 +41,8 @@ npm run dev:admin
 | `npm run typecheck` | Tip kontrolü (API, panel) |
 | `npm run build` | API ve panel derlemesi |
 | `npm run openapi:export -w apps/api` | `packages/api-contract/openapi.json` üretir (önce `build`) |
+| `npm run complaints:sweep -w apps/api` | Şikayet SLA yükseltme + otomatik kapanış turu (önce `build`; zamanlayıcı 5 dk'da bir çağırır) |
+| `TEST_DATABASE_URL=… npm test -w apps/api` | Gerçek PostgreSQL testleri dahil (`*.int.spec.ts`) |
 | `./gradlew :composeApp:testAndroidHostTest` (apps/mobile, JDK 17) | Ortak mobil testler (JVM) |
 | `./gradlew :androidApp:assembleDebug` (apps/mobile, JDK 17) | Android debug APK |
 | `./gradlew :composeApp:iosSimulatorArm64Test` (apps/mobile, yalnızca Mac) | Ortak testler iOS simülatöründe |
