@@ -9,6 +9,7 @@ export interface StaffCredentialRecord {
   totpSecretEnc: string | null;
   totpEnabledAt: Date | null;
   totpLastStep: number | null;
+  mustChangePassword: boolean;
   failedAttempts: number;
   lockedUntil: Date | null;
   user: { id: string; role: Role; status: AccountStatus; fullName: string | null };

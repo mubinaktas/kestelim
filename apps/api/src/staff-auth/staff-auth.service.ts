@@ -212,6 +212,7 @@ export class StaffAuthService {
       role: cred.user.role,
       unitIds: [...unitIds],
       totpEnabled: cred.totpEnabledAt !== null,
+      mustChangePassword: cred.mustChangePassword,
       recoveryCodesLeft: await this.repo.countUnusedRecoveryCodes(cred.id),
     };
   }

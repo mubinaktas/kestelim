@@ -31,6 +31,20 @@ export interface DeviceRegistration {
   model: string | null;
 }
 
+export interface ActivityExport {
+  appointments: {
+    id: string;
+    status: string;
+    service: string;
+    unit: string;
+    startsAt: string;
+    channel: string;
+    note: string | null;
+    createdAt: string;
+  }[];
+  libraryReservations: { id: string; status: string; resource: string; startsAt: string; endsAt: string; createdAt: string }[];
+}
+
 /** Persistence for the citizen's own account (profile, consent, devices, deletion). */
 export abstract class AccountRepository {
   /** Active accounts only. */
@@ -47,13 +61,16 @@ export abstract class AccountRepository {
   abstract listDevices(userId: string): Promise<DeviceRecord[]>;
   /**
    * In one transaction: status DELETED, phone moved to deleted_phone_e164 (freeing the number),
-   * all refresh tokens revoked, devices (push tokens) removed. False if not an active account.
+   * all refresh tokens revoked, devices (push tokens) removed, upcoming appointments and library
+   * reservations cancelled (their seats freed). False if not an active account.
    */
   abstract markDeleted(userId: string, at: Date): Promise<boolean>;
   /** Deleted, not yet anonymized accounts whose deletion is older than `deletedBefore`. */
   abstract findDueForAnonymization(deletedBefore: Date, limit: number): Promise<string[]>;
   /** Erases personal fields for good (idempotent). */
   abstract anonymize(userId: string, at: Date): Promise<void>;
+  /** The user's appointments and library reservations for "Verilerimi indir". */
+  abstract exportActivity(userId: string): Promise<ActivityExport>;
   /** OTP rows are kept 24 h (CLAUDE.md §10.1). Returns how many were removed. */
   abstract purgeOtpRequests(createdBefore: Date): Promise<number>;
 }

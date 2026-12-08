@@ -729,6 +729,305 @@
         ]
       }
     },
+    "/api/v1/admin/staff": {
+      "get": {
+        "operationId": "StaffAdminController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-staff"
+        ]
+      },
+      "post": {
+        "operationId": "StaffAdminController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a panel account; returns a one-time temporary password (must be changed)",
+        "tags": [
+          "admin-staff"
+        ]
+      }
+    },
+    "/api/v1/admin/staff/{userId}": {
+      "patch": {
+        "operationId": "StaffAdminController_update",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-staff"
+        ]
+      }
+    },
+    "/api/v1/admin/staff/{userId}/reset-password": {
+      "post": {
+        "operationId": "StaffAdminController_resetPassword",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-staff"
+        ]
+      }
+    },
+    "/api/v1/admin/staff/{userId}/reset-2fa": {
+      "post": {
+        "operationId": "StaffAdminController_resetTwoFactor",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-staff"
+        ]
+      }
+    },
+    "/api/v1/admin/staff/{userId}/unlock": {
+      "post": {
+        "operationId": "StaffAdminController_unlock",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-staff"
+        ]
+      }
+    },
+    "/api/v1/admin/audit-logs": {
+      "get": {
+        "operationId": "StaffAdminController_auditLogs",
+        "parameters": [
+          {
+            "name": "actorId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "Cursor: nextBefore of the previous page",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Audit trail, newest first (append-only table)",
+        "tags": [
+          "admin-staff"
+        ]
+      }
+    },
     "/api/v1/pharmacies/duty": {
       "get": {
         "operationId": "PharmacyController_duty",
@@ -1140,6 +1439,1429 @@
         "summary": "Asgari/güncel sürüm, bakım modu ve özellik bayrakları (uygulama açılışında)",
         "tags": [
           "app-config"
+        ]
+      }
+    },
+    "/api/v1/units": {
+      "get": {
+        "operationId": "CatalogController_units",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicUnitDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/api/v1/units/{id}/services": {
+      "get": {
+        "operationId": "CatalogController_services",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicServiceDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/api/v1/services/{id}": {
+      "get": {
+        "operationId": "CatalogController_service",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicServiceDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/api/v1/services/{id}/slots": {
+      "get": {
+        "operationId": "CatalogController_slots",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Local date (Europe/Istanbul); default today",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Inclusive; default from + 13 days; max 31 days",
+            "schema": {
+              "example": "2026-12-21",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SlotDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/api/v1/appointments": {
+      "post": {
+        "operationId": "AppointmentsController_book",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Random id per user action (8-64 chars, [A-Za-z0-9_-]); retries with the same key return the same appointment",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookAppointmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Book a slot (atomic; 201 created, 200 + Idempotent-Replayed on retry)",
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/api/v1/appointments/mine": {
+      "get": {
+        "operationId": "AppointmentsController_mine",
+        "parameters": [
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "upcoming",
+              "type": "string",
+              "enum": [
+                "upcoming",
+                "past"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AppointmentDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/api/v1/appointments/{id}": {
+      "get": {
+        "operationId": "AppointmentsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/api/v1/appointments/{id}/cancel": {
+      "post": {
+        "operationId": "AppointmentsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/api/v1/appointments/{id}/reschedule": {
+      "post": {
+        "operationId": "AppointmentsController_reschedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Random id per user action (8-64 chars, [A-Za-z0-9_-]); retries with the same key return the same appointment",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move to another slot atomically (new seat taken before the old one is released)",
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/api/v1/appointments/{id}/calendar.ics": {
+      "get": {
+        "operationId": "AppointmentsController_calendar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "iCalendar event (\"Takvime ekle\")"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/units": {
+      "get": {
+        "operationId": "AdminAppointmentsController_units",
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Units in the caller’s scope (all for admins)",
+        "tags": [
+          "admin-appointments"
+        ]
+      },
+      "post": {
+        "operationId": "AdminAppointmentsController_createUnit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUnitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/units/{unitId}": {
+      "patch": {
+        "operationId": "AdminAppointmentsController_updateUnit",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUnitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/units/{unitId}/services": {
+      "get": {
+        "operationId": "AdminAppointmentsController_services",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      },
+      "post": {
+        "operationId": "AdminAppointmentsController_createService",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateServiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/services/{id}": {
+      "patch": {
+        "operationId": "AdminAppointmentsController_updateService",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateServiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/services/{id}/templates": {
+      "put": {
+        "operationId": "AdminAppointmentsController_templates",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceTemplatesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/services/{id}/slots/generate": {
+      "post": {
+        "operationId": "AdminAppointmentsController_generate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateSlotsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/units/{unitId}/appointments": {
+      "get": {
+        "operationId": "AdminAppointmentsController_day",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "serviceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Daily list (local date) with contact data for the desk",
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/appointments/check-in": {
+      "post": {
+        "operationId": "AdminAppointmentsController_checkIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/appointments/{id}/no-show": {
+      "post": {
+        "operationId": "AdminAppointmentsController_noShow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/appointments/{id}/cancel": {
+      "post": {
+        "operationId": "AdminAppointmentsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitCancelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/slot-exceptions": {
+      "post": {
+        "operationId": "AdminAppointmentsController_exception",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSlotExceptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Close a period: slots closed, bookings cancelled, citizens notified",
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/appointments": {
+      "post": {
+        "operationId": "AdminAppointmentsController_bookByPhone",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneBookingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Book for a citizen who called or came in (channel PHONE)",
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/library/units/{unitId}/resources": {
+      "get": {
+        "operationId": "LibraryController_resources",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Desks / rooms with seat-map coordinates",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/units/{unitId}/availability": {
+      "get": {
+        "operationId": "LibraryController_availability",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "startMinute",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": 600,
+              "type": "number"
+            }
+          },
+          {
+            "name": "endMinute",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": 720,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/units/{unitId}/occupancy": {
+      "get": {
+        "operationId": "LibraryController_occupancy",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Home card: occupied / total desks right now",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/reservations": {
+      "post": {
+        "operationId": "LibraryController_reserve",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReserveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reserve a desk/room; omit resourceId for the best free desk",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/reservations/mine": {
+      "get": {
+        "operationId": "LibraryController_mine",
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/reservations/{id}": {
+      "get": {
+        "operationId": "LibraryController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/reservations/{id}/release": {
+      "post": {
+        "operationId": "LibraryController_release",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel before the start, or free the rest of the block when leaving early",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/check-in": {
+      "post": {
+        "operationId": "AdminLibraryController_checkIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryCheckInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Door tablet / desk: scan the reservation QR (−5/+15 min window)",
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/units/{unitId}/reservations": {
+      "get": {
+        "operationId": "AdminLibraryController_day",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-08",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/units/{unitId}/rules": {
+      "get": {
+        "operationId": "AdminLibraryController_rules",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      },
+      "put": {
+        "operationId": "AdminLibraryController_putRules",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryRulesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/units/{unitId}/resources": {
+      "get": {
+        "operationId": "AdminLibraryController_resources",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      },
+      "post": {
+        "operationId": "AdminLibraryController_addResources",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResourcesBulkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/resources/{id}": {
+      "patch": {
+        "operationId": "AdminLibraryController_updateResource",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateResourceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
         ]
       }
     }
@@ -1756,6 +3478,10 @@
           "totpEnabled": {
             "type": "boolean"
           },
+          "mustChangePassword": {
+            "type": "boolean",
+            "description": "Temporary password issued by an admin: the panel must force a change"
+          },
           "recoveryCodesLeft": {
             "type": "number"
           }
@@ -1767,6 +3493,7 @@
           "role",
           "unitIds",
           "totpEnabled",
+          "mustChangePassword",
           "recoveryCodesLeft"
         ]
       },
@@ -1812,6 +3539,72 @@
         "required": [
           "recoveryCodes"
         ]
+      },
+      "CreateStaffDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "STAFF",
+              "UNIT_MANAGER",
+              "CONTENT_EDITOR",
+              "LIBRARY_STAFF",
+              "ADMIN",
+              "SUPER_ADMIN"
+            ]
+          },
+          "unitIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "email",
+          "fullName",
+          "role",
+          "unitIds"
+        ]
+      },
+      "UpdateStaffDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "STAFF",
+              "UNIT_MANAGER",
+              "CONTENT_EDITOR",
+              "LIBRARY_STAFF",
+              "ADMIN",
+              "SUPER_ADMIN"
+            ]
+          },
+          "unitIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "SUSPENDED"
+            ]
+          }
+        }
       },
       "DutySourceDto": {
         "type": "object",
@@ -2337,6 +4130,831 @@
           "client",
           "serverTime"
         ]
+      },
+      "PublicUnitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "workingHours": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "address",
+          "phone",
+          "lat",
+          "lng",
+          "workingHours"
+        ]
+      },
+      "PublicServiceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "requiredDocuments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "durationMinutes": {
+            "type": "number"
+          },
+          "requiresAppointment": {
+            "type": "boolean"
+          },
+          "cancelMinMinutes": {
+            "type": "number"
+          },
+          "bookAheadDays": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "name",
+          "description",
+          "requiredDocuments",
+          "durationMinutes",
+          "requiresAppointment",
+          "cancelMinMinutes",
+          "bookAheadDays"
+        ]
+      },
+      "SlotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "number"
+          },
+          "available": {
+            "type": "number"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "FULL",
+              "CLOSED",
+              "PAST"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "startsAt",
+          "endsAt",
+          "capacity",
+          "available",
+          "state"
+        ]
+      },
+      "BookAppointmentDto": {
+        "type": "object",
+        "properties": {
+          "slotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional note for the unit (no health or ID data)"
+          }
+        },
+        "required": [
+          "slotId"
+        ]
+      },
+      "ServiceRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "requiredDocuments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "requiredDocuments"
+        ]
+      },
+      "UnitRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "phone",
+          "lat",
+          "lng"
+        ]
+      },
+      "AppointmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "BOOKED",
+              "CANCELLED_BY_USER",
+              "CANCELLED_BY_UNIT",
+              "COMPLETED",
+              "NO_SHOW"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "example": "ACD347"
+          },
+          "qrPayload": {
+            "type": "string",
+            "description": "Render as QR; scanned at the desk"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "service": {
+            "$ref": "#/components/schemas/ServiceRefDto"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/UnitRefDto"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "APP",
+              "PHONE",
+              "WALK_IN"
+            ]
+          },
+          "changeable": {
+            "type": "boolean"
+          },
+          "changeableUntil": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "code",
+          "qrPayload",
+          "startsAt",
+          "endsAt",
+          "service",
+          "unit",
+          "note",
+          "channel",
+          "changeable",
+          "changeableUntil",
+          "cancelledAt",
+          "createdAt"
+        ]
+      },
+      "CancelDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      },
+      "RescheduleDto": {
+        "type": "object",
+        "properties": {
+          "slotId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "slotId"
+        ]
+      },
+      "CreateUnitDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "workingHours": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the data comes from (CLAUDE.md §0.2)"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateUnitDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "workingHours": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the data comes from (CLAUDE.md §0.2)"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateServiceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "requiredDocuments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "durationMinutes": {
+            "type": "number",
+            "example": 20
+          },
+          "requiresAppointment": {
+            "type": "boolean",
+            "default": true
+          },
+          "bookingRules": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "K-031 rule overrides"
+          }
+        },
+        "required": [
+          "name",
+          "durationMinutes"
+        ]
+      },
+      "UpdateServiceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "requiredDocuments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "durationMinutes": {
+            "type": "number",
+            "example": 20
+          },
+          "requiresAppointment": {
+            "type": "boolean",
+            "default": true
+          },
+          "bookingRules": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "K-031 rule overrides"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SlotTemplateDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "0 = Monday"
+          },
+          "startMinute": {
+            "type": "number",
+            "example": 510,
+            "description": "Minutes after local midnight (08:30 = 510)"
+          },
+          "endMinute": {
+            "type": "number",
+            "example": 720
+          },
+          "slotMinutes": {
+            "type": "number",
+            "example": 20
+          },
+          "capacity": {
+            "type": "number",
+            "example": 2
+          },
+          "activeFrom": {
+            "type": "string",
+            "example": "2026-12-08"
+          },
+          "activeTo": {
+            "type": "string",
+            "example": "2027-06-30"
+          }
+        },
+        "required": [
+          "weekday",
+          "startMinute",
+          "endMinute",
+          "slotMinutes",
+          "capacity",
+          "activeFrom"
+        ]
+      },
+      "ReplaceTemplatesDto": {
+        "type": "object",
+        "properties": {
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotTemplateDto"
+            }
+          }
+        },
+        "required": [
+          "templates"
+        ]
+      },
+      "GenerateSlotsDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "description": "Days ahead; default = the service booking horizon"
+          }
+        }
+      },
+      "CheckInDto": {
+        "type": "object",
+        "properties": {
+          "qrPayload": {
+            "type": "string",
+            "description": "Scanned QR content"
+          },
+          "appointmentId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "ACD347",
+            "description": "Code read out by the citizen"
+          }
+        }
+      },
+      "UnitCancelDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "Personel izni"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreateSlotExceptionDto": {
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string"
+          },
+          "serviceId": {
+            "type": "string",
+            "description": "Only this service; omit for the whole unit"
+          },
+          "startsAt": {
+            "type": "string",
+            "example": "2026-12-31T21:00:00.000Z"
+          },
+          "endsAt": {
+            "type": "string",
+            "example": "2027-01-01T21:00:00.000Z"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Yılbaşı tatili"
+          }
+        },
+        "required": [
+          "unitId",
+          "startsAt",
+          "endsAt",
+          "reason"
+        ]
+      },
+      "PhoneBookingDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0532 123 45 67"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Ayşe Yılmaz"
+          },
+          "slotId": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "slotId"
+        ]
+      },
+      "ReserveDto": {
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string",
+            "description": "Library unit; required when resourceId is omitted"
+          },
+          "resourceId": {
+            "type": "string",
+            "description": "Omit to get the best free desk"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-08"
+          },
+          "startMinute": {
+            "type": "number",
+            "example": 600
+          },
+          "endMinute": {
+            "type": "number",
+            "example": 720
+          },
+          "features": {
+            "example": [
+              "POWER"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "zone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "startMinute",
+          "endMinute"
+        ]
+      },
+      "LibraryCheckInDto": {
+        "type": "object",
+        "properties": {
+          "qrPayload": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "qrPayload"
+        ]
+      },
+      "ExamPeriodDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "maxMinutesPerDay": {
+            "type": "number"
+          },
+          "maxBlockMinutes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "LibraryRulesDto": {
+        "type": "object",
+        "properties": {
+          "openMinute": {
+            "type": "number"
+          },
+          "closeMinute": {
+            "type": "number"
+          },
+          "slotGranularityMin": {
+            "type": "number"
+          },
+          "maxBlockMinutes": {
+            "type": "number"
+          },
+          "maxMinutesPerDay": {
+            "type": "number"
+          },
+          "bookAheadDays": {
+            "type": "number"
+          },
+          "checkinEarlyMinutes": {
+            "type": "number"
+          },
+          "checkinGraceMinutes": {
+            "type": "number"
+          },
+          "noShowLimit": {
+            "type": "number"
+          },
+          "noShowWindowDays": {
+            "type": "number"
+          },
+          "noShowBlockDays": {
+            "type": "number"
+          },
+          "examPeriods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamPeriodDto"
+            }
+          }
+        },
+        "required": [
+          "openMinute",
+          "closeMinute",
+          "slotGranularityMin",
+          "maxBlockMinutes",
+          "maxMinutesPerDay",
+          "bookAheadDays",
+          "checkinEarlyMinutes",
+          "checkinGraceMinutes",
+          "noShowLimit",
+          "noShowWindowDays",
+          "noShowBlockDays",
+          "examPeriods"
+        ]
+      },
+      "ResourceDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "DESK",
+              "ROOM",
+              "EVENT"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Masa 12"
+          },
+          "zone": {
+            "type": "string",
+            "example": "Üst okuma salonu"
+          },
+          "floor": {
+            "type": "number"
+          },
+          "capacity": {
+            "type": "number",
+            "default": 1
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "layoutX": {
+            "type": "number"
+          },
+          "layoutY": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ]
+      },
+      "ResourcesBulkDto": {
+        "type": "object",
+        "properties": {
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceDto"
+            }
+          }
+        },
+        "required": [
+          "resources"
+        ]
+      },
+      "UpdateResourceDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "DESK",
+              "ROOM",
+              "EVENT"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Masa 12"
+          },
+          "zone": {
+            "type": "string",
+            "example": "Üst okuma salonu"
+          },
+          "floor": {
+            "type": "number"
+          },
+          "capacity": {
+            "type": "number",
+            "default": 1
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "layoutX": {
+            "type": "number"
+          },
+          "layoutY": {
+            "type": "number"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
       }
     }
   }

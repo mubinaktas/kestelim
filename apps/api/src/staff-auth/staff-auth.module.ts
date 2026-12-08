@@ -5,13 +5,15 @@ import { Clock, SystemClock } from '../common/clock';
 import type { Env } from '../config/env';
 import { PasswordHasher } from './password-hasher';
 import { PrismaStaffCredentialRepository } from './prisma/prisma-staff-credential.repository';
+import { StaffAdminController } from './staff-admin.controller';
+import { StaffAdminService } from './staff-admin.service';
 import { StaffAuthController } from './staff-auth.controller';
 import { STAFF_AUTH_CONFIG, StaffAuthConfig, StaffAuthService } from './staff-auth.service';
 import { StaffCredentialRepository } from './staff-credential.repository';
 
 @Module({
   imports: [AuthModule],
-  controllers: [StaffAuthController],
+  controllers: [StaffAuthController, StaffAdminController],
   providers: [
     { provide: Clock, useClass: SystemClock },
     { provide: StaffCredentialRepository, useClass: PrismaStaffCredentialRepository },
@@ -29,6 +31,7 @@ import { StaffCredentialRepository } from './staff-credential.repository';
       }),
     },
     StaffAuthService,
+    StaffAdminService,
   ],
   exports: [StaffAuthService],
 })

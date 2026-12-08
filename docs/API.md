@@ -37,6 +37,26 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 | `EMAIL_TAKEN` | 409 | Bu e-postayla personel hesabı var |
 | `KVKK_VERSION_MISMATCH` | 409 | Onaylanan aydınlatma metni sürümü güncel değil |
 | `NEIGHBORHOOD_NOT_FOUND` | 400 | Mahalle bulunamadı |
+| `SLOT_FULL` | 409 | Slot doldu |
+| `SLOT_NOT_AVAILABLE` | 409 | Slot kapalı / geçmiş / rezervasyon ufku dışında |
+| `APPOINTMENT_LIMIT` | 409 | Kullanıcı kuralı (`details.rule`: `maxActivePerService`, `maxActiveTotal`, `maxPerDay`) |
+| `APPOINTMENT_BLOCKED` | 403 | Art arda "gelmedi" sonrası geçici kısıt (`details.until`) |
+| `CANCEL_TOO_LATE` | 409 | İptal/değişiklik süresi geçti (`details.minutesBefore`) |
+| `APPOINTMENT_NOT_ACTIVE` | 409 | Randevu zaten iptal/tamamlandı |
+| `IDEMPOTENCY_KEY_REQUIRED` | 400 | `Idempotency-Key` başlığı yok/geçersiz |
+| `IDEMPOTENCY_KEY_REUSED` | 422 | Aynı anahtar başka slot için kullanıldı |
+| `INVALID_DATE_RANGE` | 400 | Slot sorgusu tarih aralığı hatalı (en çok 31 gün) |
+| `CHECKIN_CODE_MISMATCH` | 400 | Panel: QR/kod randevuyla eşleşmiyor |
+| `CHECKIN_WRONG_DAY` | 409 | Panel: randevu bugün için değil |
+| `NO_SHOW_TOO_EARLY` | 409 | Panel: saat gelmeden "gelmedi" işaretlenemez |
+| `UNIT_NAME_TAKEN` | 409 | Panel: aynı adla birim/hizmet var |
+| `INVALID_TEMPLATE` / `INVALID_BOOKING_RULES` | 400 | Panel: şablon ya da kural geçersiz |
+| `LIBRARY_WINDOW_INVALID` | 400 | Kütüphane: saat aralığı kurallara uymuyor (`details.problem`) |
+| `LIBRARY_DAY_NOT_OPEN` | 409 | Kütüphane: gün henüz açılmadı / geçmiş saat |
+| `LIBRARY_RESOURCE_TAKEN` · `LIBRARY_NO_FREE_RESOURCE` | 409 | Kütüphane: masa dolu / uygun boş masa yok |
+| `LIBRARY_DAILY_LIMIT` · `LIBRARY_OVERLAP` | 409 | Kütüphane: günlük süre doldu / aynı saatte başka rezervasyon |
+| `LIBRARY_BLOCKED` | 403 | Kütüphane: art arda gelmeme kısıtı |
+| `LIBRARY_CHECKIN_WINDOW` | 409 | Kütüphane: check-in penceresi dışında |
 | `REFRESH_INVALID` | 401 | Yenileme jetonu geçersiz/süresi dolmuş |
 | `REFRESH_REUSED` | 401 | Döndürülmüş jeton tekrar kullanıldı → tüm oturum ailesi iptal |
 
@@ -132,3 +152,55 @@ Girişsiz; uygulama her açılışta çağırır. İsteğe bağlı `?platform=AN
   "serverTime": "2026-12-07T09:00:00.000Z"
 }
 ```
+## Randevu (Faz 2, K-031)
+
+| Yöntem | Yol | Erişim | Açıklama |
+|---|---|---|---|
+| GET | `/api/v1/units` | herkese açık | Aktif birimler (önbellek 5 dk) |
+| GET | `/api/v1/units/{id}/services` | herkese açık | Birimin hizmetleri, gerekli belgeler |
+| GET | `/api/v1/services/{id}` | herkese açık | Hizmet + birim adresi |
+| GET | `/api/v1/services/{id}/slots?from=&to=` | herkese açık | Yerel tarih (YYYY-MM-DD), en çok 31 gün; `state`: AVAILABLE / FULL / CLOSED / PAST |
+| POST | `/api/v1/appointments` | vatandaş | `{ slotId, note? }` + **`Idempotency-Key`** → 201 (tekrar: 200 + `Idempotent-Replayed: true`) |
+| GET | `/api/v1/appointments/mine?scope=upcoming\|past` | vatandaş | |
+| GET | `/api/v1/appointments/{id}` | sahibi | Kod, `qrPayload`, adres, `changeable`/`changeableUntil` |
+| POST | `/api/v1/appointments/{id}/cancel` | sahibi | `{ reason? }` |
+| POST | `/api/v1/appointments/{id}/reschedule` | sahibi | `{ slotId }` + `Idempotency-Key` — atomik taşıma |
+| GET | `/api/v1/appointments/{id}/calendar.ics` | sahibi | "Takvime ekle" (2 saat önce alarm) |
+
+Başkasının randevusu her uçta **404** döner (IDOR testi: `appointments.int.spec.ts`).
+
+## Randevu — panel (Faz 2, `StaffAuth`)
+
+| Yöntem | Yol | Roller | Açıklama |
+|---|---|---|---|
+| GET | `/api/v1/admin/units` | masa rolleri | Kapsamdaki birimler |
+| POST · PATCH | `/api/v1/admin/units` · `/units/{unitId}` | ADMIN, SUPER_ADMIN | Birim ekle/düzenle (`source` zorunlu değil ama önerilir, §0.2) |
+| GET · POST | `/api/v1/admin/units/{unitId}/services` | masa / UNIT_MANAGER+ | Hizmetler; `bookingRules` K-031 |
+| PATCH | `/api/v1/admin/services/{id}` | UNIT_MANAGER+ | |
+| PUT | `/api/v1/admin/services/{id}/templates` | UNIT_MANAGER+ | Haftalık şablonu değiştir (mevcut slotlara dokunmaz) |
+| POST | `/api/v1/admin/services/{id}/slots/generate` | UNIT_MANAGER+ | `{ days? }` → `{ created }` |
+| GET | `/api/v1/admin/units/{unitId}/appointments?date=` | masa rolleri | Günlük liste (ad, telefon, kod, durum) |
+| POST | `/api/v1/admin/appointments/check-in` | masa rolleri | `{ qrPayload }` ya da `{ appointmentId, code }` → COMPLETED (yalnızca randevu günü) |
+| POST | `/api/v1/admin/appointments/{id}/no-show` | masa rolleri | Başlangıçtan sonra |
+| POST | `/api/v1/admin/appointments/{id}/cancel` | masa rolleri | `{ reason }` → vatandaşa push |
+| POST | `/api/v1/admin/slot-exceptions` | UNIT_MANAGER+ | Tatil/izin: slotlar kapanır, randevular iptal, herkese push |
+| POST | `/api/v1/admin/appointments` | masa rolleri | Telefonla randevu `{ phone, fullName?, slotId }` + `Idempotency-Key` (K-032) |
+
+Masa rolleri: STAFF, UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN — hepsi birim kapsamıyla (K-026). Tüm yazma uçları `audit_logs`'a yazılır.
+
+## Kütüphane (Faz 2, §6.3.1, K-033)
+
+| Yöntem | Yol | Erişim | Açıklama |
+|---|---|---|---|
+| GET | `/api/v1/library/units/{unitId}/resources` | herkese açık | Masalar/odalar + koltuk haritası koordinatları |
+| GET | `/api/v1/library/units/{unitId}/availability?date=&startMinute=&endMinute=` | herkese açık | Pencere için boş/dolu |
+| GET | `/api/v1/library/units/{unitId}/occupancy` | herkese açık | Ana sayfa kartı: dolu/toplam masa |
+| POST | `/api/v1/library/reservations` | vatandaş | `{ resourceId? \| unitId, date, startMinute, endMinute, features?, zone? }` + `Idempotency-Key`; `resourceId` yoksa en uygun boş masa |
+| GET | `/api/v1/library/reservations/mine` · `/{id}` | sahibi | `qrPayload` içerir |
+| POST | `/api/v1/library/reservations/{id}/release` | sahibi | Başlamadan: iptal; başladıktan sonra: kalan süreyi bırak |
+| POST | `/api/v1/admin/library/check-in` | LIBRARY_STAFF+ | `{ qrPayload }` (−5/+15 dk) |
+| GET | `/api/v1/admin/library/units/{unitId}/reservations?date=` | LIBRARY_STAFF+ | Günlük liste |
+| GET · PUT | `/api/v1/admin/library/units/{unitId}/rules` | LIBRARY_STAFF+ | Kurallar, sınav dönemleri |
+| GET · POST | `/api/v1/admin/library/units/{unitId}/resources` | LIBRARY_STAFF+ | Toplu masa/oda ekleme |
+| PATCH | `/api/v1/admin/library/resources/{id}` | LIBRARY_STAFF+ | |
+

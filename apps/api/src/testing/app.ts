@@ -14,7 +14,11 @@ export interface TestApp {
  * The real AppModule against a real (throwaway) database: everything except SMS is production
  * code. Env must be set before AppModule is imported, hence the dynamic import.
  */
-export async function createDbTestApp(databaseUrl: string, env: Record<string, string> = {}): Promise<TestApp> {
+export async function createDbTestApp(
+  databaseUrl: string,
+  env: Record<string, string> = {},
+  overrides: [unknown, unknown][] = [],
+): Promise<TestApp> {
   Object.assign(process.env, {
     NODE_ENV: 'test',
     DATABASE_URL: databaseUrl,
@@ -27,10 +31,9 @@ export async function createDbTestApp(databaseUrl: string, env: Record<string, s
   });
   const { AppModule } = await import('../app.module');
   const sms = new RecordingSmsProvider();
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(SmsProvider)
-    .useValue(sms)
-    .compile();
+  let builder = Test.createTestingModule({ imports: [AppModule] }).overrideProvider(SmsProvider).useValue(sms);
+  for (const [token, value] of overrides) builder = builder.overrideProvider(token).useValue(value);
+  const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>();
   configureApp(app);
   await app.init();

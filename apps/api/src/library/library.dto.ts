@@ -1,0 +1,100 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+
+export class AvailabilityQueryDto {
+  @ApiProperty({ example: '2026-12-08' }) @Matches(/^\d{4}-\d{2}-\d{2}$/) date!: string;
+  @ApiProperty({ example: 600 }) @Type(() => Number) @IsInt() @Min(0) @Max(1440) startMinute!: number;
+  @ApiProperty({ example: 720 }) @Type(() => Number) @IsInt() @Min(0) @Max(1440) endMinute!: number;
+}
+
+export class ReserveDto {
+  @ApiPropertyOptional({ description: 'Library unit; required when resourceId is omitted' }) @IsOptional() @IsUUID() unitId?: string;
+  @ApiPropertyOptional({ description: 'Omit to get the best free desk' }) @IsOptional() @IsUUID() resourceId?: string;
+  @ApiProperty({ example: '2026-12-08' }) @Matches(/^\d{4}-\d{2}-\d{2}$/) date!: string;
+  @ApiProperty({ example: 600 }) @IsInt() @Min(0) @Max(1440) startMinute!: number;
+  @ApiProperty({ example: 720 }) @IsInt() @Min(0) @Max(1440) endMinute!: number;
+  @ApiPropertyOptional({ type: [String], example: ['POWER'] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  features?: string[];
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80) zone?: string;
+}
+
+export class LibraryCheckInDto {
+  @ApiProperty() @IsString() @MaxLength(200) qrPayload!: string;
+}
+
+export class DayQueryDto {
+  @ApiProperty({ example: '2026-12-08' }) @Matches(/^\d{4}-\d{2}-\d{2}$/) date!: string;
+}
+
+export class ResourceDto {
+  @ApiProperty({ enum: ['DESK', 'ROOM', 'EVENT'] }) @IsIn(['DESK', 'ROOM', 'EVENT']) type!: 'DESK' | 'ROOM' | 'EVENT';
+  @ApiProperty({ example: 'Masa 12' }) @IsString() @Length(1, 80) name!: string;
+  @ApiPropertyOptional({ example: 'Üst okuma salonu' }) @IsOptional() @IsString() @MaxLength(80) zone?: string;
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(-5) @Max(50) floor?: number;
+  @ApiPropertyOptional({ default: 1 }) @IsOptional() @IsInt() @Min(1) @Max(500) capacity?: number;
+  @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() @ArrayMaxSize(10) @IsString({ each: true }) features?: string[];
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) @Max(1000) layoutX?: number;
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) @Max(1000) layoutY?: number;
+}
+
+export class UpdateResourceDto extends ResourceDto {
+  @ApiPropertyOptional() @IsOptional() @IsIn(['DESK', 'ROOM', 'EVENT']) declare type: 'DESK' | 'ROOM' | 'EVENT';
+  @ApiPropertyOptional() @IsOptional() @IsString() @Length(1, 80) declare name: string;
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() active?: boolean;
+}
+
+export class ResourcesBulkDto {
+  @ApiProperty({ type: [ResourceDto] })
+  @IsArray()
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => ResourceDto)
+  resources!: ResourceDto[];
+}
+
+class ExamPeriodDto {
+  @ApiProperty() @Matches(/^\d{4}-\d{2}-\d{2}$/) from!: string;
+  @ApiProperty() @Matches(/^\d{4}-\d{2}-\d{2}$/) to!: string;
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(30) @Max(1440) maxMinutesPerDay?: number;
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(30) @Max(1440) maxBlockMinutes?: number;
+}
+
+export class LibraryRulesDto {
+  @ApiProperty() @IsInt() @Min(0) @Max(1439) openMinute!: number;
+  @ApiProperty() @IsInt() @Min(1) @Max(1440) closeMinute!: number;
+  @ApiProperty() @IsIn([15, 30, 60]) slotGranularityMin!: number;
+  @ApiProperty() @IsInt() @Min(15) @Max(1440) maxBlockMinutes!: number;
+  @ApiProperty() @IsInt() @Min(15) @Max(1440) maxMinutesPerDay!: number;
+  @ApiProperty() @IsInt() @Min(0) @Max(14) bookAheadDays!: number;
+  @ApiProperty() @IsInt() @Min(0) @Max(60) checkinEarlyMinutes!: number;
+  @ApiProperty() @IsInt() @Min(1) @Max(120) checkinGraceMinutes!: number;
+  @ApiProperty() @IsInt() @Min(1) @Max(50) noShowLimit!: number;
+  @ApiProperty() @IsInt() @Min(1) @Max(365) noShowWindowDays!: number;
+  @ApiProperty() @IsInt() @Min(0) @Max(365) noShowBlockDays!: number;
+  @ApiProperty({ type: [ExamPeriodDto] })
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => ExamPeriodDto)
+  examPeriods!: ExamPeriodDto[];
+}
