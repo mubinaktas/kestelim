@@ -19,6 +19,7 @@ export interface AuthUser {
   role: Role;
   status: AccountStatus;
   kvkkConsentAt: Date | null;
+  kvkkVersion: string | null;
 }
 
 export interface DeviceInfo {
@@ -37,6 +38,11 @@ export interface AuthConfig {
   otpMaxPerIpPerHour: number;
   accessTokenTtlSeconds: number;
   refreshTokenTtlDays: number;
+  /** Current KVKK notice version (KVKK_NOTICE_VERSION). */
+  kvkkNoticeVersion: string;
+  /** Panel sessions are short (CLAUDE.md §8.2). */
+  staffAccessTokenTtlSeconds: number;
+  staffRefreshTokenTtlHours: number;
 }
 
 export const AUTH_CONFIG = Symbol('AUTH_CONFIG');
@@ -53,6 +59,8 @@ export interface TokenPair {
 export interface AccessTokenClaims {
   sub: string;
   role: Role;
+  /** Token audience: citizen (SMS OTP) or staff (password + TOTP). Missing = citizen. */
+  typ?: 'citizen' | 'staff';
   /** device id */
   did?: string;
 }

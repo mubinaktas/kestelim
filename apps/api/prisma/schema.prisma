@@ -42,25 +42,37 @@ enum DevicePlatform {
 }
 
 model User {
-  id             String     @id @default(uuid(7)) @db.Uuid
-  phoneE164      String     @unique @map("phone_e164")
-  fullName       String?    @map("full_name")
-  neighborhoodId String?    @map("neighborhood_id") @db.Uuid
-  role           UserRole   @default(CITIZEN)
-  status         UserStatus @default(ACTIVE)
-  notifPrefs     Json       @default("{}") @map("notif_prefs")
-  kvkkConsentAt  DateTime?  @map("kvkk_consent_at") @db.Timestamptz(3)
-  kvkkVersion    String?    @map("kvkk_version")
-  lastLoginAt    DateTime?  @map("last_login_at") @db.Timestamptz(3)
-  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt      DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  id               String     @id @default(uuid(7)) @db.Uuid
+  /// Null for staff without a phone and for deleted accounts (the number is freed at deletion).
+  phoneE164        String?    @unique @map("phone_e164")
+  fullName         String?    @map("full_name")
+  neighborhoodId   String?    @map("neighborhood_id") @db.Uuid
+  role             UserRole   @default(CITIZEN)
+  status           UserStatus @default(ACTIVE)
+  notifPrefs       Json       @default("{}") @map("notif_prefs")
+  kvkkConsentAt    DateTime?  @map("kvkk_consent_at") @db.Timestamptz(3)
+  kvkkVersion      String?    @map("kvkk_version")
+  lastLoginAt      DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt        DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  /// Deleted accounts keep the number here during the 30-day grace period, then it is erased
+  /// (CLAUDE.md §10.1, docs/KARARLAR.md K-028).
+  deletedPhoneE164 String?    @map("deleted_phone_e164")
+  anonymizedAt     DateTime?  @map("anonymized_at") @db.Timestamptz(3)
 
-  neighborhood  Neighborhood?  @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
-  devices       Device[]
-  refreshTokens RefreshToken[]
+  neighborhood        Neighborhood?        @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  devices             Device[]
+  refreshTokens       RefreshToken[]
+  staffUnits          StaffMember[]
+  staffCredential     StaffCredential?
+  appointments        Appointment[]
+  libraryReservations LibraryReservation[]
+  complaints          Complaint[]
+  complaintSupports   ComplaintSupport[]
 
   @@index([neighborhoodId])
+  @@index([status, deletedAt])
   @@map("users")
 }
 
@@ -103,18 +115,25 @@ model OtpRequest {
   @@map("otp_requests")
 }
 
+enum SessionAudience {
+  CITIZEN
+  STAFF
+}
+
 /// Opaque refresh tokens, stored as SHA-256 hashes. Rotated on every use; all tokens of a
 /// login share family_id so a replayed (stolen) token revokes the whole family (CLAUDE.md §5.3).
 model RefreshToken {
-  id        String    @id @default(uuid(7)) @db.Uuid
-  userId    String    @map("user_id") @db.Uuid
-  deviceId  String?   @map("device_id") @db.Uuid
-  familyId  String    @map("family_id") @db.Uuid
-  tokenHash String    @unique @map("token_hash")
-  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
-  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id        String          @id @default(uuid(7)) @db.Uuid
+  userId    String          @map("user_id") @db.Uuid
+  deviceId  String?         @map("device_id") @db.Uuid
+  familyId  String          @map("family_id") @db.Uuid
+  /// Which login path started the family; rotation keeps it (a citizen session never becomes staff).
+  audience  SessionAudience @default(CITIZEN)
+  tokenHash String          @unique @map("token_hash")
+  expiresAt DateTime        @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime?       @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
@@ -140,8 +159,238 @@ model Neighborhood {
   users      User[]
   pharmacies Pharmacy[]
   markets    Market[]
+  complaints Complaint[]
 
   @@map("neighborhoods")
+}
+
+/// Panel login (docs/KARARLAR.md K-020, K-030): e-mail + argon2id password + mandatory TOTP.
+model StaffCredential {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  userId             String    @unique @map("user_id") @db.Uuid
+  /// Stored lower-cased.
+  email              String    @unique
+  passwordHash       String    @map("password_hash")
+  passwordChangedAt  DateTime  @map("password_changed_at") @db.Timestamptz(3)
+  /// AES-256-GCM encrypted base32 secret; set at setup, active once totp_enabled_at is set.
+  totpSecretEnc      String?   @map("totp_secret_enc")
+  totpEnabledAt      DateTime? @map("totp_enabled_at") @db.Timestamptz(3)
+  /// Last accepted 30 s time step — a code can never be used twice.
+  totpLastStep       BigInt?   @map("totp_last_step")
+  /// Set when an admin issued a temporary password; the panel forces a change.
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  failedAttempts     Int       @default(0) @map("failed_attempts")
+  lockedUntil        DateTime? @map("locked_until") @db.Timestamptz(3)
+  lastLoginAt        DateTime? @map("last_login_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recoveryCodes StaffRecoveryCode[]
+
+  @@map("staff_credentials")
+}
+
+/// One-time 2FA recovery codes, stored as HMAC hashes.
+model StaffRecoveryCode {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  credentialId String    @map("credential_id") @db.Uuid
+  codeHash     String    @map("code_hash")
+  usedAt       DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  credential StaffCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+
+  @@unique([credentialId, codeHash])
+  @@map("staff_recovery_codes")
+}
+
+// ───────────────────────────── Municipality structure ─────────────────────────────
+
+/// A municipal directorate / service point (CLAUDE.md §4 "Belediye yapısı").
+/// Real data only (docs/BIRIM-ENVANTERI.md); every row carries its source.
+model Unit {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  name            String    @unique
+  description     String?
+  address         String?
+  lat             Float?
+  lng             Float?
+  phone           String?
+  /// e.g. {"mon":[["08:30","12:00"],["13:00","17:30"]], ...} — Europe/Istanbul wall-clock times.
+  workingHours    Json      @default("{}") @map("working_hours")
+  /// Booking capacity settings (defaults per service live on services).
+  settings        Json      @default("{}")
+  active          Boolean   @default(true)
+  source          String?
+  sourceCheckedAt DateTime? @map("source_checked_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  staff               StaffMember[]
+  services            Service[]
+  resources           LibraryResource[]
+  libraryRules        LibraryRules?
+  complaints          Complaint[]
+  complaintCategories ComplaintCategory[]
+  replyTemplates      ComplaintReplyTemplate[]
+
+  @@map("units")
+}
+
+/// A bookable (or info-only) municipal service of a unit, e.g. "Nikâh başvurusu".
+/// Real catalog comes from the municipality via the panel (docs/BIRIM-ENVANTERI.md, K-017).
+model Service {
+  id                  String   @id @default(uuid(7)) @db.Uuid
+  unitId              String   @map("unit_id") @db.Uuid
+  name                String
+  description         String?
+  requiredDocuments   String[] @map("required_documents")
+  durationMinutes     Int      @map("duration_minutes") @db.SmallInt
+  requiresAppointment Boolean  @default(true) @map("requires_appointment")
+  /// Per-service booking rules (docs/KARARLAR.md K-031); missing keys fall back to defaults.
+  bookingRules        Json     @default("{}") @map("booking_rules")
+  active              Boolean  @default(true)
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  unit         Unit              @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  templates    SlotTemplate[]
+  slots        AppointmentSlot[]
+  appointments Appointment[]
+
+  @@unique([unitId, name])
+  @@map("services")
+}
+
+/// Weekly template the slot generator expands N weeks ahead (CLAUDE.md §6.3).
+/// weekday: 0 = Monday … 6 = Sunday. Minutes after local midnight (Europe/Istanbul).
+model SlotTemplate {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  serviceId   String    @map("service_id") @db.Uuid
+  weekday     Int       @db.SmallInt
+  startMinute Int       @map("start_minute") @db.SmallInt
+  endMinute   Int       @map("end_minute") @db.SmallInt
+  slotMinutes Int       @map("slot_minutes") @db.SmallInt
+  capacity    Int       @db.SmallInt
+  activeFrom  DateTime  @map("active_from") @db.Date
+  activeTo    DateTime? @map("active_to") @db.Date
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId, weekday])
+  @@map("slot_templates")
+}
+
+enum SlotStatus {
+  OPEN
+  /// Closed by a slot exception (holiday, leave) or manually; existing bookings were cancelled.
+  CLOSED
+}
+
+/// booked_count is only changed by single guarded UPDATEs (booked_count < capacity), so a slot
+/// can never be overbooked (CLAUDE.md §6.3, docs/KARARLAR.md K-031).
+model AppointmentSlot {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  serviceId   String     @map("service_id") @db.Uuid
+  startsAt    DateTime   @map("starts_at") @db.Timestamptz(3)
+  endsAt      DateTime   @map("ends_at") @db.Timestamptz(3)
+  capacity    Int        @db.SmallInt
+  bookedCount Int        @default(0) @map("booked_count") @db.SmallInt
+  status      SlotStatus @default(OPEN)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  service      Service       @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+
+  @@unique([serviceId, startsAt])
+  @@index([startsAt])
+  @@map("appointment_slots")
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CANCELLED_BY_USER
+  CANCELLED_BY_UNIT
+  COMPLETED
+  NO_SHOW
+}
+
+enum AppointmentChannel {
+  APP
+  /// Entered by staff for a citizen who called / came in (CLAUDE.md §9).
+  PHONE
+  WALK_IN
+}
+
+model Appointment {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  userId             String             @map("user_id") @db.Uuid
+  slotId             String             @map("slot_id") @db.Uuid
+  serviceId          String             @map("service_id") @db.Uuid
+  /// Denormalized for unit-scoped staff queries.
+  unitId             String             @map("unit_id") @db.Uuid
+  status             AppointmentStatus  @default(BOOKED)
+  /// Short code shown to the citizen and inside the QR payload (unambiguous alphabet).
+  code               String
+  channel            AppointmentChannel @default(APP)
+  note               String?
+  idempotencyKey     String?            @map("idempotency_key")
+  createdById        String?            @map("created_by_id") @db.Uuid
+  cancelledAt        DateTime?          @map("cancelled_at") @db.Timestamptz(3)
+  cancelReason       String?            @map("cancel_reason")
+  completedAt        DateTime?          @map("completed_at") @db.Timestamptz(3)
+  reminderDaySentAt  DateTime?          @map("reminder_day_sent_at") @db.Timestamptz(3)
+  reminderHourSentAt DateTime?          @map("reminder_hour_sent_at") @db.Timestamptz(3)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  slot    AppointmentSlot @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  service Service         @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, status])
+  @@index([slotId])
+  @@index([unitId, status])
+  @@map("appointments")
+}
+
+/// Closed periods (holiday, leave, meeting). Unit-wide when service_id is null (CLAUDE.md §6.3).
+model SlotException {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  unitId      String   @map("unit_id") @db.Uuid
+  serviceId   String?  @map("service_id") @db.Uuid
+  startsAt    DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt      DateTime @map("ends_at") @db.Timestamptz(3)
+  reason      String
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([unitId, startsAt])
+  @@map("slot_exceptions")
+}
+
+/// Unit membership of a staff user. The user's global role (users.role) says *what* they may do;
+/// membership says *where* (RBAC + unit scope, CLAUDE.md §2, docs/KARARLAR.md K-026).
+model StaffMember {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  unitId    String   @map("unit_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, unitId])
+  @@index([unitId])
+  @@map("staff_members")
 }
 
 // ───────────────────────────── Local information (real data) ─────────────────────────────
@@ -155,7 +404,9 @@ model Pharmacy {
   id               String    @id @default(uuid(7)) @db.Uuid
   name             String
   address          String
-  phone            String?
+  /// Directions given by the source, e.g. "(… ASM KARŞISI)".
+  addressNote      String?   @map("address_note")
+  phones           String[]  @default([])
   lat              Float?
   lng              Float?
   neighborhoodId   String?   @map("neighborhood_id") @db.Uuid
@@ -167,7 +418,7 @@ model Pharmacy {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  neighborhood Neighborhood?      @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  neighborhood Neighborhood?     @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
   dutyDays     PharmacyDutyDay[]
 
   @@map("pharmacies")
@@ -278,7 +529,7 @@ model Announcement {
   publishStartAt        DateTime         @map("publish_start_at") @db.Timestamptz(3)
   publishEndAt          DateTime?        @map("publish_end_at") @db.Timestamptz(3)
   /// Empty = whole district.
-  targetNeighborhoodIds String[]         @map("target_neighborhood_ids") @db.Uuid
+  targetNeighborhoodIds String[]         @default([]) @map("target_neighborhood_ids") @db.Uuid
   pushSentAt            DateTime?        @map("push_sent_at") @db.Timestamptz(3)
   createdById           String?          @map("created_by_id") @db.Uuid
   createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -330,6 +581,248 @@ model EmergencyContact {
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("emergency_contacts")
+}
+
+// ───────────────────────────── Complaints / requests (Faz 3) ─────────────────────────────
+
+/// Şikayet / talep / öneri (CLAUDE.md §6.4).
+enum ComplaintKind {
+  COMPLAINT
+  REQUEST
+  SUGGESTION
+}
+
+/// RECEIVED → TRIAGED → ASSIGNED → IN_PROGRESS → RESOLVED → CLOSED (+ REJECTED, REOPENED).
+/// Allowed transitions live in src/complaints/complaint-status.ts.
+enum ComplaintStatus {
+  RECEIVED
+  TRIAGED
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REJECTED
+  REOPENED
+}
+
+/// Where the complaint came in. Phone / walk-in ones are typed by staff for citizens who cannot use
+/// the app (CLAUDE.md §9 "uygulamayı kullanamayanlar için telefonla/yüz yüze yol hep açık kalır").
+enum ComplaintChannel {
+  APP
+  PHONE
+  WALK_IN
+}
+
+enum ComplaintPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+/// Text pre-check result (CLAUDE.md §6.4): FLAGGED complaints wait in the moderation queue.
+enum ModerationStatus {
+  CLEAN
+  FLAGGED
+  APPROVED
+  HIDDEN
+}
+
+enum ComplaintEventType {
+  CREATED
+  ASSIGNED
+  STATUS_CHANGED
+  COMMENT
+  ESCALATED
+  REOPENED
+  RATED
+  MERGED
+  MEDIA_ADDED
+  MODERATED
+  SUPPORTED
+  PRIORITY_CHANGED
+}
+
+enum MediaScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  FAILED
+}
+
+/// BEFORE/AFTER: staff photos of the fix (shown to the citizen); CITIZEN: attached by the citizen.
+enum ComplaintMediaKind {
+  CITIZEN
+  BEFORE
+  AFTER
+}
+
+/// Configured by the municipality in the panel. When `acceptsSubmissions` is false the topic is
+/// another institution's job: the app shows `redirect*` instead of a form (CLAUDE.md §6.4).
+model ComplaintCategory {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  slug               String    @unique
+  name               String
+  description        String?
+  icon               String?
+  defaultUnitId      String?   @map("default_unit_id") @db.Uuid
+  slaHours           Int       @default(72) @map("sla_hours")
+  acceptsSubmissions Boolean   @default(true) @map("accepts_submissions")
+  redirectAgency     String?   @map("redirect_agency")
+  redirectPhone      String?   @map("redirect_phone")
+  redirectNote       String?   @map("redirect_note")
+  sortOrder          Int       @default(0) @map("sort_order")
+  active             Boolean   @default(true)
+  source             String?
+  sourceCheckedAt    DateTime? @map("source_checked_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  defaultUnit    Unit?                    @relation(fields: [defaultUnitId], references: [id], onDelete: SetNull)
+  complaints     Complaint[]
+  replyTemplates ComplaintReplyTemplate[]
+
+  @@map("complaint_categories")
+}
+
+model Complaint {
+  id                String            @id @default(uuid(7)) @db.Uuid
+  /// KST-YYYY-NNNNNN, year in Europe/Istanbul, sequence per year (complaint_sequences).
+  trackingNo        String            @unique @map("tracking_no")
+  /// Null once the citizen deletes their account (record kept, personal link removed — §10.1).
+  userId            String?           @map("user_id") @db.Uuid
+  kind              ComplaintKind     @default(COMPLAINT)
+  channel           ComplaintChannel  @default(APP)
+  /// Staff who typed a phone / walk-in complaint.
+  enteredById       String?           @map("entered_by_id") @db.Uuid
+  /// Contact of a citizen without an app account (phone / walk-in only); staff-only, never public.
+  contactName       String?           @map("contact_name")
+  contactPhone      String?           @map("contact_phone")
+  categoryId        String            @map("category_id") @db.Uuid
+  title             String
+  description       String
+  status            ComplaintStatus   @default(RECEIVED)
+  priority          ComplaintPriority @default(NORMAL)
+  unitId            String?           @map("unit_id") @db.Uuid
+  assigneeId        String?           @map("assignee_id") @db.Uuid
+  neighborhoodId    String?           @map("neighborhood_id") @db.Uuid
+  lat               Float?
+  lng               Float?
+  addressText       String?           @map("address_text")
+  isPublic          Boolean           @default(false) @map("is_public")
+  moderationStatus  ModerationStatus  @default(CLEAN) @map("moderation_status")
+  moderationReasons String[]          @default([]) @map("moderation_reasons")
+  slaDueAt          DateTime          @map("sla_due_at") @db.Timestamptz(3)
+  escalationLevel   Int               @default(0) @map("escalation_level") @db.SmallInt
+  reopenCount       Int               @default(0) @map("reopen_count") @db.SmallInt
+  supportCount      Int               @default(0) @map("support_count")
+  resolvedAt        DateTime?         @map("resolved_at") @db.Timestamptz(3)
+  closedAt          DateTime?         @map("closed_at") @db.Timestamptz(3)
+  satisfactionScore Int?              @map("satisfaction_score") @db.SmallInt
+  satisfactionNote  String?           @map("satisfaction_note")
+  duplicateOfId     String?           @map("duplicate_of_id") @db.Uuid
+  /// Client-generated key: a retried submission returns the first complaint (CLAUDE.md §11).
+  idempotencyKey    String?           @map("idempotency_key")
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt         DateTime?         @map("deleted_at") @db.Timestamptz(3)
+
+  user         User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  category     ComplaintCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  unit         Unit?              @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  neighborhood Neighborhood?      @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  duplicateOf  Complaint?         @relation("ComplaintDuplicates", fields: [duplicateOfId], references: [id], onDelete: SetNull)
+  duplicates   Complaint[]        @relation("ComplaintDuplicates")
+  events       ComplaintEvent[]
+  media        ComplaintMedia[]
+  supports     ComplaintSupport[]
+
+  @@unique([userId, idempotencyKey])
+  @@unique([enteredById, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([unitId, status])
+  @@index([status, slaDueAt])
+  @@index([categoryId, createdAt])
+  @@index([moderationStatus])
+  @@map("complaints")
+}
+
+/// One counter row per Istanbul calendar year; incremented atomically for tracking numbers.
+model ComplaintSequence {
+  year      Int      @id
+  lastValue Int      @default(0) @map("last_value")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("complaint_sequences")
+}
+
+/// Timeline. Internal notes have visible_to_citizen = false and never leave the panel.
+model ComplaintEvent {
+  id               String             @id @default(uuid(7)) @db.Uuid
+  complaintId      String             @map("complaint_id") @db.Uuid
+  actorId          String?            @map("actor_id") @db.Uuid
+  type             ComplaintEventType
+  payload          Json               @default("{}")
+  visibleToCitizen Boolean            @map("visible_to_citizen")
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@index([complaintId, createdAt])
+  @@map("complaint_events")
+}
+
+model ComplaintMedia {
+  id          String             @id @default(uuid(7)) @db.Uuid
+  complaintId String             @map("complaint_id") @db.Uuid
+  kind        ComplaintMediaKind @default(CITIZEN)
+  fileKey     String             @map("file_key")
+  thumbKey    String?            @map("thumb_key")
+  mime        String
+  size        Int
+  width       Int?
+  height      Int?
+  scanStatus  MediaScanStatus    @default(PENDING) @map("scan_status")
+  uploadedBy  String?            @map("uploaded_by") @db.Uuid
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@index([complaintId])
+  @@map("complaint_media")
+}
+
+/// Canned answers for the panel (CLAUDE.md §8.1 "yanıt şablonları"). unit_id null = every unit.
+model ComplaintReplyTemplate {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  title      String
+  body       String
+  unitId     String?  @map("unit_id") @db.Uuid
+  categoryId String?  @map("category_id") @db.Uuid
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  unit     Unit?              @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  category ComplaintCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([unitId, active])
+  @@map("complaint_reply_templates")
+}
+
+/// "Ben de yaşıyorum": one row per citizen per complaint (CLAUDE.md §6.4, §17).
+model ComplaintSupport {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  complaintId String   @map("complaint_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([complaintId, userId])
+  @@map("complaint_supports")
 }
 
 // ───────────────────────────── System ─────────────────────────────
@@ -395,4 +888,107 @@ model AppConfig {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("app_config")
+}
+
+// ───────────────────────────── Library (CLAUDE.md §6.3.1, docs/KARARLAR.md K-023, K-033) ─────────────────────────────
+
+enum LibraryResourceType {
+  DESK
+  ROOM
+  EVENT
+}
+
+/// A bookable desk / study room / event seat block of a library unit.
+model LibraryResource {
+  id        String              @id @default(uuid(7)) @db.Uuid
+  unitId    String              @map("unit_id") @db.Uuid
+  type      LibraryResourceType
+  name      String
+  /// Reading room / hall name, e.g. "Alt okuma salonu".
+  zone      String?
+  floor     Int?                @db.SmallInt
+  capacity  Int                 @default(1) @db.SmallInt
+  /// e.g. ["POWER", "WINDOW", "QUIET"]
+  features  String[]
+  /// Seat map position (0–1000 grid units of the zone plan).
+  layoutX   Int?                @map("layout_x") @db.SmallInt
+  layoutY   Int?                @map("layout_y") @db.SmallInt
+  active    Boolean             @default(true)
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  unit         Unit                 @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  reservations LibraryReservation[]
+
+  @@unique([unitId, name])
+  @@map("library_resources")
+}
+
+/// Per-library rule set (CLAUDE.md §4 library_rules). Values from the published rules page where
+/// known (K-023); the rest are assumptions marked in K-033. Times: minutes after local midnight.
+model LibraryRules {
+  id                  String   @id @default(uuid(7)) @db.Uuid
+  unitId              String   @unique @map("unit_id") @db.Uuid
+  openMinute          Int      @default(540) @map("open_minute") @db.SmallInt
+  closeMinute         Int      @default(1440) @map("close_minute") @db.SmallInt
+  slotGranularityMin  Int      @default(30) @map("slot_granularity_min") @db.SmallInt
+  maxBlockMinutes     Int      @default(180) @map("max_block_minutes") @db.SmallInt
+  maxMinutesPerDay    Int      @default(360) @map("max_minutes_per_day") @db.SmallInt
+  bookAheadDays       Int      @default(1) @map("book_ahead_days") @db.SmallInt
+  checkinEarlyMinutes Int      @default(5) @map("checkin_early_minutes") @db.SmallInt
+  checkinGraceMinutes Int      @default(15) @map("checkin_grace_minutes") @db.SmallInt
+  noShowLimit         Int      @default(3) @map("no_show_limit") @db.SmallInt
+  noShowWindowDays    Int      @default(30) @map("no_show_window_days") @db.SmallInt
+  noShowBlockDays     Int      @default(7) @map("no_show_block_days") @db.SmallInt
+  /// [{ "from": "2027-01-04", "to": "2027-01-22", "maxMinutesPerDay": 240 }] — exam-period overrides.
+  examPeriods         Json     @default("[]") @map("exam_periods")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@map("library_rules")
+}
+
+enum LibraryReservationStatus {
+  BOOKED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  /// Not checked in within the grace period → seat released automatically (counts as no-show).
+  RELEASED_NO_SHOW
+}
+
+enum CheckinMethod {
+  QR
+  STAFF
+}
+
+/// Time-range booking of a resource. Overlaps are impossible: an exclusion constraint on
+/// (resource_id, tstzrange(starts_at, ends_at)) for active statuses (hand-written in the migration).
+model LibraryReservation {
+  id             String                   @id @default(uuid(7)) @db.Uuid
+  resourceId     String                   @map("resource_id") @db.Uuid
+  unitId         String                   @map("unit_id") @db.Uuid
+  userId         String                   @map("user_id") @db.Uuid
+  startsAt       DateTime                 @map("starts_at") @db.Timestamptz(3)
+  endsAt         DateTime                 @map("ends_at") @db.Timestamptz(3)
+  status         LibraryReservationStatus @default(BOOKED)
+  code           String
+  idempotencyKey String?                  @map("idempotency_key")
+  checkedInAt    DateTime?                @map("checked_in_at") @db.Timestamptz(3)
+  checkinMethod  CheckinMethod?           @map("checkin_method")
+  checkinStaffId String?                  @map("checkin_staff_id") @db.Uuid
+  releasedAt     DateTime?                @map("released_at") @db.Timestamptz(3)
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  resource LibraryResource @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, idempotencyKey])
+  @@index([unitId, startsAt])
+  @@index([userId, startsAt])
+  @@index([status, startsAt])
+  @@map("library_reservations")
 }

@@ -1,0 +1,94 @@
+import { JwtService } from '@nestjs/jwt';
+import request from 'supertest';
+import type { Role } from '../auth/auth.types';
+import { createDbTestApp, TestApp } from '../testing/app';
+import { createTestDatabase, describeDb, TestDatabase } from '../testing/db';
+
+describeDb('Panel user & role management on real PostgreSQL', () => {
+  let db: TestDatabase;
+  let t: TestApp;
+  let jwt: JwtService;
+  let unitId: string;
+  const http = () => request(t.app.getHttpServer());
+
+  async function actor(role: Role) {
+    const u = await db.prisma.user.create({ data: { role, fullName: `[ÖRNEK] ${role}` } });
+    return { id: u.id, auth: { Authorization: `Bearer ${jwt.sign({ sub: u.id, role, typ: 'staff' })}` } };
+  }
+
+  beforeAll(async () => {
+    db = await createTestDatabase();
+    t = await createDbTestApp(db.url);
+    jwt = t.app.get(JwtService);
+    unitId = (await db.prisma.unit.create({ data: { name: '[ÖRNEK] Zabıta' } })).id;
+  }, 90_000);
+
+  afterAll(async () => {
+    await t?.app.close();
+    await db?.drop();
+  });
+
+  it('admin creates staff with a one-time temporary password that works and must be changed', async () => {
+    const admin = await actor('ADMIN');
+    const res = await http()
+      .post('/api/v1/admin/staff')
+      .set(admin.auth)
+      .send({ email: 'yeni@example.org', fullName: 'Yeni Personel', role: 'STAFF', unitIds: [unitId] })
+      .expect(201);
+    const body = res.body as { id: string; temporaryPassword: string; mustChangePassword: boolean; unitIds: string[] };
+    expect(body).toMatchObject({ mustChangePassword: true, unitIds: [unitId] });
+    expect(body.temporaryPassword).toMatch(/^[a-z2-7]{4}(-[a-z2-7]{4}){3}$/);
+    await http().post('/api/v1/admin/auth/login').send({ email: 'yeni@example.org', password: body.temporaryPassword }).expect(200);
+
+    const list = await http().get('/api/v1/admin/staff').set(admin.auth).expect(200);
+    expect(JSON.stringify(list.body)).not.toContain(body.temporaryPassword);
+    expect(await db.prisma.auditLog.count({ where: { action: 'STAFF_CREATED', entityId: body.id } })).toBe(1);
+  });
+
+  it('role ceilings: ADMIN cannot create or touch admins; nobody changes their own role; non-admins get 403', async () => {
+    const admin = await actor('ADMIN');
+    const superAdmin = await actor('SUPER_ADMIN');
+    await http().post('/api/v1/admin/staff').set(admin.auth).send({ email: 'a2@example.org', fullName: 'İkinci Admin', role: 'ADMIN', unitIds: [] }).expect(403);
+    const created = await http().post('/api/v1/admin/staff').set(superAdmin.auth).send({ email: 'a3@example.org', fullName: 'Üçüncü Admin', role: 'ADMIN', unitIds: [] }).expect(201);
+    const otherAdminId = (created.body as { id: string }).id;
+    await http().post(`/api/v1/admin/staff/${otherAdminId}/reset-password`).set(admin.auth).expect(403);
+    await http().patch(`/api/v1/admin/staff/${otherAdminId}`).set(admin.auth).send({ status: 'SUSPENDED' }).expect(403);
+
+    await db.prisma.staffCredential.create({ data: { userId: superAdmin.id, email: 'sa@example.org', passwordHash: 'x', passwordChangedAt: new Date() } });
+    await http().patch(`/api/v1/admin/staff/${superAdmin.id}`).set(superAdmin.auth).send({ role: 'STAFF' }).expect(403);
+
+    const staff = await actor('STAFF');
+    await http().get('/api/v1/admin/staff').set(staff.auth).expect(403);
+    await http().get('/api/v1/admin/audit-logs').set(staff.auth).expect(403);
+  });
+
+  it('suspending or changing the role revokes panel sessions; reset-2fa forces a new setup', async () => {
+    const admin = await actor('ADMIN');
+    const res = await http().post('/api/v1/admin/staff').set(admin.auth).send({ email: 'oturum@example.org', fullName: 'Oturum Deneme', role: 'STAFF', unitIds: [] }).expect(201);
+    const id = (res.body as { id: string }).id;
+    await db.prisma.refreshToken.create({
+      data: { userId: id, familyId: '00000000-0000-7000-8000-0000000000f1', audience: 'STAFF', tokenHash: 'h1', expiresAt: new Date(Date.now() + 3600_000) },
+    });
+    await db.prisma.staffCredential.update({ where: { userId: id }, data: { totpSecretEnc: 'x', totpEnabledAt: new Date() } });
+
+    const updated = await http().patch(`/api/v1/admin/staff/${id}`).set(admin.auth).send({ role: 'UNIT_MANAGER', unitIds: [unitId] }).expect(200);
+    expect(updated.body).toMatchObject({ role: 'UNIT_MANAGER', unitIds: [unitId] });
+    expect(await db.prisma.refreshToken.count({ where: { userId: id, revokedAt: null } })).toBe(0);
+
+    const reset = await http().post(`/api/v1/admin/staff/${id}/reset-2fa`).set(admin.auth).expect(200);
+    expect(reset.body).toMatchObject({ totpEnabled: false });
+    await http().patch(`/api/v1/admin/staff/${id}`).set(admin.auth).send({ status: 'SUSPENDED' }).expect(200);
+    await http().post('/api/v1/admin/auth/login').send({ email: 'oturum@example.org', password: 'whatever-Long-1' }).expect(401);
+  });
+
+  it('audit log viewer filters and pages newest first', async () => {
+    const admin = await actor('ADMIN');
+    const page = await http().get('/api/v1/admin/audit-logs?action=STAFF_CREATED&limit=1').set(admin.auth).expect(200);
+    const body = page.body as { items: { action: string; id: string }[]; nextBefore: string | null };
+    expect(body.items).toHaveLength(1);
+    expect(body.items[0].action).toBe('STAFF_CREATED');
+    expect(body.nextBefore).toBe(body.items[0].id);
+    const next = await http().get(`/api/v1/admin/audit-logs?action=STAFF_CREATED&limit=1&before=${body.nextBefore}`).set(admin.auth).expect(200);
+    expect((next.body as { items: { id: string }[] }).items[0].id < body.items[0].id).toBe(true);
+  });
+});

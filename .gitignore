@@ -47,3 +47,6 @@ npm-debug.log*
 
 # Next.js generated
 next-env.d.ts
+
+# Written by `next dev` for AI agents; not project documentation
+apps/admin/AGENTS.md

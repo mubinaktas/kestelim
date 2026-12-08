@@ -1,0 +1,45 @@
+import { HttpStatus } from '@nestjs/common';
+import { ApiError } from '../common/api-error';
+
+/**
+ * S3-API object storage (docs/KARARLAR.md K-019). Objects are private; clients get short-lived
+ * signed URLs. Keys never contain personal data.
+ */
+export abstract class ObjectStorage {
+  abstract put(key: string, body: Buffer, contentType: string): Promise<void>;
+  abstract delete(key: string): Promise<void>;
+  /** Time-limited GET URL for a private object. */
+  abstract signedUrl(key: string, ttlSeconds: number): Promise<string>;
+}
+
+/** STORAGE_DRIVER=disabled: uploads fail politely (503) and nothing else breaks. */
+export class DisabledObjectStorage extends ObjectStorage {
+  put(): Promise<void> {
+    return Promise.reject(new ApiError('MEDIA_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE));
+  }
+  delete(): Promise<void> {
+    return Promise.resolve();
+  }
+  signedUrl(): Promise<string> {
+    return Promise.reject(new ApiError('MEDIA_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE));
+  }
+}
+
+/** Test double. */
+export class InMemoryObjectStorage extends ObjectStorage {
+  readonly objects = new Map<string, { body: Buffer; contentType: string }>();
+  failPuts = false;
+
+  put(key: string, body: Buffer, contentType: string): Promise<void> {
+    if (this.failPuts) return Promise.reject(new Error('storage down'));
+    this.objects.set(key, { body: Buffer.from(body), contentType });
+    return Promise.resolve();
+  }
+  delete(key: string): Promise<void> {
+    this.objects.delete(key);
+    return Promise.resolve();
+  }
+  signedUrl(key: string, ttlSeconds: number): Promise<string> {
+    return Promise.resolve(`memory://${key}?ttl=${ttlSeconds}`);
+  }
+}

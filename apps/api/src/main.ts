@@ -1,17 +1,17 @@
 import 'reflect-metadata';
-import { ConsoleLogger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { buildOpenApiDocument, configureApp } from './app.setup';
+import { RedactingLogger } from './common/redacting-logger';
 import type { Env } from './config/env';
 
 async function bootstrap(): Promise<void> {
   const structuredLogs = ['production', 'staging'].includes(process.env.NODE_ENV ?? '');
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    logger: new ConsoleLogger({ json: structuredLogs, colors: !structuredLogs }),
+    logger: new RedactingLogger({ json: structuredLogs, colors: !structuredLogs }),
   });
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 

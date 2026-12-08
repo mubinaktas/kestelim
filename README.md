@@ -35,14 +35,29 @@ npm run dev:admin
 ## Komutlar
 | Komut | Ne yapar |
 |---|---|
-| `npm test` | Tüm JS/TS testleri (API: birim + HTTP e2e) |
+| `npm test` | Tüm JS/TS testleri (API: birim + HTTP e2e; panel: renk kontrastı) |
+| `TEST_DATABASE_URL=postgresql://kullanici:parola@localhost:5432/postgres npm test -w apps/api` | API testleri + gerçek PostgreSQL entegrasyon testleri (`*.int.spec.ts`, suite başına geçici veritabanı; K-027) |
 | `npm run lint` | ESLint (API) |
 | `npm run typecheck` | Tip kontrolü (API, panel) |
 | `npm run build` | API ve panel derlemesi |
+| `STAFF_EMAIL=… STAFF_NAME="…" STAFF_ROLE=SUPER_ADMIN STAFF_PASSWORD=… npm run staff:create -w apps/api` | İlk panel hesabını açar (önce `build`; TOTP ilk girişte kurulur — K-030) |
 | `npm run openapi:export -w apps/api` | `packages/api-contract/openapi.json` üretir (önce `build`) |
+| `npm run complaints:sweep -w apps/api` | Şikayet SLA yükseltme + otomatik kapanış turu (önce `build`; zamanlayıcı 5 dk'da bir çağırır) |
+| `TEST_DATABASE_URL=… npm test -w apps/api` | Gerçek PostgreSQL testleri dahil (`*.int.spec.ts`) |
 | `./gradlew :composeApp:testAndroidHostTest` (apps/mobile, JDK 17) | Ortak mobil testler (JVM) |
 | `./gradlew :androidApp:assembleDebug` (apps/mobile, JDK 17) | Android debug APK |
 | `./gradlew :composeApp:iosSimulatorArm64Test` (apps/mobile, yalnızca Mac) | Ortak testler iOS simülatöründe |
+
+## Uygulamayı telefonda denemek (Android)
+Android Studio kurmadan: CI her `main` derlemesinde kurulabilir bir debug APK saklar (14 gün).
+1. GitHub → **Actions** → **CI** → en son başarılı `main` çalışması → **Artifacts** → `kestelim-android-debug-apk` indir.
+   Başka bir dalı denemek için: **Run workflow** → dalı seç; bitince aynı yerden indir.
+2. Zip'i açın, `.apk` dosyasını telefona atın, açın. Android "bilinmeyen kaynaklardan yükleme" izni ister; yalnızca bu dosya için verin.
+3. Uygulama "KESTELİM" adıyla, mağaza sürümünden ayrı (`app.kestelim.debug`) kurulur.
+
+Debug sürümü sunucu olarak emülatörün bilgisayar adresine (`10.0.2.2:3000`) bakar; gerçek telefonda sunucudan veri gelen
+ekranlar bağlantı hatası gösterir. Ekranları ve akışı görmek için yeterlidir; gerçek veriyle denemek staging sunucusu kurulunca
+(K-009) mümkün olur. iOS için TestFlight gerekir (K-022).
 
 ## Faz durumu
 Bkz. [CLAUDE.md §19](CLAUDE.md#19-faz-durumu-claude-code-her-faz-sonunda-günceller).
