@@ -43,7 +43,8 @@ enum DevicePlatform {
 
 model User {
   id             String     @id @default(uuid(7)) @db.Uuid
-  phoneE164      String     @unique @map("phone_e164")
+  /// Citizens sign in with their phone; staff may have none (they use staff_credentials).
+  phoneE164      String?    @unique @map("phone_e164")
   fullName       String?    @map("full_name")
   neighborhoodId String?    @map("neighborhood_id") @db.Uuid
   role           UserRole   @default(CITIZEN)
@@ -56,9 +57,10 @@ model User {
   updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt      DateTime?  @map("deleted_at") @db.Timestamptz(3)
 
-  neighborhood  Neighborhood?  @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
-  devices       Device[]
-  refreshTokens RefreshToken[]
+  neighborhood    Neighborhood?    @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  devices         Device[]
+  refreshTokens   RefreshToken[]
+  staffCredential StaffCredential?
 
   @@index([neighborhoodId])
   @@map("users")
@@ -103,18 +105,26 @@ model OtpRequest {
   @@map("otp_requests")
 }
 
+/// Which login a session came from. Staff sessions (panel, password + TOTP) are separate from
+/// citizen sessions (phone OTP) so a citizen login can never reach panel endpoints.
+enum TokenScope {
+  CITIZEN
+  STAFF
+}
+
 /// Opaque refresh tokens, stored as SHA-256 hashes. Rotated on every use; all tokens of a
 /// login share family_id so a replayed (stolen) token revokes the whole family (CLAUDE.md §5.3).
 model RefreshToken {
-  id        String    @id @default(uuid(7)) @db.Uuid
-  userId    String    @map("user_id") @db.Uuid
-  deviceId  String?   @map("device_id") @db.Uuid
-  familyId  String    @map("family_id") @db.Uuid
-  tokenHash String    @unique @map("token_hash")
-  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
-  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id        String     @id @default(uuid(7)) @db.Uuid
+  userId    String     @map("user_id") @db.Uuid
+  deviceId  String?    @map("device_id") @db.Uuid
+  familyId  String     @map("family_id") @db.Uuid
+  scope     TokenScope @default(CITIZEN)
+  tokenHash String     @unique @map("token_hash")
+  expiresAt DateTime   @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime?  @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
@@ -122,6 +132,31 @@ model RefreshToken {
   @@index([familyId])
   @@index([userId])
   @@map("refresh_tokens")
+}
+
+/// Panel sign-in for staff (docs/KARARLAR.md K-020): e-mail + password + mandatory TOTP.
+/// Citizens never have a row here. Secrets: password as scrypt hash, TOTP seed AES-256-GCM encrypted.
+model StaffCredential {
+  userId            String    @id @map("user_id") @db.Uuid
+  /// Lower-cased.
+  email             String    @unique
+  passwordHash      String?   @map("password_hash")
+  totpSecretEnc     String?   @map("totp_secret_enc")
+  totpEnabledAt     DateTime? @map("totp_enabled_at") @db.Timestamptz(3)
+  /// Last accepted TOTP time step; a code is never accepted twice.
+  totpLastStep      Int?      @map("totp_last_step")
+  failedAttempts    Int       @default(0) @map("failed_attempts")
+  lockedUntil       DateTime? @map("locked_until") @db.Timestamptz(3)
+  /// One-time invitation (sha256); cleared once password and TOTP are set up.
+  enrollTokenHash   String?   @unique @map("enroll_token_hash")
+  enrollExpiresAt   DateTime? @map("enroll_expires_at") @db.Timestamptz(3)
+  passwordChangedAt DateTime? @map("password_changed_at") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("staff_credentials")
 }
 
 model Neighborhood {
@@ -169,7 +204,7 @@ model Pharmacy {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  neighborhood Neighborhood?      @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  neighborhood Neighborhood?     @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
   dutyDays     PharmacyDutyDay[]
 
   @@map("pharmacies")

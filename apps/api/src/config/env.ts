@@ -35,6 +35,14 @@ export const envSchema = z
     OTP_MAX_PER_IP_PER_HOUR: z.coerce.number().int().positive().default(20),
     ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+    // Staff panel sign-in (CLAUDE.md §8.2, docs/KARARLAR.md K-020)
+    STAFF_REFRESH_TOKEN_TTL_HOURS: z.coerce.number().int().positive().max(168).default(12),
+    /** base64 of 32 random bytes; encrypts staff TOTP seeds at rest. Required outside development/test. */
+    TOTP_ENCRYPTION_KEY: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined))
+      .refine((v) => v === undefined || Buffer.from(v, 'base64').length === 32, 'must be base64 of exactly 32 bytes'),
     // Duty pharmacies (CLAUDE.md §6.5, docs/KARARLAR.md K-018)
     PHARMACY_SCRAPER_ENABLED: bool,
     PHARMACY_SOURCE_PERMISSION_REF: z
@@ -51,6 +59,13 @@ export const envSchema = z
         code: 'custom',
         path: ['SMS_PROVIDER'],
         message: 'ConsoleSmsProvider prints OTP codes to logs and is not allowed in production',
+      });
+    }
+    if ((env.NODE_ENV === 'production' || env.NODE_ENV === 'staging') && !env.TOTP_ENCRYPTION_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['TOTP_ENCRYPTION_KEY'],
+        message: 'staff two-factor seeds must be encrypted with a key from the secret manager (openssl rand -base64 32)',
       });
     }
     if (env.NODE_ENV === 'production' && env.PHARMACY_SCRAPER_ENABLED && !env.PHARMACY_SOURCE_PERMISSION_REF) {

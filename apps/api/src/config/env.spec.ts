@@ -5,6 +5,7 @@ const BASE = {
   JWT_ACCESS_SECRET: 'a'.repeat(32),
   OTP_PEPPER: 'b'.repeat(32),
 };
+const KEY = Buffer.alloc(32, 7).toString('base64');
 
 describe('validateEnv', () => {
   it('applies safe defaults', () => {
@@ -42,7 +43,18 @@ describe('validateEnv', () => {
   });
 
   it('allows the pharmacy scraper in staging without a permission reference', () => {
-    expect(validateEnv({ ...BASE, NODE_ENV: 'staging', PHARMACY_SCRAPER_ENABLED: 'true' }).PHARMACY_SCRAPER_ENABLED).toBe(true);
+    const staging = { ...BASE, NODE_ENV: 'staging', PHARMACY_SCRAPER_ENABLED: 'true', TOTP_ENCRYPTION_KEY: KEY };
+    expect(validateEnv(staging).PHARMACY_SCRAPER_ENABLED).toBe(true);
+  });
+
+  it('requires a 32-byte TOTP encryption key outside development and test', () => {
+    expect(validateEnv(BASE).TOTP_ENCRYPTION_KEY).toBeUndefined();
+    expect(validateEnv(BASE).STAFF_REFRESH_TOKEN_TTL_HOURS).toBe(12);
+    expect(() => validateEnv({ ...BASE, NODE_ENV: 'staging' })).toThrow(/TOTP_ENCRYPTION_KEY/);
+    expect(() => validateEnv({ ...BASE, TOTP_ENCRYPTION_KEY: Buffer.alloc(16).toString('base64') })).toThrow(
+      /32 bytes/,
+    );
+    expect(validateEnv({ ...BASE, NODE_ENV: 'staging', TOTP_ENCRYPTION_KEY: KEY }).TOTP_ENCRYPTION_KEY).toBe(KEY);
   });
 
   it('parses CORS origins', () => {

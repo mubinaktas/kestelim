@@ -36,7 +36,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
           ? 'VALIDATION_FAILED'
           : status === HttpStatus.NOT_FOUND
             ? 'NOT_FOUND'
-            : 'INTERNAL_ERROR';
+            : status === HttpStatus.UNAUTHORIZED
+              ? 'UNAUTHENTICATED'
+              : status === HttpStatus.FORBIDDEN
+                ? 'FORBIDDEN'
+                : 'INTERNAL_ERROR';
       body = { code, message: ERROR_MESSAGES_TR[code], requestId };
       if (code === 'VALIDATION_FAILED') {
         const response = exception.getResponse();

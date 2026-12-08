@@ -1,4 +1,4 @@
-import type { AuthUser, DeviceInfo } from './auth.types';
+import type { AuthUser, DeviceInfo, TokenScope } from './auth.types';
 
 // Abstract classes double as Nest DI tokens; Prisma implementations live in ./prisma,
 // in-memory ones (for unit tests) in ./testing.
@@ -37,6 +37,7 @@ export interface RefreshTokenRecord {
   userId: string;
   deviceId: string | null;
   familyId: string;
+  scope: TokenScope;
   tokenHash: string;
   expiresAt: Date;
   revokedAt: Date | null;
@@ -48,6 +49,7 @@ export abstract class RefreshTokenRepository {
     userId: string;
     deviceId: string | null;
     familyId: string;
+    scope: TokenScope;
     tokenHash: string;
     expiresAt: Date;
   }): Promise<RefreshTokenRecord>;
@@ -56,6 +58,8 @@ export abstract class RefreshTokenRepository {
   abstract revokeIfActive(id: string, at: Date): Promise<boolean>;
   /** Revokes all still-active tokens of the family; returns how many were revoked. */
   abstract revokeFamily(familyId: string, at: Date): Promise<number>;
+  /** Revokes every active token of the user in the scope (e.g. after a staff credential reset). */
+  abstract revokeAllForUser(userId: string, scope: TokenScope, at: Date): Promise<number>;
 }
 
 export abstract class UserRepository {

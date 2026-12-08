@@ -11,6 +11,17 @@ export const USER_ROLES = [
 ] as const;
 export type Role = (typeof USER_ROLES)[number];
 
+/** Roles that sign in to the staff panel (everyone except citizens). */
+export const STAFF_ROLES = USER_ROLES.filter((r): r is Exclude<Role, 'CITIZEN'> => r !== 'CITIZEN');
+export type StaffRole = (typeof STAFF_ROLES)[number];
+
+export function isStaffRole(role: Role): role is StaffRole {
+  return role !== 'CITIZEN';
+}
+
+/** Which door a session came through: the citizen app (phone OTP) or the staff panel (password + TOTP). */
+export type TokenScope = 'CITIZEN' | 'STAFF';
+
 export type AccountStatus = 'ACTIVE' | 'SUSPENDED' | 'DELETED';
 export type Platform = 'ANDROID' | 'IOS' | 'WEB';
 
@@ -37,6 +48,8 @@ export interface AuthConfig {
   otpMaxPerIpPerHour: number;
   accessTokenTtlSeconds: number;
   refreshTokenTtlDays: number;
+  /** Staff sessions are shorter: one working day by default. */
+  staffRefreshTokenTtlHours: number;
 }
 
 export const AUTH_CONFIG = Symbol('AUTH_CONFIG');
@@ -53,6 +66,8 @@ export interface TokenPair {
 export interface AccessTokenClaims {
   sub: string;
   role: Role;
+  /** Session scope; guards must check it so a citizen session never reaches the staff panel. */
+  scp: 'citizen' | 'staff';
   /** device id */
   did?: string;
 }

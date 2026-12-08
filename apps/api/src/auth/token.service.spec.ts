@@ -39,6 +39,7 @@ describe('TokenService', () => {
     expect(claims.sub).toBe(user.id);
     expect(claims.role).toBe('CITIZEN');
     expect(claims.did).toBe('device-1');
+    expect(claims.scp).toBe('citizen');
     expect(claims.exp - claims.iat).toBe(900);
     expect(pair.accessTokenExpiresIn).toBe(900);
 
@@ -102,5 +103,55 @@ describe('TokenService', () => {
     await service.revoke(pair.refreshToken);
     expect(repo.rows[0].revokedAt).not.toBeNull();
     await expect(service.revoke('unknown-token-unknown-token')).resolves.toBeUndefined();
+  });
+
+  it('keeps citizen and staff sessions apart', async () => {
+    const { service, user, users, repo } = await setup();
+    users.users.get(user.id)!.role = 'CONTENT_EDITOR';
+    const staff = await service.issue({ ...user, role: 'CONTENT_EDITOR' }, null, 'STAFF');
+    const citizen = await service.issue(user, null);
+
+    expect((await service.verifyAccessToken(staff.accessToken)).scp).toBe('staff');
+    expect(new Date(staff.refreshTokenExpiresAt).getTime() - Date.parse('2026-12-07T09:00:00.000Z')).toBe(12 * 3600 * 1000);
+    expect(repo.rows[0].scope).toBe('STAFF');
+
+    // Each refresh token only works at its own door; a wrong door does not revoke anything.
+    await expectCode(service.rotate(staff.refreshToken), 'REFRESH_INVALID');
+    await expectCode(service.rotate(citizen.refreshToken, 'STAFF'), 'REFRESH_INVALID');
+    await service.revoke(staff.refreshToken);
+    expect(repo.rows.every((r) => r.revokedAt === null)).toBe(true);
+
+    const rotated = await service.rotate(staff.refreshToken, 'STAFF');
+    expect((await service.verifyAccessToken(rotated.accessToken)).scp).toBe('staff');
+  });
+
+  it('ends a staff session when the person is no longer staff', async () => {
+    const { service, user, users } = await setup();
+    users.users.get(user.id)!.role = 'STAFF';
+    const pair = await service.issue({ ...user, role: 'STAFF' }, null, 'STAFF');
+    users.users.get(user.id)!.role = 'CITIZEN';
+    await expectCode(service.rotate(pair.refreshToken, 'STAFF'), 'REFRESH_INVALID');
+  });
+
+  it('rejects forged or foreign access tokens', async () => {
+    const { service, user } = await setup();
+    const pair = await service.issue(user, null);
+    await expect(service.verifyAccessToken(pair.accessToken)).resolves.toMatchObject({ sub: user.id });
+    const foreign = await new JwtService({ secret: 'another-secret-another-secret-000002' }).signAsync({
+      sub: user.id,
+      role: 'SUPER_ADMIN',
+      scp: 'staff',
+    });
+    await expectCode(service.verifyAccessToken(foreign), 'UNAUTHENTICATED');
+    await expectCode(service.verifyAccessToken('not-a-jwt'), 'UNAUTHENTICATED');
+  });
+
+  it('revokes every staff session of a user at once', async () => {
+    const { service, user, repo } = await setup();
+    await service.issue(user, null, 'STAFF');
+    await service.issue(user, null, 'STAFF');
+    await service.issue(user, null);
+    expect(await service.revokeAllSessions(user.id, 'STAFF')).toBe(2);
+    expect(repo.rows.filter((r) => r.revokedAt === null).map((r) => r.scope)).toEqual(['CITIZEN']);
   });
 });

@@ -8,7 +8,7 @@ import {
   RefreshTokenRepository,
   UserRepository,
 } from '../auth.repositories';
-import { AuthConfig, AuthUser, DeviceInfo } from '../auth.types';
+import { AuthConfig, AuthUser, DeviceInfo, TokenScope } from '../auth.types';
 
 /** Test doubles mirroring the atomic semantics of the Prisma repositories. */
 
@@ -92,6 +92,7 @@ export class InMemoryRefreshTokenRepository extends RefreshTokenRepository {
     userId: string;
     deviceId: string | null;
     familyId: string;
+    scope: TokenScope;
     tokenHash: string;
     expiresAt: Date;
   }): Promise<RefreshTokenRecord> {
@@ -122,10 +123,21 @@ export class InMemoryRefreshTokenRepository extends RefreshTokenRepository {
     }
     return Promise.resolve(n);
   }
+
+  revokeAllForUser(userId: string, scope: TokenScope, at: Date): Promise<number> {
+    let n = 0;
+    for (const r of this.rows) {
+      if (r.userId === userId && r.scope === scope && !r.revokedAt) {
+        r.revokedAt = at;
+        n += 1;
+      }
+    }
+    return Promise.resolve(n);
+  }
 }
 
 export class InMemoryUserRepository extends UserRepository {
-  readonly users = new Map<string, AuthUser & { phoneE164: string; lastLoginAt: Date | null }>();
+  readonly users = new Map<string, AuthUser & { phoneE164: string | null; lastLoginAt: Date | null }>();
   readonly devices: (DeviceInfo & { id: string; userId: string })[] = [];
 
   findOrCreateByPhone(phoneE164: string): Promise<{ user: AuthUser; created: boolean }> {
@@ -199,4 +211,5 @@ export const TEST_AUTH_CONFIG: AuthConfig = {
   otpMaxPerIpPerHour: 20,
   accessTokenTtlSeconds: 900,
   refreshTokenTtlDays: 30,
+  staffRefreshTokenTtlHours: 12,
 };

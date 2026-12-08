@@ -5,9 +5,10 @@ import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { generateOpaqueToken, sha256Hex } from '../common/crypto';
 import { RefreshTokenRepository, UserRepository } from './auth.repositories';
-import { AccessTokenClaims, AUTH_CONFIG, AuthConfig, AuthUser, TokenPair } from './auth.types';
+import { AccessTokenClaims, AUTH_CONFIG, AuthConfig, AuthUser, isStaffRole, TokenPair, TokenScope } from './auth.types';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
 
 /**
  * Short-lived JWT access tokens + opaque, rotating refresh tokens (CLAUDE.md §5.3).
@@ -26,17 +27,30 @@ export class TokenService {
     @Inject(AUTH_CONFIG) private readonly config: AuthConfig,
   ) {}
 
-  async issue(user: AuthUser, deviceId: string | null, familyId: string = randomUUID()): Promise<TokenPair> {
+  async issue(
+    user: AuthUser,
+    deviceId: string | null,
+    scope: TokenScope = 'CITIZEN',
+    familyId: string = randomUUID(),
+  ): Promise<TokenPair> {
     const now = this.clock.now();
-    const claims: AccessTokenClaims = { sub: user.id, role: user.role, ...(deviceId ? { did: deviceId } : {}) };
+    const claims: AccessTokenClaims = {
+      sub: user.id,
+      role: user.role,
+      scp: scope === 'STAFF' ? 'staff' : 'citizen',
+      ...(deviceId ? { did: deviceId } : {}),
+    };
     const accessToken = await this.jwt.signAsync(claims, { expiresIn: this.config.accessTokenTtlSeconds });
 
     const refreshToken = generateOpaqueToken();
-    const expiresAt = new Date(now.getTime() + this.config.refreshTokenTtlDays * DAY_MS);
+    const ttlMs =
+      scope === 'STAFF' ? this.config.staffRefreshTokenTtlHours * HOUR_MS : this.config.refreshTokenTtlDays * DAY_MS;
+    const expiresAt = new Date(now.getTime() + ttlMs);
     await this.refreshTokens.create({
       userId: user.id,
       deviceId,
       familyId,
+      scope,
       tokenHash: sha256Hex(refreshToken),
       expiresAt,
     });
@@ -49,10 +63,27 @@ export class TokenService {
     };
   }
 
-  async rotate(rawRefreshToken: string): Promise<TokenPair> {
+  /** Verifies signature, issuer and expiry; throws UNAUTHENTICATED otherwise. Scope checks are the guard's job. */
+  async verifyAccessToken(token: string): Promise<AccessTokenClaims> {
+    try {
+      const claims = await this.jwt.verifyAsync<AccessTokenClaims>(token);
+      if (typeof claims.sub !== 'string' || (claims.scp !== 'citizen' && claims.scp !== 'staff')) {
+        throw new Error('malformed claims');
+      }
+      return claims;
+    } catch {
+      throw new ApiError('UNAUTHENTICATED', HttpStatus.UNAUTHORIZED);
+    }
+  }
+
+  /**
+   * `scope` is the door the token is presented at: a staff refresh token is not accepted by the
+   * citizen endpoint and vice versa.
+   */
+  async rotate(rawRefreshToken: string, scope: TokenScope = 'CITIZEN'): Promise<TokenPair> {
     const now = this.clock.now();
     const record = await this.refreshTokens.findByHash(sha256Hex(rawRefreshToken));
-    if (!record) throw new ApiError('REFRESH_INVALID', HttpStatus.UNAUTHORIZED);
+    if (!record || record.scope !== scope) throw new ApiError('REFRESH_INVALID', HttpStatus.UNAUTHORIZED);
 
     if (record.revokedAt) {
       const revoked = await this.refreshTokens.revokeFamily(record.familyId, now);
@@ -70,17 +101,22 @@ export class TokenService {
     }
 
     const user = await this.users.findById(record.userId);
-    if (!user || user.status !== 'ACTIVE') {
+    if (!user || user.status !== 'ACTIVE' || (scope === 'STAFF' && !isStaffRole(user.role))) {
       await this.refreshTokens.revokeFamily(record.familyId, now);
       throw new ApiError('REFRESH_INVALID', HttpStatus.UNAUTHORIZED);
     }
 
-    return this.issue(user, record.deviceId, record.familyId);
+    return this.issue(user, record.deviceId, scope, record.familyId);
   }
 
-  /** Logout: revokes the token's whole family. Silent if the token is unknown. */
-  async revoke(rawRefreshToken: string): Promise<void> {
+  /** Logout: revokes the token's whole family. Silent if the token is unknown or from the other scope. */
+  async revoke(rawRefreshToken: string, scope: TokenScope = 'CITIZEN'): Promise<void> {
     const record = await this.refreshTokens.findByHash(sha256Hex(rawRefreshToken));
-    if (record) await this.refreshTokens.revokeFamily(record.familyId, this.clock.now());
+    if (record?.scope === scope) await this.refreshTokens.revokeFamily(record.familyId, this.clock.now());
+  }
+
+  /** Ends every session of the user in the scope (credential reset, account suspension). */
+  revokeAllSessions(userId: string, scope: TokenScope): Promise<number> {
+    return this.refreshTokens.revokeAllForUser(userId, scope, this.clock.now());
   }
 }
