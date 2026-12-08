@@ -126,3 +126,39 @@ class NetworkComplaintRepositoryTest {
         assertNull(secure.getString("complaint_outbox"))
     }
 }
+
+class ComplaintSimilarApiTest {
+    @Test
+    fun similarSendsCategoryAndCoordinatesAndSupportPosts() = runTest {
+        val requests = mutableListOf<io.ktor.client.request.HttpRequestData>()
+        val tokens = SecureTokenStore(InMemoryKeyValueStore()).apply { save(StoredTokens("a", "r")) }
+        val engine = MockEngine { request ->
+            requests += request
+            val body = if (request.url.encodedPath.endsWith("/support")) {
+                """{"supportCount":5,"alreadySupported":true}"""
+            } else {
+                """{"items":[{"id":"s1","categoryName":"[ÖRNEK] Aydınlatma","status":"RECEIVED","distanceMeters":120,"supportCount":4,"createdAt":"2026-12-07T07:00:00.000Z","supportedByMe":false}]}"""
+            }
+            respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        val http = createHttpClient(engine, "https://api.test/")
+        val clock = FakeClock(instant("2026-12-08T07:00:00Z"))
+        val repo = NetworkComplaintRepository(
+            ComplaintApi(http, AuthorizedClient(http, AuthApi(http), tokens)),
+            ComplaintOutbox(InMemoryKeyValueStore()),
+            JsonCache(InMemoryKeyValueStore(), clock),
+            clock,
+        )
+
+        val similar = assertIs<app.kestelim.data.remote.ApiResult.Success<List<SimilarComplaintDto>>>(repo.similar("cat1", 40.2, 29.2))
+        val support = assertIs<app.kestelim.data.remote.ApiResult.Success<SupportResultDto>>(repo.support("s1"))
+
+        assertEquals(120, similar.value.single().distanceMeters)
+        assertEquals("/api/v1/complaints/similar", requests[0].url.encodedPath)
+        assertEquals("cat1", requests[0].url.parameters["categoryId"])
+        assertEquals("40.2", requests[0].url.parameters["lat"])
+        assertEquals(io.ktor.http.HttpMethod.Post, requests[1].method)
+        assertEquals("/api/v1/complaints/s1/support", requests[1].url.encodedPath)
+        assertTrue(support.value.alreadySupported)
+    }
+}

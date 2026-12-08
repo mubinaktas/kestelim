@@ -14,6 +14,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.LocationOn
+import app.kestelim.core.location.LocationResult
+import app.kestelim.core.location.rememberLocationProvider
+import app.kestelim.resources.complaint_location_add
+import app.kestelim.resources.complaint_location_added
+import app.kestelim.resources.complaint_location_denied
+import app.kestelim.resources.complaint_location_remove
+import app.kestelim.resources.complaint_location_unavailable
+import app.kestelim.resources.complaint_similar_body
+import app.kestelim.resources.complaint_similar_count
+import app.kestelim.resources.complaint_similar_distance
+import app.kestelim.resources.complaint_similar_support
+import app.kestelim.resources.complaint_similar_supported
+import app.kestelim.resources.complaint_similar_title
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -242,6 +256,8 @@ private fun Form(state: ComplaintFormUiState, viewModel: ComplaintFormViewModel,
         minLines = 2,
         modifier = Modifier.fillMaxWidth(),
     )
+    LocationSection(state, viewModel)
+    SimilarSection(state, viewModel)
     state.problem?.let { problem ->
         val text = when (problem) {
             ComplaintProblem.REDIRECTED -> stringResource(Res.string.complaint_problem_redirected)
@@ -306,5 +322,62 @@ private fun Redirect(category: CategoryDto) {
             onClick = { runCatching { uriHandler.openUri(ExternalLinks.tel(phone)) } },
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+/** Optional pin from the phone's location, only on request (CLAUDE.md §6.4, §10.1). */
+@Composable
+private fun LocationSection(state: ComplaintFormUiState, viewModel: ComplaintFormViewModel) {
+    val provider = rememberLocationProvider()
+    if (state.location != null) {
+        InfoBanner(
+            title = stringResource(Res.string.complaint_location_added),
+            tone = StatusTone.SUCCESS,
+            actionLabel = stringResource(Res.string.complaint_location_remove),
+            onAction = viewModel::clearLocation,
+        )
+    } else {
+        SecondaryButton(
+            text = stringResource(Res.string.complaint_location_add),
+            icon = Icons.Filled.LocationOn,
+            onClick = { viewModel.useLocation(provider) },
+            enabled = !state.isLocating,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (state.isLocating) LoadingState(Modifier.heightIn(max = Sizes.buttonHeight))
+        when (state.locationResult) {
+            LocationResult.Denied -> InfoBanner(title = stringResource(Res.string.complaint_location_denied), tone = StatusTone.INFO)
+            LocationResult.Unavailable -> InfoBanner(title = stringResource(Res.string.complaint_location_unavailable), tone = StatusTone.INFO)
+            else -> Unit
+        }
+    }
+}
+
+/** "Benzer bir bildirim var, sen de 'Ben de yaşıyorum' diyebilirsin" (CLAUDE.md §6.4). */
+@Composable
+private fun SimilarSection(state: ComplaintFormUiState, viewModel: ComplaintFormViewModel) {
+    if (state.similar.isEmpty()) return
+    SectionHeader(stringResource(Res.string.complaint_similar_title))
+    Text(stringResource(Res.string.complaint_similar_body), style = MaterialTheme.typography.bodyMedium)
+    state.supportError?.let { InfoBanner(title = apiErrorMessage(it), tone = StatusTone.ERROR) }
+    state.similar.forEach { c ->
+        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                ComplaintStatus.from(c.status)?.let { StatusBadge(stringResource(it.label), it.tone) }
+                Text(c.categoryName, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Res.string.complaint_similar_distance, c.distanceMeters), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(Res.string.complaint_similar_count, c.supportCount), style = MaterialTheme.typography.bodyMedium)
+                if (c.supportedByMe) {
+                    StatusBadge(stringResource(Res.string.complaint_similar_supported), StatusTone.SUCCESS)
+                } else {
+                    PrimaryButton(
+                        text = stringResource(Res.string.complaint_similar_support),
+                        onClick = { viewModel.support(c.id) },
+                        enabled = state.supportingId == null,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
     }
 }

@@ -5,7 +5,12 @@ import androidx.lifecycle.viewModelScope
 import app.kestelim.data.complaint.CategoryDto
 import app.kestelim.data.complaint.ComplaintRepository
 import app.kestelim.data.complaint.CreateComplaintBody
+import app.kestelim.data.complaint.SimilarComplaintDto
 import app.kestelim.data.complaint.SubmitOutcome
+import app.kestelim.core.location.GeoPoint
+import app.kestelim.core.location.LocationProvider
+import app.kestelim.core.location.LocationResult
+import app.kestelim.data.remote.ApiResult
 import app.kestelim.data.remote.ApiError
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -53,6 +58,14 @@ data class ComplaintFormUiState(
     val title: String = "",
     val description: String = "",
     val addressText: String = "",
+    /** Set only after the user tapped "Konumumu ekle" (K-065). */
+    val location: GeoPoint? = null,
+    val isLocating: Boolean = false,
+    val locationResult: LocationResult? = null,
+    /** Open complaints of the same topic nearby: "Ben de yaşıyorum" instead of a duplicate (CLAUDE.md §6.4). */
+    val similar: List<SimilarComplaintDto> = emptyList(),
+    val supportingId: String? = null,
+    val supportError: ApiError? = null,
     val showErrors: Boolean = false,
     val isSubmitting: Boolean = false,
     val problem: ComplaintProblem? = null,
@@ -100,7 +113,62 @@ class ComplaintFormViewModel(
     }
 
     fun setKind(kind: ComplaintKind) = _state.update { it.copy(kind = kind) }
-    fun selectCategory(category: CategoryDto) = _state.update { it.copy(category = category, problem = null) }
+    fun selectCategory(category: CategoryDto) {
+        _state.update { it.copy(category = category, problem = null, similar = emptyList()) }
+        refreshSimilar()
+    }
+
+    /** One position on request; denial or no fix leaves the form usable with the address field. */
+    fun useLocation(provider: LocationProvider) {
+        if (_state.value.isLocating) return
+        _state.update { it.copy(isLocating = true, locationResult = null) }
+        viewModelScope.launch {
+            val result = provider.current()
+            _state.update {
+                it.copy(
+                    isLocating = false,
+                    locationResult = result,
+                    location = (result as? LocationResult.Found)?.point ?: it.location,
+                )
+            }
+            refreshSimilar()
+        }
+    }
+
+    fun clearLocation() = _state.update { it.copy(location = null, locationResult = null, similar = emptyList()) }
+
+    /** Best effort: without login or network the list simply stays empty. */
+    private fun refreshSimilar() {
+        val s = _state.value
+        val category = s.category ?: return
+        val point = s.location ?: return
+        if (s.isRedirected) return
+        viewModelScope.launch {
+            val r = repository.similar(category.id, point.lat, point.lng)
+            if (r is ApiResult.Success && _state.value.category?.id == category.id && _state.value.location == point) {
+                _state.update { it.copy(similar = r.value) }
+            }
+        }
+    }
+
+    fun support(id: String) {
+        val s = _state.value
+        if (s.supportingId != null || s.similar.none { it.id == id && !it.supportedByMe }) return
+        _state.update { it.copy(supportingId = id, supportError = null) }
+        viewModelScope.launch {
+            when (val r = repository.support(id)) {
+                is ApiResult.Success -> _state.update { st ->
+                    st.copy(
+                        supportingId = null,
+                        similar = st.similar.map { c ->
+                            if (c.id == id) c.copy(supportCount = r.value.supportCount, supportedByMe = true) else c
+                        },
+                    )
+                }
+                is ApiResult.Failure -> _state.update { it.copy(supportingId = null, supportError = r.error) }
+            }
+        }
+    }
     fun onTitle(value: String) = _state.update { it.copy(title = value.take(ComplaintRules.TITLE.last)) }
     fun onDescription(value: String) = _state.update { it.copy(description = value.take(ComplaintRules.DESCRIPTION.last)) }
     fun onAddress(value: String) = _state.update { it.copy(addressText = value.take(ComplaintRules.ADDRESS_MAX)) }
@@ -120,6 +188,8 @@ class ComplaintFormViewModel(
             title = s.title.trim(),
             description = s.description.trim(),
             addressText = s.addressText.trim().ifEmpty { null },
+            lat = s.location?.lat,
+            lng = s.location?.lng,
         )
         _state.update { it.copy(isSubmitting = true, problem = null, problemError = null) }
         viewModelScope.launch {

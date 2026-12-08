@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only when the user taps "Konumumu ekle"; no background location (CLAUDE.md §10.1, K-065) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <!-- allowBackup=false: tokens and personal data never leave the device via backups (CLAUDE.md §10.2) -->
     <application

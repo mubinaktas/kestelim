@@ -263,6 +263,17 @@
     <string name="complaint_description_invalid">Lütfen en az 10 karakterlik bir açıklama yazın.</string>
     <string name="complaint_address_label">Adres veya yer tarifi (isteğe bağlı)</string>
     <string name="complaint_send">Gönder</string>
+    <string name="complaint_location_add">Konumumu ekle</string>
+    <string name="complaint_location_added">Bulunduğunuz yer bildirime eklendi</string>
+    <string name="complaint_location_remove">Konumu kaldır</string>
+    <string name="complaint_location_denied">Konum izni verilmedi. Adres veya yer tarifi yazarak devam edebilirsiniz.</string>
+    <string name="complaint_location_unavailable">Konum şu an alınamadı. Konum servisini açıp tekrar deneyebilir ya da adres yazabilirsiniz.</string>
+    <string name="complaint_similar_title">Yakında benzer bildirimler var</string>
+    <string name="complaint_similar_body">Aynı sorun zaten bildirilmiş olabilir. “Ben de yaşıyorum” derseniz bildirimin önceliği artar; isterseniz kendi bildiriminizi de gönderebilirsiniz.</string>
+    <string name="complaint_similar_distance">Yaklaşık %1$d metre uzakta</string>
+    <string name="complaint_similar_count">%1$d kişi bu sorunu yaşadığını belirtti</string>
+    <string name="complaint_similar_support">Ben de yaşıyorum</string>
+    <string name="complaint_similar_supported">Siz de desteklediniz</string>
     <string name="complaint_sent_title">Bildiriminiz alındı</string>
     <string name="complaint_sent_body">Takip numaranız: %1$s. Gelişmeleri Şikayet sekmesinden izleyebilirsiniz.</string>
     <string name="complaint_queued_title">İnternet yok, bildiriminiz telefonda saklandı</string>

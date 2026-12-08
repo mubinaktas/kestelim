@@ -35,6 +35,8 @@ interface ComplaintRepository {
     /** Retries waiting submissions in order; stops at the first network failure. */
     suspend fun flushPending(): FlushResult
     suspend fun mine(page: Int): ApiResult<ComplaintPageDto>
+    suspend fun similar(categoryId: String, lat: Double, lng: Double): ApiResult<List<SimilarComplaintDto>>
+    suspend fun support(id: String): ApiResult<SupportResultDto>
     suspend fun detail(trackingNo: String): ApiResult<ComplaintDetailDto>
     suspend fun comment(id: String, text: String): ApiResult<ComplaintDetailDto>
     suspend fun rate(id: String, score: Int, note: String?): ApiResult<ComplaintDetailDto>
@@ -89,6 +91,8 @@ class NetworkComplaintRepository(
     }
 
     override suspend fun mine(page: Int) = apiCall { api.mine(page, PAGE_SIZE) }
+    override suspend fun similar(categoryId: String, lat: Double, lng: Double) = apiCall { api.similar(categoryId, lat, lng).items }
+    override suspend fun support(id: String) = apiCall { api.support(id) }
     override suspend fun detail(trackingNo: String) = apiCall { api.detail(trackingNo) }
     override suspend fun comment(id: String, text: String) = apiCall { api.comment(id, text.trim()) }
     override suspend fun rate(id: String, score: Int, note: String?) = apiCall { api.rate(id, score, note?.trim()?.ifEmpty { null }) }

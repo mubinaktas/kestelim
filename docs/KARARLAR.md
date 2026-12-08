@@ -47,6 +47,7 @@
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
+| K-065 | 2026-12-08 | Mobil konum: yalnızca istenince tek seferlik, izin ilk kullanımda | 🟡 |
 
 ---
 
@@ -521,3 +522,15 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-065 — Mobil konum: yalnızca istenince, tek seferlik 🟡
+CLAUDE.md §10.1 (konum yalnızca onayla ve kullanım anında) uygulanışı:
+- Konum yalnızca kullanıcı bir düğmeye bastığında (şimdilik şikayet formundaki "Konumumu ekle") **tek bir kez** alınır.
+  İşletim sistemi izni de ilk bu anda sorulur; uygulama açılışında izin istenmez. Arka planda konum yok
+  (Android'de `ACCESS_BACKGROUND_LOCATION` yok; iOS'ta yalnızca "Kullanırken", `NSLocationWhenInUseUsageDescription`).
+- Android'de yaklaşık konum izni yeterlidir (kullanıcı "yaklaşık" seçerse de çalışır); hassas izin verilirse daha iyi konum kullanılır.
+  `LocationManagerCompat.getCurrentLocation`, 15 sn zaman aşımı, olmazsa son bilinen konum. Google Play Services bağımlılığı yok.
+- İzin reddedilir ya da konum alınamazsa form çalışmaya devam eder; adres/yer tarifi alanı yeterlidir. Kullanıcı konumu kaldırabilir.
+- Konum + konu seçilince, girişli kullanıcıya yakındaki benzer açık bildirimler (`GET /complaints/similar`, K-043) gösterilir ve
+  "Ben de yaşıyorum" denebilir. Bu sorgu başarısız olursa sessizce atlanır (form engellenmez).
+- Açık rıza metni (bildirim/konum/fotoğraf) hukuki incelemeyle ayrı metin olarak eklenecek (docs/KVKK/aydinlatma-metni.md, `TODO`).

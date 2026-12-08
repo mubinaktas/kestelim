@@ -10,7 +10,12 @@ import app.kestelim.data.complaint.ComplaintRepository
 import app.kestelim.data.complaint.CreateComplaintBody
 import app.kestelim.data.complaint.FlushResult
 import app.kestelim.data.complaint.PendingComplaint
+import app.kestelim.data.complaint.SimilarComplaintDto
 import app.kestelim.data.complaint.SubmitOutcome
+import app.kestelim.data.complaint.SupportResultDto
+import app.kestelim.core.location.GeoPoint
+import app.kestelim.core.location.LocationProvider
+import app.kestelim.core.location.LocationResult
 import app.kestelim.data.complaint.detailJson
 import app.kestelim.data.network.ApiJson
 import app.kestelim.data.remote.ApiError
@@ -54,6 +59,13 @@ internal open class FakeComplaintRepository : ComplaintRepository {
         outbox.removeAll { it.rejectedCode == null }
         return FlushResult(sent, outbox.size)
     }
+    var similarItems: List<SimilarComplaintDto> = emptyList()
+    val similarQueries = mutableListOf<Triple<String, Double, Double>>()
+    override suspend fun similar(categoryId: String, lat: Double, lng: Double): ApiResult<List<SimilarComplaintDto>> {
+        similarQueries += Triple(categoryId, lat, lng)
+        return ApiResult.Success(similarItems)
+    }
+    override suspend fun support(id: String): ApiResult<SupportResultDto> = ApiResult.Success(SupportResultDto(supportCount = 4, alreadySupported = false))
     override suspend fun mine(page: Int): ApiResult<ComplaintPageDto> = ApiResult.Success(ComplaintPageDto(emptyList(), 0, 1, 20))
     override suspend fun detail(trackingNo: String): ApiResult<ComplaintDetailDto> = ApiResult.Success(detailDto(trackingNo))
     override suspend fun comment(id: String, text: String): ApiResult<ComplaintDetailDto> = ApiResult.Success(detailDto())
@@ -138,6 +150,52 @@ class ComplaintFormViewModelTest {
         repo.outcome = SubmitOutcome.Sent(detailDto())
         vm.submit()
         assertEquals(listOf("key-1", "key-2"), repo.submissions.map { it.second })
+    }
+
+    @Test
+    fun locationIsSentAndNearbySimilarComplaintsAreShown() {
+        repo.similarItems = listOf(SimilarComplaintDto("s1", "[ÖRNEK] Aydınlatma", "IN_PROGRESS", 120, 3, "2026-12-07T07:00:00.000Z"))
+        fill()
+        vm.useLocation { LocationResult.Found(GeoPoint(40.2, 29.2)) }
+
+        assertEquals(listOf(Triple("cat1", 40.2, 29.2)), repo.similarQueries)
+        assertEquals("s1", vm.state.value.similar.single().id)
+
+        vm.support("s1")
+        val supported = vm.state.value.similar.single()
+        assertTrue(supported.supportedByMe)
+        assertEquals(4, supported.supportCount)
+
+        vm.submit()
+        val body = repo.submissions.single().first
+        assertEquals(40.2, body.lat)
+        assertEquals(29.2, body.lng)
+    }
+
+    @Test
+    fun deniedLocationKeepsTheFormUsableWithoutCoordinates() {
+        fill()
+        vm.useLocation(LocationProvider { LocationResult.Denied })
+
+        assertEquals(LocationResult.Denied, vm.state.value.locationResult)
+        assertEquals(null, vm.state.value.location)
+        assertTrue(repo.similarQueries.isEmpty())
+
+        vm.submit()
+        assertEquals(null, repo.submissions.single().first.lat)
+    }
+
+    @Test
+    fun removingTheLocationClearsSimilarSuggestions() {
+        repo.similarItems = listOf(SimilarComplaintDto("s1", "[ÖRNEK] Aydınlatma", "RECEIVED", 40, 0, "2026-12-07T07:00:00.000Z"))
+        fill()
+        vm.useLocation { LocationResult.Found(GeoPoint(40.2, 29.2)) }
+        assertEquals(1, vm.state.value.similar.size)
+
+        vm.clearLocation()
+
+        assertTrue(vm.state.value.similar.isEmpty())
+        assertEquals(null, vm.state.value.location)
     }
 }
 
