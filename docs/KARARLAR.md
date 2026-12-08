@@ -290,3 +290,14 @@ gerektiğinde nöbeti devralır. (Bu dosyadaki K-040…K-049 aralığı başka b
   satırı **aynı veritabanı işleminde** yazılır: kayıtsız düzeltme olmaz ve kayıtta önceki/sonraki değer ile devralınan kaynak
   nöbeti bulunur (istek gövdesi bunu söylemez). Telefon numaraları `AuditService` ile aynı kuralla maskelenir.
 - Elle değişiklik herkese açık listedeki "veri tarihi"ni günceller; uygulama en geç 5 dk (önbellek) sonra görür.
+### K-040 — Uygulama yapılandırması (`app_config`) ✅
+- Numara aralığı: bu ajanın kararları K-040'tan başlar (paralel PR'larda K-026…K-039 çakışmasın diye).
+- `app_config` anahtarları (JSON değer): `min_version_android`, `min_version_ios`, `latest_version_android`, `latest_version_ios`
+  (`"MAJOR.MINOR.PATCH"`), `maintenance` (`{ "enabled": true, "message": "…" }`). Özellik bayrakları `feature_flags` tablosundan
+  `{ anahtar: açık/kapalı }` olarak döner; `payload` istemciye gitmez.
+- **Bozuk değer istemciyi kilitlemez:** biçimi yanlış bir anahtar yok sayılır ve log'a uyarı düşer. Gerekçe: tek bir yazım hatası
+  bütün kullanıcılara "güncelleme zorunlu" ya da boş ekran göstermemeli (§9 "çıkmaz sokak yok").
+- **Zorunlu güncelleme yalnızca güvenlik içindir** (§11): `min_version_*` yalnızca güvenlik açığında yükseltilir; normal yeni sürüm
+  `latest_version_*` ile kapatılabilir bir "yeni sürüm var" ipucu gösterir.
+- Bakım modunda mesaj boşsa i18n'deki varsayılan Türkçe metin (112 hatırlatmalı) döner.
+- Önbellek 60 sn: bakım modu açıldığında en geç ~1 dakikada tüm istemcilere ulaşır; tepe yükte bu uç tek satırlık iki sorgudur.

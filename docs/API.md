@@ -118,3 +118,17 @@ Giriş yanıtındaki `user.kvkkConsentRequired`, kullanıcı *güncel* sürümü
 | PATCH | `/api/v1/admin/pharmacy-shifts/{id}` | Yalnızca elle girilmiş nöbet (`SHIFT_NOT_MANUAL`); en çok 48 saat (`SHIFT_INVALID`) |
 | DELETE | `/api/v1/admin/pharmacy-shifts/{id}` | Yalnızca elle girilmiş nöbet → 204 |
 
+## Uygulama yapılandırması (`GET /api/v1/app-config`)
+
+Girişsiz; uygulama her açılışta çağırır. İsteğe bağlı `?platform=ANDROID|IOS&version=0.1.0` (ikisi birlikte).
+`Cache-Control: public, max-age=60` (bakım modu en geç ~1 dakikada yayılır). Ayrıntı: KARARLAR K-040.
+
+```json
+{
+  "versions": { "android": { "min": "0.1.0", "latest": "0.2.0" }, "ios": { "min": null, "latest": null } },
+  "maintenance": { "enabled": false, "message": null },
+  "features": { "library_booking": false },
+  "client": { "platform": "ANDROID", "version": "0.1.5", "updateRequired": false, "updateAvailable": true },
+  "serverTime": "2026-12-07T09:00:00.000Z"
+}
+```

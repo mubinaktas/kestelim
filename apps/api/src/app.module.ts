@@ -2,6 +2,7 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AccountModule } from './account/account.module';
 import { AuditModule } from './audit/audit.module';
+import { AppConfigModule } from './app-config/app-config.module';
 import { AuthModule } from './auth/auth.module';
 import { AuthzModule } from './authz/authz.module';
 import { RequestIdMiddleware } from './common/request-id.middleware';
@@ -22,6 +23,7 @@ import { StaffAuthModule } from './staff-auth/staff-auth.module';
     AccountModule,
     StaffAuthModule,
     PharmacyModule,
+    AppConfigModule,
   ],
 })
 export class AppModule implements NestModule {
