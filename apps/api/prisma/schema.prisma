@@ -235,6 +235,7 @@ model Unit {
   complaints          Complaint[]
   complaintCategories ComplaintCategory[]
   replyTemplates      ComplaintReplyTemplate[]
+  pushCampaigns       PushCampaign[]
 
   @@map("units")
 }
@@ -991,4 +992,81 @@ model LibraryReservation {
   @@index([userId, startsAt])
   @@index([status, startsAt])
   @@map("library_reservations")
+}
+
+// ───────────── Notification centre (CLAUDE.md §8.1, docs/KARARLAR.md K-036) ─────────────
+
+enum PushCampaignStatus {
+  SCHEDULED
+  SENDING
+  SENT
+  CANCELLED
+  FAILED
+}
+
+enum PushAudience {
+  /// Every active citizen.
+  ALL
+  /// Citizens whose profile neighbourhood is in neighborhood_ids.
+  NEIGHBORHOODS
+  /// Explicit list of citizens (user_ids).
+  USERS
+  /// Citizens with a BOOKED appointment at unit_id in [window_from, window_to).
+  UNIT_APPOINTMENTS
+}
+
+/// Decides which notification setting (K-029) gates delivery. EMERGENCY cannot be turned off.
+enum PushCategory {
+  ANNOUNCEMENT
+  OUTAGE
+  EVENT
+  MARKET_DAY
+  PHARMACY
+  APPOINTMENT
+  EMERGENCY
+}
+
+/// A targeted push sent from the panel. Sent in batches by a job; counters form the delivery
+/// report. No device tokens or phone numbers are stored here.
+model PushCampaign {
+  id              String             @id @default(uuid(7)) @db.Uuid
+  title           String
+  body            String
+  category        PushCategory
+  audience        PushAudience
+  neighborhoodIds String[]           @default([]) @map("neighborhood_ids") @db.Uuid
+  userIds         String[]           @default([]) @map("user_ids") @db.Uuid
+  unitId          String?            @map("unit_id") @db.Uuid
+  windowFrom      DateTime?          @map("window_from") @db.Timestamptz(3)
+  windowTo        DateTime?          @map("window_to") @db.Timestamptz(3)
+  linkType        String?            @map("link_type")
+  linkId          String?            @map("link_id") @db.Uuid
+  status          PushCampaignStatus @default(SCHEDULED)
+  scheduledAt     DateTime           @map("scheduled_at") @db.Timestamptz(3)
+  startedAt       DateTime?          @map("started_at") @db.Timestamptz(3)
+  finishedAt      DateTime?          @map("finished_at") @db.Timestamptz(3)
+  cancelledAt     DateTime?          @map("cancelled_at") @db.Timestamptz(3)
+  /// Refreshed after every batch; a SENDING campaign with a stale heartbeat is resumed.
+  heartbeatAt     DateTime?          @map("heartbeat_at") @db.Timestamptz(3)
+  /// Last user id handled (users are walked in id order), so a resumed run continues there.
+  cursor          String?            @db.Uuid
+  attempts        Int                @default(0)
+  lastError       String?            @map("last_error")
+  createdById     String?            @map("created_by_id") @db.Uuid
+  cancelledById   String?            @map("cancelled_by_id") @db.Uuid
+  usersTargeted   Int                @default(0) @map("users_targeted")
+  usersOptedOut   Int                @default(0) @map("users_opted_out")
+  usersNoDevice   Int                @default(0) @map("users_no_device")
+  devicesTargeted Int                @default(0) @map("devices_targeted")
+  sent            Int                @default(0)
+  invalidTokens   Int                @default(0) @map("invalid_tokens")
+  batches         Int                @default(0)
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  unit Unit? @relation(fields: [unitId], references: [id], onDelete: SetNull)
+
+  @@index([status, scheduledAt])
+  @@index([unitId, createdAt])
+  @@map("push_campaigns")
 }

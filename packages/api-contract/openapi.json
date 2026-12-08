@@ -1,6 +1,190 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/api/v1/admin/notifications/preview": {
+      "post": {
+        "operationId": "PushCampaignController_preview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignTargetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many people/devices a campaign would reach, and how many opted out",
+        "tags": [
+          "admin-notifications"
+        ]
+      }
+    },
+    "/api/v1/admin/notifications": {
+      "post": {
+        "operationId": "PushCampaignController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCampaignDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send now or schedule a targeted push",
+        "tags": [
+          "admin-notifications"
+        ]
+      },
+      "get": {
+        "operationId": "PushCampaignController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SCHEDULED",
+                "SENDING",
+                "SENT",
+                "CANCELLED",
+                "FAILED"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-notifications"
+        ]
+      }
+    },
+    "/api/v1/admin/notifications/{id}": {
+      "get": {
+        "operationId": "PushCampaignController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Campaign with its delivery report",
+        "tags": [
+          "admin-notifications"
+        ]
+      }
+    },
+    "/api/v1/admin/notifications/{id}/cancel": {
+      "post": {
+        "operationId": "PushCampaignController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel a scheduled campaign or stop one that is sending",
+        "tags": [
+          "admin-notifications"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_live",
@@ -4433,6 +4617,144 @@
       }
     },
     "schemas": {
+      "CampaignTargetDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "ANNOUNCEMENT",
+              "OUTAGE",
+              "EVENT",
+              "MARKET_DAY",
+              "PHARMACY",
+              "APPOINTMENT",
+              "EMERGENCY"
+            ],
+            "description": "Decides which notification setting gates delivery (K-029)"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "NEIGHBORHOODS",
+              "USERS",
+              "UNIT_APPOINTMENTS"
+            ]
+          },
+          "neighborhoodIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "userIds": {
+            "description": "audience=USERS; at most 1000 people",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "windowFrom": {
+            "type": "string",
+            "description": "audience=UNIT_APPOINTMENTS: appointments starting from"
+          },
+          "windowTo": {
+            "type": "string",
+            "description": "audience=UNIT_APPOINTMENTS: appointments starting before"
+          }
+        },
+        "required": [
+          "category",
+          "audience"
+        ]
+      },
+      "CreateCampaignDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "ANNOUNCEMENT",
+              "OUTAGE",
+              "EVENT",
+              "MARKET_DAY",
+              "PHARMACY",
+              "APPOINTMENT",
+              "EMERGENCY"
+            ],
+            "description": "Decides which notification setting gates delivery (K-029)"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "NEIGHBORHOODS",
+              "USERS",
+              "UNIT_APPOINTMENTS"
+            ]
+          },
+          "neighborhoodIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "userIds": {
+            "description": "audience=USERS; at most 1000 people",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "windowFrom": {
+            "type": "string",
+            "description": "audience=UNIT_APPOINTMENTS: appointments starting from"
+          },
+          "windowTo": {
+            "type": "string",
+            "description": "audience=UNIT_APPOINTMENTS: appointments starting before"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 65
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "linkType": {
+            "type": "string",
+            "enum": [
+              "announcement",
+              "event",
+              "market",
+              "pharmacy",
+              "appointments",
+              "emergency"
+            ]
+          },
+          "linkId": {
+            "type": "string"
+          },
+          "scheduledAt": {
+            "type": "string",
+            "description": "Omit to send now; at most 30 days ahead"
+          }
+        },
+        "required": [
+          "category",
+          "audience",
+          "title",
+          "body"
+        ]
+      },
       "RequestOtpDto": {
         "type": "object",
         "properties": {

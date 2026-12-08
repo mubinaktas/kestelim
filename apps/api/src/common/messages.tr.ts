@@ -70,6 +70,9 @@ export const ERROR_MESSAGES_TR = {
   MEDIA_UNAVAILABLE: 'Fotoğraf şu anda yüklenemiyor. Bildiriminiz fotoğrafsız kaydedilebilir; fotoğrafı daha sonra ekleyebilirsiniz.',
   DATE_RANGE_INVALID: 'Tarih aralığı geçersiz. Başlangıç bitişten sonra olamaz ve aralık en fazla bir yıl olabilir.',
   COMPLAINT_REOPEN_LIMIT: 'Bu bildirim çok kez yeniden açıldı. Lütfen belediyeyi telefonla arayın.',
+  PUSH_AUDIENCE_INVALID: 'Hedef kitle eksik ya da hatalı. Mahalle, kişi ya da birim seçimini kontrol edin.',
+  PUSH_SCHEDULE_INVALID: 'Gönderim zamanı geçmişte ya da 30 günden ileride olamaz.',
+  PUSH_CAMPAIGN_NOT_CANCELLABLE: 'Bu bildirim gönderimi tamamlandığı ya da iptal edildiği için durdurulamaz.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 
