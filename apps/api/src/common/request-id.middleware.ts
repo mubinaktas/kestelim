@@ -9,9 +9,17 @@ const SAFE_ID = /^[A-Za-z0-9-]{8,64}$/;
 @Injectable()
 export class RequestIdMiddleware implements NestMiddleware {
   use(req: Request, res: Response, next: NextFunction): void {
-    const incoming = req.header(REQUEST_ID_HEADER);
-    const id = incoming && SAFE_ID.test(incoming) ? incoming : randomUUID();
-    res.setHeader(REQUEST_ID_HEADER, id);
+    ensureRequestId(req, res);
     next();
   }
+}
+
+/** Sets X-Request-Id once (also used by handlers that run before Nest middleware, e.g. body parsing). */
+export function ensureRequestId(req: Request, res: Response): string {
+  const existing = res.getHeader(REQUEST_ID_HEADER);
+  if (typeof existing === 'string' && existing) return existing;
+  const incoming = req.header(REQUEST_ID_HEADER);
+  const id = incoming && SAFE_ID.test(incoming) ? incoming : randomUUID();
+  res.setHeader(REQUEST_ID_HEADER, id);
+  return id;
 }

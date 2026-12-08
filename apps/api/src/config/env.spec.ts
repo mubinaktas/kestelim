@@ -65,6 +65,15 @@ describe('validateEnv', () => {
     ]);
   });
 
+  it('accepts only exact CORS origins; https only in production (K-101)', () => {
+    for (const bad of ['*', 'https://*.example.test', 'https://panel.example.test/', 'https://panel.example.test/x', 'panel.example.test']) {
+      expect(() => validateEnv({ ...BASE, CORS_ORIGINS: bad })).toThrow(/CORS_ORIGINS/);
+    }
+    expect(validateEnv({ ...BASE, CORS_ORIGINS: 'http://localhost:3001' }).CORS_ORIGINS).toEqual(['http://localhost:3001']);
+    const prod = { ...BASE, NODE_ENV: 'production', SMS_PROVIDER: 'console' };
+    expect(() => validateEnv({ ...prod, CORS_ORIGINS: 'http://panel.example.test' })).toThrow(/CORS_ORIGINS/);
+  });
+
   it('keeps photo storage off by default and needs bucket + keys for S3', () => {
     expect(validateEnv(BASE).STORAGE_DRIVER).toBe('disabled');
     expect(() => validateEnv({ ...BASE, STORAGE_DRIVER: 's3' })).toThrow(/S3_BUCKET/);

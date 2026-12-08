@@ -521,3 +521,19 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-101 — HTTP sertleştirme: başlıklar, CORS, gövde sınırı, önbellek, log maskeleme ✅
+CLAUDE.md §10.2 için `apps/api/src/app.setup.ts` (tüm uygulama, e2e testleri ve OpenAPI betiği aynı kurulumu kullanır):
+- **helmet:** JSON API hiçbir şey yüklemez → `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'`.
+  Swagger UI yalnızca üretim dışında açık olduğundan orada helmet'in varsayılan CSP'si kullanılır. HSTS 1 yıl + alt alan adları,
+  `Referrer-Policy: no-referrer`, `X-Powered-By` yok.
+- **CORS:** `CORS_ORIGINS` listesiyle **birebir** eşleşme (joker, önek, yol yok; ortam doğrulaması `*`, yol ve sondaki `/`'yi
+  reddeder; üretimde yalnızca https). İzinsiz kaynağa CORS başlığı gönderilmez; istek hata değildir (mobil uygulama ve panelin
+  sunucu tarafı köprüsü CORS'tan etkilenmez). Yöntemler ve başlıklar API'nin kullandıklarıyla sınırlı; ön uçuş 10 dk önbellekte.
+- **Gövde sınırı:** JSON 100 kB (en büyük gövdeler toplu masa ekleme ve haftalık şablonlar, bunun çok altında), form 10 kB.
+  Fotoğraflar multipart ve kendi sınırlarıyla (8 MB/dosya). Aşımda **413 `PAYLOAD_TOO_LARGE`**, bozuk JSON'da 400
+  `VALIDATION_FAILED`; her ikisi de standart `{ code, message, requestId }` gövdesiyle (Express'in HTML hata sayfası değil).
+- **Önbellek:** her yanıtın varsayılanı `Cache-Control: no-store`; yalnızca açıkça işaretlenen genel uçlar (eczane, pazar,
+  duyuru…) `public` önbelleğe girer. Kişisel veri paylaşımlı önbellekte/CDN'de kalmaz.
+- **Log maskeleme:** telefonlar son 2 hane dışında `*` (mevcut `RedactingLogger`); artık `Error` nesnelerinin mesajı ve yığın izi
+  de maskelenir (ör. veritabanı kısıt hatasında geçen numara). JSON (üretim) modunda da test edildi.

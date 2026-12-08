@@ -25,6 +25,14 @@ export class RedactingLogger extends ConsoleLogger {
 
 function scrub(value: unknown): unknown {
   if (typeof value === 'string') return redactText(value);
-  if (value instanceof Error) return value;
+  if (value instanceof Error) return scrubError(value);
   return redactValue(value);
+}
+
+/** Error messages and stacks can quote input (a phone in a DB constraint message, say). */
+export function scrubError(err: Error): Error {
+  const copy = new Error(redactText(err.message));
+  copy.name = err.name;
+  copy.stack = err.stack ? redactText(err.stack) : undefined;
+  return copy;
 }
