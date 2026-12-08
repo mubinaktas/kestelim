@@ -55,5 +55,6 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/account` | tüm personel | Hesabım: parola, kurtarma kodları |
 | `/staff`, `/staff/new`, `/staff/{id}` | ADMIN, SUPER_ADMIN | Personel, rol, birim; geçici parola, 2FA sıfırlama, kilit (K-072) |
 | `/audit` | ADMIN, SUPER_ADMIN | Denetim kayıtları (süzgeç + sayfalama) |
+| `/appointments`, `/appointments/phone` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN | Günlük liste, check-in, gelmedi, iptal, telefonla randevu (K-074) |
 | `/content/pharmacies` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Nöbetçi eczane elle düzeltme (K-050, K-073) |
 

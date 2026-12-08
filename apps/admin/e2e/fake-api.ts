@@ -46,6 +46,9 @@ export type FakeApi = {
   others: FakeStaffRow[];
   audit: FakeAudit[];
   pharmacies: Array<{ id: string; name: string; address: string; addressNote: string | null; phones: string[]; lat: number | null; lng: number | null; active: boolean; sourceManaged: boolean }>;
+  services: Array<{ id: string; unitId: string; name: string; requiredDocuments: string[]; active: boolean; requiresAppointment: boolean }>;
+  slots: Array<{ id: string; serviceId: string; startsAt: string; endsAt: string; capacity: number; booked: number }>;
+  appointments: Array<{ id: string; unitId: string; slotId: string; serviceId: string; status: string; code: string; channel: string; citizen: { fullName: string | null; phone: string }; note: string | null; completedAt: string | null; idemKey?: string }>;
   shifts: Array<{ id: string; pharmacyId: string; startsAt: string; endsAt: string; source: 'SCRAPER' | 'MANUAL'; updatedAt: string }>;
   calls: Record<string, number>;
   /** Seconds the API reports for access tokens (the panel keeps the cookie 30 s shorter). */
@@ -78,7 +81,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const revokedFamilies = new Set<string>();
   const calls: Record<string, number> = {};
 
-  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], calls, accessTokenExpiresIn: 600, close: async () => {} };
+  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], slots: [], appointments: [], calls, accessTokenExpiresIn: 600, close: async () => {} };
   let auditSeq = 1000;
   const record = (action: string, entityId: string, diff: unknown = {}) =>
     api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity: 'user', entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
@@ -215,6 +218,75 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       if (tooLong(body.startsAt, body.endsAt)) return fail(400, 'SHIFT_INVALID');
       Object.assign(row, { startsAt: body.startsAt, endsAt: body.endsAt, updatedAt: new Date().toISOString() });
       return send(200, shiftView(row));
+    }
+
+    const deskRole = ['STAFF', 'UNIT_MANAGER', 'LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role);
+    const inScope = (unitId: string) => isAdmin() || staff.unitIds.includes(unitId);
+    const apptView = (a: FakeApi['appointments'][number]) => {
+      const sl = api.slots.find((x) => x.id === a.slotId)!;
+      const sv = api.services.find((x) => x.id === a.serviceId)!;
+      return { id: a.id, status: a.status, code: a.code, channel: a.channel, startsAt: sl.startsAt, endsAt: sl.endsAt, service: { id: sv.id, name: sv.name }, citizen: a.citizen, note: a.note, completedAt: a.completedAt };
+    };
+    const am = /^(?:admin\/units\/([^/]+)\/(services|appointments)|admin\/appointments(?:\/([^/]+)\/(no-show|cancel)|\/(check-in))?|services\/([^/]+)\/slots)$/.exec(path);
+    if (am) {
+      const q = new URL(req.url ?? '', 'http://x').searchParams;
+      if (am[6]) {
+        const day = q.get('from');
+        return send(200, api.slots.filter((x) => x.serviceId === am[6] && istDate(x.startsAt) === day).map((x) => ({
+          id: x.id, startsAt: x.startsAt, endsAt: x.endsAt, capacity: x.capacity, available: x.capacity - x.booked,
+          state: Date.parse(x.startsAt) < Date.now() ? 'PAST' : x.booked >= x.capacity ? 'FULL' : 'AVAILABLE',
+        })));
+      }
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      if (!deskRole) return fail(403, 'FORBIDDEN');
+      if (am[1]) {
+        if (!inScope(am[1])) return fail(404, 'NOT_FOUND');
+        if (am[2] === 'services') return send(200, api.services.filter((x) => x.unitId === am[1]).map((x) => ({ ...x, description: null, durationMinutes: 15, bookingRules: {}, templates: [] })));
+        return send(200, api.appointments.filter((a) => a.unitId === am[1] && istDate(api.slots.find((x) => x.id === a.slotId)!.startsAt) === q.get('date')).map(apptView));
+      }
+      if (am[5]) {
+        let a: FakeApi['appointments'][number] | undefined;
+        if (body.qrPayload) {
+          const parts = String(body.qrPayload).split(':');
+          a = api.appointments.find((x) => x.id === parts[3]);
+          if (a && a.code !== parts[4]) return fail(400, 'CHECKIN_CODE_MISMATCH');
+        } else {
+          a = api.appointments.find((x) => x.id === body.appointmentId);
+          if (a && a.code !== body.code) return fail(400, 'CHECKIN_CODE_MISMATCH');
+        }
+        if (!a || !inScope(a.unitId)) return fail(404, 'NOT_FOUND');
+        if (a.status !== 'BOOKED') return fail(409, 'APPOINTMENT_NOT_ACTIVE');
+        a.status = 'COMPLETED';
+        a.completedAt = new Date().toISOString();
+        return send(200, apptView(a));
+      }
+      if (am[3]) {
+        const a = api.appointments.find((x) => x.id === am[3]);
+        if (!a || !inScope(a.unitId)) return fail(404, 'NOT_FOUND');
+        if (a.status !== 'BOOKED') return fail(409, 'APPOINTMENT_NOT_ACTIVE');
+        if (am[4] === 'no-show') {
+          if (Date.parse(api.slots.find((x) => x.id === a.slotId)!.startsAt) > Date.now()) return fail(409, 'NO_SHOW_TOO_EARLY');
+          a.status = 'NO_SHOW';
+        } else {
+          if (!body.reason) return fail(400, 'VALIDATION_FAILED');
+          a.status = 'CANCELLED_BY_UNIT';
+          a.note = body.reason;
+        }
+        return send(200, apptView(a));
+      }
+      // Phone booking
+      const key = req.headers['idempotency-key'];
+      if (!key) return fail(400, 'IDEMPOTENCY_KEY_REQUIRED');
+      const replay = api.appointments.find((x) => x.idemKey === key);
+      if (replay) return send(200, { ...apptView(replay), qrPayload: `KESTELIM:APPT:1:${replay.id}:${replay.code}` });
+      if (!/^(\+90|0)?5\d{9}$/.test(String(body.phone).replace(/\s/g, ''))) return fail(400, 'PHONE_INVALID');
+      const sl = api.slots.find((x) => x.id === body.slotId);
+      if (!sl) return fail(409, 'SLOT_NOT_AVAILABLE');
+      if (sl.booked >= sl.capacity) return fail(409, 'SLOT_FULL');
+      sl.booked++;
+      const a = { id: `ap-${api.appointments.length + 1}`, unitId: api.services.find((x) => x.id === sl.serviceId)!.unitId, slotId: sl.id, serviceId: sl.serviceId, status: 'BOOKED', code: 'PH' + String(api.appointments.length + 1).padStart(4, 'X'), channel: 'PHONE', citizen: { fullName: body.fullName ?? null, phone: '+90' + String(body.phone).replace(/\D/g, '').slice(-10) }, note: body.note ?? null, completedAt: null, idemKey: String(key) };
+      api.appointments.push(a);
+      return send(201, { ...apptView(a), qrPayload: `KESTELIM:APPT:1:${a.id}:${a.code}` });
     }
 
     switch (`${req.method} ${path}`) {
