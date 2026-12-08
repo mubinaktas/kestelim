@@ -40,7 +40,7 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 | POST | `/api/v1/auth/logout` | `{ refreshToken }` → 204 |
 
 ## Yerel bilgi uçları (Faz 1, girişsiz)
-Hepsi herkese açık ve önbelleğe alınabilir (`Cache-Control` + ETag; tekrar istekte `If-None-Match` ile 304). Ayrıntı: KARARLAR K-030, K-031.
+Hepsi herkese açık ve önbelleğe alınabilir (`Cache-Control` + ETag; tekrar istekte `If-None-Match` ile 304). Ayrıntı: KARARLAR K-040, K-041.
 
 | Yöntem | Yol | Açıklama |
 |---|---|---|

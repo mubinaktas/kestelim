@@ -1,22 +1,23 @@
 import type { PrismaService } from '../../prisma/prisma.service';
-import { createTestPrisma, describeDb, truncate } from '../../testing/database';
+import { createTestDatabase, describeDb, type TestDatabase } from '../../testing/db';
+import { truncate } from '../../testing/truncate';
 import { PrismaLocalInfoRepository } from './prisma-local-info.repository';
 
 const NOW = new Date('2026-12-09T09:00:00.000Z');
 const hours = (h: number) => new Date(NOW.getTime() + h * 3600_000);
 
 describeDb('PrismaLocalInfoRepository (PostgreSQL)', () => {
+  let db: TestDatabase;
   let prisma: PrismaService;
   let repo: PrismaLocalInfoRepository;
 
-  beforeAll(() => {
-    prisma = createTestPrisma();
+  beforeAll(async () => {
+    db = await createTestDatabase();
+    prisma = db.prisma as unknown as PrismaService;
     repo = new PrismaLocalInfoRepository(prisma);
-  });
+  }, 60_000);
 
-  afterAll(async () => {
-    await prisma.$disconnect();
-  });
+  afterAll(() => db?.drop());
 
   beforeEach(async () => {
     await truncate(prisma, ['announcements', 'emergency_contacts', 'gallery_photos', 'neighborhoods']);

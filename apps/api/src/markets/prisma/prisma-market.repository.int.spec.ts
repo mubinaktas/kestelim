@@ -1,21 +1,22 @@
 import type { PrismaService } from '../../prisma/prisma.service';
-import { createTestPrisma, describeDb, truncate } from '../../testing/database';
+import { createTestDatabase, describeDb, type TestDatabase } from '../../testing/db';
+import { truncate } from '../../testing/truncate';
 import { PrismaMarketRepository } from './prisma-market.repository';
 
 const day = (d: string) => new Date(`${d}T00:00:00.000Z`);
 
 describeDb('PrismaMarketRepository (PostgreSQL)', () => {
+  let db: TestDatabase;
   let prisma: PrismaService;
   let repo: PrismaMarketRepository;
 
-  beforeAll(() => {
-    prisma = createTestPrisma();
+  beforeAll(async () => {
+    db = await createTestDatabase();
+    prisma = db.prisma as unknown as PrismaService;
     repo = new PrismaMarketRepository(prisma);
-  });
+  }, 60_000);
 
-  afterAll(async () => {
-    await prisma.$disconnect();
-  });
+  afterAll(() => db?.drop());
 
   beforeEach(async () => {
     await truncate(prisma, ['markets', 'neighborhoods']);
