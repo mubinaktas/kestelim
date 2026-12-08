@@ -2864,6 +2864,1299 @@
           "admin-library"
         ]
       }
+    },
+    "/api/v1/complaint-categories": {
+      "get": {
+        "operationId": "ComplaintController_categories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Şikayet/talep konuları, başka kuruma yönlendirmeler ve 112 uyarısı",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints": {
+      "post": {
+        "description": "JSON ya da çok parçalı form; çok parçalıda en çok 5 fotoğraf `photos` alanında (JPEG/PNG/WebP, 8 MB).",
+        "operationId": "ComplaintController_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Same key on retry → same complaint, 200",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateComplaintDto"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateComplaintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Retry of an already accepted submission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitizenComplaintDetailDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitizenComplaintDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Şikayet / talep / öneri gönder (takip numarası döner)",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints/{id}/photos": {
+      "post": {
+        "operationId": "ComplaintController_photos",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitizenComplaintDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bildirime fotoğraf ekle (en çok 5; konum bilgisi sunucuda silinir)",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints/precheck": {
+      "post": {
+        "operationId": "ComplaintController_precheck",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrecheckDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrecheckResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Göndermeden önce metin ön denetimi (kırıcı ifade, kişisel bilgi uyarısı)",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints/similar": {
+      "get": {
+        "operationId": "ComplaintController_similar",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lat",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": 40.1987,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lng",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": 29.2123,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarListDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yakındaki benzer açık bildirimler (\"Ben de yaşıyorum\" önerisi için)",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints/{id}/support": {
+      "post": {
+        "operationId": "ComplaintController_support",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ben de yaşıyorum (aynı sorunu yaşayan vatandaş desteği)",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints/mine": {
+      "get": {
+        "operationId": "ComplaintController_mine",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitizenComplaintPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gönderdiğim bildirimler (yeniden eskiye)",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints/{trackingNo}": {
+      "get": {
+        "operationId": "ComplaintController_detail",
+        "parameters": [
+          {
+            "name": "trackingNo",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitizenComplaintDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bildirim ayrıntısı ve durum zaman çizelgesi (yalnızca sahibine)",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints/{id}/comments": {
+      "post": {
+        "operationId": "ComplaintController_comment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitizenComplaintDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ek bilgi ekle",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints/{id}/rate": {
+      "post": {
+        "operationId": "ComplaintController_rate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitizenComplaintDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Çözülen bildirime memnuniyet puanı (1-5) ver; bildirim kapanır",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/complaints/{id}/reopen": {
+      "post": {
+        "operationId": "ComplaintController_reopen",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReopenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitizenComplaintDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Çözülmedi, yeniden aç",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints": {
+      "get": {
+        "operationId": "ComplaintAdminController_inbox",
+        "parameters": [
+          {
+            "name": "moderation",
+            "required": false,
+            "in": "query",
+            "description": "FLAGGED = moderation queue",
+            "schema": {
+              "default": "VISIBLE",
+              "type": "string",
+              "enum": [
+                "VISIBLE",
+                "FLAGGED",
+                "HIDDEN"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "RECEIVED",
+                "TRIAGED",
+                "ASSIGNED",
+                "IN_PROGRESS",
+                "RESOLVED",
+                "CLOSED",
+                "REJECTED",
+                "REOPENED"
+              ]
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LOW",
+                "NORMAL",
+                "HIGH",
+                "URGENT"
+              ]
+            }
+          },
+          {
+            "name": "slaBreached",
+            "required": false,
+            "in": "query",
+            "description": "Only open complaints past their SLA",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Tracking number or words of the title",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gelen kutusu (SLA’sı en yakın önce); moderation=FLAGGED moderasyon kuyruğu",
+        "tags": [
+          "admin · complaints"
+        ]
+      },
+      "post": {
+        "operationId": "ComplaintAdminController_createOnBehalf",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnBehalfComplaintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Vatandaş adına şikayet girişi (telefon / yüz yüze); Idempotency-Key zorunlu",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}": {
+      "get": {
+        "operationId": "ComplaintAdminController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ayrıntı, tüm zaman çizelgesi (iç notlar dahil) ve vatandaş iletişim bilgisi",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/assign": {
+      "post": {
+        "operationId": "ComplaintAdminController_assign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Birime / personele ata (başka birime taşıma: müdür ve üstü)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/status": {
+      "post": {
+        "operationId": "ComplaintAdminController_status",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Durum değiştir (çözüldü / reddedildi için vatandaşa açıklama zorunlu)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/replies": {
+      "post": {
+        "operationId": "ComplaintAdminController_reply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Vatandaşa yanıt (\"Belediye\" imzasıyla)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/photos": {
+      "post": {
+        "operationId": "ComplaintAdminController_photos",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "description": "Çözüm öncesi / sonrası",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BEFORE",
+                "AFTER"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Çözüm öncesi / sonrası fotoğraf (vatandaşa görünür)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/notes": {
+      "post": {
+        "operationId": "ComplaintAdminController_note",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İç not (vatandaşa görünmez)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/priority": {
+      "post": {
+        "operationId": "ComplaintAdminController_priority",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriorityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Öncelik (müdür ve üstü)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/moderation": {
+      "post": {
+        "operationId": "ComplaintAdminController_moderate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Moderasyon kararı: onayla / gizle (müdür ve üstü)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaints/{id}/merge": {
+      "post": {
+        "operationId": "ComplaintAdminController_merge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yinelenen bildirimi başka bir bildirimle birleştir (müdür ve üstü)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaint-reply-templates": {
+      "get": {
+        "operationId": "ReplyTemplateController_list",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yanıt şablonları (birimim + ortak)",
+        "tags": [
+          "admin · complaints"
+        ]
+      },
+      "post": {
+        "operationId": "ReplyTemplateController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Şablon ekle (birim müdürü kendi birimine; ortak şablon: ADMIN)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaint-reply-templates/{id}": {
+      "patch": {
+        "operationId": "ReplyTemplateController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Şablonu düzenle / arşivle",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaint-reports/summary": {
+      "get": {
+        "operationId": "ComplaintReportController_summary",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul day, inclusive (default: 29 days before `to`)",
+            "schema": {
+              "example": "2026-11-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul day, inclusive (default: today); at most 366 days",
+            "schema": {
+              "example": "2026-12-07",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Özet rapor: durum/konu/birim/mahalle dağılımı, çözüm süresi, SLA uyumu, memnuniyet",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/complaint-reports/export.csv": {
+      "get": {
+        "operationId": "ComplaintReportController_export",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul day, inclusive (default: 29 days before `to`)",
+            "schema": {
+              "example": "2026-11-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul day, inclusive (default: today); at most 366 days",
+            "schema": {
+              "example": "2026-12-07",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dışa aktarma (CSV, Excel uyumlu; metin ve kişisel veri içermez)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
     }
   },
   "info": {
@@ -4953,6 +6246,831 @@
           },
           "active": {
             "type": "boolean"
+          }
+        }
+      },
+      "CategoryRedirectDto": {
+        "type": "object",
+        "properties": {
+          "agency": {
+            "type": "string",
+            "nullable": true,
+            "example": "UEDAŞ"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "186"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "agency",
+          "phone",
+          "note"
+        ]
+      },
+      "CategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true
+          },
+          "acceptsSubmissions": {
+            "type": "boolean"
+          },
+          "redirect": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CategoryRedirectDto"
+              }
+            ]
+          },
+          "slaHours": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "description",
+          "icon",
+          "acceptsSubmissions",
+          "redirect",
+          "slaHours"
+        ]
+      },
+      "CategoryListDto": {
+        "type": "object",
+        "properties": {
+          "emergencyNotice": {
+            "type": "string",
+            "description": "Red banner above the form (112)"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryDto"
+            }
+          }
+        },
+        "required": [
+          "emergencyNotice",
+          "categories"
+        ]
+      },
+      "CreateComplaintDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "COMPLAINT",
+              "REQUEST",
+              "SUGGESTION"
+            ],
+            "default": "COMPLAINT"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 120,
+            "example": "Sokak lambası yanmıyor"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lat": {
+            "type": "number",
+            "example": 40.1987
+          },
+          "lng": {
+            "type": "number",
+            "example": 29.2123
+          },
+          "addressText": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "categoryId",
+          "title",
+          "description"
+        ]
+      },
+      "CategoryRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "SatisfactionDto": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "score",
+          "note"
+        ]
+      },
+      "CitizenComplaintDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "trackingNo": {
+            "type": "string",
+            "example": "KST-2026-000123"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "COMPLAINT",
+              "REQUEST",
+              "SUGGESTION"
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/CategoryRefDto"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RECEIVED",
+              "TRIAGED",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED",
+              "REJECTED",
+              "REOPENED"
+            ]
+          },
+          "unitName": {
+            "type": "string",
+            "nullable": true
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "addressText": {
+            "type": "string",
+            "nullable": true
+          },
+          "expectedBy": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "Expected response (SLA) while open"
+          },
+          "supportCount": {
+            "type": "number"
+          },
+          "satisfaction": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SatisfactionDto"
+              }
+            ]
+          },
+          "moderationNotice": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "trackingNo",
+          "kind",
+          "category",
+          "title",
+          "description",
+          "status",
+          "unitName",
+          "neighborhoodId",
+          "lat",
+          "lng",
+          "addressText",
+          "expectedBy",
+          "supportCount",
+          "satisfaction",
+          "moderationNotice",
+          "createdAt",
+          "updatedAt",
+          "resolvedAt",
+          "closedAt"
+        ]
+      },
+      "CitizenEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "author": {
+            "type": "string",
+            "enum": [
+              "CITIZEN",
+              "MUNICIPALITY",
+              "SYSTEM"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "RECEIVED",
+              "TRIAGED",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED",
+              "REJECTED",
+              "REOPENED"
+            ]
+          },
+          "to": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "RECEIVED",
+              "TRIAGED",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED",
+              "REJECTED",
+              "REOPENED"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "nullable": true
+          },
+          "score": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "author",
+          "from",
+          "to",
+          "text",
+          "score"
+        ]
+      },
+      "CitizenActionsDto": {
+        "type": "object",
+        "properties": {
+          "canComment": {
+            "type": "boolean"
+          },
+          "canRate": {
+            "type": "boolean"
+          },
+          "canReopen": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canComment",
+          "canRate",
+          "canReopen"
+        ]
+      },
+      "CitizenComplaintDetailDto": {
+        "type": "object",
+        "properties": {
+          "complaint": {
+            "$ref": "#/components/schemas/CitizenComplaintDto"
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CitizenEventDto"
+            }
+          },
+          "actions": {
+            "$ref": "#/components/schemas/CitizenActionsDto"
+          }
+        },
+        "required": [
+          "complaint",
+          "timeline",
+          "actions"
+        ]
+      },
+      "PrecheckDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ]
+      },
+      "PrecheckResultDto": {
+        "type": "object",
+        "properties": {
+          "flagged": {
+            "type": "boolean"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PROFANITY",
+                "PERSONAL_DATA"
+              ]
+            }
+          },
+          "messages": {
+            "description": "Polite Turkish warnings to show before sending",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "flagged",
+          "reasons",
+          "messages"
+        ]
+      },
+      "SimilarComplaintDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RECEIVED",
+              "TRIAGED",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED",
+              "REJECTED",
+              "REOPENED"
+            ]
+          },
+          "distanceMeters": {
+            "type": "number",
+            "description": "Rounded to 10 m"
+          },
+          "supportCount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "supportedByMe": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "categoryName",
+          "status",
+          "distanceMeters",
+          "supportCount",
+          "createdAt",
+          "supportedByMe"
+        ]
+      },
+      "SimilarListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SimilarComplaintDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "SupportResultDto": {
+        "type": "object",
+        "properties": {
+          "supportCount": {
+            "type": "number"
+          },
+          "alreadySupported": {
+            "type": "boolean",
+            "description": "True if this citizen had already supported it (idempotent)"
+          }
+        },
+        "required": [
+          "supportCount",
+          "alreadySupported"
+        ]
+      },
+      "CitizenComplaintPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CitizenComplaintDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "CommentDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "RateDto": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "score"
+        ]
+      },
+      "ReopenDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000,
+            "description": "Why the problem is not solved"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "OnBehalfComplaintDto": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "PHONE",
+              "WALK_IN"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "COMPLAINT",
+              "REQUEST",
+              "SUGGESTION"
+            ],
+            "default": "COMPLAINT"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "addressText": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "contactName": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Caller name, for call-backs only"
+          },
+          "contactPhone": {
+            "type": "string",
+            "example": "0532 123 45 67",
+            "description": "Mobile links to an existing app account; landlines are kept for call-backs"
+          }
+        },
+        "required": [
+          "channel",
+          "categoryId",
+          "title",
+          "description"
+        ]
+      },
+      "AssignDto": {
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Move to another unit (managers only)"
+          },
+          "assigneeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Staff member of the unit; null to clear"
+          }
+        }
+      },
+      "StatusChangeDto": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "enum": [
+              "RECEIVED",
+              "TRIAGED",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED",
+              "REJECTED",
+              "REOPENED"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Shown to the citizen; required for RESOLVED and REJECTED"
+          }
+        },
+        "required": [
+          "to"
+        ]
+      },
+      "TextDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "PriorityDto": {
+        "type": "object",
+        "properties": {
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "HIGH",
+              "URGENT"
+            ]
+          }
+        },
+        "required": [
+          "priority"
+        ]
+      },
+      "ModerationDecisionDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "HIDE"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Explanation to the citizen when hiding"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "MergeDto": {
+        "type": "object",
+        "properties": {
+          "intoId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The complaint that stays open"
+          }
+        },
+        "required": [
+          "intoId"
+        ]
+      },
+      "CreateTemplateDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "null = shared by all units (ADMIN)"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
+      },
+      "UpdateTemplateDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean",
+            "description": "false = archive"
           }
         }
       }

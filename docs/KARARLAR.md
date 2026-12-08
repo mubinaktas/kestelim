@@ -328,3 +328,117 @@ gerektiğinde nöbeti devralır. (Bu dosyadaki K-040…K-049 aralığı başka b
   `latest_version_*` ile kapatılabilir bir "yeni sürüm var" ipucu gösterir.
 - Bakım modunda mesaj boşsa i18n'deki varsayılan Türkçe metin (112 hatırlatmalı) döner.
 - Önbellek 60 sn: bakım modu açıldığında en geç ~1 dakikada tüm istemcilere ulaşır; tepe yükte bu uç tek satırlık iki sorgudur.
+
+### K-041 — Şikayet/talep çekirdeği (Faz 3) 🟡
+- **Numara aralığı:** bu ajanın kararları K-040'tan başlar (paralel PR'larla çakışmasın diye).
+- **Takip no:** `KST-YYYY-NNNNNN`; yıl Europe/Istanbul'a göre (31 Aralık 23:30 → o yıl, 00:30 → yeni yıl). Her yıl için tek satırlık
+  `complaint_sequences` sayacı `INSERT … ON CONFLICT DO UPDATE … RETURNING` ile atomik artar; eşzamanlı 50 gönderim gerçek
+  PostgreSQL'de boşluksuz, tekrarsız numara aldı. Yılda 999.999 sınırı ilçe ölçeğinde (~70 bin nüfus) yeterli.
+  Aynı Idempotency-Key ile yarışan bir tekrar, kaybettiği durumda bir numarayı "yakabilir"; numaralarda nadir boşluk kabul edilir.
+- **Idempotency-Key zorunlu** (`POST /complaints`): 8-128 URL-güvenli karakter; (kullanıcı, anahtar) benzersiz. Tekrar → aynı şikayet, 200.
+- **Kullanıcı kısıtı:** 24 saatte en çok 10 bildirim (`COMPLAINT_RATE_LIMITED`); fazlası için belediye telefonu önerilir.
+- **SLA:** kategori `sla_hours` (varsayılan 72) **takvim saati** olarak; mesai saati takvimi belediyeyle netleşince değişebilir.
+  Vatandaşa açık bildirimlerde `expectedBy` olarak gösterilir (şeffaflık).
+- **Vatandaş eylemleri:** ek bilgi (kapanana/reddedilene kadar); puan 1-5 yalnızca `RESOLVED` iken ve bildirimi `CLOSED` yapar;
+  yeniden açma yalnızca `RESOLVED` iken, çözümden sonraki **14 gün** içinde ve en çok **3 kez** (sonrası telefonla). Yeniden açılan
+  bildirim yeni SLA alır, yükseltme seviyesi sıfırlanır.
+- **Durum akışı (personel):** `RECEIVED→TRIAGED→ASSIGNED→IN_PROGRESS→RESOLVED→CLOSED`, her açık durumdan `REJECTED`;
+  `RESOLVED→IN_PROGRESS` (yanlışlıkla çözüldü işaretlendiyse). `REOPENED` yalnızca vatandaştan gelir. `CLOSED` ve `REJECTED` son durumdur.
+- **Eşzamanlılık:** durum değişiklikleri "beklenen durumdaysa uygula" (compare-and-set) ile yapılır; personel ve vatandaş aynı anda
+  işlem yaparsa biri `COMPLAINT_STATE_INVALID` (409) alır, kimsenin değişikliği sessizce ezilmez.
+- **Gizlilik:** vatandaş yanıtında atanan personel, iç not, moderasyon gerekçesi, idempotency anahtarı yok; zaman çizelgesi
+  beyaz listeli alanlarla (yazan: VATANDAŞ/BELEDİYE/SİSTEM — personel adı asla). Başkasının bildirimi 404 (IDOR, §10.2).
+- **Hesap silinince** şikayet kaydı kalır, `user_id` boşalır (`ON DELETE SET NULL`, §10.1); "Ben de yaşıyorum" kayıtları silinir.
+- **Başka kuruma yönlendirme:** kategori `accepts_submissions=false` ise form yerine `redirect_agency/phone/note` gösterilir, gönderim
+  422 `COMPLAINT_CATEGORY_REDIRECTED`. Kategori listesi ve kurum numaraları belediyeyle netleşecek: `TODO(VERİ)`.
+
+### K-042 — Şikayet metni ön denetimi (moderasyon) 🟡
+- Başlık, açıklama, adres ve vatandaş yorumları gönderimde otomatik denetlenir: **kırıcı ifade** (kısa, yalnızca ağır küfür listesi;
+  Türkçe harf katlama + "l33t" + tekrar harf normalizasyonu; kısa kökler yalnızca tam kelime olarak — "sik" ⊄ "şikayet") ve
+  **kişisel veri** (cep telefonu, e-posta, IBAN, kontrol hanesi geçerli TC kimlik no).
+- Denetim **reddetmez**, işaretler: şikayet `FLAGGED` olur, birime düşmeden önce moderatör kuyruğuna girer; vatandaşa nazik bir not
+  gösterilir (gerekçe kodu gösterilmez). Gerekçe: yanlış pozitif bir yaşlı vatandaşın bildirimini kaybettirmemeli, yalnızca geciktirmeli.
+- Hafif hakaretler ("salak", "aptal") listede **yok**: yolu/hizmeti eleştiren meşru şikayetleri gereksiz bekletmemek için.
+  Liste belediyeyle birlikte gözden geçirilecek (`TODO(VERİ)`); yapay olarak üretilmez, insan tarafından tutulur.
+- `POST /complaints/precheck`: uygulama göndermeden önce uyarı gösterebilir (hiçbir şey kaydedilmez).
+- Sabit hat numaraları (0224 …) işaretlenmez: işyeri/kurum numarası olarak meşru kullanılır.
+
+### K-043 — Benzer bildirim ve "Ben de yaşıyorum" 🟡
+- Öneri ölçütü: aynı kategori, açık durumda, birleştirilmemiş, gizlenmemiş, son **14 gün**, iğneye **150 m** içinde; en yakın 10.
+  Mesafe haversine ile; PostGIS gelene kadar sınırlayıcı kutu + uygulamada kesin mesafe (K-004).
+- **Gizlilik:** listede başlık, açıklama, takip no ve sahip **yok**; yalnızca kategori, durum, 10 m'ye yuvarlanmış mesafe, tarih,
+  destek sayısı. Başka vatandaşın yazdığı metin, o kişi herkese açık paylaşmayı seçmedikçe (Faz 4) gösterilmez.
+- Destek: vatandaş başına bir kez (veritabanı tekil kısıtı, eşzamanlı isteklerde de); kendi bildirimine ve kapanmış bildirime verilemez.
+  **5 destekte** NORMAL/LOW öncelik otomatik HIGH olur (bir kez; iç olay olarak kaydedilir). Eşik belediyeyle ayarlanabilir.
+- Panelde birleştirme (`duplicate_of`) panel dilimiyle gelir.
+
+### K-044 — Şikayet paneli yetkileri ve iş akışı 🟡
+- **Kimler:** `STAFF`, `UNIT_MANAGER` yalnızca kendi birimlerinin şikayetlerini görür/işler; `ADMIN`, `SUPER_ADMIN` hepsini ve birimi
+  olmayan (varsayılan birimi tanımsız kategori) şikayetleri görür ve birime yönlendirir. `CONTENT_EDITOR` ve `LIBRARY_STAFF` şikayet
+  görmez (403). Kapsam dışı kayıt her işlemde **404** (kimlik numarası yoklanamasın).
+- **Müdür ve üstü** (`UNIT_MANAGER`, `ADMIN`, `SUPER_ADMIN`): başka birime taşıma, öncelik, moderasyon kuyruğu, birleştirme.
+  `STAFF`: kendi birimi içinde atama (birim personeline), durum, yanıt, iç not.
+- **Moderasyon:** `FLAGGED` şikayet birim personeline görünmez ve işlenemez; müdür onaylarsa (`APPROVED`) normal akışa girer,
+  gizlerse (`HIDDEN`) vatandaşa nazik bir açıklamayla `REJECTED` olur. Moderasyon kuyruğu: `GET /admin/complaints?moderation=FLAGGED`.
+- **Çözüldü / reddedildi** derken vatandaşa açıklama yazmak zorunlu (şeffaflık). Yanıtlar vatandaşa "Belediye" imzasıyla gider;
+  personel adı/kimliği vatandaşa hiç gitmez. İç notlar yalnızca panelde.
+- **Birleştirme:** yinelenen bildirim `CLOSED` + `duplicate_of`; sahibine kalan bildirimin takip no'su ile açıklama gider ve kalan
+  bildirime "Ben de yaşıyorum" desteği olarak sayılır (sinyal kaybolmaz).
+- **Vatandaş iletişim bilgisi** (ad, telefon) yalnızca o birimin yetkili personeline ayrıntı ekranında gösterilir; her açılış
+  `COMPLAINT_VIEWED` olarak denetim kaydına yazılır. Tüm panel yazma işlemleri `@Audit` ile kayıtlıdır.
+- **Bildirimler:** durum değişikliği, yanıt ve birleştirmede vatandaşa bildirim `ComplaintNotifier` üzerinden gider; push modülü
+  gelene kadar yalnızca log (metin/kişisel veri içermez).
+
+### K-045 — SLA yükseltme, otomatik kapanış ve yanıt şablonları 🟡
+- **Yükseltme:** SLA dolunca (`sla_due_at` geçti, bildirim açık, gizli değil) seviye 1 → birim müdürü(leri)ne bildirim; SLA'dan
+  **48 saat** sonra hâlâ açıksa seviye 2 → yönetime (ADMIN) bildirim. Seviye geçişi veritabanında compare-and-set ile yapılır:
+  aynı anda iki tarama çalışsa da her seviye bir kez. Yükseltme iç olaydır; vatandaşa gösterilmez.
+- **Yeniden açılan** bildirimde seviye 0'a döner ve yeni SLA başlar.
+- **Otomatik kapanış:** `RESOLVED` olup **14 gün** içinde puanlanmayan / yeniden açılmayan bildirim sistem tarafından `CLOSED`
+  olur (vatandaşın zaman çizelgesinde "SİSTEM" olarak görünür). 14 gün yeniden açma penceresiyle aynıdır (K-041).
+- **Çalıştırma:** `npm run complaints:sweep -w apps/api` tek tur çalışır; zamanlayıcı (BullMQ/cron) her **5 dakikada** bir
+  çağıracak (zamanlayıcı altyapısı eczane işiyle ortak kurulacak). Tur başına en çok 200 kayıt/adım; birikmişse sonraki tur devam eder.
+- **Bildirim kanalı:** `ComplaintNotifier.notifyEscalation` — push/e-posta modülü gelene kadar log. Hangi müdürün/yöneticinin
+  alacağı (e-posta mı, panel bildirimi mi) belediyeyle netleşecek: `TODO(VERİ)`.
+- **Yanıt şablonları:** birim müdürü kendi biriminin, ADMIN ortak (birimsiz) şablonları yönetir; personel kendi birimi + ortakları
+  okur. Silme yok, arşivleme (`active=false`); şablon yalnızca metin önerisidir, gönderilen yanıt yine `replies` ucundan geçer.
+
+### K-046 — Şikayet fotoğrafları: doğrulama, EXIF/GPS temizliği, depolama 🟡
+- **Kabul edilen:** JPEG, PNG, WebP; tür dosyanın **baytlarından** anlaşılır (istemcinin bildirdiği tür/dosya adı yok sayılır).
+  HEIC, GIF, SVG, PDF reddedilir (415); uygulamalar göndermeden önce JPEG'e çevirir ve sıkıştırır.
+- **Sınırlar:** dosya başına 8 MB (aşılırsa 413), istek başına ve bildirim başına en çok 5 vatandaş fotoğrafı; personelin çözüm
+  öncesi/sonrası fotoğrafları ayrıca 5'er.
+- **Metadata temizliği** (§10.2): yerel bir ayrıştırıcıyla (yerel ikili kütüphane yok) JPEG'de EXIF (GPS dahil), XMP, IPTC ve
+  yorumlar; PNG'de metin/eXIf/zaman blokları; WebP'de EXIF/XMP silinir. Piksel verisine dokunulmaz. Konum yalnızca formdaki iğneden
+  gelir. **EXIF yönü de silinir:** uygulamalar fotoğrafı dik (döndürülmüş piksellerle) yüklemeli.
+- **Depolama:** S3 API (K-019), nesneler **özel**; okumak için 10 dakikalık imzalı bağlantı. Anahtar `complaints/{şikayet-id}/{uuid}.uzantı`
+  — dosya adı ya da kişisel bilgi içermez. `STORAGE_DRIVER=disabled` iken yükleme 503 döner, şikayet fotoğrafsız gönderilebilir.
+- **Sıra:** fotoğraflar önce doğrulanır (kötü dosya şikayet kaydı oluşturmaz); şikayet kaydedildikten sonra depolama hata verirse
+  şikayet geçerli kalır, yanıtta `photoUploadFailed: true` döner ve uygulama `POST /complaints/{id}/photos` ile yeniden dener
+  (çevrimdışı kuyruk, §9). Aynı Idempotency-Key ile tekrar, fotoğrafları yeniden yüklemez.
+- **Virüs taraması (ClamAV):** her kayıt `scan_status=PENDING` başlar; tarama işi altyapı (kuyruk + ClamAV konteyneri) kurulunca
+  eklenecek. O zamana kadar panel taranmamış fotoğrafı `scanStatus` ile gösterir; `INFECTED` olanlar hiç sunulmaz.
+  Küçük önizleme (thumbnail) üretimi de aynı işe bırakıldı.
+- Bağımlılık: `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` (Apache-2.0).
+
+### K-047 — Şikayet raporları ve dışa aktarma 🟡
+- `GET /admin/complaint-reports/summary?from&to` (İstanbul günleri, dahil; varsayılan son 30 gün, en çok 366 gün): durum, konu,
+  birim, mahalle dağılımı; çözülen sayısı; çözüm süresi (ortalama + medyan saat, gönderimden `resolved_at`'e); **SLA uyum oranı**
+  (çözülenlerden SLA bitmeden çözülenlerin payı); şu an SLA'sı geçmiş açık bildirim; memnuniyet (adet, ortalama, 1-5 dağılımı).
+  Belediye başkanına sunulacak haftalık/aylık özetin (§16) veri kaynağıdır.
+- **Kapsam** gelen kutusuyla aynı (birim personeli kendi birimi, ADMIN hepsi); gizlenen (`HIDDEN`) bildirimler sayılmaz.
+- **CSV dışa aktarma** (`export.csv`): Excel'in Türkçe ayarlarında doğrudan açılsın diye UTF-8 BOM + `;` ayırıcı; formül enjeksiyonuna
+  karşı `= + - @` ile başlayan hücreler `'` ile etkisizleştirilir. **Şikayet metni, başlık, ad, telefon, konum içermez** (KVKK veri
+  minimizasyonu); yalnızca takip no, tarih, konu, birim, mahalle, durum, öncelik, çözüm/SLA tarihi, puan, destek sayısı.
+  Her dışa aktarma denetim kaydına yazılır. Satır sınırı 50.000.
+- XLSX ve PDF rapor (§8.1) bu verinin üstüne panel tarafında üretilecek.
+
+### K-048 — Vatandaş adına şikayet girişi (telefon / yüz yüze) 🟡
+- §9 gereği uygulamayı kullanamayanlar için: personel `POST /admin/complaints` ile `channel=PHONE|WALK_IN` şikayet girer.
+  Aynı kurallar geçerli (kategori, kurum yönlendirme, metin ön denetimi, SLA); Idempotency-Key personel başına tekildir.
+- **Hesap açılmaz** (açık rıza uygulamada verilir): arayanın cep numarası etkin bir uygulama hesabına aitse şikayet o hesaba
+  bağlanır ve vatandaş uygulamada takip eder; değilse ad ve telefon (sabit hat dahil) yalnızca geri arama için şikayette saklanır,
+  vatandaş görünümünde ve dışa aktarmada **yer almaz**. Kimin girdiği (`entered_by_id`) ve kanal kaydedilir; giriş denetim kaydına yazılır.
+- Çağrı merkezi/ön büro personeli hangi birime düşerse düşsün her konuda giriş yapabilir; şikayet kategorinin birimine gider.
+- Saklama: hesapsız girişlerdeki ad/telefon, şikayet kayıtlarının saklama süresine tabidir (belediyeyle netleşecek, §10.1): `TODO(VERİ)`.
+- Durum değişikliklerinde hesapsız vatandaşa SMS ile bilgi verilmesi SMS maliyeti nedeniyle şimdilik yok; belediye isterse eklenir.

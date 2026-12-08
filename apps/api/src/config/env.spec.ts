@@ -56,4 +56,20 @@ describe('validateEnv', () => {
       'http://b.test',
     ]);
   });
+
+  it('keeps photo storage off by default and needs bucket + keys for S3', () => {
+    expect(validateEnv(BASE).STORAGE_DRIVER).toBe('disabled');
+    expect(() => validateEnv({ ...BASE, STORAGE_DRIVER: 's3' })).toThrow(/S3_BUCKET/);
+    const env = validateEnv({
+      ...BASE,
+      STORAGE_DRIVER: 's3',
+      S3_ENDPOINT: 'http://localhost:9000',
+      S3_BUCKET: 'kestelim-dev',
+      S3_ACCESS_KEY_ID: 'dev',
+      S3_SECRET_ACCESS_KEY: 'dev-secret',
+      S3_FORCE_PATH_STYLE: 'true',
+    });
+    expect(env).toMatchObject({ S3_ENDPOINT: 'http://localhost:9000', S3_FORCE_PATH_STYLE: true, S3_REGION: 'us-east-1' });
+    expect(() => validateEnv({ ...BASE, S3_ENDPOINT: 'not a url' })).toThrow(/S3_ENDPOINT/);
+  });
 });
