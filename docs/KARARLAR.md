@@ -774,3 +774,12 @@ CLAUDE.md §13 Faz 5 "sahte-olmayan ama kişisel veri içermeyen demo verisi" il
   Yerel PostgreSQL'de gerçekten koşuldu (RUNBOOK'taki kayıt). `test.sh` hata yollarını sınar (yanlış anahtar, oynanmış dosya,
   dolu hedef, yedek sunucusunda gizli anahtar, saklama süresi).
 - RPO ≤ 24 sa / RTO ≤ 2 sa öneridir; sözleşmede netleşir. WAL arşivleme ileride.
+
+### K-104 — Yük testi: k6 betikleri ve ilk küçük ölçekli koşum ✅
+- Betikler `infra/k6/` (randevu yarışı, OTP yoğunluğu, ana sayfa); sonuçlar `docs/YUK-TESTI.md`. k6 bir araçtır, depoya
+  eklenmez (AGPL ikili dosyası dağıtılmaz).
+- Kimlikli senaryolar için yük kullanıcıları SQL ile, **sabit kimliklerle** ve `[YÜK TESTİ]` etiketiyle yalnızca adında
+  `load|test|k6` geçen veritabanına eklenir; k6 jetonu yerel API'nin sırrıyla imzalar. Üretime ya da staging'e karşı kimlikli
+  yük testi bu yöntemle **yapılmaz** (sır kopyalanmaz); Faz 5'te ayrı bir yük ortamı kurulur.
+- İlk koşum geliştirme kabında (4 vCPU, API + PostgreSQL + k6 aynı makinede): 1000 eşzamanlı denemede çift rezervasyon **0**,
+  5xx **0**. Ölçülmeyen her şey belgede "ölçülmedi" diye işaretli. Bulgu: DB havuzu boyutu yapılandırılamıyor (`TODO`).
