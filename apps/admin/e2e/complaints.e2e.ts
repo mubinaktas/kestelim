@@ -1,0 +1,208 @@
+/**
+ * End-to-end: complaint inbox and case handling (K-076) against the fake API. A unit STAFF member filters the
+ * inbox, opens a case, changes status (message required for "resolved"), replies with a template and adds an
+ * internal note; a UNIT_MANAGER clears the moderation queue, raises priority and merges a duplicate.
+ * All data `[ÖRNEK]`.
+ */
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { after, before, describe, test } from 'node:test';
+import type { Browser, Page } from 'playwright';
+import { startFakeApi, type FakeApi } from './fake-api.ts';
+import { login, TEST_SECRET } from './helpers.ts';
+import { startPanel } from './panel.ts';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright') as typeof import('playwright');
+
+const CAT_ROAD = '0190a1b2-c3d4-7e5f-8a9b-000000000001';
+const CAT_LIGHT = '0190a1b2-c3d4-7e5f-8a9b-000000000002';
+const H = 3_600_000;
+
+function seed(api: FakeApi) {
+  api.categories.push({ id: CAT_ROAD, name: '[ÖRNEK] Yol ve kaldırım' }, { id: CAT_LIGHT, name: '[ÖRNEK] Aydınlatma' });
+  api.replyTemplates.push({ id: 'tpl-1', title: '[ÖRNEK] Ekip yönlendirildi', body: '[ÖRNEK] Ekibimiz yönlendirildi, teşekkür ederiz.', unitId: null, categoryId: null, active: true });
+  const now = Date.now();
+  const make = (n: number, o: Record<string, unknown>) => ({
+    id: `c-${n}`,
+    trackingNo: `KST-2026-${String(n).padStart(6, '0')}`,
+    kind: 'COMPLAINT',
+    channel: 'APP',
+    contactName: null,
+    contactPhone: null,
+    categoryId: CAT_ROAD,
+    categoryName: '[ÖRNEK] Yol ve kaldırım',
+    title: `[ÖRNEK] Bildirim ${n}`,
+    description: '[ÖRNEK] Açıklama',
+    status: 'RECEIVED',
+    priority: 'NORMAL',
+    unitId: 'u-fen',
+    unitName: '[ÖRNEK] Fen İşleri',
+    assigneeId: null,
+    neighborhoodId: null,
+    lat: null,
+    lng: null,
+    addressText: null,
+    moderationStatus: 'CLEAN',
+    moderationReasons: [],
+    slaDueAt: new Date(now + 48 * H).toISOString(),
+    escalationLevel: 0,
+    reopenCount: 0,
+    supportCount: 0,
+    resolvedAt: null,
+    closedAt: null,
+    satisfactionScore: null,
+    satisfactionNote: null,
+    duplicateOfId: null,
+    createdAt: new Date(now - n * H).toISOString(),
+    timeline: [{ id: `ev-0-c-${n}`, type: 'CREATED', actorId: null, visibleToCitizen: true, payload: { author: 'CITIZEN' }, createdAt: new Date(now - n * H).toISOString() }],
+    ...o,
+  });
+  api.complaints.push(
+    make(1, { title: '[ÖRNEK] Kaldırımda çukur', slaDueAt: new Date(now - 5 * H).toISOString(), status: 'IN_PROGRESS' }),
+    make(2, { title: '[ÖRNEK] Sokak lambası yanmıyor', categoryId: CAT_LIGHT, categoryName: '[ÖRNEK] Aydınlatma' }),
+    make(3, { title: '[ÖRNEK] Kaldırımda çukur (aynı yer)' }),
+    make(4, { title: '[ÖRNEK] Hakaret içeren metin', moderationStatus: 'FLAGGED', moderationReasons: ['PROFANITY'] }),
+    make(5, { title: '[ÖRNEK] Başka birimin işi', unitId: 'u-zabita', unitName: '[ÖRNEK] Zabıta' }),
+  );
+}
+
+async function setUp(role: string) {
+  const api = await startFakeApi({
+    role,
+    unitIds: ['u-fen'],
+    units: [
+      { id: 'u-fen', name: '[ÖRNEK] Fen İşleri' },
+      { id: 'u-zabita', name: '[ÖRNEK] Zabıta' },
+    ],
+    totpSecret: TEST_SECRET,
+    totpEnabled: true,
+    mustChangePassword: false,
+  });
+  seed(api);
+  const panel = await startPanel(api.url);
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await login(page, panel.url, api);
+  return { api, panel, browser, page };
+}
+
+describe('complaints as unit staff', { concurrency: false }, () => {
+  let api: FakeApi;
+  let panel: { url: string; stop(): Promise<void> };
+  let browser: Browser;
+  let page: Page;
+
+  before(async () => {
+    ({ api, panel, browser, page } = await setUp('STAFF'));
+  });
+  after(async () => {
+    await browser?.close();
+    await panel?.stop();
+    await api?.close();
+  });
+
+  test('inbox: own unit only, no moderation tabs, SLA shown in words', async () => {
+    await page.getByRole('navigation', { name: 'Ana menü' }).first().getByRole('link', { name: 'Şikayet ve talepler' }).click();
+    await page.waitForURL(/\/complaints$/);
+    await page.getByText('3 kayıt').waitFor();
+    assert.equal(await page.getByText('[ÖRNEK] Başka birimin işi').count(), 0);
+    assert.equal(await page.getByText('[ÖRNEK] Hakaret içeren metin').count(), 0);
+    assert.equal(await page.getByRole('link', { name: 'Moderasyon kuyruğu' }).count(), 0);
+    await page.getByRole('listitem').filter({ hasText: '[ÖRNEK] Kaldırımda çukur' }).first().getByText(/Süre \d+ sa aşıldı/).waitFor();
+  });
+
+  test('filters go into the address bar', async () => {
+    await page.getByLabel('Kategori').selectOption({ label: '[ÖRNEK] Aydınlatma' });
+    await page.getByRole('button', { name: 'Uygula' }).click();
+    await page.waitForURL(new RegExp(`category=${CAT_LIGHT}`));
+    await page.getByText('1 kayıt').waitFor();
+    await page.getByRole('link', { name: 'Süzgeci temizle' }).click();
+    await page.waitForURL(/\/complaints$/);
+    await page.getByText('3 kayıt').waitFor();
+    await page.getByLabel('Takip no ya da başlıkta ara').fill('çukur');
+    await page.getByLabel('Yalnızca süresi aşılanlar').check();
+    await page.getByRole('button', { name: 'Uygula' }).click();
+    await page.waitForURL(/sla=1/);
+    await page.getByText('2 kayıt').waitFor(); // fake ignores the SLA flag; the URL carries it
+  });
+
+  test('case: resolving needs a message; template fills it; internal note stays internal', async () => {
+    await page.getByRole('link', { name: '[ÖRNEK] Kaldırımda çukur', exact: true }).click();
+    await page.waitForURL(/\/complaints\/c-1\?back=/);
+    await page.getByText('Kişisel veri: yalnızca bu bildirim için kullanın', { exact: false }).waitFor();
+    assert.equal(await page.getByRole('heading', { name: 'Moderasyon' }).count(), 0);
+    assert.equal(await page.getByRole('heading', { name: 'Öncelik' }).count(), 0, 'priority is for managers');
+
+    await page.getByLabel('Yeni durum').selectOption({ label: 'Çözüldü' });
+    await page.getByRole('button', { name: 'Durumu kaydet' }).click();
+    await page.getByRole('alert').filter({ hasText: 'Çözüldü ve reddedildi için vatandaşa açıklama zorunlu.' }).waitFor();
+    assert.equal(api.complaints[0].status, 'IN_PROGRESS');
+
+    await page.locator('#st-tpl').selectOption({ label: '[ÖRNEK] Ekip yönlendirildi' });
+    assert.equal(await page.getByLabel('Vatandaşa açıklama').inputValue(), '[ÖRNEK] Ekibimiz yönlendirildi, teşekkür ederiz.');
+    await page.getByRole('button', { name: 'Durumu kaydet' }).click();
+    await page.getByText('Durum: Çalışılıyor → Çözüldü').waitFor();
+    assert.equal(api.complaints[0].status, 'RESOLVED');
+
+    await page.locator('#act-note-text').fill('[ÖRNEK] Asfalt ekibiyle konuşuldu');
+    await page.getByRole('button', { name: 'Notu ekle' }).click();
+    await page.getByRole('listitem').filter({ hasText: '[ÖRNEK] Asfalt ekibiyle konuşuldu' }).getByText('İç kayıt (vatandaş görmez)').waitFor();
+
+    await page.getByRole('button', { name: 'Bana ata' }).click();
+    await page.getByText('Sorumlu personel').locator('xpath=following-sibling::dd[1]').filter({ hasText: 'Siz' }).waitFor();
+    assert.equal(api.complaints[0].assigneeId, api.staff.id);
+  });
+
+  test('a record of another unit is not found', async () => {
+    await page.goto(`${panel.url}/complaints/c-5`);
+    await page.getByText('Kayıt bulunamadı ya da yetkiniz dışında.').waitFor();
+  });
+});
+
+describe('complaints as unit manager', { concurrency: false }, () => {
+  let api: FakeApi;
+  let panel: { url: string; stop(): Promise<void> };
+  let browser: Browser;
+  let page: Page;
+
+  before(async () => {
+    ({ api, panel, browser, page } = await setUp('UNIT_MANAGER'));
+  });
+  after(async () => {
+    await browser?.close();
+    await panel?.stop();
+    await api?.close();
+  });
+
+  test('moderation queue: approve moves it to the inbox', async () => {
+    await page.goto(`${panel.url}/complaints`);
+    await page.getByRole('link', { name: 'Moderasyon kuyruğu' }).click();
+    await page.waitForURL(/moderation=FLAGGED/);
+    await page.getByRole('link', { name: '[ÖRNEK] Hakaret içeren metin' }).click();
+    await page.getByText('PROFANITY').waitFor();
+    await page.getByRole('button', { name: 'Onayla' }).click();
+    await page.getByRole('heading', { name: 'Moderasyon' }).waitFor({ state: 'detached' });
+    assert.equal(api.complaints[3].moderationStatus, 'APPROVED');
+  });
+
+  test('priority and merge of a duplicate by tracking number', async () => {
+    await page.goto(`${panel.url}/complaints/c-3`);
+    await page.locator('#pr-value').selectOption({ label: 'Yüksek' });
+    await page.getByRole('button', { name: 'Önceliği kaydet' }).click();
+    await page.getByText('Öncelik: Yüksek').waitFor();
+
+    await page.getByLabel('Açık kalacak kaydın takip no’su').fill('kst-2026-3');
+    await page.getByRole('button', { name: 'Kaydı bul' }).click();
+    await page.getByText('Aynı kayıt seçilemez.').waitFor();
+    await page.getByLabel('Açık kalacak kaydın takip no’su').fill('kst 2026 2');
+    await page.getByRole('button', { name: 'Kaydı bul' }).click();
+    await page.getByText('KST-2026-000002 ile birleştirilip kapatılsın mı?', { exact: false }).waitFor();
+    assert.equal(api.complaints[2].status, 'RECEIVED', 'nothing before confirming');
+    await page.getByRole('button', { name: 'Evet, devam et' }).click();
+    await page.getByText('Başka bir kayıtla birleştirildi.').waitFor();
+    assert.equal(api.complaints[2].duplicateOfId, 'c-2');
+    assert.equal(api.complaints[2].status, 'CLOSED');
+    assert.equal(await page.getByRole('heading', { name: 'Durumu değiştir' }).count(), 0);
+  });
+});

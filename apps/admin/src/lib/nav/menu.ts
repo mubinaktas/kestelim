@@ -29,7 +29,7 @@ export type MenuItem = {
 export const MENU: readonly MenuItem[] = [
   { key: 'home', href: '/', icon: 'home', roles: ALL, group: 'main', ready: true },
   { key: 'appointments', href: '/appointments', icon: 'calendar', roles: UNIT_DESK, group: 'main', ready: true },
-  { key: 'complaints', href: '/complaints', icon: 'message', roles: UNIT_DESK, group: 'main', ready: false },
+  { key: 'complaints', href: '/complaints', icon: 'message', roles: UNIT_DESK, group: 'main', ready: true },
   { key: 'library', href: '/library', icon: 'book', roles: LIBRARY, group: 'main', ready: false },
   { key: 'pharmacies', href: '/content/pharmacies', icon: 'pharmacy', roles: CONTENT, group: 'content', ready: true },
   { key: 'staff', href: '/staff', icon: 'users', roles: ADMINS, group: 'system', ready: true },
@@ -69,6 +69,9 @@ export function activeKey(pathname: string, items: readonly Pick<MenuItem, 'key'
 export function canManageAppointments(role: string): boolean {
   return role === 'UNIT_MANAGER' || role === 'ADMIN' || role === 'SUPER_ADMIN';
 }
+
+/** Moderation queue, priority, moving to another unit, merging (API COMPLAINT_MANAGER_ROLES). */
+export const canManageComplaints = canManageAppointments;
 
 /** Creating or editing a unit itself is for administrators only (`POST/PATCH /admin/units`). */
 export function canEditUnits(role: string): boolean {

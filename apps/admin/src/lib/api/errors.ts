@@ -90,6 +90,12 @@ export function errorMessage(error: ApiError | null | undefined): string {
       return e.invalidBookingRules;
     case 'INVALID_DATE_RANGE':
       return e.invalidDateRange;
+    case 'COMPLAINT_STATE_INVALID':
+      return e.complaintStateInvalid;
+    case 'COMPLAINT_MESSAGE_REQUIRED':
+      return e.complaintMessageRequired;
+    case 'COMPLAINT_ASSIGNEE_INVALID':
+      return e.complaintAssigneeInvalid;
     case 'CSRF_FAILED':
       return e.csrf;
     case 'API_UNREACHABLE':

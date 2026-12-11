@@ -47,7 +47,7 @@ describe('panel shell', { concurrency: false }, () => {
     await login(page, panel.url, api);
     const nav = page.getByRole('navigation', { name: 'Ana menü' }).first();
     const links = await nav.getByRole('link').allTextContents();
-    assert.deepEqual(links.map((l) => l.trim()), ['Ana sayfa', 'Randevular', 'Hesabım']);
+    assert.deepEqual(links.map((l) => l.trim()), ['Ana sayfa', 'Randevular', 'Şikayet ve talepler', 'Hesabım']);
     assert.equal(await page.getByRole('link', { name: 'Personel ve roller' }).count(), 0);
     assert.equal(await page.getByRole('link', { name: 'Denetim kayıtları' }).count(), 0);
     assert.equal(await nav.getByRole('link', { name: 'Ana sayfa' }).getAttribute('aria-current'), 'page');
