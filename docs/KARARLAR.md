@@ -81,6 +81,19 @@
 | K-094 | 2026-12-11 | Mobil güvenlik: hassas ekranlarda ekran görüntüsü/uygulama değiştirici koruması, bütünlük doğrulaması için yalnızca arayüz | 🟡 |
 | K-092 | 2026-12-08 | Mobil "Büyük yazı" (sistem ölçeğine ×1,3, en çok %200) ve "Yaşlı modu" (4 büyük düğme), girişsiz | 🟡 |
 | K-095 | 2026-12-11 | Erişilebilirlik denetimi: Compose UI testleri yalnızca test için JVM hedefinde; etiket + 48dp kuralı, %100/%200 yazı | 🟡 |
+| K-080 | 2026-12-08 | Panel içerik yönetimi API'si | 🟡 |
+| K-081 | 2026-12-08 | Şikayet fotoğrafı: arka planda virüs taraması ve küçük resim | 🟡 |
+| K-082 | 2026-12-08 | Şikayet bildirimleri: push + uygulama içi "yeni" işareti | 🟡 |
+| K-100 | 2026-12-11 | Yetki envanteri ve IDOR taraması | ✅ |
+| K-101 | 2026-12-11 | HTTP sertleştirme: başlıklar, CORS, gövde sınırı, önbellek, log maskeleme | ✅ |
+| K-102 | 2026-12-11 | Gözlemlenebilirlik: /metrics, erişim logu, istek kimliği, hata izleme kapısı | ✅ |
+| K-103 | 2026-12-11 | Panel için API sözleşmesi: yanıt şemaları, tek personel ucu, gerçek istemci IP'si | ✅ |
+| K-104 | 2026-12-11 | Yük testi: k6 betikleri ve ilk küçük ölçekli koşum | ✅ |
+| K-105 | 2026-12-11 | Yedekleme: pg_dump + age (açık anahtar), 30 gün saklama, haftalık geri dönüş tatbikatı | ✅ |
+| K-106 | 2026-12-11 | Bağımlılık taraması: üretim ağacında yüksek/kritik bulgu 0 kuralı | 🟡 |
+| K-107 | 2026-12-11 | Demo verisi: etiketli, kişisiz, eczanesiz | ✅ |
+| K-108 | 2026-12-11 | Kütüphane kurallarının herkese açık özeti | ✅ |
+| K-109 | 2026-12-11 | Panel randevu yönetimi için eksik uçlar (panel K-075) | ✅ |
 
 ---
 
@@ -617,6 +630,9 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
   çakışmaz, Redis kesintisinde iki yol aynı anda çalışsa bile tek kopya iş yapar.
 - **Zarif bozulma (§14 kaos):** `REDIS_URL` yoksa ya da açılışta Redis 5 sn içinde yanıt vermezse süreç içi zamanlayıcıya düşülür
   (log'a hata yazılır). Redis sonradan çökerse BullMQ yeniden bağlanmayı dener; işler o sürede gecikir ama veri bozulmaz.
+- **Entegrasyonda eklenenler (docs/ENTEGRASYON.md):** `complaint-media-scan` (1 dk, K-081), `push-campaigns` (1 dk, K-036) ve
+  `event-reminders` (5 dk, K-083) da bu kayda bağlandı; kütüphane etkinlik bekleme listesi işi `library-housekeeping` içinde (K-037).
+  K-036 ve K-083 dalları kendi `setInterval` zamanlayıcılarıyla yazılmıştı, birleştirmede kayda taşındı.
 - Tek seferlik betikler (`complaints:sweep`, `pharmacy:ingest`, `create-staff`, `openapi:export`) zamanlayıcıyı başlatmaz.
 - Üretimde Redis için kalıcılık (AOF) ve parola/TLS (`rediss://`) barındırma kararıyla netleşecek; panelden "şimdi çalıştır" ve iş
   sağlık ekranı (`JobsService.runNow`) sonraki dilim.
