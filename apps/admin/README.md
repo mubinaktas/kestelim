@@ -1,13 +1,24 @@
 # KESTELİM Yönetim Paneli (Next.js)
 
-Belediye personeli için randevu, şikayet ve içerik yönetimi (CLAUDE.md §8). Şu an yalnızca giriş ekranı var;
-giriş (e-posta + parola + zorunlu TOTP 2FA) ve panel ekranları Faz 1'de gelir.
+Belediye personeli için randevu, şikayet ve içerik yönetimi (CLAUDE.md §8). Personel girişi hazır
+(e-posta + parola + zorunlu TOTP, kurtarma kodları, geçici parolada zorunlu değişim; K-030, K-070); modül ekranları dilim dilim geliyor.
 
 ```bash
+cp apps/admin/.env.example apps/admin/.env.local   # ADMIN_API_BASE_URL → çalışan API
 npm run dev -w apps/admin        # http://localhost:3001
-npm test -w apps/admin           # renk kontrastı testi (Node test runner)
+npm test -w apps/admin           # birim testleri (Node test runner): kontrast, oturum çerezleri, CSRF, hata metinleri
 npm run typecheck -w apps/admin
+npm run test:e2e -w apps/admin   # derler + Playwright (ortamda kurulu Chromium) ile sahte API'ye karşı giriş akışı
 ```
+
+İlk yönetici hesabı API'de `npm run staff:create -w apps/api` ile açılır (K-030).
+
+## Oturum (K-070)
+Tarayıcı API'ye doğrudan gitmez; panelin kendi sunucu yolları (`src/app/bff/*`) API'yi çağırır. Jetonlar yalnızca
+`httpOnly`, `SameSite=Strict` çerezlerde (HTTPS'te `__Host-` + `Secure`) durur; tarayıcı kodu jeton görmez.
+`src/proxy.ts` her istekte: oturum kapısı (`/login?next=…`), CSRF (Origin + `x-csrf-token` = `kt_csrf` çerezi) ve
+süresi dolan erişim jetonunun jeton başına **tek** yenilemesi. Tarayıcıdan sunucuya istekler `src/lib/bff-client.ts`'teki
+`bff()` ile atılır (CSRF başlığını o ekler).
 
 ## Tasarım belirteçleri
 Renkler mobil uygulamayla aynı paletten gelir (docs/TASARIM-SISTEMI.md, K-012) ve `src/app/globals.css` içinde

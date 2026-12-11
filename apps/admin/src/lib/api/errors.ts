@@ -1,0 +1,66 @@
+import { tr } from '../../messages/tr.ts';
+
+/** Error body every API endpoint returns (docs/API.md "Hata formatı"). */
+export type ApiError = {
+  code: string;
+  message?: string;
+  requestId?: string;
+  details?: Record<string, unknown>;
+};
+
+export function isApiError(value: unknown): value is ApiError {
+  return typeof value === 'object' && value !== null && typeof (value as { code?: unknown }).code === 'string';
+}
+
+const ISTANBUL_TIME = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
+
+/**
+ * Turkish text for an API error code. The panel decides by `code`; the API's own `message` is only a fallback
+ * for codes this panel does not know yet, so a new API error still shows something meaningful.
+ */
+export function errorMessage(error: ApiError | null | undefined): string {
+  const e = tr.errors;
+  if (!error) return e.generic;
+  switch (error.code) {
+    case 'INVALID_CREDENTIALS':
+      return e.invalidCredentials;
+    case 'STAFF_ACCOUNT_LOCKED': {
+      const until = typeof error.details?.lockedUntil === 'string' ? Date.parse(error.details.lockedUntil) : Number.NaN;
+      return Number.isNaN(until) ? e.locked : e.lockedUntil.replace('{time}', ISTANBUL_TIME.format(until));
+    }
+    case 'CHALLENGE_INVALID':
+      return e.challengeExpired;
+    case 'TOTP_INVALID':
+      return e.totpInvalid;
+    case 'TOTP_ALREADY_ENABLED':
+      return e.totpAlreadyEnabled;
+    case 'PASSWORD_POLICY':
+      return e.passwordPolicy;
+    case 'UNAUTHENTICATED':
+    case 'REFRESH_INVALID':
+    case 'REFRESH_REUSED':
+      return e.sessionExpired;
+    case 'FORBIDDEN':
+      return e.forbidden;
+    case 'ACCOUNT_DISABLED':
+      return e.accountDisabled;
+    case 'RATE_LIMITED':
+      return e.rateLimited;
+    case 'VALIDATION_FAILED':
+      return e.validation;
+    case 'CSRF_FAILED':
+      return e.csrf;
+    case 'API_UNREACHABLE':
+      return e.apiUnreachable;
+    default:
+      return error.message?.trim() || e.generic;
+  }
+}
+
+/** Human-readable password policy violations (`details.violations` of PASSWORD_POLICY). */
+export function passwordViolations(error: ApiError | null | undefined): string[] {
+  const raw = error?.details?.violations;
+  if (!Array.isArray(raw)) return [];
+  const known = tr.errors.passwordViolations as Record<string, string>;
+  return raw.filter((v): v is string => typeof v === 'string').map((v) => known[v] ?? v);
+}

@@ -2,22 +2,26 @@
   "name": "@kestelim/admin",
   "version": "0.1.0",
   "private": true,
-  "description": "KESTELİM belediye yönetim paneli (Next.js)",
+  "description": "KESTEL\u0130M belediye y\u00f6netim paneli (Next.js)",
   "scripts": {
     "dev": "next dev --port 3001",
     "build": "next build",
     "start": "next start --port 3001",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\"",
+    "test:e2e": "next build && node --test --test-concurrency=1 \"e2e/*.e2e.ts\""
   },
   "dependencies": {
     "next": "^16.0.0",
+    "qrcode": "^1.5.4",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^24.0.0",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0",
