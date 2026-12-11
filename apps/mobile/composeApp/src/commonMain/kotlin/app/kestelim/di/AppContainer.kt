@@ -43,6 +43,7 @@ import app.kestelim.core.push.NoPushTokenSource
 import app.kestelim.core.push.PushTokenSource
 import app.kestelim.data.push.DeviceApi
 import app.kestelim.data.push.DeviceRegistrar
+import app.kestelim.data.settings.DisplaySettings
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -87,6 +88,9 @@ class AppContainer(
     )
 
     val clock: Clock = Clock.System
+
+    /** "Büyük yazı" and "Yaşlı modu" (K-092); work without login. */
+    val displaySettings = DisplaySettings(prefsStore)
 
     /** Offline copies of public lists (pharmacies, markets, numbers); see docs/KARARLAR.md K-060. */
     private val cache = JsonCache(prefsStore, clock)

@@ -72,6 +72,11 @@
     <string name="push_refused">Bildirim izni verilmedi. Fikrinizi değiştirirseniz telefon ayarlarından açabilirsiniz.</string>
     <string name="push_open_settings">Ayarları aç</string>
     <string name="push_not_available">Anlık bildirimler bu sürümde henüz etkin değil. Gelişmeleri uygulama içinden izleyebilirsiniz.</string>
+    <string name="display_title">Görünüm</string>
+    <string name="display_large_text">Büyük yazı</string>
+    <string name="display_large_text_note">Yazılar telefonunuzun yazı boyutu ayarının da üzerine büyütülür.</string>
+    <string name="display_senior_mode">Kolay kullanım (yaşlı modu)</string>
+    <string name="display_senior_mode_note">Ana sayfa dört büyük düğmeyle açılır: Randevu, Şikayet, Nöbetçi eczane, Pazar yeri.</string>
     <string name="notif_title">Bildirimler</string>
     <string name="notif_appointments">Randevu hatırlatmaları</string>
     <string name="notif_complaints">Şikayetimdeki gelişmeler</string>

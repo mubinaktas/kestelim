@@ -83,6 +83,9 @@ Ana sayfadaki "Kütüphane şu an" kartı `GET /library/units/{id}/occupancy` il
 (ya da CI'da `KESTELIM_FIREBASE_APPID` …) yazılırsa Android'de push açılır. Boşsa uygulama push'suz çalışır.
 İzin yalnızca Profil → Bildirimler'deki düğmeyle istenir; jeton `POST /devices` ile kaydedilir.
 
+**Görünüm (K-092):** Profil → Görünüm'de "Büyük yazı" (sistem yazı boyutunun üzerine ×1,3, en çok %200) ve
+"Kolay kullanım (yaşlı modu)" (ana sayfada dört büyük düğme). Girişsiz çalışır, yalnızca telefonda saklanır.
+
 Uç henüz sunucuda yoksa ekran "Tekrar dene" + "Telefonla ulaşın" gösterir; sahte veri yoktur. Testlerdeki örnek veriler `[ÖRNEK]` etiketlidir.
 
 Kullanıcıya görünen metinler kodda yazılmaz; yalnızca `composeResources/values/strings.xml` içindedir (CLAUDE.md §0.7).

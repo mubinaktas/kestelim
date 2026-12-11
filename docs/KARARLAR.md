@@ -79,6 +79,7 @@
 | K-090 | 2026-12-08 | Mobil "Verilerimi indir": sunucu JSON'u, kullanıcının seçtiği yere kaydetme (izinsiz) | 🟡 |
 | K-091 | 2026-12-08 | Mobil push: Firebase depoya girmeden derleme özellikleriyle; izin yalnızca dokununca; POST /devices eşitleme | 🟡 |
 | K-094 | 2026-12-11 | Mobil güvenlik: hassas ekranlarda ekran görüntüsü/uygulama değiştirici koruması, bütünlük doğrulaması için yalnızca arayüz | 🟡 |
+| K-092 | 2026-12-08 | Mobil "Büyük yazı" (sistem ölçeğine ×1,3, en çok %200) ve "Yaşlı modu" (4 büyük düğme), girişsiz | 🟡 |
 
 ---
 
@@ -1074,3 +1075,13 @@ adreslerini kapsar, internetteki hiçbir alan adına düz HTTP izni vermez); rel
   API tarafında da `POST /auth/otp/request` jeton kabul etmiyor → **API eksiği:** sunucu doğrulaması + risk skoru (jeton yoksa
   reddetme değil, sıkı hız sınırı) ayrı iş.
 - Kalan (Faz 5): sertifika sabitleme (döndürme planıyla), kök/jailbreak tespiti (uyarı düzeyinde), MobSF taraması.
+
+### K-092 — Mobil "Büyük yazı" ve "Yaşlı modu" (§9) 🟡
+- Profil → **Görünüm** bölümü girişsiz de görünür; seçimler yalnızca telefonda (anahtar-değer deposu) tutulur, sunucuya gitmez.
+- **Büyük yazı:** sistem yazı ölçeği (Android yazı boyutu / iOS Dynamic Type) her zaman uygulanır; bu seçenek onu ×1,3 büyütür.
+  Birleşik ölçek en çok %200 (CLAUDE.md §14 test üst sınırı); kullanıcının sistemde seçtiği daha büyük ölçek asla küçültülmez.
+- **Yaşlı modu:** ana sayfa manzara galerisi ve küçük kutucuklar olmadan, en üstte dört tam genişlikte düğmeyle açılır
+  (Randevu, Şikayet, Nöbetçi eczane, Pazar yeri; 88 dp yükseklik, başlık boyu yazı). Acil duyurular ve "Bugün" kartı yerinde kalır.
+- Erişilebilirlik denetimi (TalkBack/VoiceOver, %200 ve en büyük Dynamic Type ile gerçek cihazda gezinti) Faz 4 kabulü için
+  ayrıca yapılacak (`TODO`: cihaz/emülatör ve Mac gerekir, K-022); bu iş yalnızca ayarları ve düzeni getirir.
+- Harita/POI ve etkinlikler ekranları API'de `/poi` ve `/events` ucu olmadığından yapılmadı (uydurma uç/veri yok); uçlar gelince eklenecek.
