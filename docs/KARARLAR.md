@@ -521,3 +521,13 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-108 — Kütüphane kurallarının herkese açık özeti ✅
+Mobil ajanın önerisi: `GET /api/v1/library/units/{unitId}/rules` (girişsiz, `Cache-Control: public, max-age=300`).
+- Döner: açılış/kapanış, rezervasyon ızgarası, tek seferde en uzun süre, günlük sınır, kaç gün ilerisi, QR giriş penceresi
+  (−5/+15 dk), gelmeme kuralı (sayı, pencere, kısıt süresi), sınav dönemleri ve **bugün geçerli** sınırlar (`today`; sınav
+  dönemi varsa onun değerleri). Kişisel veri yok.
+- Kütüphane olmayan birim (masası/odası yok) 404. Değerler K-033 varsayımlarıdır (`TODO(VERİ)`): kütüphane teyit edince panelden
+  (`PUT /admin/library/units/{id}/rules`) güncellenir, uygulama güncellemesi gerekmez.
+- `packages/api-contract/openapi.json` bu dalda yeniden üretilmedi (K-103'teki dalla çakışmasın); birleştirmelerden sonra
+  `npm run openapi:export` tek seferde çalıştırılmalı.

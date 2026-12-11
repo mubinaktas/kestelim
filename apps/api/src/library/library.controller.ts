@@ -1,9 +1,9 @@
 import { Body, Controller, Get, Header, Headers, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Audit } from '../audit/audit.interceptor';
 import { CitizenAuth, CurrentPrincipal, StaffAuth } from '../authz/auth.decorators';
 import type { Principal } from '../authz/principal';
-import { AvailabilityQueryDto, DayQueryDto, LibraryCheckInDto, LibraryRulesDto, ReserveDto, ResourcesBulkDto, UpdateResourceDto } from './library.dto';
+import { AvailabilityQueryDto, DayQueryDto, LibraryCheckInDto, LibraryPublicRulesDto, LibraryRulesDto, ReserveDto, ResourcesBulkDto, UpdateResourceDto } from './library.dto';
 import { LibraryAdminService } from './library-admin.service';
 import { LibraryService } from './library.service';
 
@@ -17,6 +17,14 @@ export class LibraryController {
   @ApiOperation({ summary: 'Desks / rooms with seat-map coordinates' })
   resources(@Param('unitId', ParseUUIDPipe) unitId: string) {
     return this.library.resources(unitId);
+  }
+
+  @Get('units/:unitId/rules')
+  @Header('Cache-Control', 'public, max-age=300')
+  @ApiOperation({ summary: 'Booking rules for citizens: hours, limits, check-in window, no-show rule (no login)' })
+  @ApiOkResponse({ type: LibraryPublicRulesDto })
+  rules(@Param('unitId', ParseUUIDPipe) unitId: string) {
+    return this.library.publicRules(unitId);
   }
 
   @Get('units/:unitId/availability')

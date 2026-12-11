@@ -60,6 +60,22 @@ export class LibraryService {
 
   // ───────────── public ─────────────
 
+  /**
+   * Rules a citizen should know before booking (K-108): hours, block size, daily limit,
+   * how far ahead, the QR check-in window and the no-show rule, plus today's effective limits
+   * (exam periods may change them). Nothing here is personal.
+   */
+  async publicRules(unitId: string) {
+    await this.mustLibrary(unitId);
+    const rules = await this.rules(unitId);
+    const today = localDateOf(this.clock.now());
+    const exam = rules.examPeriods.find((p) => p.from <= today && today <= p.to) ?? null;
+    return {
+      ...rules,
+      today: { date: today, ...limitsFor(rules, today), examPeriod: exam },
+    };
+  }
+
   async resources(unitId: string) {
     await this.mustLibrary(unitId);
     return this.prisma.libraryResource.findMany({
