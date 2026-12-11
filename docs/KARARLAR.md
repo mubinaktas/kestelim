@@ -708,3 +708,20 @@ CLAUDE.md §10.2 ("A, B'nin kaydını görebilir mi?") için iki katmanlı test:
   yalnızca yöneticiye açık işlemler düz personeli rolden ötürü her kimlik için aynı **403** ile reddeder (yoklama yok).
 - Bulgu: açık bir IDOR bulunmadı. `PATCH /admin/units/:unitId` yalnızca yöneticilere açıktı ama birim kapsamı guard'da
   yoktu; tutarlılık için eklendi (ADMIN/SUPER_ADMIN tüm birimlere erişir, davranış değişmez).
+
+### K-102 — Gözlemlenebilirlik: /metrics, erişim logu, istek kimliği, hata izleme kapısı ✅
+CLAUDE.md §11 için `apps/api/src/observability/`:
+- **`GET /metrics`** (Prometheus, `prom-client`, Apache-2.0): `/api/v1` dışında. `Authorization: Bearer $METRICS_TOKEN`
+  ister; jeton tanımlı değilse ya da yanlışsa bilinmeyen yol gibi **404** döner. Ters vekil `/metrics`'i internete hiç
+  açmamalı; Prometheus iç ağdan kazır (`infra/monitoring/prometheus.yml`).
+- Ölçüler: `kestelim_http_requests_total{method,route,status}`, `kestelim_http_request_duration_seconds{method,route,status_class}`
+  (kovalar SLO'ya göre: 0,1 s ve 0,4 s sınırları var) + Node süreç ölçüleri. **Etiketler rota şablonudur**
+  (`/api/v1/appointments/:id`); ham URL, kimlik, takip no ya da sorgu dizesi ölçü deposuna girmez. Eşleşmeyen yollar `unmatched`.
+- **Erişim logu:** istek başına tek yapılandırılmış satır (`method, route, status, ms, requestId`); gövde ve sorgu dizesi yok.
+  Üretim/staging'de loglar zaten JSON (`RedactingLogger`). Testlerde varsayılan kapalı (`ACCESS_LOG`).
+- **İstek kimliği:** mevcut `X-Request-Id` (gelen geçerliyse korunur, yoksa üretilir); hata gövdesinde, erişim logunda ve hata
+  raporunda aynı kimlik.
+- **Hata izleme (Sentry) kapısı:** `ErrorReporter` soyutlaması; `SENTRY_DSN` yoksa no-op. DSN verilirse `@sentry/node`
+  çalışma anında yüklenir; paket kurulu değilse uyarı loglanır ve hatalar yalnızca loglanır. Şimdilik bağımlılık **eklenmedi**:
+  hesap (ya da KVKK'ya uygun kendi barındırılan eşdeğer, ör. GlitchTip) belediye/barındırma kararıyla gelir (`TODO`).
+  Yalnızca 5xx hatalar, maskelenmiş mesajla, rota şablonu ve istek kimliğiyle gönderilir; `sendDefaultPii: false`.

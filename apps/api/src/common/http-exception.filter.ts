@@ -3,6 +3,8 @@ import type { Request, Response } from 'express';
 import { ApiError } from './api-error';
 import { ERROR_MESSAGES_TR, ErrorCode } from './messages.tr';
 import { REQUEST_ID_HEADER } from './request-id.middleware';
+import type { ErrorReporter } from '../observability/error-reporter';
+import { routeLabel } from '../observability/http-telemetry.middleware';
 
 interface ErrorBody {
   code: ErrorCode;
@@ -24,6 +26,8 @@ const STATUS_CODES: Partial<Record<number, ErrorCode>> = {
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger('HttpExceptionFilter');
+
+  constructor(private readonly reporter?: ErrorReporter) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
@@ -55,6 +59,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         { requestId, method: req.method, path: req.path, err: exception instanceof Error ? exception.stack : exception },
         'Unhandled error',
       );
+      this.reporter?.capture(exception, { requestId, method: req.method, route: routeLabel(req) });
     }
 
     res.status(status).json(body);

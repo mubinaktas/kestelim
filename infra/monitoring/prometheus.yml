@@ -1,0 +1,14 @@
+# KESTELİM API — Prometheus scrape example (docs/KARARLAR.md K-102).
+# /metrics lives outside /api/v1 and answers 404 unless the bearer token matches METRICS_TOKEN.
+# Keep /metrics off the public reverse proxy: scrape the API instances on the internal network.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: kestelim-api
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/secrets/kestelim-metrics-token # same value as METRICS_TOKEN; never commit it
+    static_configs:
+      - targets: ['api:3000'] # TODO: one entry per API instance (CLAUDE.md §11: at least 2)
