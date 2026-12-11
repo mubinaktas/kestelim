@@ -74,6 +74,7 @@
 | K-065 | 2026-12-08 | Mobil konum: yalnızca istenince tek seferlik, izin ilk kullanımda | 🟡 |
 | K-068 | 2026-12-08 | Şikayet fotoğrafları: cihazda küçültme + EXIF silme, izinsiz seçiciler, kuyrukta dosya | 🟡 |
 | K-067 | 2026-12-08 | Mobil kütüphane: birim bulma, saat seçenekleri, koltuk haritası | 🟡 |
+| K-069 | 2026-12-08 | Mobil kütüphane girişi: QR'ı görevli okutur, telefonda zaman penceresi ve canlı durum; ana sayfa doluluk kartı | 🟡 |
 
 ---
 
@@ -995,3 +996,17 @@ CLAUDE.md §6.3.1, API K-033.
 - Aynı seçim için tekrar denemede aynı `Idempotency-Key`; yer dolduysa plan yenilenir ve yeni anahtar üretilir.
 - Rezervasyonlarım: kod + karekod (girişte okutulur, −5/+15 dk), başlamadan "iptal", başladıktan sonra "ayrıldım, masayı bırak".
 - 12–17 yaş politikası (K-014/K-023) netleşene kadar hesap 18+ kuralı geçerli; ayrı bir kütüphane yaş kontrolü yok.
+
+### K-069 — Mobil kütüphane girişi (check-in) ve ana sayfa doluluk kartı 🟡
+- **Kim okutur:** API'de check-in yalnızca görevli/kapı tableti ucudur (`POST /admin/library/check-in`, `LIBRARY_STAFF`).
+  Vatandaş uygulaması kendi kendine giriş yapmaz; rezervasyon kartında karekod + kısa kod gösterilir (K-067) ve görevli okutur.
+  Vatandaşın kendi telefonuyla kapıdaki karekodu okutması (öz-giriş) istenirse API'de ayrı uç gerekir — şimdilik yok, uydurulmadı.
+- **Telefonda zaman penceresi:** kartta "HH:MM itibarıyla okutabilirsiniz" → "Şimdi okutun, HH:MM'ye kadar" → "Süre geçti".
+  Varsayılanlar sunucuyla aynı: başlangıçtan 5 dk önce açılır, 15 dk sonra kapanır (K-033). Birim kuralları farklıysa
+  sunucu esastır; kurallar ucu yalnızca personele açık olduğu için telefon varsayılanı kullanır (API'ye herkese açık kural
+  özeti eklenirse buradan okunmalı — orkestratöre iletilecek).
+- **Canlı durum:** pencere açıkken ya da yeni kaçırılmışken ekran 30 sn'de bir "Rezervasyonlarım"ı yeniler; görevli okutunca
+  kart "Giriş yapıldı, saat HH:MM" olur, sunucu serbest bırakınca kart kaybolur. Başka durumlarda yoklama yapılmaz.
+- **Ana sayfa kartı (§6.3.1):** "Kütüphane şu an: 38 / 60 masa dolu" + doluluk çubuğu; kütüphane birimi yoksa ya da yanıt
+  alınamazsa kart hiç gösterilmez (eski sayı "şu an" diye gösterilmez). 5 dakikada bir yenilenir. Karta dokununca kütüphane ekranı açılır.
+- "Bugünkü etkinlik" kısmı kütüphane etkinlik API'si olmadığından yok (`TODO`, Faz 4 etkinlikler).

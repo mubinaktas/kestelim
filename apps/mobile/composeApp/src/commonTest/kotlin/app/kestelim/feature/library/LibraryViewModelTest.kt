@@ -18,6 +18,8 @@ import app.kestelim.testing.instant
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertIs
+import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -131,5 +133,41 @@ class LibraryViewModelTest {
 
         vm.release("r9")
         assertEquals(listOf("r9"), repo.released)
+    }
+
+    @Test
+    fun theCardFollowsTheDeskScanWhileTheWindowIsOpen() = runTest {
+        tokens.save(StoredTokens("a", "r"))
+        repo.mineItems = listOf(reservation("r1")) // starts 2026-12-09T07:00Z
+        vm.refreshMine()
+        val r = vm.state.value.mine.single()
+        assertEquals(CheckInPhase.Upcoming(instant("2026-12-09T06:55:00Z")), vm.state.value.checkInPhase(r))
+        assertFalse(vm.state.value.needsLiveRefresh, "no polling a day ahead")
+
+        clock.current = instant("2026-12-09T06:58:00Z")
+        vm.tick()
+        assertIs<CheckInPhase.Open>(vm.state.value.checkInPhase(r))
+        assertTrue(vm.state.value.needsLiveRefresh)
+
+        // The librarian scans the QR; the next tick picks it up.
+        repo.mineItems = listOf(reservation("r1", "CHECKED_IN").copy(checkedInAt = "2026-12-09T06:59:00.000Z"))
+        clock.current = instant("2026-12-09T06:58:30Z")
+        vm.tick()
+        val now = vm.state.value.mine.single()
+        assertEquals(CheckInPhase.Done(instant("2026-12-09T06:59:00Z")), vm.state.value.checkInPhase(now))
+        assertFalse(vm.state.value.needsLiveRefresh)
+    }
+
+    @Test
+    fun aMissedWindowIsSaidAndTheReleaseIsPickedUp() = runTest {
+        tokens.save(StoredTokens("a", "r"))
+        repo.mineItems = listOf(reservation("r1"))
+        clock.current = instant("2026-12-09T07:16:00Z")
+        vm.tick()
+        assertEquals(CheckInPhase.Missed, vm.state.value.checkInPhase(vm.state.value.mine.single()))
+
+        repo.mineItems = listOf(reservation("r1", "RELEASED_NO_SHOW"))
+        vm.tick()
+        assertNull(vm.state.value.checkInPhase(vm.state.value.mine.single()))
     }
 }

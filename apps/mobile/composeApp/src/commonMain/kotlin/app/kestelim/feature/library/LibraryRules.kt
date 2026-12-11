@@ -1,6 +1,7 @@
 package app.kestelim.feature.library
 
 import app.kestelim.core.time.KestelTime
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -63,6 +64,41 @@ enum class LibraryProblem {
             "UNAUTHENTICATED" -> LOGIN
             "KVKK_CONSENT_REQUIRED" -> KVKK
             else -> OTHER
+        }
+    }
+}
+
+/**
+ * Where a reservation stands for the door check-in (K-033: the staff scans the QR from 5 minutes
+ * before the start until 15 minutes after; then the seat is released). The server's library rules
+ * are authoritative; these are its defaults and only drive the hints on the phone (K-069).
+ */
+sealed interface CheckInPhase {
+    /** Too early to scan; scanning opens at [opensAt]. */
+    data class Upcoming(val opensAt: Instant) : CheckInPhase
+
+    /** Scan now; after [closesAt] the seat is given away. */
+    data class Open(val closesAt: Instant) : CheckInPhase
+
+    /** The window passed without a scan: the seat is (or is about to be) released. */
+    data object Missed : CheckInPhase
+
+    data class Done(val at: Instant?) : CheckInPhase
+
+    companion object {
+        const val EARLY_MINUTES = 5
+        const val GRACE_MINUTES = 15
+
+        fun of(status: ReservationStatus, startsAt: Instant, checkedInAt: Instant?, now: Instant): CheckInPhase? {
+            if (status == ReservationStatus.CHECKED_IN) return Done(checkedInAt)
+            if (status != ReservationStatus.BOOKED) return null
+            val opens = startsAt - EARLY_MINUTES.minutes
+            val closes = startsAt + GRACE_MINUTES.minutes
+            return when {
+                now < opens -> Upcoming(opens)
+                now <= closes -> Open(closes)
+                else -> Missed
+            }
         }
     }
 }

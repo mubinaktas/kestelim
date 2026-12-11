@@ -1,5 +1,14 @@
 package app.kestelim.feature.home
 
+import app.kestelim.data.library.AvailabilityDto
+import app.kestelim.data.library.LibraryRepository
+import app.kestelim.data.library.LibraryReservationDto
+import app.kestelim.data.library.LibraryUnit
+import app.kestelim.data.library.OccupancyDto
+import app.kestelim.data.library.ReserveBody
+import app.kestelim.data.remote.ApiResult
+import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.minutes
 import app.kestelim.data.cache.CachedResult
 import app.kestelim.data.home.HomeRepository
 import app.kestelim.data.home.HomeSummaryDto
@@ -46,6 +55,22 @@ private const val MARKETS_TODAY = """
 
 private class FakeHomeRepository(var result: CachedResult<HomeSummaryDto>) : HomeRepository {
     override suspend fun summary(neighborhoodId: String?) = result
+}
+
+private class FakeLibraries(
+    var units: ApiResult<List<LibraryUnit>> = ApiResult.Success(listOf(LibraryUnit("lib", "[ÖRNEK] Kütüphane"))),
+    var occupancy: ApiResult<OccupancyDto> = ApiResult.Success(OccupancyDto(60, 38, "2026-12-08T07:00:00.000Z")),
+) : LibraryRepository {
+    var occupancyCalls = 0
+    override suspend fun libraries() = units
+    override suspend fun occupancy(unitId: String): ApiResult<OccupancyDto> {
+        occupancyCalls++
+        return occupancy
+    }
+    override suspend fun availability(unitId: String, date: String, startMinute: Int, endMinute: Int): ApiResult<AvailabilityDto> = error("unused")
+    override suspend fun reserve(body: ReserveBody, idempotencyKey: String): ApiResult<LibraryReservationDto> = error("unused")
+    override suspend fun mine(): ApiResult<List<LibraryReservationDto>> = error("unused")
+    override suspend fun release(id: String): ApiResult<Unit> = error("unused")
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -114,5 +139,35 @@ class HomeViewModelTest {
 
         assertEquals(null, vm.state.value.failed)
         assertTrue(vm.state.value.pharmacies is Section.Ready)
+    }
+
+    @Test
+    fun libraryCardShowsCurrentOccupancyAndRefreshesEveryFewMinutes() {
+        val clock = FakeClock(instant("2026-12-08T07:00:00Z"))
+        val libraries = FakeLibraries()
+        val vm = HomeViewModel(FakeHomeRepository(CachedResult(parse(homeJson(null, null)), clock.now(), null)), clock, libraries)
+
+        assertEquals(LibraryNow("[ÖRNEK] Kütüphane", 38, 60, clock.now()), vm.state.value.library)
+
+        clock.advance(1.minutes)
+        vm.tick()
+        assertEquals(1, libraries.occupancyCalls, "not every minute")
+
+        clock.advance(5.minutes)
+        libraries.occupancy = ApiResult.Success(OccupancyDto(60, 41, "2026-12-08T07:06:00.000Z"))
+        vm.tick()
+        assertEquals(41, vm.state.value.library?.occupied)
+    }
+
+    @Test
+    fun noLibraryOrNoAnswerHidesTheCard() {
+        val clock = FakeClock(instant("2026-12-08T07:00:00Z"))
+        val home = FakeHomeRepository(CachedResult(parse(homeJson(null, null)), clock.now(), null))
+
+        assertNull(HomeViewModel(home, clock, FakeLibraries(units = ApiResult.Success(emptyList()))).state.value.library)
+        val offline = FakeLibraries(occupancy = ApiResult.Failure(ApiError(ApiError.Kind.NETWORK)))
+        val vm = HomeViewModel(home, clock, offline)
+        assertNull(vm.state.value.library, "no stale number shown as 'now'")
+        assertNull(HomeViewModel(home, clock).state.value.library)
     }
 }

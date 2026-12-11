@@ -1,5 +1,12 @@
 package app.kestelim.feature.library
 
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import app.kestelim.resources.lib_checkin_done_at
+import app.kestelim.resources.lib_checkin_missed
+import app.kestelim.resources.lib_checkin_open
+import app.kestelim.resources.lib_checkin_open_until
+import app.kestelim.resources.lib_checkin_upcoming
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -107,6 +114,12 @@ fun LibraryScreen(
     onCallAlternative: (() -> Unit)?,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) {
+        while (true) {
+            delay(LibraryViewModel.TICK_MS)
+            viewModel.tick()
+        }
+    }
     ScreenScaffold(title = stringResource(Res.string.lib_title), onBack = onBack) { padding ->
         when {
             state.isLoading -> LoadingState(Modifier.padding(padding))
@@ -162,6 +175,29 @@ private fun whenText(r: LibraryReservationDto): String? {
     return stringResource(Res.string.lib_when, dayLabel(KestelTime.date(start)), KestelTime.hhmm(start), KestelTime.hhmm(end))
 }
 
+/** "Girişte karekodunuzu okutun" with the exact times, so nobody loses the seat by surprise (K-069). */
+@Composable
+private fun CheckInHint(phase: CheckInPhase) {
+    when (phase) {
+        is CheckInPhase.Upcoming -> InfoBanner(
+            title = stringResource(Res.string.lib_checkin_upcoming, KestelTime.hhmm(phase.opensAt)),
+            tone = StatusTone.INFO,
+        )
+        is CheckInPhase.Open -> InfoBanner(
+            title = stringResource(Res.string.lib_checkin_open),
+            body = stringResource(Res.string.lib_checkin_open_until, KestelTime.hhmm(phase.closesAt)),
+            tone = StatusTone.WARNING,
+        )
+        CheckInPhase.Missed -> InfoBanner(
+            title = stringResource(Res.string.lib_checkin_missed),
+            tone = StatusTone.ERROR,
+        )
+        is CheckInPhase.Done -> phase.at?.let {
+            Text(stringResource(Res.string.lib_checkin_done_at, KestelTime.hhmm(it)), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
 @Composable
 private fun Booked(r: LibraryReservationDto, onDismiss: () -> Unit) {
     InfoBanner(
@@ -189,6 +225,7 @@ private fun Mine(state: LibraryUiState, viewModel: LibraryViewModel) {
                 )
                 Text(listOfNotNull(r.resource.name, r.resource.zone).joinToString(" · "), style = MaterialTheme.typography.titleMedium)
                 whenText(r)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+                state.checkInPhase(r)?.let { CheckInHint(it) }
                 if (status == ReservationStatus.BOOKED) {
                     AppointmentCodeCard(r.code)
                     AppointmentQr(r.qrPayload)

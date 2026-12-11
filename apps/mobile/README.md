@@ -75,6 +75,9 @@ Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama g
 (`core/photo`). Android'de Fotoğraf Seçicisi ve kamera uygulaması (depolama/kamera izni yok), iOS'ta PHPicker ve kamera
 (`NSCameraUsageDescription`). İnternet yokken fotoğraflar yedeğe girmeyen uygulama dizininde bekler, gönderilince silinir.
 
+**Kütüphane girişi (K-069):** karekodu görevli okutur; kartta okutma penceresi (−5/+15 dk) ve canlı durum gösterilir.
+Ana sayfadaki "Kütüphane şu an" kartı `GET /library/units/{id}/occupancy` ile 5 dakikada bir yenilenir.
+
 Uç henüz sunucuda yoksa ekran "Tekrar dene" + "Telefonla ulaşın" gösterir; sahte veri yoktur. Testlerdeki örnek veriler `[ÖRNEK]` etiketlidir.
 
 Kullanıcıya görünen metinler kodda yazılmaz; yalnızca `composeResources/values/strings.xml` içindedir (CLAUDE.md §0.7).
