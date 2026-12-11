@@ -74,6 +74,11 @@ export const ERROR_MESSAGES_TR = {
   PUSH_AUDIENCE_INVALID: 'Hedef kitle eksik ya da hatalı. Mahalle, kişi ya da birim seçimini kontrol edin.',
   PUSH_SCHEDULE_INVALID: 'Gönderim zamanı geçmişte ya da 30 günden ileride olamaz.',
   PUSH_CAMPAIGN_NOT_CANCELLABLE: 'Bu bildirim gönderimi tamamlandığı ya da iptal edildiği için durdurulamaz.',
+
+  MARKET_RULE_EXISTS: 'Bu pazar için aynı gün ve aynı başlangıç tarihli bir takvim kuralı zaten var. Var olan kuralı düzenleyin.',
+  MARKET_EXCEPTION_EXISTS: 'Bu pazar için o güne ait bir değişiklik (iptal / taşınma / saat) zaten girilmiş. Var olanı düzenleyin.',
+  NEIGHBORHOOD_NAME_TAKEN: 'Bu adla kayıtlı bir mahalle zaten var.',
+  ANNOUNCEMENT_PUSH_SENT: 'Bu duyurunun bildirimi gönderildi; bildirim geri alınamaz.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 

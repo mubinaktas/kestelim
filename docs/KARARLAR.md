@@ -637,3 +637,28 @@ CLAUDE.md §10.2 için `apps/api/src/app.setup.ts` (tüm uygulama, e2e testleri 
 
 ### K-035 — Panel gösterge özeti ✅
 `GET /api/v1/admin/dashboard/summary?date=` (CLAUDE.md §8.1): seçilen yerel günün randevuları (toplam / bekleyen / tamamlanan / gelmedi / iptal), o gün gelen şikayetler, açık ve SLA'sı aşılmış şikayetler, moderasyon bekleyenler, son 30 günde çözülen şikayetlerin memnuniyet ortalaması. **Birim kapsamı** (K-026): STAFF / UNIT_MANAGER / LIBRARY_STAFF yalnızca kendi birimleri; ADMIN / SUPER_ADMIN tümü ve henüz birime yönlendirilmemiş şikayetler; CONTENT_EDITOR birim verisi görmez (403). Uzun dönem istatistik, mahalle/kategori dağılımı ve dışa aktarma `/admin/complaint-reports` uçlarında kalır; bu uç onları tekrarlamaz. Isı haritası verisi ayrı dilim.
+
+### K-080 — Panel içerik yönetimi API'si 🟡
+Faz 1, CLAUDE.md §6.6, §6.7, §7, §8.1. Kod: `apps/api/src/content-admin`. Uçlar: `docs/API.md` "Panel içerik yönetimi".
+- **Yetki:** CONTENT_EDITOR, ADMIN, SUPER_ADMIN. İçerik ilçe genelidir; birim kapsamı uygulanmaz (eczane düzeltmesiyle aynı, K-050).
+- **Denetim:** her yazma, değişen alanların önce/sonra hâliyle `audit_logs`'a **aynı veritabanı işleminde** yazılır (K-050 yöntemi).
+  Değişiklik yoksa (aynı değerler) yazma ve denetim satırı oluşmaz.
+- **Önbellek:** okuma uçları sunucuda kopya tutmaz (her istek PostgreSQL'e gider), bu yüzden kaynak sunucu yanıtı yazmadan hemen sonra
+  günceldir. Eskiyebilecek olan CDN/ters vekil kopyasıdır (`max-age` 60–300 sn). Yazmadan sonra `ContentCacheInvalidator.invalidate(alan)`
+  çağrılır; şimdilik yalnızca günlüğe yazar. Barındırma/CDN seçilince (K-009) temizleme adaptörü bu arayüzü uygular. Temizleme hatası
+  kaydedilmiş değişikliği geri almaz.
+- **Kaynak zorunluluğu (§0.2):** pazar, acil numara ve mahalle kayıtları `source` + `sourceCheckedOn` (gelecekte olamaz) ister. Acil numara
+  değişirse ya da muhtar bilgisi değişirse **yeni kontrol tarihi** zorunludur: eski "doğrulandı" tarihi yeni numaraya taşınmaz.
+- **Pazar istisnası:** türü neyi gerektiriyorsa yalnızca onu saklar (iptalde taşınma adresi tutulmaz). Tarih bugünden −31…+366 gün
+  (yanlış yıl yazımı yakalanır). Aynı güne ikinci istisna yerine var olan düzeltilir. Aynı gün + aynı başlangıç tarihli iki kural
+  belirsiz olduğu için reddedilir; farklı başlangıçlı mevsimlik kurallar serbesttir (K-051: en son başlayan geçerli).
+- **Duyuru bildirimi:** panel `requestPush` ile bildirim **ister**, `announcements.push_requested_at` dolar. Göndermeyi bildirim merkezi
+  (kimlik/bildirim ajanı) yapar: `push_requested_at IS NOT NULL AND push_sent_at IS NULL AND publish_start_at <= now()` olanları hedef
+  mahallelere gönderip `push_sent_at` yazar. Gönderilmemiş istek geri çekilebilir; gönderilmiş olan geri alınamaz (`ANNOUNCEMENT_PUSH_SENT`).
+  Duyuru silme yumuşaktır (`deleted_at`).
+- **Galeri:** dosya vatandaş fotoğraflarıyla aynı doğrulamadan geçer (K-046: bayt imzası, EXIF/GPS/XMP silinir). Fotoğrafçı ve lisans
+  zorunlu; izne dayalı lisans (`MUNICIPALITY_PERMISSION`, `CONTEST_CONSENT`) iznin kaydını (`licenseNote`), açık lisans (CC) özgün bağlantıyı
+  (`sourceUrl`) ister. Silme kaydı ve dosyayı kaldırır (izin geri çekilirse); denetim satırı kalır.
+- **Mahalle silinmez:** kullanıcılar, pazarlar, şikayetler bağlıdır. Ad düzeltilebilir.
+- Varsayım: kategori adları (acil numara `category`) serbest metin; belediyeyle liste netleşince enum'a çevrilebilir.
+

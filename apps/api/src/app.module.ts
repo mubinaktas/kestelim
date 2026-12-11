@@ -12,6 +12,7 @@ import { validateEnv } from './config/env';
 import { HealthModule } from './health/health.module';
 import { HomeModule } from './home/home.module';
 import { LocalInfoModule } from './local-info/local-info.module';
+import { ContentAdminModule } from './content-admin/content-admin.module';
 import { MarketsModule } from './markets/markets.module';
 import { PharmacyModule } from './pharmacy/pharmacy.module';
 import { DashboardModule } from './dashboard/dashboard.module';
@@ -46,6 +47,7 @@ import { StorageModule } from './storage/storage.module';
     ComplaintModule,
     MarketsModule,
     LocalInfoModule,
+    ContentAdminModule,
     HomeModule,
   ],
 })
