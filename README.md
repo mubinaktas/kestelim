@@ -44,6 +44,9 @@ npm run dev:admin
 | `npm run openapi:export -w apps/api` | `packages/api-contract/openapi.json` üretir (önce `build`) |
 | `npm run complaints:sweep -w apps/api` | Şikayet SLA yükseltme + otomatik kapanış turu (önce `build`; zamanlayıcı 5 dk'da bir çağırır) |
 | `TEST_DATABASE_URL=… npm test -w apps/api` | Gerçek PostgreSQL testleri dahil (`*.int.spec.ts`) |
+| `NODE_ENV=staging DATABASE_URL=…/kestelim_demo npm run demo:seed -w apps/api` | `[DEMO]` etiketli, kişisiz demo verisi (önce `build`; K-107, `seed/README.md`) — dal: `feat/demo-seed` |
+| `k6 run infra/k6/booking.js` (ve `otp.js`, `home.js`) | Yük testi senaryoları (yalnızca yerel/atılabilir DB; `infra/k6/README.md`, `docs/YUK-TESTI.md`) — dal: `feat/k6-load-tests` |
+| `infra/backup/backup.sh`, `restore.sh`, `drill.sh` | Şifreli yedek, geri yükleme ve tatbikat (`docs/RUNBOOK.md`, K-105) — dal: `feat/backup-runbook` |
 | `./gradlew :composeApp:testAndroidHostTest` (apps/mobile, JDK 17) | Ortak mobil testler (JVM) |
 | `./gradlew :androidApp:assembleDebug` (apps/mobile, JDK 17) | Android debug APK |
 | `./gradlew :composeApp:iosSimulatorArm64Test` (apps/mobile, yalnızca Mac) | Ortak testler iOS simülatöründe |
