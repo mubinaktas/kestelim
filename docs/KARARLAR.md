@@ -40,6 +40,7 @@
 | K-033 | 2026-12-07 | Kütüphane: kaynak başına zaman aralığı rezervasyonu, PostgreSQL exclusion constraint, kurallar tabloda | 🟡 |
 | K-036 | 2026-12-08 | Bildirim merkezi: hedefli kampanya, kategori → bildirim tercihi, 500'lük sayfalar, satır kilidiyle sahiplenme, kaldığı yerden devam | 🟡 |
 | K-034 | 2026-12-08 | "Tüm cihazlardan çıkış": `POST /auth/logout-all` vatandaşın tüm yenileme jetonlarını iptal eder | ✅ |
+| K-039 | 2026-12-08 | e-Devlet hazırlığı: `AuthProvider` arayüzü, SMS OTP onun ilk uygulaması; TC kimlik no saklanmaz (anahtarlı özet) | 🟡 |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 | K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
 | K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
@@ -319,6 +320,11 @@ KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar g
 - **Toplu gönderim:** kullanıcılar id sırasıyla 500'erlik sayfalarla gezilir, her FCM çağrısı en çok 500 jeton (multicast sınırı). Her sayfadan sonra sayaçlar + imleç + nabız (`heartbeat_at`) tek güncellemeyle yazılır; geçersiz jetonlar cihazdan silinir. Kampanya `FOR UPDATE SKIP LOCKED` ile sahiplenilir: birden çok API kopyası aynı işi çalıştırabilir, aynı kampanyayı ikisi birden göndermez. Yarıda kalan gönderim, nabzı 5 dk eskiyince kaldığı sayfadan devam eder; 3 başarısız denemeden sonra `FAILED`. Bilinen sınır: FCM çağrısı ile imleç yazımı arasında çökme olursa en çok bir sayfa iki kez gidebilir (kabul edildi; tam tekillik için cihaz başına teslim kaydı gerekir, 30 bin cihazda değmez).
 - **Zamanlayıcı:** dakikada bir (süreç içi, `JOBS_ENABLED`); hemen gönderimde oluşturma anında da tetiklenir. `feat/jobs-bullmq` (K-054) main'e girince iş kayıt defterine taşınır.
 - **Henüz yok:** FCM adapter'ı (Firebase projesi bekleniyor, K-032 — şimdilik log), FCM topic ile ilçe geneli gönderim (şimdilik jeton listesi; 30 bin cihazda ~60 çağrı yeterli), duyuru kaydıyla otomatik bağlama (`announcements.push_sent`, içerik ajanının alanı), panel arayüzü, kullanıcı grubu olarak "kütüphane üyeleri" gibi etiketler (kullanıcı tipi alanı yok).
+
+### K-039 — e-Devlet ile girişe hazırlık (§5.2) 🟡
+- Giriş yöntemleri `AuthProvider` arayüzüyle soyutlandı: yöntem yalnızca kişiyi doğrular ve `VerifiedIdentity` döner; hesap, oturum, jeton, KVKK onayı yönteme bağlı değildir. Bugünkü SMS OTP girişi `SmsOtpAuthProvider` üzerinden geçer (davranış ve uçlar değişmedi).
+- e-Devlet **uygulanmadı** (kurum başvurusu ve protokol gerekir). Plan `docs/EDEVLET.md`'de: sistem tarayıcısında PKCE'li yönlendirme (WebView yok), TC kimlik no yalnız bellekte, saklanan tek değer anahtarlı özet (HMAC, düz SHA-256 değil), mevcut SMS hesabına profilden bağlama, e-Devlet her zaman isteğe bağlı.
+- `TODO(VERİ)`: belediyenin başvurusu ve resmî entegrasyon belgesi.
 
 ### K-050 — Eczane verisinde elle düzeltme ✅
 Panel uçları `/api/v1/admin/pharmacies` ve `/api/v1/admin/pharmacy-shifts`; `@StaffAuth(['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'])`

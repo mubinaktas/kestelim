@@ -560,5 +560,6 @@ Claude Code'un `docs/satis/` altına hazırlaması beklenen çıktılar:
 - Şikayet kategorileri ve birim yönlendirme/SLA süreleri
 - Nöbetçi eczane için resmî kaynak ve kullanım izni (Bursa Eczacı Odası / belediye)
 - Pazar takvimini kimin güncelleyeceği (hangi müdürlük)
+- e-Devlet Kapısı kimlik doğrulama başvurusu (belediye adına) ve resmî entegrasyon belgesi — hazırlık `docs/EDEVLET.md`, K-039
 - Hosting sağlayıcısı ve bütçe (SMS, sunucu, CDN aylık maliyet tahmini)
 - Play Store ve App Store yayın hesabı: kişisel/kurumsal/belediye hesabı (Apple Developer Program yıllık ücreti dahil); iOS'u cihazda denemek için Mac veya bulut Mac erişimi
