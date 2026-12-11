@@ -51,6 +51,7 @@
 | K-047 | 2026-12-07 | Şikayet raporları ve kişisel verisiz CSV | 🟡 |
 | K-048 | 2026-12-07 | Vatandaş adına şikayet girişi (telefon / yüz yüze), hesap açılmaz | 🟡 |
 | K-049 | 2026-12-08 | KVKK × şikayet: dışa aktarmada şikayetler; anonimleştirmede kayıt kalır, kişi bağı ve kendi yazdıkları silinir | 🟡 |
+| K-035 | 2026-12-08 | Panel gösterge özeti: "bugün" anlık görüntüsü, birim kapsamlı; uzun dönem istatistik şikayet raporlarında | ✅ |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 | K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
 | K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
@@ -633,3 +634,6 @@ CLAUDE.md §10.2 için `apps/api/src/app.setup.ts` (tüm uygulama, e2e testleri 
   duyuru…) `public` önbelleğe girer. Kişisel veri paylaşımlı önbellekte/CDN'de kalmaz.
 - **Log maskeleme:** telefonlar son 2 hane dışında `*` (mevcut `RedactingLogger`); artık `Error` nesnelerinin mesajı ve yığın izi
   de maskelenir (ör. veritabanı kısıt hatasında geçen numara). JSON (üretim) modunda da test edildi.
+
+### K-035 — Panel gösterge özeti ✅
+`GET /api/v1/admin/dashboard/summary?date=` (CLAUDE.md §8.1): seçilen yerel günün randevuları (toplam / bekleyen / tamamlanan / gelmedi / iptal), o gün gelen şikayetler, açık ve SLA'sı aşılmış şikayetler, moderasyon bekleyenler, son 30 günde çözülen şikayetlerin memnuniyet ortalaması. **Birim kapsamı** (K-026): STAFF / UNIT_MANAGER / LIBRARY_STAFF yalnızca kendi birimleri; ADMIN / SUPER_ADMIN tümü ve henüz birime yönlendirilmemiş şikayetler; CONTENT_EDITOR birim verisi görmez (403). Uzun dönem istatistik, mahalle/kategori dağılımı ve dışa aktarma `/admin/complaint-reports` uçlarında kalır; bu uç onları tekrarlamaz. Isı haritası verisi ayrı dilim.
