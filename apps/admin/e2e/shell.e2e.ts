@@ -85,11 +85,14 @@ describe('panel shell', { concurrency: false }, () => {
     await ctx.close();
   });
 
-  test('ADMIN: scope box says all units', async () => {
+  test('ADMIN: system entries visible, scope box says all units', async () => {
     api.staff.role = 'ADMIN';
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await login(page, panel.url, api);
     await page.locator('aside').getByText('Tüm birimler').waitFor();
+    const nav = page.getByRole('navigation', { name: 'Ana menü' }).first();
+    assert.ok(await nav.getByRole('link', { name: 'Personel ve roller' }).isVisible());
+    assert.ok(await nav.getByRole('link', { name: 'Denetim kayıtları' }).isVisible());
     await page.close();
     api.staff.role = 'STAFF';
   });

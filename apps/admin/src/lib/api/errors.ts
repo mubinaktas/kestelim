@@ -48,6 +48,14 @@ export function errorMessage(error: ApiError | null | undefined): string {
       return e.rateLimited;
     case 'VALIDATION_FAILED':
       return e.validation;
+    case 'EMAIL_TAKEN':
+      return e.emailTaken;
+    case 'ROLE_NOT_ALLOWED':
+      return e.roleNotAllowed;
+    case 'SELF_CHANGE_NOT_ALLOWED':
+      return e.selfChange;
+    case 'NOT_FOUND':
+      return e.notFound;
     case 'CSRF_FAILED':
       return e.csrf;
     case 'API_UNREACHABLE':
