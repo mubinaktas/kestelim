@@ -275,6 +275,8 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                             tokenStore = container.tokenStore,
                             authRepository = container.authRepository,
                             repository = container.profileRepository,
+                            pushConfigured = container.pushTokens.isConfigured,
+                            onPushChanged = container.deviceRegistrar::refresh,
                             loadNeighborhoods = container.localInfoRepository::neighborhoods,
                             clock = container.clock,
                         )

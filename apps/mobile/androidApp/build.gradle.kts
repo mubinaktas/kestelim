@@ -61,6 +61,20 @@ android {
     buildFeatures {
         buildConfig = true
     }
+
+    // Firebase project values (docs/KARARLAR.md K-091). Not committed: set them as Gradle properties
+    // (~/.gradle/gradle.properties) or environment variables in CI. All empty = push off, app works.
+    // TODO(VERİ): Firebase project is created with the publisher account (K-011).
+    fun firebase(name: String) = providers.gradleProperty("kestelim.firebase.$name")
+        .orElse(providers.environmentVariable("KESTELIM_FIREBASE_" + name.uppercase()))
+        .orElse("")
+        .get()
+    defaultConfig {
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${firebase("appId")}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${firebase("apiKey")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${firebase("projectId")}\"")
+        buildConfigField("String", "FIREBASE_SENDER_ID", "\"${firebase("senderId")}\"")
+    }
 }
 
 kotlin {
@@ -74,5 +88,6 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.ktor.client.okhttp)
+    implementation(libs.firebase.messaging)
     coreLibraryDesugaring(libs.android.desugar.jdk.libs)
 }

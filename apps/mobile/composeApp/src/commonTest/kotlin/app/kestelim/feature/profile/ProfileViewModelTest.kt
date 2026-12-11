@@ -2,6 +2,7 @@ package app.kestelim.feature.profile
 
 import app.kestelim.core.files.SaveResult
 import app.kestelim.core.files.FileSaver
+import app.kestelim.core.push.NotificationPermission
 import app.kestelim.data.auth.AuthError
 import app.kestelim.data.auth.AuthRepository
 import app.kestelim.data.auth.AuthResult
@@ -289,5 +290,53 @@ class ProfileViewModelTest {
         vm.downloadData(saver)
         assertTrue(saver.saved.isEmpty(), "nothing to save without the data")
         assertEquals(ApiError.Kind.NETWORK, vm.state.value.exportError?.kind)
+    }
+
+    private class FakePermission(var granted: Boolean, private val answer: Boolean) : NotificationPermission {
+        var prompts = 0
+        var settingsOpened = 0
+        override suspend fun isGranted() = granted
+        override suspend fun request(): Boolean {
+            prompts++
+            granted = answer
+            return answer
+        }
+        override fun openSystemSettings() {
+            settingsOpened++
+        }
+    }
+
+    @Test
+    fun notificationPermissionIsAskedOnlyOnTapAndTheServerIsTold() = runTest {
+        var pushChanges = 0
+        tokens.save(StoredTokens("a", "r"))
+        val vm = ProfileViewModel(tokens, NoopAuth(tokens), repo, pushConfigured = true, onPushChanged = { pushChanges++ }) {
+            CachedResult(emptyList(), null, null)
+        }
+        val permission = FakePermission(granted = false, answer = true)
+
+        vm.checkNotifications(permission)
+        assertEquals(false, vm.state.value.pushAllowed)
+        assertEquals(0, permission.prompts, "no prompt without a tap")
+
+        vm.allowNotifications(permission)
+        assertEquals(true, vm.state.value.pushAllowed)
+        assertEquals(1, pushChanges)
+
+        // Turned off later in system settings: noticed on return, server told.
+        permission.granted = false
+        vm.checkNotifications(permission)
+        assertEquals(2, pushChanges)
+    }
+
+    @Test
+    fun refusedPermissionPointsToSettings() = runTest {
+        tokens.save(StoredTokens("a", "r"))
+        val vm = ProfileViewModel(tokens, NoopAuth(tokens), repo, pushConfigured = true) { CachedResult(emptyList(), null, null) }
+
+        vm.allowNotifications(FakePermission(granted = false, answer = false))
+
+        assertEquals(false, vm.state.value.pushAllowed)
+        assertTrue(vm.state.value.pushRefused)
     }
 }

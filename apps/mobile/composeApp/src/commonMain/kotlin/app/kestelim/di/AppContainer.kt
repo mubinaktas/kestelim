@@ -39,7 +39,14 @@ import app.kestelim.data.pharmacy.PharmacyApi
 import app.kestelim.data.pharmacy.PharmacyRepository
 import app.kestelim.data.storage.KeyValueStore
 import io.ktor.client.engine.HttpClientEngine
+import app.kestelim.core.push.NoPushTokenSource
+import app.kestelim.core.push.PushTokenSource
+import app.kestelim.data.push.DeviceApi
+import app.kestelim.data.push.DeviceRegistrar
 import kotlin.time.Clock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /**
  * Manual dependency wiring shared by Android and iOS (docs/KARARLAR.md K-021).
@@ -53,6 +60,8 @@ class AppContainer(
     platformInfo: PlatformInfo,
     /** App-private, not backed up: photos of complaints waiting to be sent (K-068). */
     complaintPhotoStore: BlobStore,
+    /** FCM token source; [NoPushTokenSource] while no Firebase project is configured (K-091). */
+    val pushTokens: PushTokenSource = NoPushTokenSource,
 ) {
     private val installation = InstallationIdProvider(prefsStore)
 
@@ -104,6 +113,21 @@ class AppContainer(
 
     val libraryRepository: LibraryRepository =
         NetworkLibraryRepository(LibraryApi(httpClient, authorizedClient), appointmentApi, cache, clock)
+
+    /** Work that outlives a screen (device registration); lives as long as the process. */
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** POST /devices after login, on token change and after the notification permission answer (K-091). */
+    val deviceRegistrar = DeviceRegistrar(
+        api = DeviceApi(authorizedClient),
+        tokenStore = tokenStore,
+        installationId = installation::get,
+        platform = platformInfo,
+        tokens = pushTokens,
+        prefs = prefsStore,
+        clock = clock,
+        scope = appScope,
+    ).also { it.start() }
 }
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer is not provided") }

@@ -77,6 +77,7 @@
 | K-069 | 2026-12-08 | Mobil kütüphane girişi: QR'ı görevli okutur, telefonda zaman penceresi ve canlı durum; ana sayfa doluluk kartı | 🟡 |
 | K-066 | 2026-12-08 | Takvime ekle: sistemin etkinlik ekranı, takvim okuma izni yok | ✅ |
 | K-090 | 2026-12-08 | Mobil "Verilerimi indir": sunucu JSON'u, kullanıcının seçtiği yere kaydetme (izinsiz) | 🟡 |
+| K-091 | 2026-12-08 | Mobil push: Firebase depoya girmeden derleme özellikleriyle; izin yalnızca dokununca; POST /devices eşitleme | 🟡 |
 
 ---
 
@@ -1032,3 +1033,22 @@ etkinlik ekranını** açar; kullanıcı orada kaydeder:
 - Dosya şifresizdir (kullanıcının kendi verisi, kendi seçtiği yerde); ekranda bu yüzden "telefonunuza kaydedebilirsiniz" denir.
 - Dışa aktarma şikayetleri henüz içermiyorsa bu API tarafındadır (`account.service` `exportData`); mobil, sunucunun verdiğini olduğu gibi kaydeder.
 - "Tüm cihazlardan çıkış" bu dalda yok: `POST /auth/logout-all` yalnızca `feat/logout-all-devices` dalında, main'de değil (K-063). Main'e girince bağlanacak.
+
+### K-091 — Mobil anlık bildirim altyapısı (FCM/APNs istemcisi) 🟡
+- **Yapılandırma depoda yok:** Android'de `google-services.json` ve Google Services eklentisi kullanılmaz; Firebase `FirebaseOptions`
+  ile elle başlatılır. Değerler derleme özelliklerinden gelir: `kestelim.firebase.appId|apiKey|projectId|senderId`
+  (`~/.gradle/gradle.properties`) ya da CI'da `KESTELIM_FIREBASE_APPID` vb. ortam değişkenleri. Hepsi boşsa push kapalıdır,
+  uygulama ve derleme çalışır; Profil'de "Anlık bildirimler bu sürümde henüz etkin değil" yazar.
+  `TODO(VERİ)`: Firebase projesi yayıncı hesabıyla (K-011) açılacak; Android uygulama kimliği ve iOS APNs anahtarı eklenecek.
+- **İzin:** uygulama açılışında sorulmaz (§10.1). Profil → Bildirimler'de "Bildirimlere izin ver" düğmesi; Android 13+
+  `POST_NOTIFICATIONS`, iOS `UNUserNotificationCenter` (uyarı/ses/rozet). Reddedilirse "Ayarları aç". Uygulamaya her dönüşte
+  izin yeniden okunur (kullanıcı sistem ayarından değiştirmiş olabilir).
+- **Sunucuya kayıt (`POST /devices`):** girişten sonra, jeton değişince (`onNewToken`), izin değişince ve haftada bir. Aynı
+  (jeton, sürüm) tekrar gönderilmez. Bildirim izni kapalıysa jeton **gönderilmez** (`fcmToken: null`) — sunucu bu kuruluma push atmaz.
+  Çıkışta "son gönderim" unutulur, sonraki kullanıcı kendi oturumuyla yeniden kaydolur.
+- **KVKK:** `firebase_messaging_auto_init_enabled=false` (uygulama istemeden jeton üretilmez), Analytics yok.
+- **Android gösterim:** "Genel bildirimler" kanalı (konu başına kanallar konu listesiyle gelecek); uygulama açıkken gelen mesaj
+  da bildirim olarak gösterilir; dokununca uygulama açılır (derin bağlantı sonraki iş).
+- **iOS:** yalnızca izin akışı hazır. FCM jetonu için Firebase iOS SDK (SPM) + APNs yetkisi (`aps-environment`) + Mac'te
+  Xcode yapılandırması gerekir (K-022); o zamana kadar iOS kaynağı `NoPushTokenSource` (jeton yok). Yerel hatırlatmalar bu izinle çalışabilir.
+- API'de push gönderen taraf (FCM adapter'ı, K-032) ayrı iştir; istemci yalnızca jetonu kaydeder.

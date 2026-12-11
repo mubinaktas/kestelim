@@ -66,6 +66,12 @@
     <string name="kvkk_update_app">Aydınlatma metni güncellendi. Lütfen uygulamayı güncelleyip yeni metni okuyun.</string>
 
     <!-- Notification preferences (K-029: informational topics are off until turned on) -->
+    <string name="push_off_title">Bildirimler bu telefonda kapalı</string>
+    <string name="push_off_body">Randevu hatırlatması ve şikayetinizdeki gelişmeler için izin verebilirsiniz. İstediğiniz zaman kapatabilirsiniz.</string>
+    <string name="push_allow">Bildirimlere izin ver</string>
+    <string name="push_refused">Bildirim izni verilmedi. Fikrinizi değiştirirseniz telefon ayarlarından açabilirsiniz.</string>
+    <string name="push_open_settings">Ayarları aç</string>
+    <string name="push_not_available">Anlık bildirimler bu sürümde henüz etkin değil. Gelişmeleri uygulama içinden izleyebilirsiniz.</string>
     <string name="notif_title">Bildirimler</string>
     <string name="notif_appointments">Randevu hatırlatmaları</string>
     <string name="notif_complaints">Şikayetimdeki gelişmeler</string>
