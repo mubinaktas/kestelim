@@ -521,3 +521,14 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-107 — Demo verisi: etiketli, kişisiz, eczanesiz ✅
+CLAUDE.md §13 Faz 5 "sahte-olmayan ama kişisel veri içermeyen demo verisi" ile §0.2 "uydurma veri yok" birlikte şöyle uygulanır:
+- Akışları göstermek için gereken **uydurma** kayıtların (birim, hizmet, haftalık şablon, kütüphane masaları, şikayet kategorileri,
+  pazar yeri, duyurular, mahalleler) hepsi `[DEMO]` ile başlar; adresler "gerçek bir adres değildir" der. Gerçek kurum adı,
+  kişi adı ya da telefon uydurulmaz. Belediyenin gerçek müdürlük adları (BIRIM-ENVANTERI.md) teyit edilmediği için kullanılmadı.
+- **Kişisel veri yok:** vatandaş hesabı ve telefon eklenmez; muhtar bilgisi eklenmez.
+- **Nöbetçi eczane eklenmez** (güvenlik: yanlış "açık eczane" bilgisi zarar verebilir). Gösterimde panelden elle nöbet girişi yapılır.
+- Gerçek ve doğrulanmış tek veri: acil numaralar 112 / 185 / 186 (K-024), kaynak ve kontrol tarihiyle; şikayet formundaki
+  "başka kurum" yönlendirmesi de UEDAŞ 186'yı kullanır.
+- Koruma: `NODE_ENV=production` ve adında `demo` geçmeyen veritabanı reddedilir. Sabit kimliklerle upsert: tekrar çalıştırmak çoğaltmaz.
