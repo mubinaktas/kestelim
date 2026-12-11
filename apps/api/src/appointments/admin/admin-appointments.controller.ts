@@ -48,7 +48,7 @@ export class AdminAppointmentsController {
   }
 
   @Patch('units/:unitId')
-  @StaffAuth(ADMINS)
+  @StaffAuth(ADMINS, { unitParam: 'unitId' })
   @Audit({ action: 'UNIT_UPDATED', entity: 'unit', idParam: 'unitId' })
   updateUnit(@CurrentPrincipal() p: Principal, @Param('unitId', ParseUUIDPipe) unitId: string, @Body() dto: UpdateUnitDto) {
     return this.catalog.updateUnit(p, unitId, dto);
