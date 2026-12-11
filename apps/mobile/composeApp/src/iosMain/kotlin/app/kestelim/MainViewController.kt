@@ -2,6 +2,8 @@ package app.kestelim
 
 import androidx.compose.ui.window.ComposeUIViewController
 import app.kestelim.core.PlatformInfo
+import app.kestelim.core.photo.FileBlobStore
+import app.kestelim.core.photo.complaintPhotoDirectory
 import app.kestelim.data.storage.IosKeychainStore
 import app.kestelim.data.storage.IosUserDefaultsStore
 import app.kestelim.di.AppContainer
@@ -25,6 +27,7 @@ fun MainViewController(apiBaseUrl: String): UIViewController {
             appVersion = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String,
             model = UIDevice.currentDevice.let { "${it.model} iOS ${it.systemVersion}" },
         ),
+        complaintPhotoStore = FileBlobStore(complaintPhotoDirectory()),
     )
     return ComposeUIViewController { KestelimRoot(container) }
 }

@@ -8,7 +8,11 @@ import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.setBody
 import io.ktor.client.request.url
+import io.ktor.client.request.forms.MultiPartFormDataContent
+import io.ktor.client.request.forms.formData
 import io.ktor.http.ContentType
+import io.ktor.http.Headers
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 import kotlinx.serialization.Serializable
@@ -18,14 +22,22 @@ class ComplaintApi(private val public: HttpClient, private val authorized: Autho
 
     suspend fun categories(): CategoryListDto = public.get("api/v1/complaint-categories").body()
 
-    /** The same [idempotencyKey] on a retry returns the first submission (200) instead of a new one. */
-    suspend fun submit(body: CreateComplaintBody, idempotencyKey: String): ComplaintDetailDto = authorized.request {
-        method = HttpMethod.Post
-        url("api/v1/complaints")
-        header(IDEMPOTENCY_KEY, idempotencyKey)
-        contentType(ContentType.Application.Json)
-        setBody(body)
-    }.body()
+    /**
+     * The same [idempotencyKey] on a retry returns the first submission (200) instead of a new one.
+     * With [photos] (JPEG, at most 5) the request is multipart: form fields plus `photos` parts.
+     */
+    suspend fun submit(body: CreateComplaintBody, idempotencyKey: String, photos: List<ByteArray> = emptyList()): ComplaintDetailDto =
+        authorized.request {
+            method = HttpMethod.Post
+            url("api/v1/complaints")
+            header(IDEMPOTENCY_KEY, idempotencyKey)
+            if (photos.isEmpty()) {
+                contentType(ContentType.Application.Json)
+                setBody(body)
+            } else {
+                setBody(MultiPartFormDataContent(complaintForm(body, photos)))
+            }
+        }.body()
 
     suspend fun mine(page: Int, pageSize: Int): ComplaintPageDto = authorized.request {
         url("api/v1/complaints/mine")
@@ -64,6 +76,28 @@ class ComplaintApi(private val public: HttpClient, private val authorized: Autho
 
     companion object {
         const val IDEMPOTENCY_KEY = "Idempotency-Key"
+
+        /** Flat fields as the API's CreateComplaintDto reads them from a multipart body. */
+        internal fun complaintForm(body: CreateComplaintBody, photos: List<ByteArray>) = formData {
+            append("kind", body.kind)
+            append("categoryId", body.categoryId)
+            append("title", body.title)
+            append("description", body.description)
+            body.neighborhoodId?.let { append("neighborhoodId", it) }
+            body.lat?.let { append("lat", it.toString()) }
+            body.lng?.let { append("lng", it.toString()) }
+            body.addressText?.let { append("addressText", it) }
+            photos.forEachIndexed { i, bytes ->
+                append(
+                    "photos",
+                    bytes,
+                    Headers.build {
+                        append(HttpHeaders.ContentType, "image/jpeg")
+                        append(HttpHeaders.ContentDisposition, "filename=\"photo-${i + 1}.jpg\"")
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -159,6 +193,8 @@ data class ComplaintDetailDto(
     val complaint: ComplaintDto,
     val timeline: List<ComplaintEventDto> = emptyList(),
     val actions: ComplaintActionsDto = ComplaintActionsDto(),
+    /** Only on POST /complaints: the complaint was saved but its photos were not stored (K-068). */
+    val photoUploadFailed: Boolean = false,
 )
 
 @Serializable

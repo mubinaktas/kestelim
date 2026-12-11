@@ -7,7 +7,9 @@ import app.kestelim.data.cache.JsonCache
 import app.kestelim.data.network.AuthApi
 import app.kestelim.data.network.createHttpClient
 import app.kestelim.testing.FakeClock
+import app.kestelim.testing.InMemoryBlobStore
 import app.kestelim.testing.InMemoryKeyValueStore
+import io.ktor.client.engine.mock.toByteArray
 import app.kestelim.testing.instant
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -40,13 +42,17 @@ class NetworkComplaintRepositoryTest {
     private val clock = FakeClock(instant("2026-12-08T07:00:00Z"))
     private val tokens = SecureTokenStore(InMemoryKeyValueStore())
     private val secure = InMemoryKeyValueStore()
-    private val outbox = ComplaintOutbox(secure)
+    private val photoFiles = InMemoryBlobStore()
+    private val outbox = ComplaintOutbox(secure, photoFiles)
     private val sentKeys = mutableListOf<String?>()
+    private val sentBodies = mutableListOf<String>()
+    private var responseJson = detailJson()
     private var mode = "ok" // ok | offline | redirected
 
     private val repo = run {
         val engine = MockEngine { request ->
             sentKeys += request.headers["Idempotency-Key"]
+            sentBodies += (request.body.contentType?.toString() ?: "") + "\n" + request.body.toByteArray().decodeToString()
             when (mode) {
                 "offline" -> throw IOException("offline")
                 "redirected" -> respond(
@@ -54,7 +60,7 @@ class NetworkComplaintRepositoryTest {
                     HttpStatusCode.UnprocessableEntity,
                     jsonHeaders,
                 )
-                else -> respond(detailJson(), HttpStatusCode.Created, jsonHeaders)
+                else -> respond(responseJson, HttpStatusCode.Created, jsonHeaders)
             }
         }
         val http = createHttpClient(engine, "https://api.test/")
@@ -125,6 +131,102 @@ class NetworkComplaintRepositoryTest {
         assertTrue(outbox.all().isEmpty())
         assertNull(secure.getString("complaint_outbox"))
     }
+
+    @Test
+    fun photosGoAsMultipartWithTheFormFields() = runTest {
+        tokens.save(StoredTokens("a", "r"))
+        val body = BODY.copy(lat = 40.19, lng = 29.21, addressText = "[ÖRNEK] Okul önü")
+
+        val outcome = repo.submit(body, "key-1", listOf(PHOTO_A, PHOTO_B))
+
+        assertIs<SubmitOutcome.Sent>(outcome)
+        val sent = sentBodies.single()
+        assertTrue(sent.startsWith("multipart/form-data"), sent.lineSequence().first())
+        assertEquals(2, Regex("name=\"?photos\"?").findAll(sent).count())
+        assertEquals(2, Regex("image/jpeg").findAll(sent).count())
+        for (field in listOf("kind", "categoryId", "title", "description", "lat", "lng", "addressText")) {
+            assertTrue(Regex("name=\"?$field\"?").containsMatchIn(sent), "field $field")
+        }
+        assertTrue("40.19" in sent && "[ÖRNEK] Okul önü" in sent)
+        assertTrue(Regex("name=\"?neighborhoodId").find(sent) == null, "null fields are left out")
+    }
+
+    @Test
+    fun withoutPhotosTheBodyStaysJson() = runTest {
+        tokens.save(StoredTokens("a", "r"))
+        repo.submit(BODY, "key-1")
+        assertTrue(sentBodies.single().startsWith("application/json"))
+    }
+
+    @Test
+    fun queuedPhotosAreKeptOnTheDeviceAndSentWithTheSameKey() = runTest {
+        tokens.save(StoredTokens("a", "r"))
+        mode = "offline"
+
+        assertEquals(SubmitOutcome.Queued, repo.submit(BODY, "key-1", listOf(PHOTO_A, PHOTO_B)))
+        assertEquals(2, photoFiles.files.size)
+        assertEquals(listOf("key-1-0.jpg", "key-1-1.jpg"), repo.pending().single().photos)
+        assertTrue(secure.getString("complaint_outbox")!!.length < 2_000, "photo bytes are not in the secure store")
+
+        mode = "ok"
+        sentBodies.clear()
+        val flushed = repo.flushPending()
+
+        assertEquals(1, flushed.sent.size)
+        assertEquals(listOf<String?>("key-1", "key-1"), sentKeys)
+        assertEquals(2, Regex("name=\"?photos\"?").findAll(sentBodies.single()).count())
+        assertTrue(photoFiles.files.isEmpty(), "sent photos are deleted from the phone")
+    }
+
+    @Test
+    fun aMissingPhotoFileDoesNotBlockTheComplaint() = runTest {
+        tokens.save(StoredTokens("a", "r"))
+        mode = "offline"
+        repo.submit(BODY, "key-1", listOf(PHOTO_A, PHOTO_B))
+        photoFiles.delete("key-1-0.jpg")
+
+        mode = "ok"
+        sentBodies.clear()
+        assertEquals(1, repo.flushPending().sent.size)
+        assertEquals(1, Regex("name=\"?photos\"?").findAll(sentBodies.single()).count())
+    }
+
+    @Test
+    fun discardingAQueuedComplaintDeletesItsPhotos() = runTest {
+        tokens.save(StoredTokens("a", "r"))
+        mode = "offline"
+        repo.submit(BODY, "key-1", listOf(PHOTO_A))
+        repo.submit(BODY, "key-2", listOf(PHOTO_B))
+
+        repo.discardPending("key-1")
+
+        assertEquals(listOf("key-2-0.jpg"), photoFiles.files.keys.toList())
+    }
+
+    @Test
+    fun whenPhotosCannotBeSavedNothingIsHalfQueued() = runTest {
+        tokens.save(StoredTokens("a", "r"))
+        mode = "offline"
+        photoFiles.failWrites = true
+
+        assertEquals(SubmitOutcome.OutboxFull, repo.submit(BODY, "key-1", listOf(PHOTO_A)))
+        assertTrue(repo.pending().isEmpty())
+        assertTrue(photoFiles.files.isEmpty())
+    }
+
+    @Test
+    fun serverSideFailedPhotoUploadIsReported() = runTest {
+        tokens.save(StoredTokens("a", "r"))
+        responseJson = detailJson().trimEnd().removeSuffix("}") + ", \"photoUploadFailed\": true }"
+
+        val outcome = assertIs<SubmitOutcome.Sent>(repo.submit(BODY, "key-1", listOf(PHOTO_A)))
+        assertTrue(outcome.detail.photoUploadFailed)
+    }
+
+    private companion object {
+        val PHOTO_A = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte())
+        val PHOTO_B = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xDB.toByte(), 0xFF.toByte(), 0xD9.toByte())
+    }
 }
 
 class ComplaintSimilarApiTest {
@@ -145,7 +247,7 @@ class ComplaintSimilarApiTest {
         val clock = FakeClock(instant("2026-12-08T07:00:00Z"))
         val repo = NetworkComplaintRepository(
             ComplaintApi(http, AuthorizedClient(http, AuthApi(http), tokens)),
-            ComplaintOutbox(InMemoryKeyValueStore()),
+            ComplaintOutbox(InMemoryKeyValueStore(), InMemoryBlobStore()),
             JsonCache(InMemoryKeyValueStore(), clock),
             clock,
         )

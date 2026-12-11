@@ -72,6 +72,7 @@
 | K-075 | 2026-12-11 | Panel randevu ayarları: birim (yönetici), hizmet + kurallar, haftalık plan editörü, saatleri aç, onaylı kapanış | ✅ |
 | K-093 | 2026-12-11 | Mobil "Tüm cihazlardan çıkış": onaylı düğme, başarıda normal çıkış temizliği, hatada bu cihaz açık kalır | ✅ |
 | K-065 | 2026-12-08 | Mobil konum: yalnızca istenince tek seferlik, izin ilk kullanımda | 🟡 |
+| K-068 | 2026-12-08 | Şikayet fotoğrafları: cihazda küçültme + EXIF silme, izinsiz seçiciler, kuyrukta dosya | 🟡 |
 
 ---
 
@@ -957,3 +958,22 @@ CLAUDE.md §10.1 (konum yalnızca onayla ve kullanım anında) uygulanışı:
 - Konum + konu seçilince, girişli kullanıcıya yakındaki benzer açık bildirimler (`GET /complaints/similar`, K-043) gösterilir ve
   "Ben de yaşıyorum" denebilir. Bu sorgu başarısız olursa sessizce atlanır (form engellenmez).
 - Açık rıza metni (bildirim/konum/fotoğraf) hukuki incelemeyle ayrı metin olarak eklenecek (docs/KVKK/aydinlatma-metni.md, `TODO`).
+
+### K-068 — Şikayet fotoğrafları: cihazda küçültme + EXIF silme, izinsiz seçiciler 🟡
+CLAUDE.md §6.4 (en fazla 5 fotoğraf, sıkıştırılmış) ve §10.2 (vatandaş fotoğraflarından GPS EXIF silinir) uygulanışı:
+- **Seçiciler, izin istemeden:** Android'de sistem Fotoğraf Seçicisi (`PickVisualMedia`; depolama izni yok, API 24'e Google Play
+  hizmetleriyle geri taşınmış) ve telefonun kamera uygulaması (`TakePicture` + `FileProvider`, yalnızca `cache/camera/`).
+  Uygulama `CAMERA` izni **beyan etmez**, bu yüzden izin sorulmaz. iOS'ta `PHPicker` (fotoğraf arşivi izni gerekmez) ve kamera
+  (`UIImagePickerController`, `NSCameraUsageDescription`; izin ilk "Fotoğraf çek"te sorulur, reddedilirse galeri ve fotoğrafsız gönderim açık).
+- **Cihazda işleme:** uzun kenar en çok 1600 px, JPEG kalite 80 → 65 → 50 (hedef ~700 KB/fotoğraf); Android'de alt örnekleme ile
+  çözülür (2 GB RAM cihazda 12 MP tam çözülmez), EXIF yönü piksellere işlenir. Yeniden kodlama metaveriyi taşımaz; ayrıca ortak
+  kodda `JpegMetadata.strip` APP1–APP15 (EXIF/GPS, XMP, ICC) ve COM bölümlerini siler, JPEG olmayan/bozuk dosya eklenmez.
+  Sunucu da ayrıca temizler (K-046) — iki katmanlı.
+- **Gönderim:** fotoğraf varsa `POST /complaints` çok parçalı (alanlar + `photos`), yoksa JSON. Sunucu şikayeti alıp fotoğrafları
+  kaydedemezse (`photoUploadFailed`) kullanıcıya takip numarasıyla birlikte "fotoğrafsız alındı" denir.
+- **Offline kuyruk (K-064 ile):** metin güvenli depoda kalır; fotoğraflar Keystore/Keychain için büyük olduğundan uygulamaya özel,
+  yedeğe girmeyen dizinde dosya olarak tutulur (Android `noBackupFilesDir`, iOS Application Support + `NSURLIsExcludedFromBackupKey`,
+  Data Protection). Dosyalar metadatasız ve küçültülmüştür; gönderilince, vazgeçilince ve çıkışta silinir. Eksik dosya şikayeti
+  engellemez. Kuyruk sınırı 10 bildirim × 5 fotoğraf (~35 MB üst sınır).
+- Kamera çekiminin tam boy orijinali (GPS'li) işlendikten hemen sonra önbellekten silinir.
+- iOS tarafı yalnızca derleme ile doğrulandı (Mac yok, K-022); gerçek cihazda kamera/PHPicker denemesi `TODO`.

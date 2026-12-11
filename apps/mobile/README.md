@@ -71,6 +71,10 @@ Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama g
 | Duyurular | `GET /announcements`, `/announcements/{id}` | ilk sayfa |
 | Profil | `/me`, `/me/kvkk-consent`, `/me/notification-settings`, `DELETE /me` | — (giriş gerekir) |
 
+**Şikayet fotoğrafları (K-068):** en çok 5; telefonda 1600 px'e küçültülüp yeniden kodlanır ve EXIF/GPS silinir
+(`core/photo`). Android'de Fotoğraf Seçicisi ve kamera uygulaması (depolama/kamera izni yok), iOS'ta PHPicker ve kamera
+(`NSCameraUsageDescription`). İnternet yokken fotoğraflar yedeğe girmeyen uygulama dizininde bekler, gönderilince silinir.
+
 Uç henüz sunucuda yoksa ekran "Tekrar dene" + "Telefonla ulaşın" gösterir; sahte veri yoktur. Testlerdeki örnek veriler `[ÖRNEK]` etiketlidir.
 
 Kullanıcıya görünen metinler kodda yazılmaz; yalnızca `composeResources/values/strings.xml` içindedir (CLAUDE.md §0.7).
