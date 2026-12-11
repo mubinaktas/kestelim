@@ -70,6 +70,7 @@ model User {
   libraryReservations LibraryReservation[]
   complaints          Complaint[]
   complaintSupports   ComplaintSupport[]
+  eventReminders      EventReminder[]
 
   @@index([neighborhoodId])
   @@index([status, deletedAt])
@@ -160,6 +161,7 @@ model Neighborhood {
   pharmacies Pharmacy[]
   markets    Market[]
   complaints Complaint[]
+  events     Event[]
 
   @@map("neighborhoods")
 }
@@ -991,4 +993,74 @@ model LibraryReservation {
   @@index([userId, startsAt])
   @@index([status, startsAt])
   @@map("library_reservations")
+}
+
+// ───────────────────────────── Events (Faz 4, CLAUDE.md §6.7) ─────────────────────────────
+
+/// District events (konser, şenlik, kültür-sanat, spor). Library events are separate (K-037).
+enum EventCategory {
+  CONCERT
+  FESTIVAL
+  CULTURE_ART
+  THEATRE_CINEMA
+  SPORTS
+  CHILDREN
+  EDUCATION
+  RELIGIOUS_NATIONAL_DAY
+  OTHER
+}
+
+/// Entered by CONTENT_EDITOR from the official announcement (docs/KARARLAR.md K-083).
+model Event {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  title          String
+  description    String
+  category       EventCategory
+  venueName      String        @map("venue_name")
+  address        String?
+  lat            Float?
+  lng            Float?
+  neighborhoodId String?       @map("neighborhood_id") @db.Uuid
+  startsAt       DateTime      @map("starts_at") @db.Timestamptz(3)
+  endsAt         DateTime?     @map("ends_at") @db.Timestamptz(3)
+  organizer      String
+  isFree         Boolean       @default(true) @map("is_free")
+  priceNote      String?       @map("price_note")
+  contactPhone   String?       @map("contact_phone")
+  externalUrl    String?       @map("external_url")
+  /// Where the information comes from (official announcement URL or written notice).
+  source         String
+  publishedAt    DateTime?     @map("published_at") @db.Timestamptz(3)
+  cancelledAt    DateTime?     @map("cancelled_at") @db.Timestamptz(3)
+  cancelReason   String?       @map("cancel_reason")
+  createdById    String?       @map("created_by_id") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime?     @map("deleted_at") @db.Timestamptz(3)
+
+  neighborhood Neighborhood?   @relation(fields: [neighborhoodId], references: [id])
+  reminders    EventReminder[]
+
+  @@index([startsAt])
+  @@map("events")
+}
+
+/// A citizen asked to be reminded of an event ("Hatırlat"). Claimed with UPDATE … RETURNING.
+model EventReminder {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  eventId       String    @map("event_id") @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  minutesBefore Int       @map("minutes_before")
+  remindAt      DateTime  @map("remind_at") @db.Timestamptz(3)
+  sentAt        DateTime? @map("sent_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([remindAt])
+  @@index([userId])
+  @@map("event_reminders")
 }

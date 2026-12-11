@@ -24,4 +24,16 @@ export const PUSH_TR = {
     title: 'Randevunuz oluşturuldu',
     body: `${service} için ${TIME.format(startsAt)} randevunuz belediye tarafından oluşturuldu.`,
   }),
+  eventReminder: (title: string, startsAt: Date, venue: string) => ({
+    title: 'Etkinlik hatırlatması',
+    body: `${title}: ${TIME.format(startsAt)}, ${venue}.`,
+  }),
+  eventCancelled: (title: string, startsAt: Date, reason: string) => ({
+    title: 'Etkinlik iptal edildi',
+    body: `${TIME.format(startsAt)} tarihli "${title}" etkinliği iptal edildi: ${reason}`,
+  }),
+  eventRescheduled: (title: string, startsAt: Date, venue: string) => ({
+    title: 'Etkinliğin saati ya da yeri değişti',
+    body: `"${title}" artık ${TIME.format(startsAt)}, ${venue}.`,
+  }),
 };

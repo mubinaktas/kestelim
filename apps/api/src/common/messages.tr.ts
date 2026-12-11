@@ -70,6 +70,9 @@ export const ERROR_MESSAGES_TR = {
   MEDIA_UNAVAILABLE: 'Fotoğraf şu anda yüklenemiyor. Bildiriminiz fotoğrafsız kaydedilebilir; fotoğrafı daha sonra ekleyebilirsiniz.',
   DATE_RANGE_INVALID: 'Tarih aralığı geçersiz. Başlangıç bitişten sonra olamaz ve aralık en fazla bir yıl olabilir.',
   COMPLAINT_REOPEN_LIMIT: 'Bu bildirim çok kez yeniden açıldı. Lütfen belediyeyi telefonla arayın.',
+  EVENT_NOT_ACTIVE: 'Bu etkinlik iptal edilmiş ya da sona ermiş.',
+  EVENT_REMINDER_TOO_LATE: 'Bu hatırlatma için çok geç. Lütfen daha kısa bir süre seçin.',
+  EVENT_PUBLISHED: 'Yayınlanmış bir etkinlik silinemez ya da yayından geri alınamaz. Gerekirse iptal edin; vatandaşlar iptali görür.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 
