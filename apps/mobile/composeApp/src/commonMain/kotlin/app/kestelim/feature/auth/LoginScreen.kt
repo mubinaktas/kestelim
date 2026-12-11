@@ -60,6 +60,7 @@ import app.kestelim.resources.login_resend
 import app.kestelim.resources.login_send_code
 import app.kestelim.resources.login_title
 import app.kestelim.resources.login_verify
+import app.kestelim.ui.theme.Sizes
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -81,7 +82,7 @@ fun LoginScreen(
             TopAppBar(
                 title = { Text(stringResource(Res.string.login_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onBack, modifier = Modifier.size(Sizes.minTouchTarget)) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.cd_back))
                     }
                 },

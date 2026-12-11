@@ -35,6 +35,14 @@ kotlin {
         withHostTest {}
     }
 
+    // JVM (desktop) target used only by the Compose UI accessibility tests (:composeApp:jvmTest, K-095):
+    // runComposeUiTest runs headless here without an emulator or Robolectric. Never shipped.
+    jvm {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+
     // iOS: arm64 devices + Apple-silicon simulators. Built only on macOS (CI), see docs/KARARLAR.md K-021.
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
@@ -75,6 +83,14 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
+        }
+        jvmMain.dependencies {
+            // Main dispatcher for viewModelScope on the JVM.
+            implementation(libs.kotlinx.coroutines.swing)
+        }
+        jvmTest.dependencies {
+            implementation(libs.compose.ui.test)
+            implementation(compose.desktop.currentOs)
         }
     }
 }

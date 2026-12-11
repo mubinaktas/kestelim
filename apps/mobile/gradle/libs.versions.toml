@@ -24,6 +24,9 @@ androidxActivityCompose = "1.10.1"
 androidxCoreKtx = "1.16.0"
 
 [libraries]
+# Compose UI tests for the accessibility audit (K-095), run on the JVM test target.
+compose-ui-test = { group = "org.jetbrains.compose.ui", name = "ui-test", version.ref = "composeMultiplatform" }
+kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "coroutines" }
 # Common
 # Direct coordinates instead of the Compose plugin's compose.* accessors (deprecated since CMP 1.10).
 compose-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "composeMultiplatform" }
