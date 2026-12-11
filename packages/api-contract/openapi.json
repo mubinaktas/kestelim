@@ -3151,6 +3151,37 @@
         ]
       }
     },
+    "/api/v1/library/units/{unitId}/rules": {
+      "get": {
+        "operationId": "LibraryController_rules",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryPublicRulesDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Booking rules for citizens: hours, limits, check-in window, no-show rule (no login)",
+        "tags": [
+          "library"
+        ]
+      }
+    },
     "/api/v1/library/units/{unitId}/availability": {
       "get": {
         "operationId": "LibraryController_availability",
@@ -3588,6 +3619,404 @@
             }
           }
         },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/library/units/{unitId}/events": {
+      "get": {
+        "operationId": "LibraryEventsController_upcoming",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Upcoming events with seats left and waiting-list length",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/events/{id}": {
+      "get": {
+        "operationId": "LibraryEventsController_event",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/events/{id}/registrations": {
+      "post": {
+        "operationId": "LibraryEventsController_register",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register (or join the waiting list when full)",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/event-registrations/mine": {
+      "get": {
+        "operationId": "LibraryEventsController_mine",
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/event-registrations/{id}": {
+      "get": {
+        "operationId": "LibraryEventsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/event-registrations/{id}/cancel": {
+      "post": {
+        "operationId": "LibraryEventsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel before the start; the seat goes to the waiting list",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/units/{unitId}/events": {
+      "get": {
+        "operationId": "AdminLibraryEventsController_list",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      },
+      "post": {
+        "operationId": "AdminLibraryEventsController_create",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/events/check-in": {
+      "post": {
+        "operationId": "AdminLibraryEventsController_checkIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryCheckInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Scan an event ticket QR (30 min before start until the end)",
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/events/{id}": {
+      "patch": {
+        "operationId": "AdminLibraryEventsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLibraryEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/events/{id}/cancel": {
+      "post": {
+        "operationId": "AdminLibraryEventsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelLibraryEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-library"
+        ]
+      }
+    },
+    "/api/v1/admin/library/events/{id}/registrations": {
+      "get": {
+        "operationId": "AdminLibraryEventsController_registrations",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "401": {
             "description": "UNAUTHENTICATED"
@@ -5154,6 +5583,959 @@
         "summary": "Ana sayfa manzara fotoğrafları (fotoğrafçı ve lisansıyla)",
         "tags": [
           "gallery"
+        ]
+      }
+    },
+    "/api/v1/admin/markets": {
+      "get": {
+        "operationId": "MarketAdminController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tüm pazarlar (pasifler dahil), haftalık kurallar ve son 7 günden itibaren istisnalar",
+        "tags": [
+          "admin-content"
+        ]
+      },
+      "post": {
+        "operationId": "MarketAdminController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/markets/{id}": {
+      "get": {
+        "operationId": "MarketAdminController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      },
+      "patch": {
+        "operationId": "MarketAdminController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/markets/{id}/schedule": {
+      "post": {
+        "operationId": "MarketAdminController_addRule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Haftalık kural ekler (0 = Pazartesi). Aynı gün + aynı başlangıç tarihi: MARKET_RULE_EXISTS",
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/markets/{id}/exceptions": {
+      "post": {
+        "operationId": "MarketAdminController_addException",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketExceptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gün istisnası: iptal / taşındı / saat değişti. Aynı gün ikinci kez: MARKET_EXCEPTION_EXISTS",
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/market-schedules/{id}": {
+      "patch": {
+        "operationId": "MarketScheduleAdminController_updateRule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleRulePatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      },
+      "delete": {
+        "operationId": "MarketScheduleAdminController_deleteRule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/market-exceptions/{id}": {
+      "patch": {
+        "operationId": "MarketScheduleAdminController_updateException",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketExceptionPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      },
+      "delete": {
+        "operationId": "MarketScheduleAdminController_deleteException",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/announcements": {
+      "get": {
+        "operationId": "AnnouncementAdminController_list",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ANNOUNCEMENT",
+                "OUTAGE",
+                "EVENT",
+                "EMERGENCY"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Silinmemiş tüm duyurular (planlı, yayında, bitmiş), yeni başlayan önce",
+        "tags": [
+          "admin-content"
+        ]
+      },
+      "post": {
+        "operationId": "AnnouncementAdminController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnouncementInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/announcements/{id}": {
+      "get": {
+        "operationId": "AnnouncementAdminController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      },
+      "patch": {
+        "operationId": "AnnouncementAdminController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnouncementPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      },
+      "delete": {
+        "operationId": "AnnouncementAdminController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/emergency-contacts": {
+      "get": {
+        "operationId": "EmergencyContactAdminController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      },
+      "post": {
+        "operationId": "EmergencyContactAdminController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/emergency-contacts/{id}": {
+      "patch": {
+        "operationId": "EmergencyContactAdminController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Numara değişirse yeni sourceCheckedOn zorunlu",
+        "tags": [
+          "admin-content"
+        ]
+      },
+      "delete": {
+        "operationId": "EmergencyContactAdminController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/neighborhoods": {
+      "get": {
+        "operationId": "NeighborhoodAdminController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      },
+      "post": {
+        "operationId": "NeighborhoodAdminController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NeighborhoodInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/neighborhoods/{id}": {
+      "patch": {
+        "operationId": "NeighborhoodAdminController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NeighborhoodPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Muhtar bilgisi değişirse yeni sourceCheckedOn zorunlu",
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/gallery": {
+      "get": {
+        "operationId": "GalleryAdminController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      },
+      "post": {
+        "operationId": "GalleryAdminController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/GalleryInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Fotoğraf yükler (alan: photo; JPEG/PNG/WebP ≤ 8 MB). Fotoğrafçı ve lisans zorunlu; EXIF temizlenir",
+        "tags": [
+          "admin-content"
+        ]
+      }
+    },
+    "/api/v1/admin/gallery/{id}": {
+      "patch": {
+        "operationId": "GalleryAdminController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GalleryPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
+        ]
+      },
+      "delete": {
+        "operationId": "GalleryAdminController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-content"
         ]
       }
     },
@@ -8368,6 +9750,132 @@
           "slotId"
         ]
       },
+      "ExamPeriodViewDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2027-01-04",
+            "description": "Istanbul day, inclusive"
+          },
+          "to": {
+            "type": "string",
+            "example": "2027-01-22"
+          },
+          "maxMinutesPerDay": {
+            "type": "number"
+          },
+          "maxBlockMinutes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "LibraryTodayRulesDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-11"
+          },
+          "maxMinutesPerDay": {
+            "type": "number",
+            "description": "Daily limit in effect today (exam period applied)"
+          },
+          "maxBlockMinutes": {
+            "type": "number",
+            "description": "Longest single booking today"
+          },
+          "examPeriod": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamPeriodViewDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "maxMinutesPerDay",
+          "maxBlockMinutes",
+          "examPeriod"
+        ]
+      },
+      "LibraryPublicRulesDto": {
+        "type": "object",
+        "properties": {
+          "openMinute": {
+            "type": "number",
+            "description": "Opening, minutes after local midnight (540 = 09:00)"
+          },
+          "closeMinute": {
+            "type": "number",
+            "description": "Closing (1440 = 24:00)"
+          },
+          "slotGranularityMin": {
+            "type": "number",
+            "description": "Bookings start and end on this grid"
+          },
+          "maxBlockMinutes": {
+            "type": "number"
+          },
+          "maxMinutesPerDay": {
+            "type": "number"
+          },
+          "bookAheadDays": {
+            "type": "number",
+            "description": "How many days ahead one may book (0 = today only)"
+          },
+          "checkinEarlyMinutes": {
+            "type": "number",
+            "description": "QR check-in opens this many minutes before the start"
+          },
+          "checkinGraceMinutes": {
+            "type": "number",
+            "description": "Unclaimed bookings are released this many minutes after the start"
+          },
+          "noShowLimit": {
+            "type": "number",
+            "description": "No-shows within noShowWindowDays that trigger a booking block"
+          },
+          "noShowWindowDays": {
+            "type": "number"
+          },
+          "noShowBlockDays": {
+            "type": "number",
+            "description": "Length of the booking block"
+          },
+          "examPeriods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamPeriodViewDto"
+            }
+          },
+          "today": {
+            "$ref": "#/components/schemas/LibraryTodayRulesDto"
+          }
+        },
+        "required": [
+          "openMinute",
+          "closeMinute",
+          "slotGranularityMin",
+          "maxBlockMinutes",
+          "maxMinutesPerDay",
+          "bookAheadDays",
+          "checkinEarlyMinutes",
+          "checkinGraceMinutes",
+          "noShowLimit",
+          "noShowWindowDays",
+          "noShowBlockDays",
+          "examPeriods",
+          "today"
+        ]
+      },
       "ReserveDto": {
         "type": "object",
         "properties": {
@@ -8600,6 +10108,93 @@
             "type": "boolean"
           }
         }
+      },
+      "RegisterEventDto": {
+        "type": "object",
+        "properties": {
+          "seats": {
+            "type": "number",
+            "default": 1
+          }
+        }
+      },
+      "LibraryEventDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          },
+          "audienceNote": {
+            "type": "string",
+            "example": "7–12 yaş, bir veli ile"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "number"
+          },
+          "waitlistCapacity": {
+            "type": "number",
+            "default": 10
+          },
+          "maxSeatsPerRegistration": {
+            "type": "number",
+            "default": 1
+          },
+          "registrationOpensAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "startsAt",
+          "endsAt",
+          "capacity"
+        ]
+      },
+      "UpdateLibraryEventDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          },
+          "audienceNote": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "number"
+          },
+          "waitlistCapacity": {
+            "type": "number"
+          }
+        }
+      },
+      "CancelLibraryEventDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "CategoryRedirectDto": {
         "type": "object",
@@ -8875,6 +10470,10 @@
             "type": "string",
             "nullable": true,
             "format": "date-time"
+          },
+          "hasUpdate": {
+            "type": "boolean",
+            "description": "Son açılıştan beri bildirim gönderilen bir değişiklik var (uygulama içi \"yeni\" işareti)"
           }
         },
         "required": [
@@ -8897,7 +10496,8 @@
           "createdAt",
           "updatedAt",
           "resolvedAt",
-          "closedAt"
+          "closedAt",
+          "hasUpdate"
         ]
       },
       "CitizenEventDto": {
@@ -9946,6 +11546,631 @@
           "sourceUrl",
           "url"
         ]
+      },
+      "MarketInputDto": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "example": 40.2
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "example": 29.2
+          },
+          "source": {
+            "type": "string",
+            "description": "Bilginin kaynağı (ör. \"Kestel Belediyesi Zabıta Md. yazısı 2026/45\")",
+            "example": "Belediye web sitesi"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "description": "Kaynağın kontrol edildiği gün (YYYY-MM-DD, gelecekte olamaz)",
+            "example": "2026-12-08"
+          },
+          "name": {
+            "type": "string",
+            "example": "[ÖRNEK] Salı Pazarı"
+          },
+          "neighborhoodId": {
+            "type": "object",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "address": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "transportInfo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Otopark / ulaşım bilgisi"
+          }
+        },
+        "required": [
+          "source",
+          "sourceCheckedOn",
+          "name",
+          "address"
+        ]
+      },
+      "MarketPatchDto": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "example": 40.2
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "example": 29.2
+          },
+          "source": {
+            "type": "string",
+            "description": "Bilginin kaynağı (ör. \"Kestel Belediyesi Zabıta Md. yazısı 2026/45\")",
+            "example": "Belediye web sitesi"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "description": "Kaynağın kontrol edildiği gün (YYYY-MM-DD, gelecekte olamaz)",
+            "example": "2026-12-08"
+          },
+          "name": {
+            "type": "string",
+            "example": "[ÖRNEK] Salı Pazarı"
+          },
+          "neighborhoodId": {
+            "type": "object",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "address": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "transportInfo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Otopark / ulaşım bilgisi"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "false: pazar listeden kalkar (silinmez)"
+          }
+        }
+      },
+      "ScheduleRuleDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "0 = Pazartesi … 6 = Pazar"
+          },
+          "opensAt": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "closesAt": {
+            "type": "string",
+            "example": "18:00",
+            "description": "24:00 = gün sonu"
+          },
+          "activeFrom": {
+            "type": "string",
+            "example": "2026-01-01"
+          },
+          "activeTo": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Boş: süresiz"
+          }
+        },
+        "required": [
+          "weekday",
+          "opensAt",
+          "closesAt",
+          "activeFrom"
+        ]
+      },
+      "MarketExceptionDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-15"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CANCELLED",
+              "MOVED",
+              "TIME_CHANGED"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "Vatandaşa gösterilecek açıklama",
+            "example": "Bayram nedeniyle pazar kurulmayacaktır."
+          },
+          "movedAddress": {
+            "type": "string",
+            "nullable": true,
+            "description": "Yalnızca MOVED"
+          },
+          "movedLat": {
+            "type": "number",
+            "nullable": true
+          },
+          "movedLng": {
+            "type": "number",
+            "nullable": true
+          },
+          "newOpensAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "08:00",
+            "description": "Yalnızca TIME_CHANGED"
+          },
+          "newClosesAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "13:00",
+            "description": "Yalnızca TIME_CHANGED"
+          }
+        },
+        "required": [
+          "date",
+          "type",
+          "note"
+        ]
+      },
+      "ScheduleRulePatchDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "0 = Pazartesi … 6 = Pazar"
+          },
+          "opensAt": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "closesAt": {
+            "type": "string",
+            "example": "18:00",
+            "description": "24:00 = gün sonu"
+          },
+          "activeFrom": {
+            "type": "string",
+            "example": "2026-01-01"
+          },
+          "activeTo": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Boş: süresiz"
+          }
+        }
+      },
+      "MarketExceptionPatchDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-15"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CANCELLED",
+              "MOVED",
+              "TIME_CHANGED"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "Vatandaşa gösterilecek açıklama",
+            "example": "Bayram nedeniyle pazar kurulmayacaktır."
+          },
+          "movedAddress": {
+            "type": "string",
+            "nullable": true,
+            "description": "Yalnızca MOVED"
+          },
+          "movedLat": {
+            "type": "number",
+            "nullable": true
+          },
+          "movedLng": {
+            "type": "number",
+            "nullable": true
+          },
+          "newOpensAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "08:00",
+            "description": "Yalnızca TIME_CHANGED"
+          },
+          "newClosesAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "13:00",
+            "description": "Yalnızca TIME_CHANGED"
+          }
+        }
+      },
+      "AnnouncementInputDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "ANNOUNCEMENT",
+              "OUTAGE",
+              "EVENT",
+              "EMERGENCY"
+            ]
+          },
+          "publishStartAt": {
+            "type": "string",
+            "example": "2026-12-08T09:00:00+03:00"
+          },
+          "publishEndAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-10T18:00:00+03:00"
+          },
+          "targetNeighborhoodIds": {
+            "description": "Boş: tüm ilçe",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requestPush": {
+            "type": "boolean",
+            "description": "Yayın başlayınca hedef kitleye bildirim gönderilsin mi (bildirim merkezi gönderir; K-080). Gönderildikten sonra geri alınamaz."
+          }
+        },
+        "required": [
+          "title",
+          "body",
+          "type",
+          "publishStartAt"
+        ]
+      },
+      "AnnouncementPatchDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "ANNOUNCEMENT",
+              "OUTAGE",
+              "EVENT",
+              "EMERGENCY"
+            ]
+          },
+          "publishStartAt": {
+            "type": "string",
+            "example": "2026-12-08T09:00:00+03:00"
+          },
+          "publishEndAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-10T18:00:00+03:00"
+          },
+          "targetNeighborhoodIds": {
+            "description": "Boş: tüm ilçe",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requestPush": {
+            "type": "boolean",
+            "description": "Yayın başlayınca hedef kitleye bildirim gönderilsin mi (bildirim merkezi gönderir; K-080). Gönderildikten sonra geri alınamaz."
+          }
+        }
+      },
+      "ContactInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Acil Çağrı"
+          },
+          "number": {
+            "type": "string",
+            "example": "112"
+          },
+          "category": {
+            "type": "string",
+            "example": "ACIL",
+            "description": "Serbest grup adı (ör. ACIL, ALTYAPI, SAGLIK, BELEDIYE)"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0,
+            "description": "Küçük önce; verilmezse 0"
+          },
+          "source": {
+            "type": "string",
+            "description": "Numaranın doğrulandığı kaynak",
+            "example": "BUSKİ resmî web sitesi, iletişim sayfası"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "example": "2026-12-08"
+          }
+        },
+        "required": [
+          "name",
+          "number",
+          "category",
+          "source",
+          "sourceCheckedOn"
+        ]
+      },
+      "ContactPatchDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Acil Çağrı"
+          },
+          "number": {
+            "type": "string",
+            "example": "112"
+          },
+          "category": {
+            "type": "string",
+            "example": "ACIL",
+            "description": "Serbest grup adı (ör. ACIL, ALTYAPI, SAGLIK, BELEDIYE)"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0,
+            "description": "Küçük önce; verilmezse 0"
+          },
+          "source": {
+            "type": "string",
+            "description": "Numaranın doğrulandığı kaynak",
+            "example": "BUSKİ resmî web sitesi, iletişim sayfası"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "example": "2026-12-08"
+          }
+        }
+      },
+      "NeighborhoodInputDto": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "example": 40.2
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "example": 29.2
+          },
+          "source": {
+            "type": "string",
+            "description": "Bilginin kaynağı (ör. \"Kestel Belediyesi Zabıta Md. yazısı 2026/45\")",
+            "example": "Belediye web sitesi"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "description": "Kaynağın kontrol edildiği gün (YYYY-MM-DD, gelecekte olamaz)",
+            "example": "2026-12-08"
+          },
+          "name": {
+            "type": "string",
+            "example": "[ÖRNEK] Merkez"
+          },
+          "muhtarName": {
+            "type": "string",
+            "nullable": true
+          },
+          "muhtarPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "muhtarAddress": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "source",
+          "sourceCheckedOn",
+          "name"
+        ]
+      },
+      "NeighborhoodPatchDto": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "example": 40.2
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "example": 29.2
+          },
+          "source": {
+            "type": "string",
+            "description": "Bilginin kaynağı (ör. \"Kestel Belediyesi Zabıta Md. yazısı 2026/45\")",
+            "example": "Belediye web sitesi"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "description": "Kaynağın kontrol edildiği gün (YYYY-MM-DD, gelecekte olamaz)",
+            "example": "2026-12-08"
+          },
+          "name": {
+            "type": "string",
+            "example": "[ÖRNEK] Merkez"
+          },
+          "muhtarName": {
+            "type": "string",
+            "nullable": true
+          },
+          "muhtarPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "muhtarAddress": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "GalleryInputDto": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "example": 40.2
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "example": 29.2
+          },
+          "title": {
+            "type": "string"
+          },
+          "locationName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Çekim yeri"
+          },
+          "photographer": {
+            "type": "string",
+            "description": "Zorunlu (CLAUDE.md §7)"
+          },
+          "license": {
+            "type": "string",
+            "enum": [
+              "OWN_WORK",
+              "MUNICIPALITY_PERMISSION",
+              "CONTEST_CONSENT",
+              "CC0",
+              "CC_BY",
+              "CC_BY_SA"
+            ]
+          },
+          "licenseNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "MUNICIPALITY_PERMISSION / CONTEST_CONSENT için zorunlu: iznin kaydı (yazı no, rıza formu)"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "CC lisanslarında zorunlu: özgün bağlantı"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0,
+            "description": "Küçük önce; verilmezse 0"
+          }
+        },
+        "required": [
+          "title",
+          "photographer",
+          "license"
+        ]
+      },
+      "GalleryPatchDto": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "example": 40.2
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "example": 29.2
+          },
+          "title": {
+            "type": "string"
+          },
+          "locationName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Çekim yeri"
+          },
+          "photographer": {
+            "type": "string",
+            "description": "Zorunlu (CLAUDE.md §7)"
+          },
+          "license": {
+            "type": "string",
+            "enum": [
+              "OWN_WORK",
+              "MUNICIPALITY_PERMISSION",
+              "CONTEST_CONSENT",
+              "CC0",
+              "CC_BY",
+              "CC_BY_SA"
+            ]
+          },
+          "licenseNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "MUNICIPALITY_PERMISSION / CONTEST_CONSENT için zorunlu: iznin kaydı (yazı no, rıza formu)"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "CC lisanslarında zorunlu: özgün bağlantı"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0,
+            "description": "Küçük önce; verilmezse 0"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
       },
       "HomeSummaryDto": {
         "type": "object",
