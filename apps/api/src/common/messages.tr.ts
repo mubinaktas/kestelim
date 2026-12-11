@@ -79,6 +79,13 @@ export const ERROR_MESSAGES_TR = {
   MARKET_EXCEPTION_EXISTS: 'Bu pazar için o güne ait bir değişiklik (iptal / taşınma / saat) zaten girilmiş. Var olanı düzenleyin.',
   NEIGHBORHOOD_NAME_TAKEN: 'Bu adla kayıtlı bir mahalle zaten var.',
   ANNOUNCEMENT_PUSH_SENT: 'Bu duyurunun bildirimi gönderildi; bildirim geri alınamaz.',
+
+  LIBRARY_EVENT_CLOSED: 'Bu etkinliğe kayıt şu anda açık değil: kayıt henüz açılmadı, etkinlik başladı ya da iptal edildi.',
+  LIBRARY_EVENT_FULL: 'Etkinlikte ve bekleme listesinde yer kalmadı.',
+  LIBRARY_EVENT_ALREADY_REGISTERED: 'Bu etkinliğe zaten kaydınız ya da bekleme listesinde yeriniz var.',
+  LIBRARY_EVENT_SEATS_INVALID: 'Bir kayıtla bu etkinlik için izin verilenden fazla yer ayıramazsınız.',
+  LIBRARY_EVENT_CHECKIN_WINDOW: 'Etkinlik girişi başlangıçtan 30 dakika önce açılır ve etkinlik bitince kapanır.',
+  LIBRARY_EVENT_CAPACITY_TOO_LOW: 'Kontenjan, şu an kayıtlı kişi sayısının altına düşürülemez.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 

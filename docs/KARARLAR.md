@@ -53,6 +53,7 @@
 | K-049 | 2026-12-08 | KVKK × şikayet: dışa aktarmada şikayetler; anonimleştirmede kayıt kalır, kişi bağı ve kendi yazdıkları silinir | 🟡 |
 | K-035 | 2026-12-08 | Panel gösterge özeti: "bugün" anlık görüntüsü, birim kapsamlı; uzun dönem istatistik şikayet raporlarında | ✅ |
 | K-038 | 2026-12-08 | Randevu raporları: haftalık (Pzt–Paz) / aylık, slot gününe göre sayım, yalnız toplamlar; bağımlılıksız XLSX | 🟡 |
+| K-037 | 2026-12-08 | Kütüphane etkinlikleri: kontenjan + bekleme listesi, etkinlik satırı kilidiyle sayım, ilk sığan terfi, ayrı QR | 🟡 |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 | K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
 | K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
@@ -322,7 +323,17 @@ KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar g
 - **Kurallar** (`library_rules`, panelden): açılış 09:00–24:00 ve QR penceresi −5/+15 dk yayımlanmış kurallardan (K-023); yarım saatlik dilim, tek seferde en çok 180 dk, günde en çok 360 dk, bugün + yarın, 30 günde 3 "gelmedi" → 7 gün kısıt **varsayım** (`TODO(VERİ)`: kütüphaneden teyit). Sınav dönemi (`exam_periods`) günlük/blok sınırlarını daraltabilir.
 - **Otomatik serbest bırakma:** her dakika; başlangıçtan 15 dk sonra hâlâ check-in yoksa `RELEASED_NO_SHOW` (masa boşalır, ceza sayacına girer). Erken çıkış: vatandaş "bırak" der, kalan süre serbest kalır.
 - **Check-in:** kapıdaki tablet / görevli paneli QR'ı okur (`LIBRARY_STAFF`, birim kapsamı). Masadan 15 dk uzaklaşma kuralı fiziksel denetimdir, uygulamada yok.
-- **Henüz yok:** mevcut rezervasyon sisteminden üye/rezervasyon içe aktarma (sağlayıcı/API bilinmiyor, K-023), Koha kitap ayırtma adapter'ı (API erişimi bekleniyor), etkinlik kontenjanlı kayıt, 12–17 yaş politikası (K-014: hesaplar 18+).
+- **Henüz yok** (etkinlik kontenjanı K-037'de): mevcut rezervasyon sisteminden üye/rezervasyon içe aktarma (sağlayıcı/API bilinmiyor, K-023), Koha kitap ayırtma adapter'ı (API erişimi bekleniyor), 12–17 yaş politikası (K-014: hesaplar 18+).
+
+### K-037 — Kütüphane etkinlik kontenjanı (§6.3.1) 🟡
+- **Model:** masa/oda rezervasyonundan ayrı (`library_events`, `library_event_registrations`): etkinlik bir zaman aralığı değil, kontenjanlı tek oturumdur. Başlık, yer, "kimin için" notu (ör. "7–12 yaş"), kontenjan, bekleme listesi boyu (varsayılan **10**, 0 = liste yok), kayıt başına en çok yer (varsayılan **1**; ör. 2 = veli + çocuk — çocuğa ait hiçbir veri alınmaz, K-014), isteğe bağlı kayıt açılış zamanı. Sayılar **varsayım**, `TODO(VERİ)`: kütüphaneden teyit.
+- **Kontenjan garantisi:** her kayıt/iptal/kontenjan değişikliği etkinlik satırını `SELECT … FOR UPDATE` ile kilitleyip dolu yeri `SUM(seats)` ile sayar; sayaç sütunu yok (kayma olamaz). Kişi başına tek aktif kayıt kısmi tekil indeksle (`status IN (REGISTERED, WAITLISTED)`); Idempotency-Key zorunlu. Test: 10 kişilik etkinliğe 60 eşzamanlı istek → 10 kayıt, 5 bekleme, 45 ret.
+- **Bekleme listesi:** yer açılınca (iptal, kontenjan artışı, hesap silme) sıradaki kişilerden **sığan ilk kişi** terfi eder (3 kişilik aile 1 boş yere sığmıyorsa arkasındaki tek kişi alınır; aile sırasını korur) ve push alır (kendi kaydı → tercihten bağımsız, K-029). Hesap silmede boşalan yerler dakikalık iş turunda dağıtılır. Etkinlik başlayınca bekleyenler `EXPIRED`; başlangıçtan sonra terfi yok.
+- **İptal:** vatandaş etkinlik başlayana kadar iptal edebilir. Kütüphane etkinliği gerekçeyle iptal ederse tüm kayıtlı/bekleyenler `EVENT_CANCELLED` olur ve push alır.
+- **Giriş:** bilet QR'ı ayrı önek (`KESTELIM:LEV:1:…`) — masa QR'ı etkinliğe giriş yaptıramaz; başlangıçtan 30 dk önce açılır, bitişte kapanır. Bitişte giriş yapmamış kayıtlar `NO_SHOW`; **masa rezervasyonu cezasına sayılmaz** (ücretsiz etkinliklerde caydırıcılık şimdilik gereksiz; kütüphane isterse eklenir).
+- **Personel:** `LIBRARY_STAFF` + yöneticiler, birim kapsamlı (başka kütüphanenin etkinliği 404). Katılımcı listesinde yalnızca ad soyad ve kod; telefon yok (iletişim push ile).
+- **KVKK:** hesap silmede gelecekteki kayıtlar iptal; "Verilerimi indir"e etkinlik kayıtları eklendi; anonimleştirmede tekrar koruma anahtarı silinir.
+- **Henüz yok:** etkinlik hatırlatma push'u, yaş/üye tipi kısıtı (kullanıcı tipi alanı yok), panel arayüzü, mobil ekran.
 
 ### K-036 — Bildirim merkezi (§8.1) 🟡
 - **Kampanya:** başlık (≤65) + metin (≤240, kilit ekranında kesilmesin), kategori, hedef kitle, isteğe bağlı derin bağlantı (`announcement`, `event`, `market`, `pharmacy`, `appointments`, `emergency` + kayıt id'si). Hemen ya da en çok 30 gün ileriye zamanlanır; gönderilmeden ya da gönderim sürerken iptal edilebilir (sürüyorsa bir sonraki sayfadan önce durur). Push verisinde kişisel veri yok (`type=campaign, campaignId, category, link`).

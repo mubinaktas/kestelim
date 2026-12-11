@@ -155,7 +155,13 @@ export class InMemoryAccountRepository extends AccountRepository {
   }
 
   exportActivity(): Promise<ActivityExport> {
-    return Promise.resolve({ appointments: [], libraryReservations: [], complaints: [], complaintSupports: [] });
+    return Promise.resolve({
+      appointments: [],
+      libraryReservations: [],
+      complaints: [],
+      complaintSupports: [],
+      libraryEventRegistrations: [],
+    });
   }
 
   purgeOtpRequests(createdBefore: Date): Promise<number> {

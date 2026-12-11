@@ -111,12 +111,17 @@ export class PrismaAccountRepository extends AccountRepository {
         where: { userId, status: { in: ['BOOKED', 'CHECKED_IN'] }, endsAt: { gt: at } },
         data: { status: 'CANCELLED', releasedAt: at },
       });
+      // Event seats freed here go to the waiting list on the next library housekeeping run (K-037).
+      await tx.libraryEventRegistration.updateMany({
+        where: { userId, status: { in: ['REGISTERED', 'WAITLISTED'] }, event: { startsAt: { gt: at } } },
+        data: { status: 'CANCELLED', cancelledAt: at },
+      });
       return true;
     });
   }
 
   async exportActivity(userId: string): Promise<ActivityExport> {
-    const [appointments, reservations, complaints, supports] = await Promise.all([
+    const [appointments, reservations, complaints, supports, eventRegistrations] = await Promise.all([
       this.prisma.appointment.findMany({
         where: { userId },
         orderBy: { createdAt: 'desc' },
@@ -166,6 +171,9 @@ export class PrismaAccountRepository extends AccountRepository {
         orderBy: { createdAt: 'desc' },
         select: { createdAt: true, complaint: { select: { trackingNo: true } } },
       }),
+
+      this.prisma.libraryEventRegistration.findMany({
+        select: { id: true, status: true, seats: true, createdAt: true, event: { select: { title: true, startsAt: true } } },
     ]);
     return {
       appointments: appointments.map((a) => ({
@@ -208,6 +216,14 @@ export class PrismaAccountRepository extends AccountRepository {
         photoCount: c._count.media,
       })),
       complaintSupports: supports.map((s) => ({ trackingNo: s.complaint.trackingNo, createdAt: s.createdAt.toISOString() })),
+
+      libraryEventRegistrations: eventRegistrations.map((r) => ({
+        id: r.id,
+        status: r.status,
+        event: r.event.title,
+        startsAt: r.event.startsAt.toISOString(),
+        seats: r.seats,
+        createdAt: r.createdAt.toISOString(),
     };
   }
 
@@ -255,6 +271,8 @@ export class PrismaAccountRepository extends AccountRepository {
         where: { userId },
         data: { userId: null, satisfactionNote: null, idempotencyKey: null, contactName: null, contactPhone: null },
       }),
+
+      this.prisma.libraryEventRegistration.updateMany({ where: { userId }, data: { idempotencyKey: null } }),
     ]);
   }
 

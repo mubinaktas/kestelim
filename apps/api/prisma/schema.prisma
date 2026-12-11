@@ -61,7 +61,7 @@ model User {
   deletedPhoneE164 String?    @map("deleted_phone_e164")
   anonymizedAt     DateTime?  @map("anonymized_at") @db.Timestamptz(3)
 
-  neighborhood        Neighborhood?        @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  neighborhood        Neighborhood?              @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
   devices             Device[]
   refreshTokens       RefreshToken[]
   staffUnits          StaffMember[]
@@ -70,6 +70,7 @@ model User {
   libraryReservations LibraryReservation[]
   complaints          Complaint[]
   complaintSupports   ComplaintSupport[]
+  libraryEventRegs    LibraryEventRegistration[]
 
   @@index([neighborhoodId])
   @@index([status, deletedAt])
@@ -236,6 +237,8 @@ model Unit {
   complaintCategories ComplaintCategory[]
   replyTemplates      ComplaintReplyTemplate[]
   pushCampaigns       PushCampaign[]
+
+  libraryEvents       LibraryEvent[]
 
   @@map("units")
 }
@@ -1081,3 +1084,73 @@ model PushCampaign {
   @@index([unitId, createdAt])
   @@map("push_campaigns")
 }
+
+// ───────────── Library events with quota (CLAUDE.md §6.3.1, docs/KARARLAR.md K-037) ─────────────
+
+enum LibraryEventStatus {
+  ACTIVE
+
+/// A library event (children's workshop, reading, talk) with limited seats and a waiting list.
+model LibraryEvent {
+  id                      String             @id @default(uuid(7)) @db.Uuid
+  unitId                  String             @map("unit_id") @db.Uuid
+  title                   String
+  description             String?
+  /// Room / hall inside the library, free text.
+  place                   String?
+  /// Who it is for, free text (e.g. "7–12 yaş, bir veli ile").
+  audienceNote            String?            @map("audience_note")
+  startsAt                DateTime           @map("starts_at") @db.Timestamptz(3)
+  endsAt                  DateTime           @map("ends_at") @db.Timestamptz(3)
+  capacity                Int                @db.SmallInt
+  /// 0 = no waiting list.
+  waitlistCapacity        Int                @default(10) @map("waitlist_capacity") @db.SmallInt
+  /// Seats one registration may take (e.g. 2 = a parent with a child). No child data is collected.
+  maxSeatsPerRegistration Int                @default(1) @map("max_seats_per_registration") @db.SmallInt
+  /// Null = open as soon as published.
+  registrationOpensAt     DateTime?          @map("registration_opens_at") @db.Timestamptz(3)
+  status                  LibraryEventStatus @default(ACTIVE)
+  cancelReason            String?            @map("cancel_reason")
+  createdById             String?            @map("created_by_id") @db.Uuid
+  createdAt               DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  unit          Unit                       @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  registrations LibraryEventRegistration[]
+
+  @@index([unitId, startsAt])
+  @@map("library_events")
+
+enum LibraryEventRegistrationStatus {
+  REGISTERED
+  WAITLISTED
+  ATTENDED
+  NO_SHOW
+  /// The library cancelled the event.
+  EVENT_CANCELLED
+  /// Still on the waiting list when the event started.
+  EXPIRED
+
+/// One person's registration. At most one REGISTERED/WAITLISTED row per (event, user): a partial
+/// unique index written by hand in the migration.
+model LibraryEventRegistration {
+  id             String                         @id @default(uuid(7)) @db.Uuid
+  eventId        String                         @map("event_id") @db.Uuid
+  userId         String                         @map("user_id") @db.Uuid
+  status         LibraryEventRegistrationStatus
+  seats          Int                            @default(1) @db.SmallInt
+  code           String
+  idempotencyKey String?                        @map("idempotency_key")
+  promotedAt     DateTime?                      @map("promoted_at") @db.Timestamptz(3)
+  cancelledAt    DateTime?                      @map("cancelled_at") @db.Timestamptz(3)
+  checkedInAt    DateTime?                      @map("checked_in_at") @db.Timestamptz(3)
+  checkinStaffId String?                        @map("checkin_staff_id") @db.Uuid
+  createdAt      DateTime                       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event LibraryEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  user  User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, idempotencyKey])
+  @@index([eventId, status, createdAt])
+  @@map("library_event_registrations")
