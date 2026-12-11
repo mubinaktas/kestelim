@@ -762,3 +762,15 @@ CLAUDE.md §13 Faz 5 "sahte-olmayan ama kişisel veri içermeyen demo verisi" il
 - Gerçek ve doğrulanmış tek veri: acil numaralar 112 / 185 / 186 (K-024), kaynak ve kontrol tarihiyle; şikayet formundaki
   "başka kurum" yönlendirmesi de UEDAŞ 186'yı kullanır.
 - Koruma: `NODE_ENV=production` ve adında `demo` geçmeyen veritabanı reddedilir. Sabit kimliklerle upsert: tekrar çalıştırmak çoğaltmaz.
+
+### K-105 — Yedekleme: pg_dump + age (açık anahtar), 30 gün saklama, haftalık geri dönüş tatbikatı ✅
+- `infra/backup/backup.sh`: `pg_dump -Fc` çıktısı doğrudan **age** ile şifrelenir (düz döküm diske yazılmaz), `.sha256` yanında,
+  izin 0600, 30 günden eski dökümler silinir (en yenisi hiçbir zaman).
+- **Neden age + açık anahtar** (GPG ya da simetrik parola yerine): yedek sunucusu ele geçirilse bile dökümler açılamaz, çünkü
+  gizli anahtar orada değildir; parolanın cron ortamında durması gerekmez. age tek, küçük, denetlenmiş bir araç (BSD-3).
+  Birden çok alıcı anahtarı desteklenir (anahtar sahibi yoksa diğeri açar).
+- `restore.sh` yalnızca **boş** veritabanına, tek transaction'da, sağlama toplamı doğrulanınca yükler.
+- `drill.sh`: yedek al → geçici veritabanına yükle → her tablonun satır sayısını ve migration geçmişini karşılaştır → sil.
+  Yerel PostgreSQL'de gerçekten koşuldu (RUNBOOK'taki kayıt). `test.sh` hata yollarını sınar (yanlış anahtar, oynanmış dosya,
+  dolu hedef, yedek sunucusunda gizli anahtar, saklama süresi).
+- RPO ≤ 24 sa / RTO ≤ 2 sa öneridir; sözleşmede netleşir. WAL arşivleme ileride.
