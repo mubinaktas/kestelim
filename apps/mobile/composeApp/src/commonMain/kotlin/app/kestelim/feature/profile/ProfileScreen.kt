@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -73,6 +74,11 @@ import app.kestelim.resources.profile_info_title
 import app.kestelim.resources.profile_login
 import app.kestelim.resources.profile_logged_out
 import app.kestelim.resources.profile_logout
+import app.kestelim.resources.profile_logout_all
+import app.kestelim.resources.profile_logout_all_confirm
+import app.kestelim.resources.profile_logout_all_dialog_body
+import app.kestelim.resources.profile_logout_all_dialog_title
+import app.kestelim.resources.profile_logout_all_done
 import app.kestelim.resources.profile_name_invalid
 import app.kestelim.resources.profile_name_label
 import app.kestelim.resources.profile_neighborhood_label
@@ -120,7 +126,7 @@ fun ProfileScreen(
         )
         val profile = state.profile
         when {
-            !state.loggedIn -> LoggedOut(state.deleted, onLoginClick)
+            !state.loggedIn -> LoggedOut(state.deleted, state.loggedOutEverywhere, onLoginClick)
             profile == null && state.isLoading -> LoadingState()
             profile == null -> state.loadError?.let { error ->
                 ErrorState(message = apiErrorMessage(error), onRetry = viewModel::load, onCallAlternative = onCallAlternative)
@@ -156,8 +162,12 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun LoggedOut(deleted: Boolean, onLoginClick: () -> Unit) {
-    if (deleted) InfoBanner(title = stringResource(Res.string.profile_deleted), tone = StatusTone.SUCCESS)
+private fun LoggedOut(deleted: Boolean, loggedOutEverywhere: Boolean, onLoginClick: () -> Unit) {
+    if (deleted) {
+        InfoBanner(title = stringResource(Res.string.profile_deleted), tone = StatusTone.SUCCESS)
+    } else if (loggedOutEverywhere) {
+        InfoBanner(title = stringResource(Res.string.profile_logout_all_done), tone = StatusTone.SUCCESS)
+    }
     Text(stringResource(Res.string.profile_logged_out), style = MaterialTheme.typography.bodyLarge)
     PrimaryButton(text = stringResource(Res.string.profile_login), onClick = onLoginClick, modifier = Modifier.fillMaxWidth())
 }
@@ -312,11 +322,43 @@ private fun Account(state: ProfileUiState, viewModel: ProfileViewModel) {
         onClick = viewModel::logout,
         modifier = Modifier.fillMaxWidth(),
     )
+    SecondaryButton(
+        text = stringResource(Res.string.profile_logout_all),
+        icon = Icons.Filled.Lock,
+        onClick = viewModel::askLogoutAll,
+        modifier = Modifier.fillMaxWidth(),
+    )
     OutlinedButton(
         onClick = viewModel::askDelete,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
         modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.buttonHeight),
     ) { Text(stringResource(Res.string.profile_delete), style = MaterialTheme.typography.labelLarge) }
+
+    if (state.confirmLogoutAll) {
+        AlertDialog(
+            onDismissRequest = viewModel::cancelLogoutAll,
+            title = { Text(stringResource(Res.string.profile_logout_all_dialog_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    Text(stringResource(Res.string.profile_logout_all_dialog_body))
+                    state.logoutAllError?.let { Text(apiErrorMessage(it), color = MaterialTheme.colorScheme.error) }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = viewModel::confirmLogoutAll,
+                    enabled = !state.isLoggingOutAll,
+                    modifier = Modifier.heightIn(min = Sizes.minTouchTarget),
+                ) { Text(stringResource(Res.string.profile_logout_all_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::cancelLogoutAll, modifier = Modifier.heightIn(min = Sizes.minTouchTarget)) {
+                    Text(stringResource(Res.string.action_cancel))
+                }
+            },
+            icon = { Icon(Icons.Filled.Lock, contentDescription = null) },
+        )
+    }
 
     if (state.confirmDelete) {
         AlertDialog(

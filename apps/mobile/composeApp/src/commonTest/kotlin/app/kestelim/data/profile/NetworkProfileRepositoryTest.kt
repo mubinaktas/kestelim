@@ -43,7 +43,7 @@ class NetworkProfileRepositoryTest {
     private fun repo(deleteStatus: HttpStatusCode = HttpStatusCode.NoContent): NetworkProfileRepository {
         val engine = MockEngine { request ->
             bodies["${request.method.value} ${request.url.encodedPath}"] = request.body.toByteArray().decodeToString()
-            if (request.method == HttpMethod.Delete) respond("", deleteStatus) else respond(profileJson(), HttpStatusCode.OK, jsonHeaders)
+            if (request.method == HttpMethod.Delete || request.url.encodedPath.endsWith("logout-all")) respond("", deleteStatus) else respond(profileJson(), HttpStatusCode.OK, jsonHeaders)
         }
         val http = createHttpClient(engine, "https://api.test/")
         return NetworkProfileRepository(ProfileApi(AuthorizedClient(http, AuthApi(http), tokenStore)), tokenStore)
@@ -81,6 +81,17 @@ class NetworkProfileRepositoryTest {
 
         assertIs<ApiResult.Success<Unit>>(repo().deleteAccount())
         assertFalse(tokenStore.isLoggedIn.value)
+    }
+
+    @Test
+    fun logoutAllPostsToTheServerAndKeepsTheLocalSessionForTheCaller() = runTest {
+        tokenStore.save(StoredTokens("a", "r"))
+
+        assertIs<ApiResult.Success<Unit>>(repo().logoutAllDevices())
+
+        assertTrue("POST /api/v1/auth/logout-all" in bodies)
+        // Local cleanup (tokens + offline queue) is AuthRepository.logout's job, run by the ViewModel.
+        assertTrue(tokenStore.isLoggedIn.value)
     }
 
     @Test
