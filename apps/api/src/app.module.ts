@@ -17,6 +17,8 @@ import { PharmacyModule } from './pharmacy/pharmacy.module';
 import { LibraryModule } from './library/library.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { JobsModule } from './jobs/jobs.module';
+
+import { PushCampaignsModule } from './notifications/campaigns/push-campaigns.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { StaffAuthModule } from './staff-auth/staff-auth.module';
 import { StorageModule } from './storage/storage.module';
@@ -30,6 +32,7 @@ import { StorageModule } from './storage/storage.module';
     AuthzModule,
     AuditModule,
     NotificationsModule,
+    PushCampaignsModule,
     HealthModule,
     AuthModule,
     AccountModule,

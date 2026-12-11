@@ -38,6 +38,7 @@
 | K-031 | 2026-12-07 | Randevu: korumalı tek UPDATE ile kapasite, kullanıcı başına advisory lock, Idempotency-Key zorunlu; varsayılan kurallar | 🟡 |
 | K-032 | 2026-12-07 | Push: `PushSender` soyutlaması (şimdilik log), FCM Firebase projesi açılınca; telefonla randevuda minimal hesap | 🟡 |
 | K-033 | 2026-12-07 | Kütüphane: kaynak başına zaman aralığı rezervasyonu, PostgreSQL exclusion constraint, kurallar tabloda | 🟡 |
+| K-036 | 2026-12-08 | Bildirim merkezi: hedefli kampanya, kategori → bildirim tercihi, 500'lük sayfalar, satır kilidiyle sahiplenme, kaldığı yerden devam | 🟡 |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 | K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
 | K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
@@ -308,6 +309,15 @@ KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar g
 - **Otomatik serbest bırakma:** her dakika; başlangıçtan 15 dk sonra hâlâ check-in yoksa `RELEASED_NO_SHOW` (masa boşalır, ceza sayacına girer). Erken çıkış: vatandaş "bırak" der, kalan süre serbest kalır.
 - **Check-in:** kapıdaki tablet / görevli paneli QR'ı okur (`LIBRARY_STAFF`, birim kapsamı). Masadan 15 dk uzaklaşma kuralı fiziksel denetimdir, uygulamada yok.
 - **Henüz yok:** mevcut rezervasyon sisteminden üye/rezervasyon içe aktarma (sağlayıcı/API bilinmiyor, K-023), Koha kitap ayırtma adapter'ı (API erişimi bekleniyor), etkinlik kontenjanlı kayıt, 12–17 yaş politikası (K-014: hesaplar 18+).
+
+### K-036 — Bildirim merkezi (§8.1) 🟡
+- **Kampanya:** başlık (≤65) + metin (≤240, kilit ekranında kesilmesin), kategori, hedef kitle, isteğe bağlı derin bağlantı (`announcement`, `event`, `market`, `pharmacy`, `appointments`, `emergency` + kayıt id'si). Hemen ya da en çok 30 gün ileriye zamanlanır; gönderilmeden ya da gönderim sürerken iptal edilebilir (sürüyorsa bir sonraki sayfadan önce durur). Push verisinde kişisel veri yok (`type=campaign, campaignId, category, link`).
+- **Hedef kitle:** `ALL` (tüm aktif vatandaşlar), `NEIGHBORHOODS` (profil mahallesi), `USERS` (en çok 1000 kişi), `UNIT_APPOINTMENTS` (bir birimde belirli aralıkta — en çok 31 gün — `BOOKED` randevusu olanlar; "birim yarın kapalı" gibi duyurular için). Personel hesapları kampanya almaz; silinmiş/askıdaki hesaplar hariç.
+- **Tercihlere uyum (K-029):** kategori → tercih: Duyuru→`announcements`, Kesinti→`outages`, Etkinlik→`events`, Pazar→`marketDay`, Eczane→`pharmacyMorning`, Randevu→`appointmentReminders`; **Acil** kapatılamaz. Önizleme ve rapor, tercihi kapalı ve cihazı olmayan kişileri ayrıca sayar (belediyeye "neden herkese gitmedi" sorusunun yanıtı).
+- **Yetki:** Acil ve kişi seçerek gönderim yalnız `ADMIN`/`SUPER_ADMIN` (tercihleri ezdiği / kişiyi hedeflediği için); ilçe ve mahalle gönderimi `CONTENT_EDITOR` + yöneticiler; randevu sahiplerine gönderim o birimin `UNIT_MANAGER`'ı + yöneticiler. Randevu kategorisi ilçe geneline gönderilemez. Birim müdürü yalnız kendi biriminin kampanyalarını görür (başkasınınki 404). Oluşturma ve iptal denetim kaydına yazılır; yanıt seçilen kişilerin id'lerini değil sayısını döner.
+- **Toplu gönderim:** kullanıcılar id sırasıyla 500'erlik sayfalarla gezilir, her FCM çağrısı en çok 500 jeton (multicast sınırı). Her sayfadan sonra sayaçlar + imleç + nabız (`heartbeat_at`) tek güncellemeyle yazılır; geçersiz jetonlar cihazdan silinir. Kampanya `FOR UPDATE SKIP LOCKED` ile sahiplenilir: birden çok API kopyası aynı işi çalıştırabilir, aynı kampanyayı ikisi birden göndermez. Yarıda kalan gönderim, nabzı 5 dk eskiyince kaldığı sayfadan devam eder; 3 başarısız denemeden sonra `FAILED`. Bilinen sınır: FCM çağrısı ile imleç yazımı arasında çökme olursa en çok bir sayfa iki kez gidebilir (kabul edildi; tam tekillik için cihaz başına teslim kaydı gerekir, 30 bin cihazda değmez).
+- **Zamanlayıcı:** dakikada bir (süreç içi, `JOBS_ENABLED`); hemen gönderimde oluşturma anında da tetiklenir. `feat/jobs-bullmq` (K-054) main'e girince iş kayıt defterine taşınır.
+- **Henüz yok:** FCM adapter'ı (Firebase projesi bekleniyor, K-032 — şimdilik log), FCM topic ile ilçe geneli gönderim (şimdilik jeton listesi; 30 bin cihazda ~60 çağrı yeterli), duyuru kaydıyla otomatik bağlama (`announcements.push_sent`, içerik ajanının alanı), panel arayüzü, kullanıcı grubu olarak "kütüphane üyeleri" gibi etiketler (kullanıcı tipi alanı yok).
 
 ### K-050 — Eczane verisinde elle düzeltme ✅
 Panel uçları `/api/v1/admin/pharmacies` ve `/api/v1/admin/pharmacy-shifts`; `@StaffAuth(['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'])`
