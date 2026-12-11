@@ -617,3 +617,19 @@ Faz 3, CLAUDE.md §6.4 ("her durum değişikliğinde push + uygulama içi bildir
 
 ### K-034 — Tüm cihazlardan çıkış ✅
 CLAUDE.md §5.3, mobil K-063'ün beklediği uç: `POST /api/v1/auth/logout-all` (vatandaş erişim jetonu gerekir) → kullanıcının **tüm vatandaş** yenileme jetonlarını iptal eder, 204. Panel (personel) oturumlarına dokunmaz. Erişim jetonları en çok 15 dk daha geçerli kalır (jeton kara listesi tutulmaz; kısa ömür bilinçli tercih). Hesap silmeden farkı: hesap ve veriler kalır, yeniden giriş normal çalışır.
+
+### K-101 — HTTP sertleştirme: başlıklar, CORS, gövde sınırı, önbellek, log maskeleme ✅
+CLAUDE.md §10.2 için `apps/api/src/app.setup.ts` (tüm uygulama, e2e testleri ve OpenAPI betiği aynı kurulumu kullanır):
+- **helmet:** JSON API hiçbir şey yüklemez → `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'`.
+  Swagger UI yalnızca üretim dışında açık olduğundan orada helmet'in varsayılan CSP'si kullanılır. HSTS 1 yıl + alt alan adları,
+  `Referrer-Policy: no-referrer`, `X-Powered-By` yok.
+- **CORS:** `CORS_ORIGINS` listesiyle **birebir** eşleşme (joker, önek, yol yok; ortam doğrulaması `*`, yol ve sondaki `/`'yi
+  reddeder; üretimde yalnızca https). İzinsiz kaynağa CORS başlığı gönderilmez; istek hata değildir (mobil uygulama ve panelin
+  sunucu tarafı köprüsü CORS'tan etkilenmez). Yöntemler ve başlıklar API'nin kullandıklarıyla sınırlı; ön uçuş 10 dk önbellekte.
+- **Gövde sınırı:** JSON 100 kB (en büyük gövdeler toplu masa ekleme ve haftalık şablonlar, bunun çok altında), form 10 kB.
+  Fotoğraflar multipart ve kendi sınırlarıyla (8 MB/dosya). Aşımda **413 `PAYLOAD_TOO_LARGE`**, bozuk JSON'da 400
+  `VALIDATION_FAILED`; her ikisi de standart `{ code, message, requestId }` gövdesiyle (Express'in HTML hata sayfası değil).
+- **Önbellek:** her yanıtın varsayılanı `Cache-Control: no-store`; yalnızca açıkça işaretlenen genel uçlar (eczane, pazar,
+  duyuru…) `public` önbelleğe girer. Kişisel veri paylaşımlı önbellekte/CDN'de kalmaz.
+- **Log maskeleme:** telefonlar son 2 hane dışında `*` (mevcut `RedactingLogger`); artık `Error` nesnelerinin mesajı ve yığın izi
+  de maskelenir (ör. veritabanı kısıt hatasında geçen numara). JSON (üretim) modunda da test edildi.

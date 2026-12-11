@@ -20,6 +20,7 @@ export const envSchema = z
       .enum(['console', ''])
       .optional()
       .transform((v) => (v ? v : undefined)),
+    /** Exact browser origins (scheme://host[:port]) allowed by CORS, comma separated; no wildcards (K-101). */
     CORS_ORIGINS: z
       .string()
       .default('')
@@ -28,7 +29,10 @@ export const envSchema = z
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
-      ),
+      )
+      .refine((list) => list.every(isExactOrigin), {
+        message: 'CORS_ORIGINS must list exact origins like https://panel.example.org (no "*", path or trailing slash)',
+      }),
     OTP_TTL_SECONDS: z.coerce.number().int().positive().default(300),
     OTP_MAX_ATTEMPTS: z.coerce.number().int().positive().default(5),
     OTP_MAX_PER_PHONE_PER_HOUR: z.coerce.number().int().positive().default(5),
@@ -95,6 +99,9 @@ export const envSchema = z
       .pipe(z.url({ protocol: /^https?$/ }).optional()),
   })
   .superRefine((env, ctx) => {
+    if (env.NODE_ENV === 'production' && env.CORS_ORIGINS.some((o) => !o.startsWith('https://'))) {
+      ctx.addIssue({ code: 'custom', path: ['CORS_ORIGINS'], message: 'production CORS origins must be https' });
+    }
     if (env.STORAGE_DRIVER === 's3') {
       for (const key of ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const) {
         if (!env[key]) ctx.addIssue({ code: 'custom', path: [key], message: 'required when STORAGE_DRIVER=s3' });
@@ -127,4 +134,14 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     throw new Error(`Invalid environment configuration:\n${details}`);
   }
   return result.data;
+}
+
+/** "https://panel.example.org" or "http://localhost:3001": no wildcard, path, query or credentials. */
+function isExactOrigin(value: string): boolean {
+  try {
+    const u = new URL(value);
+    return (u.protocol === 'https:' || u.protocol === 'http:') && u.origin === value && !value.includes('*');
+  } catch {
+    return false;
+  }
 }

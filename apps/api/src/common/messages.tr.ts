@@ -4,6 +4,7 @@
  */
 export const ERROR_MESSAGES_TR = {
   VALIDATION_FAILED: 'Gönderilen bilgilerde eksik ya da hatalı alan var.',
+  PAYLOAD_TOO_LARGE: 'Gönderilen bilgi çok büyük. Lütfen metni kısaltıp tekrar deneyin.',
   PHONE_INVALID: 'Lütfen geçerli bir cep telefonu numarası girin (ör. 0532 123 45 67).',
   OTP_RATE_LIMITED: 'Çok fazla kod istediniz. Lütfen bir süre sonra tekrar deneyin.',
   OTP_INVALID: 'Kod hatalı. Lütfen SMS ile gelen 6 haneli kodu kontrol edin.',

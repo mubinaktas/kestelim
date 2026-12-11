@@ -16,10 +16,11 @@ async function bootstrap(): Promise<void> {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
   if (config.get('TRUST_PROXY', { infer: true })) app.set('trust proxy', 1);
-  configureApp(app, { corsOrigins: config.get('CORS_ORIGINS', { infer: true }) });
+  const swaggerUi = config.get('NODE_ENV', { infer: true }) !== 'production';
+  configureApp(app, { corsOrigins: config.get('CORS_ORIGINS', { infer: true }), swaggerUi });
   app.enableShutdownHooks();
 
-  if (config.get('NODE_ENV', { infer: true }) !== 'production') {
+  if (swaggerUi) {
     SwaggerModule.setup('api/docs', app, buildOpenApiDocument(app));
   }
 
