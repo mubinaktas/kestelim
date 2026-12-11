@@ -53,6 +53,12 @@ export const envSchema = z
       .enum(['true', 'false', '1', '0'])
       .default('true')
       .transform((v) => v === 'true' || v === '1'),
+    /** Redis for the BullMQ job queue (K-054). Unset → in-process timers (dev / single replica). */
+    REDIS_URL: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined))
+      .refine((v) => v === undefined || /^rediss?:\/\/.+/.test(v), 'must be a redis:// or rediss:// URL'),
     // Duty pharmacies (CLAUDE.md §6.5, docs/KARARLAR.md K-018)
     PHARMACY_SCRAPER_ENABLED: bool,
     PHARMACY_SOURCE_PERMISSION_REF: z

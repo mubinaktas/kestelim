@@ -1,44 +1,21 @@
-import { Inject, Injectable, Logger, Module, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { Injectable, Module, OnModuleInit } from '@nestjs/common';
 import { Clock, SystemClock } from '../common/clock';
-import { JobLock, PgAdvisoryJobLock } from '../common/job-lock';
-import type { Env } from '../config/env';
+import { JobRegistry } from '../jobs/job-registry';
+import { MINUTE_MS } from '../jobs/job.types';
 import { LibraryAdminService } from './library-admin.service';
 import { AdminLibraryController, LibraryController } from './library.controller';
 import { LibraryService } from './library.service';
 
-const LIBRARY_JOBS_ENABLED = Symbol('LIBRARY_JOBS_ENABLED');
-
 /** Every minute: release unclaimed reservations, complete finished ones (K-033). */
 @Injectable()
-export class LibraryJobsScheduler implements OnApplicationBootstrap, OnApplicationShutdown {
-  private readonly logger = new Logger(LibraryJobsScheduler.name);
-  private timer: NodeJS.Timeout | null = null;
-
+export class LibraryJobs implements OnModuleInit {
   constructor(
+    private readonly registry: JobRegistry,
     private readonly library: LibraryService,
-    private readonly lock: JobLock,
-    @Inject(LIBRARY_JOBS_ENABLED) private readonly enabled: boolean,
   ) {}
 
-  onApplicationBootstrap(): void {
-    if (!this.enabled) return;
-    this.timer = setInterval(() => void this.tick(), 60_000);
-    this.timer.unref();
-  }
-
-  onApplicationShutdown(): void {
-    if (this.timer) clearInterval(this.timer);
-  }
-
-  private async tick(): Promise<void> {
-    try {
-      await this.lock.runExclusive('library-housekeeping', async () => {
-        await this.library.housekeeping();
-      });
-    } catch (err) {
-      this.logger.error(`Library housekeeping failed: ${err instanceof Error ? err.message : String(err)}`);
-    }
+  onModuleInit(): void {
+    this.registry.register({ name: 'library-housekeeping', everyMs: MINUTE_MS, run: () => this.library.housekeeping() });
   }
 }
 
@@ -46,16 +23,9 @@ export class LibraryJobsScheduler implements OnApplicationBootstrap, OnApplicati
   controllers: [LibraryController, AdminLibraryController],
   providers: [
     { provide: Clock, useClass: SystemClock },
-    { provide: JobLock, useClass: PgAdvisoryJobLock },
-    {
-      provide: LIBRARY_JOBS_ENABLED,
-      inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) =>
-        config.get('JOBS_ENABLED', { infer: true }) && config.get('NODE_ENV', { infer: true }) !== 'test',
-    },
     LibraryService,
     LibraryAdminService,
-    LibraryJobsScheduler,
+    LibraryJobs,
   ],
   exports: [LibraryService],
 })
