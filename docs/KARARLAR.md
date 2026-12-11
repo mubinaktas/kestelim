@@ -53,6 +53,7 @@
 | K-073 | 2026-12-08 | Panel nöbetçi eczane düzeltme ekranı: gün bazlı nöbet listesi, saatler Türkiye saatiyle, kaynak kayıtları salt okunur | ✅ |
 | K-074 | 2026-12-08 | Panel randevu masası: günlük liste, okuyucuyla/kodla check-in, gelmedi, birim iptali, telefonla randevu (Idempotency-Key) | ✅ |
 | K-075 | 2026-12-11 | Panel randevu ayarları: birim (yönetici), hizmet + kurallar, haftalık plan editörü, saatleri aç, onaylı kapanış | ✅ |
+| K-076 | 2026-12-11 | Panel şikayet gelen kutusu ve kayıt ekranı: süzgeç adreste, SLA metinle, durum/yanıt/iç not/atama, müdüre moderasyon/öncelik/birleştirme | ✅ |
 
 ---
 
@@ -653,4 +654,25 @@ MANAGERS listesi). STAFF yalnızca günlük listeyi görür; ayarlar bağlantıs
 - **API eksikleri (API ajanına):** kapanışları listeleyen/geri alan uç yok (`GET/DELETE /admin/slot-exceptions`), panelde geçmiş
   kapanış görünmüyor; tek hizmet için admin GET yok (birimin listesi süzülüyor); hizmet adı çakışması `UNIT_NAME_TAKEN` döndürüyor
   (panel "Bu ad zaten kullanılıyor" diyor); birim/hizmet yanıt şemaları OpenAPI'de yok (K-072 notu).
+
+### K-076 — Panel: şikayet gelen kutusu ve kayıt ekranı ✅
+`/complaints` ve `/complaints/{id}` (STAFF, UNIT_MANAGER kendi birimlerinde; ADMIN, SUPER_ADMIN tümü). K-041…K-048 uçları.
+- **Gelen kutusu:** API sırası (SLA'sı en yakın önce), 25'lik sayfalar. Süzgeçler (durum, öncelik, kategori, mahalle, yalnızca süresi
+  aşılanlar, takip no/başlık araması) adres çubuğunda; geçersiz değer atılır (bozuk bağlantı 400 değil, süzgeçsiz liste). Kategori ve
+  mahalle listeleri genel uçlardan (`/complaint-categories`, `/neighborhoods`). Satır kart düzeninde (telefon genişliği, büyük yazı).
+- **Durum rozetleri** ikon + metin; SLA "Süre N sa aşıldı" / son 24 saatte "N sa kaldı" (saat yukarı yuvarlanır, "0 sa" yok).
+- **Moderasyon kuyruğu ve gizlenenler** sekmesi yalnızca müdür ve üstüne (API de 403 veriyor); STAFF işaretli kaydı hiç görmez.
+- **Kayıt ekranı:** açıklama, birim, sorumlu, SLA ve yükseltme, adres + OpenStreetMap bağlantısı, memnuniyet, fotoğraflar (yalnızca
+  tarama sonucu CLEAN olan gösterilir; kısa ömürlü imzalı bağlantı), tüm zaman çizelgesi — iç kayıtlar ayrı renk + "İç kayıt (vatandaş
+  görmez)" yazısı. Vatandaş iletişim bilgisi KVKK uyarısıyla (açılış API'de `COMPLAINT_VIEWED` denetim kaydı).
+- **İşlemler** rol ve duruma göre: durum değişikliği yalnızca API'nin izin verdiği geçişler (complaint-status.ts aynası); çözüldü/
+  reddedildi için vatandaşa açıklama zorunlu (API'ye gitmeden denetlenir). Yanıt şablonları (birim + ortak, kategoriye göre) durum
+  açıklamasına ve yanıta eklenebilir, düzenlenebilir. İç not. Atama: STAFF/müdür "Bana ata / Atamayı kaldır"; yönetici birim
+  personelinden seçer (`GET /admin/staff` yalnızca yöneticiye açık). Birime taşıma, öncelik, moderasyon (onayla / açıklamalı gizle,
+  onaylı), yinelenen kaydı birleştirme müdür ve üstüne. Birleştirmede hedef takip no ile aranır (`kst 2026 12` gibi yazım kabul),
+  kendisi seçilemez, kapanış onay ister. Her işlemden sonra sayfa API'den yeniden okunur; `COMPLAINT_STATE_INVALID` gelirse de.
+- **Henüz yok (dilim 2b):** vatandaş adına şikayet girişi, personel fotoğraf yükleme (öncesi/sonrası), raporlar + CSV, yanıt şablonu
+  yönetimi.
+- **API eksikleri (API ajanına):** birim müdürünün kendi biriminin personelini listeleyeceği uç yok (müdür başkasına atayamıyor;
+  yalnızca kendine); zaman çizelgesinde personel adı yok (`actorId` var, ad çözümlenemiyor); inbox/detail yanıt şemaları OpenAPI'de yok.
 

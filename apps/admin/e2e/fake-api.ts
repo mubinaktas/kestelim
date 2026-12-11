@@ -58,6 +58,11 @@ export type FakeApi = {
     bookingRules?: Record<string, number>;
     templates?: Array<Record<string, unknown>>;
   }>;
+  /** Complaints (StaffComplaintView-shaped) + their timeline; `[ÖRNEK]` data only. */
+  complaints: Array<Record<string, any> & { id: string; trackingNo: string; unitId: string | null; status: string; moderationStatus: string; timeline: Array<Record<string, unknown>> }>;
+  categories: Array<{ id: string; name: string }>;
+  neighborhoods: Array<{ id: string; name: string }>;
+  replyTemplates: Array<{ id: string; title: string; body: string; unitId: string | null; categoryId: string | null; active: boolean }>;
   /** Closures from POST /admin/slot-exceptions. */
   exceptions: Array<{ id: string; unitId: string; serviceId: string | null; startsAt: string; endsAt: string; reason: string }>;
   slots: Array<{ id: string; serviceId: string; startsAt: string; endsAt: string; capacity: number; booked: number }>;
@@ -94,7 +99,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const revokedFamilies = new Set<string>();
   const calls: Record<string, number> = {};
 
-  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], slots: [], appointments: [], calls, accessTokenExpiresIn: 600, close: async () => {} };
+  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], slots: [], appointments: [], calls, accessTokenExpiresIn: 600, close: async () => {} };
   let auditSeq = 1000;
   const record = (action: string, entityId: string, diff: unknown = {}) =>
     api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity: 'user', entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
@@ -231,6 +236,95 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       if (tooLong(body.startsAt, body.endsAt)) return fail(400, 'SHIFT_INVALID');
       Object.assign(row, { startsAt: body.startsAt, endsAt: body.endsAt, updatedAt: new Date().toISOString() });
       return send(200, shiftView(row));
+    }
+
+    // Complaints (K-041…K-048): inbox, detail and case actions, scoped like the API.
+    if (path === 'complaint-categories') return send(200, { emergencyNotice: '', categories: api.categories });
+    if (path === 'neighborhoods') return send(200, api.neighborhoods.map((n) => ({ ...n, muhtar: null })));
+    if (path === 'admin/complaint-reply-templates') {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      return send(200, api.replyTemplates.filter((t) => t.unitId === null || isAdmin() || staff.unitIds.includes(t.unitId)));
+    }
+    const km = /^admin\/complaints(?:\/([^/]+)(?:\/(status|replies|notes|assign|priority|moderation|merge))?)?$/.exec(path);
+    if (km) {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      if (!['STAFF', 'UNIT_MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role)) return fail(403, 'FORBIDDEN');
+      const mgr = staff.role !== 'STAFF';
+      const visible = (c: FakeApi['complaints'][number]) =>
+        (isAdmin() || (c.unitId !== null && staff.unitIds.includes(c.unitId))) && (mgr || (c.moderationStatus !== 'FLAGGED' && c.moderationStatus !== 'HIDDEN'));
+      const view = ({ timeline: _t, ...c }: FakeApi['complaints'][number]) => ({ ...c, slaBreached: ['RECEIVED', 'TRIAGED', 'ASSIGNED', 'IN_PROGRESS', 'REOPENED'].includes(c.status) && Date.parse(c.slaDueAt) < Date.now() });
+      const detail = (c: FakeApi['complaints'][number]) => ({ complaint: view(c), timeline: c.timeline, photos: [], citizen: { fullName: '[ÖRNEK] Vatandaş', phoneE164: '+905550000000' } });
+      const event = (c: FakeApi['complaints'][number], type: string, visibleToCitizen: boolean, payload: Record<string, unknown>) =>
+        c.timeline.push({ id: `ev-${c.timeline.length + 1}-${c.id}`, type, actorId: staff.id, visibleToCitizen, payload, createdAt: new Date().toISOString() });
+      if (!km[1]) {
+        const q = new URL(req.url ?? '', 'http://x').searchParams;
+        const mod = q.get('moderation') ?? 'VISIBLE';
+        if (mod !== 'VISIBLE' && !mgr) return fail(403, 'FORBIDDEN');
+        const term = (q.get('q') ?? '').toLocaleLowerCase('tr');
+        const rows = api.complaints.filter(
+          (c) =>
+            visible(c) &&
+            (mod === 'FLAGGED' ? c.moderationStatus === 'FLAGGED' : mod === 'HIDDEN' ? c.moderationStatus === 'HIDDEN' : c.moderationStatus === 'CLEAN' || c.moderationStatus === 'APPROVED') &&
+            (!q.get('status') || c.status === q.get('status')) &&
+            (!q.get('priority') || c.priority === q.get('priority')) &&
+            (!q.get('categoryId') || c.categoryId === q.get('categoryId')) &&
+            (!term || `${c.trackingNo} ${c.title}`.toLocaleLowerCase('tr').includes(term)),
+        );
+        const page = Number(q.get('page') ?? 1);
+        const pageSize = Number(q.get('pageSize') ?? 25);
+        return send(200, { items: rows.slice((page - 1) * pageSize, page * pageSize).map(view), total: rows.length, page, pageSize });
+      }
+      const c = api.complaints.find((x) => x.id === km[1]);
+      if (!c || !visible(c)) return fail(404, 'NOT_FOUND');
+      if (!km[2]) return send(200, detail(c));
+      const open = ['RECEIVED', 'TRIAGED', 'ASSIGNED', 'IN_PROGRESS', 'REOPENED'];
+      switch (km[2]) {
+        case 'status': {
+          const allowed: Record<string, string[]> = { RECEIVED: ['TRIAGED', 'ASSIGNED', 'IN_PROGRESS', 'REJECTED'], IN_PROGRESS: ['RESOLVED', 'REJECTED'], TRIAGED: ['ASSIGNED', 'IN_PROGRESS', 'REJECTED'], ASSIGNED: ['IN_PROGRESS', 'RESOLVED', 'REJECTED'], RESOLVED: ['CLOSED', 'IN_PROGRESS'] };
+          if (!(allowed[c.status] ?? []).includes(body.to)) return fail(409, 'COMPLAINT_STATE_INVALID');
+          if ((body.to === 'RESOLVED' || body.to === 'REJECTED') && !body.message) return fail(400, 'COMPLAINT_MESSAGE_REQUIRED');
+          event(c, 'STATUS_CHANGED', true, { author: 'MUNICIPALITY', from: c.status, to: body.to, text: body.message });
+          c.status = body.to;
+          break;
+        }
+        case 'replies':
+          event(c, 'COMMENT', true, { author: 'MUNICIPALITY', text: body.text });
+          break;
+        case 'notes':
+          event(c, 'COMMENT', false, { text: body.text });
+          break;
+        case 'assign':
+          if (body.unitId && body.unitId !== c.unitId) {
+            if (!mgr) return fail(403, 'FORBIDDEN');
+            c.unitId = body.unitId;
+            c.unitName = staff.units.find((u) => u.id === body.unitId)?.name ?? null;
+          }
+          if ('assigneeId' in body) c.assigneeId = body.assigneeId;
+          event(c, 'ASSIGNED', false, {});
+          break;
+        case 'priority':
+          if (!mgr) return fail(403, 'FORBIDDEN');
+          c.priority = body.priority;
+          event(c, 'PRIORITY_CHANGED', false, { priority: body.priority });
+          break;
+        case 'moderation':
+          if (!mgr) return fail(403, 'FORBIDDEN');
+          if (c.moderationStatus !== 'FLAGGED') return fail(409, 'COMPLAINT_STATE_INVALID');
+          c.moderationStatus = body.decision === 'APPROVE' ? 'APPROVED' : 'HIDDEN';
+          event(c, 'MODERATED', body.decision === 'HIDE', { text: body.message });
+          break;
+        case 'merge': {
+          if (!mgr) return fail(403, 'FORBIDDEN');
+          const target = api.complaints.find((x) => x.id === body.intoId);
+          if (!target || !visible(target)) return fail(404, 'NOT_FOUND');
+          if (!open.includes(c.status) || !open.includes(target.status)) return fail(409, 'COMPLAINT_STATE_INVALID');
+          event(c, 'MERGED', true, { author: 'MUNICIPALITY', from: c.status, to: 'CLOSED', text: `${target.trackingNo} ile birleştirildi` });
+          c.status = 'CLOSED';
+          c.duplicateOfId = target.id;
+          break;
+        }
+      }
+      return send(200, detail(c));
     }
 
     // Appointment set-up (K-031 admin catalog, K-032 closures): POST/PATCH units, services, templates, generate, slot-exceptions.

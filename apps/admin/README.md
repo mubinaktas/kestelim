@@ -57,5 +57,6 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/audit` | ADMIN, SUPER_ADMIN | Denetim kayıtları (süzgeç + sayfalama) |
 | `/appointments`, `/appointments/phone` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN | Günlük liste, check-in, gelmedi, iptal, telefonla randevu (K-074) |
 | `/appointments/manage`, `/appointments/manage/services/{id}` | UNIT_MANAGER, ADMIN, SUPER_ADMIN (birim ekleme/düzenleme: ADMIN, SUPER_ADMIN) | Hizmet + kurallar, haftalık plan, saatleri aç, kapanış (K-075) |
+| `/complaints`, `/complaints/{id}` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (moderasyon, öncelik, taşıma, birleştirme: müdür ve üstü) | Gelen kutusu + süzgeç, kayıt ekranı, durum/yanıt/iç not/atama (K-076) |
 | `/content/pharmacies` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Nöbetçi eczane elle düzeltme (K-050, K-073) |
 
