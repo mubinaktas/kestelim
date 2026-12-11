@@ -60,6 +60,7 @@ import app.kestelim.resources.login_resend
 import app.kestelim.resources.login_send_code
 import app.kestelim.resources.login_title
 import app.kestelim.resources.login_verify
+import app.kestelim.ui.security.SensitiveScreen
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -70,6 +71,8 @@ fun LoginScreen(
     onBack: () -> Unit,
     onLoggedIn: () -> Unit,
 ) {
+    // Personal data / one-time code on screen: no screenshots, hidden in the app switcher (K-094).
+    SensitiveScreen()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.completed) {

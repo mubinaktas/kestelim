@@ -47,6 +47,7 @@
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
+| K-094 | 2026-12-11 | Mobil güvenlik: hassas ekranlarda ekran görüntüsü/uygulama değiştirici koruması, bütünlük doğrulaması için yalnızca arayüz | 🟡 |
 
 ---
 
@@ -521,3 +522,24 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-094 — Mobil güvenlik sertleştirmesi (CLAUDE.md §10.2) 🟡
+**Zaten vardı (denetlendi):** Android `allowBackup=false` + `fullBackupContent=false` + Android 12+ `data_extraction_rules` (bulut yedeği
+ve cihaz aktarımı kapalı); `network_security_config` yalnızca HTTPS (debug kopyası yalnızca emülatör ana makinesine açık); jetonlar
+Android Keystore anahtarıyla AES-GCM şifreli (`KeystoreCrypto`); iOS'ta Keychain `AfterFirstUnlockThisDeviceOnly` ve yeniden kurulumda
+eski oturumun silinmesi (`SecureTokenStore.startFresh`); iOS ATS açık, tek istisna `NSAllowsLocalNetworking` (yalnızca yerel ağ/localhost
+adreslerini kapsar, internetteki hiçbir alan adına düz HTTP izni vermez); release'te R8 küçültme + kaynak küçültme.
+**Bu dilimde:**
+- **Hassas ekranlar:** Giriş (OTP), Profil, Şikayet formu, Şikayet ayrıntısı. Bunlar ekrandayken Android `FLAG_SECURE` (ekran görüntüsü
+  yok, son uygulamalar önizlemesi boş); iOS'ta uygulama değiştiriciye geçerken pencere düz bir örtüyle kapanır (iOS'ta ekran görüntüsü
+  engellenemez, yalnızca önizleme gizlenir). Sayaçlı izleyici (`SensitiveScreenTracker`): geçiş sırasında iki ekran üst üste binse de
+  koruma son hassas ekran kapanana kadar sürer.
+- **Randevu QR/kodu bilerek hassas sayılmadı:** Vatandaşın (özellikle yaşlıların) QR'ın ekran görüntüsünü alıp internetsiz göstermesi
+  meşru ve yaygın; kod tek başına kimlik vermez, personel doğrular. Belediye aksini isterse `AppointmentCodeCard`'a tek satır eklenir.
+- **R8:** release APK imzasız derlendi; `@Serializable` sınıfların `$$serializer`'ları eşleme dosyasında korunuyor (56 sınıf). Gerçek
+  cihazda release duman testi (giriş → eczane → randevu) mağaza hazırlığında yapılacak (cihaz/emülatör yok).
+- **Play Integrity / App Attest:** yalnızca `AppIntegrity` arayüzü + `NoAppIntegrity` (hiçbir şey göndermez, girişi asla engellemez).
+  `TODO(VERİ)`: Play Console'a bağlı Google Cloud proje numarası ve Apple Developer ekibi/App Attest yetkisi (mağaza hesapları, §19).
+  API tarafında da `POST /auth/otp/request` jeton kabul etmiyor → **API eksiği:** sunucu doğrulaması + risk skoru (jeton yoksa
+  reddetme değil, sıkı hız sınırı) ayrı iş.
+- Kalan (Faz 5): sertifika sabitleme (döndürme planıyla), kök/jailbreak tespiti (uyarı düzeyinde), MobSF taraması.

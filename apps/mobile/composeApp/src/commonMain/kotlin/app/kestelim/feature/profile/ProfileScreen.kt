@@ -19,8 +19,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -70,8 +70,8 @@ import app.kestelim.resources.profile_delete_dialog_body
 import app.kestelim.resources.profile_delete_dialog_title
 import app.kestelim.resources.profile_deleted
 import app.kestelim.resources.profile_info_title
-import app.kestelim.resources.profile_login
 import app.kestelim.resources.profile_logged_out
+import app.kestelim.resources.profile_login
 import app.kestelim.resources.profile_logout
 import app.kestelim.resources.profile_name_invalid
 import app.kestelim.resources.profile_name_label
@@ -88,6 +88,7 @@ import app.kestelim.ui.components.SecondaryButton
 import app.kestelim.ui.components.SectionHeader
 import app.kestelim.ui.components.StatusTone
 import app.kestelim.ui.components.apiErrorMessage
+import app.kestelim.ui.security.SensitiveScreen
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import org.jetbrains.compose.resources.StringResource
@@ -104,6 +105,8 @@ fun ProfileScreen(
     onCallAlternative: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    // Personal data / one-time code on screen: no screenshots, hidden in the app switcher (K-094).
+    SensitiveScreen()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Column(

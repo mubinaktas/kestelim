@@ -72,6 +72,7 @@ import app.kestelim.ui.components.StatusBadge
 import app.kestelim.ui.components.StatusTone
 import app.kestelim.ui.components.apiErrorMessage
 import app.kestelim.ui.components.dayLabel
+import app.kestelim.ui.security.SensitiveScreen
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import kotlin.time.Instant
@@ -124,6 +125,8 @@ private fun ComplaintRow(c: ComplaintDto, onClick: () -> Unit) {
 /** Tracking screen (CLAUDE.md §6.4): status, timeline, municipality replies and the citizen's actions. */
 @Composable
 fun ComplaintDetailScreen(viewModel: ComplaintDetailViewModel, onBack: () -> Unit, onCallAlternative: (() -> Unit)?) {
+    // Personal data / one-time code on screen: no screenshots, hidden in the app switcher (K-094).
+    SensitiveScreen()
     val state by viewModel.state.collectAsStateWithLifecycle()
     ScreenScaffold(title = stringResource(Res.string.cdetail_title), onBack = onBack) { padding ->
         val detail = state.detail
