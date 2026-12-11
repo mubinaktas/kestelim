@@ -141,6 +141,22 @@ describeDb('Citizen account + KVKK flow (real PostgreSQL, real AppModule)', () =
     expect((await db.prisma.appointment.findFirstOrThrow({ where: { userId: s.user.id } })).note).toBeNull();
   });
 
+  it('logout-all ends every citizen session of the caller, and only theirs', async () => {
+    const phone = '0532 555 66 77';
+    const a1 = await login(phone, 'install-all-0001');
+    const a2 = await login(phone, 'install-all-0002');
+    const other = await login('0532 555 66 78', 'install-all-0003');
+
+    await http().post('/api/v1/auth/logout-all').expect(401);
+    await http().post('/api/v1/auth/logout-all').set('Authorization', `Bearer ${a1.accessToken}`).expect(204);
+
+    await http().post('/api/v1/auth/refresh').send({ refreshToken: a1.refreshToken }).expect(401);
+    await http().post('/api/v1/auth/refresh').send({ refreshToken: a2.refreshToken }).expect(401);
+    await http().post('/api/v1/auth/refresh').send({ refreshToken: other.refreshToken }).expect(200);
+    // Logging in again works normally.
+    await login(phone, 'install-all-0001');
+  });
+
   it('a push token follows the last account that registered it', async () => {
     const a = await login('0532 222 33 44', 'install-a-0001');
     const b = await login('0532 333 44 55', 'install-b-0001');

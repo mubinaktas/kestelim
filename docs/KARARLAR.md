@@ -39,6 +39,7 @@
 | K-032 | 2026-12-07 | Push: `PushSender` soyutlaması (şimdilik log), FCM Firebase projesi açılınca; telefonla randevuda minimal hesap | 🟡 |
 | K-033 | 2026-12-07 | Kütüphane: kaynak başına zaman aralığı rezervasyonu, PostgreSQL exclusion constraint, kurallar tabloda | 🟡 |
 | K-036 | 2026-12-08 | Bildirim merkezi: hedefli kampanya, kategori → bildirim tercihi, 500'lük sayfalar, satır kilidiyle sahiplenme, kaldığı yerden devam | 🟡 |
+| K-034 | 2026-12-08 | "Tüm cihazlardan çıkış": `POST /auth/logout-all` vatandaşın tüm yenileme jetonlarını iptal eder | ✅ |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 | K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
 | K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
@@ -582,3 +583,5 @@ Faz 3, CLAUDE.md §6.4 ("her durum değişikliğinde push + uygulama içi bildir
 - Hesabı olmayan vatandaş adına girilen şikayette (K-048, `user_id` boş) bildirim yok; vatandaşa telefonla dönülür.
 - Push/işaret hatası durum değişikliğini geri almaz.
 
+### K-034 — Tüm cihazlardan çıkış ✅
+CLAUDE.md §5.3, mobil K-063'ün beklediği uç: `POST /api/v1/auth/logout-all` (vatandaş erişim jetonu gerekir) → kullanıcının **tüm vatandaş** yenileme jetonlarını iptal eder, 204. Panel (personel) oturumlarına dokunmaz. Erişim jetonları en çok 15 dk daha geçerli kalır (jeton kara listesi tutulmaz; kısa ömür bilinçli tercih). Hesap silmeden farkı: hesap ve veriler kalır, yeniden giriş normal çalışır.

@@ -92,6 +92,7 @@ assign(@CurrentPrincipal() p: Principal, …) { const c = load(id); assertUnitAc
 | POST | `/api/v1/auth/otp/verify` | `{ phone, code, device }` → 200 jetonlar + `user` |
 | POST | `/api/v1/auth/refresh` | `{ refreshToken }` → 200 yeni jeton çifti |
 | POST | `/api/v1/auth/logout` | `{ refreshToken }` → 204 |
+| POST | `/api/v1/auth/logout-all` | Vatandaş jetonuyla → 204; tüm cihazlardaki oturumlar kapanır (K-034) |
 
 ## Yerel bilgi uçları (Faz 1, girişsiz)
 Hepsi herkese açık ve önbelleğe alınabilir (`Cache-Control` + ETag; tekrar istekte `If-None-Match` ile 304). Ayrıntı: KARARLAR K-051, K-052.
