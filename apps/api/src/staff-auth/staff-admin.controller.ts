@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
-import { ApiProperty, ApiPropertyOptional, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsEmail, IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, Length, Max, MaxLength, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 import type { Request } from 'express';
@@ -7,6 +7,7 @@ import type { Role } from '../auth/auth.types';
 import { CurrentPrincipal, StaffAuth } from '../authz/auth.decorators';
 import { Principal, STAFF_ROLES } from '../authz/principal';
 import { StaffAdminService } from './staff-admin.service';
+import { AuditLogPageDto, CreatedStaffAccountDto, StaffAccountDto, TemporaryPasswordDto } from './staff-admin.views';
 
 class CreateStaffDto {
   @ApiProperty() @IsEmail() @MaxLength(254) email!: string;
@@ -47,41 +48,55 @@ export class StaffAdminController {
   constructor(private readonly staff: StaffAdminService) {}
 
   @Get('staff')
+  @ApiOkResponse({ type: [StaffAccountDto] })
   list() {
     return this.staff.list();
   }
 
   @Post('staff')
   @ApiOperation({ summary: 'Create a panel account; returns a one-time temporary password (must be changed)' })
+  @ApiCreatedResponse({ type: CreatedStaffAccountDto })
   create(@CurrentPrincipal() p: Principal, @Body() dto: CreateStaffDto, @Req() req: Request) {
     return this.staff.create(p, dto, meta(req));
   }
 
+  @Get('staff/:userId')
+  @ApiOkResponse({ type: StaffAccountDto })
+  @ApiNotFoundResponse({ description: 'NOT_FOUND (no panel account with this id)' })
+  one(@Param('userId', ParseUUIDPipe) userId: string) {
+    return this.staff.one(userId);
+  }
+
   @Patch('staff/:userId')
+  @ApiOkResponse({ type: StaffAccountDto })
   update(@CurrentPrincipal() p: Principal, @Param('userId', ParseUUIDPipe) userId: string, @Body() dto: UpdateStaffDto, @Req() req: Request) {
     return this.staff.update(p, userId, dto, meta(req));
   }
 
   @Post('staff/:userId/reset-password')
   @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: TemporaryPasswordDto })
   resetPassword(@CurrentPrincipal() p: Principal, @Param('userId', ParseUUIDPipe) userId: string, @Req() req: Request) {
     return this.staff.resetPassword(p, userId, meta(req));
   }
 
   @Post('staff/:userId/reset-2fa')
   @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: StaffAccountDto })
   resetTwoFactor(@CurrentPrincipal() p: Principal, @Param('userId', ParseUUIDPipe) userId: string, @Req() req: Request) {
     return this.staff.resetTwoFactor(p, userId, meta(req));
   }
 
   @Post('staff/:userId/unlock')
   @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: StaffAccountDto })
   unlock(@CurrentPrincipal() p: Principal, @Param('userId', ParseUUIDPipe) userId: string, @Req() req: Request) {
     return this.staff.unlock(p, userId, meta(req));
   }
 
   @Get('audit-logs')
   @ApiOperation({ summary: 'Audit trail, newest first (append-only table)' })
+  @ApiOkResponse({ type: AuditLogPageDto })
   auditLogs(@Query() q: AuditQueryDto) {
     return this.staff.auditLogs(q);
   }

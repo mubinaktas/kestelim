@@ -945,7 +945,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffAccountDto"
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "UNAUTHENTICATED"
@@ -978,7 +988,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedStaffAccountDto"
+                }
+              }
+            }
           },
           "401": {
             "description": "UNAUTHENTICATED"
@@ -999,6 +1016,48 @@
       }
     },
     "/api/v1/admin/staff/{userId}": {
+      "get": {
+        "operationId": "StaffAdminController_one",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAccountDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "description": "NOT_FOUND (no panel account with this id)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-staff"
+        ]
+      },
       "patch": {
         "operationId": "StaffAdminController_update",
         "parameters": [
@@ -1023,7 +1082,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAccountDto"
+                }
+              }
+            }
           },
           "401": {
             "description": "UNAUTHENTICATED"
@@ -1057,7 +1123,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporaryPasswordDto"
+                }
+              }
+            }
           },
           "401": {
             "description": "UNAUTHENTICATED"
@@ -1091,7 +1164,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAccountDto"
+                }
+              }
+            }
           },
           "401": {
             "description": "UNAUTHENTICATED"
@@ -1125,7 +1205,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAccountDto"
+                }
+              }
+            }
           },
           "401": {
             "description": "UNAUTHENTICATED"
@@ -1218,7 +1305,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogPageDto"
+                }
+              }
+            }
           },
           "401": {
             "description": "UNAUTHENTICATED"
@@ -2086,6 +2180,19 @@
         "operationId": "AdminAppointmentsController_units",
         "parameters": [],
         "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminUnitDto"
+                  }
+                }
+              }
+            }
+          },
           "401": {
             "description": "UNAUTHENTICATED"
           },
@@ -2189,6 +2296,19 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminServiceDto"
+                  }
+                }
+              }
+            }
+          },
           "401": {
             "description": "UNAUTHENTICATED"
           },
@@ -2310,6 +2430,19 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SlotTemplateViewDto"
+                  }
+                }
+              }
+            }
+          },
           "401": {
             "description": "UNAUTHENTICATED"
           },
@@ -2399,6 +2532,19 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DayListItemDto"
+                  }
+                }
+              }
+            }
+          },
           "401": {
             "description": "UNAUTHENTICATED"
           },
@@ -5712,6 +5858,77 @@
           "recoveryCodes"
         ]
       },
+      "StaffAccountDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "format": "email"
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "STAFF",
+              "UNIT_MANAGER",
+              "CONTENT_EDITOR",
+              "LIBRARY_STAFF",
+              "ADMIN",
+              "SUPER_ADMIN"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "SUSPENDED",
+              "DELETED"
+            ]
+          },
+          "unitIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "totpEnabled": {
+            "type": "boolean"
+          },
+          "mustChangePassword": {
+            "type": "boolean"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Locked after 5 failed sign-ins (15 min)"
+          },
+          "lastLoginAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "fullName",
+          "role",
+          "status",
+          "unitIds",
+          "totpEnabled",
+          "mustChangePassword",
+          "locked",
+          "lastLoginAt"
+        ]
+      },
       "CreateStaffDto": {
         "type": "object",
         "properties": {
@@ -5746,6 +5963,82 @@
           "unitIds"
         ]
       },
+      "CreatedStaffAccountDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "format": "email"
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "STAFF",
+              "UNIT_MANAGER",
+              "CONTENT_EDITOR",
+              "LIBRARY_STAFF",
+              "ADMIN",
+              "SUPER_ADMIN"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "SUSPENDED",
+              "DELETED"
+            ]
+          },
+          "unitIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "totpEnabled": {
+            "type": "boolean"
+          },
+          "mustChangePassword": {
+            "type": "boolean"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Locked after 5 failed sign-ins (15 min)"
+          },
+          "lastLoginAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "temporaryPassword": {
+            "type": "string",
+            "description": "Shown once; must be changed at first sign-in"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "fullName",
+          "role",
+          "status",
+          "unitIds",
+          "totpEnabled",
+          "mustChangePassword",
+          "locked",
+          "lastLoginAt",
+          "temporaryPassword"
+        ]
+      },
       "UpdateStaffDto": {
         "type": "object",
         "properties": {
@@ -5777,6 +6070,92 @@
             ]
           }
         }
+      },
+      "TemporaryPasswordDto": {
+        "type": "object",
+        "properties": {
+          "temporaryPassword": {
+            "type": "string",
+            "description": "Shown once; must be changed at next sign-in"
+          }
+        },
+        "required": [
+          "temporaryPassword"
+        ]
+      },
+      "AuditLogEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "example": "STAFF_CREATED"
+          },
+          "entity": {
+            "type": "string",
+            "example": "user"
+          },
+          "entityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "diff": {
+            "type": "object",
+            "nullable": true,
+            "description": "Redacted change set (secrets removed, phones masked)"
+          },
+          "ip": {
+            "type": "string",
+            "nullable": true
+          },
+          "userAgent": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "actorId",
+          "action",
+          "entity",
+          "entityId",
+          "ip",
+          "userAgent",
+          "createdAt"
+        ]
+      },
+      "AuditLogPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditLogEntryDto"
+            }
+          },
+          "nextBefore": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Pass as `before` for the next (older) page"
+          }
+        },
+        "required": [
+          "items",
+          "nextBefore"
+        ]
       },
       "DutySourceDto": {
         "type": "object",
@@ -6607,6 +6986,101 @@
           "slotId"
         ]
       },
+      "UnitCountsDto": {
+        "type": "object",
+        "properties": {
+          "services": {
+            "type": "number"
+          },
+          "staff": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "services",
+          "staff"
+        ]
+      },
+      "AdminUnitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "workingHours": {
+            "type": "object",
+            "description": "Working hours as entered by the unit"
+          },
+          "settings": {
+            "type": "object"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where the data was checked (docs/VERI-KAYNAKLARI.md)"
+          },
+          "sourceCheckedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "_count": {
+            "$ref": "#/components/schemas/UnitCountsDto"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "address",
+          "lat",
+          "lng",
+          "phone",
+          "workingHours",
+          "settings",
+          "active",
+          "source",
+          "sourceCheckedAt",
+          "createdAt",
+          "updatedAt",
+          "_count"
+        ]
+      },
       "CreateUnitDto": {
         "type": "object",
         "properties": {
@@ -6674,6 +7148,136 @@
             "type": "boolean"
           }
         }
+      },
+      "SlotTemplateViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weekday": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "0 = Monday"
+          },
+          "startMinute": {
+            "type": "number",
+            "description": "Minutes after local midnight"
+          },
+          "endMinute": {
+            "type": "number"
+          },
+          "slotMinutes": {
+            "type": "number"
+          },
+          "capacity": {
+            "type": "number"
+          },
+          "activeFrom": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Local date at 00:00Z"
+          },
+          "activeTo": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "serviceId",
+          "weekday",
+          "startMinute",
+          "endMinute",
+          "slotMinutes",
+          "capacity",
+          "activeFrom",
+          "activeTo",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminServiceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "requiredDocuments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "durationMinutes": {
+            "type": "number"
+          },
+          "requiresAppointment": {
+            "type": "boolean"
+          },
+          "bookingRules": {
+            "type": "object",
+            "description": "Per-service booking rules (K-031)"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotTemplateViewDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "name",
+          "description",
+          "requiredDocuments",
+          "durationMinutes",
+          "requiresAppointment",
+          "bookingRules",
+          "active",
+          "createdAt",
+          "updatedAt",
+          "templates"
+        ]
       },
       "CreateServiceDto": {
         "type": "object",
@@ -6812,6 +7416,106 @@
             "description": "Days ahead; default = the service booking horizon"
           }
         }
+      },
+      "DayListServiceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "DayListCitizenDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "E.164; shown to the desk to call the citizen"
+          }
+        },
+        "required": [
+          "fullName",
+          "phone"
+        ]
+      },
+      "DayListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "BOOKED",
+              "CANCELLED_BY_USER",
+              "CANCELLED_BY_UNIT",
+              "COMPLETED",
+              "NO_SHOW"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "example": "ACD347"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "APP",
+              "PHONE",
+              "WALK_IN"
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "service": {
+            "$ref": "#/components/schemas/DayListServiceDto"
+          },
+          "citizen": {
+            "$ref": "#/components/schemas/DayListCitizenDto"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "code",
+          "channel",
+          "startsAt",
+          "endsAt",
+          "service",
+          "citizen",
+          "note",
+          "completedAt"
+        ]
       },
       "CheckInDto": {
         "type": "object",

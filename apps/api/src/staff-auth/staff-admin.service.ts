@@ -65,6 +65,11 @@ export class StaffAdminService {
     return rows.map((r) => this.view(r));
   }
 
+  /** One panel account (ADMIN may also read admins; changing them is refused elsewhere). */
+  async one(userId: string) {
+    return this.view(await this.mustStaff(userId));
+  }
+
   async create(actor: Principal, input: { email: string; fullName: string; role: Role; unitIds: string[] }, meta: RequestMeta) {
     this.assertCanGrant(actor, input.role);
     await this.assertUnitsExist(input.unitIds);
