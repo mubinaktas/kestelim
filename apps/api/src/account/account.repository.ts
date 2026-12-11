@@ -43,6 +43,26 @@ export interface ActivityExport {
     createdAt: string;
   }[];
   libraryReservations: { id: string; status: string; resource: string; startsAt: string; endsAt: string; createdAt: string }[];
+  /** The citizen's complaints with what they wrote themselves (K-049). Staff-internal notes are not personal data of the citizen and stay out. */
+  complaints: {
+    trackingNo: string;
+    kind: string;
+    category: string;
+    title: string;
+    description: string;
+    status: string;
+    addressText: string | null;
+    lat: number | null;
+    lng: number | null;
+    satisfactionScore: number | null;
+    satisfactionNote: string | null;
+    createdAt: string;
+    resolvedAt: string | null;
+    myComments: { text: string; createdAt: string }[];
+    photoCount: number;
+  }[];
+  /** "Ben de yaşıyorum" supports given by the citizen. */
+  complaintSupports: { trackingNo: string; createdAt: string }[];
 }
 
 /** Persistence for the citizen's own account (profile, consent, devices, deletion). */
@@ -67,7 +87,10 @@ export abstract class AccountRepository {
   abstract markDeleted(userId: string, at: Date): Promise<boolean>;
   /** Deleted, not yet anonymized accounts whose deletion is older than `deletedBefore`. */
   abstract findDueForAnonymization(deletedBefore: Date, limit: number): Promise<string[]>;
-  /** Erases personal fields for good (idempotent). */
+  /**
+   * Erases personal fields for good (idempotent). Complaints stay as municipal records but are
+   * unlinked from the person; their own comment texts, rating note and supports are removed (K-049).
+   */
   abstract anonymize(userId: string, at: Date): Promise<void>;
   /** The user's appointments and library reservations for "Verilerimi indir". */
   abstract exportActivity(userId: string): Promise<ActivityExport>;

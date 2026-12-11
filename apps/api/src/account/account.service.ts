@@ -122,6 +122,8 @@ export class AccountService {
       })),
       appointments: activity.appointments,
       libraryReservations: activity.libraryReservations,
+      complaints: activity.complaints,
+      complaintSupports: activity.complaintSupports,
     };
   }
 
