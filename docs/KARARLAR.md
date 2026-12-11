@@ -521,3 +521,19 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-106 — Bağımlılık taraması: üretim ağacında yüksek/kritik bulgu 0 kuralı 🟡
+- **CI kuralı:** `api` işinde `npm audit --omit=dev --audit-level=high`: üretime giden bağımlılıklarda yüksek ya da kritik bulgu
+  varsa iş kırmızı olur. (GitHub Actions şu an faturalandırma yüzünden çalışmıyor; yerelde aynı komut 0 ile çıkıyor.)
+- **2026-12-11 değerlendirmesi:**
+  - Üretim ağacında 3 yüksek bulgu tek zincirdi: `prisma@7.10.1 → @prisma/config → effect@3.20.0`
+    (GHSA-7589-6fvf-x4pw, `Schema.TemplateLiteral` ReDoS). Erişilebilirlik düşük (yalnızca Prisma CLI'nin kendi yapılandırma
+    dosyasını okurken, kullanıcı girdisi yok) ama `npm audit`'in önerdiği çözüm Prisma 6'ya **geri** gitmekti. Bunun yerine
+    kök `package.json`'da `overrides: { effect: 3.22.6 }` (aynı ana sürüm, aynı bağımlılıklar). `prisma validate`, `generate`,
+    `migrate deploy` ve API test takımı bu sürümle yeşil. Prisma `effect`'i kendisi güncelleyince override kaldırılmalı.
+  - Geriye 19 **orta** bulgu kaldı, hepsi **yalnızca geliştirme** araçlarında (jest zinciri, `@nestjs/cli` içindeki `glob`/`minimatch`).
+    Üretim imajına girmezler; düzeltme ana sürüm yükseltmesi istiyor. Dependabot güncellemeleriyle izlenecek, CI'ı kırmaz.
+- **Gizli anahtar taraması:** CI'daki gitleaks işi (varsayılan kurallar) yerinde. Yerel tarama (gitleaks 8.24.3, main geçmişi)
+  2 bulgu verdi: eski bir commit'te (`b08ce5cc`) `apps/api/src/account/account.int.spec.ts` 161 ve 167. satırlar,
+  `generic-api-key` kuralı; satırlar test rota listesidir, gerçek sır değildir (yanlış pozitif). Proje özel kuralları ve bu
+  bulguların `.gitleaksignore`'a eklenmesi **kullanıcı kararına bırakıldı** (tarayıcı ayarını gevşeten değişiklik; Açık Sorular).
