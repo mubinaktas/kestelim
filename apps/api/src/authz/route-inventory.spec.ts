@@ -48,6 +48,10 @@ const PUBLIC_ROUTES = [
   'GET /emergency-contacts',
   'GET /neighborhoods',
   'GET /gallery',
+  // District events (K-083): published events are guest-readable (CLAUDE.md §2 GUEST); reminders need sign-in.
+  'GET /events',
+  'GET /events/:id',
+  'GET /events/:id/calendar.ics',
   'GET /complaint-categories',
   'GET /units',
   'GET /units/:id/services',
