@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { activeKey, canAccess, isUnitScoped, MENU, menuFor, ROLES } from './menu.ts';
+import { activeKey, canAccess, canEditUnits, canManageAppointments, isUnitScoped, MENU, menuFor, ROLES } from './menu.ts';
 
 const keys = (role: string) => menuFor(role, { includePlanned: true }).map((m) => m.key);
 
@@ -46,4 +46,9 @@ test('only administrators work across all units', () => {
   assert.equal(isUnitScoped('LIBRARY_STAFF'), true);
   assert.equal(isUnitScoped('ADMIN'), false);
   assert.equal(isUnitScoped('SUPER_ADMIN'), false);
+});
+
+test('appointment set-up: managers and administrators; units: administrators only', () => {
+  assert.deepEqual(ROLES.filter(canManageAppointments), ['UNIT_MANAGER', 'ADMIN', 'SUPER_ADMIN']);
+  assert.deepEqual(ROLES.filter(canEditUnits), ['ADMIN', 'SUPER_ADMIN']);
 });

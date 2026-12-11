@@ -62,6 +62,19 @@ export function activeKey(pathname: string, items: readonly Pick<MenuItem, 'key'
   return best?.key ?? null;
 }
 
+/**
+ * Appointment set-up (services, weekly templates, slot generation, closures; K-075): the API's MANAGERS list.
+ * Desk STAFF only see the daily list.
+ */
+export function canManageAppointments(role: string): boolean {
+  return role === 'UNIT_MANAGER' || role === 'ADMIN' || role === 'SUPER_ADMIN';
+}
+
+/** Creating or editing a unit itself is for administrators only (`POST/PATCH /admin/units`). */
+export function canEditUnits(role: string): boolean {
+  return role === 'ADMIN' || role === 'SUPER_ADMIN';
+}
+
 /** Roles whose work is limited to their own units (K-026); the rest see every unit. */
 export function isUnitScoped(role: string): boolean {
   return role !== 'ADMIN' && role !== 'SUPER_ADMIN';
