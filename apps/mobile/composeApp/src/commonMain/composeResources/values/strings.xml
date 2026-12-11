@@ -243,6 +243,10 @@
     <string name="appt_status_no_show">Gelinmedi</string>
     <string name="appt_qr_cd">Randevu karekodu</string>
     <string name="appt_qr_hint">Birimde görevliye bu karekodu ya da randevu kodunu gösterin.</string>
+    <string name="appt_calendar_add">Takvime ekle</string>
+    <string name="appt_calendar_title">Randevu: %1$s</string>
+    <string name="appt_calendar_code">Randevu kodu: %1$s</string>
+    <string name="appt_calendar_failed">Takvim uygulaması açılamadı. Randevu bilgilerini bu ekrandan görebilirsiniz.</string>
     <string name="appt_call_unit">Birimi ara</string>
     <string name="appt_note">Notunuz: %1$s</string>
     <string name="appt_cancel_until">En geç %1$s iptal edebilirsiniz.</string>

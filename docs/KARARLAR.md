@@ -75,6 +75,7 @@
 | K-068 | 2026-12-08 | Şikayet fotoğrafları: cihazda küçültme + EXIF silme, izinsiz seçiciler, kuyrukta dosya | 🟡 |
 | K-067 | 2026-12-08 | Mobil kütüphane: birim bulma, saat seçenekleri, koltuk haritası | 🟡 |
 | K-069 | 2026-12-08 | Mobil kütüphane girişi: QR'ı görevli okutur, telefonda zaman penceresi ve canlı durum; ana sayfa doluluk kartı | 🟡 |
+| K-066 | 2026-12-08 | Takvime ekle: sistemin etkinlik ekranı, takvim okuma izni yok | ✅ |
 
 ---
 
@@ -1010,3 +1011,13 @@ CLAUDE.md §6.3.1, API K-033.
 - **Ana sayfa kartı (§6.3.1):** "Kütüphane şu an: 38 / 60 masa dolu" + doluluk çubuğu; kütüphane birimi yoksa ya da yanıt
   alınamazsa kart hiç gösterilmez (eski sayı "şu an" diye gösterilmez). 5 dakikada bir yenilenir. Karta dokununca kütüphane ekranı açılır.
 - "Bugünkü etkinlik" kısmı kütüphane etkinlik API'si olmadığından yok (`TODO`, Faz 4 etkinlikler).
+
+### K-066 — "Takvime ekle": sistemin kendi etkinlik ekranı ✅
+CLAUDE.md §6.3 "Takvime ekle (.ics)". Uygulama .ics dosyası indirip açmak yerine randevu bilgileriyle doldurulmuş **sistem
+etkinlik ekranını** açar; kullanıcı orada kaydeder:
+- Android: `Intent.ACTION_INSERT` (`CalendarContract`) — takvim izni gerekmez; takvim uygulaması yoksa uyarı gösterilir.
+- iOS: `EKEventEditViewController`, 2 saat önce alarm. iOS 17+ bu ekran için izin istemez; iOS 15–16'da yalnızca bu ekrandan
+  önce erişim sorulur (`NSCalendarsUsageDescription`). Uygulama takvimdeki kayıtları okumaz.
+- Etkinlik: "Randevu: {hizmet}", birim + adres, randevu kodu ve gerekli belgeler. Sunucudaki `GET /appointments/{id}/calendar.ics`
+  ucu değişmedi (web/e-posta için kullanılabilir).
+- Gerekçe: oturum gerektiren dosya indirme + paylaşım sayfası yerine tek dokunuş; ek izin ve dosya saklama yok.
