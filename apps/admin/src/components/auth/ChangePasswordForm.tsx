@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { LogoutButton } from '@/components/session/LogoutButton';
 import { Banner } from '@/components/ui/Banner';
@@ -106,11 +107,15 @@ export function ChangePasswordForm({ forced }: { forced: boolean }) {
         </Button>
       </form>
 
-      {forced ? (
-        <div className="mt-4">
+      <div className="mt-4">
+        {forced ? (
           <LogoutButton variant="secondary" fullWidth />
-        </div>
-      ) : null}
+        ) : (
+          <Link href="/account" className="inline-flex min-h-12 items-center font-semibold text-primary underline underline-offset-4">
+            {t.back}
+          </Link>
+        )}
+      </div>
     </>
   );
 }

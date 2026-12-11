@@ -20,6 +20,12 @@ Tarayıcı API'ye doğrudan gitmez; panelin kendi sunucu yolları (`src/app/bff/
 süresi dolan erişim jetonunun jeton başına **tek** yenilemesi. Tarayıcıdan sunucuya istekler `src/lib/bff-client.ts`'teki
 `bff()` ile atılır (CSRF başlığını o ekler).
 
+## İskelet (K-071)
+- Menü `src/lib/nav/menu.ts`: her girdinin rolleri API'deki `@StaffAuth` listesiyle aynı; yeni ekran eklenince girdisi `ready: true` olur.
+- API çağrısı: sunucu bileşeninde `adminGet()` (`src/lib/server/me.ts`), tarayıcıda `bff('/bff/api/admin/...')`.
+  `/bff/api` yalnızca `/api/v1/admin/*`'e (oturum uçları hariç) iletir.
+- Ortak durumlar `src/components/shell/States.tsx`: `LoadingRows`, `EmptyState`, `Forbidden`, `StateMessage`.
+
 ## Tasarım belirteçleri
 Renkler mobil uygulamayla aynı paletten gelir (docs/TASARIM-SISTEMI.md, K-012) ve `src/app/globals.css` içinde
 `--kt-*` CSS değişkenleri olarak tanımlıdır; açık ve koyu tema (`prefers-color-scheme`) ayrı ayrı yazılıdır.

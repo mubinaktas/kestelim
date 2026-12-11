@@ -20,6 +20,8 @@ export type FakeStaff = {
   usedSteps: Set<string>;
   recoveryCodes: string[];
   mustChangePassword: boolean;
+  /** `[ÖRNEK]` units returned by GET /admin/units (scope filtering as in the API). */
+  units: Array<{ id: string; name: string }>;
 };
 
 export type FakeApi = {
@@ -47,6 +49,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
     usedSteps: new Set(),
     recoveryCodes: [],
     mustChangePassword: true,
+    units: [],
     ...initial,
   };
   const challenges = new Map<string, { expires: number }>();
@@ -156,6 +159,11 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
         if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
         const { id, email, fullName, role, unitIds, totpEnabled, mustChangePassword } = staff;
         return send(200, { id, email, fullName, role, unitIds, totpEnabled, mustChangePassword, recoveryCodesLeft: staff.recoveryCodes.length });
+      }
+      case 'GET admin/units': {
+        if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+        const all = staff.role === 'ADMIN' || staff.role === 'SUPER_ADMIN';
+        return send(200, staff.units.filter((u) => all || staff.unitIds.includes(u.id)));
       }
       case 'POST admin/auth/password': {
         if (!authed(req)) return fail(401, 'UNAUTHENTICATED');

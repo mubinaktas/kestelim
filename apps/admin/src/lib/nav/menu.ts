@@ -1,0 +1,68 @@
+/**
+ * Role-based panel menu (CLAUDE.md §2, §8; K-071). Each entry lists exactly the roles its API endpoints accept
+ * (`@StaffAuth` in apps/api), so nobody sees a menu item that would only answer 403. The server still checks
+ * every request; hiding is for clarity, not security.
+ */
+import type { IconName } from '../../components/ui/Icon.tsx';
+
+export const ROLES = ['STAFF', 'UNIT_MANAGER', 'CONTENT_EDITOR', 'LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'] as const;
+export type Role = (typeof ROLES)[number];
+
+const ALL: readonly Role[] = ROLES;
+const ADMINS: readonly Role[] = ['ADMIN', 'SUPER_ADMIN'];
+const UNIT_DESK: readonly Role[] = ['STAFF', 'UNIT_MANAGER', 'ADMIN', 'SUPER_ADMIN'];
+const LIBRARY: readonly Role[] = ['LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'];
+const CONTENT: readonly Role[] = ['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'];
+
+export type MenuKey = 'home' | 'appointments' | 'complaints' | 'library' | 'pharmacies' | 'staff' | 'audit' | 'account';
+
+export type MenuItem = {
+  key: MenuKey;
+  href: string;
+  icon: IconName;
+  roles: readonly Role[];
+  group: 'main' | 'content' | 'system';
+  /** Screens arrive slice by slice; an entry is shown only once its page exists. */
+  ready: boolean;
+};
+
+export const MENU: readonly MenuItem[] = [
+  { key: 'home', href: '/', icon: 'home', roles: ALL, group: 'main', ready: true },
+  { key: 'appointments', href: '/appointments', icon: 'calendar', roles: UNIT_DESK, group: 'main', ready: false },
+  { key: 'complaints', href: '/complaints', icon: 'message', roles: UNIT_DESK, group: 'main', ready: false },
+  { key: 'library', href: '/library', icon: 'book', roles: LIBRARY, group: 'main', ready: false },
+  { key: 'pharmacies', href: '/content/pharmacies', icon: 'pharmacy', roles: CONTENT, group: 'content', ready: false },
+  { key: 'staff', href: '/staff', icon: 'users', roles: ADMINS, group: 'system', ready: false },
+  { key: 'audit', href: '/audit', icon: 'list', roles: ADMINS, group: 'system', ready: false },
+  { key: 'account', href: '/account', icon: 'user', roles: ALL, group: 'system', ready: true },
+];
+
+export function isRole(value: string): value is Role {
+  return (ROLES as readonly string[]).includes(value);
+}
+
+export function canAccess(role: string, key: MenuKey): boolean {
+  const item = MENU.find((m) => m.key === key);
+  return !!item && isRole(role) && item.roles.includes(role);
+}
+
+/** Menu for a role; an unknown role (e.g. a citizen token) gets nothing. */
+export function menuFor(role: string, { includePlanned = false } = {}): MenuItem[] {
+  if (!isRole(role)) return [];
+  return MENU.filter((m) => m.roles.includes(role) && (m.ready || includePlanned));
+}
+
+/** Which entry is active for a path: the longest matching prefix (so `/` only matches the home page). */
+export function activeKey(pathname: string, items: readonly Pick<MenuItem, 'key' | 'href'>[]): MenuKey | null {
+  let best: Pick<MenuItem, 'key' | 'href'> | null = null;
+  for (const m of items) {
+    const hit = m.href === '/' ? pathname === '/' : pathname === m.href || pathname.startsWith(`${m.href}/`);
+    if (hit && (!best || m.href.length > best.href.length)) best = m;
+  }
+  return best?.key ?? null;
+}
+
+/** Roles whose work is limited to their own units (K-026); the rest see every unit. */
+export function isUnitScoped(role: string): boolean {
+  return role !== 'ADMIN' && role !== 'SUPER_ADMIN';
+}

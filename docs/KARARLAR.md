@@ -65,6 +65,7 @@
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
 | K-070 | 2026-12-08 | Panel oturumu: jetonlar yalnızca panel sunucusunda (httpOnly çerez + `/bff/*`), CSRF, tek seferde yenileme | ✅ |
+| K-071 | 2026-12-08 | Panel iskeleti: rol bazlı menü API rol listeleriyle aynı, `/bff/api` yalnızca `/admin/*` (oturum uçları hariç) | ✅ |
 
 ---
 
@@ -833,3 +834,22 @@ CLAUDE.md §13 Faz 5 "sahte-olmayan ama kişisel veri içermeyen demo verisi" il
   başlıklarını API'ye aynen iletir. Üretimde API'nin `TRUST_PROXY` ayarı (şu an tek atlama, `trust proxy = 1`) yük
   dengeleyici + panel zincirine göre ayarlanmalı ya da API panelden gelen istemci IP'sini ayrı, imzalı bir başlıkla almalı.
   `TODO`: dağıtım şeması (K-009) netleşince karar.
+
+### K-071 — Panel iskeleti: rol bazlı menü ve `/bff/api` ✅
+- **Menü = API'nin izin verdiği.** `src/lib/nav/menu.ts`'teki her girdinin rol listesi, o ekranın çağırdığı uçların
+  `@StaffAuth` listesiyle aynı: randevu ve şikayet STAFF/UNIT_MANAGER/ADMIN/SUPER_ADMIN; kütüphane LIBRARY_STAFF + yöneticiler;
+  eczane düzeltme CONTENT_EDITOR + yöneticiler; personel ve denetim kaydı yalnızca ADMIN/SUPER_ADMIN; Ana sayfa ve Hesabım herkese.
+  Gizlemek güvenlik değil düzendir; yetki her istekte API'de denetlenir. Bilinmeyen rol (ör. vatandaş jetonu) menü görmez.
+  Ekranı henüz yazılmamış girdi (`ready: false`) gösterilmez; boş sayfa yok.
+- **Birim kapsamı:** birime bağlı roller (STAFF, UNIT_MANAGER, LIBRARY_STAFF, CONTENT_EDITOR) kenar çubuğunda kendi birimlerini
+  görür (`GET /admin/units` kapsamlı döner); ADMIN/SUPER_ADMIN "Tüm birimler". Birim adı alınamazsa sayfa bozulmaz, not düşülür.
+  CONTENT_EDITOR `GET /admin/units`'e yetkili değil (DESK listesi), birim adları onda gösterilmez.
+- **`/bff/api/*` genel köprüsü:** tarayıcıdan gelen istek yalnızca `/api/v1/admin/<...>`'e iletilir; `admin/auth/*` ve
+  vatandaş uçları 404 (oturum uçları yalnızca kendi `/bff/auth/*` yollarından, jetonu çerezde tutarak). `..`, boş ya da `/`
+  içeren parça reddedilir. Gövde (JSON, multipart) ve yanıt (JSON, CSV, `content-disposition`) olduğu gibi geçer;
+  `Idempotency-Key` iletilir. Oturumsuz istek yönlendirme değil 401 JSON alır.
+- **Durumlar ve erişilebilirlik:** her panel sayfasında Türkçe yükleniyor iskeleti (`loading.tsx`), hata ekranı (tekrar dene +
+  ana sayfa + destek numarası), bulunamadı ve yetkisiz ekranları; "İçeriğe geç" bağlantısı ilk odak; etkin menü
+  `aria-current="page"`; telefon genişliğinde menü düğmesi `aria-expanded` ile, yatay kaydırma yok (e2e).
+- **Hesabım:** e-posta/rol, parola değiştirme bağlantısı, kalan kurtarma kodu (3 ve altında uyarı), TOTP koduyla yeni kurtarma
+  kodları (bir kez gösterilir).
