@@ -14,13 +14,13 @@ function csrfToken(): string {
 }
 
 /** Calls the panel's own server (`/bff/*`); the session lives in httpOnly cookies, so no token is handled here. */
-export async function bff<T = unknown>(path: string, { method = 'POST', body }: { method?: string; body?: unknown } = {}): Promise<BffResult<T>> {
+export async function bff<T = unknown>(path: string, { method = 'POST', body, headers = {} }: { method?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<BffResult<T>> {
   let res: Response;
   try {
     res = await fetch(path, {
       method,
       credentials: 'same-origin',
-      headers: { 'content-type': 'application/json', [CSRF_HEADER]: csrfToken() },
+      headers: { 'content-type': 'application/json', ...headers, [CSRF_HEADER]: csrfToken() },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {

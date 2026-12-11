@@ -68,6 +68,7 @@
 | K-071 | 2026-12-08 | Panel iskeleti: rol bazlı menü API rol listeleriyle aynı, `/bff/api` yalnızca `/admin/*` (oturum uçları hariç) | ✅ |
 | K-072 | 2026-12-08 | Panel personel/rol yönetimi ve denetim kaydı ekranı: API rol tavanını formda uygula, gizli bilgiyi bir kez göster | ✅ |
 | K-073 | 2026-12-08 | Panel nöbetçi eczane düzeltme ekranı: gün bazlı nöbet listesi, saatler Türkiye saatiyle, kaynak kayıtları salt okunur | ✅ |
+| K-074 | 2026-12-08 | Panel randevu masası: günlük liste, okuyucuyla/kodla check-in, gelmedi, birim iptali, telefonla randevu (Idempotency-Key) | ✅ |
 
 ---
 
@@ -887,3 +888,24 @@ CLAUDE.md §13 Faz 5 "sahte-olmayan ama kişisel veri içermeyen demo verisi" il
 - Elle eczane: ad + adres + en az bir telefon zorunlu (her satıra bir numara, yinelenen atılır); koordinat isteğe bağlı,
   virgüllü ondalık kabul.
 - Kayıtlar API tarafında denetim kaydına yazılır (K-050); panel ayrıca bir şey tutmaz.
+
+### K-074 — Panel: randevu masası (günlük liste, check-in, telefonla randevu) ✅
+`/appointments` ve `/appointments/phone` (STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN; birim kapsamı API'de, K-026). K-031/K-032 uçları.
+- **Birim seçimi kapsamla sınırlı:** liste `GET /admin/units`'ten (API kapsamlı döner); adresteki kapsam dışı birim yok sayılır,
+  ilk kapsam içi birime düşülür. LIBRARY_STAFF API'de masa rolü olsa da menüde Randevular yok; kütüphane ekranı ayrı (dilim 7).
+- **Check-in:** tek alan. Karekod okuyucu (USB/Bluetooth, klavye gibi yazar ve Enter gönderir) `KESTELIM:APPT:…` içeriğini
+  yazar → `{ qrPayload }` olduğu gibi API'ye. Vatandaşın söylediği 6 karakterlik kod ise önce bugünün listesinde aranır (büyük/küçük
+  harf, boşluk önemsiz) → `{ appointmentId, code }`; eşleşme yoksa API'ye hiç gitmez (yanlış yazım denetim kaydında başarısız deneme
+  olmasın). Başarıda alan temizlenir, odak geri gelir (sıradaki kişi). Kamera ile okuma yok: panel `Permissions-Policy: camera=()`
+  gönderiyor; gerekirse ayrı karar (tablet kamerası + `BarcodeDetector`).
+- Check-in yalnızca bugünün listesinde (API: `CHECKIN_WRONG_DAY`); başka gün liste görünür, doğrulama alanı yerine açıklama.
+- **"Gelmedi"** yalnızca başlangıç saati geçmiş ve bekleyen randevuda, onayla (art arda gelmeme kısıtı uyarısıyla). **Birim iptali**
+  vatandaşa iletilecek neden ister. Her işlemden sonra liste API'den yeniden okunur; `APPOINTMENT_NOT_ACTIVE` gelirse de yenilenir.
+- **Telefonla randevu (§9):** hizmet + gün (bugünden ileri) → vatandaşın uygulamada gördüğü genel slot ucu (`GET /services/{id}/slots`,
+  İstanbul günü) → dolu/kapalı/geçmiş saatler devre dışı ve metinle işaretli; gerekli belgeler gösterilir (vatandaşa okunur).
+  Her deneme için bir `Idempotency-Key` (çift tıklama / cevabı kaybolan istek tek randevu); slot doldu/kapandı ise yeni anahtar
+  (farklı slot = farklı istek, `IDEMPOTENCY_KEY_REUSED` olmasın). Sonuçta kod büyük yazılır, vatandaşa okunur.
+- **Henüz yok (dilim 5b):** birim/hizmet/haftalık şablon yönetimi, slot üretimi, kapanış (toplu iptal). Ekran okuyucu için durumlar
+  rozet + metin; liste kart düzeninde (telefon genişliğinde de okunur).
+- **API notu:** `GET /admin/units/{id}/appointments` ve `/admin/units/{id}/services` yanıt şemaları OpenAPI'de yok (K-072 notu gibi);
+  tipler servis koduna bakılarak yazıldı.

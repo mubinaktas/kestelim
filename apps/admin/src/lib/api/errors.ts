@@ -64,6 +64,24 @@ export function errorMessage(error: ApiError | null | undefined): string {
       return e.shiftNotManual;
     case 'PHARMACY_SOURCE_MANAGED':
       return e.pharmacySourceManaged;
+    case 'CHECKIN_CODE_MISMATCH':
+      return e.checkinMismatch;
+    case 'CHECKIN_WRONG_DAY':
+      return e.checkinWrongDay;
+    case 'NO_SHOW_TOO_EARLY':
+      return e.noShowEarly;
+    case 'APPOINTMENT_NOT_ACTIVE':
+      return e.appointmentNotActive;
+    case 'SLOT_FULL':
+      return e.slotFull;
+    case 'SLOT_NOT_AVAILABLE':
+      return e.slotNotAvailable;
+    case 'APPOINTMENT_LIMIT':
+      return e.appointmentLimit;
+    case 'APPOINTMENT_BLOCKED':
+      return e.appointmentBlocked;
+    case 'PHONE_INVALID':
+      return e.phoneInvalid;
     case 'CSRF_FAILED':
       return e.csrf;
     case 'API_UNREACHABLE':

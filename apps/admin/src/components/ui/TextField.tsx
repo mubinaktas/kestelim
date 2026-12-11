@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, Ref } from 'react';
 
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> & {
   /** Required: ties the label, hint and error to the input for screen readers. */
@@ -6,9 +6,10 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> & {
   label: string;
   hint?: string;
   error?: string;
+  ref?: Ref<HTMLInputElement>;
 };
 
-export function TextField({ id, label, hint, error, className = '', ...rest }: TextFieldProps) {
+export function TextField({ id, label, hint, error, className = '', ref, ...rest }: TextFieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
@@ -19,6 +20,7 @@ export function TextField({ id, label, hint, error, className = '', ...rest }: T
         {label}
       </label>
       <input
+        ref={ref}
         id={id}
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
