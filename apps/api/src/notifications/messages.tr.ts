@@ -44,6 +44,18 @@ export const PUSH_TR = {
     title: 'Etkinlik iptal edildi',
     body: `${TIME.format(startsAt)} tarihli "${title}" etkinliği kütüphane tarafından iptal edildi: ${reason}.`,
   }),
+  eventReminder: (title: string, startsAt: Date, venue: string) => ({
+    title: 'Etkinlik hatırlatması',
+    body: `${title}: ${TIME.format(startsAt)}, ${venue}.`,
+  }),
+  eventCancelled: (title: string, startsAt: Date, reason: string) => ({
+    title: 'Etkinlik iptal edildi',
+    body: `${TIME.format(startsAt)} tarihli "${title}" etkinliği iptal edildi: ${reason}`,
+  }),
+  eventRescheduled: (title: string, startsAt: Date, venue: string) => ({
+    title: 'Etkinliğin saati ya da yeri değişti',
+    body: `"${title}" artık ${TIME.format(startsAt)}, ${venue}.`,
+  }),
 };
 
 /** Citizen-facing complaint status names in pushes (same wording as the app's timeline). */

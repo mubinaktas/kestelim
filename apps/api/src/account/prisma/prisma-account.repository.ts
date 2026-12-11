@@ -91,6 +91,8 @@ export class PrismaAccountRepository extends AccountRepository {
       if (updated.count !== 1) return false;
       await tx.refreshToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: at } });
       await tx.device.deleteMany({ where: { userId } });
+      // Event reminders are only a convenience; nothing to keep (K-083).
+      await tx.eventReminder.deleteMany({ where: { userId } });
 
       // Free the seats the person will never use (K-028).
       const upcoming = await tx.appointment.findMany({

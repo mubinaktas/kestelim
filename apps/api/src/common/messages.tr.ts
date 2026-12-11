@@ -86,6 +86,9 @@ export const ERROR_MESSAGES_TR = {
   LIBRARY_EVENT_SEATS_INVALID: 'Bir kayıtla bu etkinlik için izin verilenden fazla yer ayıramazsınız.',
   LIBRARY_EVENT_CHECKIN_WINDOW: 'Etkinlik girişi başlangıçtan 30 dakika önce açılır ve etkinlik bitince kapanır.',
   LIBRARY_EVENT_CAPACITY_TOO_LOW: 'Kontenjan, şu an kayıtlı kişi sayısının altına düşürülemez.',
+  EVENT_NOT_ACTIVE: 'Bu etkinlik iptal edilmiş ya da sona ermiş.',
+  EVENT_REMINDER_TOO_LATE: 'Bu hatırlatma için çok geç. Lütfen daha kısa bir süre seçin.',
+  EVENT_PUBLISHED: 'Yayınlanmış bir etkinlik silinemez ya da yayından geri alınamaz. Gerekirse iptal edin; vatandaşlar iptali görür.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 

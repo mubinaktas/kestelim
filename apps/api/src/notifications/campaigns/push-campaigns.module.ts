@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Clock, SystemClock } from '../../common/clock';
 import type { Env } from '../../config/env';
 import { PushCampaignController } from './push-campaign.controller';
-import { CAMPAIGN_JOBS_ENABLED, PushCampaignScheduler } from './push-campaign.scheduler';
+import { PushCampaignJobs } from './push-campaign.scheduler';
 import { CAMPAIGN_KICK_ON_CREATE, PushCampaignService } from './push-campaign.service';
 
 const jobsOn = (config: ConfigService<Env, true>) =>
@@ -13,10 +13,9 @@ const jobsOn = (config: ConfigService<Env, true>) =>
   controllers: [PushCampaignController],
   providers: [
     { provide: Clock, useClass: SystemClock },
-    { provide: CAMPAIGN_JOBS_ENABLED, inject: [ConfigService], useFactory: jobsOn },
     { provide: CAMPAIGN_KICK_ON_CREATE, inject: [ConfigService], useFactory: jobsOn },
     PushCampaignService,
-    PushCampaignScheduler,
+    PushCampaignJobs,
   ],
   exports: [PushCampaignService],
 })

@@ -5189,6 +5189,564 @@
           "home"
         ]
       }
+    },
+    "/api/v1/events/{id}/reminder": {
+      "put": {
+        "operationId": "EventRemindersController_set",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetEventReminderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventReminderDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Etkinlik için hatırlatma kur ya da süresini değiştir",
+        "tags": [
+          "events"
+        ]
+      },
+      "delete": {
+        "operationId": "EventRemindersController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/api/v1/me/event-reminders": {
+      "get": {
+        "operationId": "EventRemindersController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventReminderDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "operationId": "EventsController_list",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CONCERT",
+                "FESTIVAL",
+                "CULTURE_ART",
+                "THEATRE_CINEMA",
+                "SPORTS",
+                "CHILDREN",
+                "EDUCATION",
+                "RELIGIOUS_NATIONAL_DAY",
+                "OTHER"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "İstanbul günü; varsayılan: şu an (sona ermemiş olanlar)",
+            "schema": {
+              "example": "2026-12-09",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "İstanbul günü (dahil); aralık en çok 366 gün",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "description": "Yalnızca bu mahalledeki etkinlikler",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "default": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Yayındaki etkinlikler (sona ermemiş olanlar, başlangıca göre; iptaller iptal etiketiyle)",
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/api/v1/events/{id}": {
+      "get": {
+        "operationId": "EventsController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/api/v1/events/{id}/calendar.ics": {
+      "get": {
+        "operationId": "EventsController_ics",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Takvime ekle (.ics)",
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/api/v1/admin/events": {
+      "get": {
+        "operationId": "AdminEventsController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Başlık, mekân ya da düzenleyicide arama",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PUBLISHED",
+                "CANCELLED",
+                "ENDED"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "default": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEventPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-events"
+        ]
+      },
+      "post": {
+        "operationId": "AdminEventsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEventDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-events"
+        ]
+      }
+    },
+    "/api/v1/admin/events/{id}": {
+      "get": {
+        "operationId": "AdminEventsController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEventDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-events"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminEventsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEventDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-events"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminEventsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Taslak, iptal edilmiş ya da bitmiş etkinliği sil (yayındaki etkinlik iptal edilir)",
+        "tags": [
+          "admin-events"
+        ]
+      }
+    },
+    "/api/v1/admin/events/{id}/cancel": {
+      "post": {
+        "operationId": "AdminEventsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEventDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Etkinliği iptal et; hatırlatma kuranlara bildirim gider",
+        "tags": [
+          "admin-events"
+        ]
+      }
     }
   },
   "info": {
@@ -9457,6 +10015,567 @@
           "announcements",
           "gallery",
           "unavailable"
+        ]
+      },
+      "SetEventReminderDto": {
+        "type": "object",
+        "properties": {
+          "minutesBefore": {
+            "type": "number",
+            "enum": [
+              60,
+              180,
+              1440
+            ],
+            "default": 1440,
+            "description": "Etkinlikten kaç dakika önce"
+          }
+        }
+      },
+      "EventNeighborhoodDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "EventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "CONCERT",
+              "FESTIVAL",
+              "CULTURE_ART",
+              "THEATRE_CINEMA",
+              "SPORTS",
+              "CHILDREN",
+              "EDUCATION",
+              "RELIGIOUS_NATIONAL_DAY",
+              "OTHER"
+            ]
+          },
+          "venueName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "neighborhood": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventNeighborhoodDto"
+              }
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Boşsa 3 saat sürdüğü varsayılır"
+          },
+          "organizer": {
+            "type": "string"
+          },
+          "isFree": {
+            "type": "boolean"
+          },
+          "priceNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UPCOMING",
+              "ONGOING",
+              "ENDED",
+              "CANCELLED"
+            ]
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "category",
+          "venueName",
+          "address",
+          "lat",
+          "lng",
+          "neighborhood",
+          "startsAt",
+          "endsAt",
+          "organizer",
+          "isFree",
+          "priceNote",
+          "contactPhone",
+          "externalUrl",
+          "status",
+          "cancelReason"
+        ]
+      },
+      "EventReminderDto": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minutesBefore": {
+            "type": "number"
+          },
+          "remindAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "event": {
+            "$ref": "#/components/schemas/EventDto"
+          }
+        },
+        "required": [
+          "eventId",
+          "minutesBefore",
+          "remindAt",
+          "sentAt",
+          "event"
+        ]
+      },
+      "EventPageDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventDto"
+            }
+          }
+        },
+        "required": [
+          "at",
+          "total",
+          "items"
+        ]
+      },
+      "AdminEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "CONCERT",
+              "FESTIVAL",
+              "CULTURE_ART",
+              "THEATRE_CINEMA",
+              "SPORTS",
+              "CHILDREN",
+              "EDUCATION",
+              "RELIGIOUS_NATIONAL_DAY",
+              "OTHER"
+            ]
+          },
+          "venueName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "neighborhood": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventNeighborhoodDto"
+              }
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Boşsa 3 saat sürdüğü varsayılır"
+          },
+          "organizer": {
+            "type": "string"
+          },
+          "isFree": {
+            "type": "boolean"
+          },
+          "priceNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UPCOMING",
+              "ONGOING",
+              "ENDED",
+              "CANCELLED"
+            ]
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "source": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pendingReminders": {
+            "type": "number",
+            "description": "Gönderilmemiş hatırlatma isteği sayısı"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "category",
+          "venueName",
+          "address",
+          "lat",
+          "lng",
+          "neighborhood",
+          "startsAt",
+          "endsAt",
+          "organizer",
+          "isFree",
+          "priceNote",
+          "contactPhone",
+          "externalUrl",
+          "status",
+          "cancelReason",
+          "source",
+          "publishedAt",
+          "cancelledAt",
+          "pendingReminders",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminEventPageDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminEventDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ]
+      },
+      "EventInputDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "CONCERT",
+              "FESTIVAL",
+              "CULTURE_ART",
+              "THEATRE_CINEMA",
+              "SPORTS",
+              "CHILDREN",
+              "EDUCATION",
+              "RELIGIOUS_NATIONAL_DAY",
+              "OTHER"
+            ]
+          },
+          "venueName": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "organizer": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "isFree": {
+            "type": "boolean"
+          },
+          "priceNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "0224 000 00 00"
+          },
+          "externalUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Bilginin kaynağı: resmî duyuru bağlantısı ya da yazılı bildirim"
+          },
+          "published": {
+            "type": "boolean",
+            "description": "true: yayınla. Yayınlanmış etkinlik geri alınamaz (iptal edilir)."
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "category",
+          "venueName",
+          "startsAt",
+          "organizer",
+          "source"
+        ]
+      },
+      "EventPatchDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "CONCERT",
+              "FESTIVAL",
+              "CULTURE_ART",
+              "THEATRE_CINEMA",
+              "SPORTS",
+              "CHILDREN",
+              "EDUCATION",
+              "RELIGIOUS_NATIONAL_DAY",
+              "OTHER"
+            ]
+          },
+          "venueName": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "organizer": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "isFree": {
+            "type": "boolean"
+          },
+          "priceNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "0224 000 00 00"
+          },
+          "externalUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Bilginin kaynağı: resmî duyuru bağlantısı ya da yazılı bildirim"
+          },
+          "published": {
+            "type": "boolean",
+            "description": "true: yayınla. Yayınlanmış etkinlik geri alınamaz (iptal edilir)."
+          }
+        }
+      },
+      "CancelEventDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "description": "Vatandaşa gösterilir"
+          }
+        },
+        "required": [
+          "reason"
         ]
       }
     }
