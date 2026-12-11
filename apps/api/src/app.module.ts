@@ -16,6 +16,8 @@ import { MarketsModule } from './markets/markets.module';
 import { PharmacyModule } from './pharmacy/pharmacy.module';
 import { LibraryModule } from './library/library.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { HttpTelemetryMiddleware } from './observability/http-telemetry.middleware';
+import { ObservabilityModule } from './observability/observability.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { StaffAuthModule } from './staff-auth/staff-auth.module';
 import { StorageModule } from './storage/storage.module';
@@ -23,6 +25,7 @@ import { StorageModule } from './storage/storage.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, cache: true, validate: validateEnv }),
+    ObservabilityModule,
     PrismaModule,
     StorageModule,
     AuthzModule,
@@ -44,6 +47,6 @@ import { StorageModule } from './storage/storage.module';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(RequestIdMiddleware).forRoutes('*path');
+    consumer.apply(RequestIdMiddleware, HttpTelemetryMiddleware).forRoutes('*path');
   }
 }

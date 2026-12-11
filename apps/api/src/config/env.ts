@@ -12,6 +12,20 @@ export const envSchema = z
     NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(3000),
     TRUST_PROXY: bool,
+    /** Bearer token for GET /metrics (Prometheus). Unset = /metrics answers 404 (K-102). */
+    METRICS_TOKEN: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined))
+      .pipe(z.string().min(32, 'must be at least 32 characters').optional()),
+    /** One JSON line per request (method, route template, status, ms, requestId). Default: on outside tests. */
+    ACCESS_LOG: z.enum(['true', 'false', '1', '0']).optional(),
+    /** Error reporting (Sentry). Unset = errors are only logged (K-102). */
+    SENTRY_DSN: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined))
+      .pipe(z.url({ protocol: /^https$/ }).optional()),
     DATABASE_URL: z.string().min(1),
     JWT_ACCESS_SECRET: secret,
     OTP_PEPPER: secret,

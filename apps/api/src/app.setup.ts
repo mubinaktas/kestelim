@@ -2,6 +2,7 @@ import { INestApplication, RequestMethod, ValidationPipe } from '@nestjs/common'
 import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { HttpExceptionFilter } from './common/http-exception.filter';
+import { ErrorReporter } from './observability/error-reporter';
 
 export const API_PREFIX = 'api/v1';
 
@@ -13,10 +14,20 @@ export function configureApp(app: INestApplication, opts: { corsOrigins?: string
     exclude: [
       { path: 'health', method: RequestMethod.GET },
       { path: 'health/ready', method: RequestMethod.GET },
+      { path: 'metrics', method: RequestMethod.GET },
     ],
   });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
-  app.useGlobalFilters(new HttpExceptionFilter());
+  app.useGlobalFilters(new HttpExceptionFilter(errorReporterOf(app)));
+}
+
+/** The app's ErrorReporter when ObservabilityModule is loaded (small test apps run without it). */
+function errorReporterOf(app: INestApplication): ErrorReporter | undefined {
+  try {
+    return app.get(ErrorReporter, { strict: false });
+  } catch {
+    return undefined;
+  }
 }
 
 export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {

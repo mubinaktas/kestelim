@@ -22,6 +22,8 @@ import { AUTH_REQUIREMENT, AuthRequirement } from './auth.decorators';
 const PUBLIC_ROUTES = [
   'GET /health',
   'GET /health/ready',
+  // Prometheus scrape: bearer METRICS_TOKEN checked in the controller, 404 otherwise (K-102).
+  'GET /metrics',
   // Citizen sign-in (rate limited in the service, K-0xx).
   'POST /auth/otp/request',
   'POST /auth/otp/verify',
