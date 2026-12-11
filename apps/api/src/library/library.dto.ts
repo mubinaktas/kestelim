@@ -131,3 +131,35 @@ export class CancelLibraryEventDto {
 export class RegisterEventDto {
   @ApiPropertyOptional({ default: 1 }) @IsOptional() @IsInt() @Min(1) @Max(6) seats?: number;
 }
+
+// ───────────── public rules summary (K-108) ─────────────
+
+export class ExamPeriodViewDto {
+  @ApiProperty({ example: '2027-01-04', description: 'Istanbul day, inclusive' }) from!: string;
+  @ApiProperty({ example: '2027-01-22' }) to!: string;
+  @ApiPropertyOptional() maxMinutesPerDay?: number;
+  @ApiPropertyOptional() maxBlockMinutes?: number;
+}
+
+export class LibraryTodayRulesDto {
+  @ApiProperty({ example: '2026-12-11' }) date!: string;
+  @ApiProperty({ description: 'Daily limit in effect today (exam period applied)' }) maxMinutesPerDay!: number;
+  @ApiProperty({ description: 'Longest single booking today' }) maxBlockMinutes!: number;
+  @ApiProperty({ type: ExamPeriodViewDto, nullable: true }) examPeriod!: ExamPeriodViewDto | null;
+}
+
+export class LibraryPublicRulesDto {
+  @ApiProperty({ description: 'Opening, minutes after local midnight (540 = 09:00)' }) openMinute!: number;
+  @ApiProperty({ description: 'Closing (1440 = 24:00)' }) closeMinute!: number;
+  @ApiProperty({ description: 'Bookings start and end on this grid' }) slotGranularityMin!: number;
+  @ApiProperty() maxBlockMinutes!: number;
+  @ApiProperty() maxMinutesPerDay!: number;
+  @ApiProperty({ description: 'How many days ahead one may book (0 = today only)' }) bookAheadDays!: number;
+  @ApiProperty({ description: 'QR check-in opens this many minutes before the start' }) checkinEarlyMinutes!: number;
+  @ApiProperty({ description: 'Unclaimed bookings are released this many minutes after the start' }) checkinGraceMinutes!: number;
+  @ApiProperty({ description: 'No-shows within noShowWindowDays that trigger a booking block' }) noShowLimit!: number;
+  @ApiProperty() noShowWindowDays!: number;
+  @ApiProperty({ description: 'Length of the booking block' }) noShowBlockDays!: number;
+  @ApiProperty({ type: [ExamPeriodViewDto] }) examPeriods!: ExamPeriodViewDto[];
+  @ApiProperty({ type: LibraryTodayRulesDto }) today!: LibraryTodayRulesDto;
+}

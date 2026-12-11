@@ -223,4 +223,37 @@ describeDb('Library reservations on real PostgreSQL', () => {
     const p = await citizen();
     expect(await code(lib.reserve(p, { unitId, date: tomorrow(), startMinute: 1260, endMinute: 1380, idempotencyKey: randomUUID() }))).toBe('LIBRARY_WINDOW_INVALID');
   });
+  it('publishes the booking rules without login, with today’s exam-period limits (K-108)', async () => {
+    const res = await http().get(`/api/v1/library/units/${unitId}/rules`).expect(200);
+    expect(res.headers['cache-control']).toBe('public, max-age=300');
+    const body = res.body as { checkinEarlyMinutes: number; checkinGraceMinutes: number; today: { date: string; maxMinutesPerDay: number; examPeriod: unknown } };
+    expect(body).toMatchObject({ checkinEarlyMinutes: 5, checkinGraceMinutes: 15 });
+    expect(body.today.date).toBe(localDateOf(new Date()));
+
+    const today = localDateOf(new Date());
+    await http()
+      .put(`/api/v1/admin/library/units/${unitId}/rules`)
+      .set(await librarian(unitId))
+      .send({
+        openMinute: 540,
+        closeMinute: 1440,
+        slotGranularityMin: 30,
+        maxBlockMinutes: 180,
+        maxMinutesPerDay: 360,
+        bookAheadDays: 1,
+        checkinEarlyMinutes: 5,
+        checkinGraceMinutes: 15,
+        noShowLimit: 3,
+        noShowWindowDays: 30,
+        noShowBlockDays: 7,
+        examPeriods: [{ from: today, to: addDays(today, 3), maxMinutesPerDay: 120, maxBlockMinutes: 60 }],
+      })
+      .expect(200);
+    const exam = await http().get(`/api/v1/library/units/${unitId}/rules`).expect(200);
+    expect((exam.body as { maxMinutesPerDay: number }).maxMinutesPerDay).toBe(360);
+    expect((exam.body as typeof body).today).toMatchObject({ maxMinutesPerDay: 120, maxBlockMinutes: 60, examPeriod: { from: today } });
+
+    const empty = await db.prisma.unit.create({ data: { name: '[ÖRNEK] Kütüphane olmayan birim' } });
+    await http().get(`/api/v1/library/units/${empty.id}/rules`).expect(404);
+  });
 });

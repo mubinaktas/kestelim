@@ -682,3 +682,13 @@ Faz 1, CLAUDE.md §6.6, §6.7, §7, §8.1. Kod: `apps/api/src/content-admin`. U�
 - **Mahalle silinmez:** kullanıcılar, pazarlar, şikayetler bağlıdır. Ad düzeltilebilir.
 - Varsayım: kategori adları (acil numara `category`) serbest metin; belediyeyle liste netleşince enum'a çevrilebilir.
 
+
+### K-108 — Kütüphane kurallarının herkese açık özeti ✅
+Mobil ajanın önerisi: `GET /api/v1/library/units/{unitId}/rules` (girişsiz, `Cache-Control: public, max-age=300`).
+- Döner: açılış/kapanış, rezervasyon ızgarası, tek seferde en uzun süre, günlük sınır, kaç gün ilerisi, QR giriş penceresi
+  (−5/+15 dk), gelmeme kuralı (sayı, pencere, kısıt süresi), sınav dönemleri ve **bugün geçerli** sınırlar (`today`; sınav
+  dönemi varsa onun değerleri). Kişisel veri yok.
+- Kütüphane olmayan birim (masası/odası yok) 404. Değerler K-033 varsayımlarıdır (`TODO(VERİ)`): kütüphane teyit edince panelden
+  (`PUT /admin/library/units/{id}/rules`) güncellenir, uygulama güncellemesi gerekmez.
+- `packages/api-contract/openapi.json` bu dalda yeniden üretilmedi (K-103'teki dalla çakışmasın); birleştirmelerden sonra
+  `npm run openapi:export` tek seferde çalıştırılmalı.
