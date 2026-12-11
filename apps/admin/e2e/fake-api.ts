@@ -45,6 +45,8 @@ export type FakeApi = {
   /** Other panel accounts for /admin/staff (the signed-in one is added from `staff`). */
   others: FakeStaffRow[];
   audit: FakeAudit[];
+  pharmacies: Array<{ id: string; name: string; address: string; addressNote: string | null; phones: string[]; lat: number | null; lng: number | null; active: boolean; sourceManaged: boolean }>;
+  shifts: Array<{ id: string; pharmacyId: string; startsAt: string; endsAt: string; source: 'SCRAPER' | 'MANUAL'; updatedAt: string }>;
   calls: Record<string, number>;
   /** Seconds the API reports for access tokens (the panel keeps the cookie 30 s shorter). */
   accessTokenExpiresIn: number;
@@ -76,7 +78,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const revokedFamilies = new Set<string>();
   const calls: Record<string, number> = {};
 
-  const api: FakeApi = { url: '', staff, others: [], audit: [], calls, accessTokenExpiresIn: 600, close: async () => {} };
+  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], calls, accessTokenExpiresIn: 600, close: async () => {} };
   let auditSeq = 1000;
   const record = (action: string, entityId: string, diff: unknown = {}) =>
     api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity: 'user', entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
@@ -163,6 +165,56 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
         record('STAFF_UNLOCKED', row.id);
         return send(200, row);
       }
+    }
+
+    const contentRole = ['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role);
+    const istDate = (iso: string) => new Date(Date.parse(iso) + 3 * 3600 * 1000).toISOString().slice(0, 10);
+    const shiftView = (x: FakeApi['shifts'][number]) => {
+      const ph = api.pharmacies.find((p) => p.id === x.pharmacyId)!;
+      return { id: x.id, pharmacy: { id: ph.id, name: ph.name }, date: istDate(x.startsAt), startsAt: new Date(x.startsAt).toISOString(), endsAt: new Date(x.endsAt).toISOString(), source: x.source, updatedAt: x.updatedAt };
+    };
+    const pm = /^admin\/(pharmacies|pharmacy-shifts)(?:\/([^/]+))?$/.exec(path);
+    if (pm) {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      if (!contentRole) return fail(403, 'FORBIDDEN');
+      const q = new URL(req.url ?? '', 'http://x').searchParams;
+      if (pm[1] === 'pharmacies') {
+        if (req.method === 'GET' && !pm[2]) {
+          const term = (q.get('q') ?? '').toLocaleLowerCase('tr');
+          return send(200, api.pharmacies.filter((p) => !term || `${p.name} ${p.address}`.toLocaleLowerCase('tr').includes(term)));
+        }
+        if (req.method === 'POST' && !pm[2]) {
+          const row = { id: `ph-${api.pharmacies.length + 1}`, active: true, sourceManaged: false, addressNote: null, lat: null, lng: null, ...body };
+          api.pharmacies.push(row);
+          return send(201, row);
+        }
+        const row = api.pharmacies.find((p) => p.id === pm[2]);
+        if (!row) return fail(404, 'NOT_FOUND');
+        if (row.sourceManaged && Object.keys(body).some((k) => k !== 'active')) return fail(409, 'PHARMACY_SOURCE_MANAGED');
+        Object.assign(row, body);
+        return send(200, row);
+      }
+      if (req.method === 'GET' && !pm[2]) return send(200, api.shifts.filter((x) => istDate(x.startsAt) === q.get('date')).map(shiftView));
+      const tooLong = (a: string, b: string) => Date.parse(b) <= Date.parse(a) || Date.parse(b) - Date.parse(a) > 48 * 3600 * 1000;
+      if (req.method === 'POST' && !pm[2]) {
+        if (tooLong(body.startsAt, body.endsAt)) return fail(400, 'SHIFT_INVALID');
+        const same = api.shifts.find((x) => x.pharmacyId === body.pharmacyId && Date.parse(x.startsAt) === Date.parse(body.startsAt));
+        if (same?.source === 'MANUAL') return fail(409, 'SHIFT_CONFLICT');
+        if (same) Object.assign(same, { source: 'MANUAL', endsAt: body.endsAt, updatedAt: new Date().toISOString() });
+        const row = same ?? { id: `sh-${api.shifts.length + 1}`, pharmacyId: body.pharmacyId, startsAt: body.startsAt, endsAt: body.endsAt, source: 'MANUAL' as const, updatedAt: new Date().toISOString() };
+        if (!same) api.shifts.push(row);
+        return send(201, shiftView(row));
+      }
+      const row = api.shifts.find((x) => x.id === pm[2]);
+      if (!row) return fail(404, 'NOT_FOUND');
+      if (row.source !== 'MANUAL') return fail(409, 'SHIFT_NOT_MANUAL');
+      if (req.method === 'DELETE') {
+        api.shifts.splice(api.shifts.indexOf(row), 1);
+        return send(204);
+      }
+      if (tooLong(body.startsAt, body.endsAt)) return fail(400, 'SHIFT_INVALID');
+      Object.assign(row, { startsAt: body.startsAt, endsAt: body.endsAt, updatedAt: new Date().toISOString() });
+      return send(200, shiftView(row));
     }
 
     switch (`${req.method} ${path}`) {

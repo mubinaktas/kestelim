@@ -31,7 +31,7 @@ export const MENU: readonly MenuItem[] = [
   { key: 'appointments', href: '/appointments', icon: 'calendar', roles: UNIT_DESK, group: 'main', ready: false },
   { key: 'complaints', href: '/complaints', icon: 'message', roles: UNIT_DESK, group: 'main', ready: false },
   { key: 'library', href: '/library', icon: 'book', roles: LIBRARY, group: 'main', ready: false },
-  { key: 'pharmacies', href: '/content/pharmacies', icon: 'pharmacy', roles: CONTENT, group: 'content', ready: false },
+  { key: 'pharmacies', href: '/content/pharmacies', icon: 'pharmacy', roles: CONTENT, group: 'content', ready: true },
   { key: 'staff', href: '/staff', icon: 'users', roles: ADMINS, group: 'system', ready: true },
   { key: 'audit', href: '/audit', icon: 'list', roles: ADMINS, group: 'system', ready: true },
   { key: 'account', href: '/account', icon: 'user', roles: ALL, group: 'system', ready: true },
