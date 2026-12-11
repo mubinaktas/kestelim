@@ -521,3 +521,12 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-104 — Yük testi: k6 betikleri ve ilk küçük ölçekli koşum ✅
+- Betikler `infra/k6/` (randevu yarışı, OTP yoğunluğu, ana sayfa); sonuçlar `docs/YUK-TESTI.md`. k6 bir araçtır, depoya
+  eklenmez (AGPL ikili dosyası dağıtılmaz).
+- Kimlikli senaryolar için yük kullanıcıları SQL ile, **sabit kimliklerle** ve `[YÜK TESTİ]` etiketiyle yalnızca adında
+  `load|test|k6` geçen veritabanına eklenir; k6 jetonu yerel API'nin sırrıyla imzalar. Üretime ya da staging'e karşı kimlikli
+  yük testi bu yöntemle **yapılmaz** (sır kopyalanmaz); Faz 5'te ayrı bir yük ortamı kurulur.
+- İlk koşum geliştirme kabında (4 vCPU, API + PostgreSQL + k6 aynı makinede): 1000 eşzamanlı denemede çift rezervasyon **0**,
+  5xx **0**. Ölçülmeyen her şey belgede "ölçülmedi" diye işaretli. Bulgu: DB havuzu boyutu yapılandırılamıyor (`TODO`).
