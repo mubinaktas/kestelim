@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import app.kestelim.resources.Res
 import app.kestelim.resources.cd_back
 import app.kestelim.resources.cd_loading
+import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
@@ -54,7 +56,7 @@ fun ScreenScaffold(
                 },
                 navigationIcon = {
                     if (onBack != null) {
-                        IconButton(onClick = onBack) {
+                        IconButton(onClick = onBack, modifier = Modifier.size(Sizes.minTouchTarget)) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.cd_back))
                         }
                     }

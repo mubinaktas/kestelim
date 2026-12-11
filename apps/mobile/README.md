@@ -56,6 +56,7 @@ Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama g
 ## Test
 ```
 ./gradlew :composeApp:testAndroidHostTest        # ortak testler JVM'de (JDK 17)
+./gradlew :composeApp:jvmTest                    # + erişilebilirlik denetimi: Compose UI testleri, %100 ve %200 yazı (K-095)
 ./gradlew :androidApp:assembleDebug              # Android uygulaması (debug APK)
 ./gradlew :composeApp:iosSimulatorArm64Test      # ortak testler iOS simülatöründe (yalnızca Mac)
 ```

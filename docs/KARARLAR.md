@@ -80,6 +80,7 @@
 | K-091 | 2026-12-08 | Mobil push: Firebase depoya girmeden derleme özellikleriyle; izin yalnızca dokununca; POST /devices eşitleme | 🟡 |
 | K-094 | 2026-12-11 | Mobil güvenlik: hassas ekranlarda ekran görüntüsü/uygulama değiştirici koruması, bütünlük doğrulaması için yalnızca arayüz | 🟡 |
 | K-092 | 2026-12-08 | Mobil "Büyük yazı" (sistem ölçeğine ×1,3, en çok %200) ve "Yaşlı modu" (4 büyük düğme), girişsiz | 🟡 |
+| K-095 | 2026-12-11 | Erişilebilirlik denetimi: Compose UI testleri yalnızca test için JVM hedefinde; etiket + 48dp kuralı, %100/%200 yazı | 🟡 |
 
 ---
 
@@ -1085,3 +1086,23 @@ adreslerini kapsar, internetteki hiçbir alan adına düz HTTP izni vermez); rel
 - Erişilebilirlik denetimi (TalkBack/VoiceOver, %200 ve en büyük Dynamic Type ile gerçek cihazda gezinti) Faz 4 kabulü için
   ayrıca yapılacak (`TODO`: cihaz/emülatör ve Mac gerekir, K-022); bu iş yalnızca ayarları ve düzeni getirir.
 - Harita/POI ve etkinlikler ekranları API'de `/poi` ve `/events` ucu olmadığından yapılmadı (uydurma uç/veri yok); uçlar gelince eklenecek.
+
+### K-095 — Mobil erişilebilirlik denetimi (CLAUDE.md §9, §14) 🟡
+- **Otomatik denetim** (`composeApp/src/jvmTest/.../a11y`): ekran çizilir, anlam ağacındaki (semantics) **etkinleştirilebilen her düğüm**
+  (tıklanır, açılıp kapanır, seçilir) için (1) okunacak bir metin / içerik açıklaması / durum açıklaması olmalı (TalkBack / VoiceOver
+  boş "düğme" demesin), (2) yerleşim boyutu en az **48dp × 48dp** olmalı (iOS 44pt ister; 48 ikisini de karşılar). Compose'un
+  `touchBoundsInRoot` değeri küçük hedefleri yer varsa 48dp'ye genişlettiği için yanıltıcıdır; gerçek yerleşim boyutu ölçülür.
+  Aynı ekranlar **%100 ve %200 yazı boyutunda** denetlenir. Denetimin hata yakaladığı ayrı bir testle kanıtlanır (etiketsiz 24dp kutu).
+- **Kapsam:** ortak bileşenler (düğmeler, hata ekranı, bilgi bandı, durum rozeti, 112 kutusu, geri düğmeli başlık), Ana Sayfa, Hizmetler,
+  Giriş (OTP), Profil (girişli; 7 bildirim anahtarı), Şikayet formu, Şikayet ayrıntısı (1-5 yıldız tek tek okunur).
+- **Bulunan ve düzeltilen:** Material3 1.13 `IconButton` anlam düğümü 40dp (dokunma alanı dış dolgu ile 48dp'ye tamamlanıyor ama
+  TalkBack odak çerçevesi ve erişilebilirlik tarayıcıları 40dp görüyor). Geri düğmeleri (`ScreenScaffold`, Giriş) açıkça 48dp yapıldı.
+- **Neden JVM (masaüstü) hedefi:** Android'de Compose UI testi ya emülatör ya Robolectric ister. Robolectric'in Android çalışma zamanı
+  (`android-all-instrumented`, ~150 MB) Maven Central'dan bu ortamda sürekli 429 ile reddedildi; ayrıca bu bağımlılık her ajanın
+  `testAndroidHostTest` koşusunu indirme kesintisine bağlardı. `runComposeUiTest` masaüstü JVM'de emülatörsüz koşar ve anlam ağacı
+  ortak koddan (commonMain) geldiği için Android/iOS ile aynıdır. `jvm()` hedefi **yalnızca test içindir, dağıtılmaz**; tek `expect`
+  (`platformDirectionsUri`) için OSM bağlantısı döner. Komut: `./gradlew :composeApp:jvmTest`.
+- **Kontrast:** tema renkleri için WCAG AA testi zaten var (K-025, `ui/theme`); durumlar renk + ikon + metinle gösteriliyor (`StatusBadge`).
+- **Kalan (elle, cihazda):** TalkBack ve VoiceOver ile gerçek cihazda gezinme, odak sırası, en büyük Dynamic Type (iOS), 2 GB RAM'li
+  cihaz. Faz 4 kabulü bu elle denetimi de ister; cihaz/Mac yok (K-022). Yaşlı modu ve uygulama içi büyük yazı `feat/mobile-senior-mode`
+  dalında (K-092); o dal birleşince aynı denetim oradaki ekranlara da eklenmeli.
