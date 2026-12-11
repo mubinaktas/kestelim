@@ -82,6 +82,14 @@ export function errorMessage(error: ApiError | null | undefined): string {
       return e.appointmentBlocked;
     case 'PHONE_INVALID':
       return e.phoneInvalid;
+    case 'UNIT_NAME_TAKEN':
+      return e.nameTaken;
+    case 'INVALID_TEMPLATE':
+      return e.invalidTemplate;
+    case 'INVALID_BOOKING_RULES':
+      return e.invalidBookingRules;
+    case 'INVALID_DATE_RANGE':
+      return e.invalidDateRange;
     case 'CSRF_FAILED':
       return e.csrf;
     case 'API_UNREACHABLE':

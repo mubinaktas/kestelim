@@ -52,6 +52,7 @@
 | K-072 | 2026-12-08 | Panel personel/rol yönetimi ve denetim kaydı ekranı: API rol tavanını formda uygula, gizli bilgiyi bir kez göster | ✅ |
 | K-073 | 2026-12-08 | Panel nöbetçi eczane düzeltme ekranı: gün bazlı nöbet listesi, saatler Türkiye saatiyle, kaynak kayıtları salt okunur | ✅ |
 | K-074 | 2026-12-08 | Panel randevu masası: günlük liste, okuyucuyla/kodla check-in, gelmedi, birim iptali, telefonla randevu (Idempotency-Key) | ✅ |
+| K-075 | 2026-12-11 | Panel randevu ayarları: birim (yönetici), hizmet + kurallar, haftalık plan editörü, saatleri aç, onaylı kapanış | ✅ |
 
 ---
 
@@ -631,3 +632,25 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
   rozet + metin; liste kart düzeninde (telefon genişliğinde de okunur).
 - **API notu:** `GET /admin/units/{id}/appointments` ve `/admin/units/{id}/services` yanıt şemaları OpenAPI'de yok (K-072 notu gibi);
   tipler servis koduna bakılarak yazıldı.
+
+### K-075 — Panel: randevu ayarları (birim, hizmet, haftalık plan, kapanış) ✅
+`/appointments/manage` ve `/appointments/manage/services/{id}` (UNIT_MANAGER kendi birimlerinde, ADMIN, SUPER_ADMIN; API'nin
+MANAGERS listesi). STAFF yalnızca günlük listeyi görür; ayarlar bağlantısı ona gösterilmez, sayfa "yetkiniz yok" der. K-031/K-032 uçları.
+- **Birim** ekleme/düzenleme yalnızca ADMIN/SUPER_ADMIN (API `POST/PATCH /admin/units`); birim müdürü bilgileri salt okunur görür.
+  Adres/telefon için "bilginin kaynağı" alanı (§0.2); birim pasifleştirilince uyarı. Boşaltılan isteğe bağlı alan API'ye gönderilmez
+  (boş metinle silinmesin diye); bir alanı silmek şimdilik mümkün değil.
+- **Hizmet:** ad, açıklama, gerekli belgeler (her satıra bir; madde işareti ve yinelenen atılır, en çok 30 × 200 karakter), süre,
+  randevulu/randevusuz, etkin. **Kurallar** (K-031 dokuz anahtar): boş alan = varsayılan (soluk yazılı) ve gövdeye konmaz; böylece
+  varsayılan belediyeyle teyit edilip değiştiğinde onu hiç ezmemiş hizmetlere de yansır. Sınırlar API'deki `LIMITS` ile aynı.
+- **Haftalık plan editörü:** satırlar kart (telefon genişliğinde ve büyük yazıda kullanılabilir), saatler SS:DD, gün 0=Pazartesi.
+  Kaydetmeden önce API kuralları denetlenir (bitiş > başlangıç, aralık ≤ süre, kişi 1–500, geçerlilik tarihleri); satır başına
+  "N aralık/gün · son X dk boş kalır" önizlemesi; aynı gün + saat + geçerlilik çakışması **uyarı** (API ilk satırı kullanır, hata değil).
+  Kaydet tüm planı değiştirir (`PUT`); açılmış saatler ve randevular kalır — bu metinle söylenir.
+- **Saatleri aç:** `POST …/slots/generate` (gün sayısı boşsa hizmetin `bookAheadDays`'i); gece işi de aynısını yapar.
+- **Kapanış:** kapsam (tüm birim / tek hizmet), gün + isteğe bağlı saat (boş başlangıç = günün başı, boş bitiş = bitiş gününün sonu;
+  Türkiye saati, +03:00). Geri alınamaz olduğu için tam aralık bir kez daha gösterilip onay istenir; sonuçta kapanan aralık ve iptal
+  edilen randevu sayısı yazılır.
+- **API eksikleri (API ajanına):** kapanışları listeleyen/geri alan uç yok (`GET/DELETE /admin/slot-exceptions`), panelde geçmiş
+  kapanış görünmüyor; tek hizmet için admin GET yok (birimin listesi süzülüyor); hizmet adı çakışması `UNIT_NAME_TAKEN` döndürüyor
+  (panel "Bu ad zaten kullanılıyor" diyor); birim/hizmet yanıt şemaları OpenAPI'de yok (K-072 notu).
+

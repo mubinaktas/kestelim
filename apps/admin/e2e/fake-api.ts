@@ -46,7 +46,20 @@ export type FakeApi = {
   others: FakeStaffRow[];
   audit: FakeAudit[];
   pharmacies: Array<{ id: string; name: string; address: string; addressNote: string | null; phones: string[]; lat: number | null; lng: number | null; active: boolean; sourceManaged: boolean }>;
-  services: Array<{ id: string; unitId: string; name: string; requiredDocuments: string[]; active: boolean; requiresAppointment: boolean }>;
+  services: Array<{
+    id: string;
+    unitId: string;
+    name: string;
+    requiredDocuments: string[];
+    active: boolean;
+    requiresAppointment: boolean;
+    description?: string | null;
+    durationMinutes?: number;
+    bookingRules?: Record<string, number>;
+    templates?: Array<Record<string, unknown>>;
+  }>;
+  /** Closures from POST /admin/slot-exceptions. */
+  exceptions: Array<{ id: string; unitId: string; serviceId: string | null; startsAt: string; endsAt: string; reason: string }>;
   slots: Array<{ id: string; serviceId: string; startsAt: string; endsAt: string; capacity: number; booked: number }>;
   appointments: Array<{ id: string; unitId: string; slotId: string; serviceId: string; status: string; code: string; channel: string; citizen: { fullName: string | null; phone: string }; note: string | null; completedAt: string | null; idemKey?: string }>;
   shifts: Array<{ id: string; pharmacyId: string; startsAt: string; endsAt: string; source: 'SCRAPER' | 'MANUAL'; updatedAt: string }>;
@@ -81,7 +94,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const revokedFamilies = new Set<string>();
   const calls: Record<string, number> = {};
 
-  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], slots: [], appointments: [], calls, accessTokenExpiresIn: 600, close: async () => {} };
+  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], slots: [], appointments: [], calls, accessTokenExpiresIn: 600, close: async () => {} };
   let auditSeq = 1000;
   const record = (action: string, entityId: string, diff: unknown = {}) =>
     api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity: 'user', entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
@@ -220,6 +233,71 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       return send(200, shiftView(row));
     }
 
+    // Appointment set-up (K-031 admin catalog, K-032 closures): POST/PATCH units, services, templates, generate, slot-exceptions.
+    const managerRole = ['UNIT_MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role);
+    const cm = /^admin\/(?:units(?:\/([^/]+))?(\/services)?|services\/([^/]+)(\/templates|\/slots\/generate)?|slot-exceptions)$/.exec(path);
+    if (cm && !(req.method === 'GET')) {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      const scoped = (unitId: string | undefined) => !!unitId && (isAdmin() || staff.unitIds.includes(unitId));
+      if (path === 'admin/units' && req.method === 'POST') {
+        if (!isAdmin()) return fail(403, 'FORBIDDEN');
+        if (staff.units.some((u) => u.name === body.name)) return fail(409, 'UNIT_NAME_TAKEN');
+        const unit = { id: `u-${staff.units.length + 1}`, ...body, active: true };
+        staff.units.push(unit);
+        return send(201, unit);
+      }
+      if (cm[1] && !cm[2] && req.method === 'PATCH') {
+        if (!isAdmin()) return fail(403, 'FORBIDDEN');
+        const unit = staff.units.find((u) => u.id === cm[1]);
+        if (!unit) return fail(404, 'NOT_FOUND');
+        Object.assign(unit, body);
+        return send(200, unit);
+      }
+      if (!managerRole) return fail(403, 'FORBIDDEN');
+      if (cm[1] && cm[2] && req.method === 'POST') {
+        if (!scoped(cm[1])) return fail(403, 'FORBIDDEN');
+        if (api.services.some((x) => x.unitId === cm[1] && x.name === body.name)) return fail(409, 'UNIT_NAME_TAKEN');
+        const svc = { id: `s-${api.services.length + 1}`, unitId: cm[1], active: true, requiresAppointment: true, requiredDocuments: [], templates: [], ...body };
+        api.services.push(svc);
+        return send(201, svc);
+      }
+      if (path === 'admin/slot-exceptions' && req.method === 'POST') {
+        if (!scoped(body.unitId)) return fail(403, 'FORBIDDEN');
+        if (!(Date.parse(body.endsAt) > Date.parse(body.startsAt))) return fail(400, 'INVALID_DATE_RANGE');
+        const ex = { id: `ex-${api.exceptions.length + 1}`, unitId: body.unitId, serviceId: body.serviceId ?? null, startsAt: body.startsAt, endsAt: body.endsAt, reason: body.reason };
+        api.exceptions.push(ex);
+        const inRange = api.slots.filter((x) => {
+          const sv = api.services.find((v) => v.id === x.serviceId);
+          return sv?.unitId === body.unitId && (!body.serviceId || sv.id === body.serviceId) && Date.parse(x.startsAt) < Date.parse(body.endsAt) && Date.parse(x.endsAt) > Date.parse(body.startsAt);
+        });
+        let cancelled = 0;
+        for (const a of api.appointments) {
+          if (a.status === 'BOOKED' && inRange.some((x) => x.id === a.slotId)) {
+            a.status = 'CANCELLED_BY_UNIT';
+            cancelled++;
+          }
+        }
+        return send(201, { id: ex.id, closedSlots: inRange.length, cancelledAppointments: cancelled });
+      }
+      const svc = api.services.find((x) => x.id === cm[3]);
+      if (!svc || !scoped(svc.unitId)) return fail(403, 'FORBIDDEN');
+      if (!cm[4] && req.method === 'PATCH') {
+        Object.assign(svc, body);
+        return send(200, svc);
+      }
+      if (cm[4] === '/templates' && req.method === 'PUT') {
+        const bad = (body.templates as Array<Record<string, number>>).find((t) => !(t.startMinute < t.endMinute) || t.slotMinutes > t.endMinute - t.startMinute);
+        if (bad) return fail(400, 'INVALID_TEMPLATE', { template: bad });
+        svc.templates = (body.templates as Array<Record<string, unknown>>).map((t, i) => ({ id: `t-${i}`, ...t, activeFrom: `${t.activeFrom}T00:00:00.000Z`, activeTo: t.activeTo ? `${t.activeTo}T00:00:00.000Z` : null }));
+        return send(200, svc.templates);
+      }
+      if (cm[4] === '/slots/generate' && req.method === 'POST') {
+        const perDay = (svc.templates ?? []).reduce((n, t) => n + Math.floor(((t.endMinute as number) - (t.startMinute as number)) / (t.slotMinutes as number)), 0);
+        return send(200, { created: perDay * Math.ceil((body.days ?? 28) / 7) });
+      }
+      return fail(404, 'NOT_FOUND');
+    }
+
     const deskRole = ['STAFF', 'UNIT_MANAGER', 'LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role);
     const inScope = (unitId: string) => isAdmin() || staff.unitIds.includes(unitId);
     const apptView = (a: FakeApi['appointments'][number]) => {
@@ -241,7 +319,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       if (!deskRole) return fail(403, 'FORBIDDEN');
       if (am[1]) {
         if (!inScope(am[1])) return fail(404, 'NOT_FOUND');
-        if (am[2] === 'services') return send(200, api.services.filter((x) => x.unitId === am[1]).map((x) => ({ ...x, description: null, durationMinutes: 15, bookingRules: {}, templates: [] })));
+        if (am[2] === 'services') return send(200, api.services.filter((x) => x.unitId === am[1]).map((x) => ({ description: null, durationMinutes: 15, bookingRules: {}, templates: [], ...x })));
         return send(200, api.appointments.filter((a) => a.unitId === am[1] && istDate(api.slots.find((x) => x.id === a.slotId)!.startsAt) === q.get('date')).map(apptView));
       }
       if (am[5]) {

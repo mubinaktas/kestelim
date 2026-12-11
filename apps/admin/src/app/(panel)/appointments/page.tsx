@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import type { DeskAppointment } from '@/lib/appointments/desk';
 import { errorMessage } from '@/lib/api/errors';
-import { canAccess } from '@/lib/nav/menu';
+import { canAccess, canManageAppointments } from '@/lib/nav/menu';
 import { todayIstanbul } from '@/lib/pharmacy/shifts';
 import { loadServices, unitContext } from '@/lib/server/appointments';
 import { adminGet, requireMe } from '@/lib/server/me';
@@ -31,6 +31,13 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
         <h1 className="text-3xl font-semibold text-on-surface">{t.title}</h1>
         {ok ? <EmptyState>{t.noUnits}</EmptyState> : <Banner tone="error">{tr.scope.unitsUnavailable}</Banner>}
+        {canManageAppointments(me.role) ? (
+          <div>
+            <Link href="/appointments/manage" className="inline-flex min-h-12 items-center rounded-sm border border-outline bg-surface-lowest px-5 font-semibold text-primary">
+              {t.manage.link}
+            </Link>
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -48,12 +55,22 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
           <h1 className="text-3xl font-semibold text-on-surface">{t.title}</h1>
           <p className="mt-2 text-base text-on-surface-variant">{t.lead}</p>
         </div>
-        <Link
-          href={`/appointments/phone?unit=${encodeURIComponent(unitId)}`}
-          className="inline-flex min-h-12 items-center rounded-sm bg-primary px-5 font-semibold text-on-primary hover:brightness-110"
-        >
-          {t.phoneBooking}
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          {canManageAppointments(me.role) ? (
+            <Link
+              href={`/appointments/manage?unit=${encodeURIComponent(unitId)}`}
+              className="inline-flex min-h-12 items-center rounded-sm border border-outline bg-surface-lowest px-5 font-semibold text-primary"
+            >
+              {t.manage.link}
+            </Link>
+          ) : null}
+          <Link
+            href={`/appointments/phone?unit=${encodeURIComponent(unitId)}`}
+            className="inline-flex min-h-12 items-center rounded-sm bg-primary px-5 font-semibold text-on-primary hover:brightness-110"
+          >
+            {t.phoneBooking}
+          </Link>
+        </div>
       </div>
 
       <form method="get" className="flex flex-wrap items-end gap-3">

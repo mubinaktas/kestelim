@@ -27,3 +27,23 @@ export async function loadServices(unitId: string): Promise<AdminService[]> {
   const res = await adminGet<AdminService[]>(`admin/units/${encodeURIComponent(unitId)}/services`);
   return res.ok && Array.isArray(res.data) ? res.data : [];
 }
+
+/** Unit row from GET /admin/units (Prisma `Unit` + counts; scoped on the API). */
+export type AdminUnit = {
+  id: string;
+  name: string;
+  description: string | null;
+  address: string | null;
+  phone: string | null;
+  lat: number | null;
+  lng: number | null;
+  active: boolean;
+  source: string | null;
+  sourceCheckedAt: string | null;
+  _count?: { services: number; staff: number };
+};
+
+export async function loadUnitDetails(): Promise<{ units: AdminUnit[]; ok: boolean }> {
+  const res = await adminGet<AdminUnit[]>('admin/units');
+  return res.ok && Array.isArray(res.data) ? { units: res.data, ok: true } : { units: [], ok: false };
+}
