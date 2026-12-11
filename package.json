@@ -18,5 +18,8 @@
     "dev:infra": "docker compose -f infra/docker/docker-compose.dev.yml --env-file infra/docker/.env up -d",
     "dev:api": "npm run start:dev -w apps/api",
     "dev:admin": "npm run dev -w apps/admin"
+  },
+  "overrides": {
+    "effect": "3.22.6"
   }
 }
