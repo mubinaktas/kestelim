@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Audit } from '../../audit/audit.interceptor';
 import { CurrentPrincipal, StaffAuth } from '../../authz/auth.decorators';
@@ -9,6 +9,7 @@ import {
   CreateSlotExceptionDto,
   CreateUnitDto,
   DayListQueryDto,
+  ExceptionRangeQueryDto,
   GenerateSlotsDto,
   PhoneBookingDto,
   ReplaceTemplatesDto,
@@ -18,7 +19,7 @@ import {
 } from './admin-appointments.dto';
 import { AdminAppointmentsService } from './admin-appointments.service';
 import { AdminCatalogService } from './admin-catalog.service';
-import { AdminServiceDto, AdminUnitDto, DayListItemDto, SlotTemplateViewDto } from './admin-appointments.views';
+import { AdminServiceDto, AdminUnitDto, DayListItemDto, SlotExceptionDeletedDto, SlotExceptionViewDto, SlotTemplateViewDto } from './admin-appointments.views';
 
 const ADMINS = ['ADMIN', 'SUPER_ADMIN'] as const;
 const MANAGERS = ['UNIT_MANAGER', 'ADMIN', 'SUPER_ADMIN'] as const;
@@ -68,6 +69,14 @@ export class AdminAppointmentsController {
   @Audit({ action: 'SERVICE_CREATED', entity: 'service' })
   createService(@CurrentPrincipal() p: Principal, @Param('unitId', ParseUUIDPipe) unitId: string, @Body() dto: CreateServiceDto) {
     return this.catalog.createService(p, unitId, dto);
+  }
+
+  @Get('services/:id')
+  @StaffAuth(DESK)
+  @ApiOperation({ summary: 'One service with its weekly templates (other units: 404)' })
+  @ApiOkResponse({ type: AdminServiceDto })
+  service(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string) {
+    return this.catalog.getService(p, id);
   }
 
   @Patch('services/:id')
@@ -133,6 +142,23 @@ export class AdminAppointmentsController {
   @Audit({ action: 'SLOT_EXCEPTION_CREATED', entity: 'slot_exception' })
   exception(@CurrentPrincipal() p: Principal, @Body() dto: CreateSlotExceptionDto) {
     return this.desk.createException(p, dto);
+  }
+
+  @Get('units/:unitId/slot-exceptions')
+  @StaffAuth(DESK, { unitParam: 'unitId' })
+  @ApiOperation({ summary: 'Closures overlapping [from, to); default from now on' })
+  @ApiOkResponse({ type: [SlotExceptionViewDto] })
+  exceptions(@CurrentPrincipal() p: Principal, @Param('unitId', ParseUUIDPipe) unitId: string, @Query() q: ExceptionRangeQueryDto) {
+    return this.desk.listExceptions(p, unitId, q.from, q.to);
+  }
+
+  @Delete('slot-exceptions/:id')
+  @StaffAuth(MANAGERS)
+  @ApiOperation({ summary: 'Lift a closure: future slots reopen unless another closure covers them; cancelled bookings stay cancelled' })
+  @ApiOkResponse({ type: SlotExceptionDeletedDto })
+  @Audit({ action: 'SLOT_EXCEPTION_DELETED', entity: 'slot_exception', idParam: 'id' })
+  deleteException(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string) {
+    return this.desk.deleteException(p, id);
   }
 
   @Post('appointments')

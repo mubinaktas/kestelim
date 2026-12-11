@@ -145,6 +145,63 @@ export class AdminAppointmentsService {
     return { id: result.id, closedSlots: result.closedSlots, cancelledAppointments: result.affected.length };
   }
 
+  /** Closures of a unit overlapping [from, to) (default: from now on), oldest first (K-109). */
+  async listExceptions(p: Principal, unitId: string, from?: string, to?: string) {
+    assertUnitAccess(p, unitId);
+    const start = from ? new Date(from) : this.clock.now();
+    const end = to ? new Date(to) : null;
+    if (end && !(end > start)) throw new ApiError('INVALID_DATE_RANGE', HttpStatus.BAD_REQUEST);
+    const rows = await this.prisma.slotException.findMany({
+      where: { unitId, endsAt: { gt: start }, ...(end ? { startsAt: { lt: end } } : {}) },
+      orderBy: { startsAt: 'asc' },
+      take: 500,
+    });
+    return rows.map((e) => ({
+      id: e.id,
+      unitId: e.unitId,
+      serviceId: e.serviceId,
+      startsAt: e.startsAt.toISOString(),
+      endsAt: e.endsAt.toISOString(),
+      reason: e.reason,
+      createdById: e.createdById,
+      createdAt: e.createdAt.toISOString(),
+    }));
+  }
+
+  /**
+   * Lifts a closure (K-109). Future slots it closed open again unless another closure still
+   * covers them. Bookings it cancelled stay cancelled: those citizens were already told, and a
+   * silent "un-cancel" would surprise them more than help. They can book again.
+   */
+  async deleteException(p: Principal, id: string): Promise<{ id: string; reopenedSlots: number }> {
+    const e = await this.prisma.slotException.findUnique({ where: { id } });
+    assertUnitAccess(p, e?.unitId);
+    const now = this.clock.now();
+    const reopened = await this.prisma.$transaction(async (tx) => {
+      await tx.slotException.delete({ where: { id } });
+      const others = await tx.slotException.findMany({
+        where: { unitId: e!.unitId, startsAt: { lt: e!.endsAt }, endsAt: { gt: e!.startsAt } },
+        select: { serviceId: true, startsAt: true, endsAt: true },
+      });
+      const candidates = await tx.appointmentSlot.findMany({
+        where: {
+          status: 'CLOSED',
+          service: { unitId: e!.unitId, ...(e!.serviceId ? { id: e!.serviceId } : {}) },
+          startsAt: { lt: e!.endsAt, gt: now },
+          endsAt: { gt: e!.startsAt },
+        },
+        select: { id: true, serviceId: true, startsAt: true, endsAt: true },
+      });
+      const stillClosed = (s: (typeof candidates)[number]) =>
+        others.some((o) => (o.serviceId === null || o.serviceId === s.serviceId) && o.startsAt < s.endsAt && o.endsAt > s.startsAt);
+      const ids = candidates.filter((s) => !stillClosed(s)).map((s) => s.id);
+      if (ids.length) await tx.appointmentSlot.updateMany({ where: { id: { in: ids }, status: 'CLOSED' }, data: { status: 'OPEN' } });
+      return ids.length;
+    });
+    this.logger.log(`Slot exception ${id} removed: reopened=${reopened}`);
+    return { id, reopenedSlots: reopened };
+  }
+
   /**
    * For citizens who call or walk in (CLAUDE.md §9). The citizen is found by phone or a
    * minimal account is created (no OTP, no KVKK consent yet — they accept it if they ever log

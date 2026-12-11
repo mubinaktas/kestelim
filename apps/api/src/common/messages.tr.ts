@@ -30,6 +30,7 @@ export const ERROR_MESSAGES_TR = {
   CHECKIN_WRONG_DAY: 'Bu randevu bugün için değil.',
   NO_SHOW_TOO_EARLY: 'Randevu saati gelmeden "gelmedi" işaretlenemez.',
   UNIT_NAME_TAKEN: 'Bu adla bir kayıt zaten var.',
+  SERVICE_NAME_TAKEN: 'Bu birimde aynı adla bir hizmet zaten var.',
   INVALID_TEMPLATE: 'Çalışma şablonu geçersiz (saat aralığı, süre ya da tarih hatalı).',
   INVALID_BOOKING_RULES: 'Randevu kuralları geçersiz.',
   LIBRARY_WINDOW_INVALID: 'Seçtiğiniz saat aralığı kütüphane kurallarına uymuyor (açık saatler, en uzun süre ya da yarım saatlik dilimler).',

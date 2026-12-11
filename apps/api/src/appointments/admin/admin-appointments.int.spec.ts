@@ -207,6 +207,54 @@ describeDb('Panel appointment endpoints on real PostgreSQL (scope, desk work, cl
     await http().post('/api/v1/appointments').set(c.auth).set('Idempotency-Key', randomUUID()).send({ slotId: s1.id }).expect(409);
   });
 
+  it('closures: listed per unit, lifted by a manager; overlapping closures keep their slots shut; bookings stay cancelled (K-109)', async () => {
+    const manager = await staff('UNIT_MANAGER', [unitA]);
+    const s1 = await slot(serviceA, 20 * DAY, 3);
+    const s2 = await slot(serviceA, 20 * DAY + HOUR, 3);
+    const c = await citizen();
+    const booked = await bookAs(c, s1.id);
+    const at = (d: Date, deltaMs: number) => new Date(d.getTime() + deltaMs).toISOString();
+
+    const wide = await http()
+      .post('/api/v1/admin/slot-exceptions')
+      .set(manager)
+      .send({ unitId: unitA, startsAt: at(s1.startsAt, -60_000), endsAt: at(s2.endsAt, 60_000), reason: 'Toplantı' })
+      .expect(201);
+    // A second, narrower closure over s2 only.
+    await http()
+      .post('/api/v1/admin/slot-exceptions')
+      .set(manager)
+      .send({ unitId: unitA, serviceId: serviceA, startsAt: at(s2.startsAt, -60_000), endsAt: at(s2.endsAt, 60_000), reason: 'Eğitim' })
+      .expect(201);
+
+    const list = await http().get(`/api/v1/admin/units/${unitA}/slot-exceptions`).set(manager).expect(200);
+    const reasons = (list.body as { reason: string }[]).map((e) => e.reason);
+    expect(reasons).toEqual(expect.arrayContaining(['Toplantı', 'Eğitim']));
+    await http().get(`/api/v1/admin/units/${unitA}/slot-exceptions`).set(await staff('STAFF', [unitB])).expect(403);
+    await http().delete(`/api/v1/admin/slot-exceptions/${(wide.body as { id: string }).id}`).set(await staff('UNIT_MANAGER', [unitB])).expect(404);
+    await http().delete(`/api/v1/admin/slot-exceptions/${(wide.body as { id: string }).id}`).set(await staff('STAFF', [unitA])).expect(403);
+
+    const lifted = await http().delete(`/api/v1/admin/slot-exceptions/${(wide.body as { id: string }).id}`).set(manager).expect(200);
+    expect(lifted.body).toEqual({ id: (wide.body as { id: string }).id, reopenedSlots: 1 });
+    const after = await db.prisma.appointmentSlot.findMany({ where: { id: { in: [s1.id, s2.id] } }, orderBy: { startsAt: 'asc' } });
+    expect(after.map((x) => x.status)).toEqual(['OPEN', 'CLOSED']);
+    expect((await db.prisma.appointment.findUniqueOrThrow({ where: { id: booked.id } })).status).toBe('CANCELLED_BY_UNIT');
+    expect(await db.prisma.auditLog.count({ where: { action: 'SLOT_EXCEPTION_DELETED' } })).toBe(1);
+    await http().delete(`/api/v1/admin/slot-exceptions/${(wide.body as { id: string }).id}`).set(manager).expect(404);
+  });
+
+  it('one service for the edit form; service name clashes have their own code (K-109)', async () => {
+    const manager = await staff('UNIT_MANAGER', [unitA]);
+    const one = await http().get(`/api/v1/admin/services/${serviceA}`).set(manager).expect(200);
+    expect(one.body).toMatchObject({ id: serviceA, unitId: unitA });
+    expect(Array.isArray((one.body as { templates: unknown[] }).templates)).toBe(true);
+    await http().get(`/api/v1/admin/services/${serviceB}`).set(manager).expect(404);
+
+    const name = (one.body as { name: string }).name;
+    const clash = await http().post(`/api/v1/admin/units/${unitA}/services`).set(manager).send({ name, durationMinutes: 20 }).expect(409);
+    expect((clash.body as { code: string }).code).toBe('SERVICE_NAME_TAKEN');
+  });
+
   it('phone booking: creates or reuses the citizen by number, same rules, idempotent, notifies', async () => {
     const desk = await staff('STAFF', [unitA]);
     const s = await slot(serviceA, 4 * DAY, 2);
