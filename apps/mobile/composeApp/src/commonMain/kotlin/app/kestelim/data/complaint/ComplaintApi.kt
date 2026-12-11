@@ -35,6 +35,20 @@ class ComplaintApi(private val public: HttpClient, private val authorized: Autho
 
     suspend fun detail(trackingNo: String): ComplaintDetailDto = authorized.request { url("api/v1/complaints/$trackingNo") }.body()
 
+    /** Open complaints of the same topic within ~150 m from the last 14 days, without personal data (K-043). */
+    suspend fun similar(categoryId: String, lat: Double, lng: Double): SimilarListDto = authorized.request {
+        url("api/v1/complaints/similar")
+        parameter("categoryId", categoryId)
+        parameter("lat", lat)
+        parameter("lng", lng)
+    }.body()
+
+    /** "Ben de yaşıyorum"; idempotent on the server. */
+    suspend fun support(id: String): SupportResultDto = authorized.request {
+        method = HttpMethod.Post
+        url("api/v1/complaints/$id/support")
+    }.body()
+
     suspend fun comment(id: String, text: String): ComplaintDetailDto = post("api/v1/complaints/$id/comments", CommentBody(text))
 
     suspend fun rate(id: String, score: Int, note: String?): ComplaintDetailDto = post("api/v1/complaints/$id/rate", RateBody(score, note))
@@ -149,3 +163,21 @@ data class ComplaintDetailDto(
 
 @Serializable
 data class ComplaintPageDto(val items: List<ComplaintDto> = emptyList(), val total: Int, val page: Int, val pageSize: Int)
+
+@Serializable
+data class SimilarComplaintDto(
+    val id: String,
+    val categoryName: String,
+    val status: String,
+    /** Rounded to 10 m by the server. */
+    val distanceMeters: Int,
+    val supportCount: Int,
+    val createdAt: String,
+    val supportedByMe: Boolean = false,
+)
+
+@Serializable
+data class SimilarListDto(val items: List<SimilarComplaintDto> = emptyList())
+
+@Serializable
+data class SupportResultDto(val supportCount: Int, val alreadySupported: Boolean)

@@ -71,6 +71,7 @@
 | K-074 | 2026-12-08 | Panel randevu masası: günlük liste, okuyucuyla/kodla check-in, gelmedi, birim iptali, telefonla randevu (Idempotency-Key) | ✅ |
 | K-075 | 2026-12-11 | Panel randevu ayarları: birim (yönetici), hizmet + kurallar, haftalık plan editörü, saatleri aç, onaylı kapanış | ✅ |
 | K-093 | 2026-12-11 | Mobil "Tüm cihazlardan çıkış": onaylı düğme, başarıda normal çıkış temizliği, hatada bu cihaz açık kalır | ✅ |
+| K-065 | 2026-12-08 | Mobil konum: yalnızca istenince tek seferlik, izin ilk kullanımda | 🟡 |
 
 ---
 
@@ -944,3 +945,15 @@ CLAUDE.md §5.3; K-063'teki eksik, API'de K-034 (`POST /api/v1/auth/logout-all`,
   "çıktım" sanısına düşürmemek için yerel çıkış yapılmaz; kullanıcı tekrar dener ya da normal "Çıkış yap"ı kullanır.
 - Aynı dilimde: "Hesabımı sil" başarılı olunca da `AuthRepository.logout` çağrılır; önceden yalnızca jetonlar siliniyor, şikayet giden
   kutusu (kişisel veri içerebilir) cihazda kalıyordu.
+
+### K-065 — Mobil konum: yalnızca istenince, tek seferlik 🟡
+CLAUDE.md §10.1 (konum yalnızca onayla ve kullanım anında) uygulanışı:
+- Konum yalnızca kullanıcı bir düğmeye bastığında (şimdilik şikayet formundaki "Konumumu ekle") **tek bir kez** alınır.
+  İşletim sistemi izni de ilk bu anda sorulur; uygulama açılışında izin istenmez. Arka planda konum yok
+  (Android'de `ACCESS_BACKGROUND_LOCATION` yok; iOS'ta yalnızca "Kullanırken", `NSLocationWhenInUseUsageDescription`).
+- Android'de yaklaşık konum izni yeterlidir (kullanıcı "yaklaşık" seçerse de çalışır); hassas izin verilirse daha iyi konum kullanılır.
+  `LocationManagerCompat.getCurrentLocation`, 15 sn zaman aşımı, olmazsa son bilinen konum. Google Play Services bağımlılığı yok.
+- İzin reddedilir ya da konum alınamazsa form çalışmaya devam eder; adres/yer tarifi alanı yeterlidir. Kullanıcı konumu kaldırabilir.
+- Konum + konu seçilince, girişli kullanıcıya yakındaki benzer açık bildirimler (`GET /complaints/similar`, K-043) gösterilir ve
+  "Ben de yaşıyorum" denebilir. Bu sorgu başarısız olursa sessizce atlanır (form engellenmez).
+- Açık rıza metni (bildirim/konum/fotoğraf) hukuki incelemeyle ayrı metin olarak eklenecek (docs/KVKK/aydinlatma-metni.md, `TODO`).
