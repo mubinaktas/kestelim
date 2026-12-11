@@ -521,3 +521,20 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-103 — Panel için API sözleşmesi: yanıt şemaları, tek personel ucu, gerçek istemci IP'si ✅
+Panel ajanının notları (K-070, K-072, K-074) üzerine:
+- **OpenAPI yanıt şemaları:** `GET/POST/PATCH /admin/staff…`, `reset-password`, `reset-2fa`, `unlock`, `GET /admin/audit-logs`,
+  `GET /admin/units`, `GET /admin/units/{unitId}/services`, `GET /admin/units/{unitId}/appointments` (günlük liste) ve
+  `PUT /admin/services/{id}/templates` artık DTO'larla belgeli; `packages/api-contract/openapi.json` yeniden üretildi. Panel
+  tiplerini sözleşmeden üretebilir. Bir test bu şemaların belgede kaldığını denetler (`openapi-contract.int.spec.ts`).
+  Sözleşme dosyasının kodla birebir aynı olduğunu zorlayan bir "kayma" testi **eklenmedi**: birleşmeyi bekleyen çok sayıda
+  dal rota ekliyor; her birini kırmamak için yeniden üretim birleştirme sonrası tek seferde yapılmalı (`npm run openapi:export`).
+- **`GET /admin/staff/{userId}`** (ADMIN, SUPER_ADMIN): listedeki aynı şekil; vatandaş hesabı ya da bilinmeyen kimlik 404.
+  ADMIN yönetici hesaplarını görebilir (listede de görüyor); değiştiremez (K-030 kuralları).
+- **İstemci IP'si:** panel API'yi kendi sunucusundan çağırıp tarayıcının `X-Forwarded-For`'unu iletir. `TRUST_PROXY` artık
+  `false` | `true` (1 atlama, eski davranış) | atlama sayısı | IP/CIDR listesi (`loopback`, `linklocal`, `uniquelocal` adlarıyla)
+  alır. **Üretim önerisi:** yük dengeleyici ve panel iç ağdaysa `TRUST_PROXY=loopback,uniquelocal` (ya da tam iç CIDR'lar):
+  Express sağdan ilk güvenilmeyen adresi alır; istemcinin uydurduğu `X-Forwarded-For` en solda kalır, işe yaramaz. Bu IP
+  OTP ve personel girişi hız sınırlarına ve denetim kaydına gider. Ayrı, imzalı bir "istemci IP" başlığı gerekmedi.
+  `TODO`: barındırma seçilince gerçek ağ aralıkları `.env`'e yazılmalı.

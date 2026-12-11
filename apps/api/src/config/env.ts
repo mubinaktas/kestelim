@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import { z } from 'zod';
 
 const bool = z
@@ -11,7 +12,25 @@ export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(3000),
-    TRUST_PROXY: bool,
+    /**
+     * Which proxies may set X-Forwarded-For (Express "trust proxy", K-103): "false" (default),
+     * "true" (= 1 hop), a hop count, or a comma list of IPs/CIDRs and the names
+     * loopback / linklocal / uniquelocal. With load balancer → panel → API, list the internal
+     * ranges so the citizen's / staff member's IP reaches rate limits and the audit log.
+     */
+    TRUST_PROXY: z
+      .string()
+      .optional()
+      .transform((v, ctx): boolean | number | string[] => {
+        const raw = (v ?? '').trim();
+        if (raw === '' || raw === 'false' || raw === '0') return false;
+        if (raw === 'true') return 1;
+        if (/^\d+$/.test(raw)) return Number(raw);
+        const list = raw.split(',').map((x) => x.trim()).filter(Boolean);
+        const bad = list.filter((x) => !isTrustedProxyEntry(x));
+        if (bad.length) ctx.addIssue({ code: 'custom', message: `not an IP, CIDR or loopback/linklocal/uniquelocal: ${bad.join(', ')}` });
+        return list;
+      }),
     DATABASE_URL: z.string().min(1),
     JWT_ACCESS_SECRET: secret,
     OTP_PEPPER: secret,
@@ -114,4 +133,15 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     throw new Error(`Invalid environment configuration:\n${details}`);
   }
   return result.data;
+}
+
+function isTrustedProxyEntry(value: string): boolean {
+  if (['loopback', 'linklocal', 'uniquelocal'].includes(value)) return true;
+  const [ip, bits, extra] = value.split('/');
+  if (extra !== undefined) return false;
+  const version = isIP(ip);
+  if (!version) return false;
+  if (bits === undefined) return true;
+  const n = Number(bits);
+  return /^\d+$/.test(bits) && n <= (version === 4 ? 32 : 128);
 }

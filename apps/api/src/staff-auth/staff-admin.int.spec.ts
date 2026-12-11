@@ -45,6 +45,28 @@ describeDb('Panel user & role management on real PostgreSQL', () => {
     expect(await db.prisma.auditLog.count({ where: { action: 'STAFF_CREATED', entityId: body.id } })).toBe(1);
   });
 
+  it('GET one account: same shape as the list, never secrets; 404 for citizens and unknown ids; admins only (K-103)', async () => {
+    const admin = await actor('ADMIN');
+    const created = await http()
+      .post('/api/v1/admin/staff')
+      .set(admin.auth)
+      .send({ email: 'tek@example.org', fullName: 'Tek Personel', role: 'STAFF', unitIds: [unitId] })
+      .expect(201);
+    const id = (created.body as { id: string }).id;
+
+    const one = await http().get(`/api/v1/admin/staff/${id}`).set(admin.auth).expect(200);
+    const list = await http().get('/api/v1/admin/staff').set(admin.auth).expect(200);
+    expect(one.body).toEqual((list.body as { id: string }[]).find((x) => x.id === id));
+    expect(one.body).toMatchObject({ email: 'tek@example.org', role: 'STAFF', unitIds: [unitId], mustChangePassword: true });
+    expect(Object.keys(one.body as object)).not.toContain('temporaryPassword');
+
+    const citizen = await db.prisma.user.create({ data: { phoneE164: '+905389990011' } });
+    await http().get(`/api/v1/admin/staff/${citizen.id}`).set(admin.auth).expect(404);
+    await http().get('/api/v1/admin/staff/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b').set(admin.auth).expect(404);
+    await http().get('/api/v1/admin/staff/not-a-uuid').set(admin.auth).expect(400);
+    await http().get(`/api/v1/admin/staff/${id}`).set((await actor('UNIT_MANAGER')).auth).expect(403);
+  });
+
   it('role ceilings: ADMIN cannot create or touch admins; nobody changes their own role; non-admins get 403', async () => {
     const admin = await actor('ADMIN');
     const superAdmin = await actor('SUPER_ADMIN');

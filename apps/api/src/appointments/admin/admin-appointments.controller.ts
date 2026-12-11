@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Audit } from '../../audit/audit.interceptor';
 import { CurrentPrincipal, StaffAuth } from '../../authz/auth.decorators';
 import type { Principal } from '../../authz/principal';
@@ -18,6 +18,7 @@ import {
 } from './admin-appointments.dto';
 import { AdminAppointmentsService } from './admin-appointments.service';
 import { AdminCatalogService } from './admin-catalog.service';
+import { AdminServiceDto, AdminUnitDto, DayListItemDto, SlotTemplateViewDto } from './admin-appointments.views';
 
 const ADMINS = ['ADMIN', 'SUPER_ADMIN'] as const;
 const MANAGERS = ['UNIT_MANAGER', 'ADMIN', 'SUPER_ADMIN'] as const;
@@ -36,6 +37,7 @@ export class AdminAppointmentsController {
   @Get('units')
   @StaffAuth(DESK)
   @ApiOperation({ summary: 'Units in the caller’s scope (all for admins)' })
+  @ApiOkResponse({ type: [AdminUnitDto] })
   units(@CurrentPrincipal() p: Principal) {
     return this.catalog.listUnits(p);
   }
@@ -56,6 +58,7 @@ export class AdminAppointmentsController {
 
   @Get('units/:unitId/services')
   @StaffAuth(DESK, { unitParam: 'unitId' })
+  @ApiOkResponse({ type: [AdminServiceDto] })
   services(@CurrentPrincipal() p: Principal, @Param('unitId', ParseUUIDPipe) unitId: string) {
     return this.catalog.listServices(p, unitId);
   }
@@ -77,6 +80,7 @@ export class AdminAppointmentsController {
   @Put('services/:id/templates')
   @StaffAuth(MANAGERS)
   @Audit({ action: 'SLOT_TEMPLATES_REPLACED', entity: 'service', idParam: 'id' })
+  @ApiOkResponse({ type: [SlotTemplateViewDto] })
   templates(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: ReplaceTemplatesDto) {
     return this.catalog.replaceTemplates(p, id, dto.templates);
   }
@@ -94,6 +98,7 @@ export class AdminAppointmentsController {
   @Get('units/:unitId/appointments')
   @StaffAuth(DESK, { unitParam: 'unitId' })
   @ApiOperation({ summary: 'Daily list (local date) with contact data for the desk' })
+  @ApiOkResponse({ type: [DayListItemDto] })
   day(@CurrentPrincipal() p: Principal, @Param('unitId', ParseUUIDPipe) unitId: string, @Query() q: DayListQueryDto) {
     return this.desk.dayList(p, unitId, q.date, q.serviceId);
   }

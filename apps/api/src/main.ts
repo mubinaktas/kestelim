@@ -15,7 +15,8 @@ async function bootstrap(): Promise<void> {
   });
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
-  if (config.get('TRUST_PROXY', { infer: true })) app.set('trust proxy', 1);
+  const trustProxy = config.get('TRUST_PROXY', { infer: true });
+  if (trustProxy !== false) app.set('trust proxy', trustProxy);
   configureApp(app, { corsOrigins: config.get('CORS_ORIGINS', { infer: true }) });
   app.enableShutdownHooks();
 
