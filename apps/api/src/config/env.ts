@@ -80,6 +80,13 @@ export const envSchema = z
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),
     S3_FORCE_PATH_STYLE: bool,
+    // ClamAV daemon for uploaded photos (K-081). Unset: photos are marked UNSCANNED and an alert is raised.
+    CLAMAV_HOST: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined)),
+    CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
+    CLAMAV_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(30_000),
     // Public base URL of the media bucket/CDN (gallery photos). Unset: photos are listed without a URL.
     MEDIA_PUBLIC_BASE_URL: z
       .string()

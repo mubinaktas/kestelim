@@ -24,6 +24,8 @@ export interface MediaView {
   height: number | null;
   /** Short-lived link to the private object; null if storage is unavailable. */
   url: string | null;
+  /** Small JPEG for lists (K-081); null until processed, for WebP, or if storage is unavailable. */
+  thumbUrl: string | null;
   scanStatus: ComplaintMediaRecord['scanStatus'];
   createdAt: Date;
 }
@@ -96,6 +98,7 @@ export class ComplaintMediaService {
             this.logger.warn(`signed URL failed for media=${m.id}: ${err instanceof Error ? err.message : String(err)}`);
             return null;
           }),
+          thumbUrl: m.thumbKey ? await this.storage.signedUrl(m.thumbKey, SIGNED_URL_TTL_SECONDS).catch(() => null) : null,
           scanStatus: m.scanStatus,
           createdAt: m.createdAt,
         })),

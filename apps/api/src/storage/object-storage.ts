@@ -7,6 +7,8 @@ import { ApiError } from '../common/api-error';
  */
 export abstract class ObjectStorage {
   abstract put(key: string, body: Buffer, contentType: string): Promise<void>;
+  /** Reads an object back (background jobs: virus scan, thumbnails). */
+  abstract get(key: string): Promise<Buffer>;
   abstract delete(key: string): Promise<void>;
   /** Time-limited GET URL for a private object. */
   abstract signedUrl(key: string, ttlSeconds: number): Promise<string>;
@@ -15,6 +17,9 @@ export abstract class ObjectStorage {
 /** STORAGE_DRIVER=disabled: uploads fail politely (503) and nothing else breaks. */
 export class DisabledObjectStorage extends ObjectStorage {
   put(): Promise<void> {
+    return Promise.reject(new ApiError('MEDIA_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE));
+  }
+  get(): Promise<Buffer> {
     return Promise.reject(new ApiError('MEDIA_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE));
   }
   delete(): Promise<void> {
@@ -34,6 +39,10 @@ export class InMemoryObjectStorage extends ObjectStorage {
     if (this.failPuts) return Promise.reject(new Error('storage down'));
     this.objects.set(key, { body: Buffer.from(body), contentType });
     return Promise.resolve();
+  }
+  get(key: string): Promise<Buffer> {
+    const o = this.objects.get(key);
+    return o ? Promise.resolve(Buffer.from(o.body)) : Promise.reject(new Error(`no such object ${key}`));
   }
   delete(key: string): Promise<void> {
     this.objects.delete(key);

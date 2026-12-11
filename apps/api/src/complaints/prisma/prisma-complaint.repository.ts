@@ -101,6 +101,9 @@ function isUniqueViolation(err: unknown): boolean {
   return err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
 }
 
+/** Processing bookkeeping (K-081) is not part of the complaint view. */
+const MEDIA_OMIT = { updatedAt: true, scanAttempts: true, scannedAt: true } as const;
+
 @Injectable()
 export class PrismaComplaintRepository extends ComplaintRepository {
   constructor(private readonly prisma: PrismaService) {
@@ -394,11 +397,11 @@ export class PrismaComplaintRepository extends ComplaintRepository {
   }
 
   async addMedia(
-    data: Omit<ComplaintMediaRecord, 'id' | 'scanStatus' | 'createdAt'>,
+    data: Omit<ComplaintMediaRecord, 'id' | 'scanStatus' | 'createdAt' | 'thumbKey'>,
     event: NewComplaintEvent | null,
   ): Promise<ComplaintMediaRecord> {
     return this.prisma.$transaction(async (tx) => {
-      const row = await tx.complaintMedia.create({ data, omit: { thumbKey: true, updatedAt: true } });
+      const row = await tx.complaintMedia.create({ data, omit: MEDIA_OMIT });
       if (event) await tx.complaintEvent.create({ data: { complaintId: data.complaintId, ...eventData(event) } });
       return row;
     });
@@ -407,7 +410,7 @@ export class PrismaComplaintRepository extends ComplaintRepository {
   listMedia(complaintId: string): Promise<ComplaintMediaRecord[]> {
     return this.prisma.complaintMedia.findMany({
       where: { complaintId },
-      omit: { thumbKey: true, updatedAt: true },
+      omit: MEDIA_OMIT,
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
   }

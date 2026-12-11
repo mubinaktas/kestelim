@@ -37,6 +37,12 @@ export class S3ObjectStorage extends ObjectStorage {
     );
   }
 
+  async get(key: string): Promise<Buffer> {
+    const res = await this.client.send(new GetObjectCommand({ Bucket: this.config.bucket, Key: key }));
+    if (!res.Body) throw new Error(`empty object ${key}`);
+    return Buffer.from(await res.Body.transformToByteArray());
+  }
+
   async delete(key: string): Promise<void> {
     await this.client.send(new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }));
   }

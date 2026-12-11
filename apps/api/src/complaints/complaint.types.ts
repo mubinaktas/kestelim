@@ -126,13 +126,15 @@ export interface NewComplaintEvent {
 }
 
 export type ComplaintMediaKind = 'CITIZEN' | 'BEFORE' | 'AFTER';
-export type MediaScanStatus = 'PENDING' | 'CLEAN' | 'INFECTED' | 'FAILED';
+export type MediaScanStatus = 'PENDING' | 'CLEAN' | 'INFECTED' | 'FAILED' | 'UNSCANNED';
 
 export interface ComplaintMediaRecord {
   id: string;
   complaintId: string;
   kind: ComplaintMediaKind;
   fileKey: string;
+  /** JPEG thumbnail written by the media job (K-081); null until processed or for WebP. */
+  thumbKey: string | null;
   mime: string;
   size: number;
   width: number | null;

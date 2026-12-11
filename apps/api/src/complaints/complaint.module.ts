@@ -16,6 +16,13 @@ import { ReplyTemplateService } from './reply-template.service';
 import { ComplaintService } from './complaint.service';
 import { PrismaComplaintRepository, PrismaReplyTemplateRepository } from './prisma/prisma-complaint.repository';
 
+import { ConfigService } from '@nestjs/config';
+import { AlertNotifier, LogAlertNotifier } from '../common/alert-notifier';
+import type { Env } from '../config/env';
+import { MediaProcessingService } from './media/media-processing.service';
+import { MediaScanRepository, PrismaMediaScanRepository } from './media/media-scan.repository';
+import { ClamdVirusScanner, NoVirusScanner, VirusScanner } from './media/virus-scanner';
+
 @Module({
   controllers: [ComplaintController, ComplaintAdminController, ReplyTemplateController, ComplaintReportController],
   providers: [
@@ -31,6 +38,22 @@ import { PrismaComplaintRepository, PrismaReplyTemplateRepository } from './pris
     ComplaintSlaService,
     ComplaintJobs,
     ComplaintReportService,
+    { provide: MediaScanRepository, useClass: PrismaMediaScanRepository },
+    {
+      provide: VirusScanner,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>): VirusScanner => {
+        const host = config.get('CLAMAV_HOST', { infer: true });
+        if (!host) return new NoVirusScanner();
+        return new ClamdVirusScanner({
+          host,
+          port: config.get('CLAMAV_PORT', { infer: true }),
+          timeoutMs: config.get('CLAMAV_TIMEOUT_MS', { infer: true }),
+        });
+      },
+    },
+    { provide: AlertNotifier, useClass: LogAlertNotifier },
+    MediaProcessingService,
   ],
   exports: [ComplaintService, ComplaintAdminService, ComplaintSlaService, ComplaintRepository, ComplaintNotifier],
 })
