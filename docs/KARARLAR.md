@@ -52,6 +52,7 @@
 | K-048 | 2026-12-07 | Vatandaş adına şikayet girişi (telefon / yüz yüze), hesap açılmaz | 🟡 |
 | K-049 | 2026-12-08 | KVKK × şikayet: dışa aktarmada şikayetler; anonimleştirmede kayıt kalır, kişi bağı ve kendi yazdıkları silinir | 🟡 |
 | K-035 | 2026-12-08 | Panel gösterge özeti: "bugün" anlık görüntüsü, birim kapsamlı; uzun dönem istatistik şikayet raporlarında | ✅ |
+| K-038 | 2026-12-08 | Randevu raporları: haftalık (Pzt–Paz) / aylık, slot gününe göre sayım, yalnız toplamlar; bağımlılıksız XLSX | 🟡 |
 | K-050 | 2026-12-08 | Eczane verisinde elle düzeltme: kaynak verisi kaynağındır, personel nöbeti devralır | ✅ |
 | K-051 | 2026-12-08 | Yerel bilgi uçları: pazar takvimi kuralları, duyuru sırası ve mahalle süzmesi | 🟡 |
 | K-052 | 2026-12-08 | Ana sayfa özeti tek istekte; bölüm bozulursa diğerleri gelir; en yakın eczane telefonda sıralanır | ✅ |
@@ -336,6 +337,14 @@ KVKK §10.1 (bildirim isteğe bağlı rıza): duyuru, kesinti, etkinlik, pazar g
 - Giriş yöntemleri `AuthProvider` arayüzüyle soyutlandı: yöntem yalnızca kişiyi doğrular ve `VerifiedIdentity` döner; hesap, oturum, jeton, KVKK onayı yönteme bağlı değildir. Bugünkü SMS OTP girişi `SmsOtpAuthProvider` üzerinden geçer (davranış ve uçlar değişmedi).
 - e-Devlet **uygulanmadı** (kurum başvurusu ve protokol gerekir). Plan `docs/EDEVLET.md`'de: sistem tarayıcısında PKCE'li yönlendirme (WebView yok), TC kimlik no yalnız bellekte, saklanan tek değer anahtarlı özet (HMAC, düz SHA-256 değil), mevcut SMS hesabına profilden bağlama, e-Devlet her zaman isteğe bağlı.
 - `TODO(VERİ)`: belediyenin başvurusu ve resmî entegrasyon belgesi.
+
+### K-038 — Randevu ve kütüphane kullanım raporları (§8.1) 🟡
+- **Dönem:** `period=week` (İstanbul saatiyle Pazartesi–Pazar) ya da `month` (takvim ayı), `date` dönemi seçer; ya da açık `from`–`to` (en çok 366 gün). Randevu, **slotunun günü**ne sayılır (alındığı güne değil); Pazar 23:30 o haftadadır.
+- **Göstergeler:** durum dağılımı (bekleyen, gerçekleşen, gelmedi, vatandaş/birim iptali), kanal (uygulama / telefonla / yüz yüze — telefonla yolun kullanımı da görünür, §9), açılan kontenjan (yalnız `OPEN` slotlar), **doluluk** = (bekleyen + gerçekleşen + gelmedi) / açılan kontenjan, **gelmeme oranı** = gelmedi / (gerçekleşen + gelmedi), gün gün döküm, saat bazında yoğunluk (iptaller hariç), birim ve hizmet tabloları; kütüphane için rezervasyon, giriş yapılan, serbest bırakılan (gelmedi), gelmeme oranı, kullanılan saat (§6.3.1 "belediyeye sunulabilir veri").
+- **Kişisel veri yok:** yalnızca toplamlar; ad, telefon, not çıkmaz (testli). Dışa aktarmalar denetim kaydına yazılır.
+- **Kapsam:** `UNIT_MANAGER` ve `LIBRARY_STAFF` kendi birimleri, `ADMIN`/`SUPER_ADMIN` tümü; kapsam dışı `unitId` 404. `STAFF` ve `CONTENT_EDITOR` rapor görmez.
+- **Biçimler:** JSON özet (panel grafikleri), CSV (hizmet tablosu; şikayet raporuyla aynı Excel-Türkçe biçimi: BOM, `;`), XLSX (Özet, Birimler, Hizmetler, Günler, Saatler, Kütüphane sayfaları). XLSX **bağımlılıksız** küçük bir yazıcıyla üretilir (Node `zlib`; metinler satır içi dize — formül olarak çalışamaz; openpyxl ile açıldığı doğrulandı). Gerekçe: tek ihtiyaç tablo yazmak; büyük bir kütüphane tedarik zinciri ve lisans yükü getirir.
+- **Henüz yok:** PDF ve otomatik haftalık e-posta (kuyruk altyapısı K-054 ve e-posta sağlayıcısı gerekli), etkinlik katılım raporu, panel ekranı.
 
 ### K-050 — Eczane verisinde elle düzeltme ✅
 Panel uçları `/api/v1/admin/pharmacies` ve `/api/v1/admin/pharmacy-shifts`; `@StaffAuth(['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'])`

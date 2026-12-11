@@ -1,0 +1,32 @@
+/** Turkish labels of the appointment report exports (CLAUDE.md §0.7: texts in one place). */
+export const REPORT_TR = {
+  sheets: { summary: 'Özet', units: 'Birimler', services: 'Hizmetler', days: 'Günler', hours: 'Saatler', library: 'Kütüphane' },
+  summary: {
+    header: ['Gösterge', 'Değer'],
+    period: 'Dönem',
+    generatedAt: 'Oluşturulma',
+    total: 'Toplam randevu',
+    booked: 'Bekleyen (gelecek)',
+    completed: 'Gerçekleşen',
+    noShow: 'Gelmedi',
+    cancelledByUser: 'Vatandaş iptal etti',
+    cancelledByUnit: 'Birim iptal etti',
+    offeredCapacity: 'Açılan kontenjan',
+    utilizationPct: 'Doluluk (%)',
+    noShowRatePct: 'Gelmeme oranı (%)',
+    channelApp: 'Uygulamadan',
+    channelPhone: 'Telefonla (personel girişi)',
+    channelWalkIn: 'Yüz yüze (personel girişi)',
+  },
+  counts: ['Toplam', 'Bekleyen', 'Gerçekleşen', 'Gelmedi', 'Vatandaş iptali', 'Birim iptali', 'Açılan kontenjan', 'Doluluk (%)', 'Gelmeme oranı (%)'],
+  unit: 'Birim',
+  service: 'Hizmet',
+  date: 'Tarih',
+  hour: 'Saat',
+  dayCols: ['Toplam', 'Gerçekleşen', 'Gelmedi', 'İptal'],
+  hourCols: ['Randevu', 'Kütüphane rezervasyonu'],
+  library: {
+    header: ['Kütüphane', 'Rezervasyon', 'Giriş yapılan', 'Gelmedi (serbest bırakıldı)', 'İptal', 'Bekleyen', 'Gelmeme oranı (%)', 'Kullanılan saat'],
+  },
+  filename: (kind: 'csv' | 'xlsx', from: string, to: string) => `kestelim-randevu-raporu-${from}_${to}.${kind}`,
+} as const;
