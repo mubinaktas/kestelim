@@ -6,6 +6,9 @@ import app.kestelim.data.appointment.AppointmentApi
 import app.kestelim.data.appointment.AppointmentRepository
 import app.kestelim.data.appointment.NetworkAppointmentRepository
 import app.kestelim.data.auth.AuthRepository
+import app.kestelim.data.library.LibraryApi
+import app.kestelim.data.library.LibraryRepository
+import app.kestelim.data.library.NetworkLibraryRepository
 import app.kestelim.data.complaint.ComplaintApi
 import app.kestelim.core.photo.BlobStore
 import app.kestelim.data.complaint.ComplaintOutbox
@@ -95,8 +98,12 @@ class AppContainer(
     val complaintRepository: ComplaintRepository =
         NetworkComplaintRepository(ComplaintApi(httpClient, authorizedClient), complaintOutbox, cache, clock)
 
-    val appointmentRepository: AppointmentRepository =
-        NetworkAppointmentRepository(AppointmentApi(httpClient, authorizedClient))
+    private val appointmentApi = AppointmentApi(httpClient, authorizedClient)
+
+    val appointmentRepository: AppointmentRepository = NetworkAppointmentRepository(appointmentApi)
+
+    val libraryRepository: LibraryRepository =
+        NetworkLibraryRepository(LibraryApi(httpClient, authorizedClient), appointmentApi, cache, clock)
 }
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer is not provided") }
