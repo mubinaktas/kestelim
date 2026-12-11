@@ -12,6 +12,12 @@ interface ProfileRepository {
 
     /** On success the local session is cleared too: the server has ended every session (K-028). */
     suspend fun deleteAccount(): ApiResult<Unit>
+
+    /**
+     * "Tüm cihazlardan çıkış" (CLAUDE.md §5.3, K-034). Only the server call: the caller then runs
+     * [app.kestelim.data.auth.AuthRepository.logout] so this device is cleaned up like a normal logout.
+     */
+    suspend fun logoutAllDevices(): ApiResult<Unit>
 }
 
 class NetworkProfileRepository(
@@ -44,4 +50,6 @@ class NetworkProfileRepository(
         if (result is ApiResult.Success) tokenStore.clear()
         return result
     }
+
+    override suspend fun logoutAllDevices(): ApiResult<Unit> = apiCall { api.logoutAllDevices() }
 }

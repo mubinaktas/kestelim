@@ -42,6 +42,11 @@ data class ProfileUiState(
     val isDeleting: Boolean = false,
     val deleteError: ApiError? = null,
     val deleted: Boolean = false,
+    // "Tüm cihazlardan çıkış" (K-034)
+    val confirmLogoutAll: Boolean = false,
+    val isLoggingOutAll: Boolean = false,
+    val logoutAllError: ApiError? = null,
+    val loggedOutEverywhere: Boolean = false,
 ) {
     val needsKvkk: Boolean get() = profile?.kvkk?.consentRequired == true
 
@@ -71,11 +76,13 @@ class ProfileViewModel(
         viewModelScope.launch {
             tokenStore.isLoggedIn.collect { loggedIn ->
                 if (loggedIn) {
-                    _state.update { it.copy(loggedIn = true, deleted = false) }
+                    _state.update { it.copy(loggedIn = true, deleted = false, loggedOutEverywhere = false) }
                     load()
                 } else {
                     // Logged out here, on another screen, or the session ended on the server.
-                    _state.update { ProfileUiState(loggedIn = false, deleted = it.deleted) }
+                    _state.update {
+                        ProfileUiState(loggedIn = false, deleted = it.deleted, loggedOutEverywhere = it.loggedOutEverywhere)
+                    }
                 }
             }
         }
@@ -152,6 +159,26 @@ class ProfileViewModel(
         viewModelScope.launch { authRepository.logout() }
     }
 
+    fun askLogoutAll() = _state.update { it.copy(confirmLogoutAll = true, logoutAllError = null) }
+
+    fun cancelLogoutAll() = _state.update { it.copy(confirmLogoutAll = false) }
+
+    fun confirmLogoutAll() {
+        if (_state.value.isLoggingOutAll) return
+        _state.update { it.copy(isLoggingOutAll = true, logoutAllError = null) }
+        viewModelScope.launch {
+            when (val r = repository.logoutAllDevices()) {
+                is ApiResult.Success -> {
+                    _state.update { it.copy(isLoggingOutAll = false, confirmLogoutAll = false, loggedOutEverywhere = true) }
+                    // Same local cleanup as a normal logout (tokens + offline complaint queue).
+                    authRepository.logout()
+                }
+                // This device stays signed in: nothing was revoked, the user can retry.
+                is ApiResult.Failure -> _state.update { it.copy(isLoggingOutAll = false, logoutAllError = r.error) }
+            }
+        }
+    }
+
     fun askDelete() = _state.update { it.copy(confirmDelete = true, deleteError = null) }
 
     fun cancelDelete() = _state.update { it.copy(confirmDelete = false) }
@@ -162,7 +189,11 @@ class ProfileViewModel(
         viewModelScope.launch {
             when (val r = repository.deleteAccount()) {
                 // Tokens are cleared by the repository; the isLoggedIn collector resets the rest.
-                is ApiResult.Success -> _state.update { it.copy(isDeleting = false, confirmDelete = false, deleted = true) }
+                is ApiResult.Success -> {
+                    _state.update { it.copy(isDeleting = false, confirmDelete = false, deleted = true) }
+                    // Tokens are already gone; this still runs the local cleanup (offline complaint queue).
+                    authRepository.logout()
+                }
                 is ApiResult.Failure -> _state.update { it.copy(isDeleting = false, deleteError = r.error) }
             }
         }

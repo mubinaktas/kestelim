@@ -45,6 +45,14 @@ class ProfileApi(private val client: AuthorizedClient) {
         setBody(body)
     }.body()
 
+    /** K-034: revokes every citizen refresh token of the caller (204). */
+    suspend fun logoutAllDevices() {
+        client.request {
+            method = HttpMethod.Post
+            url("api/v1/auth/logout-all")
+        }
+    }
+
     suspend fun deleteAccount() {
         client.request {
             method = HttpMethod.Delete

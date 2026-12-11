@@ -37,6 +37,8 @@ private class FakeProfileRepository(private val tokens: SecureTokenStore) : Prof
     var consentResult: ApiResult<ProfileDto>? = null
     var notificationsFail = false
     var deleteFails = false
+    var logoutAllFails = false
+    var logoutAllCalls = 0
     val updates = mutableListOf<Pair<String, String?>>()
 
     override suspend fun me(): ApiResult<ProfileDto> = ApiResult.Success(current)
@@ -54,6 +56,10 @@ private class FakeProfileRepository(private val tokens: SecureTokenStore) : Prof
         if (deleteFails) return ApiResult.Failure(ApiError(ApiError.Kind.NETWORK))
         tokens.clear()
         return ApiResult.Success(Unit)
+    }
+    override suspend fun logoutAllDevices(): ApiResult<Unit> {
+        logoutAllCalls++
+        return if (logoutAllFails) ApiResult.Failure(ApiError(ApiError.Kind.NETWORK)) else ApiResult.Success(Unit)
     }
 }
 
@@ -189,5 +195,56 @@ class ProfileViewModelTest {
         assertTrue(vm.state.value.loggedIn)
         assertTrue(vm.state.value.confirmDelete)
         assertEquals(ApiError.Kind.NETWORK, vm.state.value.deleteError?.kind)
+    }
+
+    @Test
+    fun logoutAllNeedsConfirmationThenEndsTheLocalSessionToo() = runTest {
+        val vm = loggedInVm()
+        vm.askLogoutAll()
+        assertTrue(vm.state.value.confirmLogoutAll)
+        assertEquals(0, repo.logoutAllCalls)
+
+        vm.confirmLogoutAll()
+
+        assertEquals(1, repo.logoutAllCalls)
+        assertFalse(vm.state.value.loggedIn)
+        assertTrue(vm.state.value.loggedOutEverywhere)
+        assertFalse(vm.state.value.deleted)
+    }
+
+    @Test
+    fun cancelledLogoutAllDoesNothing() = runTest {
+        val vm = loggedInVm()
+        vm.askLogoutAll()
+        vm.cancelLogoutAll()
+
+        assertFalse(vm.state.value.confirmLogoutAll)
+        assertEquals(0, repo.logoutAllCalls)
+        assertTrue(vm.state.value.loggedIn)
+    }
+
+    @Test
+    fun failedLogoutAllKeepsThisDeviceSignedInAndExplains() = runTest {
+        repo.logoutAllFails = true
+        val vm = loggedInVm()
+        vm.askLogoutAll()
+
+        vm.confirmLogoutAll()
+
+        assertTrue(vm.state.value.loggedIn)
+        assertTrue(vm.state.value.confirmLogoutAll)
+        assertEquals(ApiError.Kind.NETWORK, vm.state.value.logoutAllError?.kind)
+    }
+
+    @Test
+    fun loggingInAgainClearsTheLoggedOutEverywhereBanner() = runTest {
+        val vm = loggedInVm()
+        vm.askLogoutAll()
+        vm.confirmLogoutAll()
+
+        tokens.save(StoredTokens("a2", "r2"))
+
+        assertTrue(vm.state.value.loggedIn)
+        assertFalse(vm.state.value.loggedOutEverywhere)
     }
 }

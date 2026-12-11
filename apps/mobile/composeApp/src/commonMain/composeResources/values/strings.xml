@@ -72,6 +72,11 @@
     <string name="notif_emergency">Acil durum ve afet uyarıları</string>
     <string name="notif_emergency_note">Acil durum ve afet uyarıları güvenliğiniz için kapatılamaz.</string>
     <string name="profile_logout">Çıkış yap</string>
+    <string name="profile_logout_all">Tüm cihazlardan çıkış yap</string>
+    <string name="profile_logout_all_dialog_title">Tüm cihazlardan çıkılsın mı?</string>
+    <string name="profile_logout_all_dialog_body">Bu telefon dahil, hesabınızın açık olduğu bütün cihazlarda oturum kapanır. Hesabınız ve bilgileriniz silinmez; telefon numaranızla yeniden giriş yapabilirsiniz. Başka cihazlarda oturumun kapanması 15 dakikayı bulabilir.</string>
+    <string name="profile_logout_all_confirm">Evet, hepsinden çık</string>
+    <string name="profile_logout_all_done">Tüm cihazlardaki oturumlarınız kapatıldı.</string>
     <string name="independent_app_notice">KESTELİM bağımsız bir hemşehri uygulamasıdır; Kestel Belediyesi’nin resmî uygulaması değildir.</string>
 
     <!-- Login -->

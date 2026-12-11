@@ -62,7 +62,7 @@
 | K-060 | 2026-12-08 | Mobil çevrimdışı önbellek: herkese açık listeler için JSON (Room Faz 2-3'te) | 🟡 |
 | K-061 | 2026-12-08 | Mobil saat dilimi: kotlinx-datetime + Android desugaring | ✅ |
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
-| K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
+| K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik (K-034 + K-093 ile kapandı) | ✅ |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
 | K-070 | 2026-12-08 | Panel oturumu: jetonlar yalnızca panel sunucusunda (httpOnly çerez + `/bff/*`), CSRF, tek seferde yenileme | ✅ |
 | K-071 | 2026-12-08 | Panel iskeleti: rol bazlı menü API rol listeleriyle aynı, `/bff/api` yalnızca `/admin/*` (oturum uçları hariç) | ✅ |
@@ -70,6 +70,7 @@
 | K-073 | 2026-12-08 | Panel nöbetçi eczane düzeltme ekranı: gün bazlı nöbet listesi, saatler Türkiye saatiyle, kaynak kayıtları salt okunur | ✅ |
 | K-074 | 2026-12-08 | Panel randevu masası: günlük liste, okuyucuyla/kodla check-in, gelmedi, birim iptali, telefonla randevu (Idempotency-Key) | ✅ |
 | K-075 | 2026-12-11 | Panel randevu ayarları: birim (yönetici), hizmet + kurallar, haftalık plan editörü, saatleri aç, onaylı kapanış | ✅ |
+| K-093 | 2026-12-11 | Mobil "Tüm cihazlardan çıkış": onaylı düğme, başarıda normal çıkış temizliği, hatada bu cihaz açık kalır | ✅ |
 
 ---
 
@@ -932,3 +933,14 @@ MANAGERS listesi). STAFF yalnızca günlük listeyi görür; ayarlar bağlantıs
   kapanış görünmüyor; tek hizmet için admin GET yok (birimin listesi süzülüyor); hizmet adı çakışması `UNIT_NAME_TAKEN` döndürüyor
   (panel "Bu ad zaten kullanılıyor" diyor); birim/hizmet yanıt şemaları OpenAPI'de yok (K-072 notu).
 
+
+### K-093 — Mobil "Tüm cihazlardan çıkış" ✅
+CLAUDE.md §5.3; K-063'teki eksik, API'de K-034 (`POST /api/v1/auth/logout-all`, `feat/logout-all-devices`) ile kapandı.
+- Profil > Hesap bölümünde "Tüm cihazlardan çıkış yap" düğmesi, **onay penceresiyle** (CLAUDE.md §9: geri alınması zahmetli işlemlerde onay).
+  Pencere hesabın silinmediğini ve diğer cihazlarda kapanmanın 15 dakikayı bulabileceğini söyler (erişim jetonu ömrü, K-034).
+- Sunucu 204 dönerse bu cihazda **normal çıkışla aynı temizlik** yapılır (`AuthRepository.logout`: jetonlar + şikayet giden kutusu, K-064)
+  ve giriş ekranında "Tüm cihazlardaki oturumlarınız kapatıldı" bilgisi gösterilir.
+- Sunucu çağrısı başarısızsa **bu cihaz açık kalır** ve hata pencerede gösterilir: hiçbir şey iptal edilmediği hâlde kullanıcıyı
+  "çıktım" sanısına düşürmemek için yerel çıkış yapılmaz; kullanıcı tekrar dener ya da normal "Çıkış yap"ı kullanır.
+- Aynı dilimde: "Hesabımı sil" başarılı olunca da `AuthRepository.logout` çağrılır; önceden yalnızca jetonlar siliniyor, şikayet giden
+  kutusu (kişisel veri içerebilir) cihazda kalıyordu.
