@@ -20,7 +20,7 @@ describeDb('OpenAPI response schemas the panel relies on', () => {
     await db?.drop();
   });
 
-  function schemaOf(path: string, method: 'get' | 'post' | 'put' | 'patch', status: string): unknown {
+  function schemaOf(path: string, method: 'get' | 'post' | 'put' | 'patch' | 'delete', status: string): unknown {
     const op = doc.paths[path]?.[method] as { responses?: Record<string, { content?: Record<string, { schema?: unknown }> }> } | undefined;
     return op?.responses?.[status]?.content?.['application/json']?.schema;
   }
@@ -35,6 +35,9 @@ describeDb('OpenAPI response schemas the panel relies on', () => {
     ['/api/v1/admin/units', 'get', '200', { type: 'array', items: { $ref: '#/components/schemas/AdminUnitDto' } }],
     ['/api/v1/admin/units/{unitId}/services', 'get', '200', { type: 'array', items: { $ref: '#/components/schemas/AdminServiceDto' } }],
     ['/api/v1/admin/units/{unitId}/appointments', 'get', '200', { type: 'array', items: { $ref: '#/components/schemas/DayListItemDto' } }],
+    ['/api/v1/admin/services/{id}', 'get', '200', { $ref: '#/components/schemas/AdminServiceDto' }],
+    ['/api/v1/admin/units/{unitId}/slot-exceptions', 'get', '200', { type: 'array', items: { $ref: '#/components/schemas/SlotExceptionViewDto' } }],
+    ['/api/v1/admin/slot-exceptions/{id}', 'delete', '200', { $ref: '#/components/schemas/SlotExceptionDeletedDto' }],
     ['/api/v1/admin/services/{id}/templates', 'put', '200', { type: 'array', items: { $ref: '#/components/schemas/SlotTemplateViewDto' } }],
   ] as const)('%s %s → %s', (path, method, status, expected) => {
     expect(schemaOf(path, method, status)).toEqual(expected);

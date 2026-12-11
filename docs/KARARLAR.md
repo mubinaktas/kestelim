@@ -742,3 +742,12 @@ Panel ajanının notları (K-070, K-072, K-074) üzerine:
   Express sağdan ilk güvenilmeyen adresi alır; istemcinin uydurduğu `X-Forwarded-For` en solda kalır, işe yaramaz. Bu IP
   OTP ve personel girişi hız sınırlarına ve denetim kaydına gider. Ayrı, imzalı bir "istemci IP" başlığı gerekmedi.
   `TODO`: barındırma seçilince gerçek ağ aralıkları `.env`'e yazılmalı.
+
+### K-109 — Panel randevu yönetimi için eksik uçlar (panel K-075) ✅
+- `GET /admin/services/{id}` (masa rolleri): hizmet + haftalık şablonlar; başka birimin hizmeti 404.
+- `GET /admin/units/{unitId}/slot-exceptions?from=&to=` (masa rolleri, birim kapsamı guard'da): kapanışlar; varsayılan "şu andan sonra".
+- `DELETE /admin/slot-exceptions/{id}` (birim müdürü, yönetici; denetim kaydı `SLOT_EXCEPTION_DELETED`): kapanış kalkar, **gelecekteki**
+  slotlar yeniden açılır; başka bir kapanışın hâlâ kapsadığı slotlar kapalı kalır. Kapanışın iptal ettiği randevular **iptal
+  kalır**: vatandaşa iptal bildirimi gitti; sessizce geri açmak daha kafa karıştırıcı olur, isteyen yeniden randevu alır.
+- Hizmet adı çakışması artık `SERVICE_NAME_TAKEN` (409); birim adı çakışması `UNIT_NAME_TAKEN` olarak kalır.
+- Birim/hizmet yanıt şemaları K-103'te eklenmişti; bu dal onun üstüne kurulu, `openapi.json` yeniden üretildi.

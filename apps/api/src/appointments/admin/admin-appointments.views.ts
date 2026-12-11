@@ -75,3 +75,19 @@ export class DayListItemDto {
   @ApiProperty({ nullable: true, type: String }) note!: string | null;
   @ApiProperty({ nullable: true, type: String, format: 'date-time' }) completedAt!: string | null;
 }
+
+export class SlotExceptionViewDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty({ format: 'uuid' }) unitId!: string;
+  @ApiProperty({ nullable: true, type: String, format: 'uuid', description: 'null = the whole unit' }) serviceId!: string | null;
+  @ApiProperty({ format: 'date-time' }) startsAt!: string;
+  @ApiProperty({ format: 'date-time' }) endsAt!: string;
+  @ApiProperty() reason!: string;
+  @ApiProperty({ nullable: true, type: String, format: 'uuid' }) createdById!: string | null;
+  @ApiProperty({ format: 'date-time' }) createdAt!: string;
+}
+
+export class SlotExceptionDeletedDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty({ description: 'Future slots opened again (cancelled bookings stay cancelled)' }) reopenedSlots!: number;
+}

@@ -57,6 +57,12 @@ export class AdminCatalogService {
     return this.prisma.service.findMany({ where: { unitId }, orderBy: { name: 'asc' }, include: { templates: true } });
   }
 
+  /** One service with its weekly templates (panel edit form, K-075). Other units' services are 404. */
+  async getService(p: Principal, serviceId: string) {
+    await this.mustService(p, serviceId);
+    return this.prisma.service.findUniqueOrThrow({ where: { id: serviceId }, include: { templates: { orderBy: [{ weekday: 'asc' }, { startMinute: 'asc' }] } } });
+  }
+
   async createService(p: Principal, unitId: string, dto: CreateServiceDto) {
     assertUnitAccess(p, unitId);
     await this.mustUnit(unitId);
@@ -73,6 +79,7 @@ export class AdminCatalogService {
           bookingRules: dto.bookingRules ?? {},
         },
       }),
+      'SERVICE_NAME_TAKEN',
     );
   }
 
@@ -84,6 +91,7 @@ export class AdminCatalogService {
         where: { id: serviceId },
         data: { ...dto, ...(dto.bookingRules ? { bookingRules: dto.bookingRules } : {}) },
       }),
+      'SERVICE_NAME_TAKEN',
     );
   }
 
@@ -138,12 +146,12 @@ export class AdminCatalogService {
     if (!(await this.prisma.unit.count({ where: { id: unitId } }))) throw new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
   }
 
-  private async uniqueName<T>(fn: () => Promise<T>): Promise<T> {
+  private async uniqueName<T>(fn: () => Promise<T>, code: 'UNIT_NAME_TAKEN' | 'SERVICE_NAME_TAKEN' = 'UNIT_NAME_TAKEN'): Promise<T> {
     try {
       return await fn();
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-        throw new ApiError('UNIT_NAME_TAKEN', HttpStatus.CONFLICT);
+        throw new ApiError(code, HttpStatus.CONFLICT);
       }
       throw err;
     }

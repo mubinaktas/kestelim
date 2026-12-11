@@ -120,3 +120,8 @@ export class PhoneBookingDto {
   @ApiProperty() @IsUUID() slotId!: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500) note?: string;
 }
+
+export class ExceptionRangeQueryDto {
+  @ApiPropertyOptional({ example: '2026-12-01T00:00:00.000Z' }) @IsOptional() @IsDateString() from?: string;
+  @ApiPropertyOptional({ example: '2027-01-01T00:00:00.000Z' }) @IsOptional() @IsDateString() to?: string;
+}

@@ -2366,6 +2366,46 @@
       }
     },
     "/api/v1/admin/services/{id}": {
+      "get": {
+        "operationId": "AdminAppointmentsController_service",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminServiceDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One service with its weekly templates (other units: 404)",
+        "tags": [
+          "admin-appointments"
+        ]
+      },
       "patch": {
         "operationId": "AdminAppointmentsController_updateService",
         "parameters": [
@@ -2695,6 +2735,111 @@
           }
         ],
         "summary": "Close a period: slots closed, bookings cancelled, citizens notified",
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/units/{unitId}/slot-exceptions": {
+      "get": {
+        "operationId": "AdminAppointmentsController_exceptions",
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2027-01-01T00:00:00.000Z",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SlotExceptionViewDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Closures overlapping [from, to); default from now on",
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/api/v1/admin/slot-exceptions/{id}": {
+      "delete": {
+        "operationId": "AdminAppointmentsController_deleteException",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlotExceptionDeletedDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lift a closure: future slots reopen unless another closure covers them; cancelled bookings stay cancelled",
         "tags": [
           "admin-appointments"
         ]
@@ -7574,6 +7719,72 @@
           "startsAt",
           "endsAt",
           "reason"
+        ]
+      },
+      "SlotExceptionViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "null = the whole unit"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "createdById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "serviceId",
+          "startsAt",
+          "endsAt",
+          "reason",
+          "createdById",
+          "createdAt"
+        ]
+      },
+      "SlotExceptionDeletedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reopenedSlots": {
+            "type": "number",
+            "description": "Future slots opened again (cancelled bookings stay cancelled)"
+          }
+        },
+        "required": [
+          "id",
+          "reopenedSlots"
         ]
       },
       "PhoneBookingDto": {
