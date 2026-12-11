@@ -64,6 +64,8 @@ const PENDING_PUBLIC_ROUTES = [
   // feat/library-events (K-037): event listing and detail, like the rest of /library.
   'GET /library/units/:unitId/events',
   'GET /library/events/:id',
+  // feat/library-rules-public (K-108): booking rules summary, no personal data.
+  'GET /library/units/:unitId/rules',
 ];
 
 /** Staff routes open to every staff role: the caller's own panel account. */
