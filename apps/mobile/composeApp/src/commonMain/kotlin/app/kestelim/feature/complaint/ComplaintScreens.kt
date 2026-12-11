@@ -30,6 +30,7 @@ import app.kestelim.resources.complaint_photos_title
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -64,7 +65,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -124,6 +124,7 @@ import app.kestelim.ui.components.SectionHeader
 import app.kestelim.ui.components.StatusBadge
 import app.kestelim.ui.components.StatusTone
 import app.kestelim.ui.components.apiErrorMessage
+import app.kestelim.ui.security.SensitiveScreen
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
@@ -196,6 +197,8 @@ fun ComplaintFormScreen(
     onOpenProfile: () -> Unit,
     onCallAlternative: (() -> Unit)?,
 ) {
+    // Personal data / one-time code on screen: no screenshots, hidden in the app switcher (K-094).
+    SensitiveScreen()
     val state by viewModel.state.collectAsStateWithLifecycle()
     ScreenScaffold(title = stringResource(Res.string.complaint_form_title), onBack = onBack) { padding ->
         Column(
