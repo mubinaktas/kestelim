@@ -47,6 +47,7 @@
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
+| K-096 | 2026-12-11 | Ana ekran widget'ı: Android Glance; karar ve metin ortak kodda, anlık görüntü JSON; iOS yalnızca veri katmanı | 🟡 |
 
 ---
 
@@ -521,3 +522,18 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-096 — Ana ekran widget'ı: bugünkü nöbetçi eczane + semt pazarı 🟡
+CLAUDE.md §6.5 ("ana ekran widget'ı"), §6.6.
+- **Veri:** ayrı uç yok; `GET /home` özeti (`HomeRepository.summary()`) kullanılır. O zaten çevrimdışı kopyaya düşer (K-060), widget da
+  internetsiz son bilgiyi gösterir. Sonuç `TodayWidgetSnapshot` olarak (düz JSON) saklanır; hiçbir şey yüklenemezse son anlık görüntü.
+- **Karar çizim anında verilir** (`TodayWidgetModel.of`): widget saatlerce sonra çizilebilir. Biten nöbet (bitiş anı hariç, 09:00'da düşer)
+  gösterilmez; gece yarısından sonra nöbet sürer ama dünkü pazar "bugün" diye gösterilmez ("Pazar bilgisi yok"). "Takvim henüz eklenmedi"
+  ile "Bugün pazar yok" ayrı kalır (K-051). Eczane verisi 24 saatten eskiyse ya da sunucu eski diyorsa sarı uyarı **metinle** yazılır.
+  En çok 2 eczane (ana sayfayla aynı, §6.2). İptal edilen pazar "İPTAL" yazısıyla.
+- **Metinler** ortak kaynaklarda (`widget_*`); platform widget'ı yalnızca çizer. Android: Jetpack Glance 1.1.1 (Apache-2.0),
+  3 saatte bir güncellenir (`updatePeriodMillis`; veri günde birkaç kez değişir, §11), dokununca uygulama açılır.
+- **iOS:** yalnızca ortak veri katmanı (anlık görüntü + karar + metin). WidgetKit eklentisi ayrı süreçtir; App Group gerekir →
+  Apple Developer ekibi ister (`TODO(VERİ)`, K-022). Swift widget `widget.today.v1` anahtarındaki JSON'u okuyacak.
+- Kalan: uygulama ana sayfayı yenileyince widget'ı da anında güncellemek (`updateAll`), gerçek cihazda görünüm denetimi (cihaz yok),
+  "ara" düğmesi (birden çok eczane satırında hangi numara belirsiz; şimdilik dokununca uygulama).

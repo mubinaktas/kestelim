@@ -332,4 +332,18 @@
     <!-- Accessibility -->
     <string name="cd_back">Geri</string>
     <string name="cd_loading">Yükleniyor</string>
+    <!-- Ana ekran widget'ı (K-096) -->
+    <string name="widget_title">Bugün Kestel’de</string>
+    <string name="widget_pharmacy_header">Nöbetçi eczane</string>
+    <string name="widget_pharmacy_line">%1$s · %2$s–%3$s</string>
+    <string name="widget_pharmacy_unavailable">Eczane bilgisi alınamadı. Uygulamayı açın.</string>
+    <string name="widget_pharmacy_none">Bugünkü nöbetler bitti. Uygulamada yarını görün.</string>
+    <string name="widget_pharmacy_stale">Güncel olmayabilir. Gitmeden önce telefonla doğrulayın.</string>
+    <string name="widget_market_header">Semt pazarı</string>
+    <string name="widget_market_line">%1$s · %2$s–%3$s</string>
+    <string name="widget_market_cancelled">%1$s · İPTAL</string>
+    <string name="widget_market_unknown">Pazar bilgisi yok. Uygulamayı açın.</string>
+    <string name="widget_market_not_configured">Pazar takvimi henüz eklenmedi.</string>
+    <string name="widget_market_none">Bugün pazar yok.</string>
+    <string name="widget_updated">Eczane verisi: %1$s</string>
 </resources>

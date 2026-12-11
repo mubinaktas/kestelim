@@ -53,6 +53,10 @@ Xcode derleme sırasında Kotlin kodunu Gradle ile derler (`embedAndSignAppleFra
 Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama gerekir (K-022).
 **Mac yoksa:** her push'ta `.github/workflows/ios.yml` ortak testleri simülatörde koşar ve uygulamayı imzasız derler.
 
+## Ana ekran widget'ı
+"Bugün Kestel’de" widget'ı (Android, Glance): bugünkü nöbetçi eczaneler ve semt pazarı, internetsiz son bilgiyle (K-096).
+Karar ve metin ortak kodda (`feature/widget`); iOS WidgetKit eklentisi App Group bekliyor.
+
 ## Test
 ```
 ./gradlew :composeApp:testAndroidHostTest        # ortak testler JVM'de (JDK 17)

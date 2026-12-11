@@ -73,6 +73,7 @@ dependencies {
     implementation(project(":composeApp"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.glance.appwidget)
     implementation(libs.ktor.client.okhttp)
     coreLibraryDesugaring(libs.android.desugar.jdk.libs)
 }
