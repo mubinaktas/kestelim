@@ -76,6 +76,7 @@
 | K-067 | 2026-12-08 | Mobil kütüphane: birim bulma, saat seçenekleri, koltuk haritası | 🟡 |
 | K-069 | 2026-12-08 | Mobil kütüphane girişi: QR'ı görevli okutur, telefonda zaman penceresi ve canlı durum; ana sayfa doluluk kartı | 🟡 |
 | K-066 | 2026-12-08 | Takvime ekle: sistemin etkinlik ekranı, takvim okuma izni yok | ✅ |
+| K-090 | 2026-12-08 | Mobil "Verilerimi indir": sunucu JSON'u, kullanıcının seçtiği yere kaydetme (izinsiz) | 🟡 |
 
 ---
 
@@ -1021,3 +1022,13 @@ etkinlik ekranını** açar; kullanıcı orada kaydeder:
 - Etkinlik: "Randevu: {hizmet}", birim + adres, randevu kodu ve gerekli belgeler. Sunucudaki `GET /appointments/{id}/calendar.ics`
   ucu değişmedi (web/e-posta için kullanılabilir).
 - Gerekçe: oturum gerektiren dosya indirme + paylaşım sayfası yerine tek dokunuş; ek izin ve dosya saklama yok.
+
+### K-090 — Mobil "Verilerimi indir" (KVKK) 🟡
+- Profil → Hesap → "Verilerimi indir": `GET /me/export` (sunucu denetim kaydı tutar) yanıtı okunur hale getirilip (girintili JSON,
+  içerik değişmeden) `kestelim-verilerim-YYYY-MM-DD.json` adıyla **kullanıcının seçtiği yere** kaydedilir.
+- Android: sistemin "farklı kaydet" ekranı (`ACTION_CREATE_DOCUMENT`); depolama izni yok, uygulama başka dosya görmez.
+  iOS: Dosyalar'a dışa aktarma (`UIDocumentPickerViewController(forExportingURLs:asCopy:)`); geçici kopya hemen silinir.
+  Paylaşım menüsü bilinçli olarak kullanılmadı: kişisel veri kullanıcı açıkça bir uygulama seçmeden başka uygulamaya gitmez.
+- Dosya şifresizdir (kullanıcının kendi verisi, kendi seçtiği yerde); ekranda bu yüzden "telefonunuza kaydedebilirsiniz" denir.
+- Dışa aktarma şikayetleri henüz içermiyorsa bu API tarafındadır (`account.service` `exportData`); mobil, sunucunun verdiğini olduğu gibi kaydeder.
+- "Tüm cihazlardan çıkış" bu dalda yok: `POST /auth/logout-all` yalnızca `feat/logout-all-devices` dalında, main'de değil (K-063). Main'e girince bağlanacak.

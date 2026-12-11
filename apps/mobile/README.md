@@ -69,7 +69,7 @@ Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama g
 | Acil ve önemli numaralar | `GET /emergency-contacts` | 112 kutusu gömülü + son kopya |
 | Muhtarlık rehberi | `GET /neighborhoods` | son kopya |
 | Duyurular | `GET /announcements`, `/announcements/{id}` | ilk sayfa |
-| Profil | `/me`, `/me/kvkk-consent`, `/me/notification-settings`, `DELETE /me` | — (giriş gerekir) |
+| Profil | `/me`, `/me/kvkk-consent`, `/me/notification-settings`, `GET /me/export` (Verilerimi indir), `DELETE /me` | — (giriş gerekir) |
 
 **Şikayet fotoğrafları (K-068):** en çok 5; telefonda 1600 px'e küçültülüp yeniden kodlanır ve EXIF/GPS silinir
 (`core/photo`). Android'de Fotoğraf Seçicisi ve kamera uygulaması (depolama/kamera izni yok), iOS'ta PHPicker ve kamera

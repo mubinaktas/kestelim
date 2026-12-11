@@ -1,5 +1,10 @@
 package app.kestelim.feature.profile
 
+import app.kestelim.core.files.FileSaver
+import app.kestelim.core.files.SaveResult
+import app.kestelim.core.time.KestelTime
+import app.kestelim.data.profile.PersonalDataExport
+import kotlin.time.Clock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.kestelim.data.auth.AuthRepository
@@ -47,6 +52,10 @@ data class ProfileUiState(
     val isLoggingOutAll: Boolean = false,
     val logoutAllError: ApiError? = null,
     val loggedOutEverywhere: Boolean = false,
+    // "Verilerimi indir" (KVKK)
+    val isExporting: Boolean = false,
+    val exportResult: SaveResult? = null,
+    val exportError: ApiError? = null,
 ) {
     val needsKvkk: Boolean get() = profile?.kvkk?.consentRequired == true
 
@@ -66,6 +75,7 @@ class ProfileViewModel(
     private val tokenStore: TokenStore,
     private val authRepository: AuthRepository,
     private val repository: ProfileRepository,
+    private val clock: Clock = Clock.System,
     private val loadNeighborhoods: suspend () -> CachedResult<List<NeighborhoodDto>>,
 ) : ViewModel() {
 
@@ -175,6 +185,25 @@ class ProfileViewModel(
                 }
                 // This device stays signed in: nothing was revoked, the user can retry.
                 is ApiResult.Failure -> _state.update { it.copy(isLoggingOutAll = false, logoutAllError = r.error) }
+            }
+        }
+    }
+
+    /** KVKK "Verilerimi indir": fetch the export, then let the user choose where to save it (K-090). */
+    fun downloadData(saver: FileSaver) {
+        if (_state.value.isExporting) return
+        _state.update { it.copy(isExporting = true, exportResult = null, exportError = null) }
+        viewModelScope.launch {
+            when (val r = repository.exportData()) {
+                is ApiResult.Failure -> _state.update { it.copy(isExporting = false, exportError = r.error) }
+                is ApiResult.Success -> {
+                    val result = saver.save(
+                        PersonalDataExport.fileName(KestelTime.date(clock.now())),
+                        PersonalDataExport.MIME_TYPE,
+                        r.value.encodeToByteArray(),
+                    )
+                    _state.update { it.copy(isExporting = false, exportResult = result.takeIf { res -> res != SaveResult.CANCELLED }) }
+                }
             }
         }
     }

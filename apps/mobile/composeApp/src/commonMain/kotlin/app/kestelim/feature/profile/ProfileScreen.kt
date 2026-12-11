@@ -1,5 +1,11 @@
 package app.kestelim.feature.profile
 
+import app.kestelim.core.files.SaveResult
+import app.kestelim.core.files.rememberFileSaver
+import app.kestelim.resources.profile_export
+import app.kestelim.resources.profile_export_failed
+import app.kestelim.resources.profile_export_hint
+import app.kestelim.resources.profile_export_saved
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -316,6 +322,20 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 @Composable
 private fun Account(state: ProfileUiState, viewModel: ProfileViewModel) {
     SectionHeader(stringResource(Res.string.profile_account_title))
+    val saver = rememberFileSaver()
+    Text(stringResource(Res.string.profile_export_hint), style = MaterialTheme.typography.bodyMedium)
+    SecondaryButton(
+        text = stringResource(Res.string.profile_export),
+        onClick = { viewModel.downloadData(saver) },
+        enabled = !state.isExporting,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    if (state.isExporting) LoadingState(Modifier.heightIn(max = Sizes.buttonHeight))
+    when {
+        state.exportError != null -> InfoBanner(title = apiErrorMessage(state.exportError!!), tone = StatusTone.ERROR)
+        state.exportResult == SaveResult.SAVED -> InfoBanner(title = stringResource(Res.string.profile_export_saved), tone = StatusTone.SUCCESS)
+        state.exportResult == SaveResult.FAILED -> InfoBanner(title = stringResource(Res.string.profile_export_failed), tone = StatusTone.ERROR)
+    }
     SecondaryButton(
         text = stringResource(Res.string.profile_logout),
         icon = Icons.AutoMirrored.Filled.ExitToApp,
