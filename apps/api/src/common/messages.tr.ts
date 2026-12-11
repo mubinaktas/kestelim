@@ -79,7 +79,6 @@ export const ERROR_MESSAGES_TR = {
   MARKET_EXCEPTION_EXISTS: 'Bu pazar için o güne ait bir değişiklik (iptal / taşınma / saat) zaten girilmiş. Var olanı düzenleyin.',
   NEIGHBORHOOD_NAME_TAKEN: 'Bu adla kayıtlı bir mahalle zaten var.',
   ANNOUNCEMENT_PUSH_SENT: 'Bu duyurunun bildirimi gönderildi; bildirim geri alınamaz.',
-
   LIBRARY_EVENT_CLOSED: 'Bu etkinliğe kayıt şu anda açık değil: kayıt henüz açılmadı, etkinlik başladı ya da iptal edildi.',
   LIBRARY_EVENT_FULL: 'Etkinlikte ve bekleme listesinde yer kalmadı.',
   LIBRARY_EVENT_ALREADY_REGISTERED: 'Bu etkinliğe zaten kaydınız ya da bekleme listesinde yeriniz var.',

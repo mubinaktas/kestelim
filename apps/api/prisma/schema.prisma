@@ -237,7 +237,6 @@ model Unit {
   complaintCategories ComplaintCategory[]
   replyTemplates      ComplaintReplyTemplate[]
   pushCampaigns       PushCampaign[]
-
   libraryEvents       LibraryEvent[]
 
   @@map("units")
@@ -1089,6 +1088,8 @@ model PushCampaign {
 
 enum LibraryEventStatus {
   ACTIVE
+  CANCELLED
+}
 
 /// A library event (children's workshop, reading, talk) with limited seats and a waiting list.
 model LibraryEvent {
@@ -1120,16 +1121,19 @@ model LibraryEvent {
 
   @@index([unitId, startsAt])
   @@map("library_events")
+}
 
 enum LibraryEventRegistrationStatus {
   REGISTERED
   WAITLISTED
+  CANCELLED
   ATTENDED
   NO_SHOW
   /// The library cancelled the event.
   EVENT_CANCELLED
   /// Still on the waiting list when the event started.
   EXPIRED
+}
 
 /// One person's registration. At most one REGISTERED/WAITLISTED row per (event, user): a partial
 /// unique index written by hand in the migration.
@@ -1154,3 +1158,4 @@ model LibraryEventRegistration {
   @@unique([userId, idempotencyKey])
   @@index([eventId, status, createdAt])
   @@map("library_event_registrations")
+}

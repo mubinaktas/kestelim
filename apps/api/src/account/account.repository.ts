@@ -63,7 +63,6 @@ export interface ActivityExport {
   }[];
   /** "Ben de yaşıyorum" supports given by the citizen. */
   complaintSupports: { trackingNo: string; createdAt: string }[];
-
   libraryEventRegistrations: { id: string; status: string; event: string; startsAt: string; seats: number; createdAt: string }[];
 }
 

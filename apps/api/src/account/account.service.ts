@@ -124,7 +124,6 @@ export class AccountService {
       libraryReservations: activity.libraryReservations,
       complaints: activity.complaints,
       complaintSupports: activity.complaintSupports,
-
       libraryEventRegistrations: activity.libraryEventRegistrations,
     };
   }

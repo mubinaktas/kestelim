@@ -36,13 +36,14 @@ export const PUSH_TR = {
     title: 'Bildiriminiz birleştirildi',
     body: `${trackingNo} numaralı bildiriminiz aynı sorunla ilgili başka bir bildirimle birleştirildi. Ayrıntılar uygulamada.`,
   }),
-
   libraryEventPromoted: (title: string, startsAt: Date) => ({
     title: 'Etkinlikte yer açıldı',
     body: `Bekleme listesindeydiniz: ${TIME.format(startsAt)} tarihli "${title}" etkinliğine kaydınız kesinleşti. Gelemeyecekseniz lütfen kaydınızı iptal edin.`,
+  }),
   libraryEventCancelled: (title: string, startsAt: Date, reason: string) => ({
     title: 'Etkinlik iptal edildi',
     body: `${TIME.format(startsAt)} tarihli "${title}" etkinliği kütüphane tarafından iptal edildi: ${reason}.`,
+  }),
 };
 
 /** Citizen-facing complaint status names in pushes (same wording as the app's timeline). */

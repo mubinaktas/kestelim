@@ -171,9 +171,11 @@ export class PrismaAccountRepository extends AccountRepository {
         orderBy: { createdAt: 'desc' },
         select: { createdAt: true, complaint: { select: { trackingNo: true } } },
       }),
-
       this.prisma.libraryEventRegistration.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
         select: { id: true, status: true, seats: true, createdAt: true, event: { select: { title: true, startsAt: true } } },
+      }),
     ]);
     return {
       appointments: appointments.map((a) => ({
@@ -216,7 +218,6 @@ export class PrismaAccountRepository extends AccountRepository {
         photoCount: c._count.media,
       })),
       complaintSupports: supports.map((s) => ({ trackingNo: s.complaint.trackingNo, createdAt: s.createdAt.toISOString() })),
-
       libraryEventRegistrations: eventRegistrations.map((r) => ({
         id: r.id,
         status: r.status,
@@ -224,6 +225,7 @@ export class PrismaAccountRepository extends AccountRepository {
         startsAt: r.event.startsAt.toISOString(),
         seats: r.seats,
         createdAt: r.createdAt.toISOString(),
+      })),
     };
   }
 
@@ -271,7 +273,6 @@ export class PrismaAccountRepository extends AccountRepository {
         where: { userId },
         data: { userId: null, satisfactionNote: null, idempotencyKey: null, contactName: null, contactPhone: null },
       }),
-
       this.prisma.libraryEventRegistration.updateMany({ where: { userId }, data: { idempotencyKey: null } }),
     ]);
   }
