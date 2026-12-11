@@ -149,6 +149,10 @@ export abstract class ComplaintRepository {
   /** Newest first. */
   abstract listByUser(userId: string, page: { skip: number; take: number }): Promise<{ items: ComplaintRecord[]; total: number }>;
   abstract listEvents(complaintId: string, opts: { citizenVisibleOnly: boolean }): Promise<ComplaintEventRecord[]>;
+  /** In-app marker (K-082): something the citizen was notified about happened at `at`. */
+  abstract markCitizenUpdate(id: string, at: Date): Promise<void>;
+  /** The citizen opened the complaint; clears the in-app marker. */
+  abstract markCitizenSeen(id: string, at: Date): Promise<void>;
 
   /**
    * Compare-and-set: applies `patch` only if the complaint is still in `expectedStatus`, and

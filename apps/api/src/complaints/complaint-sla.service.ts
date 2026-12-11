@@ -71,7 +71,10 @@ export class ComplaintSlaService {
           visibleToCitizen: true,
         },
       ]);
-      if (updated) result.autoClosed++;
+      if (updated) {
+        result.autoClosed++;
+        await this.notifier.notifyCitizen(updated, { kind: 'STATUS_CHANGED', to: 'CLOSED' });
+      }
     }
 
     if (result.escalatedToManager || result.escalatedToAdministration || result.autoClosed) {

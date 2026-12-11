@@ -90,6 +90,9 @@ export interface ComplaintRecord {
   satisfactionScore: number | null;
   satisfactionNote: string | null;
   duplicateOfId: string | null;
+  /** In-app notification marker (K-082): last notified change vs. when the citizen last opened it. */
+  citizenUpdateAt: Date | null;
+  citizenSeenAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }

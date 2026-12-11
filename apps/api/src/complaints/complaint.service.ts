@@ -1,4 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { hasCitizenUpdate } from './complaint.views';
 import { assertOwner, Principal } from '../authz';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
@@ -256,6 +257,7 @@ export class ComplaintService {
     if (!isTrackingNo(trackingNo)) throw new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
     const complaint = await this.repo.findByTrackingNo(trackingNo);
     assertOwner(p, complaint?.userId);
+    if (hasCitizenUpdate(complaint!)) await this.repo.markCitizenSeen(complaint!.id, this.clock.now());
     return this.detail(complaint!);
   }
 

@@ -3,7 +3,7 @@ import { Clock, SystemClock } from '../common/clock';
 import { COMPLAINT_RULES, DEFAULT_COMPLAINT_RULES } from './complaint.config';
 import { ComplaintAdminController } from './complaint-admin.controller';
 import { ComplaintAdminService } from './complaint-admin.service';
-import { ComplaintNotifier, LoggingComplaintNotifier } from './complaint-notifier';
+import { ComplaintNotifier, PushComplaintNotifier } from './complaint-notifier';
 import { ComplaintController } from './complaint.controller';
 import { ComplaintMediaService } from './media/complaint-media.service';
 import { ComplaintReportController } from './reports/complaint-report.controller';
@@ -29,7 +29,7 @@ import { ClamdVirusScanner, NoVirusScanner, VirusScanner } from './media/virus-s
     { provide: Clock, useClass: SystemClock },
     { provide: COMPLAINT_RULES, useValue: DEFAULT_COMPLAINT_RULES },
     { provide: ComplaintRepository, useClass: PrismaComplaintRepository },
-    { provide: ComplaintNotifier, useClass: LoggingComplaintNotifier },
+    { provide: ComplaintNotifier, useClass: PushComplaintNotifier },
     ComplaintMediaService,
     ComplaintService,
     ComplaintAdminService,

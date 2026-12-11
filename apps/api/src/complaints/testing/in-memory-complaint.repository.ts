@@ -116,6 +116,8 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
       satisfactionScore: null,
       satisfactionNote: null,
       duplicateOfId: null,
+      citizenUpdateAt: null,
+      citizenSeenAt: null,
       createdAt: now,
       updatedAt: now,
     };
@@ -143,6 +145,18 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
       .filter((c) => c.userId === userId)
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? 1 : -1));
     return Promise.resolve({ items: mine.slice(page.skip, page.skip + page.take).map(strip), total: mine.length });
+  }
+
+  markCitizenUpdate(id: string, at: Date): Promise<void> {
+    const c = this.complaints.find((x) => x.id === id);
+    if (c) c.citizenUpdateAt = at;
+    return Promise.resolve();
+  }
+
+  markCitizenSeen(id: string, at: Date): Promise<void> {
+    const c = this.complaints.find((x) => x.id === id);
+    if (c) c.citizenSeenAt = at;
+    return Promise.resolve();
   }
 
   listEvents(complaintId: string, opts: { citizenVisibleOnly: boolean }): Promise<ComplaintEventRecord[]> {

@@ -557,3 +557,18 @@ K-054 kuyruk dalının (`feat/jobs-bullmq`) üstüne kuruludur: `complaint-media
 - Küçük resim hatası iş hatası değildir: fotoğraf yine `CLEAN`/`UNSCANNED` olur, `thumbKey` boş kalır.
 - Dev: `docker compose --profile scan up -d clamav` (infra/docker). Üretimde clamd ayrı konteyner; imza güncellemesi (freshclam) onun işi.
 
+### K-082 — Şikayet bildirimleri: push + uygulama içi "yeni" işareti 🟡
+Faz 3, CLAUDE.md §6.4 ("her durum değişikliğinde push + uygulama içi bildirim"). Kod: `apps/api/src/complaints/complaint-notifier.ts`.
+- **Ne zaman:** durum değişikliği (personel, atama, ret/gizleme, **sistemin otomatik kapatması** dahil), belediye yanıtı, birleştirme.
+  Vatandaşın kendi yaptığı (yeniden açma, ek bilgi) bildirim üretmez. SLA yükseltmesi personele gider; panelde push cihazı olmadığı için
+  e-posta adaptörü gelene kadar günlüğe yazılır.
+- **Push:** mevcut `UserNotifier` ile, `complaintUpdates` konusu (varsayılan açık, K-029). Metin yalnızca takip no + durum adı + kısa
+  yönlendirme; başlık/açıklama/adres **asla** (kilit ekranında görünür). Veri: `{ type: "complaint", id, trackingNo }` (derin bağlantı).
+  Teslim FCM adaptörü gelince gerçekleşir (K-032); şimdilik `LogPushSender`.
+- **Uygulama içi:** ayrı bir gelen kutusu tablosu yerine şikayet satırında iki zaman: `citizen_update_at` (bildirim üretilen son değişiklik)
+  ve `citizen_seen_at` (vatandaşın ayrıntıyı son açışı). `hasUpdate = update > seen`. Mobildeki "Bildirimlerim" listesi bunu rozet olarak
+  gösterir; push kapalı ya da teslim edilemese de değişiklik kaybolmaz. Bu iki sütun `updated_at`'i değiştirmez (panel sıralaması bozulmaz).
+  Genel bir bildirim kutusu (duyurular, randevular) gerekirse bildirim merkezi kapsamında ayrıca kurulur.
+- Hesabı olmayan vatandaş adına girilen şikayette (K-048, `user_id` boş) bildirim yok; vatandaşa telefonla dönülür.
+- Push/işaret hatası durum değişikliğini geri almaz.
+

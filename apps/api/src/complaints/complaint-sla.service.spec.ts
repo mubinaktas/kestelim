@@ -88,5 +88,7 @@ describe('ComplaintSlaService', () => {
     expect((await sla.sweep()).autoClosed).toBe(1);
     expect(await repo.findById(c.id)).toMatchObject({ status: 'CLOSED', closedAt: clock.now() });
     expect(repo.events.at(-1)).toMatchObject({ type: 'STATUS_CHANGED', visibleToCitizen: true, payload: { author: 'SYSTEM', to: 'CLOSED' } });
+    // Every status change reaches the citizen, the automatic one too (K-082).
+    expect(notifier.citizen.at(-1)).toEqual({ trackingNo: c.trackingNo, notice: { kind: 'STATUS_CHANGED', to: 'CLOSED' } });
   });
 });

@@ -58,6 +58,8 @@ function toRecord(row: ComplaintRow): ComplaintRecord {
     lng: row.lng,
     addressText: row.addressText,
     isPublic: row.isPublic,
+    citizenUpdateAt: row.citizenUpdateAt,
+    citizenSeenAt: row.citizenSeenAt,
     moderationStatus: row.moderationStatus,
     moderationReasons: row.moderationReasons,
     slaDueAt: row.slaDueAt,
@@ -193,6 +195,15 @@ export class PrismaComplaintRepository extends ComplaintRepository {
 
   countCreatedByUserSince(userId: string, since: Date): Promise<number> {
     return this.prisma.complaint.count({ where: { userId, createdAt: { gte: since } } });
+  }
+
+  async markCitizenUpdate(id: string, at: Date): Promise<void> {
+    // Raw columns only: bumping updated_at here would reorder panel lists for a notification.
+    await this.prisma.$executeRaw`UPDATE complaints SET citizen_update_at = ${at} WHERE id = ${id}::uuid`;
+  }
+
+  async markCitizenSeen(id: string, at: Date): Promise<void> {
+    await this.prisma.$executeRaw`UPDATE complaints SET citizen_seen_at = ${at} WHERE id = ${id}::uuid`;
   }
 
   async listByUser(userId: string, page: { skip: number; take: number }): Promise<{ items: ComplaintRecord[]; total: number }> {

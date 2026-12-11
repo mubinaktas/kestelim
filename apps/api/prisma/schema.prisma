@@ -725,6 +725,9 @@ model Complaint {
   duplicateOfId     String?           @map("duplicate_of_id") @db.Uuid
   /// Client-generated key: a retried submission returns the first complaint (CLAUDE.md §11).
   idempotencyKey    String?           @map("idempotency_key")
+  /// Last citizen-visible change that was notified (K-082); with citizen_seen_at it drives the in-app "new" mark.
+  citizenUpdateAt   DateTime?         @map("citizen_update_at") @db.Timestamptz(3)
+  citizenSeenAt     DateTime?         @map("citizen_seen_at") @db.Timestamptz(3)
   createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt         DateTime?         @map("deleted_at") @db.Timestamptz(3)
