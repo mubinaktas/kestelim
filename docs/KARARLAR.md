@@ -47,6 +47,7 @@
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
+| K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 
 ---
 
@@ -521,3 +522,16 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-097 — Mobil etkinlikler ekranı 🟡
+CLAUDE.md §6.7; API K-083 (`feat/faz4-events`, bu dal onun üstünde).
+- Hizmetler > **Etkinlikler**: yaklaşan ve süren etkinlikler, başlangıca göre. `GET /events?limit=50` (API üst sınırı) tek istek, sayfalama
+  yok (ilçede aynı anda 50'den çok yaklaşan etkinlik beklenmiyor). Liste çevrimdışı için saklanır; ayrıntı ağ yoksa bu kopyadan gelir.
+- **Durum telefonda hesaplanır** (Yaklaşan / Şu an sürüyor / Sona erdi), saklanan kopya zamanla bayatlamasın; bitiş yoksa API gibi
+  3 saat varsayılır, bitiş anı hariç. **İptal** yalnızca sunucudan gelir, nedeniyle kırmızı bant. Sona erenler listeden düşer.
+- Ayrıntı: zaman, mekân/adres/mahalle, düzenleyen, ücretsiz/ücret notu, açıklama; "Yol tarifi" (konum varsa), "Ara" (telefon varsa),
+  "Etkinlik sayfasını aç" (bağlantı varsa).
+- **Hatırlat:** giriş ister (misafire giriş düğmesi). Yalnızca hâlâ gelecekte kalan seçenekler gösterilir (başlamaya 2 saat kala yalnız
+  "1 saat önce"); iptal/başlamış etkinlikte kurulamaz. Hata olursa önceki seçim kalır ve hata yazılır. Bildirim sunucudan push olarak
+  gelir → cihaz jetonu kaydı `feat/mobile-push` (K-091) dalında; o dal birleşmeden hatırlatma kurulur ama telefona ulaşmaz.
+- Kalan: kategori süzgeci, "Takvime ekle" (.ics; `feat/mobile-add-to-calendar` birleşince aynı yol), mahalle süzmesi ("Mahallem").
