@@ -28,6 +28,14 @@ import app.kestelim.feature.places.PlaceDetailViewModel
 import app.kestelim.feature.places.PlacesScreen
 import app.kestelim.feature.places.PlacesViewModel
 import app.kestelim.feature.services.ServicesScreen
+import app.kestelim.feature.waste.FakeWasteRepository
+import app.kestelim.feature.waste.NEIGHBORHOODS
+import app.kestelim.feature.waste.WasteScreen
+import app.kestelim.feature.waste.WasteViewModel
+import app.kestelim.data.cache.CachedResult
+import app.kestelim.data.settings.MyNeighborhood
+import app.kestelim.data.settings.NeighborhoodRef
+import app.kestelim.testing.InMemoryKeyValueStore
 import app.kestelim.testing.FakeClock
 import app.kestelim.testing.instant
 import kotlin.test.Test
@@ -105,6 +113,18 @@ class ScreensA11yTest {
     fun placeDetail() = scales { scale ->
         val clock = FakeClock(instant("2026-12-08T09:00:00Z"))
         setContent { A11yHost(scale) { PlaceDetailScreen(PlaceDetailViewModel(FakePoiRepository(PLACES_PAGE), clock, "p1"), onBack = {}, onCallAlternative = {}) } }
+        waitForIdle()
+        assertTrue(clickableCount() >= 2)
+        assertAccessible(density)
+    }
+
+    @Test
+    fun wasteScreen() = scales { scale ->
+        val clock = FakeClock(instant("2026-12-09T06:00:00Z"))
+        val prefs = InMemoryKeyValueStore()
+        MyNeighborhood(prefs).set(NeighborhoodRef("n1", "[ÖRNEK] Bir"))
+        val vm = WasteViewModel(FakeWasteRepository(), MyNeighborhood(prefs), { CachedResult(NEIGHBORHOODS, null, null) }, { null }, clock)
+        setContent { A11yHost(scale) { WasteScreen(vm, onBack = {}, onCallAlternative = {}) } }
         waitForIdle()
         assertTrue(clickableCount() >= 2)
         assertAccessible(density)

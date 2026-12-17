@@ -498,4 +498,28 @@
     <string name="place_cat_market_place">Pazar yeri</string>
     <string name="place_cat_bus_terminal">Otogar / durak</string>
     <string name="place_cat_other">Diğer</string>
+
+    <!-- Mahallem ve çöp toplama günleri (K-131) -->
+    <string name="my_neighborhood_label">Mahalleniz</string>
+    <string name="my_neighborhood_choose">Mahalle seçin</string>
+    <string name="my_neighborhood_cd">Mahalle: %1$s. Değiştirmek için dokunun</string>
+    <string name="waste_title">Çöp toplama günleri</string>
+    <string name="service_waste_desc">Mahallenizde çöp, geri dönüşüm ve sokak temizliği günleri</string>
+    <string name="waste_intro">Önümüzdeki iki haftada mahallenizdeki toplama ve temizlik günleri. Seçiminiz yalnızca bu telefonda saklanır.</string>
+    <string name="waste_pick_first">Takvimi görmek için mahallenizi seçin.</string>
+    <string name="waste_not_configured">Bu mahallenin toplama takvimi henüz girilmedi. Belediye Temizlik İşleri’nden alınınca burada görünecek.</string>
+    <string name="waste_empty">Önümüzdeki iki haftada kayıtlı toplama günü yok.</string>
+    <string name="waste_today">Bugün — %1$s</string>
+    <string name="waste_tomorrow">Yarın — %1$s</string>
+    <string name="waste_reason">Neden: %1$s</string>
+    <string name="waste_status_scheduled">Planlı</string>
+    <string name="waste_status_cancelled">Bu gün toplama yok (iptal)</string>
+    <string name="waste_status_moved_away">Başka güne alındı: %1$s</string>
+    <string name="waste_status_moved_here">Bu güne alındı (%1$s yerine)</string>
+    <string name="waste_type_household">Evsel çöp</string>
+    <string name="waste_type_recycling">Geri dönüşüm</string>
+    <string name="waste_type_bulky">İri hacimli atık (eşya)</string>
+    <string name="waste_type_garden">Bahçe atığı</string>
+    <string name="waste_type_street_cleaning">Sokak temizliği</string>
+    <string name="waste_type_other">Diğer</string>
 </resources>
