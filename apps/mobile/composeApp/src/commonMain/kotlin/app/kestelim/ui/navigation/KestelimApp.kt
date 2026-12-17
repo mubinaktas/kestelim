@@ -30,6 +30,10 @@ import app.kestelim.feature.event.EventDetailViewModel
 import app.kestelim.feature.event.EventReminderViewModel
 import app.kestelim.feature.event.EventsScreen
 import app.kestelim.feature.event.EventsViewModel
+import app.kestelim.feature.places.PlaceDetailScreen
+import app.kestelim.feature.places.PlaceDetailViewModel
+import app.kestelim.feature.places.PlacesScreen
+import app.kestelim.feature.places.PlacesViewModel
 import app.kestelim.feature.auth.LoginScreen
 import app.kestelim.feature.auth.LoginViewModel
 import app.kestelim.feature.home.HomeScreen
@@ -101,6 +105,7 @@ private val ServiceEntry.route: String
         ServiceEntry.LIBRARY -> "library"
         ServiceEntry.ANNOUNCEMENTS -> "announcements"
         ServiceEntry.EVENTS -> "events"
+        ServiceEntry.PLACES -> "places"
         ServiceEntry.CONTACTS -> "contacts"
         ServiceEntry.NEIGHBORHOODS -> "neighborhoods"
     }
@@ -108,6 +113,7 @@ private val ServiceEntry.route: String
 private const val ANNOUNCEMENT_ID = "id"
 private const val ANNOUNCEMENT_DETAIL_ROUTE = "announcement/{$ANNOUNCEMENT_ID}"
 private const val EVENT_DETAIL_ROUTE = "event/{$ANNOUNCEMENT_ID}"
+private const val PLACE_DETAIL_ROUTE = "place/{$ANNOUNCEMENT_ID}"
 
 @Composable
 fun KestelimApp(navController: NavHostController = rememberNavController()) {
@@ -287,6 +293,22 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                         EventReminderViewModel(container.tokenStore, container.eventRepository, id)
                     },
                     onLogin = { navController.navigate(LOGIN_ROUTE) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ServiceEntry.PLACES.route) {
+                PlacesScreen(
+                    viewModel = viewModel { PlacesViewModel(container.poiRepository, container.clock) },
+                    onOpen = { id -> navController.navigate("place/$id") },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(PLACE_DETAIL_ROUTE) { entry ->
+                val id = entry.savedStateHandle.get<String>(ANNOUNCEMENT_ID).orEmpty()
+                PlaceDetailScreen(
+                    viewModel = viewModel(key = "place-$id") { PlaceDetailViewModel(container.poiRepository, container.clock, id) },
                     onBack = { navController.popBackStack() },
                     onCallAlternative = callAlternative,
                 )

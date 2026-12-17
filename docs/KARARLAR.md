@@ -110,6 +110,7 @@
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
+| K-130 | 2026-12-17 | Mobil harita/önemli yerler: liste + ayrıntı, süzgeç ve "en yakın" telefonda, harita için platform uygulaması | 🟡 |
 
 ---
 
@@ -1328,3 +1329,19 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
   anahtarı; derlemeye bağlanması kullanıcı onaylı ayrı PR.
 - Mağaza metinleri, Veri güvenliği / App Privacy taslakları koddaki gerçek veri akışına göre yazıldı (analitik yok, konum yalnızca şikayette,
   fotoğrafta EXIF silinir). Crashlytics eklenince form güncellenmeli.
+
+### K-130 — Mobil harita ve önemli yerler 🟡
+CLAUDE.md §6.7, §9, §10.1; API K-084 (`feat/faz4-poi`). Dal `feat/mobile-poi`.
+- Hizmetler > **Harita ve önemli yerler**: `GET /poi` tek istek, tüm katmanlar (önemli yerler + koordinatlı eczane ve pazar yerleri).
+  **Kategori süzgeci telefonda** yapılır: böylece saklanan tek kopya her süzgeçte çevrimdışı çalışır ve CDN önbelleği tek adrestir.
+  Yalnızca kaydı olan kategoriler gösterilir; sunucuya sonradan eklenen bilinmeyen tür "Diğer"e düşer, liste bozulmaz.
+- **Önce liste, harita uygulaması sonra:** etkileşimli karo harita (MapLibre) bu dilimde eklenmedi. Liste TalkBack/VoiceOver ve %200 yazıyla
+  okunabilir; her yerde "Yol tarifi" telefonun harita uygulamasını (Android `geo:` seçici, iOS Apple Haritalar) açar ve noktayı orada gösterir.
+  MapLibre bağımlılığı (iki platform, karo sunucusu, OSM atıf şartı) ayrı karar: kalan iş.
+- **Bana en yakın:** konum yalnızca düğmeye basılınca, **bir kez** alınır (K-065), mesafe telefonda haversine ile hesaplanır ve gönderilmez;
+  "kuş uçuşu" diye yazılır. İzin reddi / konum kapalı: bilgi bandı, liste alfabetik/tür sırasıyla çalışmaya devam eder. Konumsuz sıra:
+  kategori (sağlık ve güvenlik önce) sonra ad.
+- Ayrıntı: `kind = POI` ise `GET /poi/{id}` (güncel), eczane/pazar yerleri o uca bilinmediği için listedeki kayıttan; ağ yoksa liste kopyası.
+  Kaynak kontrol tarihi ("Bilgi son kontrol") ve "gitmeden önce telefonla doğrulayın" notu gösterilir.
+- Sunucu `configured: false` dönerse (önemli yer girilmemiş, `TODO(VERİ)`) bilgi bandı: yalnızca eczane ve pazar yerleri görünür.
+

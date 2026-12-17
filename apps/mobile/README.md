@@ -91,6 +91,14 @@ Ana sayfadaki "Kütüphane şu an" kartı `GET /library/units/{id}/occupancy` il
 **Görünüm (K-092):** Profil → Görünüm'de "Büyük yazı" (sistem yazı boyutunun üzerine ×1,3, en çok %200) ve
 "Kolay kullanım (yaşlı modu)" (ana sayfada dört büyük düğme). Girişsiz çalışır, yalnızca telefonda saklanır.
 
+## Faz 4 ekranları ve API bağımlılıkları
+| Ekran | API ucu | Çevrimdışı |
+|---|---|---|
+| Harita ve önemli yerler (K-130) | `GET /poi` (eczane + pazar katmanlarıyla), `GET /poi/{id}` | son kopya; süzgeç telefonda |
+
+**Bana en yakın (K-130):** konum yalnızca düğmeye basınca, bir kez alınır; sıralama telefonda yapılır, konum gönderilmez.
+İzin verilmezse liste normal sırasıyla çalışır. Harita ve yol tarifi telefonun harita uygulamasında açılır.
+
 Uç henüz sunucuda yoksa ekran "Tekrar dene" + "Telefonla ulaşın" gösterir; sahte veri yoktur. Testlerdeki örnek veriler `[ÖRNEK]` etiketlidir.
 
 Kullanıcıya görünen metinler kodda yazılmaz; yalnızca `composeResources/values/strings.xml` içindedir (CLAUDE.md §0.7).
