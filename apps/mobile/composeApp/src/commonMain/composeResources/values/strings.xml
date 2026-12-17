@@ -149,6 +149,7 @@
     <string name="pharmacy_call">Ara</string>
     <string name="pharmacy_call_cd">%1$s: telefonla ara</string>
     <string name="pharmacy_directions">Yol tarifi</string>
+    <string name="pharmacy_nearest_on">Şu an nöbette olanlar önce, her grupta size en yakın olan üstte. Konumunuz yalnızca bu sıralama için telefonda kullanılır.</string>
     <string name="pharmacy_directions_cd">%1$s: yol tarifi al</string>
     <string name="pharmacy_empty_short">Şu an listede nöbetçi eczane yok.</string>
     <string name="pharmacy_empty">Şu an listede nöbetçi eczane yok. Güncel bilgi için kaynağı açabilirsiniz.</string>

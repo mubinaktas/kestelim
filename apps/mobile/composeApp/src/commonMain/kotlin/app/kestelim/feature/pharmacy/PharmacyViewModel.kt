@@ -2,7 +2,11 @@ package app.kestelim.feature.pharmacy
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.kestelim.core.location.GeoPoint
+import app.kestelim.core.location.LocationProvider
+import app.kestelim.core.location.LocationResult
 import app.kestelim.data.pharmacy.PharmacyRepository
+import app.kestelim.feature.places.NearestState
 import app.kestelim.data.remote.ApiError
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -24,6 +28,9 @@ data class PharmacyUiState(
     val offlineSavedAt: Instant? = null,
     /** Set only when there is nothing to show at all. */
     val error: ApiError? = null,
+    /** "Bana en yakın": the one-shot position, never sent anywhere (K-136). */
+    val origin: GeoPoint? = null,
+    val nearest: NearestState = NearestState.OFF,
 )
 
 class PharmacyViewModel(
@@ -61,6 +68,28 @@ class PharmacyViewModel(
         }
     }
 
+    /** One position on request; refusal keeps the normal order (K-065, K-136). */
+    fun findNearest(provider: LocationProvider) {
+        if (_state.value.nearest == NearestState.LOCATING) return
+        _state.update { it.copy(nearest = NearestState.LOCATING) }
+        viewModelScope.launch {
+            val result = provider.current()
+            _state.update {
+                when (result) {
+                    is LocationResult.Found -> it.copy(origin = result.point, nearest = NearestState.ON)
+                    LocationResult.Denied -> it.copy(origin = null, nearest = NearestState.DENIED)
+                    LocationResult.Unavailable -> it.copy(origin = null, nearest = NearestState.UNAVAILABLE)
+                }
+            }
+            recompute()
+        }
+    }
+
+    fun stopNearest() {
+        _state.update { it.copy(origin = null, nearest = NearestState.OFF) }
+        recompute()
+    }
+
     /** Called every minute by the screen so "on duty now" flips at the shift boundary. */
     fun tick() = recompute()
 
@@ -70,7 +99,9 @@ class PharmacyViewModel(
             val listing = s.listing ?: return@update s.copy(now = now)
             s.copy(
                 now = now,
-                visible = DutyRules.visible(listing.pharmacies, now),
+                visible = DutyRules.visible(listing.pharmacies, now).let { v ->
+                    s.origin?.let { NearestPharmacy.sort(v, it, now) } ?: v
+                },
                 isStale = DutyRules.isStale(listing, now),
             )
         }

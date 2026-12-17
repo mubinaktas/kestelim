@@ -110,6 +110,7 @@
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
+| K-136 | 2026-12-17 | Mobil nöbetçi eczane "Bana en yakın": tek seferlik konum, nöbette olanlar önce, grupta mesafeye göre | 🟡 |
 | K-135 | 2026-12-17 | Mobil çok dilli altyapı: Compose kaynakları + uygulama içi dil seçimi, varsayılan Türkçe, EN iskeleti, çeviri tutarlılık testi | 🟡 |
 | K-134 | 2026-12-17 | Mobil kayıp/bulunan ilanları: liste + ayrıntı + ilan ver (≤3 fotoğraf, Idempotency-Key) + İlanlarım; telefon yalnız istenince ve girişle | 🟡 |
 | K-133 | 2026-12-17 | Mobil anketler: Mahallem süzgeci, telefonda oy pusulası denetimi, sunucu hata kodları metne, sonuçlar yalnız kapanınca | 🟡 |
@@ -1426,4 +1427,12 @@ CLAUDE.md §9 ("Çok dilli"), §13 Faz 4. Dal `feat/mobile-i18n` (`feat/mobile-l
 - Bilinen sınır: sayı biçimleri (mesafe "1,2 km", yüzde) Türkçe ondalık virgülle kalır; tarih/gün adları kaynaklardan gelir.
 - Testler: `StringResourcesTest` (çeviri anahtarı Türkçede var, yer tutucular aynı, Türkçe anahtarlar benzersiz), `LanguageSwitchTest`
   (EN seçilince çevrilmiş metin, çevrilmemiş için Türkçe görünür).
+
+### K-136 — Mobil nöbetçi eczane "Bana en yakın" 🟡
+CLAUDE.md §6.5, §10.1. Dal `feat/mobile-pharmacy-nearest` (`feat/mobile-i18n` üstünde).
+- Konum yalnızca düğmeye basınca, bir kez (K-065); mesafe telefonda (K-130'daki `Geo`), konum gönderilmez. Red/kapalı: bilgi bandı, liste
+  olağan sırasıyla.
+- **Sıra:** şu an nöbette olanlar her zaman önce (uzaktaki açık eczane, yanı başındaki henüz açılmamış eczaneden yararlıdır), sonra her
+  grupta en yakın; koordinatı olmayan eczane grubunun sonunda kalır. Kartta "Uzaklık (kuş uçuşu)". Dakikalık yeniden hesaplamada da korunur.
+- Kalan: harita görünümü (MapLibre kararıyla, K-130), ana sayfa kartında "en yakın 2" (ana sayfa konum istemiyor; ayrı karar).
 
