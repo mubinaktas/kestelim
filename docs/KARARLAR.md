@@ -557,3 +557,12 @@ Faz 4, CLAUDE.md §6.7. Kod: `apps/api/src/outages`. Uçlar: `docs/API.md` "Kesi
 - **Bildirim:** panel ister (`requestPush` ya da `/push`). Dakikada bir çalışan iş isteği `UPDATE … RETURNING` ile tek seferlik sahiplenir, etkilenen mahallelerdeki aktif vatandaşlara (mahalle boşsa tüm ilçeye) "Kesintiler" konusuyla (K-029, varsayılan kapalı, açık rıza) gönderir ve ulaşan cihaz sayısını yazar. Başarısız gönderim yeniden denenmez (çift uyarı olmasın), günlüğe yazılır. Acil kesinti de aynı konudadır; "Acil durum" konusu afet içindir. Toplu gönderim K-054 (BullMQ) birleşince kuyruğa taşınır.
 - Giderilen ya da silinen kesintinin gönderilmemiş bildirim isteği düşer. Gönderilmiş bildirim geri alınamaz (`OUTAGE_PUSH_SENT`).
 - Süre: en çok 30 gün. Yeni kayıt en çok 7 gün geçmişte, en çok 180 gün ileride başlar.
+
+### K-087 — Anketler ve gizli oy 🟡
+Faz 4, CLAUDE.md §6.7, §17 ("Anket → karar"). Kod: `apps/api/src/surveys`. Uçlar: `docs/API.md` "Anketler".
+- **Tek oy:** giriş yapmış hesap başına bir oy (`survey_ballots` UNIQUE(survey, user)). Telefonla OTP girişi tekrar hesap açmayı zorlaştırır. Oy değiştirilemez.
+- **Gizli oy (KVKK veri minimizasyonu):** `survey_ballots` yalnızca "oy verdi" bilgisini (ve o anki mahalleyi) tutar. Seçimler `survey_answers`'ta kullanıcıya da ballota da bağlanmadan saklanır; ikisi aynı işlemde yazılır. Kimin neyi seçtiği veritabanında bile çıkarılamaz. Bu yüzden "oyumu göster" yok, yalnızca "katıldım" var.
+- **Hedefleme:** `neighborhoodIds` doluysa yalnızca profilinde o mahalleler seçili olanlar oy verir; mahalle seçmemiş olan 403 alır ve profilden seçmesi söylenir. Mahalle beyana dayalıdır (doğrulama yok). Bağlayıcı kararlar için yeterli değil; anketler danışma amaçlıdır.
+- **Sonuçlar:** oylama sürerken vatandaşa gösterilmez (sürü etkisi olmasın). Kapanınca `resultsPublic` ise herkese açık. Personel her zaman görür. Mahalle katılımı yalnızca panelde ve 10 oyun altındaki gruplar "Diğer"de birleşir (az oyla kişi tahmini yapılamasın).
+- **Değişiklik:** yayından sonra sorular, seçenekler, hedef ve başlangıç değişmez (verilmiş oyların anlamı değişmesin); başlık, açıklama, bitiş (ileri tarih) ve sonuç görünürlüğü değişebilir. Açık anket silinemez (önce kapatılır, §9). Her yazma denetimli.
+- Hesap silinince "oy verdi" kaydı kalır (seçim içermez); kullanıcı kaydı K-034 kuralıyla anonimleşir.

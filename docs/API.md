@@ -371,3 +371,19 @@ startsAt, endsAt|null (tahmini; boş = belli değil), resolvedAt, status (PLANNE
 | DELETE | `/admin/outages/{id}` | Yumuşak silme (yanlış giriş) |
 
 Bildirim, dakikada bir çalışan iş tarafından **tek seferlik** gönderilir: etkilenen mahallelerde oturan ve "Kesintiler" bildirimini açmış vatandaşlara.
+
+## Anketler (Faz 4, §6.7, K-087)
+Dal: `feat/faz4-surveys` (`feat/faz4-outages` üstüne). Gizli oy: "oy verdi" kaydı ile seçimler ayrı tablolarda, birbirine bağlanmaz.
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/surveys?neighborhoodId=` | Herkese açık, `max-age=60`. Açık anketler (bitişe göre) + son 30 günde kapananlar. `SurveySummaryDto[]`: `id, title, description, neighborhoodIds, opensAt, closesAt, status (OPEN\|CLOSED), resultsAvailable` |
+| GET | `/api/v1/surveys/{id}` | + `questions: [{ id, text, kind (SINGLE\|MULTI), maxChoices, required, options: [{id, text}] }]` |
+| GET | `/api/v1/surveys/{id}/results` | Yalnızca kapandıktan sonra ve `resultsAvailable` ise (yoksa 403). `{ surveyId, ballots, questions: [{ id, text, kind, options: [{ id, text, count, percent }] }] }` |
+| POST | `/api/v1/surveys/{id}/votes` | `CitizenAuth`. `{ answers: [{ questionId, optionIds: [] }] }` → 201 `{ surveyId, votedAt }`. Hesap başına bir oy: 409 `SURVEY_ALREADY_VOTED`; kapalı: 409 `SURVEY_CLOSED`; hedef mahallede değil ya da mahalle seçilmemiş: 403 `SURVEY_NOT_ELIGIBLE`; geçersiz cevap: 400 `details.questionIds` |
+| GET | `/api/v1/me/survey-votes` | `CitizenAuth`. `[{ surveyId, votedAt }]` (seçimler dönmez) |
+
+**Panel** (`/api/v1/admin/surveys`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN): `GET` (liste, `ballots` sayısıyla), `GET /{id}`, `GET /{id}/results`
+(her zaman; ayrıca `byNeighborhood` katılımı, 10'dan az oylu mahalleler `neighborhoodId: null` "Diğer"de), `POST` (`title, description, neighborhoodIds?, opensAt,
+closesAt, resultsPublic?, questions: [{ text, kind, maxChoices?, required?, options: string[2..10] }] [1..20]`), `PATCH /{id}` (yayından sonra yalnızca
+`title, description, closesAt, resultsPublic`; diğerleri 409 `SURVEY_PUBLISHED`), `POST /{id}/publish`, `POST /{id}/close`, `DELETE /{id}` (taslak ya da kapanmış).

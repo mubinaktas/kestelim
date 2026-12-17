@@ -71,6 +71,7 @@ model User {
   complaints          Complaint[]
   complaintSupports   ComplaintSupport[]
   eventReminders      EventReminder[]
+  surveyBallots       SurveyBallot[]
 
   @@index([neighborhoodId])
   @@index([status, deletedAt])
@@ -1205,4 +1206,95 @@ model Outage {
 
   @@index([startsAt])
   @@map("outages")
+}
+
+// ───────────────────────────── Surveys (Faz 4, CLAUDE.md §6.7 "Anketler") ─────────────────────────────
+
+enum SurveyQuestionKind {
+  SINGLE
+  MULTI
+}
+
+/// Citizen survey ("Şu parkta ne yapılsın?"). docs/KARARLAR.md K-087.
+model Survey {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  title           String
+  description     String
+  /// Empty = whole district; otherwise only residents of these neighborhoods may vote.
+  neighborhoodIds String[]  @default([]) @map("neighborhood_ids") @db.Uuid
+  opensAt         DateTime  @map("opens_at") @db.Timestamptz(3)
+  closesAt        DateTime  @map("closes_at") @db.Timestamptz(3)
+  resultsPublic   Boolean   @default(true) @map("results_public")
+  publishedAt     DateTime? @map("published_at") @db.Timestamptz(3)
+  createdById     String?   @map("created_by_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  questions SurveyQuestion[]
+  ballots   SurveyBallot[]
+  answers   SurveyAnswer[]
+
+  @@index([opensAt, closesAt])
+  @@map("surveys")
+}
+
+model SurveyQuestion {
+  id         String             @id @default(uuid(7)) @db.Uuid
+  surveyId   String             @map("survey_id") @db.Uuid
+  position   Int                @db.SmallInt
+  text       String
+  kind       SurveyQuestionKind
+  maxChoices Int?               @map("max_choices") @db.SmallInt
+  required   Boolean            @default(true)
+
+  survey  Survey         @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  options SurveyOption[]
+  answers SurveyAnswer[]
+
+  @@unique([surveyId, position])
+  @@map("survey_questions")
+}
+
+model SurveyOption {
+  id         String @id @default(uuid(7)) @db.Uuid
+  questionId String @map("question_id") @db.Uuid
+  position   Int    @db.SmallInt
+  text       String
+
+  question SurveyQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answers  SurveyAnswer[]
+
+  @@unique([questionId, position])
+  @@map("survey_options")
+}
+
+/// "This person voted" — one per account and survey. Holds no choices (secret ballot, K-087).
+model SurveyBallot {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  surveyId       String   @map("survey_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  neighborhoodId String?  @map("neighborhood_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  survey Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([surveyId, userId])
+  @@map("survey_ballots")
+}
+
+/// One chosen option. Deliberately not linked to the ballot or the user (K-087).
+model SurveyAnswer {
+  id         String @id @default(uuid(7)) @db.Uuid
+  surveyId   String @map("survey_id") @db.Uuid
+  questionId String @map("question_id") @db.Uuid
+  optionId   String @map("option_id") @db.Uuid
+
+  survey   Survey         @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  question SurveyQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  option   SurveyOption   @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@index([surveyId, optionId])
+  @@map("survey_answers")
 }
