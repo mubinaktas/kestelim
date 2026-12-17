@@ -118,6 +118,7 @@
 | K-132 | 2026-12-17 | Mobil kesintiler: Mahallem + ilçe geneli (anahtarla tümü), durum telefonda, ana sayfada süren ve bugün başlayacak kesintiler | 🟡 |
 | K-131 | 2026-12-17 | Mobil "Mahallem" + çöp toplama günleri: mahalle telefonda (ilk seferde profilden), 14 gün, mahalle başına çevrimdışı kopya | 🟡 |
 | K-130 | 2026-12-17 | Mobil harita/önemli yerler: liste + ayrıntı, süzgeç ve "en yakın" telefonda, harita için platform uygulaması | 🟡 |
+| K-138 | 2026-12-17 | Mobil etkileşimli harita (MapLibre) şimdilik yok: liste + telefonun harita uygulaması; eklenme koşulları (karo kaynağı, boyut, iOS denemesi) | 🟡 |
 
 ---
 
@@ -1344,13 +1345,44 @@ CLAUDE.md §6.7, §9, §10.1; API K-084 (`feat/faz4-poi`). Dal `feat/mobile-poi`
   Yalnızca kaydı olan kategoriler gösterilir; sunucuya sonradan eklenen bilinmeyen tür "Diğer"e düşer, liste bozulmaz.
 - **Önce liste, harita uygulaması sonra:** etkileşimli karo harita (MapLibre) bu dilimde eklenmedi. Liste TalkBack/VoiceOver ve %200 yazıyla
   okunabilir; her yerde "Yol tarifi" telefonun harita uygulamasını (Android `geo:` seçici, iOS Apple Haritalar) açar ve noktayı orada gösterir.
-  MapLibre bağımlılığı (iki platform, karo sunucusu, OSM atıf şartı) ayrı karar: kalan iş.
+  MapLibre bağımlılığı (iki platform, karo sunucusu, OSM atıf şartı) ayrı karar: K-138 (şimdilik eklenmedi).
 - **Bana en yakın:** konum yalnızca düğmeye basılınca, **bir kez** alınır (K-065), mesafe telefonda haversine ile hesaplanır ve gönderilmez;
   "kuş uçuşu" diye yazılır. İzin reddi / konum kapalı: bilgi bandı, liste alfabetik/tür sırasıyla çalışmaya devam eder. Konumsuz sıra:
   kategori (sağlık ve güvenlik önce) sonra ad.
 - Ayrıntı: `kind = POI` ise `GET /poi/{id}` (güncel), eczane/pazar yerleri o uca bilinmediği için listedeki kayıttan; ağ yoksa liste kopyası.
   Kaynak kontrol tarihi ("Bilgi son kontrol") ve "gitmeden önce telefonla doğrulayın" notu gösterilir.
 - Sunucu `configured: false` dönerse (önemli yer girilmemiş, `TODO(VERİ)`) bilgi bandı: yalnızca eczane ve pazar yerleri görünür.
+
+### K-138 — Mobil etkileşimli harita (MapLibre): şimdilik eklenmedi 🟡
+CLAUDE.md §3.1 (MapLibre tercih), §6.5, §6.7, §9, §10.1, §12; K-130, K-136. Dal `feat/mobile-map-decision`.
+**Karar:** POI ve nöbetçi eczane ekranları **liste görünümünde kalır**; "Yol tarifi" telefonun harita uygulamasını açar (Android `geo:`
+seçici → Google/Yandex Haritalar, iOS Apple Haritalar), nokta orada haritada görünür. Etkileşimli karo harita aşağıdaki koşullar
+sağlanınca eklenir. 2026-12-17'de incelenen aday ve bulgular:
+- **Aday:** `org.maplibre.compose:maplibre-compose` 0.22.0 (BSD-3-Clause; MapLibre Native BSD-2-Clause; ikisi de lisans açısından uygun).
+  Android, iOS ve JVM hedefi var; bizimle aynı Kotlin 2.5.0 ve Compose 1.13.0 ile derlenmiş, yani **teknik olarak eklenebilir**.
+- **Neden şimdi değil:**
+  1. **Karo kaynağı bir maliyet/barındırma kararıdır (§0.4, kullanıcıya):** `tile.openstreetmap.org` kullanım politikası uygulamaların
+     ağır kullanımını yasaklar. Ücretsiz üçüncü taraf sağlayıcılar (ör. OpenFreeMap) her harita açılışında vatandaşın IP adresini yurt
+     dışındaki bir sunucuya gönderir: KVKK yurt dışı aktarım sorusu ve §3.2 "Türkiye'de veri merkezi" ilkesiyle çelişir. Anahtarlı ticari
+     sağlayıcı (MapTiler vb.) aylık ücret + anahtar yönetimi ister. Önerilen yol: OSM verisinden **Kestel + çevresi için tek PMTiles
+     dosyası** (Protomaps; bölge küçük, onlarca MB) üretip Türkiye'deki medya CDN'inde barındırmak; karo isteği bizim sunucumuza gider,
+     ek sağlayıcı yok. Bu, barındırma sağlayıcısı seçilince (Açık Sorular) yapılabilir. OSM verisi ODbL: ekranda
+     "© OpenStreetMap katkıda bulunanlar" atfı zorunlu.
+  2. **Boyut ve eski cihazlar (§9):** Android'de yerel MapLibre kitaplığı (`maplibre-native-ffi-runtime-android`, tüm ABI'lerle 64 MB AAR)
+     cihaz başına yaklaşık 15 MB ekler; bugünkü hata ayıklama APK'sı 22 MB. Düşük depolamalı/2 GB RAM'li telefonlarda harita bellek
+     tüketimi ayrıca denenmeli. AAB ile ABI bölmesi zorunlu olur.
+  3. **Olgunluk:** 1.0 öncesi; 0.22.0 ve yerel katman sürümü inceleme günü (2026-12-16/17) yayımlanmış, API'si sürümler arasında değişiyor.
+  4. **iOS denenemez:** iOS tarafı yerel MapLibre çerçevesine bağlanır; Mac/cihaz yok (K-022), GitHub Actions kapalı. Derlenen ama hiç
+     çalıştırılmamış bir harita, liste kadar güvenilir değil.
+  5. **Erişilebilirlik ve çevrimdışı:** harita ekran okuyucuyla kullanılamaz; liste zaten birincil yol olmak zorunda (§9). Karolar
+     çevrimdışı gelmez; liste kopyası gelir. Harita yalnızca ek görünüm olabilir.
+- **Ağ gereksinimi (eklendiğinde):** yalnızca HTTPS karo/stil/yazı tipi adresleri (Android ağ güvenliği yapılandırması ve iOS ATS zaten
+  HTTPS'e izin veriyor). Faz 5'te sertifika sabitleme gelirse karo alan adı da listeye girmeli. Karo isteğine jeton eklenmez (K-137'deki
+  ayrı görsel istemcisi gibi). Konum yine yalnızca düğmeyle, bir kez (K-065); harita kendi konum katmanını açmaz.
+- **Eklenme koşulları:** (a) karo kaynağı seçilmiş ve KARARLAR'a yazılmış, (b) maplibre-compose en az bir sürüm boyunca API'si
+  değişmemiş ya da 1.0, (c) iOS'ta en az bir kez cihaz/simülatörde açılmış, (d) Android boyut artışı ölçülüp kabul edilmiş.
+  Tasarım: liste ekranında "Liste / Harita" sekmesi, varsayılan liste; harita işaretine dokununca aynı ayrıntı ekranı.
+- `TODO(VERİ)` / Açık Sorular: harita karo kaynağı ve barındırması (hosting kararıyla birlikte).
 
 ### K-131 — Mobil "Mahallem" ve çöp toplama günleri 🟡
 CLAUDE.md §6.7, §17 ("Mahallem"); API K-085 (`feat/faz4-waste-collection`). Dal `feat/mobile-waste-collection` (`feat/mobile-poi` üstünde).
@@ -1435,7 +1467,7 @@ CLAUDE.md §6.5, §10.1. Dal `feat/mobile-pharmacy-nearest` (`feat/mobile-i18n` 
   olağan sırasıyla.
 - **Sıra:** şu an nöbette olanlar her zaman önce (uzaktaki açık eczane, yanı başındaki henüz açılmamış eczaneden yararlıdır), sonra her
   grupta en yakın; koordinatı olmayan eczane grubunun sonunda kalır. Kartta "Uzaklık (kuş uçuşu)". Dakikalık yeniden hesaplamada da korunur.
-- Kalan: harita görünümü (MapLibre kararıyla, K-130), ana sayfa kartında "en yakın 2" (ana sayfa konum istemiyor; ayrı karar).
+- Kalan: harita görünümü (MapLibre ertelendi, K-138), ana sayfa kartında "en yakın 2" (ana sayfa konum istemiyor; ayrı karar).
 
 ### K-137 — Mobil görseller: manzara galerisi ve kayıp/bulunan fotoğrafları 🟡
 CLAUDE.md §3.1 (Coil 3), §6.2, §7, §9, §10.1. Dal `feat/mobile-images` (`feat/mobile-pharmacy-nearest` üstünde).
