@@ -17,6 +17,7 @@ import { SurveysModule } from './surveys/surveys.module';
 import { LostFoundModule } from './lost-found/lost-found.module';
 import { PhotoContestModule } from './photo-contest/photo-contest.module';
 import { DirectoryModule } from './directory/directory.module';
+import { ObituariesModule } from './obituaries/obituaries.module';
 import { HealthModule } from './health/health.module';
 import { HomeModule } from './home/home.module';
 import { LocalInfoModule } from './local-info/local-info.module';
@@ -67,6 +68,7 @@ import { StorageModule } from './storage/storage.module';
     LostFoundModule,
     PhotoContestModule,
     DirectoryModule,
+    ObituariesModule,
   ],
 })
 export class AppModule implements NestModule {

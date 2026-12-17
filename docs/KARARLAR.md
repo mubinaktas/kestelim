@@ -108,6 +108,7 @@
 | K-088 | 2026-12-17 | Kayıp / bulunan ilanları (moderasyon, fotoğraf, KVKK) | 🟡 |
 | K-089 | 2026-12-17 | Hemşehri Objektifi fotoğraf yarışması (gönderim, moderasyon, oylama, sonuç) | 🟡 |
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
+| K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
 
@@ -1249,6 +1250,17 @@ Faz 4, CLAUDE.md §6.7 ("Hemşehri Rehberi / Esnaf Rehberi"), §16.7 (reklam ala
 - **KVKK:** şahıs işletmelerinin adı/telefonu kişisel veri olabilir; veri sorumlusu belediye (§10.1). Yayın izni `sourceNote`'ta kayıtlı olmalı; kaldırma talebi panelden silme ile karşılanır. Vatandaş verisi tutulmaz, dışa aktarma/anonimleştirmeyi etkilemez.
 - Denetim: `DIRECTORY_CATEGORY_*`, `BUSINESS_CREATED|UPDATED|DELETED` aynı işlemde yazılır. Yetki testi `directory.int.spec.ts`; herkese açık üç GET yetki envanterinde.
 - **Kalan:** panel arayüzü, mobil rehber ekranı, toplu içe aktarma (CSV; kaynak sütunlarıyla), harita katmanı (POI ucuna "esnaf" katmanı, K-084), işletme başvuru akışı.
+
+### K-121 — Vefat ilanları: altyapı ve onay bayrağı (varsayılan KAPALI) 🟡
+Faz 4, CLAUDE.md §6.7 ("aile izniyle, belediye onayıyla; hassas içerik → moderasyon şart"), §13 Faz 4. Taban: K-120 dalı → `feat/faz4-obituaries`. Kod: `apps/api/src/obituaries`. Uçlar: `docs/API.md` "Vefat ilanları".
+- **Varsayılan kapalı:** özellik `feature_flags` tablosunda `obituaries` anahtarıdır; satır yoksa ya da `enabled=false` ise herkese açık liste `{ enabled: false, items: [] }` döner, ayrıntı 404 olur (uygulama menüyü gizler; `GET /app-config` bayrağı zaten istemciye taşır). **Açmak yalnızca `ADMIN`/`SUPER_ADMIN`** ile ve **belediyenin yazılı onayının sayı/tarihi (`approvalNote`) girilerek** mümkündür; açma/kapama denetim kaydı yazar (`OBITUARIES_ENABLED|DISABLED`). Kapatmak tüm ilanları anında (CDN en çok 30 sn) yayından kaldırır. **Belediye yazılı onayı olmadan açılmaz** (bu bir iş/itibar kararıdır, kullanıcıya/belediyeye aittir).
+- **Kim girer:** yalnızca personel (`CONTENT_EDITOR`, `ADMIN`, `SUPER_ADMIN`); vatandaş ilan veremez. Ailenin yazılı talebi her taslakta zorunlu: `familyConsentNote` (başvuru/tutanak no) + `familyConsentOn` (bugünden ileri olamaz). Bu bilgi herkese açık yanıtta yoktur. Taslaklar özellik kapalıyken de hazırlanabilir (yayın hazırlığı).
+- **Dört göz:** ilanı **hazırlayan yayınlayamaz** (403 `OBITUARY_SELF_PUBLISH`); yayınlamak `ADMIN`/`SUPER_ADMIN` işidir ve özellik açık olmalıdır (409 `OBITUARY_DISABLED`). Yayındaki ilan değiştirilemez (409 `OBITUARY_NOT_DRAFT`): hata varsa geri çekilir, yenisi hazırlanır. Taslak silinebilir; yayınlanmış/geri çekilmiş silinmez (denetim izi).
+- **İçerik sınırı (veri minimizasyonu):** ad, isteğe bağlı doğum yılı, mahalle, ailenin seçtiği kısa metin (≤300), cenaze zamanı/yeri, defin yeri, taziye yeri. **Telefon, e-posta, IBAN, TC no ve hakaret serbest metinde reddedilir** (şikayet metin denetimi, 400 `details.fields`); fotoğraf, ölüm nedeni, yakın listesi yok; taziye için ev adresi yerine genel yer (kültür merkezi vb.) önerilir.
+- **Süre:** ilan cenazeden 3 gün sonra, cenaze zamanı yoksa 7 gün sonra, en çok yayından 14 gün sonra, en az 1 gün kalır; süresi dolan listelenmez, ayrıntısı 404 (okuma anında denetlenir, iş gerekmez). Aile ya da personel `withdraw` ile hemen geri çeker (gerekçe denetim kaydında; ikinci kişi gerekmez — geri çekme hızlı olmalı).
+- **Push yok:** vefat ilanı için bildirim gönderilmez (kullanıcı açar-bakar); hedefli duyuru ihtiyacı doğarsa belediye kararı.
+- **Saklama / KVKK:** ölmüş kişi KVKK kapsamında kişisel veri değildir ama aile bilgileri (taziye yeri, başvuru notu) hassastır. Süresi dolmuş/geri çekilmiş kayıtların ne kadar süre arşivde kalacağı belediye ile netleşecek (**Açık Soru**); şimdilik silinmez, herkese açık sorgulardan çıkar. Vatandaş verisi tutulmadığı için dışa aktarma/anonimleştirmeyi etkilemez.
+- **Kalan:** panel arayüzü (taslak formu, ikinci kişi onayı), mobil ekran, belediyenin ilan şablonu/üslup metni, saklama süresi kararı, belediye yazılı onayı.
 
 ### K-077 — Panel: şikayet araçları (vatandaş adına kayıt, fotoğraf, rapor, şablon) ✅
 `/complaints/new`, `/complaints/reports` (STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN), `/complaints/templates` (müdür ve üstü). K-044…K-048 uçları.
