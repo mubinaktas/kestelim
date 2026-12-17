@@ -8,7 +8,7 @@ cp apps/admin/.env.example apps/admin/.env.local   # ADMIN_API_BASE_URL → çal
 npm run dev -w apps/admin        # http://localhost:3001
 npm test -w apps/admin           # birim testleri (Node test runner): kontrast, oturum çerezleri, CSRF, hata metinleri
 npm run typecheck -w apps/admin
-npm run test:e2e -w apps/admin   # derler + Playwright (ortamda kurulu Chromium) ile sahte API'ye karşı giriş akışı
+npm run test:e2e -w apps/admin   # derler + Playwright (ortamda kurulu Chromium) ile sahte API'ye karşı (e2e/fake-api.ts, fake-content.ts, fake-faz4.ts) tüm ekran akışları
 ```
 
 İlk yönetici hesabı API'de `npm run staff:create -w apps/api` ile açılır (K-030).
@@ -66,4 +66,9 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/content/contacts` | aynı | Acil ve önemli numaralar: kaynak + kontrol günü zorunlu (K-140) |
 | `/content/neighborhoods` | aynı | Mahalle ve muhtar bilgisi; muhtar değişince yeni kontrol günü (K-140) |
 | `/content/gallery` | aynı | Manzara galerisi: fotoğraf yükleme (EXIF'i API siler), fotoğrafçı + lisans zorunlu, gizle/sil (K-140) |
+| `/content/events` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Etkinlik: taslak → yayınla (geri alınmaz) → iptal + neden (bildirim); süzgeç + sayfalama (K-083, K-142) |
+| `/content/poi` | aynı | Haritadaki yerler: koordinat + kaynak + kontrol günü zorunlu, haritadan kaldır, sil (K-084, K-142) |
+| `/content/waste` | aynı | Çöp toplama: mahalle bazlı haftalık gün + tek günlük iptal/taşıma (K-085, K-142) |
+| `/content/outages` | aynı | Kesinti: planlı/sürüyor/giderildi, mahalleye bildirim iste / gönderilmeden geri çek (K-086, K-142) |
+| `/content/surveys` | aynı | Anket: taslak → yayınla → kapat, yayından sonra yalnız başlık/açıklama/bitiş/sonuç görünürlüğü; sonuçlar yazıyla (K-087, K-142) |
 
