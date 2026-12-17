@@ -62,6 +62,9 @@ const PUBLIC_ROUTES = [
   'GET /surveys',
   'GET /surveys/:id',
   'GET /surveys/:id/results',
+  // Lost & found (K-088): list and detail are guest-readable (no phone numbers); the phone, posting and closing need sign-in.
+  'GET /lost-found',
+  'GET /lost-found/:id',
   'GET /complaint-categories',
   'GET /units',
   'GET /units/:id/services',

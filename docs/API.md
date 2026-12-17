@@ -432,3 +432,19 @@ Dal: `feat/faz4-surveys` (`feat/faz4-outages` üstüne). Gizli oy: "oy verdi" ka
 (her zaman; ayrıca `byNeighborhood` katılımı, 10'dan az oylu mahalleler `neighborhoodId: null` "Diğer"de), `POST` (`title, description, neighborhoodIds?, opensAt,
 closesAt, resultsPublic?, questions: [{ text, kind, maxChoices?, required?, options: string[2..10] }] [1..20]`), `PATCH /{id}` (yayından sonra yalnızca
 `title, description, closesAt, resultsPublic`; diğerleri 409 `SURVEY_PUBLISHED`), `POST /{id}/publish`, `POST /{id}/close`, `DELETE /{id}` (taslak ya da kapanmış).
+
+## Kayıp / bulunan ilanları (Faz 4, §6.7, K-088)
+Dal: `feat/faz4-lost-found` (`integration/2026-12` üstüne). Fotoğraf hattı şikayetlerle aynı (EXIF/GPS silinir, ClamAV, küçük resim).
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/lost-found?kind=&category=&neighborhoodId=&page=&limit=` | Herkese açık, `max-age=60`. Yayındaki ilanlar, yeniden eskiye. `{ items: [{ id, kind (LOST\|FOUND), category, title, placeText, neighborhoodId, neighborhoodName, eventDate, publishedAt, hasContact, cover }], total, page, limit }`. **Telefon yoktur.** |
+| GET | `/api/v1/lost-found/{id}` | Yayındaki ya da `RESOLVED` kapanmış ilan; değilse 404. + `description, status, closeReason, photos: [{ id, mime, width, height, url, thumbUrl }]` (bağlantılar kısa ömürlü) |
+| GET | `/api/v1/lost-found/{id}/contact` | `CitizenAuth`. `{ phone }` (E.164); ilan yayında değilse ya da numara paylaşılmamışsa 404 |
+| POST | `/api/v1/lost-found` | `CitizenAuth`, **`Idempotency-Key` zorunlu** (yoksa 400 `IDEMPOTENCY_KEY_REQUIRED`). JSON ya da çok parçalı (en çok 3 `photos`, 8 MB). `{ kind, category, title, description, eventDate (YYYY-MM-DD), neighborhoodId?, placeText?, contactPhone? }` → 201 `MyLostFoundDto` (tekrar: 200, aynı ilan). `status=PUBLISHED`, ya da kırıcı ifade / kişisel bilgi varsa `PENDING_REVIEW` + `moderationReasons`. 400 `LOST_FOUND_DATE_INVALID`, `VALIDATION_FAILED` (`contactPhone`); 409 `LOST_FOUND_LIMIT` (5 açık ilan); 415 `MEDIA_TYPE_UNSUPPORTED` |
+| GET | `/api/v1/me/lost-found` | `CitizenAuth`. Kendi ilanlarım (+ `contactPhone`, `moderationReasons`, `rejectionReason`, `expiresAt`) |
+| POST | `/api/v1/lost-found/{id}/close` | `CitizenAuth`. `{ reason: RESOLVED\|WITHDRAWN }` → 200. Başkasının ilanı: 404. Zaten kapalı: 409 `LOST_FOUND_CLOSED`. Fotoğraflar ve telefon silinir |
+
+**Panel** (`/api/v1/admin/lost-found`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN): `GET ?status=&kind=&category=&page=&limit=` (`status=PENDING_REVIEW` moderasyon kuyruğu, eskiden yeniye; `AdminLostFoundDto`: + `userId`), `GET /{id}`, `POST /{id}/approve`, `POST /{id}/reject` `{ reason }` (3–300; ilan sahibine görünür), `POST /{id}/remove` `{ note? }` (yayındaki/bekleyen ilanı kaldırır; fotoğraf ve telefon silinir). Bekleyen olmayana approve/reject: 409 `LOST_FOUND_NOT_PENDING`. Denetim: `LOST_FOUND_APPROVED|REJECTED|REMOVED`.
+
+`GET /me/export` yanıtına `lostFoundPosts` eklendi (K-088).

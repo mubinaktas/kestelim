@@ -118,12 +118,18 @@ export class PrismaAccountRepository extends AccountRepository {
         where: { userId, status: { in: ['REGISTERED', 'WAITLISTED'] }, event: { startsAt: { gt: at } } },
         data: { status: 'CANCELLED', cancelledAt: at },
       });
+      // Lost & found: a deleted person's open posts come down at once, with the shared phone number and photos
+      // (the photo files are deleted by the hourly sweep) — K-088.
+      await tx.lostFoundPost.updateMany({
+        where: { userId, status: { in: ['PENDING_REVIEW', 'PUBLISHED'] } },
+        data: { status: 'CLOSED', closeReason: 'WITHDRAWN', closedAt: at, contactPhone: null },
+      });
       return true;
     });
   }
 
   async exportActivity(userId: string): Promise<ActivityExport> {
-    const [appointments, reservations, complaints, supports, eventRegistrations] = await Promise.all([
+    const [appointments, reservations, complaints, supports, eventRegistrations, lostFound] = await Promise.all([
       this.prisma.appointment.findMany({
         where: { userId },
         orderBy: { createdAt: 'desc' },
@@ -178,6 +184,11 @@ export class PrismaAccountRepository extends AccountRepository {
         orderBy: { createdAt: 'desc' },
         select: { id: true, status: true, seats: true, createdAt: true, event: { select: { title: true, startsAt: true } } },
       }),
+      this.prisma.lostFoundPost.findMany({
+        where: { userId, deletedAt: null },
+        orderBy: { createdAt: 'desc' },
+        include: { _count: { select: { media: { where: { uploadedBy: userId } } } } },
+      }),
     ]);
     return {
       appointments: appointments.map((a) => ({
@@ -228,6 +239,19 @@ export class PrismaAccountRepository extends AccountRepository {
         seats: r.seats,
         createdAt: r.createdAt.toISOString(),
       })),
+      lostFoundPosts: lostFound.map((p) => ({
+        id: p.id,
+        kind: p.kind,
+        category: p.category,
+        title: p.title,
+        description: p.description,
+        status: p.status,
+        eventDate: p.eventDate.toISOString().slice(0, 10),
+        placeText: p.placeText,
+        contactPhone: p.contactPhone,
+        createdAt: p.createdAt.toISOString(),
+        photoCount: p._count.media,
+      })),
     };
   }
 
@@ -276,6 +300,12 @@ export class PrismaAccountRepository extends AccountRepository {
         data: { userId: null, satisfactionNote: null, idempotencyKey: null, contactName: null, contactPhone: null },
       }),
       this.prisma.libraryEventRegistration.updateMany({ where: { userId }, data: { idempotencyKey: null } }),
+      // Lost & found (K-088): free text may name people, so the text goes too; kind/category/dates stay for statistics.
+      this.prisma.lostFoundPost.updateMany({
+        where: { userId },
+        data: { userId: null, contactPhone: null, idempotencyKey: null, title: '[silindi]', description: '[kişisel veri silindi]', placeText: null },
+      }),
+      this.prisma.communityMedia.updateMany({ where: { uploadedBy: userId }, data: { uploadedBy: null } }),
     ]);
   }
 

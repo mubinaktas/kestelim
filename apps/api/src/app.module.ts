@@ -14,6 +14,7 @@ import { PoiModule } from './poi/poi.module';
 import { WasteModule } from './waste/waste.module';
 import { OutagesModule } from './outages/outages.module';
 import { SurveysModule } from './surveys/surveys.module';
+import { LostFoundModule } from './lost-found/lost-found.module';
 import { HealthModule } from './health/health.module';
 import { HomeModule } from './home/home.module';
 import { LocalInfoModule } from './local-info/local-info.module';
@@ -61,6 +62,7 @@ import { StorageModule } from './storage/storage.module';
     WasteModule,
     OutagesModule,
     SurveysModule,
+    LostFoundModule,
   ],
 })
 export class AppModule implements NestModule {

@@ -8755,6 +8755,597 @@
           "admin-surveys"
         ]
       }
+    },
+    "/api/v1/me/lost-found": {
+      "get": {
+        "operationId": "MyLostFoundController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyLostFoundDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verdiğim ilanlar (durum, inceleme nedeni, red gerekçesi ile)",
+        "tags": [
+          "lost-found"
+        ]
+      }
+    },
+    "/api/v1/lost-found": {
+      "get": {
+        "operationId": "LostFoundController_list",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LOST",
+                "FOUND"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PET",
+                "DOCUMENT",
+                "KEYS",
+                "PHONE",
+                "WALLET",
+                "BAG",
+                "JEWELRY",
+                "CLOTHING",
+                "OTHER"
+              ]
+            }
+          },
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LostFoundListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Açık kayıp / bulunan ilanları (yeniden eskiye). Telefon numarası listede yoktur",
+        "tags": [
+          "lost-found"
+        ]
+      },
+      "post": {
+        "description": "JSON ya da çok parçalı form; çok parçalıda en çok 3 fotoğraf `photos` alanında. Kırıcı ifade ya da kişisel bilgi içeren ilan yayına girmeden incelemeye alınır (status=PENDING_REVIEW).",
+        "operationId": "LostFoundController_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Aynı anahtarla tekrar → aynı ilan, 200",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLostFoundDto"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLostFoundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLostFoundDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İlan ver (kayıp / bulundu)",
+        "tags": [
+          "lost-found"
+        ]
+      }
+    },
+    "/api/v1/lost-found/{id}": {
+      "get": {
+        "operationId": "LostFoundController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LostFoundDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "lost-found"
+        ]
+      }
+    },
+    "/api/v1/lost-found/{id}/contact": {
+      "get": {
+        "operationId": "LostFoundController_contact",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LostFoundContactDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İlan sahibinin paylaştığı telefon (yalnızca giriş yapmış vatandaş)",
+        "tags": [
+          "lost-found"
+        ]
+      }
+    },
+    "/api/v1/lost-found/{id}/close": {
+      "post": {
+        "operationId": "LostFoundController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseLostFoundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLostFoundDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Kendi ilanını kapat (eşyaya kavuştum / vazgeçtim); fotoğraflar ve telefon silinir",
+        "tags": [
+          "lost-found"
+        ]
+      }
+    },
+    "/api/v1/admin/lost-found": {
+      "get": {
+        "operationId": "AdminLostFoundController_list",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LOST",
+                "FOUND"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PET",
+                "DOCUMENT",
+                "KEYS",
+                "PHONE",
+                "WALLET",
+                "BAG",
+                "JEWELRY",
+                "CLOTHING",
+                "OTHER"
+              ]
+            }
+          },
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_REVIEW",
+                "PUBLISHED",
+                "REJECTED",
+                "CLOSED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLostFoundListDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İlanlar; status=PENDING_REVIEW moderasyon kuyruğudur (eskiden yeniye)",
+        "tags": [
+          "admin-lost-found"
+        ]
+      }
+    },
+    "/api/v1/admin/lost-found/{id}": {
+      "get": {
+        "operationId": "AdminLostFoundController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLostFoundDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-lost-found"
+        ]
+      }
+    },
+    "/api/v1/admin/lost-found/{id}/approve": {
+      "post": {
+        "operationId": "AdminLostFoundController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLostFoundDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-lost-found"
+        ]
+      }
+    },
+    "/api/v1/admin/lost-found/{id}/reject": {
+      "post": {
+        "operationId": "AdminLostFoundController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectLostFoundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLostFoundDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-lost-found"
+        ]
+      }
+    },
+    "/api/v1/admin/lost-found/{id}/remove": {
+      "post": {
+        "operationId": "AdminLostFoundController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveLostFoundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLostFoundDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yayındaki ya da bekleyen ilanı kaldır (fotoğraf ve telefon silinir)",
+        "tags": [
+          "admin-lost-found"
+        ]
+      }
     }
   },
   "info": {
@@ -16128,6 +16719,692 @@
             "items": {
               "$ref": "#/components/schemas/QuestionInputDto"
             }
+          }
+        }
+      },
+      "LostFoundPhotoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "description": "Kısa süreli bağlantı"
+          },
+          "thumbUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "mime",
+          "width",
+          "height",
+          "url",
+          "thumbUrl"
+        ]
+      },
+      "MyLostFoundDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "LOST",
+              "FOUND"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PET",
+              "DOCUMENT",
+              "KEYS",
+              "PHONE",
+              "WALLET",
+              "BAG",
+              "JEWELRY",
+              "CLOTHING",
+              "OTHER"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "placeText": {
+            "type": "string",
+            "nullable": true
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "neighborhoodName": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventDate": {
+            "type": "string",
+            "example": "2026-12-16"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "hasContact": {
+            "type": "boolean",
+            "description": "Telefonla ulaşılabilir (numara için /contact)"
+          },
+          "cover": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LostFoundPhotoDto"
+              }
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_REVIEW",
+              "PUBLISHED",
+              "REJECTED",
+              "CLOSED"
+            ]
+          },
+          "closeReason": {
+            "type": "string",
+            "enum": [
+              "RESOLVED",
+              "WITHDRAWN",
+              "EXPIRED",
+              "REMOVED"
+            ],
+            "nullable": true
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LostFoundPhotoDto"
+            }
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "moderationReasons": {
+            "description": "PROFANITY / PERSONAL_DATA: neden incelemeye alındı",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "category",
+          "title",
+          "placeText",
+          "neighborhoodId",
+          "neighborhoodName",
+          "eventDate",
+          "publishedAt",
+          "hasContact",
+          "cover",
+          "description",
+          "status",
+          "closeReason",
+          "photos",
+          "contactPhone",
+          "moderationReasons",
+          "rejectionReason",
+          "expiresAt",
+          "createdAt"
+        ]
+      },
+      "LostFoundSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "LOST",
+              "FOUND"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PET",
+              "DOCUMENT",
+              "KEYS",
+              "PHONE",
+              "WALLET",
+              "BAG",
+              "JEWELRY",
+              "CLOTHING",
+              "OTHER"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "placeText": {
+            "type": "string",
+            "nullable": true
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "neighborhoodName": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventDate": {
+            "type": "string",
+            "example": "2026-12-16"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "hasContact": {
+            "type": "boolean",
+            "description": "Telefonla ulaşılabilir (numara için /contact)"
+          },
+          "cover": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LostFoundPhotoDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "category",
+          "title",
+          "placeText",
+          "neighborhoodId",
+          "neighborhoodName",
+          "eventDate",
+          "publishedAt",
+          "hasContact",
+          "cover"
+        ]
+      },
+      "LostFoundListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LostFoundSummaryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ]
+      },
+      "LostFoundDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "LOST",
+              "FOUND"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PET",
+              "DOCUMENT",
+              "KEYS",
+              "PHONE",
+              "WALLET",
+              "BAG",
+              "JEWELRY",
+              "CLOTHING",
+              "OTHER"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "placeText": {
+            "type": "string",
+            "nullable": true
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "neighborhoodName": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventDate": {
+            "type": "string",
+            "example": "2026-12-16"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "hasContact": {
+            "type": "boolean",
+            "description": "Telefonla ulaşılabilir (numara için /contact)"
+          },
+          "cover": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LostFoundPhotoDto"
+              }
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_REVIEW",
+              "PUBLISHED",
+              "REJECTED",
+              "CLOSED"
+            ]
+          },
+          "closeReason": {
+            "type": "string",
+            "enum": [
+              "RESOLVED",
+              "WITHDRAWN",
+              "EXPIRED",
+              "REMOVED"
+            ],
+            "nullable": true
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LostFoundPhotoDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "category",
+          "title",
+          "placeText",
+          "neighborhoodId",
+          "neighborhoodName",
+          "eventDate",
+          "publishedAt",
+          "hasContact",
+          "cover",
+          "description",
+          "status",
+          "closeReason",
+          "photos"
+        ]
+      },
+      "LostFoundContactDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "+905321234567"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      },
+      "CreateLostFoundDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "LOST",
+              "FOUND"
+            ],
+            "description": "LOST: kaybettim, FOUND: buldum"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PET",
+              "DOCUMENT",
+              "KEYS",
+              "PHONE",
+              "WALLET",
+              "BAG",
+              "JEWELRY",
+              "CLOTHING",
+              "OTHER"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "eventDate": {
+            "type": "string",
+            "example": "2026-12-16",
+            "description": "Kaybedildiği / bulunduğu gün (Türkiye saati, en çok 60 gün önce)"
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "placeText": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Serbest yer tarifi; açık ev adresi yazmayın"
+          },
+          "contactPhone": {
+            "type": "string",
+            "description": "İsteğe bağlı iletişim numarası (cep). Yalnızca giriş yapmış vatandaşlar görür; ilan kapanınca silinir"
+          }
+        },
+        "required": [
+          "kind",
+          "category",
+          "title",
+          "description",
+          "eventDate"
+        ]
+      },
+      "CloseLostFoundDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "RESOLVED",
+              "WITHDRAWN"
+            ],
+            "description": "RESOLVED: eşyaya kavuştum / sahibine ulaştı; WITHDRAWN: vazgeçtim"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "AdminLostFoundDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "LOST",
+              "FOUND"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PET",
+              "DOCUMENT",
+              "KEYS",
+              "PHONE",
+              "WALLET",
+              "BAG",
+              "JEWELRY",
+              "CLOTHING",
+              "OTHER"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "placeText": {
+            "type": "string",
+            "nullable": true
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "neighborhoodName": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventDate": {
+            "type": "string",
+            "example": "2026-12-16"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "hasContact": {
+            "type": "boolean",
+            "description": "Telefonla ulaşılabilir (numara için /contact)"
+          },
+          "cover": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LostFoundPhotoDto"
+              }
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_REVIEW",
+              "PUBLISHED",
+              "REJECTED",
+              "CLOSED"
+            ]
+          },
+          "closeReason": {
+            "type": "string",
+            "enum": [
+              "RESOLVED",
+              "WITHDRAWN",
+              "EXPIRED",
+              "REMOVED"
+            ],
+            "nullable": true
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LostFoundPhotoDto"
+            }
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "moderationReasons": {
+            "description": "PROFANITY / PERSONAL_DATA: neden incelemeye alındı",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Anonimleştirilmiş hesapta null"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "category",
+          "title",
+          "placeText",
+          "neighborhoodId",
+          "neighborhoodName",
+          "eventDate",
+          "publishedAt",
+          "hasContact",
+          "cover",
+          "description",
+          "status",
+          "closeReason",
+          "photos",
+          "contactPhone",
+          "moderationReasons",
+          "rejectionReason",
+          "expiresAt",
+          "createdAt",
+          "userId"
+        ]
+      },
+      "AdminLostFoundListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminLostFoundDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ]
+      },
+      "RejectLostFoundDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "description": "İlan sahibine gösterilir"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "RemoveLostFoundDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Denetim kaydına yazılır"
           }
         }
       }
