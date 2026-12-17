@@ -14,6 +14,8 @@ Yeni bağımlılık eklerken bu tabloya ekleyin.
 | desugar_jdk_libs | GPL-2.0 **with Classpath Exception** | Android derleme aracı; sınıf yolu istisnası sayesinde uygulama koduna bulaşmaz (Google'ın resmi önerisi) |
 | multiplatform-settings (russhwolf) | Apache-2.0 | yalnızca iOS |
 | qrose (alexzhirkevich) | MIT | randevu karekodu |
+| Coil 3 (coil-compose, coil-network-ktor3) + Okio | Apache-2.0 | manzara galerisi ve kayıp/bulunan fotoğrafları, K-137 |
+| AndroidX Glance (glance-appwidget) | Apache-2.0 | ana ekran widget'ı, K-096 |
 | Firebase Cloud Messaging (firebase-messaging, Android) | Apache-2.0 (SDK; hizmet Google Firebase şartlarına tabi) | anlık bildirim jetonu, K-091 |
 
 ## API (`apps/api`) — seçilerek eklenenler

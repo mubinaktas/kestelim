@@ -10,6 +10,9 @@
     <string name="nav_complaints">Requests</string>
     <string name="nav_services">Services</string>
     <string name="nav_profile">Profile</string>
+    <string name="gallery_credit">Photo: %1$s</string>
+    <string name="gallery_pause">Pause photo slideshow</string>
+    <string name="gallery_play">Play photo slideshow</string>
     <string name="home_today_title">Today</string>
     <string name="home_today_market">Where is the market today?</string>
     <string name="home_today_pharmacy">Pharmacies on duty</string>

@@ -105,6 +105,7 @@
 | K-085 | 2026-12-17 | Çöp toplama ve temizlik günleri | 🟡 |
 | K-086 | 2026-12-17 | Kesinti bildirimleri | 🟡 |
 | K-087 | 2026-12-17 | Anketler ve gizli oy | 🟡 |
+| K-137 | 2026-12-17 | Mobil görseller: Coil 3 (Apache-2.0), manzara galerisi + kayıp/bulunan fotoğrafları uygulama içinde, görsel istemcisinde jeton yok | 🟡 |
 | K-136 | 2026-12-17 | Mobil nöbetçi eczane "Bana en yakın": tek seferlik konum, nöbette olanlar önce, grupta mesafeye göre | 🟡 |
 | K-135 | 2026-12-17 | Mobil çok dilli altyapı: Compose kaynakları + uygulama içi dil seçimi, varsayılan Türkçe, EN iskeleti, çeviri tutarlılık testi | 🟡 |
 | K-134 | 2026-12-17 | Mobil kayıp/bulunan ilanları: liste + ayrıntı + ilan ver (≤3 fotoğraf, Idempotency-Key) + İlanlarım; telefon yalnız istenince ve girişle | 🟡 |
@@ -1380,3 +1381,26 @@ CLAUDE.md §6.5, §10.1. Dal `feat/mobile-pharmacy-nearest` (`feat/mobile-i18n` 
   grupta en yakın; koordinatı olmayan eczane grubunun sonunda kalır. Kartta "Uzaklık (kuş uçuşu)". Dakikalık yeniden hesaplamada da korunur.
 - Kalan: harita görünümü (MapLibre kararıyla, K-130), ana sayfa kartında "en yakın 2" (ana sayfa konum istemiyor; ayrı karar).
 
+### K-137 — Mobil görseller: manzara galerisi ve kayıp/bulunan fotoğrafları 🟡
+CLAUDE.md §3.1 (Coil 3), §6.2, §7, §9, §10.1. Dal `feat/mobile-images` (`feat/mobile-pharmacy-nearest` üstünde).
+- **Bağımlılık:** Coil 3.7.0 (`coil-compose`, `coil-network-ktor3`), lisans **Apache-2.0** (Okio da Apache-2.0; `docs/LISANSLAR.md`).
+  Neden: §3.1 zaten Coil 3'ü öngörüyor; Android + iOS (+ test için JVM) tek ortak kodla çalışan, bellek + disk önbellekli ve
+  küçültmeli olgun tek seçenek. 3.7.0 bizimle **aynı Kotlin (2.5.0) ve Compose (1.13.0)** ile derlenmiş (K-021 kuralı: klib ≤ bizim
+  sürüm). Ağ için ayrı motor eklenmez: `coil-network-ktor3` bizim platform motorumuzu (OkHttp / Darwin) kullanır.
+- **Ayrı görsel istemcisi** (`createImageHttpClient`): aynı motor, ama taban adres, JSON ve **Authorization başlığı yok** — erişim
+  jetonu CDN'e ya da imzalı depolama bağlantısına asla gitmez. Görsel adresleri her zaman sunucunun verdiği tam adreslerdir.
+- **Manzara galerisi** (ana sayfa, `GET /home` → `gallery`): yalnızca adresi ve fotoğrafçısı olan fotoğraflar (§7: fotoğrafçı adı
+  zorunlu alt yazı), sunucu sırasıyla. Alt yazı: başlık, yer, "Fotoğraf: <ad>", "1 / N". 8 sn'de bir yavaş geçiş; **durdur/başlat
+  düğmesi** (WCAG 2.2.2: kendiliğinden hareket eden içerik durdurulabilmeli), parmakla kaydırırken durur. Yazının okunması için
+  fotoğrafın altında koyu geçişli perde (beyaz yazı). Fotoğraf yoksa (CDN ayarsız, `MEDIA_PUBLIC_BASE_URL` boş) ya da
+  yüklenemezse eski düz renkli kahraman alanı görünür; yaşlı modunda galeri yok (K-092). Disk önbelleği açık: yavaş ağda ve
+  çevrimdışıyken son görülen fotoğraflar gelir.
+- **Uygulamaya gömülü yedek fotoğraf (§7) eklenmedi:** lisansı/izni belgeli Kestel fotoğrafı yok; internetten rastgele görsel
+  kullanılmaz. `TODO(VERİ)`: belediye arşivinden ya da kendi çekimimizden 3-4 fotoğraf + fotoğrafçı + izin yazısı.
+- **Kayıp/bulunan** (K-134'ün "tarayıcıda aç" bağlantılarının yerine): küçük resim şeridi (sunucunun `thumbUrl`'ü varsa o), dokununca
+  tam ekran; yüklenemezse "Tarayıcıda aç" yedeği. Kişisel fotoğraf ve kısa ömürlü imzalı bağlantı olduğundan **disk önbelleği
+  kapalı**, yalnızca bellek (ekran açıkken).
+- Testler: `HomeGalleryMappingTest` (adres/fotoğrafçı süzgeci, sıra), `MediaA11yTest` (alt yazı, durdur düğmesi, küçük resim etiketi
+  ve 48dp, tam ekranı kapatma; %100 ve %200). Testler ağa çıkmaz (`example.invalid`).
+- Test düzeltmesi: `A11yHost` artık dili Türkçeye sabitler (dil testi kendi dilini verir). JVM'in yerel ayarı İngilizceyse K-135'te
+  çevrilen metinler İngilizce çıkıyordu; Türkçe metin arayan denetim (yeni galeri testi) bu yüzden düştü.

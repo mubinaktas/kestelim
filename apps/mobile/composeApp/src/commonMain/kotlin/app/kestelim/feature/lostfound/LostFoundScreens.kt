@@ -99,7 +99,6 @@ import app.kestelim.resources.lf_mine_empty
 import app.kestelim.resources.lf_mine_title
 import app.kestelim.resources.lf_moderation_note
 import app.kestelim.resources.lf_new
-import app.kestelim.resources.lf_open_photo
 import app.kestelim.resources.lf_phone
 import app.kestelim.resources.lf_phone_hint
 import app.kestelim.resources.lf_phone_invalid
@@ -252,7 +251,6 @@ fun LostFoundDetailScreen(
     onCallAlternative: (() -> Unit)?,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val uriHandler = LocalUriHandler.current
     ScreenScaffold(title = stringResource(Res.string.lf_title), onBack = onBack) { padding ->
         val item = state.item
         when {
@@ -271,15 +269,7 @@ fun LostFoundDetailScreen(
                 val where = listOfNotNull(item.placeText, item.neighborhoodName).joinToString("\n")
                 if (where.isNotEmpty()) Text(where, style = MaterialTheme.typography.bodyLarge)
                 Text(item.description, style = MaterialTheme.typography.bodyLarge)
-                item.photos.forEachIndexed { i, photo ->
-                    photo.url?.let { url ->
-                        SecondaryButton(
-                            stringResource(Res.string.lf_open_photo, i + 1),
-                            { runCatching { uriHandler.openUri(url) } },
-                            Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
+                LostFoundPhotoStrip(item.photos)
                 if (item.status != "CLOSED") ContactSection(state, viewModel, onLogin)
                 Text(
                     stringResource(Res.string.lf_safety),

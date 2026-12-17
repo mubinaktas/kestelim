@@ -6,7 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.navigation.compose.rememberNavController
+import app.kestelim.core.image.createImageLoader
 import app.kestelim.core.locale.LocalAppLocale
+import coil3.compose.setSingletonImageLoaderFactory
 import app.kestelim.di.AppContainer
 import app.kestelim.di.LocalAppContainer
 import app.kestelim.ui.navigation.KestelimApp
@@ -15,6 +17,7 @@ import app.kestelim.ui.theme.KestelimTheme
 /** Single UI entry point for both platforms (Android MainActivity, iOS MainViewController). */
 @Composable
 fun KestelimRoot(container: AppContainer) {
+    setSingletonImageLoaderFactory { context -> createImageLoader(context, container.imageHttpClient) }
     CompositionLocalProvider(LocalAppContainer provides container) {
         val display by container.displaySettings.state.collectAsState()
         val language by container.languageSettings.state.collectAsState()

@@ -23,7 +23,7 @@ class LanguageSwitchTest {
     private fun render(tag: String, expected: String, fallback: String) = runComposeUiTest {
         setContent {
             CompositionLocalProvider(LocalAppLocale provides tag) {
-                key(tag) { A11yHost { ServicesScreen(onOpen = {}) } }
+                key(tag) { A11yHost(language = tag) { ServicesScreen(onOpen = {}) } }
             }
         }
         waitForIdle()
