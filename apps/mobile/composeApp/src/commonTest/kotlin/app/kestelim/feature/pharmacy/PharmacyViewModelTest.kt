@@ -22,7 +22,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 
-private class FakePharmacyRepository(var result: CachedResult<DutyListingDto>) : PharmacyRepository {
+internal class FakePharmacyRepository(var result: CachedResult<DutyListingDto>) : PharmacyRepository {
     var calls = 0
     override suspend fun dutyNow(): CachedResult<DutyListingDto> {
         calls++

@@ -81,6 +81,7 @@
 | K-094 | 2026-12-11 | Mobil güvenlik: hassas ekranlarda ekran görüntüsü/uygulama değiştirici koruması, bütünlük doğrulaması için yalnızca arayüz | 🟡 |
 | K-092 | 2026-12-08 | Mobil "Büyük yazı" (sistem ölçeğine ×1,3, en çok %200) ve "Yaşlı modu" (4 büyük düğme), girişsiz | 🟡 |
 | K-095 | 2026-12-11 | Erişilebilirlik denetimi: Compose UI testleri yalnızca test için JVM hedefinde; etiket + 48dp kuralı, %100/%200 yazı | 🟡 |
+| K-139 | 2026-12-17 | Erişilebilirlik denetimi kalan ekranlara genişletildi (eczane, pazar, acil, muhtar, duyuru, etkinlik, randevu, kütüphane, şikayetlerim); elle denetim listesi | 🟡 |
 | K-080 | 2026-12-08 | Panel içerik yönetimi API'si | 🟡 |
 | K-081 | 2026-12-08 | Şikayet fotoğrafı: arka planda virüs taraması ve küçük resim | 🟡 |
 | K-082 | 2026-12-08 | Şikayet bildirimleri: push + uygulama içi "yeni" işareti | 🟡 |
@@ -1147,6 +1148,20 @@ adreslerini kapsar, internetteki hiçbir alan adına düz HTTP izni vermez); rel
 - **Kalan (elle, cihazda):** TalkBack ve VoiceOver ile gerçek cihazda gezinme, odak sırası, en büyük Dynamic Type (iOS), 2 GB RAM'li
   cihaz. Faz 4 kabulü bu elle denetimi de ister; cihaz/Mac yok (K-022). Yaşlı modu ve uygulama içi büyük yazı `feat/mobile-senior-mode`
   dalında (K-092); o dal birleşince aynı denetim oradaki ekranlara da eklenmeli.
+
+### K-139 — Erişilebilirlik denetiminin genişletilmesi ve elle denetim listesi 🟡
+CLAUDE.md §9, §13 (Faz 4 kabulü), §14; K-095'in devamı. Dal `feat/mobile-a11y-more`.
+- **Otomatik denetim (K-095 kuralı: etiket + 48dp, %100 ve %200 yazı)** artık şu ekranları da kapsar (`InfoAndBookingA11yTest`):
+  nöbetçi eczane ("Bana en yakın" düğmesiyle), semt pazarı, acil numaralar, muhtarlar, duyurular (liste + ayrıntı), etkinlikler
+  (liste + girişli ayrıntıda hatırlatma seçenekleri), Randevu sekmesi, randevu almanın ilk adımı, kütüphane (girişli), Şikayetlerim.
+  Faz 4 ekranları (harita/önemli yerler, çöp günleri, kesintiler, anketler, kayıp/bulunan) önceki dilimlerde eklenmişti; manzara
+  galerisi ve fotoğraf görüntüleyici `feat/mobile-images` (K-137, `MediaA11yTest`). Bu dilimde denetim yeni hata bulmadı.
+- Her test "en az N tıklanabilir öğe" der: boş/yükleniyor ekranını denetleyip geçmesin diye.
+- Test sahteleri (`FakePharmacyRepository`, `FakeMarketRepository`, `FakeEventRepository`, `FakeLibraryRepository`) `private` →
+  `internal`: JVM testleri commonTest'teki aynı sahteleri kullanır, ikinci kopya yazılmaz.
+- **Elle denetim** (TalkBack, VoiceOver, en büyük Dynamic Type / yazı boyutu, 2 GB RAM, odak sırası) otomatikleştirilemez:
+  `docs/ERISILEBILIRLIK-KONTROL.md` kontrol listesi + sonuç tablosu. Faz 4 kabulü bu listenin cihazda doldurulmasını ister (K-022: cihaz yok).
+- Kalan otomatik kapsam: randevu almanın sonraki adımları (gün/saat/onay), randevu kartı, koltuk haritası etkileşimi, Randevularım ayrıntısı.
 
 ### K-076 — Panel: şikayet gelen kutusu ve kayıt ekranı ✅
 `/complaints` ve `/complaints/{id}` (STAFF, UNIT_MANAGER kendi birimlerinde; ADMIN, SUPER_ADMIN tümü). K-041…K-048 uçları.

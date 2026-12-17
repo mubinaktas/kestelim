@@ -23,7 +23,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 
-private class FakeMarketRepository(var result: CachedResult<MarketScheduleDto>) : MarketRepository {
+internal class FakeMarketRepository(var result: CachedResult<MarketScheduleDto>) : MarketRepository {
     override suspend fun week() = result
 }
 

@@ -25,9 +25,9 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
-private val EVENT = ApiJson.decodeFromString(EventDto.serializer(), eventJson())
+internal val EVENT = ApiJson.decodeFromString(EventDto.serializer(), eventJson())
 
-private class FakeEventRepository : EventRepository {
+internal class FakeEventRepository : EventRepository {
     val reminders = mutableMapOf<String, Int>()
     var fail = false
     override suspend fun events() = CachedResult(EventPageDto("x", 1, listOf(EVENT)), null, null)
