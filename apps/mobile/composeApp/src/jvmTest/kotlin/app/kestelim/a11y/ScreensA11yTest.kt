@@ -27,6 +27,11 @@ import app.kestelim.feature.places.PlaceDetailScreen
 import app.kestelim.feature.places.PlaceDetailViewModel
 import app.kestelim.feature.places.PlacesScreen
 import app.kestelim.feature.places.PlacesViewModel
+import app.kestelim.feature.outage.FakeOutageRepository
+import app.kestelim.feature.outage.OutageDetailScreen
+import app.kestelim.feature.outage.OutageDetailViewModel
+import app.kestelim.feature.outage.OutagesScreen
+import app.kestelim.feature.outage.OutagesViewModel
 import app.kestelim.feature.services.ServicesScreen
 import app.kestelim.feature.waste.FakeWasteRepository
 import app.kestelim.feature.waste.NEIGHBORHOODS
@@ -125,6 +130,27 @@ class ScreensA11yTest {
         MyNeighborhood(prefs).set(NeighborhoodRef("n1", "[ÖRNEK] Bir"))
         val vm = WasteViewModel(FakeWasteRepository(), MyNeighborhood(prefs), { CachedResult(NEIGHBORHOODS, null, null) }, { null }, clock)
         setContent { A11yHost(scale) { WasteScreen(vm, onBack = {}, onCallAlternative = {}) } }
+        waitForIdle()
+        assertTrue(clickableCount() >= 2)
+        assertAccessible(density)
+    }
+
+    @Test
+    fun outagesListAndDetail() = scales { scale ->
+        val clock = FakeClock(instant("2026-12-09T08:00:00Z"))
+        val prefs = InMemoryKeyValueStore()
+        MyNeighborhood(prefs).set(NeighborhoodRef("n1", "[ÖRNEK] Bir"))
+        val vm = OutagesViewModel(FakeOutageRepository(), MyNeighborhood(prefs), { CachedResult(NEIGHBORHOODS, null, null) }, clock)
+        setContent { A11yHost(scale) { OutagesScreen(vm, onOpen = {}, onBack = {}, onCallAlternative = {}) } }
+        waitForIdle()
+        assertTrue(clickableCount() >= 4)
+        assertAccessible(density)
+    }
+
+    @Test
+    fun outageDetail() = scales { scale ->
+        val clock = FakeClock(instant("2026-12-09T08:00:00Z"))
+        setContent { A11yHost(scale) { OutageDetailScreen(OutageDetailViewModel(FakeOutageRepository(), clock, "o1"), onBack = {}, onCallAlternative = {}) } }
         waitForIdle()
         assertTrue(clickableCount() >= 2)
         assertAccessible(density)

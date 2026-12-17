@@ -3,6 +3,9 @@ package app.kestelim.feature.home
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.kestelim.resources.home_library_title
+import app.kestelim.resources.home_outages_more
+import app.kestelim.resources.home_outages_title
+import app.kestelim.feature.outage.timeRange
 import app.kestelim.resources.lib_occupancy
 import androidx.compose.material3.Button
 import androidx.compose.foundation.background
@@ -114,6 +117,7 @@ fun HomeScreen(
     onOpenAnnouncement: (String) -> Unit,
     modifier: Modifier = Modifier,
     onOpenLibrary: () -> Unit = {},
+    onOpenOutages: () -> Unit = {},
     /** "Yaşlı modu" (CLAUDE.md §9, K-092): four large buttons first, no photo gallery or small tiles. */
     seniorMode: Boolean = false,
 ) {
@@ -158,6 +162,19 @@ fun HomeScreen(
             }
             TodayCard(Res.string.home_today_pharmacy, onClick = { onQuickAction(QuickAction.PHARMACY) }) {
                 PharmacySection(state.pharmacies, now)
+            }
+            if (state.outages.isNotEmpty() && now != null) {
+                TodayCard(Res.string.home_outages_title, onClick = onOpenOutages) {
+                    state.outages.take(OUTAGES_ON_HOME).forEach { o ->
+                        val status = o.statusAt(now)
+                        StatusBadge(stringResource(status.label) + " · " + stringResource(o.utility.label), status.tone)
+                        Text(o.title, style = MaterialTheme.typography.bodyLarge)
+                        Text(timeRange(o, now), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (state.outages.size > OUTAGES_ON_HOME) {
+                        Muted(stringResource(Res.string.home_outages_more, state.outages.size - OUTAGES_ON_HOME))
+                    }
+                }
             }
             state.library?.let { lib ->
                 TodayCard(Res.string.home_library_title, onClick = onOpenLibrary) {
@@ -283,6 +300,9 @@ private fun HeroGallery() {
         }
     }
 }
+
+/** More would push the market and pharmacies below the fold. */
+private const val OUTAGES_ON_HOME = 2
 
 /** Whole card opens the full screen; the title says where it leads (screen readers read it first). */
 @Composable

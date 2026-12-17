@@ -40,6 +40,9 @@ import app.kestelim.data.pharmacy.PharmacyRepository
 import app.kestelim.data.event.EventApi
 import app.kestelim.data.event.EventRepository
 import app.kestelim.data.event.NetworkEventRepository
+import app.kestelim.data.outage.NetworkOutageRepository
+import app.kestelim.data.outage.OutageApi
+import app.kestelim.data.outage.OutageRepository
 import app.kestelim.data.poi.NetworkPoiRepository
 import app.kestelim.data.remote.ApiResult
 import app.kestelim.data.settings.MyNeighborhood
@@ -120,6 +123,8 @@ class AppContainer(
 
     /** "Mahallem" (K-131): works without login; the profile neighbourhood fills it the first time. */
     val myNeighborhood = MyNeighborhood(prefsStore)
+
+    val outageRepository: OutageRepository = NetworkOutageRepository(OutageApi(httpClient), cache, clock)
 
     val wasteRepository: WasteRepository = NetworkWasteRepository(WasteApi(httpClient), cache, clock)
 

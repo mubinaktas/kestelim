@@ -103,6 +103,30 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun outageCardUsesMahallemAndKeepsTheLastListWhenOffline() {
+        val clock = FakeClock(instant("2026-12-09T08:00:00Z"))
+        val dto = parse(homeJson(MARKETS_TODAY, null))
+        val outages = app.kestelim.feature.outage.FakeOutageRepository()
+        val vm = HomeViewModel(
+            FakeHomeRepository(CachedResult(dto, clock.now(), null)),
+            clock,
+            outageRepository = outages,
+            neighborhoodId = { "n1" },
+        )
+        assertEquals(listOf<String?>("n1"), outages.asked)
+        assertEquals(listOf("o-active", "o-tonight"), vm.state.value.outages.map { it.id })
+
+        outages.online = false
+        clock.advance(11.hours) // 22:00 Istanbul: the evening outage has started
+        vm.tick()
+        assertEquals(2, outages.asked.size)
+        assertEquals(listOf("o-active", "o-tonight"), vm.state.value.outages.map { it.id })
+        clock.advance(90.minutes) // 23:30: the evening outage's end has passed
+        vm.tick()
+        assertEquals(listOf("o-active"), vm.state.value.outages.map { it.id })
+    }
+
+    @Test
     fun brokenSectionIsUnavailableWithoutHidingTheOthers() {
         val clock = FakeClock(instant("2026-12-08T18:00:00Z"))
         val dto = parse(homeJson(markets = null, announcements = null, unavailable = """["markets","announcements"]"""))

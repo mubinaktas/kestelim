@@ -95,6 +95,7 @@ Ana sayfadaki "Kütüphane şu an" kartı `GET /library/units/{id}/occupancy` il
 | Ekran | API ucu | Çevrimdışı |
 |---|---|---|
 | Harita ve önemli yerler (K-130) | `GET /poi` (eczane + pazar katmanlarıyla), `GET /poi/{id}` | son kopya; süzgeç telefonda |
+| Kesintiler (K-132) | `GET /outages?neighborhoodId=`, `GET /outages/{id}`; ana sayfa "Kesinti var" kartı | mahalle başına son kopya; durum telefonda yeniden hesaplanır |
 | Çöp toplama günleri (K-131) | `GET /waste-collection?neighborhoodId=&from=&to=` (14 gün) | mahalle başına son kopya; geçmiş günler düşer |
 
 **Bana en yakın (K-130):** konum yalnızca düğmeye basınca, bir kez alınır; sıralama telefonda yapılır, konum gönderilmez.

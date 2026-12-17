@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +38,8 @@ import app.kestelim.resources.service_events_desc
 import app.kestelim.resources.places_title
 import app.kestelim.resources.service_places_desc
 import app.kestelim.resources.service_waste_desc
+import app.kestelim.resources.outages_title
+import app.kestelim.resources.service_outages_desc
 import app.kestelim.resources.waste_title
 import app.kestelim.resources.Res
 import app.kestelim.resources.announcements_title
@@ -66,6 +69,7 @@ enum class ServiceEntry(val title: StringResource, val description: StringResour
     ANNOUNCEMENTS(Res.string.announcements_title, Res.string.service_announcements_desc, Icons.Filled.Notifications),
     EVENTS(Res.string.events_title, Res.string.service_events_desc, Icons.Filled.DateRange),
     PLACES(Res.string.places_title, Res.string.service_places_desc, Icons.Filled.Place),
+    OUTAGES(Res.string.outages_title, Res.string.service_outages_desc, Icons.Filled.Warning),
     WASTE(Res.string.waste_title, Res.string.service_waste_desc, Icons.Filled.Delete),
     CONTACTS(Res.string.contacts_title, Res.string.service_contacts_desc, Icons.Filled.Phone),
     NEIGHBORHOODS(Res.string.neighborhoods_title, Res.string.service_neighborhoods_desc, Icons.Filled.Person),
