@@ -1165,3 +1165,44 @@ model WasteException {
   @@index([date])
   @@map("waste_exceptions")
 }
+
+// ───────────────────────────── Outages (Faz 4, CLAUDE.md §6.7 "Kesinti bilgisi") ─────────────────────────────
+
+enum OutageUtility {
+  WATER
+  ELECTRICITY
+  NATURAL_GAS
+  ROAD
+  OTHER
+}
+
+/// Planned or sudden water/electricity/gas outage or road work, entered by the panel from the
+/// provider's notice (BUSKİ, UEDAŞ, Bursagaz, belediye). docs/KARARLAR.md K-086.
+model Outage {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  utility         OutageUtility
+  title           String
+  description     String
+  /// Who runs the network, e.g. "BUSKİ". Shown so citizens know whom to call.
+  provider        String
+  providerPhone   String?       @map("provider_phone")
+  /// Empty = whole district.
+  neighborhoodIds String[]      @default([]) @map("neighborhood_ids") @db.Uuid
+  affectedArea    String?       @map("affected_area")
+  startsAt        DateTime      @map("starts_at") @db.Timestamptz(3)
+  /// Expected end; null = unknown ("çalışma sürüyor").
+  endsAt          DateTime?     @map("ends_at") @db.Timestamptz(3)
+  resolvedAt      DateTime?     @map("resolved_at") @db.Timestamptz(3)
+  source          String
+  urgent          Boolean       @default(false)
+  pushRequestedAt DateTime?     @map("push_requested_at") @db.Timestamptz(3)
+  pushSentAt      DateTime?     @map("push_sent_at") @db.Timestamptz(3)
+  pushRecipients  Int?          @map("push_recipients")
+  createdById     String?       @map("created_by_id") @db.Uuid
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?     @map("deleted_at") @db.Timestamptz(3)
+
+  @@index([startsAt])
+  @@map("outages")
+}

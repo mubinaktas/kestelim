@@ -5662,6 +5662,438 @@
           "admin-waste-collection"
         ]
       }
+    },
+    "/api/v1/outages": {
+      "get": {
+        "operationId": "OutagesController_list",
+        "parameters": [
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "description": "Yalnızca ilçe geneli ve bu mahalleyi etkileyenler",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "utility",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "WATER",
+                "ELECTRICITY",
+                "NATURAL_GAS",
+                "ROAD",
+                "OTHER"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutagePageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Süren, planlı (14 gün) ve yeni biten (24 saat) kesintiler; süren önce",
+        "tags": [
+          "outages"
+        ]
+      }
+    },
+    "/api/v1/outages/{id}": {
+      "get": {
+        "operationId": "OutagesController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutageDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "outages"
+        ]
+      }
+    },
+    "/api/v1/admin/outages": {
+      "get": {
+        "operationId": "AdminOutagesController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PLANNED",
+                "ACTIVE",
+                "ENDED",
+                "RESOLVED"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "default": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOutagePageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-outages"
+        ]
+      },
+      "post": {
+        "operationId": "AdminOutagesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutageInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOutageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-outages"
+        ]
+      }
+    },
+    "/api/v1/admin/outages/{id}": {
+      "get": {
+        "operationId": "AdminOutagesController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOutageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-outages"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminOutagesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutagePatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOutageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-outages"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminOutagesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-outages"
+        ]
+      }
+    },
+    "/api/v1/admin/outages/{id}/resolve": {
+      "post": {
+        "operationId": "AdminOutagesController_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOutageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Giderildi olarak işaretle",
+        "tags": [
+          "admin-outages"
+        ]
+      }
+    },
+    "/api/v1/admin/outages/{id}/push": {
+      "post": {
+        "operationId": "AdminOutagesController_requestPush",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOutageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Etkilenen mahallelere bildirim iste (dakika içinde gönderilir)",
+        "tags": [
+          "admin-outages"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminOutagesController_withdrawPush",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOutageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gönderilmemiş bildirim isteğini geri çek",
+        "tags": [
+          "admin-outages"
+        ]
+      }
     }
   },
   "info": {
@@ -10509,6 +10941,400 @@
           "kind",
           "reason"
         ]
+      },
+      "OutageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "utility": {
+            "type": "string",
+            "enum": [
+              "WATER",
+              "ELECTRICITY",
+              "NATURAL_GAS",
+              "ROAD",
+              "OTHER"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string",
+            "example": "BUSKİ"
+          },
+          "providerPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "185"
+          },
+          "neighborhoodIds": {
+            "description": "Boş = tüm ilçe",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "districtWide": {
+            "type": "boolean"
+          },
+          "affectedArea": {
+            "type": "string",
+            "nullable": true,
+            "description": "Etkilenen sokak/bölge, serbest metin"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Tahmini bitiş; boş = belli değil"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "ACTIVE",
+              "ENDED",
+              "RESOLVED"
+            ],
+            "description": "ENDED = tahmini bitiş geçti, giderildiği teyit edilmedi"
+          },
+          "urgent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "utility",
+          "title",
+          "description",
+          "provider",
+          "providerPhone",
+          "neighborhoodIds",
+          "districtWide",
+          "affectedArea",
+          "startsAt",
+          "endsAt",
+          "resolvedAt",
+          "status",
+          "urgent"
+        ]
+      },
+      "OutagePageDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutageDto"
+            }
+          }
+        },
+        "required": [
+          "at",
+          "items"
+        ]
+      },
+      "AdminOutageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "utility": {
+            "type": "string",
+            "enum": [
+              "WATER",
+              "ELECTRICITY",
+              "NATURAL_GAS",
+              "ROAD",
+              "OTHER"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string",
+            "example": "BUSKİ"
+          },
+          "providerPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "185"
+          },
+          "neighborhoodIds": {
+            "description": "Boş = tüm ilçe",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "districtWide": {
+            "type": "boolean"
+          },
+          "affectedArea": {
+            "type": "string",
+            "nullable": true,
+            "description": "Etkilenen sokak/bölge, serbest metin"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Tahmini bitiş; boş = belli değil"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "ACTIVE",
+              "ENDED",
+              "RESOLVED"
+            ],
+            "description": "ENDED = tahmini bitiş geçti, giderildiği teyit edilmedi"
+          },
+          "urgent": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string"
+          },
+          "pushRequestedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pushSentAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pushRecipients": {
+            "type": "number",
+            "nullable": true,
+            "description": "Bildirimin ulaştığı cihaz sayısı"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "utility",
+          "title",
+          "description",
+          "provider",
+          "providerPhone",
+          "neighborhoodIds",
+          "districtWide",
+          "affectedArea",
+          "startsAt",
+          "endsAt",
+          "resolvedAt",
+          "status",
+          "urgent",
+          "source",
+          "pushRequestedAt",
+          "pushSentAt",
+          "pushRecipients",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminOutagePageDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOutageDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ]
+      },
+      "OutageInputDto": {
+        "type": "object",
+        "properties": {
+          "utility": {
+            "type": "string",
+            "enum": [
+              "WATER",
+              "ELECTRICITY",
+              "NATURAL_GAS",
+              "ROAD",
+              "OTHER"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "provider": {
+            "type": "string",
+            "example": "BUSKİ"
+          },
+          "providerPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "185"
+          },
+          "neighborhoodIds": {
+            "description": "Boş ya da yok = tüm ilçe",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "affectedArea": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Kurum duyurusunun bağlantısı ya da yazılı bildirim (zorunlu, §0.2)"
+          },
+          "urgent": {
+            "type": "boolean",
+            "default": false,
+            "description": "Ani/acil kesinti: listede ve bildirimde öne çıkar"
+          },
+          "requestPush": {
+            "type": "boolean",
+            "default": false,
+            "description": "Etkilenen mahallelere bildirim gönderilsin"
+          }
+        },
+        "required": [
+          "utility",
+          "title",
+          "description",
+          "provider",
+          "startsAt",
+          "source"
+        ]
+      },
+      "OutagePatchDto": {
+        "type": "object",
+        "properties": {
+          "utility": {
+            "type": "string",
+            "enum": [
+              "WATER",
+              "ELECTRICITY",
+              "NATURAL_GAS",
+              "ROAD",
+              "OTHER"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "provider": {
+            "type": "string",
+            "example": "BUSKİ"
+          },
+          "providerPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "185"
+          },
+          "neighborhoodIds": {
+            "description": "Boş ya da yok = tüm ilçe",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "affectedArea": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Kurum duyurusunun bağlantısı ya da yazılı bildirim (zorunlu, §0.2)"
+          },
+          "urgent": {
+            "type": "boolean",
+            "default": false,
+            "description": "Ani/acil kesinti: listede ve bildirimde öne çıkar"
+          }
+        }
       }
     }
   }

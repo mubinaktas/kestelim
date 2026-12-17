@@ -74,6 +74,8 @@ export const ERROR_MESSAGES_TR = {
   EVENT_REMINDER_TOO_LATE: 'Bu hatırlatma için çok geç. Lütfen daha kısa bir süre seçin.',
   EVENT_PUBLISHED: 'Yayınlanmış bir etkinlik silinemez ya da yayından geri alınamaz. Gerekirse iptal edin; vatandaşlar iptali görür.',
   WASTE_EXCEPTION_EXISTS: 'Bu gün için aynı mahalle ve tür için zaten bir değişiklik var. Onu düzenleyin ya da silin.',
+  OUTAGE_RESOLVED: 'Bu kesinti giderildi olarak işaretlenmiş; değiştirilemez.',
+  OUTAGE_PUSH_SENT: 'Bu kesinti için bildirim zaten gönderildi; geri alınamaz.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 
