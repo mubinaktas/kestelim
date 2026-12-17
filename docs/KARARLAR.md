@@ -540,3 +540,11 @@ Faz 4, CLAUDE.md §6.7. Kod: `apps/api/src/poi`. Uçlar: `docs/API.md` "Harita v
 - **Konum:** koordinat zorunlu (haritada gösterilecek), Bursa kutusu içinde. Veritabanında CHECK kısıtı da var. Kutu `common/geo.ts`'de, etkinliklerle ortak.
 - **Silme:** kalıcıdır, çünkü POI'ye bağlı kayıt yok. Denetim satırı eski hâli saklar. Geçici gizleme `active: false`.
 - Kategori listesi varsayımdır; belediyeyle netleşince genişletilebilir (`OTHER` var). Çalışma saati serbest metindir (yapılandırılmış saat gerekirse sonra).
+
+### K-085 — Çöp toplama ve temizlik günleri 🟡
+Faz 4, CLAUDE.md §6.7, §17 ("Mahallem"). Kod: `apps/api/src/waste`. Uçlar: `docs/API.md` "Çöp toplama ve temizlik günleri".
+- **Model:** mahalle başına haftalık kural (tür + gün, `activeFrom`/`activeTo` ile mevsimlik) ve tek seferlik istisna (iptal ya da başka güne taşıma). Gün kuralı pazar takvimiyle aynı: 0 = Pazartesi. Aynı tür için çakışan mevsimlik kurallarda en son başlayan geçerlidir (K-051).
+- **Saat serbest metin:** toplama çoğunlukla gece ve gün dönümünü aşarak yapılır; ekipler saati "20:00'den sonra çıkarın" diye verir. Yapılandırılmış saat sahte bir kesinlik verirdi. Sabah bildirimi gerekirse ayrıca eklenir.
+- **İstisnalar:** mahalleye özgü istisna ilçe geneli istisnayı ezer; türe özgü olan "tüm türler"i ezer. İstisna yalnızca var olan toplamayı değiştirir, yeni gün uydurmaz. Taşınan toplama yeni gününde `MOVED_HERE` olarak da görünür. Taşıma en çok ±14 gün.
+- **Kaynak zorunlu (§0.2):** kural `source` + `sourceCheckedOn` ister; gün, saat, tür, mahalle ya da geçerlilik değişirse yeni kontrol tarihi gerekir (K-084 ile aynı).
+- **Veri:** örnek takvim yüklenmez. Gerçek takvim Temizlik İşleri Müdürlüğünden yazılı alınacak: `TODO(VERİ)`. Girilmemiş mahallede `configured: false`.

@@ -157,12 +157,14 @@ model Neighborhood {
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  users      User[]
-  pharmacies Pharmacy[]
-  markets    Market[]
-  complaints Complaint[]
-  events     Event[]
-  pois       Poi[]
+  users           User[]
+  pharmacies      Pharmacy[]
+  markets         Market[]
+  complaints      Complaint[]
+  events          Event[]
+  pois            Poi[]
+  wasteSchedules  WasteSchedule[]
+  wasteExceptions WasteException[]
 
   @@map("neighborhoods")
 }
@@ -1105,4 +1107,61 @@ model Poi {
 
   @@index([category, active])
   @@map("pois")
+}
+
+// ───────────────────────────── Waste collection / street cleaning (Faz 4, CLAUDE.md §6.7) ─────────────────────────────
+
+enum WasteType {
+  HOUSEHOLD
+  RECYCLING
+  BULKY
+  GARDEN
+  STREET_CLEANING
+  OTHER
+}
+
+/// Weekly collection rule for a neighborhood (weekday 0 = Monday). Time is free text: collection runs
+/// at night across midnight and crews give it as "20:00'den sonra çıkarın" (K-085).
+model WasteSchedule {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  neighborhoodId  String    @map("neighborhood_id") @db.Uuid
+  type            WasteType
+  weekday         Int       @db.SmallInt
+  timeNote        String?   @map("time_note")
+  note            String?
+  activeFrom      DateTime  @map("active_from") @db.Date
+  activeTo        DateTime? @map("active_to") @db.Date
+  source          String
+  sourceCheckedOn DateTime  @map("source_checked_on") @db.Date
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  neighborhood Neighborhood @relation(fields: [neighborhoodId], references: [id], onDelete: Cascade)
+
+  @@index([neighborhoodId])
+  @@map("waste_schedules")
+}
+
+enum WasteExceptionKind {
+  CANCELLED
+  MOVED
+}
+
+/// A holiday or other one-off change. neighborhoodId null = whole district; type null = every type.
+model WasteException {
+  id             String             @id @default(uuid(7)) @db.Uuid
+  neighborhoodId String?            @map("neighborhood_id") @db.Uuid
+  type           WasteType?
+  date           DateTime           @db.Date
+  kind           WasteExceptionKind
+  movedTo        DateTime?          @map("moved_to") @db.Date
+  reason         String
+  createdById    String?            @map("created_by_id") @db.Uuid
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  neighborhood Neighborhood? @relation(fields: [neighborhoodId], references: [id], onDelete: Cascade)
+
+  @@index([date])
+  @@map("waste_exceptions")
 }

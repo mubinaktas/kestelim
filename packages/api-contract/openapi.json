@@ -5312,6 +5312,356 @@
           "admin-poi"
         ]
       }
+    },
+    "/api/v1/waste-collection": {
+      "get": {
+        "operationId": "WasteController_calendar",
+        "parameters": [
+          {
+            "name": "neighborhoodId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "İstanbul günü; varsayılan bugün",
+            "schema": {
+              "example": "2026-12-17",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Dahil; varsayılan from + 6, en çok 31 gün",
+            "schema": {
+              "example": "2026-12-23",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WasteCalendarDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mahallenin çöp toplama / temizlik günleri (gün gün, istisnalarla)",
+        "tags": [
+          "waste-collection"
+        ]
+      }
+    },
+    "/api/v1/admin/waste-schedules": {
+      "get": {
+        "operationId": "AdminWasteController_schedules",
+        "parameters": [
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminWasteScheduleDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-waste-collection"
+        ]
+      },
+      "post": {
+        "operationId": "AdminWasteController_createSchedule",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WasteScheduleInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminWasteScheduleDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-waste-collection"
+        ]
+      }
+    },
+    "/api/v1/admin/waste-schedules/{id}": {
+      "patch": {
+        "operationId": "AdminWasteController_updateSchedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WasteSchedulePatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminWasteScheduleDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-waste-collection"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminWasteController_deleteSchedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-waste-collection"
+        ]
+      }
+    },
+    "/api/v1/admin/waste-exceptions": {
+      "get": {
+        "operationId": "AdminWasteController_exceptions",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Varsayılan bugün − 7",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Varsayılan from + 90",
+            "schema": {
+              "example": "2027-01-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminWasteExceptionDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-waste-collection"
+        ]
+      },
+      "post": {
+        "operationId": "AdminWasteController_createException",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WasteExceptionInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminWasteExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-waste-collection"
+        ]
+      }
+    },
+    "/api/v1/admin/waste-exceptions/{id}": {
+      "delete": {
+        "operationId": "AdminWasteController_deleteException",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-waste-collection"
+        ]
+      }
     }
   },
   "info": {
@@ -9770,6 +10120,395 @@
             "default": true
           }
         }
+      },
+      "WasteNeighborhoodDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "WasteItemDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "HOUSEHOLD",
+              "RECYCLING",
+              "BULKY",
+              "GARDEN",
+              "STREET_CLEANING",
+              "OTHER"
+            ]
+          },
+          "timeNote": {
+            "type": "string",
+            "nullable": true,
+            "example": "20:00'den sonra çıkarın"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "CANCELLED",
+              "MOVED_AWAY",
+              "MOVED_HERE"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "otherDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "MOVED_AWAY: yeni gün; MOVED_HERE: asıl gün"
+          }
+        },
+        "required": [
+          "type",
+          "timeNote",
+          "note",
+          "status",
+          "reason",
+          "otherDate"
+        ]
+      },
+      "WasteDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-17"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WasteItemDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "items"
+        ]
+      },
+      "WasteCalendarDto": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "description": "false: bu mahallenin takvimi henüz girilmedi"
+          },
+          "neighborhood": {
+            "$ref": "#/components/schemas/WasteNeighborhoodDto"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WasteDayDto"
+            }
+          }
+        },
+        "required": [
+          "configured",
+          "neighborhood",
+          "days"
+        ]
+      },
+      "AdminWasteScheduleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "neighborhood": {
+            "$ref": "#/components/schemas/WasteNeighborhoodDto"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "HOUSEHOLD",
+              "RECYCLING",
+              "BULKY",
+              "GARDEN",
+              "STREET_CLEANING",
+              "OTHER"
+            ]
+          },
+          "weekday": {
+            "type": "number"
+          },
+          "timeNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "activeFrom": {
+            "type": "string"
+          },
+          "activeTo": {
+            "type": "string",
+            "nullable": true
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceCheckedOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "neighborhood",
+          "type",
+          "weekday",
+          "timeNote",
+          "note",
+          "activeFrom",
+          "activeTo",
+          "source",
+          "sourceCheckedOn"
+        ]
+      },
+      "WasteScheduleInputDto": {
+        "type": "object",
+        "properties": {
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "HOUSEHOLD",
+              "RECYCLING",
+              "BULKY",
+              "GARDEN",
+              "STREET_CLEANING",
+              "OTHER"
+            ]
+          },
+          "weekday": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "0 = Pazartesi … 6 = Pazar"
+          },
+          "timeNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "activeFrom": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "activeTo": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-03-31"
+          },
+          "source": {
+            "type": "string",
+            "description": "Kaynak (zorunlu, CLAUDE.md §0.2)"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "example": "2026-12-17"
+          }
+        },
+        "required": [
+          "neighborhoodId",
+          "type",
+          "weekday",
+          "activeFrom",
+          "source",
+          "sourceCheckedOn"
+        ]
+      },
+      "WasteSchedulePatchDto": {
+        "type": "object",
+        "properties": {
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "HOUSEHOLD",
+              "RECYCLING",
+              "BULKY",
+              "GARDEN",
+              "STREET_CLEANING",
+              "OTHER"
+            ]
+          },
+          "weekday": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "0 = Pazartesi … 6 = Pazar"
+          },
+          "timeNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "activeFrom": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "activeTo": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-03-31"
+          },
+          "source": {
+            "type": "string",
+            "description": "Kaynak (zorunlu, CLAUDE.md §0.2)"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "example": "2026-12-17"
+          }
+        }
+      },
+      "AdminWasteExceptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "neighborhood": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WasteNeighborhoodDto"
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "HOUSEHOLD",
+              "RECYCLING",
+              "BULKY",
+              "GARDEN",
+              "STREET_CLEANING",
+              "OTHER"
+            ],
+            "nullable": true
+          },
+          "date": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CANCELLED",
+              "MOVED"
+            ]
+          },
+          "movedTo": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "neighborhood",
+          "type",
+          "date",
+          "kind",
+          "movedTo",
+          "reason"
+        ]
+      },
+      "WasteExceptionInputDto": {
+        "type": "object",
+        "properties": {
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Boş: tüm ilçe"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "HOUSEHOLD",
+              "RECYCLING",
+              "BULKY",
+              "GARDEN",
+              "STREET_CLEANING",
+              "OTHER"
+            ],
+            "nullable": true,
+            "description": "Boş: tüm türler"
+          },
+          "date": {
+            "type": "string",
+            "example": "2027-03-30"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CANCELLED",
+              "MOVED"
+            ]
+          },
+          "movedTo": {
+            "type": "string",
+            "example": "2027-03-31",
+            "description": "MOVED için zorunlu; asıl günden en çok 14 gün uzakta"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "description": "Vatandaşa gösterilir, ör. \"Ramazan Bayramı\""
+          }
+        },
+        "required": [
+          "date",
+          "kind",
+          "reason"
+        ]
       }
     }
   }
