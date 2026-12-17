@@ -38,6 +38,14 @@ import app.kestelim.feature.outage.OutageDetailScreen
 import app.kestelim.feature.outage.OutageDetailViewModel
 import app.kestelim.feature.outage.OutagesScreen
 import app.kestelim.feature.outage.OutagesViewModel
+import app.kestelim.feature.lostfound.LostFoundDetailScreen
+import app.kestelim.feature.lostfound.LostFoundDetailViewModel
+import app.kestelim.feature.lostfound.LostFoundFormScreen
+import app.kestelim.feature.lostfound.LostFoundFormViewModel
+import app.kestelim.feature.lostfound.LostFoundListScreen
+import app.kestelim.feature.lostfound.LostFoundListViewModel
+import app.kestelim.feature.lostfound.MyLostFoundScreen
+import app.kestelim.feature.lostfound.MyLostFoundViewModel
 import app.kestelim.feature.survey.SurveyDetailScreen
 import app.kestelim.feature.survey.SurveyDetailViewModel
 import app.kestelim.feature.survey.SurveysScreen
@@ -119,6 +127,7 @@ private val ServiceEntry.route: String
         ServiceEntry.WASTE -> "waste"
         ServiceEntry.OUTAGES -> "outages"
         ServiceEntry.SURVEYS -> "surveys"
+        ServiceEntry.LOST_FOUND -> "lost-found"
         ServiceEntry.CONTACTS -> "contacts"
         ServiceEntry.NEIGHBORHOODS -> "neighborhoods"
     }
@@ -128,6 +137,9 @@ private const val ANNOUNCEMENT_DETAIL_ROUTE = "announcement/{$ANNOUNCEMENT_ID}"
 private const val EVENT_DETAIL_ROUTE = "event/{$ANNOUNCEMENT_ID}"
 private const val OUTAGE_DETAIL_ROUTE = "outage/{$ANNOUNCEMENT_ID}"
 private const val SURVEY_DETAIL_ROUTE = "survey/{$ANNOUNCEMENT_ID}"
+private const val LOST_FOUND_DETAIL_ROUTE = "lost-found/item/{$ANNOUNCEMENT_ID}"
+private const val LOST_FOUND_NEW_ROUTE = "lost-found/new"
+private const val LOST_FOUND_MINE_ROUTE = "lost-found/mine"
 private const val PLACE_DETAIL_ROUTE = "place/{$ANNOUNCEMENT_ID}"
 
 @Composable
@@ -319,6 +331,53 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                     onLogin = { navController.navigate(LOGIN_ROUTE) },
                     onBack = { navController.popBackStack() },
                     onCallAlternative = callAlternative,
+                )
+            }
+            composable(ServiceEntry.LOST_FOUND.route) {
+                LostFoundListScreen(
+                    viewModel = viewModel { LostFoundListViewModel(container.lostFoundRepository, container.clock) },
+                    onOpen = { id -> navController.navigate("lost-found/item/$id") },
+                    onNew = { navController.navigate(LOST_FOUND_NEW_ROUTE) },
+                    onMine = { navController.navigate(LOST_FOUND_MINE_ROUTE) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(LOST_FOUND_DETAIL_ROUTE) { entry ->
+                val id = entry.savedStateHandle.get<String>(ANNOUNCEMENT_ID).orEmpty()
+                LostFoundDetailScreen(
+                    viewModel = viewModel(key = "lost-found-$id") { LostFoundDetailViewModel(container.lostFoundRepository, container.tokenStore, id) },
+                    onLogin = { navController.navigate(LOGIN_ROUTE) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(LOST_FOUND_NEW_ROUTE) {
+                LostFoundFormScreen(
+                    viewModel = viewModel {
+                        LostFoundFormViewModel(
+                            repository = container.lostFoundRepository,
+                            tokenStore = container.tokenStore,
+                            loadNeighborhoods = container.localInfoRepository::neighborhoods,
+                            myNeighborhood = container.myNeighborhood.state.value,
+                            clock = container.clock,
+                        )
+                    },
+                    onLogin = { navController.navigate(LOGIN_ROUTE) },
+                    onDone = {
+                        navController.navigate(LOST_FOUND_MINE_ROUTE) { popUpTo(LOST_FOUND_NEW_ROUTE) { inclusive = true } }
+                    },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(LOST_FOUND_MINE_ROUTE) {
+                val mine = viewModel { MyLostFoundViewModel(container.lostFoundRepository, container.tokenStore) }
+                MyLostFoundScreen(
+                    viewModel = mine,
+                    onLogin = { navController.navigate(LOGIN_ROUTE) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                    now = container.clock.now(),
                 )
             }
             composable(ServiceEntry.SURVEYS.route) {

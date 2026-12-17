@@ -43,6 +43,9 @@ import app.kestelim.data.event.NetworkEventRepository
 import app.kestelim.data.outage.NetworkOutageRepository
 import app.kestelim.data.outage.OutageApi
 import app.kestelim.data.outage.OutageRepository
+import app.kestelim.data.lostfound.LostFoundApi
+import app.kestelim.data.lostfound.LostFoundRepository
+import app.kestelim.data.lostfound.NetworkLostFoundRepository
 import app.kestelim.data.poi.NetworkPoiRepository
 import app.kestelim.data.survey.NetworkSurveyRepository
 import app.kestelim.data.survey.SurveyApi
@@ -139,6 +142,9 @@ class AppContainer(
     private val authorizedClient = AuthorizedClient(httpClient, authApi, tokenStore)
 
     val eventRepository: EventRepository = NetworkEventRepository(EventApi(httpClient, authorizedClient), cache, clock)
+
+    val lostFoundRepository: LostFoundRepository =
+        NetworkLostFoundRepository(LostFoundApi(httpClient, authorizedClient), cache, clock)
 
     val surveyRepository: SurveyRepository = NetworkSurveyRepository(SurveyApi(httpClient, authorizedClient), cache, clock)
 
