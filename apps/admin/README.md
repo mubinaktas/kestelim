@@ -61,4 +61,9 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/complaints/new`, `/complaints/reports`, `/complaints/templates` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (şablon yönetimi: müdür ve üstü) | Vatandaş adına kayıt, rapor + CSV, yanıt şablonları (K-077) |
 | `/library`, `/library/resources`, `/library/rules` | LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Günün listesi + giriş doğrulama, salon/masa, kurallar (K-078) |
 | `/content/pharmacies` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Nöbetçi eczane elle düzeltme (K-050, K-073) |
+| `/content/markets` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Semt pazarı: pazar bilgisi, haftalık kural (ekle/sil), iptal/taşınma/saat istisnası (K-080, K-140) |
+| `/content/announcements` | aynı | Duyuru: tür süzgeci, sayfalama, yayın aralığı (Türkiye saati), hedef mahalle, bildirim isteği (K-140) |
+| `/content/contacts` | aynı | Acil ve önemli numaralar: kaynak + kontrol günü zorunlu (K-140) |
+| `/content/neighborhoods` | aynı | Mahalle ve muhtar bilgisi; muhtar değişince yeni kontrol günü (K-140) |
+| `/content/gallery` | aynı | Manzara galerisi: fotoğraf yükleme (EXIF'i API siler), fotoğrafçı + lisans zorunlu, gizle/sil (K-140) |
 

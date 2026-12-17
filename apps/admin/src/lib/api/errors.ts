@@ -115,7 +115,7 @@ export function errorMessage(error: ApiError | null | undefined): string {
     case 'API_UNREACHABLE':
       return e.apiUnreachable;
     default:
-      return error.message?.trim() || e.generic;
+      return e.byCode[error.code] ?? (error.message?.trim() || e.generic);
   }
 }
 

@@ -14,7 +14,7 @@ const UNIT_DESK: readonly Role[] = ['STAFF', 'UNIT_MANAGER', 'ADMIN', 'SUPER_ADM
 const LIBRARY: readonly Role[] = ['LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'];
 const CONTENT: readonly Role[] = ['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'];
 
-export type MenuKey = 'home' | 'appointments' | 'complaints' | 'library' | 'pharmacies' | 'staff' | 'audit' | 'account';
+export type MenuKey = 'home' | 'appointments' | 'complaints' | 'library' | 'pharmacies' | 'markets' | 'announcements' | 'contacts' | 'neighborhoods' | 'gallery' | 'staff' | 'audit' | 'account';
 
 export type MenuItem = {
   key: MenuKey;
@@ -32,6 +32,11 @@ export const MENU: readonly MenuItem[] = [
   { key: 'complaints', href: '/complaints', icon: 'message', roles: UNIT_DESK, group: 'main', ready: true },
   { key: 'library', href: '/library', icon: 'book', roles: LIBRARY, group: 'main', ready: true },
   { key: 'pharmacies', href: '/content/pharmacies', icon: 'pharmacy', roles: CONTENT, group: 'content', ready: true },
+  { key: 'markets', href: '/content/markets', icon: 'basket', roles: CONTENT, group: 'content', ready: true },
+  { key: 'announcements', href: '/content/announcements', icon: 'megaphone', roles: CONTENT, group: 'content', ready: true },
+  { key: 'contacts', href: '/content/contacts', icon: 'phone', roles: CONTENT, group: 'content', ready: true },
+  { key: 'neighborhoods', href: '/content/neighborhoods', icon: 'users', roles: CONTENT, group: 'content', ready: true },
+  { key: 'gallery', href: '/content/gallery', icon: 'image', roles: CONTENT, group: 'content', ready: true },
   { key: 'staff', href: '/staff', icon: 'users', roles: ADMINS, group: 'system', ready: true },
   { key: 'audit', href: '/audit', icon: 'list', roles: ADMINS, group: 'system', ready: true },
   { key: 'account', href: '/account', icon: 'user', roles: ALL, group: 'system', ready: true },
