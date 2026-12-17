@@ -1,5 +1,15 @@
 package app.kestelim.feature.pharmacy
 
+import app.kestelim.core.location.Geo
+import app.kestelim.core.location.rememberLocationProvider
+import app.kestelim.feature.places.NearestState
+import app.kestelim.resources.places_distance
+import app.kestelim.resources.places_nearest
+import app.kestelim.resources.places_nearest_off
+import app.kestelim.resources.places_nearest_locating
+import app.kestelim.resources.places_nearest_denied
+import app.kestelim.resources.places_nearest_unavailable
+import app.kestelim.resources.pharmacy_nearest_on
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -79,7 +89,7 @@ fun PharmacyScreen(
         val listing = state.listing
         val now = state.now
         when {
-            listing != null && now != null -> PharmacyList(state, listing, now, padding)
+            listing != null && now != null -> PharmacyList(state, listing, now, padding, viewModel)
             state.isLoading -> LoadingState(Modifier.padding(padding))
             else -> state.error?.let { error ->
                 ErrorState(
@@ -94,8 +104,9 @@ fun PharmacyScreen(
 }
 
 @Composable
-private fun PharmacyList(state: PharmacyUiState, listing: DutyListing, now: Instant, padding: PaddingValues) {
+private fun PharmacyList(state: PharmacyUiState, listing: DutyListing, now: Instant, padding: PaddingValues, viewModel: PharmacyViewModel) {
     val uriHandler = LocalUriHandler.current
+    val provider = rememberLocationProvider()
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(Spacing.l),
@@ -137,18 +148,47 @@ private fun PharmacyList(state: PharmacyUiState, listing: DutyListing, now: Inst
         }
         if (state.visible.isEmpty()) {
             item { EmptyState(stringResource(Res.string.pharmacy_empty)) }
+        } else {
+            item { NearestControl(state, onFind = { viewModel.findNearest(provider) }, onStop = viewModel::stopNearest) }
         }
         items(state.visible, key = { it.id + it.startsAt }) { pharmacy ->
-            PharmacyCard(pharmacy, now, onOpen = { runCatching { uriHandler.openUri(it) } })
+            val distance = state.origin?.let { NearestPharmacy.distance(pharmacy, it) }
+            PharmacyCard(pharmacy, now, distance, onOpen = { runCatching { uriHandler.openUri(it) } })
+        }
+    }
+}
+
+/** Same wording as the places screen; on-duty-now pharmacies stay on top (K-136). */
+@Composable
+private fun NearestControl(state: PharmacyUiState, onFind: () -> Unit, onStop: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        if (state.nearest == NearestState.ON) {
+            SecondaryButton(stringResource(Res.string.places_nearest_off), onStop, Modifier.fillMaxWidth())
+            Text(stringResource(Res.string.pharmacy_nearest_on), style = MaterialTheme.typography.bodyMedium)
+        } else {
+            SecondaryButton(
+                stringResource(Res.string.places_nearest),
+                onFind,
+                Modifier.fillMaxWidth(),
+                enabled = state.nearest != NearestState.LOCATING,
+                icon = Icons.Filled.LocationOn,
+            )
+        }
+        when (state.nearest) {
+            NearestState.LOCATING -> Text(stringResource(Res.string.places_nearest_locating), style = MaterialTheme.typography.bodyMedium)
+            NearestState.DENIED -> InfoBanner(title = stringResource(Res.string.places_nearest_denied), tone = StatusTone.INFO)
+            NearestState.UNAVAILABLE -> InfoBanner(title = stringResource(Res.string.places_nearest_unavailable), tone = StatusTone.INFO)
+            else -> Unit
         }
     }
 }
 
 @Composable
-private fun PharmacyCard(pharmacy: DutyPharmacy, now: Instant, onOpen: (String) -> Unit) {
+private fun PharmacyCard(pharmacy: DutyPharmacy, now: Instant, distance: Double?, onOpen: (String) -> Unit) {
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Text(pharmacy.name, style = MaterialTheme.typography.titleMedium)
+            distance?.let { Text(stringResource(Res.string.places_distance, Geo.formatDistance(it)), style = MaterialTheme.typography.bodyLarge) }
             if (pharmacy.isOnDutyAt(now)) {
                 StatusBadge(stringResource(Res.string.pharmacy_on_duty_now), StatusTone.SUCCESS)
             } else {

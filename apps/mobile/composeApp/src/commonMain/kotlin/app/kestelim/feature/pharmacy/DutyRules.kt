@@ -1,5 +1,7 @@
 package app.kestelim.feature.pharmacy
 
+import app.kestelim.core.location.GeoPoint
+import app.kestelim.core.location.Geo
 import app.kestelim.core.time.KestelTime
 import app.kestelim.data.pharmacy.DutyListingDto
 import app.kestelim.data.pharmacy.DutyPharmacyDto
@@ -81,3 +83,19 @@ fun DutyPharmacyDto.toDomain(): DutyPharmacy = DutyPharmacy(
     startsAt = Instant.parse(startsAt),
     endsAt = Instant.parse(endsAt),
 )
+
+/**
+ * "Bana en yakın" (CLAUDE.md §6.5, K-136): on-duty-now pharmacies stay first (an open pharmacy far away
+ * beats a closed one next door), then nearest first within each group; pharmacies without coordinates
+ * keep their order at the end of their group.
+ */
+object NearestPharmacy {
+    fun sort(pharmacies: List<DutyPharmacy>, origin: GeoPoint, now: Instant): List<DutyPharmacy> =
+        pharmacies.sortedWith(
+            compareBy<DutyPharmacy> { !it.isOnDutyAt(now) }
+                .thenBy { distance(it, origin) ?: Double.MAX_VALUE },
+        )
+
+    fun distance(p: DutyPharmacy, origin: GeoPoint): Double? =
+        if (p.lat != null && p.lng != null) Geo.distanceMeters(origin, GeoPoint(p.lat, p.lng)) else null
+}
