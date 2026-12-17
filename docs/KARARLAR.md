@@ -109,6 +109,7 @@
 | K-089 | 2026-12-17 | Hemşehri Objektifi fotoğraf yarışması (gönderim, moderasyon, oylama, sonuç) | 🟡 |
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
+| K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
@@ -1329,6 +1330,24 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
   anahtarı; derlemeye bağlanması kullanıcı onaylı ayrı PR.
 - Mağaza metinleri, Veri güvenliği / App Privacy taslakları koddaki gerçek veri akışına göre yazıldı (analitik yok, konum yalnızca şikayette,
   fotoğrafta EXIF silinir). Crashlytics eklenince form güncellenmeli.
+
+### K-124 — Hedef ölçek yük testi hazırlığı 🟡
+CLAUDE.md §11, §13 Faz 5. Ayrıntı ve koşum adımları: `docs/YUK-TESTI.md` §5; betikler `infra/k6/`.
+- **Açık model:** `target-mix.js` istek hızını sabitler (`ramping-arrival-rate`); API yavaşlarsa istemci yavaşlamaz, gecikme ve
+  "düşen yineleme" olarak görünür. Profiller: `smoke` (20 istek/sn), `peak` (2 dk artış, 5 dk 2500 istek/sn), `spike` (1 dk sakin →
+  10 sn'de 3000 istek/sn), `soak` (60 dk 300 istek/sn).
+- **Trafik karışımı varsayımdır** (ölçülmüş kullanıcı davranışı yok): ~%88 herkese açık okuma (ana sayfa %30, eczane %15, pazar %12,
+  duyuru %10, uygulama ayarı %8, diğerleri), ~%10 girişli okuma (`/me`, randevularım, bildirimlerim). OTP payı varsayılan **0**: tek
+  yük üreticisi tek IP'dir ve IP sınırına takılır; açılırsa (`OTP_WEIGHT`) 429 beklenen yanıt sayılır. Beta trafiğiyle güncellenecek.
+- **Eşikler = §11 SLO'ları, önbelleksiz yol:** okuma ve girişli uçlarda p95 < 400 ms, p99 < 1 s, hata < %0,5. Üretimde okumaların
+  çoğu CDN'den gelecek; bu betik API'nin kendisini ölçer (en kötü durum).
+- **Randevu açılışı:** `booking-open.js` 3000 vatandaşı 10 sn içinde 300 slota (her biri 5 kişilik) gönderir; her vatandaş en çok
+  3 slot dener. Doğruluk DB'de `verify-booking.sql` ile denetlenir (fazla dolu slot, sayaç uyuşmazlığı, aynı kişiye iki randevu = 0).
+  Her vatandaşa baştan bir VU ayrılır; geç kalan VU "hiç denemeyen vatandaş" olur ve çekişmeyi gizler.
+- **`DATABASE_POOL_MAX`** (varsayılan 10 = sürücünün varsayılanı, 1–200): kopya başına havuz. PgBouncer arkasında
+  kopya sayısı × havuz < PgBouncer istemci sınırı. K-104 bulgusu 2 kapandı.
+- Hedef ölçekte koşum **yapılmadı**: geliştirme kabı (4 vCPU, API + DB + yük üreteci aynı makinede) anlamlı sonuç vermez. Gerçek
+  koşum, barındırma seçilince üretime eş bir hazırlık ortamında ve ayrı yük üreticisi makine(ler)den yapılır (Açık Sorular: barındırma).
 
 ### K-125 — Redis ortak hız sınırı ✅
 CLAUDE.md §5.1, §10.2, §11. K-006 (OTP'de DB sayımı) ve K-030'daki "süreç içi sayaç, Redis gelince ortak sınırlayıcı" notunu kapatır.

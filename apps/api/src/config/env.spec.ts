@@ -90,6 +90,13 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...BASE, S3_ENDPOINT: 'not a url' })).toThrow(/S3_ENDPOINT/);
   });
 
+  it('bounds the database pool size (K-124)', () => {
+    expect(validateEnv(BASE).DATABASE_POOL_MAX).toBe(10);
+    expect(validateEnv({ ...BASE, DATABASE_POOL_MAX: '40' }).DATABASE_POOL_MAX).toBe(40);
+    expect(() => validateEnv({ ...BASE, DATABASE_POOL_MAX: '0' })).toThrow(/DATABASE_POOL_MAX/);
+    expect(() => validateEnv({ ...BASE, DATABASE_POOL_MAX: '500' })).toThrow(/DATABASE_POOL_MAX/);
+  });
+
   it('accepts only redis:// URLs for the job queue', () => {
     expect(validateEnv(BASE).REDIS_URL).toBeUndefined();
     expect(validateEnv({ ...BASE, REDIS_URL: 'redis://localhost:6379' }).REDIS_URL).toBe('redis://localhost:6379');
