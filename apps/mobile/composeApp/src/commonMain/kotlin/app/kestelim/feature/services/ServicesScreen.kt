@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
@@ -29,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import app.kestelim.resources.events_title
+import app.kestelim.resources.service_events_desc
 import app.kestelim.resources.Res
 import app.kestelim.resources.announcements_title
 import app.kestelim.resources.contacts_title
@@ -55,6 +58,7 @@ enum class ServiceEntry(val title: StringResource, val description: StringResour
     MARKETS(Res.string.market_title, Res.string.service_market_desc, Icons.Filled.ShoppingCart),
     LIBRARY(Res.string.lib_title, Res.string.service_library_desc, Icons.Filled.Star),
     ANNOUNCEMENTS(Res.string.announcements_title, Res.string.service_announcements_desc, Icons.Filled.Notifications),
+    EVENTS(Res.string.events_title, Res.string.service_events_desc, Icons.Filled.DateRange),
     CONTACTS(Res.string.contacts_title, Res.string.service_contacts_desc, Icons.Filled.Phone),
     NEIGHBORHOODS(Res.string.neighborhoods_title, Res.string.service_neighborhoods_desc, Icons.Filled.Person),
 }

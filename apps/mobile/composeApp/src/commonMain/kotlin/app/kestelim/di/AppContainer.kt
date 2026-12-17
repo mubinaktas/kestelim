@@ -37,6 +37,9 @@ import app.kestelim.data.market.NetworkMarketRepository
 import app.kestelim.data.pharmacy.NetworkPharmacyRepository
 import app.kestelim.data.pharmacy.PharmacyApi
 import app.kestelim.data.pharmacy.PharmacyRepository
+import app.kestelim.data.event.EventApi
+import app.kestelim.data.event.EventRepository
+import app.kestelim.data.event.NetworkEventRepository
 import app.kestelim.data.storage.KeyValueStore
 import app.kestelim.feature.widget.TodayWidgetRefresher
 import app.kestelim.feature.widget.TodayWidgetStore
@@ -110,6 +113,8 @@ class AppContainer(
 
     /** Calls that need the citizen's session; refreshes tokens single-flight (docs/API.md). */
     private val authorizedClient = AuthorizedClient(httpClient, authApi, tokenStore)
+
+    val eventRepository: EventRepository = NetworkEventRepository(EventApi(httpClient, authorizedClient), cache, clock)
 
     val profileRepository: ProfileRepository = NetworkProfileRepository(ProfileApi(authorizedClient), tokenStore)
 

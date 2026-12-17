@@ -98,6 +98,7 @@
 | K-096 | 2026-12-11 | Ana ekran widget'ı: Android Glance; karar ve metin ortak kodda, anlık görüntü JSON; iOS yalnızca veri katmanı | 🟡 |
 | K-077 | 2026-12-17 | Panel şikayet araçları: vatandaş adına kayıt (Idempotency-Key), personel fotoğrafı, rapor + CSV, yanıt şablonu yönetimi | ✅ |
 | K-078 | 2026-12-17 | Panel kütüphane görevlisi: günün listesi + kapıda karekod/kod girişi, toplu masa ekleme, pasife alma, kurallar + sınav dönemleri | ✅ |
+| K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 
 ---
 
@@ -1242,3 +1243,16 @@ Faz 4, CLAUDE.md §6.7, §17 ("Anket → karar"). Kod: `apps/api/src/surveys`. U
 - LIBRARY_STAFF menüsünde Randevular yok (K-074); kütüphane etkinlik kontenjanı (`feat/library-events`, K-037) main'de olmadığı için
   bu dilimde yok; içe aktarma (CSV/Excel) mevcut sistemin sağlayıcısı belli olunca (Açık Sorular).
 
+
+### K-097 — Mobil etkinlikler ekranı 🟡
+CLAUDE.md §6.7; API K-083 (`feat/faz4-events`, bu dal onun üstünde).
+- Hizmetler > **Etkinlikler**: yaklaşan ve süren etkinlikler, başlangıca göre. `GET /events?limit=50` (API üst sınırı) tek istek, sayfalama
+  yok (ilçede aynı anda 50'den çok yaklaşan etkinlik beklenmiyor). Liste çevrimdışı için saklanır; ayrıntı ağ yoksa bu kopyadan gelir.
+- **Durum telefonda hesaplanır** (Yaklaşan / Şu an sürüyor / Sona erdi), saklanan kopya zamanla bayatlamasın; bitiş yoksa API gibi
+  3 saat varsayılır, bitiş anı hariç. **İptal** yalnızca sunucudan gelir, nedeniyle kırmızı bant. Sona erenler listeden düşer.
+- Ayrıntı: zaman, mekân/adres/mahalle, düzenleyen, ücretsiz/ücret notu, açıklama; "Yol tarifi" (konum varsa), "Ara" (telefon varsa),
+  "Etkinlik sayfasını aç" (bağlantı varsa).
+- **Hatırlat:** giriş ister (misafire giriş düğmesi). Yalnızca hâlâ gelecekte kalan seçenekler gösterilir (başlamaya 2 saat kala yalnız
+  "1 saat önce"); iptal/başlamış etkinlikte kurulamaz. Hata olursa önceki seçim kalır ve hata yazılır. Bildirim sunucudan push olarak
+  gelir → cihaz jetonu kaydı `feat/mobile-push` (K-091) dalında; o dal birleşmeden hatırlatma kurulur ama telefona ulaşmaz.
+- Kalan: kategori süzgeci, "Takvime ekle" (.ics; `feat/mobile-add-to-calendar` birleşince aynı yol), mahalle süzmesi ("Mahallem").

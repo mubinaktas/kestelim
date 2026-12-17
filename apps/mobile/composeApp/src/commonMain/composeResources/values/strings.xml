@@ -438,4 +438,35 @@
     <string name="widget_market_not_configured">Pazar takvimi henüz eklenmedi.</string>
     <string name="widget_market_none">Bugün pazar yok.</string>
     <string name="widget_updated">Eczane verisi: %1$s</string>
+    <!-- Etkinlikler (K-097) -->
+    <string name="events_title">Etkinlikler</string>
+    <string name="service_events_desc">Konser, şenlik, kültür-sanat ve spor etkinlikleri</string>
+    <string name="events_empty">Yaklaşan etkinlik yok. Belediye yeni etkinlik ekleyince burada görünür.</string>
+    <string name="event_time">%1$s, %2$s–%3$s</string>
+    <string name="event_organizer">Düzenleyen: %1$s</string>
+    <string name="event_free">Ücretsiz</string>
+    <string name="event_website">Etkinlik sayfasını aç</string>
+    <string name="event_cancelled_reason">Neden: %1$s</string>
+    <string name="event_status_upcoming">Yaklaşan</string>
+    <string name="event_status_ongoing">Şu an sürüyor</string>
+    <string name="event_status_ended">Sona erdi</string>
+    <string name="event_status_cancelled">İptal edildi</string>
+    <string name="event_cat_concert">Konser</string>
+    <string name="event_cat_festival">Şenlik / Festival</string>
+    <string name="event_cat_culture_art">Kültür-sanat</string>
+    <string name="event_cat_theatre_cinema">Tiyatro / Sinema</string>
+    <string name="event_cat_sports">Spor</string>
+    <string name="event_cat_children">Çocuk</string>
+    <string name="event_cat_education">Eğitim / Söyleşi</string>
+    <string name="event_cat_religious_national_day">Dinî / Millî gün</string>
+    <string name="event_cat_other">Diğer</string>
+    <string name="event_remind_title">Hatırlat</string>
+    <string name="event_remind_login">Hatırlatma kurmak için telefon numaranızla giriş yapın.</string>
+    <string name="event_remind_unavailable">Bu etkinlik için hatırlatma kurulamaz (başladı, sona erdi ya da iptal edildi).</string>
+    <string name="event_remind_60">1 saat önce</string>
+    <string name="event_remind_180">3 saat önce</string>
+    <string name="event_remind_1440">1 gün önce</string>
+    <string name="event_remind_at">Hatırlatma zamanı: %1$s</string>
+    <string name="event_remind_remove">Hatırlatmayı kaldır</string>
+    <string name="event_remind_push_note">Hatırlatma bildirim olarak gelir. Bildirim izni kapalıysa telefon ayarlarından açabilirsiniz.</string>
 </resources>

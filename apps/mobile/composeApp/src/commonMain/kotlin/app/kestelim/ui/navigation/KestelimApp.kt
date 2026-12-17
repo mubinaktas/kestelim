@@ -25,6 +25,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.kestelim.di.LocalAppContainer
+import app.kestelim.feature.event.EventDetailScreen
+import app.kestelim.feature.event.EventDetailViewModel
+import app.kestelim.feature.event.EventReminderViewModel
+import app.kestelim.feature.event.EventsScreen
+import app.kestelim.feature.event.EventsViewModel
 import app.kestelim.feature.auth.LoginScreen
 import app.kestelim.feature.auth.LoginViewModel
 import app.kestelim.feature.home.HomeScreen
@@ -95,12 +100,14 @@ private val ServiceEntry.route: String
         ServiceEntry.MARKETS -> "markets"
         ServiceEntry.LIBRARY -> "library"
         ServiceEntry.ANNOUNCEMENTS -> "announcements"
+        ServiceEntry.EVENTS -> "events"
         ServiceEntry.CONTACTS -> "contacts"
         ServiceEntry.NEIGHBORHOODS -> "neighborhoods"
     }
 
 private const val ANNOUNCEMENT_ID = "id"
 private const val ANNOUNCEMENT_DETAIL_ROUTE = "announcement/{$ANNOUNCEMENT_ID}"
+private const val EVENT_DETAIL_ROUTE = "event/{$ANNOUNCEMENT_ID}"
 
 @Composable
 fun KestelimApp(navController: NavHostController = rememberNavController()) {
@@ -261,6 +268,26 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                     onBack = { navController.popBackStack() },
                     onLogin = { navController.navigate(LOGIN_ROUTE) },
                     onOpenProfile = { navController.navigateToTab(TopLevelDestination.PROFILE) },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ServiceEntry.EVENTS.route) {
+                EventsScreen(
+                    viewModel = viewModel { EventsViewModel(container.eventRepository, container.clock) },
+                    onOpen = { id -> navController.navigate("event/$id") },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(EVENT_DETAIL_ROUTE) { entry ->
+                val id = entry.savedStateHandle.get<String>(ANNOUNCEMENT_ID).orEmpty()
+                EventDetailScreen(
+                    viewModel = viewModel(key = "event-$id") { EventDetailViewModel(container.eventRepository, container.clock, id) },
+                    reminder = viewModel(key = "event-reminder-$id") {
+                        EventReminderViewModel(container.tokenStore, container.eventRepository, id)
+                    },
+                    onLogin = { navController.navigate(LOGIN_ROUTE) },
+                    onBack = { navController.popBackStack() },
                     onCallAlternative = callAlternative,
                 )
             }
