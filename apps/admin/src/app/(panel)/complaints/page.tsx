@@ -34,9 +34,24 @@ export default async function ComplaintsPage({ searchParams }: { searchParams: P
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <div>
-        <h1 className="text-3xl font-semibold text-on-surface">{t.title}</h1>
-        <p className="mt-2 text-base text-on-surface-variant">{t.lead}</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold text-on-surface">{t.title}</h1>
+          <p className="mt-2 text-base text-on-surface-variant">{t.lead}</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/complaints/reports" className={pager}>
+            {t.links.reports}
+          </Link>
+          {manager ? (
+            <Link href="/complaints/templates" className={pager}>
+              {t.links.templates}
+            </Link>
+          ) : null}
+          <Link href="/complaints/new" className="inline-flex min-h-12 items-center rounded-sm bg-primary px-5 font-semibold text-on-primary hover:brightness-110">
+            {t.links.onBehalf}
+          </Link>
+        </div>
       </div>
 
       {manager ? (

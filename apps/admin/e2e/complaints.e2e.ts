@@ -154,6 +154,58 @@ describe('complaints as unit staff', { concurrency: false }, () => {
     assert.equal(api.complaints[0].assigneeId, api.staff.id);
   });
 
+  test('staff photos: wrong type caught on the panel, images go up as multipart', async () => {
+    await page.goto(`${panel.url}/complaints/c-2`);
+    await page.getByRole('button', { name: 'Yükle' }).click();
+    await page.getByText('En az bir fotoğraf seçin.').waitFor();
+    await page.getByLabel('Fotoğraflar').setInputFiles({ name: 'not.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') });
+    await page.getByRole('button', { name: 'Yükle' }).click();
+    await page.getByText('Yalnızca fotoğraf (JPEG, PNG, WebP, HEIC) yüklenebilir.').waitFor();
+    await page.getByLabel('Çözüm sonrası').check();
+    await page.getByLabel('Fotoğraflar').setInputFiles([
+      { name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.from([0xff, 0xd8, 0xff]) },
+      { name: 'b.png', mimeType: 'image/png', buffer: Buffer.from([0x89, 0x50]) },
+    ]);
+    await page.getByRole('button', { name: 'Yükle' }).click();
+    await page.getByText('Fotoğraf eklendi').waitFor();
+    const ev = api.complaints[1].timeline.at(-1) as { payload: { kind: string; count: number } };
+    assert.deepEqual(ev.payload, { author: 'MUNICIPALITY', kind: 'AFTER', count: 2 });
+  });
+
+  test('on-behalf entry: redirect category explained, one record per attempt', async () => {
+    api.categories.push({ id: 'cat-elec', name: '[ÖRNEK] Elektrik arızası', acceptsSubmissions: false, redirect: { agency: '[ÖRNEK] UEDAŞ', phone: '186', note: null } } as never);
+    await page.goto(`${panel.url}/complaints`);
+    await page.getByRole('link', { name: 'Vatandaş adına kayıt' }).click();
+    await page.waitForURL(/\/complaints\/new/);
+    await page.getByLabel('Kategori').selectOption({ label: '[ÖRNEK] Elektrik arızası' });
+    await page.getByText('Bu konu [ÖRNEK] UEDAŞ sorumluluğunda. Vatandaşı yönlendirin: 186').waitFor();
+    await page.getByLabel('Kategori').selectOption({ label: '[ÖRNEK] Yol ve kaldırım' });
+    await page.getByLabel('Kısa başlık').fill('[ÖRNEK] Rögar kapağı açık');
+    await page.getByLabel('Açıklama').fill('[ÖRNEK] Okul önündeki rögar kapağı açık duruyor.');
+    await page.getByRole('button', { name: 'Kaydı oluştur' }).click();
+    await page.getByText('Geri dönüş için ad ya da telefon yazın.').waitFor();
+    await page.getByLabel('Geri dönüş telefonu').fill('0555 111 22 33');
+    await page.getByRole('button', { name: 'Kaydı oluştur' }).dblclick();
+    await page.getByText('Kayıt oluşturuldu. Vatandaşa takip numarasını okuyun:').waitFor();
+    const created = api.complaints.filter((c) => c.channel === 'PHONE');
+    assert.equal(created.length, 1, 'double click must not create two');
+    await page.getByText(created[0].trackingNo).waitFor();
+  });
+
+  test('report: default last 30 days, CSV link carries the range; templates page is for managers', async () => {
+    await page.goto(`${panel.url}/complaints/reports`);
+    await page.getByText('2 gün 5 sa').waitFor();
+    await page.getByText('%50').waitFor();
+    const href = await page.getByRole('link', { name: 'CSV olarak indir (Excel)' }).getAttribute('href');
+    assert.match(href ?? '', /^\/bff\/api\/admin\/complaint-reports\/export\.csv\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}$/);
+    const csv = await page.request.get(`${panel.url}${href}`);
+    assert.equal(csv.status(), 200);
+    assert.match(await csv.text(), /KST-2026-000001/);
+    assert.equal(await page.getByRole('link', { name: 'Yanıt şablonları' }).count(), 0);
+    await page.goto(`${panel.url}/complaints/templates`);
+    await page.getByText('Bu sayfa için yetkiniz yok').waitFor();
+  });
+
   test('a record of another unit is not found', async () => {
     await page.goto(`${panel.url}/complaints/c-5`);
     await page.getByText('Kayıt bulunamadı ya da yetkiniz dışında.').waitFor();
@@ -204,5 +256,26 @@ describe('complaints as unit manager', { concurrency: false }, () => {
     assert.equal(api.complaints[2].duplicateOfId, 'c-2');
     assert.equal(api.complaints[2].status, 'CLOSED');
     assert.equal(await page.getByRole('heading', { name: 'Durumu değiştir' }).count(), 0);
+  });
+
+  test('reply templates: add for own unit, shared ones read-only, archive asks first', async () => {
+    await page.goto(`${panel.url}/complaints`);
+    await page.getByRole('link', { name: 'Yanıt şablonları' }).click();
+    await page.waitForURL(/\/complaints\/templates/);
+    const shared = page.getByRole('listitem').filter({ hasText: '[ÖRNEK] Ekip yönlendirildi' });
+    await shared.getByText('Tüm birimler (ortak)').waitFor();
+    assert.equal(await shared.getByRole('button').count(), 0);
+    const form = page.getByRole('form', { name: 'Yeni şablon' });
+    assert.deepEqual(await form.getByLabel('Birim').locator('option').allTextContents(), ['[ÖRNEK] Fen İşleri']);
+    await form.getByLabel('Şablon adı').fill('[ÖRNEK] Asfalt programı');
+    await form.getByLabel('Metin').fill('[ÖRNEK] Asfalt programına alındı.');
+    await form.getByRole('button', { name: 'Şablonu ekle' }).click();
+    const row = page.getByRole('listitem').filter({ hasText: '[ÖRNEK] Asfalt programı' });
+    await row.getByText('[ÖRNEK] Fen İşleri · Tüm kategoriler').waitFor();
+    assert.equal(api.replyTemplates.at(-1)?.unitId, 'u-fen');
+    await row.getByRole('button', { name: 'Arşivle' }).click();
+    await row.getByRole('button', { name: 'Evet, devam et' }).click();
+    await row.waitFor({ state: 'detached' });
+    assert.equal(api.replyTemplates.at(-1)?.active, false);
   });
 });

@@ -148,7 +148,10 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const handler = async (req: IncomingMessage, res: ServerResponse) => {
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
-    const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {};
+    const raw = Buffer.concat(chunks);
+    const isJson = !String(req.headers['content-type'] ?? '').startsWith('multipart/');
+    const body = chunks.length && isJson ? JSON.parse(raw.toString('utf8')) : {};
+    const multipartFiles = isJson ? 0 : (raw.toString('latin1').match(/name="photos"/g) ?? []).length;
     const path = (req.url ?? '').replace(/\?.*$/, '').replace(/^\/api\/v1\//, '');
     calls[path] = (calls[path] ?? 0) + 1;
     const send = (status: number, data?: unknown) => {
@@ -241,11 +244,43 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
     // Complaints (K-041…K-048): inbox, detail and case actions, scoped like the API.
     if (path === 'complaint-categories') return send(200, { emergencyNotice: '', categories: api.categories });
     if (path === 'neighborhoods') return send(200, api.neighborhoods.map((n) => ({ ...n, muhtar: null })));
-    if (path === 'admin/complaint-reply-templates') {
+    const tm = /^admin\/complaint-reply-templates(?:\/([^/]+))?$/.exec(path);
+    if (tm) {
       if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
-      return send(200, api.replyTemplates.filter((t) => t.unitId === null || isAdmin() || staff.unitIds.includes(t.unitId)));
+      const canManage = (unitId: string | null) => isAdmin() || (staff.role === 'UNIT_MANAGER' && unitId !== null && staff.unitIds.includes(unitId));
+      if (req.method === 'GET') return send(200, api.replyTemplates.filter((t) => t.active && (t.unitId === null || isAdmin() || staff.unitIds.includes(t.unitId))));
+      if (req.method === 'POST') {
+        if (!canManage(body.unitId ?? null)) return fail(403, 'FORBIDDEN');
+        const row = { id: `tpl-${api.replyTemplates.length + 1}`, title: body.title, body: body.body, unitId: body.unitId ?? null, categoryId: body.categoryId ?? null, active: true };
+        api.replyTemplates.push(row);
+        return send(201, row);
+      }
+      const row = api.replyTemplates.find((t) => t.id === tm[1]);
+      if (!row) return fail(404, 'NOT_FOUND');
+      if (!canManage(row.unitId)) return fail(403, 'FORBIDDEN');
+      Object.assign(row, body);
+      return send(200, row);
     }
-    const km = /^admin\/complaints(?:\/([^/]+)(?:\/(status|replies|notes|assign|priority|moderation|merge))?)?$/.exec(path);
+    if (path === 'admin/complaint-reports/summary') {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      const q = new URL(req.url ?? '', 'http://x').searchParams;
+      const rows = api.complaints.filter((c) => isAdmin() || (c.unitId !== null && staff.unitIds.includes(c.unitId)));
+      const byStatus: Record<string, number> = {};
+      for (const c of rows) byStatus[c.status] = (byStatus[c.status] ?? 0) + 1;
+      api.calls[`summary ${q.get('from')} ${q.get('to')}`] = 1;
+      return send(200, {
+        from: q.get('from'), to: q.get('to'), total: rows.length, byStatus,
+        byCategory: [{ id: 'x', name: '[ÖRNEK] Yol ve kaldırım', count: rows.length }], byUnit: [], byNeighborhood: [{ id: null, name: null, count: rows.length }],
+        resolved: 1, resolutionHours: { average: 53.4, median: 30 }, slaMetRate: 0.5, openOverdue: 1,
+        satisfaction: { count: 2, average: 4.5, distribution: { '1': 0, '2': 0, '3': 0, '4': 1, '5': 1 } },
+      });
+    }
+    if (path === 'admin/complaint-reports/export.csv') {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      res.writeHead(200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="sikayetler.csv"' });
+      return res.end('\uFEFFTakip no;Durum\r\nKST-2026-000001;Alındı\r\n');
+    }
+    const km = /^admin\/complaints(?:\/([^/]+)(?:\/(status|replies|notes|assign|priority|moderation|merge|photos))?)?$/.exec(path);
     if (km) {
       if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
       if (!['STAFF', 'UNIT_MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role)) return fail(403, 'FORBIDDEN');
@@ -256,6 +291,24 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       const detail = (c: FakeApi['complaints'][number]) => ({ complaint: view(c), timeline: c.timeline, photos: [], citizen: { fullName: '[ÖRNEK] Vatandaş', phoneE164: '+905550000000' } });
       const event = (c: FakeApi['complaints'][number], type: string, visibleToCitizen: boolean, payload: Record<string, unknown>) =>
         c.timeline.push({ id: `ev-${c.timeline.length + 1}-${c.id}`, type, actorId: staff.id, visibleToCitizen, payload, createdAt: new Date().toISOString() });
+      if (!km[1] && req.method === 'POST') {
+        const key = String(req.headers['idempotency-key'] ?? '');
+        if (!key) return fail(400, 'IDEMPOTENCY_KEY_REQUIRED');
+        const replay = api.complaints.find((x) => x.idemKey === key);
+        if (replay) return send(200, { id: replay.id, ...detail(replay) });
+        const cat = api.categories.find((x) => x.id === body.categoryId);
+        if (!cat) return fail(400, 'COMPLAINT_CATEGORY_INVALID');
+        const n = api.complaints.length + 1;
+        const c = {
+          id: `c-${n}`, trackingNo: `KST-2026-${String(n).padStart(6, '0')}`, kind: body.kind, channel: body.channel, contactName: body.contactName ?? null, contactPhone: body.contactPhone ?? null,
+          categoryId: cat.id, categoryName: cat.name, title: body.title, description: body.description, status: 'RECEIVED', priority: 'NORMAL', unitId: staff.unitIds[0] ?? null, unitName: null,
+          assigneeId: null, neighborhoodId: body.neighborhoodId ?? null, lat: null, lng: null, addressText: body.addressText ?? null, moderationStatus: 'CLEAN', moderationReasons: [],
+          slaDueAt: new Date(Date.now() + 48 * 3600 * 1000).toISOString(), escalationLevel: 0, reopenCount: 0, supportCount: 0, resolvedAt: null, closedAt: null,
+          satisfactionScore: null, satisfactionNote: null, duplicateOfId: null, createdAt: new Date().toISOString(), idemKey: key, timeline: [],
+        };
+        api.complaints.push(c);
+        return send(201, { id: c.id, ...detail(c) });
+      }
       if (!km[1]) {
         const q = new URL(req.url ?? '', 'http://x').searchParams;
         const mod = q.get('moderation') ?? 'VISIBLE';
@@ -313,6 +366,13 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
           c.moderationStatus = body.decision === 'APPROVE' ? 'APPROVED' : 'HIDDEN';
           event(c, 'MODERATED', body.decision === 'HIDE', { text: body.message });
           break;
+        case 'photos': {
+          const kind = new URL(req.url ?? '', 'http://x').searchParams.get('kind');
+          if (!multipartFiles) return fail(400, 'VALIDATION_FAILED');
+          c.photoCount = (c.photoCount ?? 0) + multipartFiles;
+          event(c, 'MEDIA_ADDED', true, { author: 'MUNICIPALITY', kind, count: multipartFiles });
+          break;
+        }
         case 'merge': {
           if (!mgr) return fail(403, 'FORBIDDEN');
           const target = api.complaints.find((x) => x.id === body.intoId);

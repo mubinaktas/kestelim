@@ -54,6 +54,7 @@
 | K-074 | 2026-12-08 | Panel randevu masası: günlük liste, okuyucuyla/kodla check-in, gelmedi, birim iptali, telefonla randevu (Idempotency-Key) | ✅ |
 | K-075 | 2026-12-11 | Panel randevu ayarları: birim (yönetici), hizmet + kurallar, haftalık plan editörü, saatleri aç, onaylı kapanış | ✅ |
 | K-076 | 2026-12-11 | Panel şikayet gelen kutusu ve kayıt ekranı: süzgeç adreste, SLA metinle, durum/yanıt/iç not/atama, müdüre moderasyon/öncelik/birleştirme | ✅ |
+| K-077 | 2026-12-17 | Panel şikayet araçları: vatandaş adına kayıt (Idempotency-Key), personel fotoğrafı, rapor + CSV, yanıt şablonu yönetimi | ✅ |
 
 ---
 
@@ -671,8 +672,25 @@ MANAGERS listesi). STAFF yalnızca günlük listeyi görür; ayarlar bağlantıs
   personelinden seçer (`GET /admin/staff` yalnızca yöneticiye açık). Birime taşıma, öncelik, moderasyon (onayla / açıklamalı gizle,
   onaylı), yinelenen kaydı birleştirme müdür ve üstüne. Birleştirmede hedef takip no ile aranır (`kst 2026 12` gibi yazım kabul),
   kendisi seçilemez, kapanış onay ister. Her işlemden sonra sayfa API'den yeniden okunur; `COMPLAINT_STATE_INVALID` gelirse de.
-- **Henüz yok (dilim 2b):** vatandaş adına şikayet girişi, personel fotoğraf yükleme (öncesi/sonrası), raporlar + CSV, yanıt şablonu
-  yönetimi.
+- Dilim 2b (vatandaş adına kayıt, fotoğraf, rapor, şablonlar): K-077.
 - **API eksikleri (API ajanına):** birim müdürünün kendi biriminin personelini listeleyeceği uç yok (müdür başkasına atayamıyor;
   yalnızca kendine); zaman çizelgesinde personel adı yok (`actorId` var, ad çözümlenemiyor); inbox/detail yanıt şemaları OpenAPI'de yok.
+
+### K-077 — Panel: şikayet araçları (vatandaş adına kayıt, fotoğraf, rapor, şablon) ✅
+`/complaints/new`, `/complaints/reports` (STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN), `/complaints/templates` (müdür ve üstü). K-044…K-048 uçları.
+- **Vatandaş adına kayıt (§9):** kanal (telefon / yüz yüze), tür, kategori, başlık (5–120), açıklama (10–2000), mahalle, adres; geri
+  dönüş için ad **ya da** telefon zorunlu (sabit hat da kabul: yalnızca geri arama için). Başka kurumun konusu olan kategori seçilince
+  form yerine kurum + numara gösterilir, gönderilmez. Her deneme bir `Idempotency-Key`; çift tıklama tek kayıt. Yalnızca yanıtı
+  kaybolan istek (ağ hatası) aynı anahtarla tekrarlanır, API'nin reddettiği istekten sonra yeni anahtar. Sonuçta takip no büyük yazılır.
+- **Personel fotoğrafı:** çözüm öncesi/sonrası, bir seferde 1–5 görsel (JPEG/PNG/WebP/HEIC), her biri ≤ 8 MB — API sınırlarıyla aynı,
+  yüklemeden önce denetlenir. Çok parçalı istek `/bff/api` köprüsünden olduğu gibi geçer (`bffUpload`, CSRF başlığıyla).
+  Vatandaşa görünür olduğu ve EXIF'in sunucuda silindiği metinle söylenir. Reddedilen kayıtta ve birleştirilmiş kayıtta yükleme yok.
+- **Rapor:** varsayılan son 30 gün; bitiş bugünden ileri olamaz, aralık en çok 366 gün, ters aralık düzeltilir. Özet kutuları (toplam,
+  çözülen, süresinde çözülen %, süresi aşılmış açık, ortalama/ortanca çözüm süresi "2 gün 5 sa", memnuniyet) + durum/konu/birim/mahalle
+  tabloları + puan dağılımı. Grafik yok: tablo ekran okuyucuyla okunur, yazdırılır. CSV bağlantısı aynı aralıkla `/bff/api` üstünden
+  indirir (API'de `COMPLAINT_EXPORTED` denetim kaydı; metin ve kişisel veri yok).
+- **Yanıt şablonları:** birim müdürü kendi birimlerine ekler/düzenler/arşivler (arşiv onaylı); ortak şablonlar (birim yok) yalnızca
+  yöneticiye düzenlenebilir, müdüre salt okunur. Birim oluşturulduktan sonra değiştirilemez (API PATCH'te yok).
+- **Bilinen sınır:** çok parçalı yükleme panel sunucusu üzerinden geçer; 5 × 8 MB tek istekte 40 MB'a varabilir — ters vekil/Next
+  gövde sınırı üretimde buna göre ayarlanmalı (RUNBOOK'a eklenecek, `TODO`).
 
