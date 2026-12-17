@@ -100,6 +100,11 @@
 | K-078 | 2026-12-17 | Panel kütüphane görevlisi: günün listesi + kapıda karekod/kod girişi, toplu masa ekleme, pasife alma, kurallar + sınav dönemleri | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
+| K-083 | 2026-12-11 | Etkinlikler API'si | 🟡 |
+| K-084 | 2026-12-17 | Harita ve önemli yerler (POI) | 🟡 |
+| K-085 | 2026-12-17 | Çöp toplama ve temizlik günleri | 🟡 |
+| K-086 | 2026-12-17 | Kesinti bildirimleri | 🟡 |
+| K-087 | 2026-12-17 | Anketler ve gizli oy | 🟡 |
 
 ---
 
