@@ -1,5 +1,8 @@
 package app.kestelim
 
+import app.kestelim.core.deeplink.DeepLinks
+import app.kestelim.core.deeplink.PendingDeepLink
+
 import androidx.compose.ui.window.ComposeUIViewController
 import app.kestelim.core.PlatformInfo
 import app.kestelim.core.photo.FileBlobStore
@@ -24,6 +27,19 @@ import platform.UIKit.UIViewController
 import platform.UIKit.systemBackgroundColor
 
 /**
+ * Links from Swift (K-152): `IosDeepLinks.shared.openUrl(url:)` from `.onOpenURL`, and `openPush(data:)` from the
+ * notification-tap delegate once iOS push is wired (K-091). Process-wide, so a link that arrives before the
+ * Compose UI exists (cold start) is kept until the navigation host takes it.
+ */
+object IosDeepLinks {
+    internal val pending = PendingDeepLink()
+
+    fun openUrl(url: String) = pending.offer(DeepLinks.fromUri(url))
+
+    fun openPush(data: Map<String, String>) = pending.offer(DeepLinks.fromPush(data))
+}
+
+/**
  * iOS entry point, called from Swift (iosApp/iosApp/ContentView.swift) as
  * `MainViewControllerKt.MainViewController(apiBaseUrl:)`.
  */
@@ -39,6 +55,7 @@ fun MainViewController(apiBaseUrl: String): UIViewController {
             model = UIDevice.currentDevice.let { "${it.model} iOS ${it.systemVersion}" },
         ),
         complaintPhotoStore = FileBlobStore(complaintPhotoDirectory()),
+        deepLinks = IosDeepLinks.pending,
     )
     val controller = ComposeUIViewController { KestelimRoot(container) }
     AppSwitcherPrivacy.install(controller)

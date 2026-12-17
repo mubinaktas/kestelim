@@ -78,6 +78,7 @@
 | K-066 | 2026-12-08 | Takvime ekle: sistemin etkinlik ekranı, takvim okuma izni yok | ✅ |
 | K-090 | 2026-12-08 | Mobil "Verilerimi indir": sunucu JSON'u, kullanıcının seçtiği yere kaydetme (izinsiz) | 🟡 |
 | K-091 | 2026-12-08 | Mobil push: Firebase depoya girmeden derleme özellikleriyle; izin yalnızca dokununca; POST /devices eşitleme | 🟡 |
+| K-152 | 2026-12-17 | Derin bağlantı: bildirime dokununca ve `kestelim://` ile ilgili ekran; yalnızca ekran açar, kimlikler doğrulanır | 🟡 |
 | K-094 | 2026-12-11 | Mobil güvenlik: hassas ekranlarda ekran görüntüsü/uygulama değiştirici koruması, bütünlük doğrulaması için yalnızca arayüz | 🟡 |
 | K-092 | 2026-12-08 | Mobil "Büyük yazı" (sistem ölçeğine ×1,3, en çok %200) ve "Yaşlı modu" (4 büyük düğme), girişsiz | 🟡 |
 | K-095 | 2026-12-11 | Erişilebilirlik denetimi: Compose UI testleri yalnızca test için JVM hedefinde; etiket + 48dp kuralı, %100/%200 yazı | 🟡 |
@@ -1099,6 +1100,32 @@ etkinlik ekranını** açar; kullanıcı orada kaydeder:
 - **iOS:** yalnızca izin akışı hazır. FCM jetonu için Firebase iOS SDK (SPM) + APNs yetkisi (`aps-environment`) + Mac'te
   Xcode yapılandırması gerekir (K-022); o zamana kadar iOS kaynağı `NoPushTokenSource` (jeton yok). Yerel hatırlatmalar bu izinle çalışabilir.
 - API'de push gönderen taraf (FCM adapter'ı, K-032) ayrı iştir; istemci yalnızca jetonu kaydeder.
+
+### K-152 — Derin bağlantı ve bildirim yönlendirmesi 🟡
+CLAUDE.md §6.3, §6.4 (her durum değişikliğinde push), §10.2; K-091. Dal `feat/mobile-deeplinks`.
+- **Kaynaklar:** (1) bildirime dokunma: sunucunun `PushMessage.data` alanı (`{ type, id }`; şikayette `trackingNo`; kampanyada
+  `link`/`linkId`, API `PUSH_LINK_TYPES`); (2) `kestelim://<tür>[/<kimlik>]` adresleri (ör. `kestelim://complaint/KST-2026-000123`,
+  `kestelim://pharmacy`). Çözümleme ortak kodda (`core/deeplink/DeepLinks.kt`), platformlar yalnızca metni/veriyi iletir.
+- **Eşleme:** randevu → randevu kartı, şikayet → bildirim ayrıntısı (takip no ile), etkinlik/kesinti/duyuru/anket/ilan/yer → ayrıntı;
+  kütüphane etkinliği → kütüphane ekranı (ayrı ekran yok); kampanya → seçilen liste ya da ana sayfa. Kimlik eksik/bozuksa ilgili
+  **liste** açılır; tanınmayan tür → uygulama yalnızca açılır (ana sayfa).
+- **Güvenlik:** bağlantı **yalnızca ekran açar**, hiçbir işlem yapmaz (randevu almak/iptal, oy, ilan kapatma yok); ekran verisini
+  kullanıcının kendi oturumuyla yükler, yetki sunucuda. Kimlikler `[A-Za-z0-9_-]{1,64}`, takip no `KST-YYYY-NNNNNN`: rota parçası
+  eklenemez (`../`, `/`, kodlanmış karakterler reddedilir). Bildirim verisinde kişisel veri yoktur (API kuralı).
+- **Geri tuşu:** ayrıntı, kendi listesinin/sekmesinin üstüne açılır; geri → liste → ana sayfa (kullanıcı oraya kendisi gitmiş gibi).
+- **Soğuk açılış:** bağlantı `PendingDeepLink`'te bekler, gezinme grafiği kurulunca **bir kez** açılır ve silinir. Testi yazarken
+  bulunan hata düzeltildi: grafik kurulmadan `navigate` çağrılıyor ve uygulama çöküyordu.
+- **Android:** `kestelim` şeması için `VIEW/BROWSABLE` intent süzgeci, `singleTop` (açıkken yeni bildirim `onNewIntent`), ekran döndürmede
+  aynı bağlantı tekrar açılmaz. Uygulama arka plandayken FCM verisi bildirime dokununca intent ek alanlarına konur; önplanda gelen
+  mesajda `KestelimMessagingService` aynı veriyi ekler ve her bildirime ayrı istek kodu verir (yoksa eski bildirimler en yeninin
+  verisini taşırdı). Doğrulanmış uygulama bağlantısı (https App Links / Universal Links) alan adı ve barındırma seçilince eklenir.
+- **iOS:** Info.plist `CFBundleURLTypes` (`kestelim`), SwiftUI `.onOpenURL` → `IosDeepLinks.shared.openUrl`. Bildirime dokunma için
+  `IosDeepLinks.openPush(data:)` hazır; iOS push (APNs/FCM) bağlandığında `UNUserNotificationCenterDelegate` bunu çağırmalı. Mac yok (K-022):
+  iOS'ta yalnızca derleme denendi.
+- Testler: `DeepLinksTest` (tüm API yükleri, kampanya bağlantıları, bozuk kimlikler, yabancı şema, bir kez alma),
+  `DeepLinkNavigationTest` (gerçek gezinme grafiği + uygulama kabı, API 503: açılan rota, altındaki rota, kimlik; soğuk açılış).
+- Elle denenecek (cihaz): `adb shell am start -W -a android.intent.action.VIEW -d "kestelim://complaint/KST-2026-000123" app.kestelim.debug`
+  (paket adı derleme türüne göre); iOS simülatörde `xcrun simctl openurl booted kestelim://pharmacy`.
 
 ### K-094 — Mobil güvenlik sertleştirmesi (CLAUDE.md §10.2) 🟡
 **Zaten vardı (denetlendi):** Android `allowBackup=false` + `fullBackupContent=false` + Android 12+ `data_extraction_rules` (bulut yedeği

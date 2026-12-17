@@ -25,6 +25,7 @@ import app.kestelim.data.auth.TokenStore
 import app.kestelim.data.network.AuthApi
 import app.kestelim.data.network.createHttpClient
 import app.kestelim.core.image.createImageHttpClient
+import app.kestelim.core.deeplink.PendingDeepLink
 import app.kestelim.data.cache.JsonCache
 import app.kestelim.data.home.HomeApi
 import app.kestelim.data.home.HomeRepository
@@ -88,6 +89,8 @@ class AppContainer(
     complaintPhotoStore: BlobStore,
     /** FCM token source; [NoPushTokenSource] while no Firebase project is configured (K-091). */
     val pushTokens: PushTokenSource = NoPushTokenSource,
+    /** Notification taps and `kestelim://` links waiting for the navigation host (K-152). */
+    val deepLinks: PendingDeepLink = PendingDeepLink(),
 ) {
     private val installation = InstallationIdProvider(prefsStore)
 
