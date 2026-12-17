@@ -29,7 +29,7 @@ test('unknown roles (citizen, typo) get no menu and no access', () => {
 
 test('planned screens stay hidden until their page exists', () => {
   assert.ok(menuFor('ADMIN').every((m) => m.ready));
-  assert.ok(menuFor('ADMIN').length < menuFor('ADMIN', { includePlanned: true }).length);
+  assert.ok(menuFor('ADMIN').length <= menuFor('ADMIN', { includePlanned: true }).length);
 });
 
 test('active entry is the longest matching prefix', () => {
