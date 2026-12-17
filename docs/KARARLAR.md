@@ -101,6 +101,7 @@
 | K-140 | 2026-12-17 | Panel içerik yönetimi: pazar, duyuru, acil numara, muhtar, galeri; kaynak + kontrol günü formda zorunlu, bildirim geri alınamaz uyarısı | ✅ |
 | K-141 | 2026-12-17 | Panel randevu ayarları K-109 uçlarına bağlandı: kapanış listesi/kaldırma, tek hizmet okuma, `SERVICE_NAME_TAKEN` | ✅ |
 | K-142 | 2026-12-17 | Panel Faz 4 içerik ekranları: etkinlik, harita noktası, çöp günleri, kesinti, anket; geri alınamaz adımlar onaylı ve metinle açıklı | ✅ |
+| K-079 | 2026-12-17 | Panel ana sayfası: günün özeti (`/admin/dashboard/summary`), ilgilenilecekler, memnuniyet; içerik editörü için hızlı erişim | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
 | K-083 | 2026-12-11 | Etkinlikler API'si | 🟡 |
@@ -1311,3 +1312,14 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
 - Ortak: listeler süzgeçleri adreste taşır, 25/50'lik sayfalama; tüm formlar `noValidate` + Türkçe uyarı; silme/geri alınamaz işlemler satır içi onaylı.
 - API'de eksik (uydurulmadı): etkinlik için bildirim gönderim raporu ucu, anket soru düzenleme (yayından sonra bilerek yok), çöp takvimi için PATCH ekranı (API'de var; ekle/sil yeterli sayıldı),
   POI/etkinlik için toplu içe aktarma.
+
+### K-079 — Panel ana sayfası: günün özeti ✅
+- Ana sayfa `GET /admin/dashboard/summary?date=` ile dolar. API bu ucu `CONTENT_EDITOR` dışındaki tüm personele açar; içerik editörü için istek **hiç atılmaz**, onun yerine rolüne açık menü
+  girdileri "Hızlı erişim" olarak gösterilir (403 ile karşılaşmamak için; menü API rol listeleriyle aynı, K-071).
+- Kapsamı API belirler (`ALL_UNITS` / `OWN_UNITS`); ekran bunu **yazıyla** söyler ("Yalnızca birimleriniz" / "Tüm birimlerin toplamı") ki bir müdür kendi sayısını tüm ilçe sanmasın.
+- "İlgilenmeniz gerekenler": süresi aşılan şikayet (herkes) ve denetim bekleyen bildirim (yalnız müdür ve üstü; moderasyon kuyruğu onlara ait). Her uyarı, doğru süzgeçli listeye bağlanır
+  (`/complaints?sla=1`, `?moderation=FLAGGED`). Tıklanan sayfaya rolü yetmiyorsa (ör. kütüphane görevlisi → şikayet) bağlantı hiç çıkmaz.
+- Gün seçici randevu masasıyla aynı kalıp (önceki/sonraki gün, bugün). Şikayet sayıları gün seçiciden bağımsızdır (açık/geciken **şu anki** durum); yalnızca "bugün gelen" ve randevular seçilen güne bağlıdır — API böyle tanımlıyor.
+- Memnuniyet son 30 günün ortalaması; puan yoksa "henüz puan verilmedi" der (0 değil). Ondalık virgül Türkçe.
+- API hatasında sayfa bozulmaz: hata kutusu + "Yenile" bağlantısı, menü yerinde. Önbellek yok (`no-store`); sayfa her açılışta taze okur.
+- API'de eksik (uydurulmadı): grafik/ısı haritası (§8.1) için mahalle ve kategori dağılımı uçları yok (`complaint-reports` ayrı); özet kütüphane doluluğunu içermiyor. Bunlar ayrı bir dilimde `complaints/reports` ve kütüphane ekranına bağlı kalır.

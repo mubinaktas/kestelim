@@ -80,6 +80,8 @@ export type FakeApi = {
   content: ContentState;
   /** Faz 4 content endpoints (events, POI, waste days, outages, surveys). */
   faz4: Faz4State;
+  /** Make `GET /admin/dashboard/summary` answer 500 (error-state test). */
+  failDashboard: boolean;
   /** Seconds the API reports for access tokens (the panel keeps the cookie 30 s shorter). */
   accessTokenExpiresIn: number;
   close(): Promise<void>;
@@ -110,7 +112,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const revokedFamilies = new Set<string>();
   const calls: Record<string, number> = {};
 
-  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null }, slots: [], appointments: [], calls, content: newContentState(), faz4: newFaz4State(), accessTokenExpiresIn: 600, close: async () => {} };
+  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null }, slots: [], appointments: [], calls, content: newContentState(), faz4: newFaz4State(), failDashboard: false, accessTokenExpiresIn: 600, close: async () => {} };
   let auditSeq = 1000;
   const record = (action: string, entityId: string, diff: unknown = {}) =>
     api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity: 'user', entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
@@ -455,6 +457,36 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
         }
       }
       return send(200, detail(c));
+    }
+
+    // Panel home snapshot (K-079): derived from the fake appointments / complaints, scoped like the API (units of the caller).
+    if (path === 'admin/dashboard/summary' && req.method === 'GET') {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      if (!['STAFF', 'UNIT_MANAGER', 'LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role)) return fail(403, 'FORBIDDEN');
+      if (api.failDashboard) return fail(500, 'INTERNAL_ERROR');
+      const dq = new URL(req.url ?? '', 'http://x').searchParams;
+      const date = dq.get('date') ?? new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+      const all = isAdmin();
+      const mine = (unitId: string | null) => all || (!!unitId && staff.unitIds.includes(unitId));
+      const dayOf = (iso: string) => new Date(Date.parse(iso) + 3 * 3600 * 1000).toISOString().slice(0, 10);
+      const todays = api.appointments.filter((a) => mine(a.unitId) && dayOf(api.slots.find((x) => x.id === a.slotId)?.startsAt ?? '1970-01-01T00:00:00Z') === date);
+      const n = (st: string[]) => todays.filter((a) => st.includes(a.status)).length;
+      const open = ['RECEIVED', 'TRIAGED', 'ASSIGNED', 'IN_PROGRESS', 'REOPENED'];
+      const cs = api.complaints.filter((c) => mine(c.unitId));
+      const rated = cs.filter((c) => typeof c.satisfactionScore === 'number');
+      return send(200, {
+        date,
+        generatedAt: new Date().toISOString(),
+        scope: all ? 'ALL_UNITS' : 'OWN_UNITS',
+        appointments: { total: todays.length, booked: n(['BOOKED']), completed: n(['COMPLETED']), noShow: n(['NO_SHOW']), cancelled: n(['CANCELLED_BY_USER', 'CANCELLED_BY_UNIT']) },
+        complaints: {
+          receivedToday: cs.filter((c) => typeof c.createdAt === 'string' && dayOf(c.createdAt) === date).length,
+          open: cs.filter((c) => open.includes(c.status)).length,
+          slaOverdue: cs.filter((c) => open.includes(c.status) && c.slaBreached).length,
+          awaitingModeration: cs.filter((c) => c.moderationStatus === 'FLAGGED').length,
+        },
+        satisfaction: { last30DaysAverage: rated.length ? Math.round((rated.reduce((t, c) => t + c.satisfactionScore, 0) / rated.length) * 10) / 10 : null, ratings: rated.length },
+      });
     }
 
     // K-109: one service, closures of a unit, lifting a closure.

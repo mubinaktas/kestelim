@@ -51,7 +51,7 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | Yol | Kim | Ne |
 |---|---|---|
 | `/login`, `/change-password` | herkes | Giriş + TOTP, zorunlu parola değişimi (K-070) |
-| `/` | tüm personel | Ana sayfa (gösterge paneli Faz 1 sonunda) |
+| `/` | tüm personel | Ana sayfa: günün özeti (`/admin/dashboard/summary`, kendi birimleriniz ya da tümü; CONTENT_EDITOR için hızlı erişim) (K-079) |
 | `/account` | tüm personel | Hesabım: parola, kurtarma kodları |
 | `/staff`, `/staff/new`, `/staff/{id}` | ADMIN, SUPER_ADMIN | Personel, rol, birim; geçici parola, 2FA sıfırlama, kilit (K-072) |
 | `/audit` | ADMIN, SUPER_ADMIN | Denetim kayıtları (süzgeç + sayfalama) |
