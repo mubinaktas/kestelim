@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  English skeleton (K-135). Only the most visible strings are translated; any key missing here falls
+  back to the Turkish text in values/strings.xml. Placeholders must match the Turkish string
+  (checked by StringResourcesTest). Native-speaker review is pending before release.
+-->
+<resources>
+    <string name="nav_home">Home</string>
+    <string name="nav_appointments">Appointments</string>
+    <string name="nav_complaints">Requests</string>
+    <string name="nav_services">Services</string>
+    <string name="nav_profile">Profile</string>
+    <string name="home_today_title">Today</string>
+    <string name="home_today_market">Where is the market today?</string>
+    <string name="home_today_pharmacy">Pharmacies on duty</string>
+    <string name="home_details">Details</string>
+    <string name="home_quick_actions">Quick actions</string>
+    <string name="qa_appointment">Book appointment</string>
+    <string name="qa_complaint">Write a request</string>
+    <string name="qa_pharmacy">Pharmacy on duty</string>
+    <string name="qa_market">Markets</string>
+    <string name="qa_emergency">Emergency numbers</string>
+    <string name="qa_announcements">Announcements</string>
+    <string name="display_title">Display</string>
+    <string name="display_large_text">Large text</string>
+    <string name="display_senior_mode">Easy mode (seniors)</string>
+    <string name="login_title">Log in</string>
+    <string name="login_phone_label">Mobile phone number</string>
+    <string name="login_send_code">Send code</string>
+    <string name="login_code_label">Verification code</string>
+    <string name="login_verify">Verify</string>
+    <string name="error_network">No internet connection. Please check your connection and try again.</string>
+    <string name="error_server">Something went wrong on the server. Please try again a little later.</string>
+    <string name="error_unknown">An unexpected error occurred. Please try again.</string>
+    <string name="emergency_title">Is this an emergency?</string>
+    <string name="emergency_body">If life is at risk, or there is a fire, gas leak or accident, call 112 now. Police, gendarmerie, fire brigade, ambulance and AFAD are all reached on 112. This app is not for emergencies.</string>
+    <string name="emergency_call">Call 112</string>
+    <string name="error_state_title">Something went wrong</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_call_alternative">Reach us by phone</string>
+    <string name="pharmacy_title">Pharmacies on duty</string>
+    <string name="pharmacy_call">Call</string>
+    <string name="pharmacy_directions">Directions</string>
+    <string name="market_title">Neighbourhood markets</string>
+    <string name="offline_saved_title">No internet connection</string>
+    <string name="offline_saved_body">Showing the last information saved on this phone (saved: %1$s).</string>
+    <string name="weekday_0">Monday</string>
+    <string name="weekday_1">Tuesday</string>
+    <string name="weekday_2">Wednesday</string>
+    <string name="weekday_3">Thursday</string>
+    <string name="weekday_4">Friday</string>
+    <string name="weekday_5">Saturday</string>
+    <string name="weekday_6">Sunday</string>
+    <string name="time_today_at">today %1$s</string>
+    <string name="time_date_at">%1$s %2$s</string>
+    <string name="independent_app_notice">KESTELİM is an independent community app; it is not the official app of Kestel Municipality.</string>
+    <string name="language_note">The app is written in Turkish. Text not yet translated appears in Turkish.</string>
+    <string name="places_title">Map and important places</string>
+    <string name="waste_title">Waste collection days</string>
+    <string name="outages_title">Outages</string>
+    <string name="surveys_title">Surveys</string>
+    <string name="lf_title">Lost and found</string>
+    <string name="events_title">Events</string>
+</resources>

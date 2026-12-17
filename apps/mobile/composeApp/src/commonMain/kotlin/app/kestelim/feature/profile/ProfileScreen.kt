@@ -1,5 +1,12 @@
 package app.kestelim.feature.profile
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.RadioButton
+import app.kestelim.data.settings.AppLanguage
+import app.kestelim.resources.language_title
+import app.kestelim.resources.language_note
+import app.kestelim.resources.language_tr
+import app.kestelim.resources.language_en
 import app.kestelim.core.files.SaveResult
 import app.kestelim.core.files.rememberFileSaver
 import app.kestelim.resources.profile_export
@@ -133,6 +140,8 @@ fun ProfileScreen(
     display: DisplayPrefs = DisplayPrefs(),
     onLargeText: (Boolean) -> Unit = {},
     onSeniorMode: (Boolean) -> Unit = {},
+    language: AppLanguage = AppLanguage.DEFAULT,
+    onLanguage: (AppLanguage) -> Unit = {},
 ) {
     // Personal data / one-time code on screen: no screenshots, hidden in the app switcher (K-094).
     SensitiveScreen()
@@ -179,6 +188,7 @@ fun ProfileScreen(
             }
         }
         DisplaySection(display, onLargeText, onSeniorMode)
+        LanguageSection(language, onLanguage)
         // Positioning rule: never look like the municipality's official app (CLAUDE.md §7, §12).
         Text(
             stringResource(Res.string.independent_app_notice),
@@ -205,6 +215,37 @@ private fun DisplaySection(display: DisplayPrefs, onLargeText: (Boolean) -> Unit
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
+
+/** "Dil" (K-135): each language is named in itself so someone who cannot read Turkish still finds theirs. */
+@Composable
+private fun LanguageSection(selected: AppLanguage, onSelect: (AppLanguage) -> Unit) {
+    SectionHeader(stringResource(Res.string.language_title))
+    AppLanguage.entries.forEach { lang ->
+        val isSelected = lang == selected
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = Sizes.minTouchTarget)
+                .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(lang) },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        ) {
+            RadioButton(selected = isSelected, onClick = null)
+            Text(stringResource(lang.nativeName), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+    Text(
+        stringResource(Res.string.language_note),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+private val AppLanguage.nativeName
+    get() = when (this) {
+        AppLanguage.TR -> Res.string.language_tr
+        AppLanguage.EN -> Res.string.language_en
+    }
 
 @Composable
 private fun LoggedOut(deleted: Boolean, loggedOutEverywhere: Boolean, onLoginClick: () -> Unit) {

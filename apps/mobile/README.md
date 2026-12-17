@@ -109,3 +109,8 @@ Ana sayfadaki "Kütüphane şu an" kartı `GET /library/units/{id}/occupancy` il
 Uç henüz sunucuda yoksa ekran "Tekrar dene" + "Telefonla ulaşın" gösterir; sahte veri yoktur. Testlerdeki örnek veriler `[ÖRNEK]` etiketlidir.
 
 Kullanıcıya görünen metinler kodda yazılmaz; yalnızca `composeResources/values/strings.xml` içindedir (CLAUDE.md §0.7).
+
+**Çok dilli altyapı (K-135):** Türkçe kaynak `values/`, çeviriler `values-<dil>/strings.xml` (şimdilik `values-en` iskeleti).
+Çevrilmemiş anahtar Türkçe görünür. Dil Profil → "Dil / Language" ile seçilir, varsayılan Türkçe (telefon dili İngilizce olsa da).
+Yeni dil: `values-xx/strings.xml` + `AppLanguage` girişi + dil adı (`language_xx`, kendi dilinde). `StringResourcesTest` her çevirinin
+Türkçede var olduğunu ve yer tutucularının (`%1$s`) aynı olduğunu denetler.

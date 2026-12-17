@@ -51,6 +51,7 @@ import app.kestelim.data.survey.NetworkSurveyRepository
 import app.kestelim.data.survey.SurveyApi
 import app.kestelim.data.survey.SurveyRepository
 import app.kestelim.data.remote.ApiResult
+import app.kestelim.data.settings.LanguageSettings
 import app.kestelim.data.settings.MyNeighborhood
 import app.kestelim.data.settings.NeighborhoodRef
 import app.kestelim.data.waste.NetworkWasteRepository
@@ -114,6 +115,9 @@ class AppContainer(
 
     /** "Büyük yazı" and "Yaşlı modu" (K-092); work without login. */
     val displaySettings = DisplaySettings(prefsStore)
+
+    /** App language (K-135); Turkish unless the user picks another in Profil > Dil. */
+    val languageSettings = LanguageSettings(prefsStore)
 
     /** Offline copies of public lists (pharmacies, markets, numbers); see docs/KARARLAR.md K-060. */
     private val cache = JsonCache(prefsStore, clock)

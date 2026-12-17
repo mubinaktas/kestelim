@@ -110,6 +110,7 @@
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
+| K-135 | 2026-12-17 | Mobil çok dilli altyapı: Compose kaynakları + uygulama içi dil seçimi, varsayılan Türkçe, EN iskeleti, çeviri tutarlılık testi | 🟡 |
 | K-134 | 2026-12-17 | Mobil kayıp/bulunan ilanları: liste + ayrıntı + ilan ver (≤3 fotoğraf, Idempotency-Key) + İlanlarım; telefon yalnız istenince ve girişle | 🟡 |
 | K-133 | 2026-12-17 | Mobil anketler: Mahallem süzgeci, telefonda oy pusulası denetimi, sunucu hata kodları metne, sonuçlar yalnız kapanınca | 🟡 |
 | K-132 | 2026-12-17 | Mobil kesintiler: Mahallem + ilçe geneli (anahtarla tümü), durum telefonda, ana sayfada süren ve bugün başlayacak kesintiler | 🟡 |
@@ -1409,4 +1410,20 @@ CLAUDE.md §6.7, §9; API K-088 (`feat/faz4-lost-found`). Dal `feat/mobile-lost-
   yayımlanacak".
 - **İlanlarım:** durum (İncelemede / Yayında / Yayımlanmadı + neden / Kapandı), yayında kalma süresi; "Eşyaya kavuştum" ve "İlanı geri çek"
   **onay sorusuyla** (fotoğraf ve telefon silinir, geri alınamaz; §9).
+
+### K-135 — Mobil çok dilli altyapı 🟡
+CLAUDE.md §9 ("Çok dilli"), §13 Faz 4. Dal `feat/mobile-i18n` (`feat/mobile-lost-found` üstünde).
+- Metinler zaten Compose Multiplatform kaynaklarında (§0.7); çeviri `composeResources/values-<dil>/strings.xml` dosyasına eklenir,
+  **eksik anahtar Türkçeye düşer** (boş metin yok).
+- **Uygulama içi dil seçimi**, Compose Multiplatform belgesindeki yöntemle (`LocalAppLocale`): Android'de Configuration'ın dili, iOS'ta
+  `AppleLanguages`, JVM test hedefinde `Locale.default`. Kökte `key(dil)` ile tüm ekran yeniden çizilir; gezinme denetleyicisi bunun
+  dışında olduğundan kullanıcı Profil'de kalır.
+- **Varsayılan Türkçe, telefonun diline uyulmaz:** diğer diller kısmi olduğu için İngilizce telefonda yarı İngilizce yarı Türkçe ekran
+  çıkmasın. Seçim Profil → "Dil / Language" (başlık iki dilde, dil adları kendi dilinde: "Türkçe", "English"); telefonda saklanır.
+- **İngilizce iskelet:** sekmeler, hızlı işlemler, hata/çevrimdışı metinleri, acil 112 kutusu, gün adları, Faz 4 ekran başlıkları.
+  Ana dili İngilizce birinin gözden geçirmesi yayından önce gerekir. Arapça/Rusça gibi diller belediyeyle ihtiyaç teyit edilince
+  (§9); Arapça için sağdan sola yerleşim ayrıca denenmeli (Compose destekler, ekranlar denenmedi).
+- Bilinen sınır: sayı biçimleri (mesafe "1,2 km", yüzde) Türkçe ondalık virgülle kalır; tarih/gün adları kaynaklardan gelir.
+- Testler: `StringResourcesTest` (çeviri anahtarı Türkçede var, yer tutucular aynı, Türkçe anahtarlar benzersiz), `LanguageSwitchTest`
+  (EN seçilince çevrilmiş metin, çevrilmemiş için Türkçe görünür).
 
