@@ -13,6 +13,12 @@
     <string name="gallery_credit">Photo: %1$s</string>
     <string name="gallery_pause">Pause photo slideshow</string>
     <string name="gallery_play">Play photo slideshow</string>
+    <string name="gallery_position">%1$d / %2$d</string>
+    <string name="lf_photo_thumb">Photo %1$d, tap to enlarge</string>
+    <string name="lf_photo_full">Photo %1$d</string>
+    <string name="lf_photo_close">Close photo</string>
+    <string name="lf_photo_failed">The photo could not be loaded.</string>
+    <string name="lf_photo_open_browser">Open in browser</string>
     <string name="home_today_title">Today</string>
     <string name="home_today_market">Where is the market today?</string>
     <string name="home_today_pharmacy">Pharmacies on duty</string>
