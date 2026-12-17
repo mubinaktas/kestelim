@@ -44,6 +44,12 @@ data class TodayMarkets(val configured: Boolean, val markets: List<MarketDay>)
 
 data class TodayPharmacies(val first: List<DutyPharmacy>, val isStale: Boolean, val updatedAt: Instant?)
 
+/**
+ * A landscape photo for the home hero (CLAUDE.md §7). Photographer and place are always shown as the caption;
+ * a photo without a public URL (media CDN not configured) is not listed.
+ */
+data class GalleryPhoto(val id: String, val title: String, val locationName: String?, val photographer: String, val url: String)
+
 /** "Şu an kütüphane doluluğu" (CLAUDE.md §6.3.1): shown only when the server lists a library. */
 data class LibraryNow(val unitName: String, val occupied: Int, val total: Int, val at: Instant)
 
@@ -57,6 +63,8 @@ data class HomeUiState(
     val library: LibraryNow? = null,
     /** Ongoing outages and those starting later today, for Mahallem (K-132); empty hides the card. */
     val outages: List<Outage> = emptyList(),
+    /** Landscape photos with a URL (K-137); empty shows the plain hero. */
+    val gallery: List<GalleryPhoto> = emptyList(),
     /** True when nothing could be loaded at all (no network and no saved copy). */
     val failed: ApiError? = null,
 )
@@ -163,6 +171,7 @@ class HomeViewModel(
                 pharmacies = HomeMapping.pharmacies(dto, now),
                 urgent = HomeMapping.urgent(dto, now),
                 outages = OutageRules.forToday(outageList, now),
+                gallery = HomeMapping.gallery(dto),
             )
         }
     }
@@ -171,6 +180,13 @@ class HomeViewModel(
 object HomeMapping {
     /** Shows at most this many pharmacies on the home card (CLAUDE.md §6.2: "en yakın 2"). */
     const val PHARMACIES_ON_HOME = 2
+
+    /** Keeps the server order; drops photos without a web URL (cleartext is still blocked by the platform network config outside debug) or a photographer credit (§7: credit is mandatory). */
+    fun gallery(dto: HomeSummaryDto): List<GalleryPhoto> = dto.gallery.orEmpty().mapNotNull { p ->
+        val url = p.url?.takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return@mapNotNull null
+        if (p.photographer.isBlank()) return@mapNotNull null
+        GalleryPhoto(p.id, p.title, p.locationName?.takeIf { it.isNotBlank() }, p.photographer.trim(), url)
+    }
 
     fun markets(dto: HomeSummaryDto, today: LocalDate): Section<TodayMarkets> {
         val m = dto.markets ?: return Section.Unavailable

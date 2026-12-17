@@ -24,6 +24,7 @@ import app.kestelim.data.auth.SecureTokenStore
 import app.kestelim.data.auth.TokenStore
 import app.kestelim.data.network.AuthApi
 import app.kestelim.data.network.createHttpClient
+import app.kestelim.core.image.createImageHttpClient
 import app.kestelim.data.cache.JsonCache
 import app.kestelim.data.home.HomeApi
 import app.kestelim.data.home.HomeRepository
@@ -100,6 +101,9 @@ class AppContainer(
     }
 
     private val httpClient = createHttpClient(httpEngine, apiBaseUrl)
+
+    /** Images only (K-137): no base URL, no tokens. */
+    val imageHttpClient = createImageHttpClient(httpEngine)
 
     private val authApi = AuthApi(httpClient)
 

@@ -12,6 +12,10 @@
     <!-- Home -->
     <string name="home_hero_title">Kestel</string>
     <string name="home_hero_caption">Kestel manzaraları yakında burada</string>
+    <string name="gallery_credit">Fotoğraf: %1$s</string>
+    <string name="gallery_position">%1$d / %2$d</string>
+    <string name="gallery_pause">Fotoğraf geçişini durdur</string>
+    <string name="gallery_play">Fotoğraf geçişini başlat</string>
     <string name="home_today_title">Bugün</string>
     <string name="home_today_market">Bugün pazar nerede?</string>
     <string name="home_today_pharmacy">Nöbetçi eczaneler</string>
@@ -591,7 +595,11 @@
     <string name="lf_empty">Şu an yayında ilan yok.</string>
     <string name="lf_date">Tarih: %1$s</string>
     <string name="lf_closed_note">Bu ilan kapandı: eşya sahibine ulaştı.</string>
-    <string name="lf_open_photo">Fotoğraf %1$d’i aç</string>
+    <string name="lf_photo_thumb">Fotoğraf %1$d, büyütmek için dokunun</string>
+    <string name="lf_photo_full">Fotoğraf %1$d</string>
+    <string name="lf_photo_close">Fotoğrafı kapat</string>
+    <string name="lf_photo_failed">Fotoğraf yüklenemedi.</string>
+    <string name="lf_photo_open_browser">Tarayıcıda aç</string>
     <string name="lf_contact_none">İlan sahibi telefon numarası paylaşmadı.</string>
     <string name="lf_contact_login">İlan sahibinin telefonunu görmek için giriş yapın.</string>
     <string name="lf_contact_show">İlan sahibinin telefonunu göster</string>

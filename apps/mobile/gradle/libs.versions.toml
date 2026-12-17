@@ -26,6 +26,9 @@ androidxCoreKtx = "1.16.0"
 firebaseMessaging = "25.0.0"
 # Home-screen widget (K-096), Apache-2.0.
 glance = "1.1.1"
+# Image loading for the landscape gallery and lost-and-found photos (K-137), Apache-2.0.
+# 3.7.0 is built with Kotlin 2.5.0 and Compose 1.13.0, the same as ours.
+coil = "3.7.0"
 
 [libraries]
 # Compose UI tests for the accessibility audit (K-095), run on the JVM test target.
@@ -50,6 +53,8 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 qrose = { group = "io.github.alexzhirkevich", name = "qrose", version.ref = "qrose" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinxDatetime" }
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+coil-network-ktor3 = { group = "io.coil-kt.coil3", name = "coil-network-ktor3", version.ref = "coil" }
 
 # Android
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidxActivityCompose" }

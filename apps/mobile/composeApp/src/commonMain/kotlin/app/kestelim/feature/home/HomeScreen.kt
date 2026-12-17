@@ -76,8 +76,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kestelim.resources.Res
-import app.kestelim.resources.home_hero_caption
-import app.kestelim.resources.home_hero_title
 import app.kestelim.resources.home_quick_actions
 import app.kestelim.resources.home_today_market
 import app.kestelim.resources.home_today_pharmacy
@@ -89,9 +87,6 @@ import app.kestelim.resources.qa_emergency
 import app.kestelim.resources.qa_market
 import app.kestelim.resources.qa_pharmacy
 import app.kestelim.ui.components.SectionHeader
-import app.kestelim.ui.theme.HeroBottom
-import app.kestelim.ui.theme.HeroTop
-import app.kestelim.ui.theme.OnHero
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import org.jetbrains.compose.resources.StringResource
@@ -133,7 +128,7 @@ fun HomeScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
     ) {
-        if (!seniorMode) HeroGallery()
+        if (!seniorMode) HeroGallery(state.gallery)
         Column(
             modifier = Modifier.padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.l),
@@ -269,36 +264,6 @@ private fun PharmacySection(section: Section<TodayPharmacies>, now: Instant?) {
 @Composable
 private fun Muted(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-/**
- * Placeholder for the landscape gallery. Real photos come from `gallery_photos` with a named
- * photographer and licence (CLAUDE.md §7); 3–4 licensed fallback images will be bundled later.
- */
-@Composable
-private fun HeroGallery() {
-    // Fixed dark colours in both themes: the text on the hero is always white (≥ 4.5:1).
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(220.dp)
-            .background(Brush.verticalGradient(listOf(HeroTop, HeroBottom))),
-        contentAlignment = Alignment.BottomStart,
-    ) {
-        Column(modifier = Modifier.padding(Spacing.xl)) {
-            Text(
-                text = stringResource(Res.string.home_hero_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = OnHero,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = stringResource(Res.string.home_hero_caption),
-                style = MaterialTheme.typography.bodyMedium,
-                color = OnHero,
-            )
-        }
-    }
 }
 
 /** More would push the market and pharmacies below the fold. */
