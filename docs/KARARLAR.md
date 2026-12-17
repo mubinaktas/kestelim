@@ -118,6 +118,7 @@
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
+| K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 | K-137 | 2026-12-17 | Mobil görseller: Coil 3 (Apache-2.0), manzara galerisi + kayıp/bulunan fotoğrafları uygulama içinde, görsel istemcisinde jeton yok | 🟡 |
 | K-136 | 2026-12-17 | Mobil nöbetçi eczane "Bana en yakın": tek seferlik konum, nöbette olanlar önce, grupta mesafeye göre | 🟡 |
@@ -1660,4 +1661,23 @@ CLAUDE.md §11, §13 Faz 5. Ayrıntı ve koşum adımları: `docs/YUK-TESTI.md` 
   kopya sayısı × havuz < PgBouncer istemci sınırı. K-104 bulgusu 2 kapandı.
 - Hedef ölçekte koşum **yapılmadı**: geliştirme kabı (4 vCPU, API + DB + yük üreteci aynı makinede) anlamlı sonuç vermez. Gerçek
   koşum, barındırma seçilince üretime eş bir hazırlık ortamında ve ayrı yük üreticisi makine(ler)den yapılır (Açık Sorular: barındırma).
+### K-125 — Redis ortak hız sınırı ✅
+CLAUDE.md §5.1, §10.2, §11. K-006 (OTP'de DB sayımı) ve K-030'daki "süreç içi sayaç, Redis gelince ortak sınırlayıcı" notunu kapatır.
+- **`RateLimiter` (global modül):** sabit pencereli sayaç; Redis'te `INCR` + `PEXPIRE` tek Lua betiğinde → eşzamanlı isteklerde
+  sınır **aşılamaz**, pencere tüm API kopyalarında ortaktır. Gerçek Redis'te iki "kopya"dan 200 eşzamanlı istek → tam sınır kadar izin;
+  OTP'de aynı numaraya 50 eşzamanlı istek → tam 5 SMS (K-006'daki birkaç fazla gönderim kapandı).
+- **Anahtarlarda kişisel veri yok:** `kestelim:rl:<kapsam>:<HMAC(OTP_PEPPER, kimlik)>`; telefon ve IP Redis'te açık durmaz, sayaç
+  pencere bitince kendiliğinden silinir (en çok 1 saat).
+- **Redis yoksa / çökükse istek beklemez:** çevrimdışı kuyruk kapalı, komut zaman aşımı 250 ms; yanıt gelmezse
+  OTP **veritabanı sayımına** (kopyalar arası doğru, yoğunlukta birkaç fazla olabilir — eski davranış), panel girişi IP sınırı
+  **süreç içi sayaca** döner (hesap kilidi asıl fren olarak DB'de). Uyarı dakikada en çok bir kez loglanır. Redis sonradan gelirse
+  bağlantı kendiliğinden kurulur; açılışı bloke etmez.
+- **Sayılanlar:** reddedilen istekler de sayaçta (pencere ilk istekle başlar, uzamaz). Kapsamlar: `otp-phone` (saatte
+  `OTP_MAX_PER_PHONE_PER_HOUR`), `otp-ip` (saatte `OTP_MAX_PER_IP_PER_HOUR`), `staff-login-ip` (15 dk'da 30, sabit).
+- **Bilinçli olarak eklenmeyen:** tüm API için IP başına genel sınır. Türkiye'deki mobil operatörlerde CGNAT yaygın; binlerce vatandaş
+  tek IP'den gelebilir, genel IP sınırı gerçek kullanıcıyı keser. Okuma yükü CDN/önbellekte karşılanır (§11); kötüye kullanım
+  görülürse kullanıcı/cihaz anahtarlı sınır ayrı iş. OTP IP sınırı (varsayılan 20/saat) için de CGNAT riski Açık Sorular'da: beta
+  trafiğiyle gözden geçirilmeli.
+- Testler: birim (bellek, Redis sahte, hata → geri dönüş, anahtarda telefon/IP yok), gerçek Redis (`TEST_REDIS_URL`; atomiklik, pencere
+  bitişi, erişilemeyen Redis'te < 1 sn'de geri dönüş, OTP 50 eşzamanlı → 5 SMS).
 

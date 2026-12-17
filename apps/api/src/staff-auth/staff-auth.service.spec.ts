@@ -1,3 +1,4 @@
+import { RateLimiter } from '../rate-limit/rate-limiter';
 import { JwtService } from '@nestjs/jwt';
 import { InMemoryAuditRepository } from '../audit/audit.repository';
 import { AuditService } from '../audit/audit.service';
@@ -45,6 +46,7 @@ async function setup(config: Partial<StaffAuthConfig> = {}) {
     new AuditService(audit),
     clock,
     { ...CONFIG, ...config },
+    new RateLimiter(null, clock, 'unit-rate-limit-secret'),
   );
   const { userId } = await service.createStaff({ email: EMAIL, fullName: 'Deneme Personel', role: 'STAFF', password: PASSWORD, unitIds: ['u1'] });
   const code = (secret: string, offsetSteps = 0) => totpAt(secret, timeStep(clock.now()) + offsetSteps);
