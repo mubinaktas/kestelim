@@ -13,6 +13,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,6 +23,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import app.kestelim.core.deeplink.AppLink
+import app.kestelim.core.deeplink.LinkScreen
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.kestelim.di.LocalAppContainer
@@ -150,6 +153,14 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
     val showBottomBar = currentRoute != LOGIN_ROUTE
     // "Telefonla ulaşın" on error screens: the verified numbers list (CLAUDE.md §9).
     val callAlternative: () -> Unit = { navController.navigate(ServiceEntry.CONTACTS.route) { launchSingleTop = true } }
+
+    // Notification taps and kestelim:// links (K-152): opened once, after the graph exists (cold start too).
+    val pendingLink by container.deepLinks.link.collectAsState()
+    // Wait for the first back-stack entry: before NavHost has set its graph, navigate() throws (cold start).
+    val graphReady = backStackEntry != null
+    LaunchedEffect(pendingLink, graphReady) {
+        if (pendingLink != null && graphReady) container.deepLinks.take()?.let { navController.openLink(it) }
+    }
 
     Scaffold(
         bottomBar = {
@@ -517,5 +528,45 @@ private fun NavHostController.navigateToTab(dest: TopLevelDestination) {
         popUpTo(TopLevelDestination.HOME.route) { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+}
+
+/**
+ * Opens a deep link (K-152). Detail screens are pushed on top of their list or tab, so "back" leads to the list
+ * and then home, as if the user had walked there.
+ */
+internal fun NavHostController.openLink(link: AppLink) {
+    fun service(entry: ServiceEntry) = navigate(entry.route) {
+        popUpTo(TopLevelDestination.HOME.route)
+        launchSingleTop = true
+    }
+    fun detail(route: String) = navigate(route) { launchSingleTop = true }
+    when (link) {
+        is AppLink.Appointment -> { navigateToTab(TopLevelDestination.APPOINTMENTS); detail("appointment/${link.id}") }
+        is AppLink.Complaint -> { navigateToTab(TopLevelDestination.COMPLAINTS); detail("complaints/${link.trackingNo}") }
+        is AppLink.Event -> { service(ServiceEntry.EVENTS); detail("event/${link.id}") }
+        is AppLink.Outage -> { service(ServiceEntry.OUTAGES); detail("outage/${link.id}") }
+        is AppLink.Announcement -> { service(ServiceEntry.ANNOUNCEMENTS); detail("announcement/${link.id}") }
+        is AppLink.Survey -> { service(ServiceEntry.SURVEYS); detail("survey/${link.id}") }
+        is AppLink.LostFound -> { service(ServiceEntry.LOST_FOUND); detail("lost-found/item/${link.id}") }
+        is AppLink.Place -> { service(ServiceEntry.PLACES); detail("place/${link.id}") }
+        is AppLink.Screen -> when (link.screen) {
+            LinkScreen.HOME -> navigateToTab(TopLevelDestination.HOME)
+            LinkScreen.MY_APPOINTMENTS -> navigateToTab(TopLevelDestination.APPOINTMENTS)
+            LinkScreen.MY_COMPLAINTS -> navigateToTab(TopLevelDestination.COMPLAINTS)
+            LinkScreen.PROFILE -> navigateToTab(TopLevelDestination.PROFILE)
+            LinkScreen.PHARMACIES -> service(ServiceEntry.PHARMACIES)
+            LinkScreen.MARKETS -> service(ServiceEntry.MARKETS)
+            LinkScreen.ANNOUNCEMENTS -> service(ServiceEntry.ANNOUNCEMENTS)
+            LinkScreen.EVENTS -> service(ServiceEntry.EVENTS)
+            LinkScreen.OUTAGES -> service(ServiceEntry.OUTAGES)
+            LinkScreen.SURVEYS -> service(ServiceEntry.SURVEYS)
+            LinkScreen.LOST_FOUND -> service(ServiceEntry.LOST_FOUND)
+            LinkScreen.PLACES -> service(ServiceEntry.PLACES)
+            LinkScreen.WASTE -> service(ServiceEntry.WASTE)
+            LinkScreen.LIBRARY -> service(ServiceEntry.LIBRARY)
+            LinkScreen.CONTACTS -> service(ServiceEntry.CONTACTS)
+            LinkScreen.NEIGHBORHOODS -> service(ServiceEntry.NEIGHBORHOODS)
+        }
     }
 }

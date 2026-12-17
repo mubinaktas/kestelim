@@ -23,10 +23,14 @@ class KestelimMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         val title = message.notification?.title ?: message.data["title"] ?: return
         val body = message.notification?.body ?: message.data["body"]
+        // The message data (type/id, never personal data) rides along so the tap opens the right screen (K-152).
+        val tap = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        message.data.forEach { (k, v) -> tap.putExtra(k, v) }
         val open = PendingIntent.getActivity(
             this,
-            0,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            // Distinct request codes: otherwise FLAG_UPDATE_CURRENT gives every earlier notification the newest extras.
+            message.messageId?.hashCode() ?: message.data.hashCode(),
+            tap,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = NotificationCompat.Builder(this, FirebasePush.CHANNEL_GENERAL)
