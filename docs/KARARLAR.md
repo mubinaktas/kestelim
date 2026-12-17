@@ -100,6 +100,7 @@
 | K-096 | 2026-12-11 | Ana ekran widget'ı: Android Glance; karar ve metin ortak kodda, anlık görüntü JSON; iOS yalnızca veri katmanı | 🟡 |
 | K-077 | 2026-12-17 | Panel şikayet araçları: vatandaş adına kayıt (Idempotency-Key), personel fotoğrafı, rapor + CSV, yanıt şablonu yönetimi | ✅ |
 | K-078 | 2026-12-17 | Panel kütüphane görevlisi: günün listesi + kapıda karekod/kod girişi, toplu masa ekleme, pasife alma, kurallar + sınav dönemleri | ✅ |
+| K-140 | 2026-12-17 | Panel içerik yönetimi: pazar, duyuru, acil numara, muhtar, galeri; kaynak + kontrol günü formda zorunlu, bildirim geri alınamaz uyarısı | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
 | K-153 | 2026-12-17 | Mobil performans: soğuk açılış/bellek ölçüm betiği (adb), önerilen hedefler, koddan görülen riskler (`docs/PERFORMANS.md`) | 🟡 |
@@ -1574,3 +1575,17 @@ CLAUDE.md §3.1 (Coil 3), §6.2, §7, §9, §10.1. Dal `feat/mobile-images` (`fe
   ve 48dp, tam ekranı kapatma; %100 ve %200). Testler ağa çıkmaz (`example.invalid`).
 - Test düzeltmesi: `A11yHost` artık dili Türkçeye sabitler (dil testi kendi dilini verir). JVM'in yerel ayarı İngilizceyse K-135'te
   çevrilen metinler İngilizce çıkıyordu; Türkçe metin arayan denetim (yeni galeri testi) bu yüzden düştü.
+### K-140 — Panel içerik yönetimi ekranları (K-080 uçları) ✅
+- Beş ekran `/content/*` altında: semt pazarları, duyurular, acil numaralar, mahalle ve muhtarlar, manzara galerisi. Roller API'deki `CONTENT_ROLES` ile aynı
+  (`CONTENT_EDITOR`, `ADMIN`, `SUPER_ADMIN`); menü girdileri `CONTENT` listesini kullanır, bu yüzden başka rol göremez ve sayfa `Forbidden` gösterir.
+- **Kaynak ve kontrol günü** (CLAUDE.md §0.2): pazar, acil numara ve mahalle/muhtar formlarında zorunlu; ileri tarih ya da boş kaynak gönderilmeden
+  Türkçe uyarıyla durdurulur (aynı kural API'de de var, API karar verir). Formlar `noValidate`: tarayıcının yabancı dilli kutusu yerine kendi mesajımız.
+- **Takvim ekleme/silme:** pazar haftalık kuralı ve istisnası "ekle + sil" olarak sunuldu; API'de PATCH var ama düzenleme ekranı yok (yanlış girileni silip
+  yeniden eklemek 2 dokunuş; çakışma `MARKET_RULE_EXISTS` / `MARKET_EXCEPTION_EXISTS` Türkçe gösterilir). Gerekirse düzenleme sonraki dilimde.
+- **Duyuru bildirimi** geri alınamaz (API `ANNOUNCEMENT_PUSH_SENT`): gönderilmiş duyuruda onay kutusu yerine "Bildirim gönderildi" yazısı çıkar; saatler
+  Türkiye saatiyle yazılır, API'ye `+03:00` ofsetli gider (K-031). Bitiş saati boşsa gün sonu (23:59), bitiş günü de boşsa süresiz.
+- **Galeri:** dosya + fotoğrafçı + lisans zorunlu; `MUNICIPALITY_PERMISSION`/`CONTEST_CONSENT` için izin kaydı, CC lisansları için özgün bağlantı
+  (API ile aynı kural, CLAUDE.md §7). EXIF/GPS temizliğini API yapar; panel yalnızca bunu söyler. Önizleme API'nin kısa ömürlü imzalı adresi; yoksa metin.
+- Silme ve "listeden kaldır" işlemleri satır içi onay ister (§9). Mahalle silme ucu API'de yok; mahalle yalnızca eklenir/düzenlenir.
+- Eksik gördüklerim API'de (uydurma yok): mahalle silme/pasife alma, pazar kuralı için panel dışı tek uç yok; duyuru için gönderim raporu ucu bildirim merkezi
+  (K-036) altında, bu ekranda yalnızca "istendi/gönderildi" rozeti var.

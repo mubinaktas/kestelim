@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { handleContent, newContentState, type ContentState } from './fake-content.ts';
 import { totp } from './totp.ts';
 
 /**
@@ -74,6 +75,8 @@ export type FakeApi = {
   appointments: Array<{ id: string; unitId: string; slotId: string; serviceId: string; status: string; code: string; channel: string; citizen: { fullName: string | null; phone: string }; note: string | null; completedAt: string | null; idemKey?: string }>;
   shifts: Array<{ id: string; pharmacyId: string; startsAt: string; endsAt: string; source: 'SCRAPER' | 'MANUAL'; updatedAt: string }>;
   calls: Record<string, number>;
+  /** Content endpoints (markets, announcements, contacts, muhtars, gallery; K-080). */
+  content: ContentState;
   /** Seconds the API reports for access tokens (the panel keeps the cookie 30 s shorter). */
   accessTokenExpiresIn: number;
   close(): Promise<void>;
@@ -104,7 +107,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const revokedFamilies = new Set<string>();
   const calls: Record<string, number> = {};
 
-  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null }, slots: [], appointments: [], calls, accessTokenExpiresIn: 600, close: async () => {} };
+  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null }, slots: [], appointments: [], calls, content: newContentState(), accessTokenExpiresIn: 600, close: async () => {} };
   let auditSeq = 1000;
   const record = (action: string, entityId: string, diff: unknown = {}) =>
     api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity: 'user', entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
@@ -197,6 +200,14 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
     }
 
     const contentRole = ['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role);
+    if (/^admin\/(markets|market-|announcements|emergency-contacts|neighborhoods|gallery)/.test(path)) {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      if (!contentRole) return fail(403, 'FORBIDDEN');
+      const audit = (action: string, entity: string, entityId: string, diff: unknown = {}) =>
+        api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity, entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
+      const q = new URL(req.url ?? '', 'http://x').searchParams;
+      if (handleContent(api.content, { method: req.method ?? 'GET', path, query: q, body, raw, contentType: String(req.headers['content-type'] ?? ''), send, fail, audit })) return;
+    }
     const istDate = (iso: string) => new Date(Date.parse(iso) + 3 * 3600 * 1000).toISOString().slice(0, 10);
     const shiftView = (x: FakeApi['shifts'][number]) => {
       const ph = api.pharmacies.find((p) => p.id === x.pharmacyId)!;
