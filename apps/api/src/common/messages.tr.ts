@@ -92,6 +92,10 @@ export const ERROR_MESSAGES_TR = {
   WASTE_EXCEPTION_EXISTS: 'Bu gün için aynı mahalle ve tür için zaten bir değişiklik var. Onu düzenleyin ya da silin.',
   OUTAGE_RESOLVED: 'Bu kesinti giderildi olarak işaretlenmiş; değiştirilemez.',
   OUTAGE_PUSH_SENT: 'Bu kesinti için bildirim zaten gönderildi; geri alınamaz.',
+  SURVEY_CLOSED: 'Bu anket oylamaya açık değil.',
+  SURVEY_ALREADY_VOTED: 'Bu ankete zaten katıldınız. Katılımınız için teşekkürler.',
+  SURVEY_NOT_ELIGIBLE: 'Bu anket yalnızca belirli mahallelerde oturanlar için. Mahallenizi profilinizden seçebilirsiniz.',
+  SURVEY_PUBLISHED: 'Yayınlanmış ankette yalnızca başlık, açıklama, bitiş tarihi ve sonuçların görünürlüğü değiştirilebilir.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 

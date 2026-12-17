@@ -8251,6 +8251,510 @@
           "admin-outages"
         ]
       }
+    },
+    "/api/v1/surveys/{id}/votes": {
+      "post": {
+        "operationId": "SurveyVotesController_vote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyVoteDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Oy ver (hesap başına bir kez; seçimler kişiyle ilişkilendirilmez)",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/v1/me/survey-votes": {
+      "get": {
+        "operationId": "SurveyVotesController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyVoteDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/v1/surveys": {
+      "get": {
+        "operationId": "SurveysController_list",
+        "parameters": [
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "description": "İlçe geneli + bu mahalleye yönelik anketler",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SurveySummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Açık anketler (bitişe göre) ve son 30 günde kapananlar",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/v1/surveys/{id}": {
+      "get": {
+        "operationId": "SurveysController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/v1/surveys/{id}/results": {
+      "get": {
+        "operationId": "SurveysController_results",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyResultsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sonuçlar: yalnızca anket kapandıktan sonra ve sonuçlar açıksa",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/api/v1/admin/surveys": {
+      "get": {
+        "operationId": "AdminSurveysController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminSurveyDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-surveys"
+        ]
+      },
+      "post": {
+        "operationId": "AdminSurveysController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurveyInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSurveyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-surveys"
+        ]
+      }
+    },
+    "/api/v1/admin/surveys/{id}": {
+      "get": {
+        "operationId": "AdminSurveysController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSurveyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-surveys"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminSurveysController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurveyPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSurveyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-surveys"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminSurveysController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-surveys"
+        ]
+      }
+    },
+    "/api/v1/admin/surveys/{id}/results": {
+      "get": {
+        "operationId": "AdminSurveysController_results",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyResultsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-surveys"
+        ]
+      }
+    },
+    "/api/v1/admin/surveys/{id}/publish": {
+      "post": {
+        "operationId": "AdminSurveysController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSurveyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-surveys"
+        ]
+      }
+    },
+    "/api/v1/admin/surveys/{id}/close": {
+      "post": {
+        "operationId": "AdminSurveysController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSurveyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-surveys"
+        ]
+      }
     }
   },
   "info": {
@@ -15095,6 +15599,535 @@
             "type": "boolean",
             "default": false,
             "description": "Ani/acil kesinti: listede ve bildirimde öne çıkar"
+          }
+        }
+      },
+      "VoteAnswerDto": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "optionIds": {
+            "description": "Tek seçimlide bir seçenek",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "questionId",
+          "optionIds"
+        ]
+      },
+      "VoteDto": {
+        "type": "object",
+        "properties": {
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoteAnswerDto"
+            }
+          }
+        },
+        "required": [
+          "answers"
+        ]
+      },
+      "MyVoteDto": {
+        "type": "object",
+        "properties": {
+          "surveyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "votedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "surveyId",
+          "votedAt"
+        ]
+      },
+      "SurveySummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "neighborhoodIds": {
+            "description": "Boş = tüm ilçe",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UPCOMING",
+              "OPEN",
+              "CLOSED"
+            ]
+          },
+          "resultsAvailable": {
+            "type": "boolean",
+            "description": "Sonuçlar görülebilir mi (kapanmış ve herkese açık)"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "neighborhoodIds",
+          "opensAt",
+          "closesAt",
+          "status",
+          "resultsAvailable"
+        ]
+      },
+      "SurveyOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      },
+      "SurveyQuestionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SINGLE",
+              "MULTI"
+            ]
+          },
+          "maxChoices": {
+            "type": "number",
+            "nullable": true,
+            "description": "MULTI için en çok seçim"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyOptionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "kind",
+          "maxChoices",
+          "required",
+          "options"
+        ]
+      },
+      "SurveyDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "neighborhoodIds": {
+            "description": "Boş = tüm ilçe",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UPCOMING",
+              "OPEN",
+              "CLOSED"
+            ]
+          },
+          "resultsAvailable": {
+            "type": "boolean",
+            "description": "Sonuçlar görülebilir mi (kapanmış ve herkese açık)"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyQuestionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "neighborhoodIds",
+          "opensAt",
+          "closesAt",
+          "status",
+          "resultsAvailable",
+          "questions"
+        ]
+      },
+      "SurveyOptionResultDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "percent": {
+            "type": "number",
+            "description": "Katılımcıların yüzdesi; çok seçimlide toplam 100’ü aşabilir"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "count",
+          "percent"
+        ]
+      },
+      "SurveyQuestionResultDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SINGLE",
+              "MULTI"
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyOptionResultDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "kind",
+          "options"
+        ]
+      },
+      "SurveyNeighborhoodTurnoutDto": {
+        "type": "object",
+        "properties": {
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "ballots": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "neighborhoodId",
+          "name",
+          "ballots"
+        ]
+      },
+      "SurveyResultsDto": {
+        "type": "object",
+        "properties": {
+          "surveyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ballots": {
+            "type": "number"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyQuestionResultDto"
+            }
+          },
+          "byNeighborhood": {
+            "description": "Yalnızca panelde; 10 kişiden az gruplar \"Diğer\"de (neighborhoodId null)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyNeighborhoodTurnoutDto"
+            }
+          }
+        },
+        "required": [
+          "surveyId",
+          "ballots",
+          "questions"
+        ]
+      },
+      "AdminSurveyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "neighborhoodIds": {
+            "description": "Boş = tüm ilçe",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UPCOMING",
+              "OPEN",
+              "CLOSED"
+            ]
+          },
+          "resultsAvailable": {
+            "type": "boolean",
+            "description": "Sonuçlar görülebilir mi (kapanmış ve herkese açık)"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyQuestionDto"
+            }
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "resultsPublic": {
+            "type": "boolean"
+          },
+          "ballots": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "neighborhoodIds",
+          "opensAt",
+          "closesAt",
+          "status",
+          "resultsAvailable",
+          "questions",
+          "publishedAt",
+          "resultsPublic",
+          "ballots"
+        ]
+      },
+      "QuestionInputDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SINGLE",
+              "MULTI"
+            ]
+          },
+          "maxChoices": {
+            "type": "number",
+            "description": "Yalnızca MULTI; boşsa sınırsız"
+          },
+          "required": {
+            "type": "boolean",
+            "default": true
+          },
+          "options": {
+            "minItems": 2,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "text",
+          "kind",
+          "options"
+        ]
+      },
+      "SurveyInputDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "neighborhoodIds": {
+            "description": "Boş = tüm ilçe",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resultsPublic": {
+            "type": "boolean",
+            "default": true,
+            "description": "Kapanınca sonuçlar vatandaşa açık olsun"
+          },
+          "questions": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionInputDto"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "opensAt",
+          "closesAt",
+          "questions"
+        ]
+      },
+      "SurveyPatchDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "neighborhoodIds": {
+            "description": "Boş = tüm ilçe",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resultsPublic": {
+            "type": "boolean",
+            "default": true,
+            "description": "Kapanınca sonuçlar vatandaşa açık olsun"
+          },
+          "questions": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionInputDto"
+            }
           }
         }
       }
