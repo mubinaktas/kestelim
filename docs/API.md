@@ -318,3 +318,39 @@ Yeni hata kodları: `DATE_RANGE_INVALID` (400), `COMPLAINT_ASSIGNEE_INVALID` (40
 `MEDIA_TOO_LARGE` (413), `MEDIA_LIMIT_REACHED` (409), `MEDIA_UNAVAILABLE` (503).
 
 SLA taraması (K-045): `npm run complaints:sweep -w apps/api` — yükseltme (müdür → yönetim) ve 14 günlük otomatik kapanış.
+
+## Etkinlikler (Faz 4, §6.7, K-083)
+Konser, şenlik, kültür-sanat, spor etkinlikleri. Kütüphane etkinlikleri ayrıdır (K-037). Dal: `feat/faz4-events`.
+
+**Herkese açık** (`Cache-Control: public, max-age=300`):
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/events?category=&from=&to=&neighborhoodId=&limit=&offset=` | Yayındaki, sona ermemiş etkinlikler (başlangıca göre). `from`/`to` İstanbul günü `YYYY-MM-DD`, aralık en çok 366 gün; `from` yoksa "şu an". İptaller `status: CANCELLED` + `cancelReason` ile listede kalır. Yanıt `{ at, total, items: EventDto[] }` |
+| GET | `/api/v1/events/{id}` | Tek etkinlik (bitmiş olsa da) |
+| GET | `/api/v1/events/{id}/calendar.ics` | Takvime ekle; iptalde `STATUS:CANCELLED` |
+
+`EventDto`: `id, title, description, category, venueName, address, lat, lng, neighborhood {id,name}|null, startsAt, endsAt|null (boşsa 3 saat), organizer, isFree, priceNote, contactPhone, externalUrl, status (UPCOMING|ONGOING|ENDED|CANCELLED), cancelReason`.
+`category`: `CONCERT, FESTIVAL, CULTURE_ART, THEATRE_CINEMA, SPORTS, CHILDREN, EDUCATION, RELIGIOUS_NATIONAL_DAY, OTHER`.
+
+**Vatandaş hatırlatması** (`CitizenAuth`, `no-store`):
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| PUT | `/api/v1/events/{id}/reminder` | Gövde `{ minutesBefore?: 60 \| 180 \| 1440 }` (varsayılan 1440). Yanıt `{ eventId, minutesBefore, remindAt, sentAt, event }`. Süre geçmişse 409 `EVENT_REMINDER_TOO_LATE`; iptal/başlamışsa 409 `EVENT_NOT_ACTIVE` |
+| DELETE | `/api/v1/events/{id}/reminder` | 204 |
+| GET | `/api/v1/me/event-reminders` | Bitmemiş etkinliklerdeki hatırlatmalarım (iptaller görünür) |
+
+**Panel** (`/api/v1/admin/events`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN, `no-store`):
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/admin/events?q=&state=DRAFT\|PUBLISHED\|CANCELLED\|ENDED&limit=&offset=` | `{ total, items: AdminEventDto[] }`; `AdminEventDto` = `EventDto` + `source, publishedAt, cancelledAt, pendingReminders, createdAt, updatedAt` |
+| GET | `/admin/events/{id}` | |
+| POST | `/admin/events` | Zorunlu: `title, description, category, venueName, startsAt, organizer, source`. İsteğe bağlı: `address, lat, lng, neighborhoodId, endsAt, isFree, priceNote` (ücretliyse zorunlu), `contactPhone, externalUrl, published` |
+| PATCH | `/admin/events/{id}` | Aynı alanlar, hepsi isteğe bağlı. Saat/yer değişirse hatırlatma kuranlara bildirim gider. `published: false` yayındakine 409 `EVENT_PUBLISHED` |
+| POST | `/admin/events/{id}/cancel` | `{ reason }`; hatırlatma kuranlara iptal bildirimi |
+| DELETE | `/admin/events/{id}` | Taslak, iptal ya da bitmiş etkinlik (yumuşak silme); yayındaki için 409 `EVENT_PUBLISHED` |
+
+Her yazma `audit_logs`'a aynı işlemde yazılır (`EVENT_CREATED/UPDATED/PUBLISHED/CANCELLED/DELETED`). Yeni hata kodları: `EVENT_NOT_ACTIVE` (409),
+`EVENT_REMINDER_TOO_LATE` (409), `EVENT_PUBLISHED` (409).

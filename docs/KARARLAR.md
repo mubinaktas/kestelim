@@ -1161,3 +1161,13 @@ CLAUDE.md §6.5 ("ana ekran widget'ı"), §6.6.
   Apple Developer ekibi ister (`TODO(VERİ)`, K-022). Swift widget `widget.today.v1` anahtarındaki JSON'u okuyacak.
 - Kalan: uygulama ana sayfayı yenileyince widget'ı da anında güncellemek (`updateAll`), gerçek cihazda görünüm denetimi (cihaz yok),
   "ara" düğmesi (birden çok eczane satırında hangi numara belirsiz; şimdilik dokununca uygulama).
+
+### K-083 — Etkinlikler API'si 🟡
+Faz 4, CLAUDE.md §6.7. Kod: `apps/api/src/events`. Uçlar: `docs/API.md` "Etkinlikler". Kütüphane etkinliğinden (K-037, kontenjanlı kayıt) ayrıdır: burada kayıt yok, yalnızca duyuru ve hatırlatma var.
+- **Veri:** CONTENT_EDITOR resmî duyurudan girer; `source` zorunlu (§0.2). Örnek veri yüklenmez; liste boşsa boştur. Afiş yükleme sonraya bırakıldı (galeri doğrulama hattı, K-080 birleşince).
+- **Yayın:** taslak → yayın tek yönlü. Yayındaki etkinlik geri alınamaz ve silinemez, yalnızca **iptal** edilir. İptal, bitene kadar listede iptal etiketiyle kalır (§9: hiçbir şey sessizce kaybolmaz). Taslak, iptal edilmiş ya da bitmiş etkinlik yumuşak silinir.
+- **Süre:** bitişi boş etkinlik 3 saat sayılır (listede kalma ve "devam ediyor" durumu için). En uzun 31 gün. Yeni etkinlik en çok 1 gün geçmişte, en çok 2 yıl ilerde başlayabilir (yanlış yıl yazımı yakalanır).
+- **Konum:** iki koordinat birlikte, kaba Bursa kutusu içinde (enlem 39,5–40,8; boylam 28,0–30,1). Bu kutu yer değiştirmiş koordinatları yakalar.
+- **Hatırlatma:** vatandaş 1 saat, 3 saat ya da 1 gün önce seçer. Bildirimi kendisi istediği için isteğe bağlı `events` konusundan (K-029) bağımsız gönderilir (`topic: null`). 5 dakikada bir `UPDATE … RETURNING` ile tek seferlik sahiplenilir (K-028 kilidi). Saat ya da yer değişince gönderilmemiş hatırlatmalar yeni saate göre kurulur ve sahiplerine "saat/yer değişti" bildirimi gider. İptalde hatırlatmalar kapanır ve iptal bildirimi gider.
+- **Hesap silme:** hatırlatmalar silinir. "Verilerimi indir"e eklenmesi K-049 (`feat/kvkk-complaints`) birleşince yapılacak (çakışmayı önlemek için).
+- Önbellek: herkese açık uçlar `max-age=300`, vatandaş ve panel uçları `no-store`.
