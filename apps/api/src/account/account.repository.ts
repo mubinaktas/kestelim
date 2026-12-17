@@ -78,6 +78,8 @@ export interface ActivityExport {
     createdAt: string;
     photoCount: number;
   }[];
+  /** Lost & found posts the citizen reported ("bildir", K-126). */
+  lostFoundReports: { postId: string; reason: string; note: string | null; createdAt: string }[];
   /** Photo contest (K-089): the entries the citizen sent and the votes they cast. */
   photoContestEntries: { id: string; contest: string; title: string; caption: string | null; locationName: string | null; photographerName: string; status: string; createdAt: string }[];
   photoContestVotes: { contest: string; entryId: string; votedAt: string }[];

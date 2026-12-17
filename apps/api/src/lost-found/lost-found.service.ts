@@ -6,7 +6,18 @@ import { auditInTx, StaffActor } from '../common/tx-audit';
 import { CommunityMediaService, CommunityMediaView } from '../community-media/community-media.service';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { contactPhone, eventDateValid, expiryFrom, holdReasons, MAX_OPEN_POSTS_PER_USER, MAX_PHOTOS_PER_POST } from './lost-found-rules';
+import {
+  contactPhone,
+  eventDateValid,
+  expiryFrom,
+  holdReasons,
+  MAX_OPEN_POSTS_PER_USER,
+  MAX_PHOTOS_PER_POST,
+  MAX_REPORTS_PER_DAY,
+  REPORTED,
+  REPORT_REASONS,
+  REPORTS_TO_HOLD,
+} from './lost-found-rules';
 
 type PostRow = Prisma.LostFoundPostGetPayload<object>;
 
@@ -47,8 +58,16 @@ export interface MyPost extends Detail {
   expiresAt: Date;
   createdAt: Date;
 }
+export interface ReportView {
+  reason: string;
+  note: string | null;
+  createdAt: Date;
+  reviewedAt: Date | null;
+}
 export interface AdminPost extends MyPost {
   userId: string | null;
+  openReportCount: number;
+  reports: ReportView[];
 }
 export interface Page<T> {
   items: T[];
@@ -194,9 +213,58 @@ export class LostFoundService {
     return this.myOf(updated);
   }
 
+  /**
+   * "Bildir" (K-126): one report per citizen and post, counted once. The REPORTS_TO_HOLD-th distinct
+   * report takes a published post off the board (PENDING_REVIEW + REPORTED) until a moderator decides.
+   * The reporter learns nothing about other reports or the outcome; closed posts answer 404.
+   */
+  async report(userId: string, id: string, reason: (typeof REPORT_REASONS)[number], note: string | undefined): Promise<{ received: true }> {
+    const now = this.clock.now();
+    const held = await this.prisma.$transaction(async (tx) => {
+      // Open posts only. A post already held for review still takes reports (someone who loaded it a moment ago
+      // gets the same answer), they just cannot hold it twice.
+      const post = await tx.lostFoundPost.findFirst({ where: { id, deletedAt: null, status: { in: OPEN } }, select: { userId: true } });
+      if (!post) throw new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
+      if (post.userId === userId) throw new ApiError('LOST_FOUND_OWN_POST', HttpStatus.CONFLICT);
+      const already = await tx.lostFoundReport.findFirst({ where: { postId: id, userId }, select: { id: true } });
+      if (already) return false; // repeat: same answer, not counted twice
+      const recent = await tx.lostFoundReport.count({ where: { userId, createdAt: { gt: new Date(now.getTime() - 86_400_000) } } });
+      if (recent >= MAX_REPORTS_PER_DAY) throw new ApiError('LOST_FOUND_REPORT_LIMIT', HttpStatus.TOO_MANY_REQUESTS);
+      const inserted = await tx.lostFoundReport.createMany({
+        data: [{ postId: id, userId, reason, note: note?.trim() || null, createdAt: now }],
+        skipDuplicates: true, // a concurrent double tap lands on UNIQUE(post_id, user_id)
+      });
+      if (inserted.count === 0) return false;
+      const { openReportCount } = await tx.lostFoundPost.update({
+        where: { id },
+        data: { openReportCount: { increment: 1 } },
+        select: { openReportCount: true },
+      });
+      if (openReportCount < REPORTS_TO_HOLD) return false;
+      // Atomic on the row: concurrent reports past the threshold hold the post once.
+      const moved = await tx.$executeRaw`
+        UPDATE lost_found_posts
+           SET status = 'PENDING_REVIEW',
+               moderation_reasons = CASE WHEN ${REPORTED} = ANY(moderation_reasons) THEN moderation_reasons
+                                         ELSE array_append(moderation_reasons, ${REPORTED}) END,
+               updated_at = ${now}
+         WHERE id = ${id}::uuid AND status = 'PUBLISHED' AND deleted_at IS NULL`;
+      return moved === 1;
+    });
+    if (held) this.logger.log(`Lost & found post held after ${REPORTS_TO_HOLD} reports post=${id}`);
+    return { received: true };
+  }
+
   // ── Staff (moderation queue) ──────────────────────────────────────────────────────────────
 
-  async adminList(q: { status?: PostRow['status']; kind?: PostRow['kind']; category?: PostRow['category']; page?: number; limit?: number }): Promise<Page<AdminPost>> {
+  async adminList(q: {
+    status?: PostRow['status'];
+    kind?: PostRow['kind'];
+    category?: PostRow['category'];
+    reported?: boolean;
+    page?: number;
+    limit?: number;
+  }): Promise<Page<AdminPost>> {
     const page = q.page ?? 1;
     const limit = q.limit ?? 20;
     const where: Prisma.LostFoundPostWhereInput = {
@@ -204,13 +272,19 @@ export class LostFoundService {
       ...(q.status ? { status: q.status } : {}),
       ...(q.kind ? { kind: q.kind } : {}),
       ...(q.category ? { category: q.category } : {}),
+      ...(q.reported === true ? { openReportCount: { gt: 0 } } : q.reported === false ? { openReportCount: 0 } : {}),
     };
+    const orderBy: Prisma.LostFoundPostOrderByWithRelationInput[] = q.reported
+      ? [{ openReportCount: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }]
+      : q.status === 'PENDING_REVIEW'
+        ? [{ createdAt: 'asc' }, { id: 'asc' }]
+        : [{ createdAt: 'desc' }, { id: 'desc' }];
     const [total, rows] = await Promise.all([
       this.prisma.lostFoundPost.count({ where }),
       // The review queue is oldest first so nothing waits forever; other views newest first.
       this.prisma.lostFoundPost.findMany({
         where,
-        orderBy: q.status === 'PENDING_REVIEW' ? [{ createdAt: 'asc' }, { id: 'asc' }] : [{ createdAt: 'desc' }, { id: 'desc' }],
+        orderBy,
         skip: (page - 1) * limit,
         take: limit,
       }),
@@ -229,9 +303,10 @@ export class LostFoundService {
     await this.prisma.$transaction(async (tx) => {
       const moved = await tx.lostFoundPost.updateMany({
         where: { id, deletedAt: null, status: 'PENDING_REVIEW' },
-        data: { status: 'PUBLISHED', publishedAt: now, reviewedById: actor.actorId, rejectionReason: null },
+        data: { status: 'PUBLISHED', publishedAt: now, reviewedById: actor.actorId, rejectionReason: null, openReportCount: 0 },
       });
       if (moved.count !== 1) throw await this.notPending(tx, id);
+      await this.closeReports(tx, id, now);
       await auditInTx(tx, actor, { action: 'LOST_FOUND_APPROVED', entity: 'lost_found_post', entityId: id, diff: { status: 'PUBLISHED' } });
     });
     return this.adminOne(id);
@@ -241,9 +316,10 @@ export class LostFoundService {
     await this.prisma.$transaction(async (tx) => {
       const moved = await tx.lostFoundPost.updateMany({
         where: { id, deletedAt: null, status: 'PENDING_REVIEW' },
-        data: { status: 'REJECTED', rejectionReason: reason.trim(), reviewedById: actor.actorId, contactPhone: null },
+        data: { status: 'REJECTED', rejectionReason: reason.trim(), reviewedById: actor.actorId, contactPhone: null, openReportCount: 0 },
       });
       if (moved.count !== 1) throw await this.notPending(tx, id);
+      await this.closeReports(tx, id, this.clock.now());
       await auditInTx(tx, actor, { action: 'LOST_FOUND_REJECTED', entity: 'lost_found_post', entityId: id, diff: { status: 'REJECTED', reason } });
     });
     await this.media.purge({ lostFoundPostId: id });
@@ -256,13 +332,37 @@ export class LostFoundService {
     await this.prisma.$transaction(async (tx) => {
       const moved = await tx.lostFoundPost.updateMany({
         where: { id, deletedAt: null, status: { in: OPEN } },
-        data: { status: 'CLOSED', closeReason: 'REMOVED', closedAt: now, contactPhone: null, reviewedById: actor.actorId },
+        data: { status: 'CLOSED', closeReason: 'REMOVED', closedAt: now, contactPhone: null, reviewedById: actor.actorId, openReportCount: 0 },
       });
       if (moved.count !== 1) throw new ApiError('LOST_FOUND_CLOSED', HttpStatus.CONFLICT);
+      await this.closeReports(tx, id, now);
       await auditInTx(tx, actor, { action: 'LOST_FOUND_REMOVED', entity: 'lost_found_post', entityId: id, diff: { note: note ?? null } });
     });
     await this.media.purge({ lostFoundPostId: id });
     return this.adminOne(id);
+  }
+
+  /** Moderator looked at a still-published post and keeps it: open reports are closed, the count restarts. */
+  async dismissReports(id: string, actor: StaffActor): Promise<AdminPost> {
+    const now = this.clock.now();
+    await this.prisma.$transaction(async (tx) => {
+      const moved = await tx.lostFoundPost.updateMany({
+        where: { id, deletedAt: null, status: 'PUBLISHED' },
+        data: { openReportCount: 0, reviewedById: actor.actorId },
+      });
+      if (moved.count !== 1) {
+        const exists = await tx.lostFoundPost.findFirst({ where: { id, deletedAt: null }, select: { id: true } });
+        throw exists ? new ApiError('LOST_FOUND_NOT_PUBLISHED', HttpStatus.CONFLICT) : new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
+      }
+      const closed = await this.closeReports(tx, id, now);
+      await auditInTx(tx, actor, { action: 'LOST_FOUND_REPORTS_DISMISSED', entity: 'lost_found_post', entityId: id, diff: { reports: closed } });
+    });
+    return this.adminOne(id);
+  }
+
+  private async closeReports(tx: Prisma.TransactionClient, postId: string, at: Date): Promise<number> {
+    const { count } = await tx.lostFoundReport.updateMany({ where: { postId, reviewedAt: null }, data: { reviewedAt: at } });
+    return count;
   }
 
   // ── Housekeeping (job) ────────────────────────────────────────────────────────────────────
@@ -329,6 +429,12 @@ export class LostFoundService {
   }
 
   private async adminOf(row: PostRow): Promise<AdminPost> {
-    return { ...(await this.myOf(row)), userId: row.userId };
+    const reports = await this.prisma.lostFoundReport.findMany({
+      where: { postId: row.id },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 50,
+      select: { reason: true, note: true, createdAt: true, reviewedAt: true },
+    });
+    return { ...(await this.myOf(row)), userId: row.userId, openReportCount: row.openReportCount, reports };
   }
 }

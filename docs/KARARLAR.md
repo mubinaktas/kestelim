@@ -109,6 +109,7 @@
 | K-089 | 2026-12-17 | Hemşehri Objektifi fotoğraf yarışması (gönderim, moderasyon, oylama, sonuç) | 🟡 |
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
+| K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1328,3 +1329,22 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
   anahtarı; derlemeye bağlanması kullanıcı onaylı ayrı PR.
 - Mağaza metinleri, Veri güvenliği / App Privacy taslakları koddaki gerçek veri akışına göre yazıldı (analitik yok, konum yalnızca şikayette,
   fotoğrafta EXIF silinir). Crashlytics eklenince form güncellenmeli.
+
+### K-126 — Kayıp / bulunan ilanında "bildir" 🟡
+CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/src/lost-found`, tablo `lost_found_reports`.
+- **Kim:** giriş yapmış vatandaş, açık (yayında ya da incelemede) bir ilanı gerekçeyle bildirir: `SPAM`, `SCAM` (dolandırıcılık, ör.
+  "ödül için önce para gönderin"), `OFFENSIVE`, `PERSONAL_DATA` (başkasının kimlik no'su, adresi), `OTHER`; isteğe bağlı not
+  (≤300, yalnız moderatör görür). Kendi ilanı bildirilemez (409); kişi başına ilan başına **bir** bildirim (UNIQUE; tekrar ve çift
+  dokunuş aynı yanıtı alır, iki kez sayılmaz).
+- **Eşik = 3 farklı kişi** (varsayım; belediye moderasyon kapasitesine göre değişebilir): yayındaki ilan **kendiliğinden
+  incelemeye alınır** (`PENDING_REVIEW`, `moderationReasons += REPORTED`), herkese açık listeden düşer; moderatör onaylarsa geri
+  gelir, reddeder ya da kaldırırsa kapanır. Tek kişi ilanı indiremez; üç kişi indirebilir ama silemez — son söz moderatörde.
+  Eşik geçişi satır üzerinde tek koşullu UPDATE: eşzamanlı bildirimlerde ilan bir kez tutulur (6 kişi × çift dokunuş testi).
+- **Kötüye kullanım:** hesap başına 24 saatte en çok 10 bildirim (429). Bildiren kişi panelde **gösterilmez** (moderatör yalnızca
+  gerekçe, not, zaman görür); ilan sahibine bildirim sayısı söylenmez, yalnızca `REPORTED` incelemede olduğu görünür.
+- **Moderatör:** `?reported=true` kuyruğu (en çok bildirilen önce); onay / ret / kaldır açık bildirimleri kapatır ve sayacı sıfırlar;
+  yayındaki uygun ilan için "bildirimleri kapat" (`dismiss-reports`, denetim kaydıyla). Kapandıktan sonra gelen yeni bildirimler
+  sıfırdan sayılır.
+- **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
+- Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+
