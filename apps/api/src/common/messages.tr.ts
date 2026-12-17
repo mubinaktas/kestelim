@@ -96,6 +96,10 @@ export const ERROR_MESSAGES_TR = {
   SURVEY_ALREADY_VOTED: 'Bu ankete zaten katıldınız. Katılımınız için teşekkürler.',
   SURVEY_NOT_ELIGIBLE: 'Bu anket yalnızca belirli mahallelerde oturanlar için. Mahallenizi profilinizden seçebilirsiniz.',
   SURVEY_PUBLISHED: 'Yayınlanmış ankette yalnızca başlık, açıklama, bitiş tarihi ve sonuçların görünürlüğü değiştirilebilir.',
+  LOST_FOUND_LIMIT: 'Aynı anda en fazla 5 açık ilanınız olabilir. Önce birini kapatın.',
+  LOST_FOUND_CLOSED: 'Bu ilan kapatılmış; değiştirilemez.',
+  LOST_FOUND_NOT_PENDING: 'Bu ilan inceleme bekleyenler arasında değil.',
+  LOST_FOUND_DATE_INVALID: 'Tarih bugünden ileri ya da 60 günden eski olamaz.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 

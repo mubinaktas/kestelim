@@ -105,6 +105,7 @@
 | K-085 | 2026-12-17 | Çöp toplama ve temizlik günleri | 🟡 |
 | K-086 | 2026-12-17 | Kesinti bildirimleri | 🟡 |
 | K-087 | 2026-12-17 | Anketler ve gizli oy | 🟡 |
+| K-088 | 2026-12-17 | Kayıp / bulunan ilanları (moderasyon, fotoğraf, KVKK) | 🟡 |
 
 ---
 
@@ -1214,6 +1215,17 @@ Faz 4, CLAUDE.md §6.7, §17 ("Anket → karar"). Kod: `apps/api/src/surveys`. U
 - **Sonuçlar:** oylama sürerken vatandaşa gösterilmez (sürü etkisi olmasın). Kapanınca `resultsPublic` ise herkese açık. Personel her zaman görür. Mahalle katılımı yalnızca panelde ve 10 oyun altındaki gruplar "Diğer"de birleşir (az oyla kişi tahmini yapılamasın).
 - **Değişiklik:** yayından sonra sorular, seçenekler, hedef ve başlangıç değişmez (verilmiş oyların anlamı değişmesin); başlık, açıklama, bitiş (ileri tarih) ve sonuç görünürlüğü değişebilir. Açık anket silinemez (önce kapatılır, §9). Her yazma denetimli.
 - Hesap silinince "oy verdi" kaydı kalır (seçim içermez); kullanıcı kaydı K-034 kuralıyla anonimleşir.
+
+### K-088 — Kayıp / bulunan ilanları 🟡
+Faz 4, CLAUDE.md §6.7 (kayıp/bulunan ilan panosu, moderasyonlu), §10.2 (fotoğraf). Taban: `integration/2026-12`. Kod: `apps/api/src/lost-found`, ortak fotoğraf hattı `apps/api/src/community-media`. Uçlar: `docs/API.md` "Kayıp / bulunan".
+- **Kim, ne:** giriş yapmış vatandaş `LOST` (kaybettim) ya da `FOUND` (buldum) ilanı verir: tür, kategori (evcil hayvan, belge, anahtar, telefon, cüzdan, çanta, mücevher, giysi, diğer), başlık (3–80), açıklama (10–1000), olay günü (Türkiye takvimi; ileri tarih yok, en çok 60 gün geriye), isteğe bağlı mahalle ve serbest yer tarifi (≤120; açık ev adresi yazılmaz, metinde uyarı). **Kesin konum (enlem/boylam) alınmaz** — veri minimizasyonu.
+- **Moderasyon:** metin ön denetimi şikayetlerdekiyle aynı (`moderateText`: hakaret, cep telefonu, e-posta, IBAN, geçerli TC kimlik no). **Temizse hemen yayına girer** (kayıp eşya/hayvan ilanında hız önemli, ilan sonradan kaldırılabilir); işaretliyse `PENDING_REVIEW` kuyruğuna düşer ve yayında görünmez. Kuyruk panelde eskiden yeniye sıralı; `CONTENT_EDITOR`, `ADMIN`, `SUPER_ADMIN` onaylar, gerekçeyle reddeder (gerekçe ilan sahibine görünür) ya da yayındaki ilanı kaldırır. Her karar aynı işlemde denetim kaydı yazar.
+- **İletişim:** telefon isteğe bağlı ve yalnızca cep numarası; **listede ve ayrıntıda hiç dönmez**, yalnızca giriş yapmış vatandaşa `GET /lost-found/{id}/contact` ile tek ilan için verilir (ilan yayında ve numara paylaşılmışsa). Ziyaretçi telefonu görmez (`hasContact` yalnızca "ulaşılabilir" bilgisi). Uygulama içi mesajlaşma yok (kötüye kullanım ve moderasyon yükü; ihtiyaç doğarsa ayrı karar).
+- **Fotoğraf:** en çok 3 (JPEG/PNG/WebP, 8 MB), mevcut hat: bayt doğrulama + EXIF/GPS silme (`sanitizeImage`), özel S3 nesnesi + kısa ömürlü bağlantı, arka planda ClamAV + küçük resim (şikayetteki işin aynısı, `community_media` tablosu, iş `community-media-scan`). Enfekte/başarısız taranan fotoğraf hiç gösterilmez. Depolama kapalıysa ilan fotoğrafsız kaydedilir. İlan kapanınca, reddedilince ya da kaldırılınca fotoğraflar depodan **silinir**.
+- **Yaşam döngüsü:** yayın 60 gün sürer (saatlik iş `lost-found-sweep` süresi dolanı `EXPIRED` kapatır). Sahibi `RESOLVED` (eşyaya kavuştum / sahibine ulaştı) ya da `WITHDRAWN` ile kapatır; telefon ve fotoğraflar silinir. `RESOLVED` ilanın bağlantısı açık kalır (paylaşılan bağlantı "bulundu" diye gösterir); diğerleri 404. Hesap başına en çok 5 açık ilan (`LOST_FOUND_LIMIT`). `Idempotency-Key` zorunlu: aynı anahtar aynı ilanı döndürür (200).
+- **Yetki / IDOR:** başkasının ilanını kapatma ya da görme **404** (varlık sızdırılmaz); panel uçları yalnızca moderatör rollerinde (vatandaş jetonu 401, `STAFF` 403). `GET /lost-found`, `GET /lost-found/{id}` yetki envanterinde herkese açık listededir; diğerleri vatandaş/personel. Testler: `lost-found.int.spec.ts` (gerçek PostgreSQL).
+- **KVKK:** "Verilerimi indir" `lostFoundPosts` döndürür (kendi ilanları, paylaştığı telefon dahil). Hesap silinince açık ilanlar hemen `WITHDRAWN` kapanır, telefon silinir (fotoğraflar saatlik işle silinir); 30 gün sonraki anonimleştirmede `userId`, telefon, `idempotency_key` temizlenir, başlık/açıklama/yer metni "[silindi]" olur (serbest metin kişi adı içerebilir); tür, kategori ve tarih istatistik için kalır.
+- **Kalan:** yayında ilan için "bildir/şikayet et" ucu (şimdilik personel kaldırır), panel arayüzü, mobil ekranlar, eşleştirme önerisi ("bu bulunan ilan sizin kayıp ilanınıza benziyor"), push.
 
 ### K-077 — Panel: şikayet araçları (vatandaş adına kayıt, fotoğraf, rapor, şablon) ✅
 `/complaints/new`, `/complaints/reports` (STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN), `/complaints/templates` (müdür ve üstü). K-044…K-048 uçları.

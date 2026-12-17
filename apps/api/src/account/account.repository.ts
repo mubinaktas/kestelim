@@ -64,6 +64,20 @@ export interface ActivityExport {
   /** "Ben de yaşıyorum" supports given by the citizen. */
   complaintSupports: { trackingNo: string; createdAt: string }[];
   libraryEventRegistrations: { id: string; status: string; event: string; startsAt: string; seats: number; createdAt: string }[];
+  /** Lost & found posts the citizen wrote (K-088), with the contact number they chose to share. */
+  lostFoundPosts: {
+    id: string;
+    kind: string;
+    category: string;
+    title: string;
+    description: string;
+    status: string;
+    eventDate: string;
+    placeText: string | null;
+    contactPhone: string | null;
+    createdAt: string;
+    photoCount: number;
+  }[];
 }
 
 /** Persistence for the citizen's own account (profile, consent, devices, deletion). */

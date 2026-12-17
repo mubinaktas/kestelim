@@ -125,6 +125,7 @@ export class AccountService {
       complaints: activity.complaints,
       complaintSupports: activity.complaintSupports,
       libraryEventRegistrations: activity.libraryEventRegistrations,
+      lostFoundPosts: activity.lostFoundPosts,
     };
   }
 
