@@ -38,6 +38,8 @@ import app.kestelim.data.pharmacy.NetworkPharmacyRepository
 import app.kestelim.data.pharmacy.PharmacyApi
 import app.kestelim.data.pharmacy.PharmacyRepository
 import app.kestelim.data.storage.KeyValueStore
+import app.kestelim.feature.widget.TodayWidgetRefresher
+import app.kestelim.feature.widget.TodayWidgetStore
 import io.ktor.client.engine.HttpClientEngine
 import app.kestelim.core.push.NoPushTokenSource
 import app.kestelim.core.push.PushTokenSource
@@ -100,6 +102,9 @@ class AppContainer(
     val marketRepository: MarketRepository = NetworkMarketRepository(MarketApi(httpClient), cache, clock)
 
     val homeRepository: HomeRepository = NetworkHomeRepository(HomeApi(httpClient), cache, clock)
+
+    /** Home-screen widget data (K-096); the snapshot is stored next to the offline cache. */
+    val todayWidget = TodayWidgetRefresher(homeRepository, TodayWidgetStore(prefsStore), clock)
 
     val localInfoRepository: LocalInfoRepository = NetworkLocalInfoRepository(LocalInfoApi(httpClient), cache, clock)
 

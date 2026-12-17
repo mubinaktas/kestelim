@@ -24,6 +24,8 @@ androidxActivityCompose = "1.10.1"
 androidxCoreKtx = "1.16.0"
 # Push (Apache-2.0). Optional at runtime: without a Firebase project the app runs with push off (K-091).
 firebaseMessaging = "25.0.0"
+# Home-screen widget (K-096), Apache-2.0.
+glance = "1.1.1"
 
 [libraries]
 # Compose UI tests for the accessibility audit (K-095), run on the JVM test target.
@@ -51,6 +53,7 @@ kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime",
 
 # Android
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidxActivityCompose" }
+androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidxCoreKtx" }
 ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }

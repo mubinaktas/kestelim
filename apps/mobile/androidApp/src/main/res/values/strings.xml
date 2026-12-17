@@ -4,4 +4,7 @@
     <string name="app_name">KESTELİM</string>
     <!-- Notification channel name shown in Android settings -->
     <string name="notification_channel_general">Genel bildirimler</string>
+    <!-- Widget picker texts; the widget's own lines come from the shared resources (K-096). -->
+    <string name="widget_label">Bugün: eczane ve pazar</string>
+    <string name="widget_description">Bugünkü nöbetçi eczaneler ve semt pazarı</string>
 </resources>
