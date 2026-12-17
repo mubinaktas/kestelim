@@ -1,0 +1,98 @@
+# OWASP ZAP Automation Framework plan for the KESTELİM API (docs/GUVENLIK-TARAMASI.md, K-123).
+# Driven by run-local.sh, which sets the variables below. LOCAL / THROWAWAY API + DATABASE ONLY:
+# the active scan sends attack payloads to every route in the OpenAPI document, writes included.
+#   ZAP_TARGET          API origin, e.g. http://localhost:3000
+#   ZAP_OPENAPI         path to packages/api-contract/openapi.json
+#   ZAP_AUTH_HEADER     "Authorization" (citizen/admin runs) or "X-Zap-Role" (guest run)
+#   ZAP_AUTH_VALUE      "Bearer <token>" or "guest"
+#   ZAP_ROLE            guest | citizen | admin (report names)
+#   ZAP_REPORT_DIR      absolute output directory
+#   ZAP_ACTIVE_MINUTES  upper bound for the active scan (0 = passive only is not supported; use 1+)
+env:
+  contexts:
+    - name: kestelim-api
+      urls:
+        - ${ZAP_TARGET}
+      includePaths:
+        - ${ZAP_TARGET}/.*
+      excludePaths:
+        # Swagger UI exists outside production only; it is not the API surface under test.
+        - ${ZAP_TARGET}/api/docs.*
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: replacer
+    name: auth-header
+    parameters:
+      deleteAllRules: true
+    rules:
+      - description: KESTELİM test identity
+        matchType: req_header
+        matchString: ${ZAP_AUTH_HEADER}
+        replacementString: ${ZAP_AUTH_VALUE}
+
+  - type: openapi
+    name: import-contract
+    parameters:
+      apiFile: ${ZAP_OPENAPI}
+      targetUrl: ${ZAP_TARGET}
+      context: kestelim-api
+
+  # Plain GETs outside the contract that the API also serves.
+  - type: requestor
+    name: extra-routes
+    requests:
+      - url: ${ZAP_TARGET}/health
+        method: GET
+      - url: ${ZAP_TARGET}/health/ready
+        method: GET
+      - url: ${ZAP_TARGET}/metrics
+        method: GET
+      - url: ${ZAP_TARGET}/api/v1/does-not-exist
+        method: GET
+
+  - type: passiveScan-wait
+    name: passive
+    parameters:
+      maxDuration: 10
+
+  - type: activeScan
+    name: active
+    parameters:
+      context: kestelim-api
+      maxScanDurationInMins: ${ZAP_ACTIVE_MINUTES}
+      maxRuleDurationInMins: 5
+      threadPerHost: 4
+      addQueryParam: false
+      handleAntiCSRFTokens: false
+      injectPluginIdInHeader: true
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: medium
+
+  - type: passiveScan-wait
+    name: passive-after-active
+    parameters:
+      maxDuration: 10
+
+  - type: report
+    name: report-html
+    parameters:
+      template: traditional-html
+      reportDir: ${ZAP_REPORT_DIR}
+      reportFile: zap-${ZAP_ROLE}.html
+      reportTitle: KESTELIM API - ZAP (${ZAP_ROLE})
+    risks: [high, medium, low, info]
+    confidences: [high, medium, low, confirmed]
+
+  - type: report
+    name: report-json
+    parameters:
+      template: traditional-json
+      reportDir: ${ZAP_REPORT_DIR}
+      reportFile: zap-${ZAP_ROLE}.json
+    risks: [high, medium, low, info]
+    confidences: [high, medium, low, confirmed]
