@@ -10198,6 +10198,546 @@
           "admin-photo-contests"
         ]
       }
+    },
+    "/api/v1/directory/categories": {
+      "get": {
+        "operationId": "DirectoryController_categories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Esnaf rehberi kategorileri (aktif işletme sayısıyla)",
+        "tags": [
+          "directory"
+        ]
+      }
+    },
+    "/api/v1/directory/businesses": {
+      "get": {
+        "operationId": "DirectoryController_list",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Ad içinde arama (en az 2 harf)",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "default": 30,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "İşletmeler (ada göre); kategori, mahalle ve ad araması süzgeçleri",
+        "tags": [
+          "directory"
+        ]
+      }
+    },
+    "/api/v1/directory/businesses/{id}": {
+      "get": {
+        "operationId": "DirectoryController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "directory"
+        ]
+      }
+    },
+    "/api/v1/admin/directory/categories": {
+      "get": {
+        "operationId": "AdminDirectoryController_categories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminCategoryDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-directory"
+        ]
+      },
+      "post": {
+        "operationId": "AdminDirectoryController_createCategory",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-directory"
+        ]
+      }
+    },
+    "/api/v1/admin/directory/categories/{id}": {
+      "patch": {
+        "operationId": "AdminDirectoryController_updateCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-directory"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminDirectoryController_deleteCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yalnızca içinde işletme olmayan kategori (409 DIRECTORY_CATEGORY_NOT_EMPTY)",
+        "tags": [
+          "admin-directory"
+        ]
+      }
+    },
+    "/api/v1/admin/directory/businesses": {
+      "get": {
+        "operationId": "AdminDirectoryController_list",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Ad içinde arama (en az 2 harf)",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "default": 30,
+              "type": "number"
+            }
+          },
+          {
+            "name": "inactiveOnly",
+            "required": false,
+            "in": "query",
+            "description": "true: yalnızca pasif olanlar",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBusinessListDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-directory"
+        ]
+      },
+      "post": {
+        "operationId": "AdminDirectoryController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BusinessInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBusinessDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İşletme ekle; kaynak notu ve kontrol tarihi zorunlu (CLAUDE.md §0.2)",
+        "tags": [
+          "admin-directory"
+        ]
+      }
+    },
+    "/api/v1/admin/directory/businesses/{id}": {
+      "get": {
+        "operationId": "AdminDirectoryController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBusinessDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-directory"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminDirectoryController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BusinessPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBusinessDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ad, adres, telefon, saat ya da web değişirse yeni (eskisinden geri olmayan) sourceCheckedOn zorunlu",
+        "tags": [
+          "admin-directory"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminDirectoryController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İşletmeyi kaldır (işletme sahibinin talebi dahil); herkese açık yerlerden hemen düşer",
+        "tags": [
+          "admin-directory"
+        ]
+      }
     }
   },
   "info": {
@@ -13296,45 +13836,23 @@
             "type": "string",
             "format": "uuid"
           },
-          "slug": {
-            "type": "string"
-          },
           "name": {
             "type": "string"
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
           },
           "icon": {
             "type": "string",
             "nullable": true
           },
-          "acceptsSubmissions": {
-            "type": "boolean"
-          },
-          "redirect": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CategoryRedirectDto"
-              }
-            ]
-          },
-          "slaHours": {
-            "type": "number"
+          "businessCount": {
+            "type": "number",
+            "description": "Aktif işletme sayısı"
           }
         },
         "required": [
           "id",
-          "slug",
           "name",
-          "description",
           "icon",
-          "acceptsSubmissions",
-          "redirect",
-          "slaHours"
+          "businessCount"
         ]
       },
       "CategoryListDto": {
@@ -18830,6 +19348,414 @@
         "required": [
           "reason"
         ]
+      },
+      "BusinessDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string"
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "neighborhoodName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "website": {
+            "type": "string",
+            "nullable": true
+          },
+          "hoursText": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkedOn": {
+            "type": "string",
+            "example": "2026-12-10",
+            "description": "Bilginin son doğrulandığı gün; uygulama \"… tarihinde kontrol edildi\" gösterir"
+          }
+        },
+        "required": [
+          "id",
+          "categoryId",
+          "categoryName",
+          "name",
+          "description",
+          "address",
+          "neighborhoodId",
+          "neighborhoodName",
+          "lat",
+          "lng",
+          "phone",
+          "website",
+          "hoursText",
+          "checkedOn"
+        ]
+      },
+      "BusinessListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusinessDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ]
+      },
+      "AdminCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true
+          },
+          "businessCount": {
+            "type": "number",
+            "description": "Aktif işletme sayısı"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "businessCount",
+          "sortOrder",
+          "active"
+        ]
+      },
+      "CategoryInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "icon": {
+            "type": "object",
+            "description": "Simge anahtarı (küçük harf İngilizce, örn. bakery)",
+            "pattern": "^[a-z][a-z0-9_-]{1,30}$"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CategoryPatchDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "object"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AdminBusinessDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string"
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "neighborhoodName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "website": {
+            "type": "string",
+            "nullable": true
+          },
+          "hoursText": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkedOn": {
+            "type": "string",
+            "example": "2026-12-10",
+            "description": "Bilginin son doğrulandığı gün; uygulama \"… tarihinde kontrol edildi\" gösterir"
+          },
+          "sourceNote": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "categoryId",
+          "categoryName",
+          "name",
+          "description",
+          "address",
+          "neighborhoodId",
+          "neighborhoodName",
+          "lat",
+          "lng",
+          "phone",
+          "website",
+          "hoursText",
+          "checkedOn",
+          "sourceNote",
+          "active",
+          "updatedAt"
+        ]
+      },
+      "AdminBusinessListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminBusinessDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ]
+      },
+      "BusinessInputDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "object",
+            "maxLength": 500
+          },
+          "address": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          },
+          "neighborhoodId": {
+            "type": "object",
+            "format": "uuid"
+          },
+          "lat": {
+            "type": "object"
+          },
+          "lng": {
+            "type": "object"
+          },
+          "phone": {
+            "type": "object",
+            "description": "Sabit/cep (0224 …, +90 …) ya da 444 kısa numara"
+          },
+          "website": {
+            "type": "object",
+            "description": "http/https"
+          },
+          "hoursText": {
+            "type": "object",
+            "maxLength": 200,
+            "example": "Hafta içi 09:00–19:00, Pazar kapalı"
+          },
+          "sourceNote": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "description": "Bilginin ve yayın izninin kaynağı (işletme sahibinin onayı, kamu kaydı …)"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "example": "2026-12-10",
+            "description": "Bilginin en son doğrulandığı gün (bugünden ileri olamaz)"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "categoryId",
+          "name",
+          "address",
+          "sourceNote",
+          "sourceCheckedOn"
+        ]
+      },
+      "BusinessPatchDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object"
+          },
+          "address": {
+            "type": "string"
+          },
+          "neighborhoodId": {
+            "type": "object"
+          },
+          "lat": {
+            "type": "object"
+          },
+          "lng": {
+            "type": "object"
+          },
+          "phone": {
+            "type": "object"
+          },
+          "website": {
+            "type": "object"
+          },
+          "hoursText": {
+            "type": "object"
+          },
+          "sourceNote": {
+            "type": "string"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "description": "Ad, adres, telefon, saat ya da web değişirse zorunlu ve eskisinden yeni olmalı"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
       }
     }
   }

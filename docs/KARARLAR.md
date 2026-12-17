@@ -107,6 +107,7 @@
 | K-087 | 2026-12-17 | Anketler ve gizli oy | 🟡 |
 | K-088 | 2026-12-17 | Kayıp / bulunan ilanları (moderasyon, fotoğraf, KVKK) | 🟡 |
 | K-089 | 2026-12-17 | Hemşehri Objektifi fotoğraf yarışması (gönderim, moderasyon, oylama, sonuç) | 🟡 |
+| K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
 
 ---
 
@@ -1237,6 +1238,17 @@ Faz 4, CLAUDE.md §7 (fotoğraf hakları, yarışma), §17. Taban: K-088 dalı (
 - **Sonuç:** personel her zaman anlık sayıları görür; halk yalnızca personel `publish-results` dediğinde (oylama bittikten sonra) sıralamayı ve oy sayılarını görür. **Eşit oy = aynı sıra** ("1, 2, 2, 4"): kimse bir gün geç gönderdi diye geride kalmaz; birden çok kazanan çıkabilir, ödül kararı belediyenindir. Sıralama canlı hesaplanır (sonradan geri çekilen gönderi düşer).
 - **KVKK:** "Verilerimi indir" `photoContestEntries` ve `photoContestVotes` içerir. Hesap silinince gönderiler hemen `WITHDRAWN` olur, onlara verilen oylar silinir, fotoğraflar saatlik işle depodan silinir; kişinin kendi oyları sayı olarak kalır. 30 gün sonraki anonimleştirmede gönderi başlığı/fotoğrafçı yazısı "[silindi]", açıklama/yer boşaltılır, oy `userId`'si null olur.
 - **Kalan:** kazananı tek adımla galeriye alma (`CONTEST_CONSENT` lisanslı `gallery_photos`; galeri servisi şimdilik dışarı açık değil), "ayın fotoğrafı" seçimi, ödül/jüri oylaması, push duyurusu, panel ve mobil ekranlar, yarışma şartnamesi metni (belediye/hukuk).
+
+### K-120 — Hemşehri / esnaf rehberi 🟡
+Faz 4, CLAUDE.md §6.7 ("Hemşehri Rehberi / Esnaf Rehberi"), §16.7 (reklam alanı fikri). Taban: K-089 dalı → `feat/faz4-business-directory`. Kod: `apps/api/src/directory`. Uçlar: `docs/API.md` "Esnaf rehberi".
+- **Yalnızca belediye girer:** işletmeleri `CONTENT_EDITOR`/`ADMIN`/`SUPER_ADMIN` panelden ekler; esnaf kendi kaydını yapamaz (yanlış/sahte işletme ve kimlik sorunu yok, moderasyon kuyruğu gerekmez). Kayıt isteği (esnaf başvurusu formu) Faz 5/belediye süreciyle ayrı karar.
+- **Uydurma veri yok (§0.2):** her işletmede **`sourceNote`** (bilginin ve yayın izninin kaynağı: işletme sahibinin onayı, kamu kaydı, oda listesi …) ve **`sourceCheckedOn`** (en son doğrulandığı gün, ileri tarih olamaz) zorunlu; uygulama "… tarihinde kontrol edildi" gösterir. `sourceNote` herkese açık yanıtta **yoktur**. Ad, adres, telefon, çalışma saati ya da web adresi değişirse yeni ve eskisinden geri olmayan `sourceCheckedOn` zorunlu (muhtar bilgisindeki K-080 kuralıyla aynı). Gerçek işletme listesi `TODO(VERİ)` — belediye/Esnaf Odası'ndan yazılı ve işletme onaylı alınacak; seed'e yalnızca `[ÖRNEK]`.
+- **Alanlar:** kategori (ad tekil, simge anahtarı, sıra, aktif), işletme: ad (2–100), açıklama (≤500), adres (5–200), isteğe bağlı mahalle ve koordinat (ikisi birlikte, Bursa kutusu içinde), telefon (sabit/cep → `+90…`, ya da 444'lü kısa numara), web (http/https), çalışma saati serbest metin (≤200). Fotoğraf/logo yok (hak ve moderasyon yükü; ihtiyaç doğarsa K-089 medya hattıyla eklenir).
+- **Görünürlük:** herkese açık (misafir dahil): aktif kategorideki aktif, silinmemiş işletmeler; ada göre sıralı, kategori/mahalle süzgeci, ad araması (≥2 harf), sayfalama (≤100). Kategori pasife alınırsa işletmeleri de gizlenir. Kategori yalnızca içinde işletme yoksa silinir (409). İşletme silme **yumuşak silme**: sahibi kaldırılmasını isterse hemen düşer; denetim kaydı kimin kaldırdığını tutar.
+- **Reklam / sponsor:** bu sürümde **yok** — sıralama ve görünürlük ücretle değişmez. Sponsorlu yerleşim istenirse ayrı karar (belediye politikası, "Reklam" etiketi zorunlu, kamu ihale mevzuatı §16.5) gerekir.
+- **KVKK:** şahıs işletmelerinin adı/telefonu kişisel veri olabilir; veri sorumlusu belediye (§10.1). Yayın izni `sourceNote`'ta kayıtlı olmalı; kaldırma talebi panelden silme ile karşılanır. Vatandaş verisi tutulmaz, dışa aktarma/anonimleştirmeyi etkilemez.
+- Denetim: `DIRECTORY_CATEGORY_*`, `BUSINESS_CREATED|UPDATED|DELETED` aynı işlemde yazılır. Yetki testi `directory.int.spec.ts`; herkese açık üç GET yetki envanterinde.
+- **Kalan:** panel arayüzü, mobil rehber ekranı, toplu içe aktarma (CSV; kaynak sütunlarıyla), harita katmanı (POI ucuna "esnaf" katmanı, K-084), işletme başvuru akışı.
 
 ### K-077 — Panel: şikayet araçları (vatandaş adına kayıt, fotoğraf, rapor, şablon) ✅
 `/complaints/new`, `/complaints/reports` (STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN), `/complaints/templates` (müdür ve üstü). K-044…K-048 uçları.

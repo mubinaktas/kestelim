@@ -107,6 +107,8 @@ export const ERROR_MESSAGES_TR = {
   CONTEST_PUBLISHED: 'Yayınlanmış yarışmada yalnızca başlık ve açıklama değiştirilebilir.',
   CONTEST_ENTRY_NOT_PENDING: 'Bu fotoğraf inceleme bekleyenler arasında değil.',
   CONTEST_RESULTS_NOT_READY: 'Sonuçlar henüz açıklanmadı.',
+  DIRECTORY_CATEGORY_EXISTS: 'Bu adla bir rehber kategorisi zaten var.',
+  DIRECTORY_CATEGORY_NOT_EMPTY: 'İçinde işletme olan kategori silinemez. Önce işletmeleri başka kategoriye taşıyın ya da kategoriyi pasife alın.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 

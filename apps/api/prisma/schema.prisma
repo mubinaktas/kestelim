@@ -1642,3 +1642,52 @@ model PhotoContestVote {
   @@index([entryId])
   @@map("photo_contest_votes")
 }
+
+// ───────────────────────────── Local business directory "Esnaf rehberi" (CLAUDE.md §6.7, docs/KARARLAR.md K-120) ─────────────────────────────
+
+model BusinessCategory {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String   @unique
+  /// Icon key the apps map to a drawable (English, lower case).
+  icon      String?
+  sortOrder Int      @default(0) @map("sort_order") @db.SmallInt
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  businesses Business[]
+
+  @@map("business_categories")
+}
+
+/// A local shop / craftsperson. Entered by the municipality's content editors only, never self-service
+/// (K-120): every record names its source and the day it was checked (CLAUDE.md §0.2).
+model Business {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  categoryId      String    @map("category_id") @db.Uuid
+  name            String
+  description     String?
+  address         String
+  neighborhoodId  String?   @map("neighborhood_id") @db.Uuid
+  lat             Float?
+  lng             Float?
+  /// E.164 (+90…) or a 444 short number.
+  phone           String?
+  website         String?
+  /// Free text, e.g. "Hafta içi 09:00–19:00, Pazar kapalı".
+  hoursText       String?   @map("hours_text")
+  /// Where the information and the right to publish it come from (owner's consent, public register, …).
+  sourceNote      String    @map("source_note")
+  sourceCheckedOn DateTime  @map("source_checked_on") @db.Date
+  active          Boolean   @default(true)
+  createdById     String?   @map("created_by_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  category BusinessCategory @relation(fields: [categoryId], references: [id])
+
+  @@index([categoryId, active])
+  @@index([neighborhoodId])
+  @@map("businesses")
+}

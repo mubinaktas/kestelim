@@ -70,6 +70,10 @@ const PUBLIC_ROUTES = [
   'GET /photo-contests/:id',
   'GET /photo-contests/:id/entries',
   'GET /photo-contests/:id/results',
+  // Local business directory (K-120): guest-readable like the other local information.
+  'GET /directory/categories',
+  'GET /directory/businesses',
+  'GET /directory/businesses/:id',
   'GET /complaint-categories',
   'GET /units',
   'GET /units/:id/services',
