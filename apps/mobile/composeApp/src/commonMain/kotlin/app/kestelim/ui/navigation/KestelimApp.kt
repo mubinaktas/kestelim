@@ -34,6 +34,8 @@ import app.kestelim.feature.places.PlaceDetailScreen
 import app.kestelim.feature.places.PlaceDetailViewModel
 import app.kestelim.feature.places.PlacesScreen
 import app.kestelim.feature.places.PlacesViewModel
+import app.kestelim.feature.waste.WasteScreen
+import app.kestelim.feature.waste.WasteViewModel
 import app.kestelim.feature.auth.LoginScreen
 import app.kestelim.feature.auth.LoginViewModel
 import app.kestelim.feature.home.HomeScreen
@@ -106,6 +108,7 @@ private val ServiceEntry.route: String
         ServiceEntry.ANNOUNCEMENTS -> "announcements"
         ServiceEntry.EVENTS -> "events"
         ServiceEntry.PLACES -> "places"
+        ServiceEntry.WASTE -> "waste"
         ServiceEntry.CONTACTS -> "contacts"
         ServiceEntry.NEIGHBORHOODS -> "neighborhoods"
     }
@@ -293,6 +296,21 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                         EventReminderViewModel(container.tokenStore, container.eventRepository, id)
                     },
                     onLogin = { navController.navigate(LOGIN_ROUTE) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ServiceEntry.WASTE.route) {
+                WasteScreen(
+                    viewModel = viewModel {
+                        WasteViewModel(
+                            repository = container.wasteRepository,
+                            myNeighborhood = container.myNeighborhood,
+                            loadNeighborhoods = container.localInfoRepository::neighborhoods,
+                            profileNeighborhood = container::profileNeighborhood,
+                            clock = container.clock,
+                        )
+                    },
                     onBack = { navController.popBackStack() },
                     onCallAlternative = callAlternative,
                 )

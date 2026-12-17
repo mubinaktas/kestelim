@@ -41,6 +41,12 @@ import app.kestelim.data.event.EventApi
 import app.kestelim.data.event.EventRepository
 import app.kestelim.data.event.NetworkEventRepository
 import app.kestelim.data.poi.NetworkPoiRepository
+import app.kestelim.data.remote.ApiResult
+import app.kestelim.data.settings.MyNeighborhood
+import app.kestelim.data.settings.NeighborhoodRef
+import app.kestelim.data.waste.NetworkWasteRepository
+import app.kestelim.data.waste.WasteApi
+import app.kestelim.data.waste.WasteRepository
 import app.kestelim.data.poi.PoiApi
 import app.kestelim.data.poi.PoiRepository
 import app.kestelim.data.storage.KeyValueStore
@@ -112,6 +118,11 @@ class AppContainer(
     /** Home-screen widget data (K-096); the snapshot is stored next to the offline cache. */
     val todayWidget = TodayWidgetRefresher(homeRepository, TodayWidgetStore(prefsStore), clock)
 
+    /** "Mahallem" (K-131): works without login; the profile neighbourhood fills it the first time. */
+    val myNeighborhood = MyNeighborhood(prefsStore)
+
+    val wasteRepository: WasteRepository = NetworkWasteRepository(WasteApi(httpClient), cache, clock)
+
     val poiRepository: PoiRepository = NetworkPoiRepository(PoiApi(httpClient), cache, clock)
 
     val localInfoRepository: LocalInfoRepository = NetworkLocalInfoRepository(LocalInfoApi(httpClient), cache, clock)
@@ -122,6 +133,13 @@ class AppContainer(
     val eventRepository: EventRepository = NetworkEventRepository(EventApi(httpClient, authorizedClient), cache, clock)
 
     val profileRepository: ProfileRepository = NetworkProfileRepository(ProfileApi(authorizedClient), tokenStore)
+
+    /** The logged-in citizen's profile neighbourhood; null for guests or when the profile cannot be read. */
+    suspend fun profileNeighborhood(): NeighborhoodRef? {
+        if (!tokenStore.isLoggedIn.value) return null
+        val profile = (profileRepository.me() as? ApiResult.Success)?.value ?: return null
+        return profile.neighborhood?.let { NeighborhoodRef(it.id, it.name) }
+    }
 
     val complaintRepository: ComplaintRepository =
         NetworkComplaintRepository(ComplaintApi(httpClient, authorizedClient), complaintOutbox, cache, clock)

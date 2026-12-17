@@ -95,9 +95,13 @@ Ana sayfadaki "Kütüphane şu an" kartı `GET /library/units/{id}/occupancy` il
 | Ekran | API ucu | Çevrimdışı |
 |---|---|---|
 | Harita ve önemli yerler (K-130) | `GET /poi` (eczane + pazar katmanlarıyla), `GET /poi/{id}` | son kopya; süzgeç telefonda |
+| Çöp toplama günleri (K-131) | `GET /waste-collection?neighborhoodId=&from=&to=` (14 gün) | mahalle başına son kopya; geçmiş günler düşer |
 
 **Bana en yakın (K-130):** konum yalnızca düğmeye basınca, bir kez alınır; sıralama telefonda yapılır, konum gönderilmez.
 İzin verilmezse liste normal sırasıyla çalışır. Harita ve yol tarifi telefonun harita uygulamasında açılır.
+
+**Mahallem (K-131):** yerel listeler (çöp günleri, kesintiler) telefonda seçilen mahalleye göre gösterilir; girişsiz de
+çalışır. İlk seferde girişliyse profildeki mahalle kullanılır. Seçim profili değiştirmez.
 
 Uç henüz sunucuda yoksa ekran "Tekrar dene" + "Telefonla ulaşın" gösterir; sahte veri yoktur. Testlerdeki örnek veriler `[ÖRNEK]` etiketlidir.
 

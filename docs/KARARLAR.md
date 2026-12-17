@@ -110,6 +110,7 @@
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
+| K-131 | 2026-12-17 | Mobil "Mahallem" + çöp toplama günleri: mahalle telefonda (ilk seferde profilden), 14 gün, mahalle başına çevrimdışı kopya | 🟡 |
 | K-130 | 2026-12-17 | Mobil harita/önemli yerler: liste + ayrıntı, süzgeç ve "en yakın" telefonda, harita için platform uygulaması | 🟡 |
 
 ---
@@ -1344,4 +1345,16 @@ CLAUDE.md §6.7, §9, §10.1; API K-084 (`feat/faz4-poi`). Dal `feat/mobile-poi`
 - Ayrıntı: `kind = POI` ise `GET /poi/{id}` (güncel), eczane/pazar yerleri o uca bilinmediği için listedeki kayıttan; ağ yoksa liste kopyası.
   Kaynak kontrol tarihi ("Bilgi son kontrol") ve "gitmeden önce telefonla doğrulayın" notu gösterilir.
 - Sunucu `configured: false` dönerse (önemli yer girilmemiş, `TODO(VERİ)`) bilgi bandı: yalnızca eczane ve pazar yerleri görünür.
+
+### K-131 — Mobil "Mahallem" ve çöp toplama günleri 🟡
+CLAUDE.md §6.7, §17 ("Mahallem"); API K-085 (`feat/faz4-waste-collection`). Dal `feat/mobile-waste-collection` (`feat/mobile-poi` üstünde).
+- **Mahallem telefonda saklanır** (`settings.myNeighborhood`, düz depo): misafir de kullanır. İlk açılışta seçim yoksa ve giriş yapılmışsa
+  profildeki mahalle alınır ve kaydedilir; sonra telefondaki seçim geçerlidir. Ekrandan mahalle değiştirmek **profili değiştirmez**
+  (profil düzenlemesi Profil sekmesinde kalır; iki ayrı yer kafa karıştırmasın diye ekranda "yalnızca bu telefonda saklanır" yazar).
+  Kesinti ve anket ekranları aynı seçimi kullanır.
+- **14 gün** istenir (`from` = İstanbul günü, `to` = +13): ±14 günlük taşımaları büyük ölçüde kapsar ve çevrimdışı kopya bir süre işe yarar.
+  Kopya mahalle başına saklanır; gösterirken **geçmiş günler ve boş günler düşer** (dünkü kopya "bugün" demesin).
+- Durum metinle + ikonla: Planlı / İptal / "Başka güne alındı: <gün>" / "Bu güne alındı (<gün> yerine)", varsa neden. Bilinmeyen tür "Diğer",
+  bilinmeyen durum "Planlı" olarak gösterilir (not ve neden yine görünür). Saat serbest metindir (K-085).
+- `configured: false` → "takvim henüz girilmedi" bandı (`TODO(VERİ)`, Temizlik İşleri). Kalan: sabah bildirimi (API'de yok).
 
