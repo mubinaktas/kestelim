@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, INestApplication, Module, Post } from '@nestjs/common';
+import { Body, Controller, Get, Header, INestApplication, Module, Param, Post, Query } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { IsString, MaxLength } from 'class-validator';
 import request from 'supertest';
@@ -28,6 +28,16 @@ class TestController {
   @Post('echo')
   echo(@Body() dto: EchoDto) {
     return { length: dto.text.length };
+  }
+
+  @Get('search')
+  search(@Query('q') q?: string) {
+    return { q: q ?? null };
+  }
+
+  @Get('item/:name')
+  item(@Param('name') name: string) {
+    return { name };
   }
 }
 
@@ -116,5 +126,20 @@ describe('HTTP hardening (configureApp)', () => {
 
     const form = await http().post('/api/v1/t/echo').type('form').send(`text=${'a'.repeat(20_000)}`).expect(413);
     expect(form.body).toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
+  });
+
+  it('refuses NUL bytes in body (raw and JSON-escaped), query and path with 400, not a database 500 (K-123)', async () => {
+    const nul = String.fromCharCode(0);
+    for (const res of [
+      await http().post('/api/v1/t/echo').send({ text: `a${nul}b` }),
+      await http().post('/api/v1/t/echo').set('Content-Type', 'application/json').send('{"text":"a\\u0000b"}'), // JSON escape
+      await http().get('/api/v1/t/search?q=a%00b'),
+      await http().get('/api/v1/t/item/a%00b'),
+    ]) {
+      expect(res.status).toBe(400);
+      expect((res.body as { code: string }).code).toBe('VALIDATION_FAILED');
+    }
+    await http().post('/api/v1/t/echo').send({ text: 'Kestel’de çarşı — 😀' }).expect(201);
+    await http().get('/api/v1/t/search?q=%C3%A7ar%C5%9F%C4%B1').expect(200);
   });
 });
