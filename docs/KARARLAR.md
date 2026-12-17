@@ -99,6 +99,7 @@
 | K-077 | 2026-12-17 | Panel şikayet araçları: vatandaş adına kayıt (Idempotency-Key), personel fotoğrafı, rapor + CSV, yanıt şablonu yönetimi | ✅ |
 | K-078 | 2026-12-17 | Panel kütüphane görevlisi: günün listesi + kapıda karekod/kod girişi, toplu masa ekleme, pasife alma, kurallar + sınav dönemleri | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
+| K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
 
 ---
 
@@ -1256,3 +1257,13 @@ CLAUDE.md §6.7; API K-083 (`feat/faz4-events`, bu dal onun üstünde).
   "1 saat önce"); iptal/başlamış etkinlikte kurulamaz. Hata olursa önceki seçim kalır ve hata yazılır. Bildirim sunucudan push olarak
   gelir → cihaz jetonu kaydı `feat/mobile-push` (K-091) dalında; o dal birleşmeden hatırlatma kurulur ama telefona ulaşmaz.
 - Kalan: kategori süzgeci, "Takvime ekle" (.ics; `feat/mobile-add-to-calendar` birleşince aynı yol), mahalle süzmesi ("Mahallem").
+
+### K-098 — Mağaza hazırlığı: sürüm ve imzalama 🟡
+CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
+- **Sürüm tek dosyada:** `apps/mobile/version.properties` (`versionName` semver, `versionCode` her yüklemede +1). Android bunu okur;
+  iOS `project.yml`'de aynı değeri taşır (XcodeGen dosya okuyamaz), `./gradlew verifyAppVersion` eşitliği denetler.
+- **İmzasız** release APK ve AAB yerelde derlendi (R8 açık). İmzalama ayarı derlemeye **eklenmedi**: imza anahtarına dokunmak ajanlara
+  yasak (§0.10) ve bu yönde bir derleme değişikliği izin denetiminde reddedildi. Öneri: Play App Signing + kullanıcının kendi yükleme
+  anahtarı; derlemeye bağlanması kullanıcı onaylı ayrı PR.
+- Mağaza metinleri, Veri güvenliği / App Privacy taslakları koddaki gerçek veri akışına göre yazıldı (analitik yok, konum yalnızca şikayette,
+  fotoğrafta EXIF silinir). Crashlytics eklenince form güncellenmeli.

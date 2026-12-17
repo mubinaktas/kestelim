@@ -9,6 +9,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
+    # Same as ../version.properties (K-098); `./gradlew verifyAppVersion` checks it.
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:

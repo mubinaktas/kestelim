@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // Android entry point: Application, Activity, manifest, launcher resources, build types and the
@@ -7,6 +8,9 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
 }
+
+// App version: one file for Android and iOS (K-098).
+val appVersion = Properties().apply { rootProject.file("version.properties").inputStream().use(::load) }
 
 android {
     // TODO(KARAR): final applicationId / bundle id must be settled before the first store upload (docs/KARARLAR.md K-011).
@@ -22,8 +26,8 @@ android {
         applicationId = "app.kestelim"
         minSdk = 24 // Android 7.0 — older devices of elderly users (CLAUDE.md §3.1)
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersion.getProperty("versionCode").toInt()
+        versionName = appVersion.getProperty("versionName")
     }
 
     buildTypes {
