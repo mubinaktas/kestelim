@@ -102,6 +102,7 @@
 | K-078 | 2026-12-17 | Panel kütüphane görevlisi: günün listesi + kapıda karekod/kod girişi, toplu masa ekleme, pasife alma, kurallar + sınav dönemleri | ✅ |
 | K-140 | 2026-12-17 | Panel içerik yönetimi: pazar, duyuru, acil numara, muhtar, galeri; kaynak + kontrol günü formda zorunlu, bildirim geri alınamaz uyarısı | ✅ |
 | K-141 | 2026-12-17 | Panel randevu ayarları K-109 uçlarına bağlandı: kapanış listesi/kaldırma, tek hizmet okuma, `SERVICE_NAME_TAKEN` | ✅ |
+| K-142 | 2026-12-17 | Panel Faz 4 içerik ekranları: etkinlik, harita noktası, çöp günleri, kesinti, anket; geri alınamaz adımlar onaylı ve metinle açıklı | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
 | K-153 | 2026-12-17 | Mobil performans: soğuk açılış/bellek ölçüm betiği (adb), önerilen hedefler, koddan görülen riskler (`docs/PERFORMANS.md`) | 🟡 |
@@ -1597,3 +1598,17 @@ CLAUDE.md §3.1 (Coil 3), §6.2, §7, §9, §10.1. Dal `feat/mobile-images` (`fe
 - "Kapanışı kaldır" (`DELETE /admin/slot-exceptions/{id}`, müdür ve üstü) önce satır içi onay ister ve **neyin geri gelmediğini** söyler: kapanışın iptal ettiği randevular iptal kalır. Başarı mesajı API'nin `reopenedSlots` sayısını gösterir.
 - `SERVICE_NAME_TAKEN` (hizmet adı çakışması) ile `UNIT_NAME_TAKEN` (birim adı) ayrı Türkçe metinle gösterilir; ikisi de `tr.errors`.
 - API tarafında eksik görmedim: geçmiş (bitmiş) kapanışları listelemek için `from` verilebiliyor ama panel şimdilik yalnızca ileriye bakıyor.
+
+### K-142 — Panel Faz 4 içerik ekranları ✅
+- **Etkinlik** (K-083): taslak kaydedilir, "Yayınla" onaylıdır ve geri alınamaz (API `EVENT_PUBLISHED`); yayındaki etkinliğe "Sil" gösterilmez, yalnızca "İptal et": neden zorunlu
+  (boşken buton kapalı), vatandaşa gösterilir ve hatırlatma kuranlara bildirim gider. Durum (`Taslak/Yayında/İptal/Sona erdi`) API'nin alanlarından, bitiş boşsa 3 saat kuralıyla
+  türetilir (API `effectiveEnd` ile aynı).
+- **Haritadaki yerler** (K-084): enlem/boylam ve kaynak + kontrol günü zorunlu; eczane ve pazar yerleri bu listede değil (kendi ekranlarından gelir). "Haritadan kaldır" silmez, geri alınır.
+- **Çöp toplama** (K-085): mahalle süzgeci; haftalık gün ekle/sil, istisna ekle/sil. Çakışma `WASTE_EXCEPTION_EXISTS` Türkçe. Takvim verisi belediyeden gelene dek boş (`TODO(VERİ)`).
+- **Kesinti** (K-086): bildirim isteği kayıtta ya da sonradan; gönderilmemişse geri çekilir, gönderilmişse rozet "Bildirim gönderildi: N kişi" ve geri alma düğmesi gizlenir. "Giderildi"
+  onaylıdır; sonrasında düzenleme düğmesi gizlenir (`OUTAGE_RESOLVED`).
+- **Anket** (K-087): soru editörü yalnızca taslakta; yayından sonra yalnız başlık/açıklama/bitiş/sonuç görünürlüğü (`SURVEY_PUBLISHED`). Seçenekler satır satır; en az 2 farklı, en çok 10 (aynı
+  sınırlar API ile). Sonuçlar sayı + yüzde + katılım **yazıyla**; çubuk yalnızca süs (`aria-hidden`).
+- Ortak: listeler süzgeçleri adreste taşır, 25/50'lik sayfalama; tüm formlar `noValidate` + Türkçe uyarı; silme/geri alınamaz işlemler satır içi onaylı.
+- API'de eksik (uydurulmadı): etkinlik için bildirim gönderim raporu ucu, anket soru düzenleme (yayından sonra bilerek yok), çöp takvimi için PATCH ekranı (API'de var; ekle/sil yeterli sayıldı),
+  POI/etkinlik için toplu içe aktarma.
