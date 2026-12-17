@@ -113,6 +113,7 @@ export const ERROR_MESSAGES_TR = {
   OBITUARY_SELF_PUBLISH: 'Vefat ilanını hazırlayan kişi onu yayınlayamaz; ikinci bir yetkili onaylamalıdır.',
   OBITUARY_NOT_DRAFT: 'Yalnızca taslak ilan değiştirilebilir. Yayındaki ilan için önce geri çekin, yeni ilan hazırlayın.',
   OBITUARY_NOT_PUBLISHED: 'Bu ilan yayında değil.',
+  APP_INTEGRITY_FAILED: 'Uygulama doğrulanamadı. Lütfen uygulamayı Google Play / App Store’dan güncelleyin ya da yeniden yükleyin.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 

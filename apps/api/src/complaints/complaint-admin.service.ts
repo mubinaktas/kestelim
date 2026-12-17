@@ -43,6 +43,8 @@ export interface StaffComplaintDetail {
   events: ComplaintEventRecord[];
   media: MediaView[];
   citizen: CitizenContact | null;
+  /** Panel accounts that acted in `events` (id → name); anyone else is a citizen or the system. */
+  staffNames: Map<string, string | null>;
 }
 
 export interface OnBehalfInput {
@@ -105,7 +107,8 @@ export class ComplaintAdminService {
       complaint.userId ? this.repo.citizenContact(complaint.userId) : Promise.resolve(null),
       this.media ? this.media.views(id) : Promise.resolve([]),
     ]);
-    return { complaint, events, media, citizen };
+    const staffNames = await this.repo.staffNames([...new Set(events.flatMap((e) => (e.actorId ? [e.actorId] : [])))]);
+    return { complaint, events, media, citizen, staffNames };
   }
 
   /**

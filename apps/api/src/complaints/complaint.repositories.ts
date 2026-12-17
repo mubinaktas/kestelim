@@ -185,6 +185,8 @@ export abstract class ComplaintRepository {
 
   /** Contact of the complaint owner for staff who need to call back (null if the account was deleted). */
   abstract citizenContact(userId: string): Promise<CitizenContact | null>;
+  /** Display names of panel accounts among `userIds` (timeline "who did this"); citizens and unknown ids are absent. */
+  abstract staffNames(userIds: string[]): Promise<Map<string, string | null>>;
   abstract unitExists(unitId: string): Promise<boolean>;
   abstract isStaffOfUnit(userId: string, unitId: string): Promise<boolean>;
 

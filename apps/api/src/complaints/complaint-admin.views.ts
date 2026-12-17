@@ -14,6 +14,9 @@ export interface StaffEventView {
   id: string;
   type: ComplaintEventRecord['type'];
   actorId: string | null;
+  /** Who acted: a panel account (`actorName` is its name), the citizen, or the system (SLA jobs, anonymized accounts). */
+  actorKind: 'STAFF' | 'CITIZEN' | 'SYSTEM';
+  actorName: string | null;
   visibleToCitizen: boolean;
   payload: ComplaintEventRecord['payload'];
   createdAt: Date;
@@ -33,6 +36,8 @@ export function staffDetailView(d: StaffComplaintDetail, now: Date): StaffCompla
       id: e.id,
       type: e.type,
       actorId: e.actorId,
+      actorKind: !e.actorId ? 'SYSTEM' : d.staffNames.has(e.actorId) ? 'STAFF' : 'CITIZEN',
+      actorName: e.actorId ? (d.staffNames.get(e.actorId) ?? null) : null,
       visibleToCitizen: e.visibleToCitizen,
       payload: e.payload,
       createdAt: e.createdAt,

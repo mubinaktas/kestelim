@@ -31,6 +31,8 @@ export const envSchema = z
         if (bad.length) ctx.addIssue({ code: 'custom', message: `not an IP, CIDR or loopback/linklocal/uniquelocal: ${bad.join(', ')}` });
         return list;
       }),
+    /** App integrity check on the OTP request: off | monitor (log only) | enforce (needs a verifier adapter, K-122). */
+    APP_INTEGRITY_MODE: z.enum(['off', 'monitor', 'enforce']).default('off'),
     /** Bearer token for GET /metrics (Prometheus). Unset = /metrics answers 404 (K-102). */
     METRICS_TOKEN: z
       .string()

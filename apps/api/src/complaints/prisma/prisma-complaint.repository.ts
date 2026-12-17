@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { STAFF_ROLES } from '../../authz/principal';
 import {
   CitizenContact,
   ComplaintPatch,
@@ -359,6 +360,15 @@ export class PrismaComplaintRepository extends ComplaintRepository {
     });
     // The phone column is nullable since account deletion frees the number (K-028); no phone, no contact.
     return user?.phoneE164 ? { fullName: user.fullName, phoneE164: user.phoneE164 } : null;
+  }
+
+  async staffNames(userIds: string[]): Promise<Map<string, string | null>> {
+    if (!userIds.length) return new Map();
+    const rows = await this.prisma.user.findMany({
+      where: { id: { in: userIds }, role: { in: [...STAFF_ROLES] } },
+      select: { id: true, fullName: true },
+    });
+    return new Map(rows.map((r) => [r.id, r.fullName]));
   }
 
   async unitExists(unitId: string): Promise<boolean> {

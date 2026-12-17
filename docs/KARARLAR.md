@@ -108,6 +108,7 @@
 | K-088 | 2026-12-17 | Kayıp / bulunan ilanları (moderasyon, fotoğraf, KVKK) | 🟡 |
 | K-089 | 2026-12-17 | Hemşehri Objektifi fotoğraf yarışması (gönderim, moderasyon, oylama, sonuç) | 🟡 |
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
+| K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1261,6 +1262,14 @@ Faz 4, CLAUDE.md §6.7 ("aile izniyle, belediye onayıyla; hassas içerik → mo
 - **Push yok:** vefat ilanı için bildirim gönderilmez (kullanıcı açar-bakar); hedefli duyuru ihtiyacı doğarsa belediye kararı.
 - **Saklama / KVKK:** ölmüş kişi KVKK kapsamında kişisel veri değildir ama aile bilgileri (taziye yeri, başvuru notu) hassastır. Süresi dolmuş/geri çekilmiş kayıtların ne kadar süre arşivde kalacağı belediye ile netleşecek (**Açık Soru**); şimdilik silinmez, herkese açık sorgulardan çıkar. Vatandaş verisi tutulmadığı için dışa aktarma/anonimleştirmeyi etkilemez.
 - **Kalan:** panel arayüzü (taslak formu, ikinci kişi onayı), mobil ekran, belediyenin ilan şablonu/üslup metni, saklama süresi kararı, belediye yazılı onayı.
+
+### K-122 — Panel için eksik uçlar ve OTP uygulama bütünlük jetonu 🟡
+Dal `feat/api-panel-gaps` (K-121 dalı üstünde). Uçlar: `docs/API.md` "Panel boşlukları".
+- **Birim ekibi:** `GET /admin/staff?unitId=` artık `UNIT_MANAGER`'a da açık, ama yalnızca **kendi birimi** ve **dar şekille** (`id, fullName, role, status`; e-posta, 2FA, kilit, diğer birimler yok). `unitId` zorunlu (400); başka birim 404 (IDOR politikası, varlık sızdırılmaz). Yalnızca birim rolleri listelenir (`STAFF`, `UNIT_MANAGER`, `LIBRARY_STAFF`), silinmişler hariç. `ADMIN`/`SUPER_ADMIN` eski tam şekli alır, `unitId` süzgeç olur. Hesap ayrıntısı/oluşturma/değiştirme yönetici işi kalır.
+- **Şikayet zaman çizelgesi:** personel görünümünde her olaya `actorKind` (`STAFF|CITIZEN|SYSTEM`) ve `actorName` (yalnızca panel hesapları için ad; vatandaş adı burada yok, o `citizen` alanında) eklendi. Vatandaşın kendi zaman çizelgesi değişmedi (personel adı görünmez).
+- **Uygulama bütünlük jetonu (mobil K-094):** `POST /auth/otp/request` isteğe bağlı `integrityToken` (≤16 KB) + `integrityPlatform` (`ANDROID|IOS`) kabul eder; nonce = E.164 telefonun SHA-256 (hex) özeti (jeton başka numara için yeniden kullanılamaz). `AppIntegrityVerifier` arayüzü arkasında doğrulanır; Google/Apple bağdaştırıcıları **yazılmadı** (Play Console/Apple hesapları gerekir, K-009), gönderilen `NoopAppIntegrityVerifier` hiçbir şeyi doğrulayamaz. `APP_INTEGRITY_MODE`: `off` (varsayılan, jeton yok sayılır), `monitor` (doğrula + logla, asla engelleme; telefon/jeton loglanmaz), `enforce` (yalnızca `VALID`, aksi 403 `APP_INTEGRITY_FAILED`; gerçek doğrulayıcı yoksa **uygulama başlamaz**, böylece eksik adaptör herkesi kilitleyemez). Doğrulama SMS'ten ve hız sınırı sayaçlarından önce yapılır.
+- **Düzeltme (K-088/K-089):** `community-media-scan` işi fabrika sağlayıcı olarak kaydedilmişti; yaşam döngüsü kancası güvenilir olmasın diye sınıf sağlayıcıya çevrildi ve üç işin (tarama, kayıp/bulunan, yarışma) kayıtlı olduğu test edildi. Bu düzeltme yalnızca bu dalda; K-088 dalı tek başına birleşirse tarama işi o dalda kayıt olmayabilir — dalları sırayla birleştirin.
+- **Kalan:** gerçek Play Integrity / App Attest bağdaştırıcıları ve sunucu tarafı nonce yenileme; panel arayüzünde birim ekibi ekranı.
 
 ### K-077 — Panel: şikayet araçları (vatandaş adına kayıt, fotoğraf, rapor, şablon) ✅
 `/complaints/new`, `/complaints/reports` (STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN), `/complaints/templates` (müdür ve üstü). K-044…K-048 uçları.

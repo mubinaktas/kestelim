@@ -941,11 +941,23 @@
     },
     "/api/v1/admin/staff": {
       "get": {
+        "description": "ADMIN/SUPER_ADMIN: tüm hesaplar (`unitId` süzgeç), `StaffAccountDto[]`. UNIT_MANAGER: `unitId` zorunlu (yoksa 400) ve yalnızca kendi birimi (başka birim 404); yalnızca birim rolleri (STAFF, UNIT_MANAGER, LIBRARY_STAFF) ve yalnızca `UnitTeamMemberDto[]` alanları (e-posta, 2FA, kilit, diğer birimler yok).",
         "operationId": "StaffAdminController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "unitId",
+            "required": false,
+            "in": "query",
+            "description": "Birim müdürü için zorunlu ve yalnızca kendi birimi; yöneticiler için süzgeç",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "ADMIN/SUPER_ADMIN şekli. UNIT_MANAGER yanıtı `UnitTeamMemberDto[]` (id, fullName, role, status).",
             "content": {
               "application/json": {
                 "schema": {
@@ -967,8 +979,12 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "bearer": []
           }
         ],
+        "summary": "Panel hesapları (yönetici) · kendi biriminin ekibi (birim müdürü)",
         "tags": [
           "admin-staff"
         ]
@@ -11335,6 +11351,19 @@
             "type": "string",
             "example": "0532 123 45 67",
             "description": "Turkish mobile number in any common format"
+          },
+          "integrityToken": {
+            "type": "string",
+            "description": "Uygulama bütünlük kanıtı (Android: Play Integrity jetonu, iOS: App Attest kanıtı). nonce = telefon numarasının E.164 halinin SHA-256 (hex) özeti. Sunucuda APP_INTEGRITY_MODE=off iken yok sayılır, monitor iken yalnızca ölçülür, enforce iken zorunludur (403 APP_INTEGRITY_FAILED).",
+            "maxLength": 16384
+          },
+          "integrityPlatform": {
+            "type": "string",
+            "enum": [
+              "ANDROID",
+              "IOS"
+            ],
+            "description": "integrityToken ile birlikte gönderilir"
           }
         },
         "required": [
@@ -11983,6 +12012,40 @@
         },
         "required": [
           "recoveryCodes"
+        ]
+      },
+      "UnitTeamMemberDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "STAFF",
+              "UNIT_MANAGER",
+              "LIBRARY_STAFF"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "SUSPENDED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "role",
+          "status"
         ]
       },
       "StaffAccountDto": {

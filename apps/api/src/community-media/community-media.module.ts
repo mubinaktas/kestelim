@@ -1,4 +1,4 @@
-import { Injectable, Module, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Module, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AlertNotifier, LogAlertNotifier } from '../common/alert-notifier';
 import { Clock, SystemClock } from '../common/clock';
@@ -17,7 +17,7 @@ const COMMUNITY_MEDIA_PROCESSOR = Symbol('COMMUNITY_MEDIA_PROCESSOR');
 class CommunityMediaJobs implements OnModuleInit {
   constructor(
     private readonly registry: JobRegistry,
-    private readonly processor: MediaProcessingService,
+    @Inject(COMMUNITY_MEDIA_PROCESSOR) private readonly processor: MediaProcessingService,
   ) {}
 
   onModuleInit(): void {
@@ -51,11 +51,7 @@ class CommunityMediaJobs implements OnModuleInit {
       useFactory: (repo: CommunityMediaScanRepository, storage: ObjectStorage, scanner: VirusScanner, alerts: AlertNotifier, clock: Clock) =>
         new MediaProcessingService(repo, storage, scanner, alerts, clock),
     },
-    {
-      provide: CommunityMediaJobs,
-      inject: [JobRegistry, COMMUNITY_MEDIA_PROCESSOR],
-      useFactory: (registry: JobRegistry, processor: MediaProcessingService) => new CommunityMediaJobs(registry, processor),
-    },
+    CommunityMediaJobs,
   ],
   exports: [CommunityMediaService],
 })

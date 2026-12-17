@@ -8,6 +8,21 @@ export class RequestOtpDto {
   @IsString()
   @MaxLength(32)
   phone!: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Uygulama bütünlük kanıtı (Android: Play Integrity jetonu, iOS: App Attest kanıtı). nonce = telefon numarasının E.164 halinin SHA-256 (hex) özeti. Sunucuda APP_INTEGRITY_MODE=off iken yok sayılır, monitor iken yalnızca ölçülür, enforce iken zorunludur (403 APP_INTEGRITY_FAILED).',
+    maxLength: 16384,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16384)
+  integrityToken?: string;
+
+  @ApiPropertyOptional({ enum: ['ANDROID', 'IOS'], description: 'integrityToken ile birlikte gönderilir' })
+  @IsOptional()
+  @IsIn(['ANDROID', 'IOS'])
+  integrityPlatform?: 'ANDROID' | 'IOS';
 }
 
 export class RequestOtpResponseDto {

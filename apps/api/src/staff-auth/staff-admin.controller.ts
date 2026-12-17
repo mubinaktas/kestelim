@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
-import { ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags, ApiExtraModels } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsEmail, IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, Length, Max, MaxLength, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 import type { Request } from 'express';
@@ -7,7 +7,8 @@ import type { Role } from '../auth/auth.types';
 import { CurrentPrincipal, StaffAuth } from '../authz/auth.decorators';
 import { Principal, STAFF_ROLES } from '../authz/principal';
 import { StaffAdminService } from './staff-admin.service';
-import { AuditLogPageDto, CreatedStaffAccountDto, StaffAccountDto, TemporaryPasswordDto } from './staff-admin.views';
+import { ApiError } from '../common/api-error';
+import { AuditLogPageDto, CreatedStaffAccountDto, StaffAccountDto, TemporaryPasswordDto, UnitTeamMemberDto } from './staff-admin.views';
 
 class CreateStaffDto {
   @ApiProperty() @IsEmail() @MaxLength(254) email!: string;
@@ -21,6 +22,13 @@ class UpdateStaffDto {
   @ApiPropertyOptional({ enum: STAFF_ROLES }) @IsOptional() @IsIn(STAFF_ROLES as Role[]) role?: Role;
   @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() @ArrayMaxSize(50) @IsUUID('all', { each: true }) unitIds?: string[];
   @ApiPropertyOptional({ enum: ['ACTIVE', 'SUSPENDED'] }) @IsOptional() @IsIn(['ACTIVE', 'SUSPENDED']) status?: 'ACTIVE' | 'SUSPENDED';
+}
+
+class StaffListQueryDto {
+  @ApiPropertyOptional({ format: 'uuid', description: 'Birim müdürü için zorunlu ve yalnızca kendi birimi; yöneticiler için süzgeç' })
+  @IsOptional()
+  @IsUUID()
+  unitId?: string;
 }
 
 class AuditQueryDto {
@@ -42,15 +50,26 @@ function meta(req: Request) {
 
 /** Panel user & role management and the audit trail (CLAUDE.md §8.1). */
 @ApiTags('admin-staff')
+@ApiExtraModels(UnitTeamMemberDto)
 @Controller('admin')
 @StaffAuth(ADMINS)
 export class StaffAdminController {
   constructor(private readonly staff: StaffAdminService) {}
 
   @Get('staff')
-  @ApiOkResponse({ type: [StaffAccountDto] })
-  list() {
-    return this.staff.list();
+  @StaffAuth(['UNIT_MANAGER', ...ADMINS])
+  @ApiOperation({
+    summary: 'Panel hesapları (yönetici) · kendi biriminin ekibi (birim müdürü)',
+    description:
+      'ADMIN/SUPER_ADMIN: tüm hesaplar (`unitId` süzgeç), `StaffAccountDto[]`. UNIT_MANAGER: `unitId` zorunlu (yoksa 400) ve yalnızca kendi birimi (başka birim 404); yalnızca birim rolleri (STAFF, UNIT_MANAGER, LIBRARY_STAFF) ve yalnızca `UnitTeamMemberDto[]` alanları (e-posta, 2FA, kilit, diğer birimler yok).',
+  })
+  @ApiOkResponse({ type: [StaffAccountDto], description: 'ADMIN/SUPER_ADMIN şekli. UNIT_MANAGER yanıtı `UnitTeamMemberDto[]` (id, fullName, role, status).' })
+  list(@CurrentPrincipal() p: Principal, @Query() q: StaffListQueryDto) {
+    if (p.role === 'UNIT_MANAGER') {
+      if (!q.unitId) throw new ApiError('VALIDATION_FAILED', HttpStatus.BAD_REQUEST, { fields: ['unitId'] });
+      return this.staff.unitTeam(p, q.unitId);
+    }
+    return this.staff.list(q.unitId);
   }
 
   @Post('staff')

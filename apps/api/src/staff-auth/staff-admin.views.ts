@@ -15,6 +15,14 @@ export class StaffAccountDto {
   @ApiProperty({ nullable: true, type: String, format: 'date-time' }) lastLoginAt!: string | null;
 }
 
+/** What a unit manager sees of their own team (GET /admin/staff?unitId=…, K-122). */
+export class UnitTeamMemberDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty({ nullable: true, type: String }) fullName!: string | null;
+  @ApiProperty({ enum: ['STAFF', 'UNIT_MANAGER', 'LIBRARY_STAFF'] }) role!: string;
+  @ApiProperty({ enum: ['ACTIVE', 'SUSPENDED'] }) status!: string;
+}
+
 export class CreatedStaffAccountDto extends StaffAccountDto {
   @ApiProperty({ description: 'Shown once; must be changed at first sign-in' }) temporaryPassword!: string;
 }

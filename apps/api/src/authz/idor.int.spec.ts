@@ -227,7 +227,11 @@ describeDb('IDOR sweep on real PostgreSQL', () => {
     it('only admins manage staff; a unit manager cannot promote anyone or read the audit log', async () => {
       const managerA = await staff('UNIT_MANAGER', [unitA]);
       const staffA = await staff('STAFF', [unitA]);
-      await http().get(api('/admin/staff')).set(managerA.auth).expect(403);
+      // K-122: a manager may list only their own unit's team (narrow shape); everything else stays admin-only.
+      await http().get(api('/admin/staff')).set(managerA.auth).expect(400);
+      await http().get(api(`/admin/staff?unitId=${unitB}`)).set(managerA.auth).expect(404);
+      await http().get(api(`/admin/staff?unitId=${unitA}`)).set(managerA.auth).expect(200);
+      await http().get(api(`/admin/staff/${staffA.userId}`)).set(managerA.auth).expect(403);
       await http().patch(api(`/admin/staff/${staffA.userId}`)).set(managerA.auth).send({ role: 'ADMIN' }).expect(403);
       await http().get(api('/admin/audit-logs')).set(managerA.auth).expect(403);
       expect((await db.prisma.user.findUniqueOrThrow({ where: { id: staffA.userId } })).role).toBe('STAFF');
