@@ -108,6 +108,7 @@
 | K-136 | 2026-12-17 | Mobil nöbetçi eczane "Bana en yakın": tek seferlik konum, nöbette olanlar önce, grupta mesafeye göre | 🟡 |
 | K-135 | 2026-12-17 | Mobil çok dilli altyapı: Compose kaynakları + uygulama içi dil seçimi, varsayılan Türkçe, EN iskeleti, çeviri tutarlılık testi | 🟡 |
 | K-134 | 2026-12-17 | Mobil kayıp/bulunan ilanları: liste + ayrıntı + ilan ver (≤3 fotoğraf, Idempotency-Key) + İlanlarım; telefon yalnız istenince ve girişle | 🟡 |
+| K-151 | 2026-12-17 | Faz 4 ekranlarında çevrimdışı / hata / boş durumları gözden geçirildi; her biri için UI testi | 🟡 |
 | K-133 | 2026-12-17 | Mobil anketler: Mahallem süzgeci, telefonda oy pusulası denetimi, sunucu hata kodları metne, sonuçlar yalnız kapanınca | 🟡 |
 | K-132 | 2026-12-17 | Mobil kesintiler: Mahallem + ilçe geneli (anahtarla tümü), durum telefonda, ana sayfada süren ve bugün başlayacak kesintiler | 🟡 |
 | K-131 | 2026-12-17 | Mobil "Mahallem" + çöp toplama günleri: mahalle telefonda (ilk seferde profilden), 14 gün, mahalle başına çevrimdışı kopya | 🟡 |
@@ -1355,6 +1356,19 @@ CLAUDE.md §6.7, §9; API K-088 (`feat/faz4-lost-found`). Dal `feat/mobile-lost-
   yayımlanacak".
 - **İlanlarım:** durum (İncelemede / Yayında / Yayımlanmadı + neden / Kapandı), yayında kalma süresi; "Eşyaya kavuştum" ve "İlanı geri çek"
   **onay sorusuyla** (fotoğraf ve telefon silinir, geri alınamaz; §9).
+
+### K-151 — Faz 4 ekranlarında çevrimdışı, hata ve boş durumlar 🟡
+CLAUDE.md §9 ("çıkmaz sokak yok", çevrimdışı), §14. Dal `feat/mobile-states-review`.
+- **Gözden geçirme sonucu:** önemli yerler, çöp günleri, kesintiler, anketler, kayıp/bulunan ve etkinlikler listeleri üç durumu da
+  ayırıyor: (1) ağ yok ve kopya yok → hata ekranı, "Tekrar dene" + "Telefonla ulaşın"; (2) kayıtlı kopya var → kopya + "İnternet
+  bağlantısı yok" bandı (ne zaman kaydedildiği yazılı); (3) sunucu boş döndü → hata değil, düz bir cümle. Ayrıntı ekranları da ağ
+  yoksa listedeki kopyaya düşüyor (K-130…K-134). Kod değişikliği gerekmedi.
+- **Test** (`Faz4StatesTest`): 6 ekran × 3 durum × %100/%200 yazı; her durumda beklenen metin/düğme ve erişilebilirlik denetimi (K-095).
+- Bilinen küçük eksik: anket ayrıntısında **sonuçlar bölümü** yüklenemezse yalnızca "Tekrar dene" var (ekranın kendisi hata verirse
+  "Telefonla ulaşın" da var). Sonuçlar bilgi amaçlı olduğundan bırakıldı.
+- Boş durum ekranları bilinçli olarak eylem düğmesi göstermez (ör. "Şu an bildirilmiş bir kesinti yok"); ilan ve şikayette "yeni" düğmesi
+  zaten ekranın üstündedir.
+- `A11yHost` dili Türkçeye sabitler (K-137 ile aynı değişiklik; testler Türkçe metin arıyor).
 
 ### K-135 — Mobil çok dilli altyapı 🟡
 CLAUDE.md §9 ("Çok dilli"), §13 Faz 4. Dal `feat/mobile-i18n` (`feat/mobile-lost-found` üstünde).
