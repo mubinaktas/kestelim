@@ -91,7 +91,7 @@ export class SubmitEntryDto {
   rightsConsent!: boolean;
 }
 
-export class VoteDto {
+export class ContestVoteDto {
   @ApiProperty({ format: 'uuid' }) @IsUUID() entryId!: string;
 }
 
@@ -168,7 +168,7 @@ export class ContestResultsDto {
   @ApiProperty({ type: [RankedEntryDto] }) ranking!: RankedEntryDto[];
 }
 
-export class MyVoteDto {
+export class MyContestVoteDto {
   @ApiProperty({ format: 'uuid' }) contestId!: string;
   @ApiProperty({ format: 'uuid' }) entryId!: string;
   @ApiProperty() votedAt!: Date;
