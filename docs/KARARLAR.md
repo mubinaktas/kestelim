@@ -110,6 +110,7 @@
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
+| K-134 | 2026-12-17 | Mobil kayıp/bulunan ilanları: liste + ayrıntı + ilan ver (≤3 fotoğraf, Idempotency-Key) + İlanlarım; telefon yalnız istenince ve girişle | 🟡 |
 | K-133 | 2026-12-17 | Mobil anketler: Mahallem süzgeci, telefonda oy pusulası denetimi, sunucu hata kodları metne, sonuçlar yalnız kapanınca | 🟡 |
 | K-132 | 2026-12-17 | Mobil kesintiler: Mahallem + ilçe geneli (anahtarla tümü), durum telefonda, ana sayfada süren ve bugün başlayacak kesintiler | 🟡 |
 | K-131 | 2026-12-17 | Mobil "Mahallem" + çöp toplama günleri: mahalle telefonda (ilk seferde profilden), 14 gün, mahalle başına çevrimdışı kopya | 🟡 |
@@ -1390,4 +1391,22 @@ CLAUDE.md §6.7, §17 ("Anket → karar"); API K-087 (`feat/faz4-surveys`). Dal 
   başına tek oy kuralı sunucuda benzersiz kısıtla korunuyor.
 - **Sonuçlar** yalnızca anket kapanınca ve belediye yayımlamayı seçtiyse (`resultsAvailable`); oy sayısı + yüzde (bir ondalık, Türkçe
   virgül), çubuk ekran okuyucudan gizli (metin aynı bilgiyi verir). Oylama sürerken sonuç gösterilmez (sürü etkisi olmasın).
+
+### K-134 — Mobil kayıp ve bulunan eşyalar 🟡
+CLAUDE.md §6.7, §9; API K-088 (`feat/faz4-lost-found`). Dal `feat/mobile-lost-found` (`feat/mobile-surveys` üstünde).
+- **Liste** (Tümü / Kayıp / Bulundu), yeniden eskiye, 20'şer sayfa; ilk sayfa süzgeç başına çevrimdışı saklanır, sonraki sayfalar ağ ister.
+  Listede telefon yoktur (API de vermez).
+- **Ayrıntı:** açıklama, yer tarifi, mahalle, fotoğraflar. Fotoğraflar **uygulama içinde gösterilmiyor**: projede görsel yükleme kütüphanesi
+  (Coil 3) henüz yok; kısa ömürlü bağlantı "Fotoğraf N'i aç" ile tarayıcıda açılır. Coil eklenince küçük resim + tam ekran (kalan iş).
+  İlan sahibinin telefonu **yalnızca "telefonu göster" ile ve girişliyse** istenir (`/contact`); güvenlik notu (kalabalık yerde buluşun,
+  ön ödeme yok) gösterilir.
+- **İlan ver** giriş ister. Alanlar ve sınırlar API ile aynı: tür + kategori zorunlu, başlık 3–80, açıklama 10–1000, tarih bugün…60 gün önce
+  (yalnız bu günler seçilebilir), yer tarifi ≤120 ("açık ev adresi yazmayın"), telefon isteğe bağlı ve Türk cep numarası olarak +90'lı biçime
+  çevrilir. En çok **3 fotoğraf**, şikayetteki seçici/küçültme/EXIF silme hattıyla (K-068). Fotoğraflar çevrimdışı kuyruğa alınmaz:
+  ilan acil değil ve kişisel fotoğrafı telefonda bekletmemek için gönderim başarısızsa ekranda kalır, kullanıcı yeniden dener.
+- **Idempotency-Key** ilk gönderimde üretilir ve kabul edilene kadar her denemede aynıdır (çift ilan yok). Sunucu yanıtları metne:
+  `LOST_FOUND_LIMIT` (5 açık ilan), `LOST_FOUND_DATE_INVALID`, `MEDIA_TYPE_UNSUPPORTED`; inceleme gerekirse "belediye inceledikten sonra
+  yayımlanacak".
+- **İlanlarım:** durum (İncelemede / Yayında / Yayımlanmadı + neden / Kapandı), yayında kalma süresi; "Eşyaya kavuştum" ve "İlanı geri çek"
+  **onay sorusuyla** (fotoğraf ve telefon silinir, geri alınamaz; §9).
 

@@ -39,6 +39,11 @@ import app.kestelim.feature.survey.SurveyDetailScreen
 import app.kestelim.feature.survey.SurveyDetailViewModel
 import app.kestelim.feature.survey.SurveysScreen
 import app.kestelim.feature.survey.SurveysViewModel
+import app.kestelim.feature.lostfound.FakeLostFoundRepository
+import app.kestelim.feature.lostfound.LostFoundFormScreen
+import app.kestelim.feature.lostfound.LostFoundFormViewModel
+import app.kestelim.feature.lostfound.LostFoundListScreen
+import app.kestelim.feature.lostfound.LostFoundListViewModel
 import app.kestelim.feature.services.ServicesScreen
 import app.kestelim.feature.waste.FakeWasteRepository
 import app.kestelim.feature.waste.NEIGHBORHOODS
@@ -192,6 +197,31 @@ class ScreensA11yTest {
         val vm = SurveyDetailViewModel(repo, SecureTokenStore(InMemoryKeyValueStore()), "s1", clock)
         setContent { A11yHost(scale) { SurveyDetailScreen(vm, onLogin = {}, onBack = {}, onCallAlternative = {}) } }
         waitForIdle()
+        assertAccessible(density)
+    }
+
+    @Test
+    fun lostFoundListAndDetail() = scales { scale ->
+        val clock = FakeClock(instant("2026-12-09T08:00:00Z"))
+        setContent {
+            A11yHost(scale) {
+                LostFoundListScreen(LostFoundListViewModel(FakeLostFoundRepository(), clock), onOpen = {}, onNew = {}, onMine = {}, onBack = {}, onCallAlternative = {})
+            }
+        }
+        waitForIdle()
+        assertTrue(clickableCount() >= 6)
+        assertAccessible(density)
+    }
+
+    @Test
+    fun lostFoundFormWhenLoggedIn() = scales { scale ->
+        val clock = FakeClock(instant("2026-12-09T08:00:00Z"))
+        val tokens = SecureTokenStore(InMemoryKeyValueStore())
+        kotlinx.coroutines.runBlocking { tokens.save(StoredTokens("a", "r")) }
+        val vm = LostFoundFormViewModel(FakeLostFoundRepository(), tokens, { CachedResult(NEIGHBORHOODS, null, null) }, null, clock) { "k" }
+        setContent { A11yHost(scale) { LostFoundFormScreen(vm, onLogin = {}, onDone = {}, onBack = {}) } }
+        waitForIdle()
+        assertTrue(clickableCount() >= 10)
         assertAccessible(density)
     }
 

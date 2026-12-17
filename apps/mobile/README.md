@@ -97,6 +97,7 @@ Ana sayfadaki "Kütüphane şu an" kartı `GET /library/units/{id}/occupancy` il
 | Harita ve önemli yerler (K-130) | `GET /poi` (eczane + pazar katmanlarıyla), `GET /poi/{id}` | son kopya; süzgeç telefonda |
 | Kesintiler (K-132) | `GET /outages?neighborhoodId=`, `GET /outages/{id}`; ana sayfa "Kesinti var" kartı | mahalle başına son kopya; durum telefonda yeniden hesaplanır |
 | Anketler (K-133) | `GET /surveys?neighborhoodId=`, `/surveys/{id}`, `/surveys/{id}/results`, `POST /surveys/{id}/votes`, `GET /me/survey-votes` | liste son kopya; oy vermek ağ ister |
+| Kayıp ve bulunan eşyalar (K-134) | `GET /lost-found`, `/lost-found/{id}`, `/lost-found/{id}/contact`, `POST /lost-found` (Idempotency-Key, ≤3 fotoğraf), `GET /me/lost-found`, `POST /lost-found/{id}/close` | ilk sayfa son kopya; ilan vermek ağ ister |
 | Çöp toplama günleri (K-131) | `GET /waste-collection?neighborhoodId=&from=&to=` (14 gün) | mahalle başına son kopya; geçmiş günler düşer |
 
 **Bana en yakın (K-130):** konum yalnızca düğmeye basınca, bir kez alınır; sıralama telefonda yapılır, konum gönderilmez.
