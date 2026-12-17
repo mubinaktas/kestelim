@@ -102,6 +102,7 @@
 | K-078 | 2026-12-17 | Panel kütüphane görevlisi: günün listesi + kapıda karekod/kod girişi, toplu masa ekleme, pasife alma, kurallar + sınav dönemleri | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
+| K-153 | 2026-12-17 | Mobil performans: soğuk açılış/bellek ölçüm betiği (adb), önerilen hedefler, koddan görülen riskler (`docs/PERFORMANS.md`) | 🟡 |
 | K-083 | 2026-12-11 | Etkinlikler API'si | 🟡 |
 | K-084 | 2026-12-17 | Harita ve önemli yerler (POI) | 🟡 |
 | K-085 | 2026-12-17 | Çöp toplama ve temizlik günleri | 🟡 |
@@ -1381,6 +1382,15 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
   anahtarı; derlemeye bağlanması kullanıcı onaylı ayrı PR.
 - Mağaza metinleri, Veri güvenliği / App Privacy taslakları koddaki gerçek veri akışına göre yazıldı (analitik yok, konum yalnızca şikayette,
   fotoğrafta EXIF silinir). Crashlytics eklenince form güncellenmeli.
+
+### K-153 — Mobil performans: ölçüm yöntemi ve hedefler 🟡
+CLAUDE.md §9, §11, §14. Dal `feat/mobile-perf-notes`.
+- `apps/mobile/scripts/measure-startup.sh`: yalnızca `adb`; N kez soğuk açılış (`am start -W`, `TotalTime`), ilk tur hariç ortanca/min/maks,
+  açılıştan sonra toplam PSS ve kurulu APK boyutu. Varsayılan paket `app.kestelim.debug`; release'e yakın sayı için `installStaging`.
+- `docs/PERFORMANS.md`: önerilen hedefler (2 GB RAM'li eski Android'de soğuk açılış ≤ 2,5 sn, PSS ≤ 150 MB…), iOS için Instruments yolu,
+  koddan görülen riskler (onCreate'te tüm kabın kurulması ve Keystore, temel profil yok, `reportFullyDrawn` yok, ayar deposunda JSON önbellek)
+  ve sonuç tablosu. **Hiçbir sayı ölçülmedi** (cihaz/emülatör yok); iyileştirmeler ölçümden sonra, ayrı kararla.
+- Temel profil (`androidx.profileinstaller` + Macrobenchmark) yeni bağımlılık ve cihaz gerektirdiği için eklenmedi; ölçüm yavaşsa ilk adım.
 
 ### K-130 — Mobil harita ve önemli yerler 🟡
 CLAUDE.md §6.7, §9, §10.1; API K-084 (`feat/faz4-poi`). Dal `feat/mobile-poi`.
