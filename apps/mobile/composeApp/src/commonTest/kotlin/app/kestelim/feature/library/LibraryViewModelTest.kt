@@ -37,7 +37,7 @@ private fun reservation(id: String = "r1", status: String = "BOOKED") = LibraryR
     ReservationResourceDto("d1", "[ÖRNEK] Masa 1", type = "DESK"), createdAt = "2026-12-08T07:00:00.000Z",
 )
 
-private class FakeLibraryRepository : LibraryRepository {
+internal class FakeLibraryRepository : LibraryRepository {
     var free = mutableMapOf("1" to true, "2" to false)
     val windows = mutableListOf<Triple<String, Int, Int>>()
     val reservations = mutableListOf<Pair<ReserveBody, String>>()
