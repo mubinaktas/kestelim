@@ -17,6 +17,9 @@ interface Biz {
   checkedOn: string;
 }
 
+// Several requests per test; leave room when the whole suite runs in parallel.
+jest.setTimeout(30_000);
+
 describeDb('Business directory on real PostgreSQL (source rules, visibility, audit)', () => {
   let db: TestDatabase;
   let t: TestApp;

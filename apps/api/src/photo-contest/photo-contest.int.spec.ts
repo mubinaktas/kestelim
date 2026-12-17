@@ -23,6 +23,9 @@ interface Entry {
   photo: unknown;
 }
 
+// Several requests per test; leave room when the whole suite runs in parallel.
+jest.setTimeout(30_000);
+
 describeDb('Photo contest on real PostgreSQL (rights, moderation, one vote, results)', () => {
   let db: TestDatabase;
   let t: TestApp;
