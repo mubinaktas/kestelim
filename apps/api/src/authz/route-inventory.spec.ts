@@ -74,6 +74,9 @@ const PUBLIC_ROUTES = [
   'GET /directory/categories',
   'GET /directory/businesses',
   'GET /directory/businesses/:id',
+  // Obituary notices (K-121): guest-readable, but the list is empty and the detail 404 unless the municipality's approval switched the feature on.
+  'GET /obituaries',
+  'GET /obituaries/:id',
   'GET /complaint-categories',
   'GET /units',
   'GET /units/:id/services',

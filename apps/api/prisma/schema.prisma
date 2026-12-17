@@ -1691,3 +1691,43 @@ model Business {
   @@index([neighborhoodId])
   @@map("businesses")
 }
+
+// ───────────────────────────── Obituary notices infrastructure (CLAUDE.md §6.7, docs/KARARLAR.md K-121) ─────────────────────────────
+
+enum ObituaryStatus {
+  DRAFT
+  PUBLISHED
+  WITHDRAWN
+}
+
+/// Sensitive content: staff-entered only, on the family's request; the public side is off until the municipality
+/// approves in writing (feature flag `obituaries`, K-121). A notice is published by someone other than its author.
+model ObituaryNotice {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  deceasedName      String         @map("deceased_name")
+  /// Birth year as printed in the notice; optional.
+  birthYear         Int?           @map("birth_year") @db.SmallInt
+  neighborhoodId    String?        @map("neighborhood_id") @db.Uuid
+  /// Short text chosen by the family (e.g. "Allah rahmet eylesin."), no contact details.
+  message           String?
+  funeralAt         DateTime?      @map("funeral_at") @db.Timestamptz(3)
+  funeralPlace      String?        @map("funeral_place")
+  burialPlace       String?        @map("burial_place")
+  condolencePlace   String?        @map("condolence_place")
+  /// Written family request (application no / minute number) — required before anything is published.
+  familyConsentNote String         @map("family_consent_note")
+  familyConsentOn   DateTime       @map("family_consent_on") @db.Date
+  status            ObituaryStatus @default(DRAFT)
+  publishedAt       DateTime?      @map("published_at") @db.Timestamptz(3)
+  expiresAt         DateTime?      @map("expires_at") @db.Timestamptz(3)
+  publishedById     String?        @map("published_by_id") @db.Uuid
+  withdrawnAt       DateTime?      @map("withdrawn_at") @db.Timestamptz(3)
+  withdrawReason    String?        @map("withdraw_reason")
+  createdById       String         @map("created_by_id") @db.Uuid
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt         DateTime?      @map("deleted_at") @db.Timestamptz(3)
+
+  @@index([status, expiresAt])
+  @@map("obituary_notices")
+}

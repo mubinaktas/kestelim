@@ -10738,6 +10738,439 @@
           "admin-directory"
         ]
       }
+    },
+    "/api/v1/obituaries": {
+      "get": {
+        "description": "Özellik kapalıysa `{ enabled: false, items: [] }`. İlan en çok 14 gün, cenazeden 3 gün sonra kendiliğinden kalkar.",
+        "operationId": "ObituariesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObituaryListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Yayındaki vefat ilanları",
+        "tags": [
+          "obituaries"
+        ]
+      }
+    },
+    "/api/v1/obituaries/{id}": {
+      "get": {
+        "operationId": "ObituariesController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObituaryDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "obituaries"
+        ]
+      }
+    },
+    "/api/v1/admin/obituaries/feature": {
+      "get": {
+        "operationId": "AdminObituariesController_feature",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-obituaries"
+        ]
+      },
+      "put": {
+        "operationId": "AdminObituariesController_setFeature",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeatureInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Özelliği aç/kapat (yalnızca ADMIN). Açarken belediyenin yazılı onay bilgisi (`approvalNote`) zorunlu",
+        "tags": [
+          "admin-obituaries"
+        ]
+      }
+    },
+    "/api/v1/admin/obituaries": {
+      "get": {
+        "operationId": "AdminObituariesController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PUBLISHED",
+                "WITHDRAWN"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminObituaryDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-obituaries"
+        ]
+      },
+      "post": {
+        "operationId": "AdminObituariesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObituaryInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminObituaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Taslak hazırla (ailenin yazılı talebi zorunlu). Özellik kapalıyken de taslak hazırlanabilir",
+        "tags": [
+          "admin-obituaries"
+        ]
+      }
+    },
+    "/api/v1/admin/obituaries/{id}": {
+      "get": {
+        "operationId": "AdminObituariesController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminObituaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-obituaries"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminObituariesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObituaryPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminObituaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-obituaries"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminObituariesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yalnızca taslak",
+        "tags": [
+          "admin-obituaries"
+        ]
+      }
+    },
+    "/api/v1/admin/obituaries/{id}/publish": {
+      "post": {
+        "operationId": "AdminObituariesController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminObituaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yayınla (ADMIN; taslağı hazırlayan kişi kendi ilanını yayınlayamaz; özellik açık olmalı)",
+        "tags": [
+          "admin-obituaries"
+        ]
+      }
+    },
+    "/api/v1/admin/obituaries/{id}/withdraw": {
+      "post": {
+        "operationId": "AdminObituariesController_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminObituaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yayındaki ilanı hemen geri çek (aile talebi ya da hata); CDN önbelleği en çok 30 sn",
+        "tags": [
+          "admin-obituaries"
+        ]
+      }
     }
   },
   "info": {
@@ -19756,6 +20189,349 @@
             "type": "boolean"
           }
         }
+      },
+      "ObituaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deceasedName": {
+            "type": "string"
+          },
+          "birthYear": {
+            "type": "number",
+            "nullable": true
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "neighborhoodName": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "funeralAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "funeralPlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "burialPlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "condolencePlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "deceasedName",
+          "birthYear",
+          "neighborhoodId",
+          "neighborhoodName",
+          "message",
+          "funeralAt",
+          "funeralPlace",
+          "burialPlace",
+          "condolencePlace",
+          "publishedAt"
+        ]
+      },
+      "ObituaryListDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "false: özellik kapalı (belediye onayı yok); uygulama menüyü göstermez"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObituaryDto"
+            }
+          }
+        },
+        "required": [
+          "enabled",
+          "items"
+        ]
+      },
+      "FeatureDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "approvalNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "changedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "enabled",
+          "approvalNote",
+          "changedAt"
+        ]
+      },
+      "FeatureInputDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "approvalNote": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "description": "Açarken zorunlu: belediyenin yazılı onayının sayısı/tarihi"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "AdminObituaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deceasedName": {
+            "type": "string"
+          },
+          "birthYear": {
+            "type": "number",
+            "nullable": true
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "neighborhoodName": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "funeralAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "funeralPlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "burialPlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "condolencePlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "WITHDRAWN"
+            ]
+          },
+          "familyConsentNote": {
+            "type": "string"
+          },
+          "familyConsentOn": {
+            "type": "string",
+            "example": "2026-12-17"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdById": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "publishedById": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "withdrawnAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "withdrawReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "deceasedName",
+          "birthYear",
+          "neighborhoodId",
+          "neighborhoodName",
+          "message",
+          "funeralAt",
+          "funeralPlace",
+          "burialPlace",
+          "condolencePlace",
+          "publishedAt",
+          "status",
+          "familyConsentNote",
+          "familyConsentOn",
+          "expiresAt",
+          "createdById",
+          "publishedById",
+          "withdrawnAt",
+          "withdrawReason",
+          "createdAt"
+        ]
+      },
+      "ObituaryInputDto": {
+        "type": "object",
+        "properties": {
+          "deceasedName": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100
+          },
+          "birthYear": {
+            "type": "object"
+          },
+          "neighborhoodId": {
+            "type": "object",
+            "format": "uuid"
+          },
+          "message": {
+            "type": "object",
+            "maxLength": 300,
+            "description": "Ailenin seçtiği kısa metin; iletişim bilgisi içeremez"
+          },
+          "funeralAt": {
+            "type": "object",
+            "format": "date-time",
+            "description": "Cenaze namazı zamanı"
+          },
+          "funeralPlace": {
+            "type": "object",
+            "maxLength": 150,
+            "example": "Kestel Merkez Camii"
+          },
+          "burialPlace": {
+            "type": "object",
+            "maxLength": 150
+          },
+          "condolencePlace": {
+            "type": "object",
+            "maxLength": 150,
+            "description": "Taziye yeri; ev adresi yerine genel bir yer önerilir"
+          },
+          "familyConsentNote": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "description": "Ailenin yazılı talebi: başvuru/tutanak numarası"
+          },
+          "familyConsentOn": {
+            "type": "string",
+            "example": "2026-12-17",
+            "description": "Talebin tarihi (bugünden ileri olamaz)"
+          }
+        },
+        "required": [
+          "deceasedName",
+          "familyConsentNote",
+          "familyConsentOn"
+        ]
+      },
+      "ObituaryPatchDto": {
+        "type": "object",
+        "properties": {
+          "deceasedName": {
+            "type": "string"
+          },
+          "birthYear": {
+            "type": "object"
+          },
+          "neighborhoodId": {
+            "type": "object"
+          },
+          "message": {
+            "type": "object"
+          },
+          "funeralAt": {
+            "type": "object"
+          },
+          "funeralPlace": {
+            "type": "object"
+          },
+          "burialPlace": {
+            "type": "object"
+          },
+          "condolencePlace": {
+            "type": "object"
+          },
+          "familyConsentNote": {
+            "type": "string"
+          },
+          "familyConsentOn": {
+            "type": "string"
+          }
+        }
+      },
+      "WithdrawDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "description": "Örn. \"Aile talebiyle geri çekildi\" (denetim kaydına yazılır)"
+          }
+        },
+        "required": [
+          "reason"
+        ]
       }
     }
   }

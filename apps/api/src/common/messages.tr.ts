@@ -109,6 +109,10 @@ export const ERROR_MESSAGES_TR = {
   CONTEST_RESULTS_NOT_READY: 'Sonuçlar henüz açıklanmadı.',
   DIRECTORY_CATEGORY_EXISTS: 'Bu adla bir rehber kategorisi zaten var.',
   DIRECTORY_CATEGORY_NOT_EMPTY: 'İçinde işletme olan kategori silinemez. Önce işletmeleri başka kategoriye taşıyın ya da kategoriyi pasife alın.',
+  OBITUARY_DISABLED: 'Vefat ilanları bu ilçede henüz açılmadı. Belediyenin yazılı onayı gerekir.',
+  OBITUARY_SELF_PUBLISH: 'Vefat ilanını hazırlayan kişi onu yayınlayamaz; ikinci bir yetkili onaylamalıdır.',
+  OBITUARY_NOT_DRAFT: 'Yalnızca taslak ilan değiştirilebilir. Yayındaki ilan için önce geri çekin, yeni ilan hazırlayın.',
+  OBITUARY_NOT_PUBLISHED: 'Bu ilan yayında değil.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 
