@@ -9346,6 +9346,858 @@
           "admin-lost-found"
         ]
       }
+    },
+    "/api/v1/photo-contests": {
+      "get": {
+        "operationId": "PhotoContestsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContestDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Yayındaki fotoğraf yarışmaları (aşama `phase` ile); biteli bir yıldan az olanlar da listelenir",
+        "tags": [
+          "photo-contests"
+        ]
+      }
+    },
+    "/api/v1/photo-contests/{id}": {
+      "get": {
+        "operationId": "PhotoContestsController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContestDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "photo-contests"
+        ]
+      }
+    },
+    "/api/v1/photo-contests/{id}/entries": {
+      "get": {
+        "operationId": "PhotoContestsController_entries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContestEntryListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Onaylı fotoğraflar (oylama başlayınca). Sıra yarışmaya özgü, sabit ve gönderim sırasından bağımsızdır; oy sayısı yoktur",
+        "tags": [
+          "photo-contests"
+        ]
+      },
+      "post": {
+        "description": "Yalnızca gönderim döneminde; her gönderi yayına girmeden incelenir. `rightsConsent=true` zorunlu.",
+        "operationId": "PhotoContestParticipationController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Aynı anahtarla tekrar → aynı gönderi, 200",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyEntryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Fotoğraf gönder (alan: photo; JPEG/PNG/WebP ≤ 8 MB, konum bilgisi sunucuda silinir)",
+        "tags": [
+          "photo-contests"
+        ]
+      }
+    },
+    "/api/v1/photo-contests/{id}/results": {
+      "get": {
+        "operationId": "PhotoContestsController_results",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContestResultsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sıralama ve oy sayıları; yalnızca personel açıkladıktan sonra (yoksa 409 CONTEST_RESULTS_NOT_READY)",
+        "tags": [
+          "photo-contests"
+        ]
+      }
+    },
+    "/api/v1/photo-contests/{id}/vote": {
+      "post": {
+        "operationId": "PhotoContestParticipationController_vote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyVoteDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Oy ver (yarışma başına bir oy, değiştirilemez; kendi fotoğrafına verilemez)",
+        "tags": [
+          "photo-contests"
+        ]
+      }
+    },
+    "/api/v1/photo-contest-entries/{id}/withdraw": {
+      "post": {
+        "operationId": "PhotoContestParticipationController_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyEntryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gönderimi geri çek (oylama başlayana kadar); fotoğraf silinir",
+        "tags": [
+          "photo-contests"
+        ]
+      }
+    },
+    "/api/v1/me/photo-contest-entries": {
+      "get": {
+        "operationId": "PhotoContestParticipationController_myEntries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyEntryDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "photo-contests"
+        ]
+      }
+    },
+    "/api/v1/me/photo-contest-votes": {
+      "get": {
+        "operationId": "PhotoContestParticipationController_myVotes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyVoteDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "photo-contests"
+        ]
+      }
+    },
+    "/api/v1/admin/photo-contests": {
+      "get": {
+        "operationId": "AdminPhotoContestsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminContestDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-photo-contests"
+        ]
+      },
+      "post": {
+        "operationId": "AdminPhotoContestsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContestInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContestDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-photo-contests"
+        ]
+      }
+    },
+    "/api/v1/admin/photo-contests/{id}": {
+      "get": {
+        "operationId": "AdminPhotoContestsController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContestDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-photo-contests"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminPhotoContestsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContestPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContestDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Taslakta her alan; yayından sonra yalnızca başlık ve açıklama (409 CONTEST_PUBLISHED)",
+        "tags": [
+          "admin-photo-contests"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminPhotoContestsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yalnızca yayınlanmamış taslak",
+        "tags": [
+          "admin-photo-contests"
+        ]
+      }
+    },
+    "/api/v1/admin/photo-contests/{id}/publish": {
+      "post": {
+        "operationId": "AdminPhotoContestsController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContestDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-photo-contests"
+        ]
+      }
+    },
+    "/api/v1/admin/photo-contests/{id}/entries": {
+      "get": {
+        "operationId": "AdminPhotoContestsController_entries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_REVIEW",
+                "APPROVED",
+                "REJECTED",
+                "WITHDRAWN"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEntryListDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gönderiler; status=PENDING_REVIEW inceleme kuyruğudur (eskiden yeniye). Oy sayısı personele açıktır",
+        "tags": [
+          "admin-photo-contests"
+        ]
+      }
+    },
+    "/api/v1/admin/photo-contests/{id}/results": {
+      "get": {
+        "operationId": "AdminPhotoContestsController_results",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContestResultsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Anlık sıralama (personel, her zaman)",
+        "tags": [
+          "admin-photo-contests"
+        ]
+      }
+    },
+    "/api/v1/admin/photo-contests/{id}/publish-results": {
+      "post": {
+        "operationId": "AdminPhotoContestsController_publishResults",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminContestDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sıralamayı herkese aç (yalnızca oylama bittikten sonra, 409 CONTEST_PHASE)",
+        "tags": [
+          "admin-photo-contests"
+        ]
+      }
+    },
+    "/api/v1/admin/photo-contests/entries/{entryId}/approve": {
+      "post": {
+        "operationId": "AdminPhotoContestsController_approve",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEntryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-photo-contests"
+        ]
+      }
+    },
+    "/api/v1/admin/photo-contests/entries/{entryId}/reject": {
+      "post": {
+        "operationId": "AdminPhotoContestsController_reject",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEntryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bekleyen gönderiyi reddeder ya da onaylıyı geri çeker (oyları silinir, oy verenler tekrar oy verebilir); fotoğraf silinir",
+        "tags": [
+          "admin-photo-contests"
+        ]
+      }
     }
   },
   "info": {
@@ -16216,31 +17068,34 @@
       "VoteDto": {
         "type": "object",
         "properties": {
-          "answers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/VoteAnswerDto"
-            }
+          "entryId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
-          "answers"
+          "entryId"
         ]
       },
       "MyVoteDto": {
         "type": "object",
         "properties": {
-          "surveyId": {
+          "contestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entryId": {
             "type": "string",
             "format": "uuid"
           },
           "votedAt": {
-            "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "type": "string"
           }
         },
         "required": [
-          "surveyId",
+          "contestId",
+          "entryId",
           "votedAt"
         ]
       },
@@ -17407,6 +18262,574 @@
             "description": "Denetim kaydına yazılır"
           }
         }
+      },
+      "ContestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "UPCOMING",
+              "SUBMISSIONS",
+              "JUDGING",
+              "VOTING",
+              "COUNTING",
+              "RESULTS"
+            ]
+          },
+          "submissionsOpenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "submissionsCloseAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "votingOpensAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "votingClosesAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "maxEntriesPerUser": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "phase",
+          "submissionsOpenAt",
+          "submissionsCloseAt",
+          "votingOpensAt",
+          "votingClosesAt",
+          "maxEntriesPerUser"
+        ]
+      },
+      "ContestEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true
+          },
+          "locationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "photographerName": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LostFoundPhotoDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "caption",
+          "locationName",
+          "photographerName",
+          "photo"
+        ]
+      },
+      "ContestEntryListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContestEntryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ]
+      },
+      "RankedEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true
+          },
+          "locationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "photographerName": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LostFoundPhotoDto"
+              }
+            ]
+          },
+          "rank": {
+            "type": "number",
+            "description": "1 = birinci; eşit oyda aynı sıra"
+          },
+          "votes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "caption",
+          "locationName",
+          "photographerName",
+          "photo",
+          "rank",
+          "votes"
+        ]
+      },
+      "ContestResultsDto": {
+        "type": "object",
+        "properties": {
+          "contestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "totalVotes": {
+            "type": "number"
+          },
+          "ranking": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankedEntryDto"
+            }
+          }
+        },
+        "required": [
+          "contestId",
+          "totalVotes",
+          "ranking"
+        ]
+      },
+      "SubmitEntryDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "locationName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Çekildiği yer, örn. \"Kestel Göleti\""
+          },
+          "photographerName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60,
+            "description": "Fotoğrafın altında görünecek ad (takma ad olabilir)"
+          },
+          "rightsConsent": {
+            "type": "boolean",
+            "description": "Fotoğrafın bana ait olduğunu ve belediyenin yarışma kapsamında göstermesine izin verdiğimi onaylıyorum (true olmalı)"
+          }
+        },
+        "required": [
+          "title",
+          "photographerName",
+          "rightsConsent"
+        ]
+      },
+      "MyEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true
+          },
+          "locationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "photographerName": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LostFoundPhotoDto"
+              }
+            ]
+          },
+          "contestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_REVIEW",
+              "APPROVED",
+              "REJECTED",
+              "WITHDRAWN"
+            ]
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "caption",
+          "locationName",
+          "photographerName",
+          "photo",
+          "contestId",
+          "status",
+          "rejectionReason",
+          "createdAt"
+        ]
+      },
+      "AdminContestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "UPCOMING",
+              "SUBMISSIONS",
+              "JUDGING",
+              "VOTING",
+              "COUNTING",
+              "RESULTS"
+            ]
+          },
+          "submissionsOpenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "submissionsCloseAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "votingOpensAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "votingClosesAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "maxEntriesPerUser": {
+            "type": "number"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "resultsPublishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "entryCounts": {
+            "type": "object",
+            "description": "Durumlara göre gönderi sayıları"
+          },
+          "votes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "phase",
+          "submissionsOpenAt",
+          "submissionsCloseAt",
+          "votingOpensAt",
+          "votingClosesAt",
+          "maxEntriesPerUser",
+          "publishedAt",
+          "resultsPublishedAt",
+          "entryCounts",
+          "votes"
+        ]
+      },
+      "ContestInputDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Tema, kurallar, ödül; sade dille"
+          },
+          "submissionsOpenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submissionsCloseAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "votingOpensAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Gönderim kapanışından önce olamaz"
+          },
+          "votingClosesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "maxEntriesPerUser": {
+            "type": "number",
+            "default": 3,
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "submissionsOpenAt",
+          "submissionsCloseAt",
+          "votingOpensAt",
+          "votingClosesAt"
+        ]
+      },
+      "ContestPatchDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "submissionsOpenAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Yalnızca taslakta"
+          },
+          "submissionsCloseAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Yalnızca taslakta"
+          },
+          "votingOpensAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Yalnızca taslakta"
+          },
+          "votingClosesAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Yalnızca taslakta"
+          },
+          "maxEntriesPerUser": {
+            "type": "number",
+            "description": "Yalnızca taslakta"
+          }
+        }
+      },
+      "AdminEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true
+          },
+          "locationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "photographerName": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LostFoundPhotoDto"
+              }
+            ]
+          },
+          "contestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_REVIEW",
+              "APPROVED",
+              "REJECTED",
+              "WITHDRAWN"
+            ]
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "votes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "caption",
+          "locationName",
+          "photographerName",
+          "photo",
+          "contestId",
+          "status",
+          "rejectionReason",
+          "createdAt",
+          "userId",
+          "votes"
+        ]
+      },
+      "AdminEntryListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminEntryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ]
+      },
+      "RejectEntryDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "description": "Gönderen kişiye gösterilir"
+          }
+        },
+        "required": [
+          "reason"
+        ]
       }
     }
   }

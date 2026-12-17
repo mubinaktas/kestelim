@@ -124,12 +124,19 @@ export class PrismaAccountRepository extends AccountRepository {
         where: { userId, status: { in: ['PENDING_REVIEW', 'PUBLISHED'] } },
         data: { status: 'CLOSED', closeReason: 'WITHDRAWN', closedAt: at, contactPhone: null },
       });
+      // Photo contest (K-089): entries come down at once (files are deleted by the hourly sweep); votes cast for
+      // them are deleted so those voters can vote again while voting is open. The person's own votes stay (counted).
+      const mine = await tx.photoContestEntry.findMany({ where: { userId, status: { in: ['PENDING_REVIEW', 'APPROVED'] } }, select: { id: true } });
+      if (mine.length) {
+        await tx.photoContestVote.deleteMany({ where: { entryId: { in: mine.map((e) => e.id) } } });
+        await tx.photoContestEntry.updateMany({ where: { id: { in: mine.map((e) => e.id) } }, data: { status: 'WITHDRAWN' } });
+      }
       return true;
     });
   }
 
   async exportActivity(userId: string): Promise<ActivityExport> {
-    const [appointments, reservations, complaints, supports, eventRegistrations, lostFound] = await Promise.all([
+    const [appointments, reservations, complaints, supports, eventRegistrations, lostFound, contestEntries, contestVotes] = await Promise.all([
       this.prisma.appointment.findMany({
         where: { userId },
         orderBy: { createdAt: 'desc' },
@@ -188,6 +195,16 @@ export class PrismaAccountRepository extends AccountRepository {
         where: { userId, deletedAt: null },
         orderBy: { createdAt: 'desc' },
         include: { _count: { select: { media: { where: { uploadedBy: userId } } } } },
+      }),
+      this.prisma.photoContestEntry.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        include: { contest: { select: { title: true } } },
+      }),
+      this.prisma.photoContestVote.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        include: { contest: { select: { title: true } } },
       }),
     ]);
     return {
@@ -252,6 +269,17 @@ export class PrismaAccountRepository extends AccountRepository {
         createdAt: p.createdAt.toISOString(),
         photoCount: p._count.media,
       })),
+      photoContestEntries: contestEntries.map((e) => ({
+        id: e.id,
+        contest: e.contest.title,
+        title: e.title,
+        caption: e.caption,
+        locationName: e.locationName,
+        photographerName: e.photographerName,
+        status: e.status,
+        createdAt: e.createdAt.toISOString(),
+      })),
+      photoContestVotes: contestVotes.map((v) => ({ contest: v.contest.title, entryId: v.entryId, votedAt: v.createdAt.toISOString() })),
     };
   }
 
@@ -306,6 +334,12 @@ export class PrismaAccountRepository extends AccountRepository {
         data: { userId: null, contactPhone: null, idempotencyKey: null, title: '[silindi]', description: '[kişisel veri silindi]', placeText: null },
       }),
       this.prisma.communityMedia.updateMany({ where: { uploadedBy: userId }, data: { uploadedBy: null } }),
+      // Photo contest (K-089): entries were withdrawn at deletion; their text goes now. Votes stay as anonymous counts.
+      this.prisma.photoContestEntry.updateMany({
+        where: { userId },
+        data: { userId: null, title: '[silindi]', caption: null, locationName: null, photographerName: '[silindi]', idempotencyKey: null },
+      }),
+      this.prisma.photoContestVote.updateMany({ where: { userId }, data: { userId: null } }),
     ]);
   }
 

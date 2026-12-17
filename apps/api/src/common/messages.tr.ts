@@ -100,6 +100,13 @@ export const ERROR_MESSAGES_TR = {
   LOST_FOUND_CLOSED: 'Bu ilan kapatılmış; değiştirilemez.',
   LOST_FOUND_NOT_PENDING: 'Bu ilan inceleme bekleyenler arasında değil.',
   LOST_FOUND_DATE_INVALID: 'Tarih bugünden ileri ya da 60 günden eski olamaz.',
+  CONTEST_PHASE: 'Yarışma şu anda bu işleme açık değil. Tarihleri yarışma sayfasında görebilirsiniz.',
+  CONTEST_ENTRY_LIMIT: 'Bu yarışmaya göndereceğiniz fotoğraf hakkınız doldu.',
+  CONTEST_ALREADY_VOTED: 'Bu yarışmada oyunuzu zaten kullandınız. Teşekkürler.',
+  CONTEST_OWN_ENTRY: 'Kendi fotoğrafınıza oy veremezsiniz.',
+  CONTEST_PUBLISHED: 'Yayınlanmış yarışmada yalnızca başlık ve açıklama değiştirilebilir.',
+  CONTEST_ENTRY_NOT_PENDING: 'Bu fotoğraf inceleme bekleyenler arasında değil.',
+  CONTEST_RESULTS_NOT_READY: 'Sonuçlar henüz açıklanmadı.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
 } as const;
 
