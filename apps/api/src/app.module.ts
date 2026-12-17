@@ -28,6 +28,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
 import { LibraryModule } from './library/library.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { JobsModule } from './jobs/jobs.module';
+import { RateLimitModule } from './rate-limit/rate-limit.module';
 import { PushCampaignsModule } from './notifications/campaigns/push-campaigns.module';
 import { HttpTelemetryMiddleware } from './observability/http-telemetry.middleware';
 import { ObservabilityModule } from './observability/observability.module';
@@ -41,6 +42,7 @@ import { StorageModule } from './storage/storage.module';
     ObservabilityModule,
     PrismaModule,
     JobsModule,
+    RateLimitModule,
     StorageModule,
     AuthzModule,
     AuditModule,

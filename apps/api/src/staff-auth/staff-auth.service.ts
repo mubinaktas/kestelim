@@ -10,10 +10,10 @@ import { Clock } from '../common/clock';
 import { hmacSha256Hex } from '../common/crypto';
 import { checkPassword } from './password-policy';
 import { PasswordHasher } from './password-hasher';
-import { FixedWindowRateLimiter } from './rate-limiter';
 import { SecretBox } from './secret-box';
 import { StaffCredentialRecord, StaffCredentialRepository } from './staff-credential.repository';
 import { base32Encode, generateTotpSecret, otpauthUrl, verifyTotp } from './totp';
+import { RateLimiter } from '../rate-limit/rate-limiter';
 
 export const STAFF_AUTH_CONFIG = Symbol('STAFF_AUTH_CONFIG');
 
@@ -47,6 +47,7 @@ export interface RequestMeta {
   userAgent: string | null;
 }
 
+const LOGIN_IP_WINDOW_MS = 15 * 60 * 1000;
 const CHALLENGE_TTL: Record<ChallengeStage, number> = { setup: 15 * 60, verify: 5 * 60 };
 
 /**
@@ -58,7 +59,6 @@ const CHALLENGE_TTL: Record<ChallengeStage, number> = { setup: 15 * 60, verify: 
 export class StaffAuthService {
   private readonly logger = new Logger(StaffAuthService.name);
   private readonly box: SecretBox;
-  private readonly ipLimiter: FixedWindowRateLimiter;
   private dummyHash: Promise<string> | null = null;
 
   constructor(
@@ -69,16 +69,19 @@ export class StaffAuthService {
     private readonly audit: AuditService,
     private readonly clock: Clock,
     @Inject(STAFF_AUTH_CONFIG) private readonly config: StaffAuthConfig,
+    private readonly limiter: RateLimiter,
   ) {
     this.box = new SecretBox(config.totpEncryptionKey);
-    this.ipLimiter = new FixedWindowRateLimiter(config.loginsPerIpPer15Min, 15 * 60 * 1000);
   }
 
   // ───────────── login ─────────────
 
   async login(rawEmail: string, password: string, meta: RequestMeta): Promise<LoginStep> {
     const now = this.clock.now();
-    if (meta.ip && !this.ipLimiter.hit(meta.ip, now)) throw new ApiError('RATE_LIMITED', HttpStatus.TOO_MANY_REQUESTS);
+    // Shared across replicas through Redis, per process without it (K-125); the per-account lock is the real brake.
+    if (meta.ip && !(await this.limiter.hit('staff-login-ip', meta.ip, this.config.loginsPerIpPer15Min, LOGIN_IP_WINDOW_MS)).allowed) {
+      throw new ApiError('RATE_LIMITED', HttpStatus.TOO_MANY_REQUESTS);
+    }
 
     const email = normalizeEmail(rawEmail);
     const cred = await this.repo.findByEmail(email);

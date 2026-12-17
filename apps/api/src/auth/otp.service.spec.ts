@@ -1,4 +1,5 @@
 import { ApiError } from '../common/api-error';
+import { RateLimiter } from '../rate-limit/rate-limiter';
 import { OtpService } from './otp.service';
 import {
   FakeClock,
@@ -66,6 +67,35 @@ describe('OtpService', () => {
       await service.request('05320000003', '1.2.3.4');
       await expectCode(service.request('05320000004', '1.2.3.4'), 'OTP_RATE_LIMITED');
       await expect(service.request('05320000004', '5.6.7.8')).resolves.toBeDefined();
+    });
+
+    it('uses the shared Redis counters when they answer (K-125), not the stored rows', async () => {
+      const { clock, repo, sms } = setup();
+      const hits: string[] = [];
+      let n = 0;
+      const limiter = {
+        hitShared: (scope: string, id: string, limit: number) => {
+          hits.push(`${scope}:${id}`);
+          n += 1;
+          // Phone counter reaches 6 on the third request (as if 5 came through other replicas).
+          const count = scope === 'otp-phone' && n >= 5 ? 6 : 1;
+          return Promise.resolve({ allowed: count <= limit, count, resetMs: 1000, backend: 'redis' as const });
+        },
+      } as unknown as RateLimiter;
+      const shared = new OtpService(repo, sms, clock, TEST_AUTH_CONFIG, limiter);
+      await shared.request(PHONE, '10.0.0.1');
+      await shared.request(PHONE, '10.0.0.1');
+      await expectCode(shared.request(PHONE, '10.0.0.1'), 'OTP_RATE_LIMITED');
+      expect(hits.slice(0, 2)).toEqual([`otp-phone:${E164}`, 'otp-ip:10.0.0.1']);
+      expect(sms.sent).toHaveLength(2);
+    });
+
+    it('falls back to the stored rows when Redis does not answer', async () => {
+      const { clock, repo, sms } = setup();
+      const limiter = { hitShared: () => Promise.resolve(null) } as unknown as RateLimiter;
+      const fallback = new OtpService(repo, sms, clock, TEST_AUTH_CONFIG, limiter);
+      for (let i = 0; i < 5; i++) await fallback.request(PHONE, `10.0.0.${i}`);
+      await expectCode(fallback.request(PHONE, '10.0.0.99'), 'OTP_RATE_LIMITED');
     });
 
     it('reports SMS_UNAVAILABLE when the provider fails', async () => {
