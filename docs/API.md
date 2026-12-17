@@ -467,3 +467,14 @@ Dal: `feat/faz4-photo-contest` (`feat/faz4-lost-found` üstüne; fotoğraf tablo
 **Panel** (`/api/v1/admin/photo-contests`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN): `GET` (liste; `entryCounts`, `votes`), `GET /{id}`, `POST` `{ title, description, submissionsOpenAt, submissionsCloseAt, votingOpensAt, votingClosesAt, maxEntriesPerUser? }` (sıra bozuksa 400 `DATE_RANGE_INVALID`), `PATCH /{id}` (yayından sonra yalnızca başlık/açıklama; 409 `CONTEST_PUBLISHED`), `POST /{id}/publish`, `DELETE /{id}` (taslak), `GET /{id}/entries?status=&page=&limit=` (`AdminEntryDto`: + `userId`, `votes`; `PENDING_REVIEW` kuyruk), `POST /entries/{entryId}/approve`, `POST /entries/{entryId}/reject` `{ reason }` (bekleyeni reddeder, onaylıyı geri çeker + oylarını siler; oylama bittiyse 409 `CONTEST_PHASE`; bekleyen olmayana 409 `CONTEST_ENTRY_NOT_PENDING`), `GET /{id}/results` (anlık sayılar), `POST /{id}/publish-results` (yalnızca `COUNTING`). Denetim: `PHOTO_CONTEST_*`.
 
 `GET /me/export` yanıtına `photoContestEntries` ve `photoContestVotes` eklendi (K-089).
+
+## Esnaf rehberi (Faz 4, §6.7, K-120)
+Dal: `feat/faz4-business-directory` (`feat/faz4-photo-contest` üstüne). Kayıtları yalnızca belediye girer; her kayıtta kaynak notu ve kontrol tarihi vardır.
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/directory/categories` | Herkese açık, `max-age=300`. `[{ id, name, icon, businessCount }]` (aktif kategoriler, sıraya göre) |
+| GET | `/api/v1/directory/businesses?categoryId=&neighborhoodId=&q=&page=&limit=` | Herkese açık. Ada göre sıralı; `q` ad içinde arar (≥ 2 harf). `{ items: [{ id, categoryId, categoryName, name, description, address, neighborhoodId, neighborhoodName, lat, lng, phone, website, hoursText, checkedOn }], total, page, limit }` — `sourceNote` yoktur |
+| GET | `/api/v1/directory/businesses/{id}` | Pasif/silinmiş/pasif kategorideki işletme: 404 |
+
+**Panel** (`/api/v1/admin/directory`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN): `GET /categories`, `POST /categories` `{ name, icon?, sortOrder?, active? }` (aynı ad 409 `DIRECTORY_CATEGORY_EXISTS`), `PATCH /categories/{id}`, `DELETE /categories/{id}` (içinde işletme varsa 409 `DIRECTORY_CATEGORY_NOT_EMPTY`); `GET /businesses?…&inactiveOnly=` (+ `sourceNote`, `active`, `updatedAt`), `GET /businesses/{id}`, `POST /businesses` `{ categoryId, name, address, sourceNote, sourceCheckedOn (YYYY-MM-DD), description?, neighborhoodId?, lat?+lng?, phone?, website?, hoursText?, active? }` (400 `details.fields`: `name, address, phone, website, lat, lng, sourceNote, sourceCheckedOn, categoryId`; 400 `NEIGHBORHOOD_NOT_FOUND`), `PATCH /businesses/{id}` (ad/adres/telefon/saat/web değişirse yeni, eskisinden geri olmayan `sourceCheckedOn` zorunlu → 400 `sourceCheckedOn`), `DELETE /businesses/{id}` (yumuşak silme). Denetim: `DIRECTORY_CATEGORY_*`, `BUSINESS_*`.

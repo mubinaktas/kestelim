@@ -13,6 +13,9 @@ import { LostFoundService } from './lost-found.service';
 
 const FIXTURES = path.resolve(__dirname, '../complaints/media/fixtures');
 
+// Several requests per test; leave room when the whole suite runs in parallel.
+jest.setTimeout(30_000);
+
 describeDb('Lost & found on real PostgreSQL (moderation, privacy, IDOR, KVKK)', () => {
   let db: TestDatabase;
   let t: TestApp;
