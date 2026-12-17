@@ -391,3 +391,28 @@ Dal: `feat/faz4-waste-collection` (`feat/faz4-poi` üstüne).
 | GET | `/api/v1/admin/waste-exceptions?from=&to=` | Varsayılan bugün−7 … +90 |
 | POST | `/api/v1/admin/waste-exceptions` | `{ neighborhoodId? (boş = ilçe), type? (boş = tümü), date, kind: CANCELLED\|MOVED, movedTo? (MOVED için, ±14 gün), reason }`. Aynı mahalle+tür+gün için ikinci kayıt 409 `WASTE_EXCEPTION_EXISTS` |
 | DELETE | `/api/v1/admin/waste-exceptions/{id}` | |
+
+## Kesinti bildirimleri (Faz 4, §6.7, K-086)
+Dal: `feat/faz4-outages` (`feat/faz4-waste-collection` üstüne).
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/outages?neighborhoodId=&utility=` | Herkese açık, `max-age=60`. Süren, 14 gün içinde başlayacak ve son 24 saatte biten kesintiler; süren önce. `neighborhoodId` verilirse ilçe geneli + o mahalle. Yanıt `{ at, items: OutageDto[] }` |
+| GET | `/api/v1/outages/{id}` | |
+
+`OutageDto`: `id, utility (WATER|ELECTRICITY|NATURAL_GAS|ROAD|OTHER), title, description, provider, providerPhone, neighborhoodIds, districtWide, affectedArea,
+startsAt, endsAt|null (tahmini; boş = belli değil), resolvedAt, status (PLANNED|ACTIVE|ENDED|RESOLVED), urgent`. `ENDED` = tahmini bitiş geçti ama giderildiği teyit edilmedi.
+
+**Panel** (`/api/v1/admin/outages`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN, `no-store`):
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/admin/outages?status=&limit=&offset=` | `{ total, items: AdminOutageDto[] }` (`OutageDto` + `source, pushRequestedAt, pushSentAt, pushRecipients, createdAt, updatedAt`) |
+| GET | `/admin/outages/{id}` | |
+| POST | `/admin/outages` | Zorunlu: `utility, title, description, provider, startsAt, source`. İsteğe bağlı: `providerPhone, neighborhoodIds (boş = ilçe), affectedArea, endsAt, urgent, requestPush` |
+| PATCH | `/admin/outages/{id}` | Aynı alanlar (`requestPush` hariç); giderilmiş kesinti 409 `OUTAGE_RESOLVED` |
+| POST | `/admin/outages/{id}/resolve` | Giderildi; gönderilmemiş bildirim isteği düşer |
+| POST / DELETE | `/admin/outages/{id}/push` | Bildirim iste / gönderilmemiş isteği geri çek. Gönderilmişse 409 `OUTAGE_PUSH_SENT` |
+| DELETE | `/admin/outages/{id}` | Yumuşak silme (yanlış giriş) |
+
+Bildirim, dakikada bir çalışan iş tarafından **tek seferlik** gönderilir: etkilenen mahallelerde oturan ve "Kesintiler" bildirimini açmış vatandaşlara.

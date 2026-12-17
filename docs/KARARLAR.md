@@ -1188,3 +1188,12 @@ Faz 4, CLAUDE.md §6.7, §17 ("Mahallem"). Kod: `apps/api/src/waste`. Uçlar: `d
 - **İstisnalar:** mahalleye özgü istisna ilçe geneli istisnayı ezer; türe özgü olan "tüm türler"i ezer. İstisna yalnızca var olan toplamayı değiştirir, yeni gün uydurmaz. Taşınan toplama yeni gününde `MOVED_HERE` olarak da görünür. Taşıma en çok ±14 gün.
 - **Kaynak zorunlu (§0.2):** kural `source` + `sourceCheckedOn` ister; gün, saat, tür, mahalle ya da geçerlilik değişirse yeni kontrol tarihi gerekir (K-084 ile aynı).
 - **Veri:** örnek takvim yüklenmez. Gerçek takvim Temizlik İşleri Müdürlüğünden yazılı alınacak: `TODO(VERİ)`. Girilmemiş mahallede `configured: false`.
+
+### K-086 — Kesinti bildirimleri 🟡
+Faz 4, CLAUDE.md §6.7. Kod: `apps/api/src/outages`. Uçlar: `docs/API.md` "Kesinti bildirimleri".
+- **Ayrı tablo:** duyurulardaki `OUTAGE` türü (K-051) kurumu, kurum telefonunu, etkilenen sokakları, gerçek başlangıç/bitişi ve "giderildi" bilgisini tutmuyor. Kesinti `outages` tablosundadır. Duyuru türü genel metinler için kalır; ana sayfa özetine kesinti eklenmesi ayrı bir iş.
+- **Kaynak:** panelden girilir, `source` zorunlu (kurum duyurusu). Kurumların sitelerinden otomatik çekme izin + adapter gerektirir (§6.7); şimdilik yok: `TODO(VERİ)`.
+- **Durum:** `PLANNED`, `ACTIVE`, `RESOLVED` (personel teyit etti), `ENDED` (tahmini bitiş geçti, teyit yok). `ENDED` "giderildi" diye gösterilmez. Liste: süren, 14 gün içinde başlayacak, son 24 saatte biten. Önbellek 60 sn (hızlı değişir).
+- **Bildirim:** panel ister (`requestPush` ya da `/push`). Dakikada bir çalışan iş isteği `UPDATE … RETURNING` ile tek seferlik sahiplenir, etkilenen mahallelerdeki aktif vatandaşlara (mahalle boşsa tüm ilçeye) "Kesintiler" konusuyla (K-029, varsayılan kapalı, açık rıza) gönderir ve ulaşan cihaz sayısını yazar. Başarısız gönderim yeniden denenmez (çift uyarı olmasın), günlüğe yazılır. Acil kesinti de aynı konudadır; "Acil durum" konusu afet içindir. Toplu gönderim K-054 (BullMQ) birleşince kuyruğa taşınır.
+- Giderilen ya da silinen kesintinin gönderilmemiş bildirim isteği düşer. Gönderilmiş bildirim geri alınamaz (`OUTAGE_PUSH_SENT`).
+- Süre: en çok 30 gün. Yeni kayıt en çok 7 gün geçmişte, en çok 180 gün ileride başlar.

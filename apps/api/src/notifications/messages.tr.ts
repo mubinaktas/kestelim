@@ -56,6 +56,12 @@ export const PUSH_TR = {
     title: 'Etkinliğin saati ya da yeri değişti',
     body: `"${title}" artık ${TIME.format(startsAt)}, ${venue}.`,
   }),
+  outage: (title: string, startsAt: Date, endsAt: Date | null, planned: boolean) => ({
+    title: planned ? `Planlı kesinti: ${title}` : `Kesinti: ${title}`,
+    body: endsAt
+      ? `${TIME.format(startsAt)} – ${TIME.format(endsAt)} arası. Ayrıntılar uygulamada.`
+      : `${TIME.format(startsAt)} itibarıyla. Bitiş saati henüz belli değil; ayrıntılar uygulamada.`,
+  }),
 };
 
 /** Citizen-facing complaint status names in pushes (same wording as the app's timeline). */
