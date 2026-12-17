@@ -633,8 +633,8 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - **Zarif bozulma (§14 kaos):** `REDIS_URL` yoksa ya da açılışta Redis 5 sn içinde yanıt vermezse süreç içi zamanlayıcıya düşülür
   (log'a hata yazılır). Redis sonradan çökerse BullMQ yeniden bağlanmayı dener; işler o sürede gecikir ama veri bozulmaz.
 - **Entegrasyonda eklenenler (docs/ENTEGRASYON.md):** `complaint-media-scan` (1 dk, K-081), `push-campaigns` (1 dk, K-036) ve
-  `event-reminders` (5 dk, K-083) da bu kayda bağlandı; kütüphane etkinlik bekleme listesi işi `library-housekeeping` içinde (K-037).
-  K-036 ve K-083 dalları kendi `setInterval` zamanlayıcılarıyla yazılmıştı, birleştirmede kayda taşındı.
+  `event-reminders` (5 dk, K-083), `outage-push` (1 dk, K-086) da bu kayda bağlandı; kütüphane etkinlik bekleme listesi işi `library-housekeeping` içinde (K-037).
+  K-036, K-083 ve K-086 dalları kendi `setInterval` zamanlayıcılarıyla yazılmıştı, birleştirmede kayda taşındı.
 - Tek seferlik betikler (`complaints:sweep`, `pharmacy:ingest`, `create-staff`, `openapi:export`) zamanlayıcıyı başlatmaz.
 - Üretimde Redis için kalıcılık (AOF) ve parola/TLS (`rediss://`) barındırma kararıyla netleşecek; panelden "şimdi çalıştır" ve iş
   sağlık ekranı (`JobsService.runNow`) sonraki dilim.
