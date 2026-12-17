@@ -10,6 +10,7 @@ import { ComplaintModule } from './complaints/complaint.module';
 import { RequestIdMiddleware } from './common/request-id.middleware';
 import { validateEnv } from './config/env';
 import { EventsModule } from './events/events.module';
+import { PoiModule } from './poi/poi.module';
 import { HealthModule } from './health/health.module';
 import { HomeModule } from './home/home.module';
 import { LocalInfoModule } from './local-info/local-info.module';
@@ -53,6 +54,7 @@ import { StorageModule } from './storage/storage.module';
     ContentAdminModule,
     HomeModule,
     EventsModule,
+    PoiModule,
   ],
 })
 export class AppModule implements NestModule {

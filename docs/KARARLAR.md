@@ -1171,3 +1171,12 @@ Faz 4, CLAUDE.md §6.7. Kod: `apps/api/src/events`. Uçlar: `docs/API.md` "Etkin
 - **Hatırlatma:** vatandaş 1 saat, 3 saat ya da 1 gün önce seçer. Bildirimi kendisi istediği için isteğe bağlı `events` konusundan (K-029) bağımsız gönderilir (`topic: null`). 5 dakikada bir `UPDATE … RETURNING` ile tek seferlik sahiplenilir (K-028 kilidi). Saat ya da yer değişince gönderilmemiş hatırlatmalar yeni saate göre kurulur ve sahiplerine "saat/yer değişti" bildirimi gider. İptalde hatırlatmalar kapanır ve iptal bildirimi gider.
 - **Hesap silme:** hatırlatmalar silinir. "Verilerimi indir"e eklenmesi K-049 (`feat/kvkk-complaints`) birleşince yapılacak (çakışmayı önlemek için).
 - Önbellek: herkese açık uçlar `max-age=300`, vatandaş ve panel uçları `no-store`.
+
+### K-084 — Harita ve önemli yerler (POI) 🟡
+Faz 4, CLAUDE.md §6.7. Kod: `apps/api/src/poi`. Uçlar: `docs/API.md` "Harita ve önemli yerler".
+- **Tek doğruluk kaynağı:** eczaneler ve pazar yerleri kendi tablolarından haritaya katılır (koordinatı olanlar). `pois` tablosuna kopyalanmaz, böylece eczane düzeltmesi haritada da hemen görünür.
+- **Kaynak zorunlu (§0.2):** her kayıt `source` + `sourceCheckedOn` (gelecek olamaz) taşır. Adres, koordinat, telefon ya da çalışma saati değişirse yeni kontrol tarihi zorunludur (K-080'deki acil numara kuralı). Ad ve açıklama düzeltmesi tarih istemez.
+- **Veri:** örnek yer yüklenmez. Hastane, ASM, okul, cami, park, kamu binası ve toplanma alanı listeleri resmî kaynaklardan (il sağlık/millî eğitim müdürlükleri, AFAD, belediye) panelden girilecek: `TODO(VERİ)`. Boşken `configured: false`.
+- **Konum:** koordinat zorunlu (haritada gösterilecek), Bursa kutusu içinde. Veritabanında CHECK kısıtı da var. Kutu `common/geo.ts`'de, etkinliklerle ortak.
+- **Silme:** kalıcıdır, çünkü POI'ye bağlı kayıt yok. Denetim satırı eski hâli saklar. Geçici gizleme `active: false`.
+- Kategori listesi varsayımdır; belediyeyle netleşince genişletilebilir (`OTHER` var). Çalışma saati serbest metindir (yapılandırılmış saat gerekirse sonra).

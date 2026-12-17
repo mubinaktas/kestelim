@@ -7129,6 +7129,346 @@
           "admin-events"
         ]
       }
+    },
+    "/api/v1/poi": {
+      "get": {
+        "operationId": "PoiController_map",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Virgülle ayrılmış; boşsa hepsi",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "HOSPITAL",
+                  "HEALTH_CENTER",
+                  "SCHOOL",
+                  "MOSQUE",
+                  "PARK",
+                  "PUBLIC_BUILDING",
+                  "ASSEMBLY_AREA",
+                  "LIBRARY",
+                  "BUS_TERMINAL",
+                  "OTHER",
+                  "PHARMACY",
+                  "MARKET_PLACE"
+                ]
+              }
+            }
+          },
+          {
+            "name": "neighborhoodId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Haritadaki önemli yerler + koordinatlı eczaneler ve pazar yerleri",
+        "tags": [
+          "poi"
+        ]
+      }
+    },
+    "/api/v1/poi/{id}": {
+      "get": {
+        "operationId": "PoiController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapItemDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "poi"
+        ]
+      }
+    },
+    "/api/v1/admin/poi": {
+      "get": {
+        "operationId": "AdminPoiController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HOSPITAL",
+                "HEALTH_CENTER",
+                "SCHOOL",
+                "MOSQUE",
+                "PARK",
+                "PUBLIC_BUILDING",
+                "ASSEMBLY_AREA",
+                "LIBRARY",
+                "BUS_TERMINAL",
+                "OTHER"
+              ]
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "default": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPoiPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-poi"
+        ]
+      },
+      "post": {
+        "operationId": "AdminPoiController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PoiInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPoiDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-poi"
+        ]
+      }
+    },
+    "/api/v1/admin/poi/{id}": {
+      "get": {
+        "operationId": "AdminPoiController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPoiDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-poi"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminPoiController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PoiPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPoiDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-poi"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminPoiController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-poi"
+        ]
+      }
     }
   },
   "info": {
@@ -12802,6 +13142,396 @@
         "required": [
           "reason"
         ]
+      },
+      "MapNeighborhoodDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "MapItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "POI",
+              "PHARMACY",
+              "MARKET"
+            ],
+            "description": "Hangi tablodan geldiği; ayrıntı ucu buna göre seçilir"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "HOSPITAL",
+              "HEALTH_CENTER",
+              "SCHOOL",
+              "MOSQUE",
+              "PARK",
+              "PUBLIC_BUILDING",
+              "ASSEMBLY_AREA",
+              "LIBRARY",
+              "BUS_TERMINAL",
+              "OTHER",
+              "PHARMACY",
+              "MARKET_PLACE"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "openingHours": {
+            "type": "string",
+            "nullable": true,
+            "description": "Serbest metin, ör. \"Hafta içi 08:00-17:00\""
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "neighborhood": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MapNeighborhoodDto"
+              }
+            ]
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-17",
+            "description": "Bilginin son doğrulandığı gün"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "category",
+          "name",
+          "address",
+          "lat",
+          "lng",
+          "phone",
+          "openingHours",
+          "description",
+          "neighborhood",
+          "sourceCheckedOn"
+        ]
+      },
+      "MapPageDto": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "description": "false: önemli yerler henüz girilmedi (eczane/pazar yine gelebilir)"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MapItemDto"
+            }
+          }
+        },
+        "required": [
+          "configured",
+          "items"
+        ]
+      },
+      "AdminPoiDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "POI",
+              "PHARMACY",
+              "MARKET"
+            ],
+            "description": "Hangi tablodan geldiği; ayrıntı ucu buna göre seçilir"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "HOSPITAL",
+              "HEALTH_CENTER",
+              "SCHOOL",
+              "MOSQUE",
+              "PARK",
+              "PUBLIC_BUILDING",
+              "ASSEMBLY_AREA",
+              "LIBRARY",
+              "BUS_TERMINAL",
+              "OTHER",
+              "PHARMACY",
+              "MARKET_PLACE"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "openingHours": {
+            "type": "string",
+            "nullable": true,
+            "description": "Serbest metin, ör. \"Hafta içi 08:00-17:00\""
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "neighborhood": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MapNeighborhoodDto"
+              }
+            ]
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-17",
+            "description": "Bilginin son doğrulandığı gün"
+          },
+          "source": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "category",
+          "name",
+          "address",
+          "lat",
+          "lng",
+          "phone",
+          "openingHours",
+          "description",
+          "neighborhood",
+          "sourceCheckedOn",
+          "source",
+          "active",
+          "updatedAt"
+        ]
+      },
+      "AdminPoiPageDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPoiDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ]
+      },
+      "PoiInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 150
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "HOSPITAL",
+              "HEALTH_CENTER",
+              "SCHOOL",
+              "MOSQUE",
+              "PARK",
+              "PUBLIC_BUILDING",
+              "ASSEMBLY_AREA",
+              "LIBRARY",
+              "BUS_TERMINAL",
+              "OTHER"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "openingHours": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Bilginin kaynağı (zorunlu, CLAUDE.md §0.2)"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "example": "2026-12-17",
+            "description": "Kaynağın kontrol edildiği gün; gelecek olamaz"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "lat",
+          "lng",
+          "source",
+          "sourceCheckedOn"
+        ]
+      },
+      "PoiPatchDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 150
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "HOSPITAL",
+              "HEALTH_CENTER",
+              "SCHOOL",
+              "MOSQUE",
+              "PARK",
+              "PUBLIC_BUILDING",
+              "ASSEMBLY_AREA",
+              "LIBRARY",
+              "BUS_TERMINAL",
+              "OTHER"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "openingHours": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Bilginin kaynağı (zorunlu, CLAUDE.md §0.2)"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "example": "2026-12-17",
+            "description": "Kaynağın kontrol edildiği gün; gelecek olamaz"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        }
       }
     }
   }

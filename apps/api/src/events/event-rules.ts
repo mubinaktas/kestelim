@@ -3,6 +3,8 @@
  * they are unit-tested without a database.
  */
 
+export { BURSA_BOUNDS, geoErrors } from '../common/geo';
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -13,12 +15,6 @@ export const DEFAULT_EVENT_DURATION_MS = 3 * HOUR;
 export const MAX_EVENT_DURATION_MS = 31 * DAY;
 /** Reminder choices offered to citizens ("1 saat önce", "3 saat önce", "1 gün önce"). */
 export const REMINDER_MINUTES = [60, 180, 1440] as const;
-
-/**
- * Rough Bursa province box. Kestel events are in Kestel, but a district trip or a concert in the
- * city centre may be announced too; the box only catches swapped or mistyped coordinates.
- */
-export const BURSA_BOUNDS = { minLat: 39.5, maxLat: 40.8, minLng: 28.0, maxLng: 30.1 } as const;
 
 export type EventPublicStatus = 'UPCOMING' | 'ONGOING' | 'ENDED' | 'CANCELLED';
 
@@ -50,17 +46,6 @@ export function eventTimeErrors(e: EventTimes, now: Date, opts: { isNew: boolean
     if (length <= 0 || length > MAX_EVENT_DURATION_MS) errors.push('endsAt');
   }
   return [...new Set(errors)];
-}
-
-/** Both coordinates or neither, inside the Bursa box. */
-export function geoErrors(lat: number | null, lng: number | null): string[] {
-  if (lat === null && lng === null) return [];
-  if (lat === null || lng === null) return ['lat', 'lng'];
-  const b = BURSA_BOUNDS;
-  const errors: string[] = [];
-  if (lat < b.minLat || lat > b.maxLat) errors.push('lat');
-  if (lng < b.minLng || lng > b.maxLng) errors.push('lng');
-  return errors;
 }
 
 /**

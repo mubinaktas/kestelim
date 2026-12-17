@@ -163,6 +163,7 @@ model Neighborhood {
   markets    Market[]
   complaints Complaint[]
   events     Event[]
+  pois       Poi[]
 
   @@map("neighborhoods")
 }
@@ -1230,4 +1231,45 @@ model EventReminder {
   @@index([remindAt])
   @@index([userId])
   @@map("event_reminders")
+}
+
+// ───────────────────────────── Map / points of interest (Faz 4, CLAUDE.md §6.7) ─────────────────────────────
+
+/// Pharmacies and market places live in their own tables and are merged into the map (K-084).
+enum PoiCategory {
+  HOSPITAL
+  HEALTH_CENTER
+  SCHOOL
+  MOSQUE
+  PARK
+  PUBLIC_BUILDING
+  ASSEMBLY_AREA
+  LIBRARY
+  BUS_TERMINAL
+  OTHER
+}
+
+/// Önemli yerler. Every row names its source and the day it was checked (§0.2, K-084).
+model Poi {
+  id              String      @id @default(uuid(7)) @db.Uuid
+  name            String
+  category        PoiCategory
+  address         String?
+  lat             Float
+  lng             Float
+  phone           String?
+  openingHours    String?     @map("opening_hours")
+  description     String?
+  neighborhoodId  String?     @map("neighborhood_id") @db.Uuid
+  source          String
+  sourceCheckedOn DateTime    @map("source_checked_on") @db.Date
+  active          Boolean     @default(true)
+  createdById     String?     @map("created_by_id") @db.Uuid
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  neighborhood Neighborhood? @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+
+  @@index([category, active])
+  @@map("pois")
 }

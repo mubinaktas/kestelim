@@ -354,3 +354,18 @@ Konser, şenlik, kültür-sanat, spor etkinlikleri. Kütüphane etkinlikleri ayr
 
 Her yazma `audit_logs`'a aynı işlemde yazılır (`EVENT_CREATED/UPDATED/PUBLISHED/CANCELLED/DELETED`). Yeni hata kodları: `EVENT_NOT_ACTIVE` (409),
 `EVENT_REMINDER_TOO_LATE` (409), `EVENT_PUBLISHED` (409).
+
+## Harita ve önemli yerler (Faz 4, §6.7, K-084)
+Dal: `feat/faz4-poi` (`feat/faz4-events` üstüne).
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/poi?category=PARK,PHARMACY&neighborhoodId=` | Herkese açık, `max-age=300`. `{ configured, items: MapItemDto[] }`. `configured: false` = önemli yerler henüz girilmedi (`TODO(VERİ)`); koordinatı olan eczaneler ve pazar yerleri yine gelir |
+| GET | `/api/v1/poi/{id}` | Yalnızca `kind: POI` kayıtları (eczane → `/pharmacies/{id}`, pazar → `/markets/...`) |
+
+`MapItemDto`: `id, kind (POI|PHARMACY|MARKET), category, name, address, lat, lng, phone, openingHours (serbest metin), description, neighborhood {id,name}|null, sourceCheckedOn (YYYY-MM-DD|null)`.
+`category`: `HOSPITAL, HEALTH_CENTER, SCHOOL, MOSQUE, PARK, PUBLIC_BUILDING, ASSEMBLY_AREA, LIBRARY, BUS_TERMINAL, OTHER` + katman olarak `PHARMACY`, `MARKET_PLACE`.
+
+**Panel** (`/api/v1/admin/poi`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN, `no-store`): `GET ?q=&category=&active=&limit=&offset=` → `{ total, items }`,
+`GET /{id}`, `POST` (zorunlu: `name, category, lat, lng, source, sourceCheckedOn`), `PATCH /{id}` (adres, koordinat, telefon ya da saat değişirse yeni
+`sourceCheckedOn` zorunlu), `DELETE /{id}` (kalıcı; gizlemek için `active: false`). Yazmalar `audit_logs`'a aynı işlemde (`POI_CREATED/UPDATED/DELETED`).
