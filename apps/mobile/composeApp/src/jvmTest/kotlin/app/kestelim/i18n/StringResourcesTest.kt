@@ -15,6 +15,10 @@ class StringResourcesTest {
     private val entry = Regex("""<string name="([a-z0-9_]+)">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
     private val placeholder = Regex("""%(\d+)\$[sd]""")
 
+    private companion object {
+        val COMPLETE = listOf("values-en")
+    }
+
     private fun read(dir: String): Map<String, String> =
         entry.findAll(File(resources, "$dir/strings.xml").readText()).associate { it.groupValues[1] to it.groupValues[2] }
 
@@ -35,6 +39,24 @@ class StringResourcesTest {
                 val got = placeholder.findAll(text).map { it.value }.toSortedSet()
                 if (want != got) problems += "${dir.name}: '$key' placeholders $got, Turkish has $want"
             }
+        }
+        if (problems.isNotEmpty()) fail(problems.joinToString("\n"))
+    }
+
+    /**
+     * Languages offered in the app must be complete (K-150): a missing key would show Turkish in the middle
+     * of an English screen. A new language joins this list once it is fully translated.
+     */
+    @Test
+    fun completeLanguagesHaveEveryTurkishKey() {
+        val base = read("values")
+        val problems = mutableListOf<String>()
+        for (dir in COMPLETE) {
+            val translated = read(dir)
+            val missing = base.keys - translated.keys
+            if (missing.isNotEmpty()) problems += "$dir is missing ${missing.size} key(s): ${missing.sorted().joinToString()}"
+            val empty = translated.filterValues { it.isBlank() }.keys
+            if (empty.isNotEmpty()) problems += "$dir has empty text for: ${empty.sorted().joinToString()}"
         }
         if (problems.isNotEmpty()) fail(problems.joinToString("\n"))
     }

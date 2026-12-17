@@ -20,22 +20,21 @@ class LanguageSwitchTest {
     @AfterTest
     fun restore() = Locale.setDefault(original)
 
-    private fun render(tag: String, expected: String, fallback: String) = runComposeUiTest {
+    private fun render(tag: String, expected: String, description: String) = runComposeUiTest {
         setContent {
             CompositionLocalProvider(LocalAppLocale provides tag) {
-                key(tag) { A11yHost { ServicesScreen(onOpen = {}) } }
+                key(tag) { A11yHost(language = tag) { ServicesScreen(onOpen = {}) } }
             }
         }
         waitForIdle()
         onNodeWithText(expected).assertExists()
-        // Not yet translated: shows the Turkish text instead of an empty row.
-        onNodeWithText(fallback, substring = true).assertExists()
+        onNodeWithText(description, substring = true).assertExists()
     }
 
     @Test
-    fun englishShowsTranslatedTitlesAndFallsBackToTurkish() =
-        render("en", expected = "Services", fallback = "Bugün nöbette olan eczaneler")
+    fun englishShowsTranslatedTitlesAndDescriptions() =
+        render("en", expected = "Services", description = "Pharmacies on duty today")
 
     @Test
-    fun turkishIsTheSource() = render("tr", expected = "Hizmetler", fallback = "Bugün nöbette olan eczaneler")
+    fun turkishIsTheSource() = render("tr", expected = "Hizmetler", description = "Bugün nöbette olan eczaneler")
 }
