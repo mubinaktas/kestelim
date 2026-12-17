@@ -5,8 +5,9 @@ import { useState, type ReactNode } from 'react';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { errorMessage, type ApiError } from '@/lib/api/errors';
-import { bff } from '@/lib/bff-client';
+import { bff, bffUpload } from '@/lib/bff-client';
 import { needsMessage, nextStatuses, normalizeTrackingNo, PRIORITIES, type Inbox, type StaffComplaint } from '@/lib/complaints/inbox';
+import { MAX_PHOTOS, photoProblem } from '@/lib/complaints/tools';
 import { tr } from '@/messages/tr';
 
 const t = tr.complaints.actions;
@@ -394,6 +395,75 @@ function MergeBlock({ c }: { c: StaffComplaint }) {
   );
 }
 
+function PhotoBlock({ c }: { c: StaffComplaint }) {
+  const router = useRouter();
+  const [kind, setKind] = useState<'BEFORE' | 'AFTER'>(c.status === 'RESOLVED' || c.status === 'IN_PROGRESS' ? 'AFTER' : 'BEFORE');
+  const [problem, setProblem] = useState<string | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [ok, setOk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  return (
+    <Block id="act-photos" title={t.photos}>
+      <p className="text-sm text-on-surface-variant">{t.photosLead}</p>
+      <form
+        noValidate
+        className="flex flex-col gap-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const form = e.currentTarget;
+          const files = Array.from((form.elements.namedItem('photos') as HTMLInputElement).files ?? []);
+          setError(null);
+          setOk(false);
+          const p = photoProblem(files);
+          if (p) return setProblem(t.photoProblems[p]);
+          setProblem(null);
+          const data = new FormData();
+          for (const f of files) data.append('photos', f, f.name);
+          setBusy(true);
+          const res = await bffUpload(`/bff/api/admin/complaints/${encodeURIComponent(c.id)}/photos?kind=${kind}`, data);
+          setBusy(false);
+          if (!res.ok) return setError(res.error);
+          form.reset();
+          setOk(true);
+          router.refresh();
+        }}
+      >
+        <fieldset className="flex flex-wrap gap-4">
+          <legend className={lbl}>{t.photoKind}</legend>
+          {(['BEFORE', 'AFTER'] as const).map((k) => (
+            <label key={k} className="flex min-h-12 items-center gap-2 text-base">
+              <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="size-5 accent-primary" />
+              {tc.detail.photoKind[k]}
+            </label>
+          ))}
+        </fieldset>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="ph-files" className={lbl}>
+            {t.photoFiles}
+          </label>
+          <input id="ph-files" name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple data-max={MAX_PHOTOS} className="text-base" />
+        </div>
+        {problem ? (
+          <Banner tone="error" role="alert">
+            {problem}
+          </Banner>
+        ) : null}
+        {error ? (
+          <Banner tone="error" role="alert">
+            {errorMessage(error)}
+          </Banner>
+        ) : null}
+        {ok ? <Banner tone="success">{t.done}</Banner> : null}
+        <div>
+          <Button type="submit" variant="secondary" disabled={busy} aria-busy={busy}>
+            {busy ? t.uploading : t.upload}
+          </Button>
+        </div>
+      </form>
+    </Block>
+  );
+}
+
 /**
  * Case handling (K-041…K-048, K-076). Only actions the API allows for the role and the current state are offered;
  * the API still decides (and the page re-reads after every action).
@@ -407,6 +477,7 @@ export function CaseActions(props: { c: StaffComplaint; meId: string; manager: b
       {!merged ? <StatusBlock c={c} templates={props.templates} /> : null}
       <TextBlock c={c} kind="reply" templates={props.templates} />
       <TextBlock c={c} kind="note" templates={[]} />
+      {!merged && c.status !== 'REJECTED' ? <PhotoBlock c={c} /> : null}
       {!merged ? <AssignBlock c={c} meId={props.meId} manager={manager} units={props.units} staff={props.staff} /> : null}
       {manager && !merged ? <PriorityBlock c={c} /> : null}
       {manager && !merged && ['RECEIVED', 'TRIAGED', 'ASSIGNED', 'IN_PROGRESS', 'REOPENED'].includes(c.status) ? <MergeBlock c={c} /> : null}

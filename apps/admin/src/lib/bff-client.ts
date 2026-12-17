@@ -37,3 +37,17 @@ export async function bff<T = unknown>(path: string, { method = 'POST', body, he
   const error = json && typeof json === 'object' && 'code' in json ? (json as ApiError) : { code: `HTTP_${res.status}` };
   return { ok: false, status: res.status, error };
 }
+
+/** Multipart upload through `/bff/api/*` (the browser sets the multipart boundary; CSRF header added). */
+export async function bffUpload<T = unknown>(path: string, form: FormData): Promise<BffResult<T>> {
+  let res: Response;
+  try {
+    res = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { [CSRF_HEADER]: csrfToken() }, body: form });
+  } catch {
+    return { ok: false, status: 0, error: { code: 'API_UNREACHABLE' } };
+  }
+  const json: unknown = await res.json().catch(() => null);
+  if (res.ok) return { ok: true, data: json as T };
+  const error = json && typeof json === 'object' && 'code' in json ? (json as ApiError) : { code: `HTTP_${res.status}` };
+  return { ok: false, status: res.status, error };
+}

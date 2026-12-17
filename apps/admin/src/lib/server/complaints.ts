@@ -21,3 +21,10 @@ export async function loadTemplates(categoryId?: string): Promise<ReplyTemplate[
   const res = await adminGet<ReplyTemplate[]>('admin/complaint-reply-templates', { categoryId });
   return res.ok && Array.isArray(res.data) ? res.data.filter((t) => t.active !== false) : [];
 }
+
+export type CategoryDetail = Option & { acceptsSubmissions: boolean; redirect: { agency: string | null; phone: string | null; note: string | null } | null };
+
+export async function loadCategoryDetails(): Promise<CategoryDetail[]> {
+  const res = await adminGet<{ categories: CategoryDetail[] }>('complaint-categories');
+  return res.ok && Array.isArray(res.data?.categories) ? res.data.categories : [];
+}

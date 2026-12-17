@@ -96,6 +96,18 @@ export function errorMessage(error: ApiError | null | undefined): string {
       return e.complaintMessageRequired;
     case 'COMPLAINT_ASSIGNEE_INVALID':
       return e.complaintAssigneeInvalid;
+    case 'MEDIA_LIMIT_REACHED':
+      return e.mediaLimit;
+    case 'MEDIA_TYPE_UNSUPPORTED':
+      return e.mediaUnsupported;
+    case 'MEDIA_UNAVAILABLE':
+      return e.mediaUnavailable;
+    case 'COMPLAINT_CATEGORY_REDIRECTED':
+      return e.categoryRedirected;
+    case 'COMPLAINT_CATEGORY_INVALID':
+      return e.categoryInvalid;
+    case 'DATE_RANGE_INVALID':
+      return e.dateRangeInvalid;
     case 'CSRF_FAILED':
       return e.csrf;
     case 'API_UNREACHABLE':
