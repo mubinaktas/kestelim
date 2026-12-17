@@ -38,6 +38,10 @@ import app.kestelim.feature.outage.OutageDetailScreen
 import app.kestelim.feature.outage.OutageDetailViewModel
 import app.kestelim.feature.outage.OutagesScreen
 import app.kestelim.feature.outage.OutagesViewModel
+import app.kestelim.feature.survey.SurveyDetailScreen
+import app.kestelim.feature.survey.SurveyDetailViewModel
+import app.kestelim.feature.survey.SurveysScreen
+import app.kestelim.feature.survey.SurveysViewModel
 import app.kestelim.feature.waste.WasteScreen
 import app.kestelim.feature.waste.WasteViewModel
 import app.kestelim.feature.auth.LoginScreen
@@ -114,6 +118,7 @@ private val ServiceEntry.route: String
         ServiceEntry.PLACES -> "places"
         ServiceEntry.WASTE -> "waste"
         ServiceEntry.OUTAGES -> "outages"
+        ServiceEntry.SURVEYS -> "surveys"
         ServiceEntry.CONTACTS -> "contacts"
         ServiceEntry.NEIGHBORHOODS -> "neighborhoods"
     }
@@ -122,6 +127,7 @@ private const val ANNOUNCEMENT_ID = "id"
 private const val ANNOUNCEMENT_DETAIL_ROUTE = "announcement/{$ANNOUNCEMENT_ID}"
 private const val EVENT_DETAIL_ROUTE = "event/{$ANNOUNCEMENT_ID}"
 private const val OUTAGE_DETAIL_ROUTE = "outage/{$ANNOUNCEMENT_ID}"
+private const val SURVEY_DETAIL_ROUTE = "survey/{$ANNOUNCEMENT_ID}"
 private const val PLACE_DETAIL_ROUTE = "place/{$ANNOUNCEMENT_ID}"
 
 @Composable
@@ -309,6 +315,28 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                     viewModel = viewModel(key = "event-$id") { EventDetailViewModel(container.eventRepository, container.clock, id) },
                     reminder = viewModel(key = "event-reminder-$id") {
                         EventReminderViewModel(container.tokenStore, container.eventRepository, id)
+                    },
+                    onLogin = { navController.navigate(LOGIN_ROUTE) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ServiceEntry.SURVEYS.route) {
+                val surveys = viewModel { SurveysViewModel(container.surveyRepository, container.tokenStore, container.myNeighborhood, container.clock) }
+                // Back from voting: show the "Oy verdiniz" mark.
+                LaunchedEffect(surveys) { surveys.refresh() }
+                SurveysScreen(
+                    viewModel = surveys,
+                    onOpen = { id -> navController.navigate("survey/$id") },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(SURVEY_DETAIL_ROUTE) { entry ->
+                val id = entry.savedStateHandle.get<String>(ANNOUNCEMENT_ID).orEmpty()
+                SurveyDetailScreen(
+                    viewModel = viewModel(key = "survey-$id") {
+                        SurveyDetailViewModel(container.surveyRepository, container.tokenStore, id, container.clock)
                     },
                     onLogin = { navController.navigate(LOGIN_ROUTE) },
                     onBack = { navController.popBackStack() },

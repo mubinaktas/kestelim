@@ -32,6 +32,13 @@ import app.kestelim.feature.outage.OutageDetailScreen
 import app.kestelim.feature.outage.OutageDetailViewModel
 import app.kestelim.feature.outage.OutagesScreen
 import app.kestelim.feature.outage.OutagesViewModel
+import app.kestelim.data.auth.SecureTokenStore
+import app.kestelim.data.auth.StoredTokens
+import app.kestelim.feature.survey.FakeSurveyRepository
+import app.kestelim.feature.survey.SurveyDetailScreen
+import app.kestelim.feature.survey.SurveyDetailViewModel
+import app.kestelim.feature.survey.SurveysScreen
+import app.kestelim.feature.survey.SurveysViewModel
 import app.kestelim.feature.services.ServicesScreen
 import app.kestelim.feature.waste.FakeWasteRepository
 import app.kestelim.feature.waste.NEIGHBORHOODS
@@ -153,6 +160,38 @@ class ScreensA11yTest {
         setContent { A11yHost(scale) { OutageDetailScreen(OutageDetailViewModel(FakeOutageRepository(), clock, "o1"), onBack = {}, onCallAlternative = {}) } }
         waitForIdle()
         assertTrue(clickableCount() >= 2)
+        assertAccessible(density)
+    }
+
+    @Test
+    fun surveysList() = scales { scale ->
+        val clock = FakeClock(instant("2026-12-09T08:00:00Z"))
+        val vm = SurveysViewModel(FakeSurveyRepository(), SecureTokenStore(InMemoryKeyValueStore()), MyNeighborhood(InMemoryKeyValueStore()), clock)
+        setContent { A11yHost(scale) { SurveysScreen(vm, onOpen = {}, onBack = {}, onCallAlternative = {}) } }
+        waitForIdle()
+        assertTrue(clickableCount() >= 4)
+        assertAccessible(density)
+    }
+
+    @Test
+    fun surveyBallotWhenLoggedIn() = scales { scale ->
+        val clock = FakeClock(instant("2026-12-09T08:00:00Z"))
+        val tokens = SecureTokenStore(InMemoryKeyValueStore())
+        kotlinx.coroutines.runBlocking { tokens.save(StoredTokens("a", "r")) }
+        val vm = SurveyDetailViewModel(FakeSurveyRepository(), tokens, "s1", clock)
+        setContent { A11yHost(scale) { SurveyDetailScreen(vm, onLogin = {}, onBack = {}, onCallAlternative = {}) } }
+        waitForIdle()
+        assertTrue(clickableCount() >= 6) // 2 + 3 options, submit, back
+        assertAccessible(density)
+    }
+
+    @Test
+    fun surveyResults() = scales { scale ->
+        val clock = FakeClock(instant("2026-12-09T08:00:00Z"))
+        val repo = FakeSurveyRepository(closesAt = "2026-12-08T21:00:00.000Z", resultsAvailable = true)
+        val vm = SurveyDetailViewModel(repo, SecureTokenStore(InMemoryKeyValueStore()), "s1", clock)
+        setContent { A11yHost(scale) { SurveyDetailScreen(vm, onLogin = {}, onBack = {}, onCallAlternative = {}) } }
+        waitForIdle()
         assertAccessible(density)
     }
 
