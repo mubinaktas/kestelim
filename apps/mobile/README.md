@@ -60,10 +60,12 @@ Karar ve metin ortak kodda (`feature/widget`); iOS WidgetKit eklentisi App Group
 ## Test
 ```
 ./gradlew :composeApp:testAndroidHostTest        # ortak testler JVM'de (JDK 17)
-./gradlew :composeApp:jvmTest                    # + erişilebilirlik denetimi: Compose UI testleri, %100 ve %200 yazı (K-095)
+./gradlew :composeApp:jvmTest                    # + erişilebilirlik denetimi: Compose UI testleri, %100 ve %200 yazı (K-095, K-139)
 ./gradlew :androidApp:assembleDebug              # Android uygulaması (debug APK)
 ./gradlew :composeApp:iosSimulatorArm64Test      # ortak testler iOS simülatöründe (yalnızca Mac)
+./gradlew :composeApp:compileKotlinIosArm64 :composeApp:compileKotlinIosSimulatorArm64   # iOS klib derlemesi (Linux'ta da çalışır)
 ```
+TalkBack / VoiceOver ve en büyük yazı boyutuyla **cihazda elle denetim**: `docs/ERISILEBILIRLIK-KONTROL.md` (K-139).
 
 ## Faz 1 ekranları ve API bağımlılıkları
 | Ekran | API ucu | Çevrimdışı |
@@ -88,6 +90,11 @@ Ana sayfadaki "Kütüphane şu an" kartı `GET /library/units/{id}/occupancy` il
 (ya da CI'da `KESTELIM_FIREBASE_APPID` …) yazılırsa Android'de push açılır. Boşsa uygulama push'suz çalışır.
 İzin yalnızca Profil → Bildirimler'deki düğmeyle istenir; jeton `POST /devices` ile kaydedilir.
 
+**Görseller (K-137):** Coil 3 (`coil-compose` + `coil-network-ktor3`, Apache-2.0), platformun Ktor motoruyla; görsel istemcisi
+API istemcisinden ayrıdır ve jeton göndermez. Ana sayfadaki manzara galerisi `GET /home` → `gallery` (fotoğrafçı adı alt yazıda,
+8 sn'de bir geçiş, durdur düğmesi); fotoğraf adresi yoksa (sunucuda `MEDIA_PUBLIC_BASE_URL` boş) düz renkli alan görünür.
+Kayıp/bulunan fotoğrafları uygulama içinde (küçük resim + tam ekran), diske yazılmadan.
+
 **Görünüm (K-092):** Profil → Görünüm'de "Büyük yazı" (sistem yazı boyutunun üzerine ×1,3, en çok %200) ve
 "Kolay kullanım (yaşlı modu)" (ana sayfada dört büyük düğme). Girişsiz çalışır, yalnızca telefonda saklanır.
 
@@ -102,6 +109,9 @@ Ana sayfadaki "Kütüphane şu an" kartı `GET /library/units/{id}/occupancy` il
 
 **Bana en yakın (K-130):** konum yalnızca düğmeye basınca, bir kez alınır; sıralama telefonda yapılır, konum gönderilmez.
 İzin verilmezse liste normal sırasıyla çalışır. Harita ve yol tarifi telefonun harita uygulamasında açılır.
+
+**Etkileşimli harita (K-138):** MapLibre şimdilik eklenmedi (karo kaynağı/barındırma kararı, Android'de ~15 MB yerel kod, 1.0 öncesi
+kütüphane, iOS'un denenememesi). Önemli yerler ve eczaneler liste olarak gösterilir; eklenme koşulları K-138'de.
 
 **Mahallem (K-131):** yerel listeler (çöp günleri, kesintiler) telefonda seçilen mahalleye göre gösterilir; girişsiz de
 çalışır. İlk seferde girişliyse profildeki mahalle kullanılır. Seçim profili değiştirmez.
