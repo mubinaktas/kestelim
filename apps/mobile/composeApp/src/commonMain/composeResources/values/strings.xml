@@ -639,4 +639,10 @@
     <string name="lf_cat_jewelry">Takı</string>
     <string name="lf_cat_clothing">Giysi</string>
     <string name="lf_cat_other">Diğer</string>
+
+    <!-- Dil (K-135): dil adları kendi dillerinde -->
+    <string name="language_title">Dil / Language</string>
+    <string name="language_tr">Türkçe</string>
+    <string name="language_en">English</string>
+    <string name="language_note">Uygulama Türkçe hazırlanır. Diğer dillerde çevrilmemiş metinler Türkçe görünür.</string>
 </resources>

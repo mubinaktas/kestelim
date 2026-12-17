@@ -458,10 +458,13 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
             }
             composable(TopLevelDestination.PROFILE.route) {
                 val display by container.displaySettings.state.collectAsStateWithLifecycle()
+                val language by container.languageSettings.state.collectAsStateWithLifecycle()
                 ProfileScreen(
                     display = display,
                     onLargeText = container.displaySettings::setLargeText,
                     onSeniorMode = container.displaySettings::setSeniorMode,
+                    language = language,
+                    onLanguage = container.languageSettings::set,
                     viewModel = viewModel {
                         ProfileViewModel(
                             tokenStore = container.tokenStore,
