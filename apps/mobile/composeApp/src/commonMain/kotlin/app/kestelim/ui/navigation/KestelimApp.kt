@@ -34,6 +34,10 @@ import app.kestelim.feature.places.PlaceDetailScreen
 import app.kestelim.feature.places.PlaceDetailViewModel
 import app.kestelim.feature.places.PlacesScreen
 import app.kestelim.feature.places.PlacesViewModel
+import app.kestelim.feature.outage.OutageDetailScreen
+import app.kestelim.feature.outage.OutageDetailViewModel
+import app.kestelim.feature.outage.OutagesScreen
+import app.kestelim.feature.outage.OutagesViewModel
 import app.kestelim.feature.waste.WasteScreen
 import app.kestelim.feature.waste.WasteViewModel
 import app.kestelim.feature.auth.LoginScreen
@@ -109,6 +113,7 @@ private val ServiceEntry.route: String
         ServiceEntry.EVENTS -> "events"
         ServiceEntry.PLACES -> "places"
         ServiceEntry.WASTE -> "waste"
+        ServiceEntry.OUTAGES -> "outages"
         ServiceEntry.CONTACTS -> "contacts"
         ServiceEntry.NEIGHBORHOODS -> "neighborhoods"
     }
@@ -116,6 +121,7 @@ private val ServiceEntry.route: String
 private const val ANNOUNCEMENT_ID = "id"
 private const val ANNOUNCEMENT_DETAIL_ROUTE = "announcement/{$ANNOUNCEMENT_ID}"
 private const val EVENT_DETAIL_ROUTE = "event/{$ANNOUNCEMENT_ID}"
+private const val OUTAGE_DETAIL_ROUTE = "outage/{$ANNOUNCEMENT_ID}"
 private const val PLACE_DETAIL_ROUTE = "place/{$ANNOUNCEMENT_ID}"
 
 @Composable
@@ -152,10 +158,19 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                 val display by container.displaySettings.state.collectAsStateWithLifecycle()
                 HomeScreen(
                     seniorMode = display.seniorMode,
-                    viewModel = viewModel { HomeViewModel(container.homeRepository, container.clock, container.libraryRepository) },
+                    viewModel = viewModel {
+                        HomeViewModel(
+                            repository = container.homeRepository,
+                            clock = container.clock,
+                            libraryRepository = container.libraryRepository,
+                            outageRepository = container.outageRepository,
+                            neighborhoodId = { container.myNeighborhood.state.value?.id },
+                        )
+                    },
                     onQuickAction = { action -> navController.openQuickAction(action) },
                     onOpenAnnouncement = { id -> navController.navigate("announcement/$id") },
                     onOpenLibrary = { navController.navigate(ServiceEntry.LIBRARY.route) },
+                    onOpenOutages = { navController.navigate(ServiceEntry.OUTAGES.route) },
                 )
             }
             composable(TopLevelDestination.APPOINTMENTS.route) {
@@ -296,6 +311,22 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                         EventReminderViewModel(container.tokenStore, container.eventRepository, id)
                     },
                     onLogin = { navController.navigate(LOGIN_ROUTE) },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(ServiceEntry.OUTAGES.route) {
+                OutagesScreen(
+                    viewModel = viewModel { OutagesViewModel(container.outageRepository, container.myNeighborhood, container.localInfoRepository::neighborhoods, container.clock) },
+                    onOpen = { id -> navController.navigate("outage/$id") },
+                    onBack = { navController.popBackStack() },
+                    onCallAlternative = callAlternative,
+                )
+            }
+            composable(OUTAGE_DETAIL_ROUTE) { entry ->
+                val id = entry.savedStateHandle.get<String>(ANNOUNCEMENT_ID).orEmpty()
+                OutageDetailScreen(
+                    viewModel = viewModel(key = "outage-$id") { OutageDetailViewModel(container.outageRepository, container.clock, id) },
                     onBack = { navController.popBackStack() },
                     onCallAlternative = callAlternative,
                 )

@@ -110,6 +110,7 @@
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
+| K-132 | 2026-12-17 | Mobil kesintiler: Mahallem + ilçe geneli (anahtarla tümü), durum telefonda, ana sayfada süren ve bugün başlayacak kesintiler | 🟡 |
 | K-131 | 2026-12-17 | Mobil "Mahallem" + çöp toplama günleri: mahalle telefonda (ilk seferde profilden), 14 gün, mahalle başına çevrimdışı kopya | 🟡 |
 | K-130 | 2026-12-17 | Mobil harita/önemli yerler: liste + ayrıntı, süzgeç ve "en yakın" telefonda, harita için platform uygulaması | 🟡 |
 
@@ -1357,4 +1358,18 @@ CLAUDE.md §6.7, §17 ("Mahallem"); API K-085 (`feat/faz4-waste-collection`). Da
 - Durum metinle + ikonla: Planlı / İptal / "Başka güne alındı: <gün>" / "Bu güne alındı (<gün> yerine)", varsa neden. Bilinmeyen tür "Diğer",
   bilinmeyen durum "Planlı" olarak gösterilir (not ve neden yine görünür). Saat serbest metindir (K-085).
 - `configured: false` → "takvim henüz girilmedi" bandı (`TODO(VERİ)`, Temizlik İşleri). Kalan: sabah bildirimi (API'de yok).
+
+### K-132 — Mobil kesintiler ve ana sayfa "Kesinti var" kartı 🟡
+CLAUDE.md §6.2, §6.7; API K-086 (`feat/faz4-outages`). Dal `feat/mobile-outages` (`feat/mobile-waste-collection` üstünde).
+- Hizmetler > **Kesintiler**: varsayılan olarak **Mahallem + ilçe geneli** (`?neighborhoodId=`); "Tüm mahalleleri göster" anahtarıyla
+  süzgeçsiz liste. Mahalle seçilmemişse tümü gösterilir ve ekranda seçici vardır (seçim tüm ekranlar için Mahallem'i değiştirir, K-131).
+- **Durum telefonda yeniden hesaplanır** (API'deki `outageStatus` ile aynı): Giderildi > Planlı > "Tahmini bitiş geçti" > Şu an sürüyor.
+  Bitişi geçen ama personelin "giderildi" demediği kesinti **asla "giderildi" gösterilmez**. Sıra: süren, planlı (başlangıca göre), biten.
+  Bitiş yoksa "başladı, bitiş saati bildirilmedi"; bitiş varsa "(tahmini)" yazılır.
+- **Ana sayfa "Bugün":** süren kesintiler ve **bugün (İstanbul günü) başlayacak** planlı kesintiler, en çok 2 + "ve N kesinti daha";
+  dokununca Kesintiler. Biten/giderilen kesinti kartta yer almaz. Kart en iyi çaba ile yüklenir (kütüphane kartı gibi): hata olursa son liste
+  kalır, liste 5 dakikada bir yenilenir, durum her dakika yeniden hesaplanır. Duyurulardaki `OUTAGE` türü acil bandı olduğu gibi kalır.
+- Ayrıntı: kurum adı ve varsa "arıza hattını ara" (numara paneldeki kayıttan; uygulama numara uydurmaz), "ani kesinti" uyarısı, kaynak notu.
+  Ağ yoksa ayrıntı en son gösterilen listeden gelir.
+- Kalan: kesinti push'u sunucuda (K-086); cihaz jetonu `feat/mobile-push` (K-091) birleşince ulaşır.
 

@@ -522,4 +522,32 @@
     <string name="waste_type_garden">Bahçe atığı</string>
     <string name="waste_type_street_cleaning">Sokak temizliği</string>
     <string name="waste_type_other">Diğer</string>
+
+    <!-- Kesintiler (K-132) -->
+    <string name="outages_title">Kesintiler</string>
+    <string name="service_outages_desc">Su, elektrik, doğalgaz kesintileri ve yol çalışmaları</string>
+    <string name="home_outages_title">Kesinti var</string>
+    <string name="home_outages_more">ve %1$d kesinti daha</string>
+    <string name="outage_show_all">Tüm mahalleleri göster (şu an: %1$s ve ilçe geneli)</string>
+    <string name="outage_no_neighborhood">Tüm ilçedeki kesintiler gösteriliyor. Yalnızca kendi mahallenizi ve ilçe genelini görmek için mahallenizi seçin.</string>
+    <string name="outage_empty">Şu an bildirilmiş bir kesinti yok.</string>
+    <string name="outage_empty_neighborhood">Mahallenizde ve ilçe genelinde şu an bildirilmiş bir kesinti yok.</string>
+    <string name="outage_from_to">%1$s – %2$s (tahmini)</string>
+    <string name="outage_from">%1$s başladı, bitiş saati bildirilmedi</string>
+    <string name="outage_resolved_at">Giderildi: %1$s</string>
+    <string name="outage_area">Etkilenen yer: %1$s</string>
+    <string name="outage_district_wide">Tüm Kestel</string>
+    <string name="outage_provider">Kaynak: %1$s</string>
+    <string name="outage_call_provider">%1$s arıza hattını ara</string>
+    <string name="outage_urgent">Ani kesinti: kurum çalışıyor, süre değişebilir.</string>
+    <string name="outage_source_note">Bilgi ilgili kurumun duyurusundan girilir. Güncel durumu kurumun arıza hattından doğrulayabilirsiniz.</string>
+    <string name="outage_status_active">Şu an sürüyor</string>
+    <string name="outage_status_planned">Planlı</string>
+    <string name="outage_status_ended">Tahmini bitiş geçti</string>
+    <string name="outage_status_resolved">Giderildi</string>
+    <string name="outage_utility_water">Su</string>
+    <string name="outage_utility_electricity">Elektrik</string>
+    <string name="outage_utility_gas">Doğalgaz</string>
+    <string name="outage_utility_road">Yol çalışması</string>
+    <string name="outage_utility_other">Diğer</string>
 </resources>

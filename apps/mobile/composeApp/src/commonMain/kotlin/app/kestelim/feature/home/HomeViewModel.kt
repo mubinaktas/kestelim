@@ -1,6 +1,10 @@
 package app.kestelim.feature.home
 
 import app.kestelim.data.library.LibraryRepository
+import app.kestelim.data.outage.OutageRepository
+import app.kestelim.feature.outage.Outage
+import app.kestelim.feature.outage.OutageRules
+import app.kestelim.feature.outage.toDomain
 import app.kestelim.data.remote.ApiResult
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.Job
@@ -51,6 +55,8 @@ data class HomeUiState(
     val urgent: List<Announcement> = emptyList(),
     val offlineSavedAt: Instant? = null,
     val library: LibraryNow? = null,
+    /** Ongoing outages and those starting later today, for Mahallem (K-132); empty hides the card. */
+    val outages: List<Outage> = emptyList(),
     /** True when nothing could be loaded at all (no network and no saved copy). */
     val failed: ApiError? = null,
 )
@@ -59,6 +65,9 @@ class HomeViewModel(
     private val repository: HomeRepository,
     private val clock: Clock = Clock.System,
     private val libraryRepository: LibraryRepository? = null,
+    private val outageRepository: OutageRepository? = null,
+    /** "Mahallem" at the time of loading; null shows district-wide and all neighbourhoods' outages. */
+    private val neighborhoodId: () -> String? = { null },
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeUiState())
@@ -66,12 +75,18 @@ class HomeViewModel(
 
     private var summary: HomeSummaryDto? = null
 
+    // Declared before init: refresh() reads them.
+    private var outageList: List<Outage> = emptyList()
+    private var outagesLoadedAt: Instant? = null
+    private var outageJob: Job? = null
+
     init {
         refresh()
     }
 
     fun refresh() {
         refreshLibrary()
+        refreshOutages()
         viewModelScope.launch {
             val result = repository.summary()
             val dto = result.value
@@ -97,6 +112,19 @@ class HomeViewModel(
         recompute()
         val shown = _state.value.library
         if (shown == null || clock.now() - shown.at >= LIBRARY_REFRESH) refreshLibrary()
+        if (outagesLoadedAt.let { it == null || clock.now() - it >= LIBRARY_REFRESH }) refreshOutages()
+    }
+
+    /** Best effort like the library card: a failure keeps the last list (the saved copy when offline). */
+    private fun refreshOutages() {
+        val repo = outageRepository ?: return
+        if (outageJob?.isActive == true) return
+        outageJob = viewModelScope.launch {
+            val result = repo.outages(neighborhoodId())
+            outagesLoadedAt = clock.now()
+            result.value?.let { page -> outageList = page.items.mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
+            _state.update { it.copy(outages = OutageRules.forToday(outageList, clock.now())) }
+        }
     }
 
     /** Best effort: no library, no network or an error simply hides the card (never a stale number as "now"). */
@@ -134,6 +162,7 @@ class HomeViewModel(
                 markets = HomeMapping.markets(dto, KestelTime.date(now)),
                 pharmacies = HomeMapping.pharmacies(dto, now),
                 urgent = HomeMapping.urgent(dto, now),
+                outages = OutageRules.forToday(outageList, now),
             )
         }
     }
