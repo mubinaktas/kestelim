@@ -56,7 +56,7 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/staff`, `/staff/new`, `/staff/{id}` | ADMIN, SUPER_ADMIN | Personel, rol, birim; geçici parola, 2FA sıfırlama, kilit (K-072) |
 | `/audit` | ADMIN, SUPER_ADMIN | Denetim kayıtları (süzgeç + sayfalama) |
 | `/appointments`, `/appointments/phone` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN | Günlük liste, check-in, gelmedi, iptal, telefonla randevu (K-074) |
-| `/appointments/manage`, `/appointments/manage/services/{id}` | UNIT_MANAGER, ADMIN, SUPER_ADMIN (birim ekleme/düzenleme: ADMIN, SUPER_ADMIN) | Hizmet + kurallar, haftalık plan, saatleri aç, kapanış (K-075) |
+| `/appointments/manage`, `/appointments/manage/services/{id}` | UNIT_MANAGER, ADMIN, SUPER_ADMIN (birim ekleme/düzenleme: ADMIN, SUPER_ADMIN) | Hizmet + kurallar, haftalık plan, saatleri aç, kapanış + süren kapanışların listesi ve kaldırma (K-075, K-109, K-141) |
 | `/complaints`, `/complaints/{id}` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (moderasyon, öncelik, taşıma, birleştirme: müdür ve üstü) | Gelen kutusu + süzgeç, kayıt ekranı, durum/yanıt/iç not/atama (K-076) |
 | `/complaints/new`, `/complaints/reports`, `/complaints/templates` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (şablon yönetimi: müdür ve üstü) | Vatandaş adına kayıt, rapor + CSV, yanıt şablonları (K-077) |
 | `/library`, `/library/resources`, `/library/rules` | LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Günün listesi + giriş doğrulama, salon/masa, kurallar (K-078) |

@@ -99,6 +99,7 @@
 | K-077 | 2026-12-17 | Panel şikayet araçları: vatandaş adına kayıt (Idempotency-Key), personel fotoğrafı, rapor + CSV, yanıt şablonu yönetimi | ✅ |
 | K-078 | 2026-12-17 | Panel kütüphane görevlisi: günün listesi + kapıda karekod/kod girişi, toplu masa ekleme, pasife alma, kurallar + sınav dönemleri | ✅ |
 | K-140 | 2026-12-17 | Panel içerik yönetimi: pazar, duyuru, acil numara, muhtar, galeri; kaynak + kontrol günü formda zorunlu, bildirim geri alınamaz uyarısı | ✅ |
+| K-141 | 2026-12-17 | Panel randevu ayarları K-109 uçlarına bağlandı: kapanış listesi/kaldırma, tek hizmet okuma, `SERVICE_NAME_TAKEN` | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
 | K-083 | 2026-12-11 | Etkinlikler API'si | 🟡 |
@@ -1288,3 +1289,10 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
 - Silme ve "listeden kaldır" işlemleri satır içi onay ister (§9). Mahalle silme ucu API'de yok; mahalle yalnızca eklenir/düzenlenir.
 - Eksik gördüklerim API'de (uydurma yok): mahalle silme/pasife alma, pazar kuralı için panel dışı tek uç yok; duyuru için gönderim raporu ucu bildirim merkezi
   (K-036) altında, bu ekranda yalnızca "istendi/gönderildi" rozeti var.
+
+### K-141 — Panel randevu ayarları K-109 uçlarına bağlandı ✅
+- Hizmet sayfası artık `GET /admin/services/{id}` ile okunur (birimin tüm listesini çekip süzmek yok); başka birimin hizmeti API'de 404 verir, sayfa "bulunamadı ya da yetkiniz dışında" der. Birim seçici, hizmetin kendi biriminden gelir.
+- Randevu ayarları sayfasında "Süren ve yaklaşan kapanışlar" (`GET /admin/units/{id}/slot-exceptions`, varsayılan "şu andan sonra"): aralık, kapsam (birim / hizmet adı), neden. Yeni kapanış kaydedilince liste yenilenir.
+- "Kapanışı kaldır" (`DELETE /admin/slot-exceptions/{id}`, müdür ve üstü) önce satır içi onay ister ve **neyin geri gelmediğini** söyler: kapanışın iptal ettiği randevular iptal kalır. Başarı mesajı API'nin `reopenedSlots` sayısını gösterir.
+- `SERVICE_NAME_TAKEN` (hizmet adı çakışması) ile `UNIT_NAME_TAKEN` (birim adı) ayrı Türkçe metinle gösterilir; ikisi de `tr.errors`.
+- API tarafında eksik görmedim: geçmiş (bitmiş) kapanışları listelemek için `from` verilebiliyor ama panel şimdilik yalnızca ileriye bakıyor.

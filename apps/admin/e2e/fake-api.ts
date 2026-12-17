@@ -452,6 +452,35 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       return send(200, detail(c));
     }
 
+    // K-109: one service, closures of a unit, lifting a closure.
+    {
+      const k = /^admin\/(?:services\/([^/]+)|units\/([^/]+)\/slot-exceptions|slot-exceptions\/([^/]+))$/.exec(path);
+      if (k && ((k[1] || k[2]) && req.method === 'GET' || (k[3] && req.method === 'DELETE'))) {
+        if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+        const desk = ['STAFF', 'UNIT_MANAGER', 'LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role);
+        const scoped = (unitId: string) => isAdmin() || staff.unitIds.includes(unitId);
+        if (k[1]) {
+          if (!desk) return fail(403, 'FORBIDDEN');
+          const svc = api.services.find((x) => x.id === k[1]);
+          if (!svc || !scoped(svc.unitId)) return fail(404, 'NOT_FOUND');
+          return send(200, { description: null, durationMinutes: 10, bookingRules: {}, templates: [], ...svc });
+        }
+        if (k[2]) {
+          if (!desk) return fail(403, 'FORBIDDEN');
+          if (!scoped(k[2])) return fail(403, 'FORBIDDEN');
+          return send(200, api.exceptions.filter((x) => x.unitId === k[2] && Date.parse(x.endsAt) > Date.now()).map((x) => ({ createdById: staff.id, createdAt: new Date().toISOString(), ...x })));
+        }
+        if (!['UNIT_MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role)) return fail(403, 'FORBIDDEN');
+        const ex = api.exceptions.find((x) => x.id === k[3]);
+        if (!ex) return fail(404, 'NOT_FOUND');
+        if (!scoped(ex.unitId)) return fail(403, 'FORBIDDEN');
+        api.exceptions.splice(api.exceptions.indexOf(ex), 1);
+        const reopened = api.slots.filter((x) => api.services.find((v) => v.id === x.serviceId)?.unitId === ex.unitId && Date.parse(x.startsAt) < Date.parse(ex.endsAt) && Date.parse(x.endsAt) > Date.parse(ex.startsAt) && Date.parse(x.startsAt) > Date.now()).length;
+        api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action: 'SLOT_EXCEPTION_DELETED', entity: 'slot_exception', entityId: ex.id, diff: {}, ip: '127.0.0.1', createdAt: new Date().toISOString() });
+        return send(200, { id: ex.id, reopenedSlots: reopened });
+      }
+    }
+
     // Appointment set-up (K-031 admin catalog, K-032 closures): POST/PATCH units, services, templates, generate, slot-exceptions.
     const managerRole = ['UNIT_MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role);
     const cm = /^admin\/(?:units(?:\/([^/]+))?(\/services)?|services\/([^/]+)(\/templates|\/slots\/generate)?|slot-exceptions)$/.exec(path);
@@ -475,7 +504,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       if (!managerRole) return fail(403, 'FORBIDDEN');
       if (cm[1] && cm[2] && req.method === 'POST') {
         if (!scoped(cm[1])) return fail(403, 'FORBIDDEN');
-        if (api.services.some((x) => x.unitId === cm[1] && x.name === body.name)) return fail(409, 'UNIT_NAME_TAKEN');
+        if (api.services.some((x) => x.unitId === cm[1] && x.name === body.name)) return fail(409, 'SERVICE_NAME_TAKEN');
         const svc = { id: `s-${api.services.length + 1}`, unitId: cm[1], active: true, requiresAppointment: true, requiredDocuments: [], templates: [], ...body };
         api.services.push(svc);
         return send(201, svc);
