@@ -136,7 +136,8 @@ export class PrismaAccountRepository extends AccountRepository {
   }
 
   async exportActivity(userId: string): Promise<ActivityExport> {
-    const [appointments, reservations, complaints, supports, eventRegistrations, lostFound, contestEntries, contestVotes] = await Promise.all([
+    const [appointments, reservations, complaints, supports, eventRegistrations, lostFound, lostFoundReports, contestEntries, contestVotes] =
+      await Promise.all([
       this.prisma.appointment.findMany({
         where: { userId },
         orderBy: { createdAt: 'desc' },
@@ -195,6 +196,11 @@ export class PrismaAccountRepository extends AccountRepository {
         where: { userId, deletedAt: null },
         orderBy: { createdAt: 'desc' },
         include: { _count: { select: { media: { where: { uploadedBy: userId } } } } },
+      }),
+      this.prisma.lostFoundReport.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        select: { postId: true, reason: true, note: true, createdAt: true },
       }),
       this.prisma.photoContestEntry.findMany({
         where: { userId },
@@ -269,6 +275,7 @@ export class PrismaAccountRepository extends AccountRepository {
         createdAt: p.createdAt.toISOString(),
         photoCount: p._count.media,
       })),
+      lostFoundReports: lostFoundReports.map((r) => ({ postId: r.postId, reason: r.reason, note: r.note, createdAt: r.createdAt.toISOString() })),
       photoContestEntries: contestEntries.map((e) => ({
         id: e.id,
         contest: e.contest.title,
@@ -334,6 +341,8 @@ export class PrismaAccountRepository extends AccountRepository {
         data: { userId: null, contactPhone: null, idempotencyKey: null, title: '[silindi]', description: '[kişisel veri silindi]', placeText: null },
       }),
       this.prisma.communityMedia.updateMany({ where: { uploadedBy: userId }, data: { uploadedBy: null } }),
+      // Reports on others' posts (K-126) keep counting for moderation, without the reporter or their note.
+      this.prisma.lostFoundReport.updateMany({ where: { userId }, data: { userId: null, note: null } }),
       // Photo contest (K-089): entries were withdrawn at deletion; their text goes now. Votes stay as anonymous counts.
       this.prisma.photoContestEntry.updateMany({
         where: { userId },

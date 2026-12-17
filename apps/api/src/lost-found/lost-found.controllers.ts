@@ -35,8 +35,10 @@ import {
   LostFoundListDto,
   LostFoundListQueryDto,
   MyLostFoundDto,
+  LostFoundReportReceiptDto,
   RejectLostFoundDto,
   RemoveLostFoundDto,
+  ReportLostFoundDto,
 } from './lost-found.dto';
 import { AdminPost, Detail, LostFoundService, MyPost, Page, Summary } from './lost-found.service';
 import { MAX_PHOTOS_PER_POST } from './lost-found-rules';
@@ -99,6 +101,19 @@ export class LostFoundController {
     const { post, created } = await this.posts.create(p.userId, dto, key, files);
     res.status(created ? HttpStatus.CREATED : HttpStatus.OK);
     return post;
+  }
+
+  @Post(':id/report')
+  @CitizenAuth()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Yayındaki ilanı bildir (dolandırıcılık, hakaret, başkasının kişisel bilgisi …)',
+    description:
+      'Kişi başına ilan başına bir bildirim; tekrar aynı yanıtı verir. 3 farklı bildirim ilanı moderatör bakana kadar yayından alır. Kendi ilanı 409 LOST_FOUND_OWN_POST, 24 saatte 10 bildirim sonrası 429.',
+  })
+  @ApiOkResponse({ type: LostFoundReportReceiptDto })
+  report(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: ReportLostFoundDto): Promise<{ received: true }> {
+    return this.posts.report(p.userId, id, dto.reason, dto.note);
   }
 
   @Post(':id/close')
@@ -166,6 +181,14 @@ export class AdminLostFoundController {
     @Req() req: Request,
   ): Promise<AdminPost> {
     return this.posts.reject(id, dto.reason, staffActor(p, req));
+  }
+
+  @Post(':id/dismiss-reports')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Yayındaki ilan uygun: bakılmamış bildirimleri kapat (sayaç sıfırlanır)' })
+  @ApiOkResponse({ type: AdminLostFoundDto })
+  dismissReports(@Param('id', ParseUUIDPipe) id: string, @CurrentPrincipal() p: Principal, @Req() req: Request): Promise<AdminPost> {
+    return this.posts.dismissReports(id, staffActor(p, req));
   }
 
   @Post(':id/remove')

@@ -112,6 +112,7 @@
 | K-123 | 2026-12-17 | OWASP ZAP taraması: üç kimlikle otomasyon planı, doğrulanmış yüksek bulgu 0; NUL bayt girdisi artık 400 | 🟡 |
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
+| K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1383,4 +1384,22 @@ CLAUDE.md §5.1, §10.2, §11. K-006 (OTP'de DB sayımı) ve K-030'daki "süreç
   trafiğiyle gözden geçirilmeli.
 - Testler: birim (bellek, Redis sahte, hata → geri dönüş, anahtarda telefon/IP yok), gerçek Redis (`TEST_REDIS_URL`; atomiklik, pencere
   bitişi, erişilemeyen Redis'te < 1 sn'de geri dönüş, OTP 50 eşzamanlı → 5 SMS).
+
+### K-126 — Kayıp / bulunan ilanında "bildir" 🟡
+CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/src/lost-found`, tablo `lost_found_reports`.
+- **Kim:** giriş yapmış vatandaş, açık (yayında ya da incelemede) bir ilanı gerekçeyle bildirir: `SPAM`, `SCAM` (dolandırıcılık, ör.
+  "ödül için önce para gönderin"), `OFFENSIVE`, `PERSONAL_DATA` (başkasının kimlik no'su, adresi), `OTHER`; isteğe bağlı not
+  (≤300, yalnız moderatör görür). Kendi ilanı bildirilemez (409); kişi başına ilan başına **bir** bildirim (UNIQUE; tekrar ve çift
+  dokunuş aynı yanıtı alır, iki kez sayılmaz).
+- **Eşik = 3 farklı kişi** (varsayım; belediye moderasyon kapasitesine göre değişebilir): yayındaki ilan **kendiliğinden
+  incelemeye alınır** (`PENDING_REVIEW`, `moderationReasons += REPORTED`), herkese açık listeden düşer; moderatör onaylarsa geri
+  gelir, reddeder ya da kaldırırsa kapanır. Tek kişi ilanı indiremez; üç kişi indirebilir ama silemez — son söz moderatörde.
+  Eşik geçişi satır üzerinde tek koşullu UPDATE: eşzamanlı bildirimlerde ilan bir kez tutulur (6 kişi × çift dokunuş testi).
+- **Kötüye kullanım:** hesap başına 24 saatte en çok 10 bildirim (429). Bildiren kişi panelde **gösterilmez** (moderatör yalnızca
+  gerekçe, not, zaman görür); ilan sahibine bildirim sayısı söylenmez, yalnızca `REPORTED` incelemede olduğu görünür.
+- **Moderatör:** `?reported=true` kuyruğu (en çok bildirilen önce); onay / ret / kaldır açık bildirimleri kapatır ve sayacı sıfırlar;
+  yayındaki uygun ilan için "bildirimleri kapat" (`dismiss-reports`, denetim kaydıyla). Kapandıktan sonra gelen yeni bildirimler
+  sıfırdan sayılır.
+- **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
+- Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
 

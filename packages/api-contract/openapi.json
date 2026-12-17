@@ -9019,6 +9019,59 @@
         ]
       }
     },
+    "/api/v1/lost-found/{id}/report": {
+      "post": {
+        "description": "Kişi başına ilan başına bir bildirim; tekrar aynı yanıtı verir. 3 farklı bildirim ilanı moderatör bakana kadar yayından alır. Kendi ilanı 409 LOST_FOUND_OWN_POST, 24 saatte 10 bildirim sonrası 429.",
+        "operationId": "LostFoundController_report",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportLostFoundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LostFoundReportReceiptDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yayındaki ilanı bildir (dolandırıcılık, hakaret, başkasının kişisel bilgisi …)",
+        "tags": [
+          "lost-found"
+        ]
+      }
+    },
     "/api/v1/lost-found/{id}/close": {
       "post": {
         "operationId": "LostFoundController_close",
@@ -9146,6 +9199,15 @@
                 "REJECTED",
                 "CLOSED"
               ]
+            }
+          },
+          {
+            "name": "reported",
+            "required": false,
+            "in": "query",
+            "description": "true: yalnızca bakılmamış vatandaş bildirimi olan ilanlar, en çok bildirilen önce (K-126)",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -9306,6 +9368,48 @@
             "bearer": []
           }
         ],
+        "tags": [
+          "admin-lost-found"
+        ]
+      }
+    },
+    "/api/v1/admin/lost-found/{id}/dismiss-reports": {
+      "post": {
+        "operationId": "AdminLostFoundController_dismissReports",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLostFoundDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yayındaki ilan uygun: bakılmamış bildirimleri kapat (sayaç sıfırlanır)",
         "tags": [
           "admin-lost-found"
         ]
@@ -19082,6 +19186,42 @@
           "eventDate"
         ]
       },
+      "ReportLostFoundDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "SPAM",
+              "SCAM",
+              "OFFENSIVE",
+              "PERSONAL_DATA",
+              "OTHER"
+            ],
+            "description": "SPAM, SCAM (dolandırıcılık), OFFENSIVE, PERSONAL_DATA (başkasının kişisel bilgisi), OTHER"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Yalnızca moderatör görür"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "LostFoundReportReceiptDto": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "received"
+        ]
+      },
       "CloseLostFoundDto": {
         "type": "object",
         "properties": {
@@ -19096,6 +19236,40 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "LostFoundReportDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "SPAM",
+              "SCAM",
+              "OFFENSIVE",
+              "PERSONAL_DATA",
+              "OTHER"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reviewedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "reason",
+          "note",
+          "createdAt",
+          "reviewedAt"
         ]
       },
       "AdminLostFoundDto": {
@@ -19220,6 +19394,17 @@
             "format": "uuid",
             "nullable": true,
             "description": "Anonimleştirilmiş hesapta null"
+          },
+          "openReportCount": {
+            "type": "number",
+            "description": "Moderatörün henüz bakmadığı vatandaş bildirimi sayısı (K-126)"
+          },
+          "reports": {
+            "description": "Bildirimler, yeniden eskiye; bildiren kişi gösterilmez",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LostFoundReportDto"
+            }
           }
         },
         "required": [
@@ -19243,7 +19428,9 @@
           "rejectionReason",
           "expiresAt",
           "createdAt",
-          "userId"
+          "userId",
+          "openReportCount",
+          "reports"
         ]
       },
       "AdminLostFoundListDto": {

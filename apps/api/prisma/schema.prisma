@@ -1524,17 +1524,47 @@ model LostFoundPost {
   expiresAt         DateTime              @map("expires_at") @db.Timestamptz(3)
   reviewedById      String?               @map("reviewed_by_id") @db.Uuid
   idempotencyKey    String?               @map("idempotency_key")
+  /// Citizen reports not yet looked at by a moderator (K-126). Reaching the threshold holds the post.
+  openReportCount   Int                   @default(0) @map("open_report_count")
   createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt         DateTime?             @map("deleted_at") @db.Timestamptz(3)
 
-  media CommunityMedia[]
+  media   CommunityMedia[]
+  reports LostFoundReport[]
 
   @@unique([userId, idempotencyKey])
   @@index([status, kind, publishedAt])
   @@index([userId])
   @@index([expiresAt])
   @@map("lost_found_posts")
+}
+
+enum LostFoundReportReason {
+  SPAM
+  SCAM
+  OFFENSIVE
+  PERSONAL_DATA
+  OTHER
+}
+
+/// A citizen's "bildir" on a published lost & found post (K-126). One per citizen and post.
+model LostFoundReport {
+  id         String                @id @default(uuid(7)) @db.Uuid
+  postId     String                @map("post_id") @db.Uuid
+  /// Null once the reporter's account is anonymised; the report still counts.
+  userId     String?               @map("user_id") @db.Uuid
+  reason     LostFoundReportReason
+  note       String?
+  createdAt  DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Set when a moderator acted on the post (approve, dismiss, remove).
+  reviewedAt DateTime?             @map("reviewed_at") @db.Timestamptz(3)
+
+  post LostFoundPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([userId, createdAt])
+  @@map("lost_found_reports")
 }
 
 /// Photos of community content (lost & found, contest entries). Same scan columns as complaint_media (K-081).

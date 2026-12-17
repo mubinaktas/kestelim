@@ -449,6 +449,11 @@ Dal: `feat/faz4-lost-found` (`integration/2026-12` üstüne). Fotoğraf hattı �
 
 `GET /me/export` yanıtına `lostFoundPosts` eklendi (K-088).
 
+**Bildir (K-126, dal `feat/api-faz4-lost-found-report`):**
+- `POST /api/v1/lost-found/{id}/report` — `CitizenAuth`. `{ reason: SPAM|SCAM|OFFENSIVE|PERSONAL_DATA|OTHER, note? (≤300, yalnız moderatör görür) }` → 200 `{ received: true }`. Kişi başına ilan başına bir bildirim; tekrar aynı yanıtı verir, iki kez sayılmaz. Kendi ilanı 409 `LOST_FOUND_OWN_POST`; kapalı/olmayan ilan 404; 24 saatte 10'dan fazla 429 `LOST_FOUND_REPORT_LIMIT`. **3 farklı bildirim** yayındaki ilanı `PENDING_REVIEW` yapar ve `moderationReasons`'a `REPORTED` ekler (herkese açık listeden düşer). Bildiren, sonucu ya da başka bildirimleri göremez.
+- Panel: `GET /api/v1/admin/lost-found?reported=true` — bakılmamış bildirimi olan ilanlar, en çok bildirilen önce. `AdminLostFoundDto` + `openReportCount`, `reports: [{ reason, note, createdAt, reviewedAt }]` (bildiren kişi **yok**). `POST /{id}/approve`, `/reject`, `/remove` açık bildirimleri kapatır ve sayacı sıfırlar. `POST /{id}/dismiss-reports` — yayındaki ilan uygun: bildirimler kapanır, sayaç sıfırlanır (yayında değilse 409 `LOST_FOUND_NOT_PUBLISHED`); denetim `LOST_FOUND_REPORTS_DISMISSED`.
+- `GET /me/export` → `lostFoundReports: [{ postId, reason, note, createdAt }]`. Hesap anonimleşince bildirim sayılmaya devam eder, bildiren ve not silinir.
+
 ## Fotoğraf yarışması "Hemşehri Objektifi" (Faz 4, §7, K-089)
 Dal: `feat/faz4-photo-contest` (`feat/faz4-lost-found` üstüne; fotoğraf tablosu oradan). `phase`: `DRAFT, UPCOMING, SUBMISSIONS, JUDGING, VOTING, COUNTING, RESULTS`.
 
