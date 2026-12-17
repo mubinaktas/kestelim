@@ -114,6 +114,7 @@
 | K-137 | 2026-12-17 | Mobil görseller: Coil 3 (Apache-2.0), manzara galerisi + kayıp/bulunan fotoğrafları uygulama içinde, görsel istemcisinde jeton yok | 🟡 |
 | K-136 | 2026-12-17 | Mobil nöbetçi eczane "Bana en yakın": tek seferlik konum, nöbette olanlar önce, grupta mesafeye göre | 🟡 |
 | K-135 | 2026-12-17 | Mobil çok dilli altyapı: Compose kaynakları + uygulama içi dil seçimi, varsayılan Türkçe, EN iskeleti, çeviri tutarlılık testi | 🟡 |
+| K-150 | 2026-12-17 | Mobil İngilizce çeviri tamamlandı (584/584 anahtar); sunulan dillerde eksik anahtar testi | 🟡 |
 | K-134 | 2026-12-17 | Mobil kayıp/bulunan ilanları: liste + ayrıntı + ilan ver (≤3 fotoğraf, Idempotency-Key) + İlanlarım; telefon yalnız istenince ve girişle | 🟡 |
 | K-133 | 2026-12-17 | Mobil anketler: Mahallem süzgeci, telefonda oy pusulası denetimi, sunucu hata kodları metne, sonuçlar yalnız kapanınca | 🟡 |
 | K-132 | 2026-12-17 | Mobil kesintiler: Mahallem + ilçe geneli (anahtarla tümü), durum telefonda, ana sayfada süren ve bugün başlayacak kesintiler | 🟡 |
@@ -1475,6 +1476,21 @@ CLAUDE.md §9 ("Çok dilli"), §13 Faz 4. Dal `feat/mobile-i18n` (`feat/mobile-l
 - Bilinen sınır: sayı biçimleri (mesafe "1,2 km", yüzde) Türkçe ondalık virgülle kalır; tarih/gün adları kaynaklardan gelir.
 - Testler: `StringResourcesTest` (çeviri anahtarı Türkçede var, yer tutucular aynı, Türkçe anahtarlar benzersiz), `LanguageSwitchTest`
   (EN seçilince çevrilmiş metin, çevrilmemiş için Türkçe görünür).
+
+### K-150 — Mobil İngilizce çevirinin tamamlanması 🟡
+CLAUDE.md §0.7, §9; K-135'in devamı. Dal `feat/mobile-i18n-en-complete`.
+- `values-en/strings.xml` artık Türkçedeki **584 anahtarın hepsini** içerir, aynı sırada. K-135'teki "eksik anahtar Türkçeye düşer"
+  kuralı kod olarak durur ama sunulan dil için kullanılmaz: İngilizce seçen kişi ekranın ortasında Türkçe görmesin.
+- **Yeni test** (`StringResourcesTest.completeLanguagesHaveEveryTurkishKey`): uygulamada seçilebilen her dil (`COMPLETE` listesi,
+  şimdilik `values-en`) Türkçedeki her anahtarı boş olmayan metinle içermek zorunda. Yeni Türkçe metin ekleyen her değişiklik
+  İngilizcesini de eklemek zorunda kalır. Yer tutucu denetimi (K-135) aynı kalır.
+- Çeviri ilkeleri: sade dil (§9), "complaint" yerine genel ekranlarda "report/request", kurum adları (KVKK, BUSKİ, Web İhbar, muhtar)
+  Türkçe bırakılıp gerekirse açıklandı; kesme işareti `’` (XML kaçışı gerekmez). Dil adları kendi dilinde ("Türkçe", "English").
+- **Ana dili İngilizce birinin gözden geçirmesi yayından önce yine gerekir** (KVKK metni dahil; hukuki metnin İngilizcesi bilgi
+  amaçlıdır, bağlayıcı olan Türkçe metindir — hukuk incelemesinde teyit edilmeli).
+- `LanguageSwitchTest` artık İngilizce açıklamayı bekler; `A11yHost` dili Türkçeye sabitler (K-137 ile aynı değişiklik).
+- **Birleştirme notu:** `feat/mobile-images` (K-137) `lf_open_photo` anahtarını siler ve `gallery_*`, `lf_photo_*` ekler. O dalın
+  İngilizceleri de eklendi; iki dal birleşince `lf_open_photo` İngilizce dosyadan da silinmeli (test "values'ta yok" diye yakalar).
 
 ### K-136 — Mobil nöbetçi eczane "Bana en yakın" 🟡
 CLAUDE.md §6.5, §10.1. Dal `feat/mobile-pharmacy-nearest` (`feat/mobile-i18n` üstünde).
