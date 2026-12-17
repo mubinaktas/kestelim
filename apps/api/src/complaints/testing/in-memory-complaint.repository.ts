@@ -254,6 +254,13 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
     return Promise.resolve(this.contacts.get(userId) ?? null);
   }
 
+  /** Test hook: panel accounts by id. */
+  readonly staffDirectory = new Map<string, string | null>();
+
+  staffNames(userIds: string[]): Promise<Map<string, string | null>> {
+    return Promise.resolve(new Map(userIds.filter((id) => this.staffDirectory.has(id)).map((id) => [id, this.staffDirectory.get(id) ?? null])));
+  }
+
   unitExists(unitId: string): Promise<boolean> {
     return Promise.resolve(this.units.has(unitId));
   }

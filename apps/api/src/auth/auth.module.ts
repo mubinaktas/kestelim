@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Clock, SystemClock } from '../common/clock';
 import type { Env } from '../config/env';
 import { SmsModule } from '../sms/sms.module';
+import { APP_INTEGRITY_MODE, AppIntegrityGate, AppIntegrityVerifier, IntegrityMode, NoopAppIntegrityVerifier } from './app-integrity';
 import { AuthController } from './auth.controller';
 import { OtpRepository, RefreshTokenRepository, UserRepository } from './auth.repositories';
 import { AuthService } from './auth.service';
@@ -38,6 +39,14 @@ import { TokenService } from './token.service';
       }),
     },
     { provide: Clock, useClass: SystemClock },
+    // Play Integrity / App Attest adapters replace the no-op once the store accounts exist (K-122).
+    { provide: AppIntegrityVerifier, useClass: NoopAppIntegrityVerifier },
+    {
+      provide: APP_INTEGRITY_MODE,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>): IntegrityMode => config.get('APP_INTEGRITY_MODE', { infer: true }),
+    },
+    AppIntegrityGate,
     { provide: OtpRepository, useClass: PrismaOtpRepository },
     { provide: RefreshTokenRepository, useClass: PrismaRefreshTokenRepository },
     { provide: UserRepository, useClass: PrismaUserRepository },

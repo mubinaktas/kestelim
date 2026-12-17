@@ -113,4 +113,50 @@ describeDb('Panel user & role management on real PostgreSQL', () => {
     const next = await http().get(`/api/v1/admin/audit-logs?action=STAFF_CREATED&limit=1&before=${body.nextBefore}`).set(admin.auth).expect(200);
     expect((next.body as { items: { id: string }[] }).items[0].id < body.items[0].id).toBe(true);
   });
+
+  it('unit manager lists their own unit’s team only, with a narrow shape (K-122)', async () => {
+    const other = (await db.prisma.unit.create({ data: { name: '[ÖRNEK] İmar' } })).id;
+    const manager = await actor('UNIT_MANAGER');
+    await db.prisma.staffMember.create({ data: { userId: manager.id, unitId } });
+    const mk = async (role: Role, name: string, units: string[], status: 'ACTIVE' | 'SUSPENDED' | 'DELETED' = 'ACTIVE') => {
+      const u = await db.prisma.user.create({ data: { role, fullName: name, status } });
+      await db.prisma.staffCredential.create({ data: { userId: u.id, email: `${u.id}@example.org`, passwordHash: 'x', passwordChangedAt: new Date() } });
+      for (const unit of units) await db.prisma.staffMember.create({ data: { userId: u.id, unitId: unit } });
+      return u.id;
+    };
+    const mine = await mk('STAFF', '[ÖRNEK] Ayşe', [unitId, other]);
+    const suspended = await mk('STAFF', '[ÖRNEK] Mehmet', [unitId], 'SUSPENDED');
+    await mk('STAFF', '[ÖRNEK] Silinmiş', [unitId], 'DELETED');
+    await mk('STAFF', '[ÖRNEK] Başka birim', [other]);
+    await mk('CONTENT_EDITOR', '[ÖRNEK] Editör', [unitId]);
+    await mk('ADMIN', '[ÖRNEK] Yönetici', [unitId]);
+
+    const res = await http().get(`/api/v1/admin/staff?unitId=${unitId}`).set(manager.auth).expect(200);
+    const team = res.body as { id: string; fullName: string; role: string; status: string }[];
+    const names = team.map((m) => m.fullName);
+    expect(names).toEqual(expect.arrayContaining(['[ÖRNEK] Ayşe', '[ÖRNEK] Mehmet']));
+    for (const hidden of ['[ÖRNEK] Silinmiş', '[ÖRNEK] Başka birim', '[ÖRNEK] Editör', '[ÖRNEK] Yönetici']) expect(names).not.toContain(hidden);
+    expect(team.every((m) => ['STAFF', 'UNIT_MANAGER', 'LIBRARY_STAFF'].includes(m.role))).toBe(true);
+    expect(team.find((m) => m.id === mine)).toEqual({ id: mine, fullName: '[ÖRNEK] Ayşe', role: 'STAFF', status: 'ACTIVE' });
+    expect(team.find((m) => m.id === suspended)?.status).toBe('SUSPENDED');
+    const text = JSON.stringify(res.body);
+    expect(text).not.toMatch(/example\.org|unitIds|totp|locked|mustChange/);
+
+    await http().get('/api/v1/admin/staff').set(manager.auth).expect(400); // unitId is required for a manager
+    await http().get(`/api/v1/admin/staff?unitId=${other}`).set(manager.auth).expect(404); // not their unit: does not exist for them
+    await http().get('/api/v1/admin/staff?unitId=not-a-uuid').set(manager.auth).expect(400);
+    await http().get(`/api/v1/admin/staff/${mine}`).set(manager.auth).expect(403); // the account detail stays admin-only
+    const lib = await actor('LIBRARY_STAFF');
+    await http().get(`/api/v1/admin/staff?unitId=${unitId}`).set(lib.auth).expect(403);
+    const editor = await actor('CONTENT_EDITOR');
+    await http().get(`/api/v1/admin/staff?unitId=${unitId}`).set(editor.auth).expect(403);
+
+    // Administrators still get the full shape, optionally filtered by unit.
+    const admin = await actor('ADMIN');
+    const all = (await http().get(`/api/v1/admin/staff?unitId=${unitId}`).set(admin.auth).expect(200)).body as { email: string | null; role: string }[];
+    expect(all.length).toBeGreaterThanOrEqual(5);
+    expect(all.every((a) => 'email' in a && 'unitIds' in a)).toBe(true);
+    const everyone = (await http().get('/api/v1/admin/staff').set(admin.auth).expect(200)).body as unknown[];
+    expect(everyone.length).toBeGreaterThan(all.length - 1);
+  });
 });

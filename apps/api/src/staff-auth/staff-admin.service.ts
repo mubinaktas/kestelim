@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { AuditService } from '../audit/audit.service';
 import type { Role } from '../auth/auth.types';
 import { TokenService } from '../auth/token.service';
+import { assertUnitAccess } from '../authz/unit-scope';
 import { Principal, STAFF_ROLES } from '../authz/principal';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
@@ -30,6 +31,9 @@ function temporaryPassword(): string {
   return raw.match(/.{1,4}/g)!.join('-');
 }
 
+/** Roles that belong to a unit's team (the others work across units). */
+const UNIT_TEAM_ROLES: readonly Role[] = ['STAFF', 'UNIT_MANAGER', 'LIBRARY_STAFF'];
+
 const STAFF_SELECT = {
   id: true,
   fullName: true,
@@ -56,13 +60,28 @@ export class StaffAdminService {
     private readonly clock: Clock,
   ) {}
 
-  async list() {
+  async list(unitId?: string) {
     const rows = await this.prisma.user.findMany({
-      where: { staffCredential: { isNot: null } },
+      where: { staffCredential: { isNot: null }, ...(unitId ? { staffUnits: { some: { unitId } } } : {}) },
       select: STAFF_SELECT,
       orderBy: { fullName: 'asc' },
     });
     return rows.map((r) => this.view(r));
+  }
+
+  /**
+   * A unit manager's view of their own unit's team (K-122): names, roles and status of the people who work in
+   * that unit — nothing about sign-in (e-mail, 2FA, lock) and nothing about their other units. Only unit-scoped
+   * roles are listed; panel administrators and content editors are not "the unit's staff". Another unit: 404.
+   */
+  async unitTeam(actor: Principal, unitId: string): Promise<{ id: string; fullName: string | null; role: Role; status: string }[]> {
+    assertUnitAccess(actor, unitId);
+    const rows = await this.prisma.user.findMany({
+      where: { status: { in: ['ACTIVE', 'SUSPENDED'] }, role: { in: [...UNIT_TEAM_ROLES] }, staffUnits: { some: { unitId } }, staffCredential: { isNot: null } },
+      select: { id: true, fullName: true, role: true, status: true },
+      orderBy: [{ fullName: 'asc' }, { id: 'asc' }],
+    });
+    return rows;
   }
 
   /** One panel account (ADMIN may also read admins; changing them is refused elsewhere). */

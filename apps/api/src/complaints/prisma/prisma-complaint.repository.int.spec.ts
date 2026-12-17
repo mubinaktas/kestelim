@@ -127,7 +127,7 @@ describeDb('PrismaComplaintRepository on real PostgreSQL', () => {
     expect(await ids({ q: 'kırık' })).toEqual([a.id]);
     expect(await ids({ q: a.trackingNo.toLowerCase() })).toEqual([a.id]);
 
-    const staffUser = await db.prisma.user.create({ data: { phoneE164: '+905320000777', role: 'STAFF' } });
+    const staffUser = await db.prisma.user.create({ data: { phoneE164: '+905320000761', role: 'STAFF' } });
     await db.prisma.staffMember.create({ data: { userId: staffUser.id, unitId: unitA.id } });
     expect(await repo.isStaffOfUnit(staffUser.id, unitA.id)).toBe(true);
     expect(await repo.isStaffOfUnit(staffUser.id, unitB.id)).toBe(false);
@@ -198,5 +198,13 @@ describeDb('PrismaComplaintRepository on real PostgreSQL', () => {
     expect(results[0].complaint).toMatchObject({ channel: 'PHONE', enteredById: operator.id, contactPhone: '02240000000', userId: null });
     expect(await repo.findActiveUserIdByPhone('+905320000099')).toBe(userId);
     expect(await repo.findActiveUserIdByPhone('+905329999999')).toBeNull();
+  });
+
+  it('staffNames: panel accounts only (timeline "who did this", K-122)', async () => {
+    const staff = await db.prisma.user.create({ data: { phoneE164: '+905320000771', role: 'STAFF', fullName: '[ÖRNEK] Personel' } });
+    const noName = await db.prisma.user.create({ data: { phoneE164: '+905320000772', role: 'UNIT_MANAGER' } });
+    const names = await repo.staffNames([staff.id, noName.id, userId, '00000000-0000-7000-8000-000000000000']);
+    expect([...names.entries()].sort()).toEqual([[noName.id, null], [staff.id, '[ÖRNEK] Personel']].sort());
+    expect((await repo.staffNames([])).size).toBe(0);
   });
 });

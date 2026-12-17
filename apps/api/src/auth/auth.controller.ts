@@ -22,7 +22,7 @@ export class AuthController {
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiAcceptedResponse({ type: RequestOtpResponseDto })
   requestOtp(@Body() dto: RequestOtpDto, @Ip() ip: string): Promise<RequestOtpResponseDto> {
-    return this.auth.requestOtp(dto.phone, ip || null);
+    return this.auth.requestOtp(dto.phone, ip || null, { token: dto.integrityToken, platform: dto.integrityPlatform });
   }
 
   @Post('otp/verify')
