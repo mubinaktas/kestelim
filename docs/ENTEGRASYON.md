@@ -104,7 +104,7 @@ Bu PR birleşince aşağıdaki 51 dalın PR'ları (açıksa) gereksiz kalır; ka
 | API build + `openapi:export` | tamam |
 | Panel typecheck + build | tamam |
 | Panel birim testleri | 128/128 |
-| Panel e2e (Playwright) | 58 test: 57 geçti; `shell.e2e.ts` "phone width: menu button…" mobil derleme aynı anda koşarken bir kez düştü, tek başına yeniden koşumda 6/6 geçti. Test `isHidden()`'ı beklemeden okuyor → yük altında kararsız (ayrı düzeltme önerilir) |
+| Panel e2e (Playwright) | 58 test: 57 geçti; `shell.e2e.ts` "phone width: menu button…" yük altında bir kez düştü. Neden: menü rota değişince bir `useEffect` ile kapanıyor, test `isHidden()`'ı beklemeden okuyordu. Test kapanmayı bekleyecek şekilde düzeltildi; tek başına 3/3, tüm çekirdekler meşgulken 2/2 koşumda 6/6 |
 | Mobil ortak testler (`testAndroidHostTest`) | 201/201 |
 | Android `assembleDebug` | APK üretildi |
 | iOS klib çapraz derleme (`iosSimulatorArm64`, `iosArm64`) | tamam (cihazda/simülatörde deneme Mac gerektirir, K-022) |
@@ -115,4 +115,3 @@ boş bir geçici veritabanı açılıp `migrate deploy` kullanıldı.
 ## Açık kalanlar / kullanıcıya
 - PR'ı açın (bağlantı yukarıda), CI'ı izleyin; CI'da Redis'li BullMQ testi de koşar.
 - Dependabot PR'ları bu daldan sonra main'e karşı ayrı değerlendirilmeli.
-- `shell.e2e.ts` kararsızlığı için küçük bir düzeltme (bekleyen `expect`/`waitFor`).

@@ -107,7 +107,10 @@ describe('panel shell', { concurrency: false }, () => {
     assert.equal(await close.getAttribute('aria-expanded'), 'true');
     await page.locator('#mobile-menu').getByRole('link', { name: 'Hesabım' }).click();
     await page.waitForURL(`${panel.url}/account`);
-    assert.equal(await page.locator('#mobile-menu').isHidden(), true);
+    // The shell closes the menu in an effect after the route changes, so the URL can update a
+    // render before the menu hides: wait for it instead of reading it once (flaky under load).
+    await page.locator('#mobile-menu').waitFor({ state: 'hidden', timeout: 5_000 });
+    assert.equal(await page.getByRole('button', { name: 'Menüyü aç' }).getAttribute('aria-expanded'), 'false');
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(scrollWidth <= 375, `horizontal scroll at phone width: ${scrollWidth}px`);
     await page.close();
