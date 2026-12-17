@@ -63,6 +63,11 @@ export type FakeApi = {
   categories: Array<{ id: string; name: string }>;
   neighborhoods: Array<{ id: string; name: string }>;
   replyTemplates: Array<{ id: string; title: string; body: string; unitId: string | null; categoryId: string | null; active: boolean }>;
+  library: {
+    reservations: Array<{ id: string; unitId: string; status: string; code: string; startsAt: string; endsAt: string; resource: { name: string; zone: string | null }; citizen: { fullName: string | null }; checkedInAt: string | null }>;
+    resources: Array<Record<string, any> & { id: string; unitId: string; name: string; active: boolean }>;
+    rules: Record<string, unknown> | null;
+  };
   /** Closures from POST /admin/slot-exceptions. */
   exceptions: Array<{ id: string; unitId: string; serviceId: string | null; startsAt: string; endsAt: string; reason: string }>;
   slots: Array<{ id: string; serviceId: string; startsAt: string; endsAt: string; capacity: number; booked: number }>;
@@ -99,7 +104,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const revokedFamilies = new Set<string>();
   const calls: Record<string, number> = {};
 
-  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], slots: [], appointments: [], calls, accessTokenExpiresIn: 600, close: async () => {} };
+  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null }, slots: [], appointments: [], calls, accessTokenExpiresIn: 600, close: async () => {} };
   let auditSeq = 1000;
   const record = (action: string, entityId: string, diff: unknown = {}) =>
     api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity: 'user', entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
@@ -239,6 +244,55 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       if (tooLong(body.startsAt, body.endsAt)) return fail(400, 'SHIFT_INVALID');
       Object.assign(row, { startsAt: body.startsAt, endsAt: body.endsAt, updatedAt: new Date().toISOString() });
       return send(200, shiftView(row));
+    }
+
+    // Library (K-033): day list, QR check-in (−5/+15 min), resources, rules.
+    const lm = /^(?:admin\/library\/(?:units\/([^/]+)\/(reservations|rules|resources)|resources\/([^/]+)|(check-in))|library\/units\/([^/]+)\/occupancy)$/.exec(path);
+    if (lm) {
+      const L = api.library;
+      if (lm[5]) {
+        const desks = L.resources.filter((r) => r.unitId === lm[5] && r.active && r.type === 'DESK').length;
+        return send(200, { totalDesks: desks, occupiedDesks: L.reservations.filter((r) => r.unitId === lm[5] && r.status === 'CHECKED_IN').length, at: new Date().toISOString() });
+      }
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      if (!['LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role)) return fail(403, 'FORBIDDEN');
+      const scoped = (u: string) => isAdmin() || staff.unitIds.includes(u);
+      if (lm[4]) {
+        const m = /^KESTELIM:LIB:1:([^:]+):([A-Z0-9]{6})$/.exec(String(body.qrPayload ?? ''));
+        if (!m) return fail(400, 'VALIDATION_FAILED');
+        const r = L.reservations.find((x) => x.id === m[1]);
+        if (!r || !scoped(r.unitId)) return fail(404, 'NOT_FOUND');
+        if (r.code !== m[2]) return fail(400, 'CHECKIN_CODE_MISMATCH');
+        const start = Date.parse(r.startsAt);
+        if (Date.now() < start - 5 * 60000 || Date.now() > start + 15 * 60000) return fail(409, 'LIBRARY_CHECKIN_WINDOW');
+        if (r.status !== 'BOOKED') return fail(409, 'APPOINTMENT_NOT_ACTIVE');
+        r.status = 'CHECKED_IN';
+        r.checkedInAt = new Date().toISOString();
+        return send(200, { ...r, qrPayload: String(body.qrPayload) });
+      }
+      if (lm[3]) {
+        const r = L.resources.find((x) => x.id === lm[3]);
+        if (!r || !scoped(r.unitId)) return fail(404, 'NOT_FOUND');
+        Object.assign(r, body);
+        return send(200, r);
+      }
+      if (!scoped(lm[1])) return fail(403, 'FORBIDDEN');
+      const q = new URL(req.url ?? '', 'http://x').searchParams;
+      if (lm[2] === 'reservations') return send(200, L.reservations.filter((r) => r.unitId === lm[1] && istDate(r.startsAt) === q.get('date')).map(({ unitId: _u, ...r }) => r));
+      if (lm[2] === 'rules') {
+        if (req.method === 'PUT') {
+          if (body.openMinute >= body.closeMinute) return fail(400, 'INVALID_TEMPLATE');
+          L.rules = body;
+        }
+        return send(200, L.rules ?? { openMinute: 540, closeMinute: 1440, slotGranularityMin: 30, maxBlockMinutes: 180, maxMinutesPerDay: 360, bookAheadDays: 1, checkinEarlyMinutes: 5, checkinGraceMinutes: 15, noShowLimit: 3, noShowWindowDays: 30, noShowBlockDays: 7, examPeriods: [] });
+      }
+      if (req.method === 'POST') {
+        const items = body.resources as Array<Record<string, unknown>>;
+        if (items.some((x) => L.resources.some((r) => r.unitId === lm[1] && r.name === x.name))) return fail(409, 'UNIT_NAME_TAKEN');
+        for (const x of items) L.resources.push({ id: `res-${L.resources.length + 1}`, unitId: lm[1], active: true, zone: null, floor: null, capacity: 1, features: [], ...x } as never);
+        return send(201, { created: items.length });
+      }
+      return send(200, L.resources.filter((r) => r.unitId === lm[1]));
     }
 
     // Complaints (K-041…K-048): inbox, detail and case actions, scoped like the API.

@@ -108,6 +108,8 @@ export function errorMessage(error: ApiError | null | undefined): string {
       return e.categoryInvalid;
     case 'DATE_RANGE_INVALID':
       return e.dateRangeInvalid;
+    case 'LIBRARY_CHECKIN_WINDOW':
+      return e.libraryCheckinWindow;
     case 'CSRF_FAILED':
       return e.csrf;
     case 'API_UNREACHABLE':

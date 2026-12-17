@@ -97,6 +97,7 @@
 | K-076 | 2026-12-11 | Panel şikayet gelen kutusu ve kayıt ekranı: süzgeç adreste, SLA metinle, durum/yanıt/iç not/atama, müdüre moderasyon/öncelik/birleştirme | ✅ |
 | K-096 | 2026-12-11 | Ana ekran widget'ı: Android Glance; karar ve metin ortak kodda, anlık görüntü JSON; iOS yalnızca veri katmanı | 🟡 |
 | K-077 | 2026-12-17 | Panel şikayet araçları: vatandaş adına kayıt (Idempotency-Key), personel fotoğrafı, rapor + CSV, yanıt şablonu yönetimi | ✅ |
+| K-078 | 2026-12-17 | Panel kütüphane görevlisi: günün listesi + kapıda karekod/kod girişi, toplu masa ekleme, pasife alma, kurallar + sınav dönemleri | ✅ |
 
 ---
 
@@ -1224,4 +1225,20 @@ Faz 4, CLAUDE.md §6.7, §17 ("Anket → karar"). Kod: `apps/api/src/surveys`. U
   yöneticiye düzenlenebilir, müdüre salt okunur. Birim oluşturulduktan sonra değiştirilemez (API PATCH'te yok).
 - **Bilinen sınır:** çok parçalı yükleme panel sunucusu üzerinden geçer; 5 × 8 MB tek istekte 40 MB'a varabilir — ters vekil/Next
   gövde sınırı üretimde buna göre ayarlanmalı (RUNBOOK'a eklenecek, `TODO`).
+
+### K-078 — Panel: kütüphane görevlisi ekranları ✅
+`/library`, `/library/resources`, `/library/rules` (LIBRARY_STAFF kendi kütüphanelerinde, ADMIN, SUPER_ADMIN). K-033 uçları.
+- **Günün listesi:** anlık doluluk ("Şu an dolu masa: X / Y", genel doluluk ucundan), durum özeti (bekleniyor / içeride / bitti /
+  gelmedi-serbest bırakıldı / iptal), rezervasyon kartları (saat, masa, bölge, ad, kod, giriş saati). Başka gün seçilebilir; giriş
+  doğrulaması yalnızca bugün.
+- **Kapıda giriş:** API yalnızca karekodla (`KESTELIM:LIB:1:…`) giriş alıyor. Okuyucunun yazdığı karekod olduğu gibi gider; ziyaretçinin
+  söylediği 6 karakterlik kod bugünün bekleyen listesinde eşlenip karekod içeriğine çevrilir (yanlış yazım API'ye gitmez). Belediye
+  randevusu karekodu (`KESTELIM:APPT:`) ayrıca uyarılır. Zaman penceresi (−5/+15 dk) API'de; panel metni açıklar.
+- **Salon ve masalar:** tek kayıt ya da numaralı seri ("Masa" 1–20; basamak sayısı değişiyorsa 01…20, sıralama doğru olsun; en çok
+  200). Tür, bölge, kat, kapasite, özellikler (priz, pencere kenarı, sessiz, bilgisayar, engelli erişimi — anahtarlar İngilizce büyük
+  harf, metinler i18n). Silme yok: pasife alma onaylı; alınmış rezervasyonlar sürer.
+- **Kurallar:** açılış/kapanış (24:00 kabul), saat adımı 15/30/60, sekiz sayısal kural API aralıklarıyla, tek seferlik süre ≥ adım,
+  sınav dönemleri (tarih + isteğe bağlı farklı süreler, en çok 20). Hepsi API'ye gitmeden denetlenir, tümü birlikte kaydedilir.
+- LIBRARY_STAFF menüsünde Randevular yok (K-074); kütüphane etkinlik kontenjanı (`feat/library-events`, K-037) main'de olmadığı için
+  bu dilimde yok; içe aktarma (CSV/Excel) mevcut sistemin sağlayıcısı belli olunca (Açık Sorular).
 
