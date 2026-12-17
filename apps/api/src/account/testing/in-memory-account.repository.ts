@@ -162,6 +162,8 @@ export class InMemoryAccountRepository extends AccountRepository {
       complaintSupports: [],
       libraryEventRegistrations: [],
       lostFoundPosts: [],
+      photoContestEntries: [],
+      photoContestVotes: [],
     });
   }
 

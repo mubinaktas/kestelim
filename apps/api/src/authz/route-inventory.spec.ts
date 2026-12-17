@@ -65,6 +65,11 @@ const PUBLIC_ROUTES = [
   // Lost & found (K-088): list and detail are guest-readable (no phone numbers); the phone, posting and closing need sign-in.
   'GET /lost-found',
   'GET /lost-found/:id',
+  // Photo contest (K-089): contests and the approved voting gallery are guest-readable; results only once staff published them; submitting, voting and withdrawing need sign-in.
+  'GET /photo-contests',
+  'GET /photo-contests/:id',
+  'GET /photo-contests/:id/entries',
+  'GET /photo-contests/:id/results',
   'GET /complaint-categories',
   'GET /units',
   'GET /units/:id/services',

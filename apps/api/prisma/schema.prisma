@@ -1555,10 +1555,90 @@ model CommunityMedia {
   createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  lostFoundPost LostFoundPost? @relation(fields: [lostFoundPostId], references: [id], onDelete: Cascade)
+  lostFoundPost LostFoundPost?     @relation(fields: [lostFoundPostId], references: [id], onDelete: Cascade)
+  contestEntry  PhotoContestEntry? @relation(fields: [contestEntryId], references: [id], onDelete: Cascade)
 
   @@index([lostFoundPostId])
   @@index([contestEntryId])
   @@index([scanStatus, createdAt])
   @@map("community_media")
+}
+
+// ───────────────────────────── Photo contest "Hemşehri Objektifi" (CLAUDE.md §7, docs/KARARLAR.md K-089) ─────────────────────────────
+
+enum ContestEntryStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+/// submissionsOpenAt < submissionsCloseAt <= votingOpensAt < votingClosesAt. Unpublished = draft (hidden).
+model PhotoContest {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  title              String
+  description        String
+  submissionsOpenAt  DateTime  @map("submissions_open_at") @db.Timestamptz(3)
+  submissionsCloseAt DateTime  @map("submissions_close_at") @db.Timestamptz(3)
+  votingOpensAt      DateTime  @map("voting_opens_at") @db.Timestamptz(3)
+  votingClosesAt     DateTime  @map("voting_closes_at") @db.Timestamptz(3)
+  maxEntriesPerUser  Int       @default(3) @map("max_entries_per_user") @db.SmallInt
+  publishedAt        DateTime? @map("published_at") @db.Timestamptz(3)
+  /// Ranking is public only after staff publish it (after voting closed).
+  resultsPublishedAt DateTime? @map("results_published_at") @db.Timestamptz(3)
+  createdById        String?   @map("created_by_id") @db.Uuid
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  entries PhotoContestEntry[]
+  votes   PhotoContestVote[]
+
+  @@index([publishedAt, votingClosesAt])
+  @@map("photo_contests")
+}
+
+model PhotoContestEntry {
+  id               String             @id @default(uuid(7)) @db.Uuid
+  contestId        String             @map("contest_id") @db.Uuid
+  /// Null after the account was anonymized.
+  userId           String?            @map("user_id") @db.Uuid
+  title            String
+  caption          String?
+  locationName     String?            @map("location_name")
+  /// Credit line shown with the photo; chosen by the author (may be a nickname).
+  photographerName String             @map("photographer_name")
+  /// The author's statement: own work, allowed to be shown by the municipality (CLAUDE.md §7 rights).
+  rightsConsentAt  DateTime           @map("rights_consent_at") @db.Timestamptz(3)
+  status           ContestEntryStatus @default(PENDING_REVIEW)
+  rejectionReason  String?            @map("rejection_reason")
+  reviewedById     String?            @map("reviewed_by_id") @db.Uuid
+  idempotencyKey   String?            @map("idempotency_key")
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  contest PhotoContest       @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  media   CommunityMedia[]
+  votes   PhotoContestVote[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([contestId, status])
+  @@index([userId])
+  @@map("photo_contest_entries")
+}
+
+/// One vote per account and contest (UNIQUE contest+user); user_id becomes null on anonymization, the count stays.
+model PhotoContestVote {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  contestId String   @map("contest_id") @db.Uuid
+  entryId   String   @map("entry_id") @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  contest PhotoContest      @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  entry   PhotoContestEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@unique([contestId, userId])
+  @@index([entryId])
+  @@map("photo_contest_votes")
 }

@@ -448,3 +448,22 @@ Dal: `feat/faz4-lost-found` (`integration/2026-12` üstüne). Fotoğraf hattı �
 **Panel** (`/api/v1/admin/lost-found`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN): `GET ?status=&kind=&category=&page=&limit=` (`status=PENDING_REVIEW` moderasyon kuyruğu, eskiden yeniye; `AdminLostFoundDto`: + `userId`), `GET /{id}`, `POST /{id}/approve`, `POST /{id}/reject` `{ reason }` (3–300; ilan sahibine görünür), `POST /{id}/remove` `{ note? }` (yayındaki/bekleyen ilanı kaldırır; fotoğraf ve telefon silinir). Bekleyen olmayana approve/reject: 409 `LOST_FOUND_NOT_PENDING`. Denetim: `LOST_FOUND_APPROVED|REJECTED|REMOVED`.
 
 `GET /me/export` yanıtına `lostFoundPosts` eklendi (K-088).
+
+## Fotoğraf yarışması "Hemşehri Objektifi" (Faz 4, §7, K-089)
+Dal: `feat/faz4-photo-contest` (`feat/faz4-lost-found` üstüne; fotoğraf tablosu oradan). `phase`: `DRAFT, UPCOMING, SUBMISSIONS, JUDGING, VOTING, COUNTING, RESULTS`.
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/photo-contests` | Herkese açık, `max-age=60`. Yayındaki yarışmalar (bitişi 1 yıldan yeni). `ContestDto[]`: `id, title, description, phase, submissionsOpenAt, submissionsCloseAt, votingOpensAt, votingClosesAt, maxEntriesPerUser` |
+| GET | `/api/v1/photo-contests/{id}` | Taslak: 404 |
+| GET | `/api/v1/photo-contests/{id}/entries?page=&limit=` | Onaylı fotoğraflar; yalnızca `VOTING/COUNTING/RESULTS` (yoksa 409 `CONTEST_PHASE`). Yarışmaya özgü sabit sıra, oy sayısı yok. `{ items: [{ id, title, caption, locationName, photographerName, photo }], total, page, limit }` |
+| GET | `/api/v1/photo-contests/{id}/results` | Yalnızca `RESULTS` (yoksa 409 `CONTEST_RESULTS_NOT_READY`). `{ contestId, totalVotes, ranking: [{ …entry, rank, votes }] }`; eşit oy aynı sıra |
+| POST | `/api/v1/photo-contests/{id}/entries` | `CitizenAuth`, çok parçalı, **`Idempotency-Key` zorunlu**. Alanlar: `photo` (tek dosya, JPEG/PNG/WebP ≤ 8 MB), `title` (3–80), `photographerName` (2–60), `rightsConsent=true`, `caption?`, `locationName?` → 201 `MyEntryDto` (`status=PENDING_REVIEW`; tekrar: 200). 400 (`rightsConsent`/`photo`), 409 `CONTEST_PHASE` (gönderim dönemi değil), 409 `CONTEST_ENTRY_LIMIT`, 415 |
+| POST | `/api/v1/photo-contests/{id}/vote` | `CitizenAuth`. `{ entryId }` → 201 `{ contestId, entryId, votedAt }`. 409 `CONTEST_PHASE` (oylama değil), 409 `CONTEST_ALREADY_VOTED`, 403 `CONTEST_OWN_ENTRY`, 404 (onaysız/başka yarışmanın gönderisi) |
+| POST | `/api/v1/photo-contest-entries/{id}/withdraw` | `CitizenAuth`. Oylama başlayana kadar; fotoğraf silinir. Başkasının gönderisi 404 |
+| GET | `/api/v1/me/photo-contest-entries` | `CitizenAuth`. Kendi gönderilerim (+ `status`, `rejectionReason`) |
+| GET | `/api/v1/me/photo-contest-votes` | `CitizenAuth`. `[{ contestId, entryId, votedAt }]` |
+
+**Panel** (`/api/v1/admin/photo-contests`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN): `GET` (liste; `entryCounts`, `votes`), `GET /{id}`, `POST` `{ title, description, submissionsOpenAt, submissionsCloseAt, votingOpensAt, votingClosesAt, maxEntriesPerUser? }` (sıra bozuksa 400 `DATE_RANGE_INVALID`), `PATCH /{id}` (yayından sonra yalnızca başlık/açıklama; 409 `CONTEST_PUBLISHED`), `POST /{id}/publish`, `DELETE /{id}` (taslak), `GET /{id}/entries?status=&page=&limit=` (`AdminEntryDto`: + `userId`, `votes`; `PENDING_REVIEW` kuyruk), `POST /entries/{entryId}/approve`, `POST /entries/{entryId}/reject` `{ reason }` (bekleyeni reddeder, onaylıyı geri çeker + oylarını siler; oylama bittiyse 409 `CONTEST_PHASE`; bekleyen olmayana 409 `CONTEST_ENTRY_NOT_PENDING`), `GET /{id}/results` (anlık sayılar), `POST /{id}/publish-results` (yalnızca `COUNTING`). Denetim: `PHOTO_CONTEST_*`.
+
+`GET /me/export` yanıtına `photoContestEntries` ve `photoContestVotes` eklendi (K-089).
