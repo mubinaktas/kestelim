@@ -47,6 +47,7 @@
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
+| K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
 
 ---
 
@@ -521,3 +522,13 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+### K-098 — Mağaza hazırlığı: sürüm ve imzalama 🟡
+CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
+- **Sürüm tek dosyada:** `apps/mobile/version.properties` (`versionName` semver, `versionCode` her yüklemede +1). Android bunu okur;
+  iOS `project.yml`'de aynı değeri taşır (XcodeGen dosya okuyamaz), `./gradlew verifyAppVersion` eşitliği denetler.
+- **İmzasız** release APK ve AAB yerelde derlendi (R8 açık). İmzalama ayarı derlemeye **eklenmedi**: imza anahtarına dokunmak ajanlara
+  yasak (§0.10) ve bu yönde bir derleme değişikliği izin denetiminde reddedildi. Öneri: Play App Signing + kullanıcının kendi yükleme
+  anahtarı; derlemeye bağlanması kullanıcı onaylı ayrı PR.
+- Mağaza metinleri, Veri güvenliği / App Privacy taslakları koddaki gerçek veri akışına göre yazıldı (analitik yok, konum yalnızca şikayette,
+  fotoğrafta EXIF silinir). Crashlytics eklenince form güncellenmeli.
