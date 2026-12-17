@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
@@ -20,6 +21,7 @@ type Pending = { startsAt: string; endsAt: string; reason: string; serviceId?: s
  * cancelled and citizens notified. It cannot be undone, so the exact range is shown once more before it runs (§9).
  */
 export function ClosureForm({ unitId, services, today }: { unitId: string; services: Array<{ id: string; name: string }>; today: string }) {
+  const router = useRouter();
   const [pending, setPending] = useState<Pending | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -100,6 +102,7 @@ export function ClosureForm({ unitId, services, today }: { unitId: string; servi
                 setBusy(false);
                 if (!res.ok) return setError(res.error);
                 setPending(null);
+                router.refresh();
                 setFormKey((k) => k + 1);
                 setDone(t.done.replace('{slots}', String(res.data?.closedSlots ?? 0)).replace('{cancelled}', String(res.data?.cancelledAppointments ?? 0)));
               }}

@@ -28,6 +28,21 @@ export async function loadServices(unitId: string): Promise<AdminService[]> {
   return res.ok && Array.isArray(res.data) ? res.data : [];
 }
 
+/** One service (`GET /admin/services/{id}`, K-109); null when it is missing or belongs to a unit outside the caller's scope. */
+export async function loadService(id: string): Promise<AdminService | null> {
+  const res = await adminGet<AdminService>(`admin/services/${encodeURIComponent(id)}`);
+  return res.ok && res.data && typeof res.data === 'object' ? res.data : null;
+}
+
+/** Closure row from GET /admin/units/{unitId}/slot-exceptions (K-109). */
+export type AdminClosure = { id: string; unitId: string; serviceId: string | null; startsAt: string; endsAt: string; reason: string; createdAt: string };
+
+/** Closures that have not ended yet, oldest first; `ok` is false when the list could not be read. */
+export async function loadClosures(unitId: string): Promise<{ closures: AdminClosure[]; ok: boolean }> {
+  const res = await adminGet<AdminClosure[]>(`admin/units/${encodeURIComponent(unitId)}/slot-exceptions`);
+  return res.ok && Array.isArray(res.data) ? { closures: res.data, ok: true } : { closures: [], ok: false };
+}
+
 /** Unit row from GET /admin/units (Prisma `Unit` + counts; scoped on the API). */
 export type AdminUnit = {
   id: string;

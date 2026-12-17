@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ClosureForm } from '@/components/appointments/manage/ClosureForm';
+import { ClosureList } from '@/components/appointments/manage/ClosureList';
 import { ServiceForm } from '@/components/appointments/manage/ServiceForm';
 import { UnitForm } from '@/components/appointments/manage/UnitForm';
 import { EmptyState, Forbidden } from '@/components/shell/States';
@@ -8,7 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { canEditUnits, canManageAppointments } from '@/lib/nav/menu';
 import { todayIstanbul } from '@/lib/pharmacy/shifts';
-import { loadServices, loadUnitDetails } from '@/lib/server/appointments';
+import { loadClosures, loadServices, loadUnitDetails } from '@/lib/server/appointments';
 import { requireMe } from '@/lib/server/me';
 import { tr } from '@/messages/tr';
 
@@ -26,7 +27,7 @@ export default async function ManageAppointmentsPage({ searchParams }: { searchP
   const { units, ok } = await loadUnitDetails();
   const unit = units.find((u) => u.id === one(sp.unit)) ?? units[0] ?? null;
   const admin = canEditUnits(me.role);
-  const services = unit ? await loadServices(unit.id) : [];
+  const [services, { closures, ok: closuresOk }] = await Promise.all([unit ? loadServices(unit.id) : [], unit ? loadClosures(unit.id) : { closures: [], ok: true }]);
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
@@ -137,7 +138,7 @@ export default async function ManageAppointmentsPage({ searchParams }: { searchP
             </h2>
             <p className="text-base text-on-surface-variant">{t.closure.lead}</p>
             <ClosureForm key={unit.id} unitId={unit.id} services={services.map((s) => ({ id: s.id, name: s.name }))} today={todayIstanbul()} />
-            <p className="text-sm text-on-surface-variant">{t.closure.noList}</p>
+            <ClosureList closures={closures} ok={closuresOk} services={services.map((s) => ({ id: s.id, name: s.name }))} />
           </section>
         </>
       ) : null}

@@ -6,7 +6,7 @@ import { Forbidden } from '@/components/shell/States';
 import { Banner } from '@/components/ui/Banner';
 import { canManageAppointments } from '@/lib/nav/menu';
 import { todayIstanbul } from '@/lib/pharmacy/shifts';
-import { loadServices, unitContext } from '@/lib/server/appointments';
+import { loadService, unitContext } from '@/lib/server/appointments';
 import { requireMe } from '@/lib/server/me';
 import { tr } from '@/messages/tr';
 
@@ -15,8 +15,8 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v.tri
 const section = 'flex flex-col gap-4 rounded-lg bg-surface-lowest p-5 shadow-sm';
 
 /**
- * One service: details + booking rules, weekly plan, opening slots (K-031, K-075). The API has no single-service
- * admin GET, so the unit's list is read and filtered (a unit has a handful of services).
+ * One service: details + booking rules, weekly plan, opening slots (K-031, K-075). Read with `GET /admin/services/{id}`
+ * (K-109); a service of another unit answers 404 and shows the "not found" state.
  */
 export default async function ServicePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Search> }) {
   const me = await requireMe();
@@ -24,8 +24,8 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
   const t = tr.appointments.manage;
   const { id } = await params;
   const sp = await searchParams;
-  const { unitId, units } = await unitContext(one(sp.unit));
-  const service = unitId ? (await loadServices(unitId)).find((s) => s.id === id) : undefined;
+  const service = await loadService(id);
+  const { unitId, units } = await unitContext(service?.unitId ?? one(sp.unit));
   const back = unitId ? `/appointments/manage?unit=${encodeURIComponent(unitId)}` : '/appointments/manage';
   const backLink = (
     <Link href={back} className="inline-flex min-h-12 items-center rounded-sm border border-outline bg-surface-lowest px-5 font-semibold text-primary">

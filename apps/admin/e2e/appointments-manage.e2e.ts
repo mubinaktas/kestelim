@@ -115,6 +115,7 @@ describe('appointment set-up as unit manager', { concurrency: false }, () => {
     await page.getByLabel('Kaç gün ileri', { exact: true }).fill('7');
     await page.getByRole('button', { name: 'Saatleri aç' }).click();
     await page.getByText('20 yeni saat aralığı açıldı.').waitFor();
+    assert.ok(api.calls['admin/services/s-2'] > 0, 'the service is read with GET /admin/services/{id} (K-109)');
   });
 
   test('closure asks once more with the exact range, then reports cancelled bookings', async () => {
@@ -136,6 +137,30 @@ describe('appointment set-up as unit manager', { concurrency: false }, () => {
     assert.equal(api.exceptions[0].serviceId, null);
     assert.equal(Date.parse(api.exceptions[0].endsAt) - Date.parse(api.exceptions[0].startsAt), 86400000, 'whole Istanbul day');
     assert.equal(api.appointments[0].status, 'CANCELLED_BY_UNIT');
+    await page.getByRole('heading', { name: 'Süren ve yaklaşan kapanışlar' }).waitFor();
+    await page.getByRole('listitem').filter({ hasText: '[ÖRNEK] Resmî tatil' }).filter({ hasText: 'Birimin tüm hizmetleri' }).waitFor();
+  });
+
+  test('lifting a closure asks first, reopens slots and leaves cancelled bookings cancelled', async () => {
+    const row = page.getByRole('listitem').filter({ hasText: '[ÖRNEK] Resmî tatil' });
+    await row.getByRole('button', { name: 'Kapanışı kaldır' }).click();
+    await row.getByText(/iptal edilen randevular iptal kalır/).waitFor();
+    assert.equal(api.exceptions.length, 1, 'not lifted before confirming');
+    await row.getByRole('button', { name: 'Evet, devam et' }).click();
+    await page.getByText('Kapanış kaldırıldı; 1 saat yeniden açıldı.').waitFor();
+    await page.getByText('Süren ya da yaklaşan kapanış yok.').waitFor();
+    assert.equal(api.exceptions.length, 0);
+    assert.equal(api.appointments[0].status, 'CANCELLED_BY_UNIT');
+  });
+
+  test('a service name that already exists in the unit is explained (SERVICE_NAME_TAKEN)', async () => {
+    await page.getByText('Yeni hizmet', { exact: true }).click();
+    const form = page.getByRole('form', { name: 'Yeni hizmet' });
+    await form.getByLabel('Hizmet adı').fill('[ÖRNEK] İşyeri açma başvurusu');
+    await form.getByLabel('İşlem süresi (dakika)').fill('20');
+    await form.getByLabel('Kişi başı günlük randevu').fill('3');
+    await form.getByRole('button', { name: 'Hizmeti ekle' }).click();
+    await form.getByText('Bu birimde aynı adla bir hizmet zaten var.').waitFor();
   });
 
   test('a service outside the scope is not shown', async () => {
