@@ -21,7 +21,15 @@ import app.kestelim.feature.complaint.ComplaintFormScreen
 import app.kestelim.feature.complaint.ComplaintFormViewModel
 import app.kestelim.feature.complaint.FakeComplaintRepository
 import app.kestelim.feature.complaint.detailDto
+import app.kestelim.feature.places.FakePoiRepository
+import app.kestelim.feature.places.PLACES_PAGE
+import app.kestelim.feature.places.PlaceDetailScreen
+import app.kestelim.feature.places.PlaceDetailViewModel
+import app.kestelim.feature.places.PlacesScreen
+import app.kestelim.feature.places.PlacesViewModel
 import app.kestelim.feature.services.ServicesScreen
+import app.kestelim.testing.FakeClock
+import app.kestelim.testing.instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -81,6 +89,25 @@ class ScreensA11yTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithContentDescription("yıldız", substring = true).fetchSemanticsNodes().size == 5 }
         assertAccessible(density)
         assertEquals(5, onAllNodesWithContentDescription("yıldız", substring = true).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun placesListAndDetail() = scales { scale ->
+        val clock = FakeClock(instant("2026-12-08T09:00:00Z"))
+        val repo = FakePoiRepository(PLACES_PAGE)
+        setContent { A11yHost(scale) { PlacesScreen(PlacesViewModel(repo, clock), onOpen = {}, onBack = {}, onCallAlternative = {}) } }
+        waitForIdle()
+        assertTrue(clickableCount() >= 5)
+        assertAccessible(density)
+    }
+
+    @Test
+    fun placeDetail() = scales { scale ->
+        val clock = FakeClock(instant("2026-12-08T09:00:00Z"))
+        setContent { A11yHost(scale) { PlaceDetailScreen(PlaceDetailViewModel(FakePoiRepository(PLACES_PAGE), clock, "p1"), onBack = {}, onCallAlternative = {}) } }
+        waitForIdle()
+        assertTrue(clickableCount() >= 2)
+        assertAccessible(density)
     }
 
     private fun scales(block: androidx.compose.ui.test.ComposeUiTest.(Float) -> Unit) {

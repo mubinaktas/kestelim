@@ -40,6 +40,9 @@ import app.kestelim.data.pharmacy.PharmacyRepository
 import app.kestelim.data.event.EventApi
 import app.kestelim.data.event.EventRepository
 import app.kestelim.data.event.NetworkEventRepository
+import app.kestelim.data.poi.NetworkPoiRepository
+import app.kestelim.data.poi.PoiApi
+import app.kestelim.data.poi.PoiRepository
 import app.kestelim.data.storage.KeyValueStore
 import app.kestelim.feature.widget.TodayWidgetRefresher
 import app.kestelim.feature.widget.TodayWidgetStore
@@ -108,6 +111,8 @@ class AppContainer(
 
     /** Home-screen widget data (K-096); the snapshot is stored next to the offline cache. */
     val todayWidget = TodayWidgetRefresher(homeRepository, TodayWidgetStore(prefsStore), clock)
+
+    val poiRepository: PoiRepository = NetworkPoiRepository(PoiApi(httpClient), cache, clock)
 
     val localInfoRepository: LocalInfoRepository = NetworkLocalInfoRepository(LocalInfoApi(httpClient), cache, clock)
 

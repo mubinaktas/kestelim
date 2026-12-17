@@ -469,4 +469,33 @@
     <string name="event_remind_at">Hatırlatma zamanı: %1$s</string>
     <string name="event_remind_remove">Hatırlatmayı kaldır</string>
     <string name="event_remind_push_note">Hatırlatma bildirim olarak gelir. Bildirim izni kapalıysa telefon ayarlarından açabilirsiniz.</string>
+
+    <!-- Harita ve önemli yerler (K-130) -->
+    <string name="places_title">Harita ve önemli yerler</string>
+    <string name="service_places_desc">Hastane, sağlık merkezi, toplanma alanı, okul, park; eczane ve pazar yerleri</string>
+    <string name="places_all">Tümü</string>
+    <string name="places_empty">Bu türde kayıtlı yer yok.</string>
+    <string name="places_not_configured">Önemli yerler listesi belediyenin resmî kaynaklarından hazırlanıyor. Şimdilik eczaneler ve pazar yerleri gösteriliyor.</string>
+    <string name="places_nearest">Bana en yakına göre sırala</string>
+    <string name="places_nearest_off">Normal sıraya dön</string>
+    <string name="places_nearest_on">Konumunuza göre en yakın yerler üstte. Konumunuz yalnızca bu sıralama için telefonda kullanılır, gönderilmez.</string>
+    <string name="places_nearest_locating">Konumunuz alınıyor…</string>
+    <string name="places_nearest_denied">Konum izni verilmedi. Liste normal sırasıyla gösteriliyor.</string>
+    <string name="places_nearest_unavailable">Konum alınamadı (konum kapalı olabilir). Liste normal sırasıyla gösteriliyor.</string>
+    <string name="places_distance">Uzaklık (kuş uçuşu): %1$s</string>
+    <string name="places_hours">Çalışma saatleri: %1$s</string>
+    <string name="places_checked_on">Bilgi son kontrol: %1$s</string>
+    <string name="places_verify_note">Gitmeden önce telefonla doğrulamanızı öneririz.</string>
+    <string name="place_cat_hospital">Hastane</string>
+    <string name="place_cat_health_center">Sağlık merkezi / ASM</string>
+    <string name="place_cat_pharmacy">Eczane</string>
+    <string name="place_cat_assembly_area">Toplanma alanı</string>
+    <string name="place_cat_public_building">Kamu binası</string>
+    <string name="place_cat_school">Okul</string>
+    <string name="place_cat_library">Kütüphane</string>
+    <string name="place_cat_mosque">Cami</string>
+    <string name="place_cat_park">Park</string>
+    <string name="place_cat_market_place">Pazar yeri</string>
+    <string name="place_cat_bus_terminal">Otogar / durak</string>
+    <string name="place_cat_other">Diğer</string>
 </resources>
