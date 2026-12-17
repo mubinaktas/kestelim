@@ -40,6 +40,8 @@ private class StaticProfileRepository : ProfileRepository {
     override suspend fun acceptKvkk(version: String) = ApiResult.Success(p)
     override suspend fun setNotifications(settings: NotificationSettingsDto) = ApiResult.Success(settings)
     override suspend fun deleteAccount() = ApiResult.Success(Unit)
+    override suspend fun exportData() = ApiResult.Success("{}")
+    override suspend fun logoutAllDevices() = ApiResult.Success(Unit)
 }
 
 private class LocalOnlyAuth(private val tokens: SecureTokenStore) : AuthRepository {
