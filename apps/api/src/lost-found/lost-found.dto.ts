@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
-import { CATEGORIES } from './lost-found-rules';
+import { Transform, Type } from 'class-transformer';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { CATEGORIES, REPORT_REASONS } from './lost-found-rules';
 
 const KINDS = ['LOST', 'FOUND'] as const;
 const STATUSES = ['PENDING_REVIEW', 'PUBLISHED', 'REJECTED', 'CLOSED'] as const;
@@ -90,6 +90,12 @@ export class AdminLostFoundQueryDto extends LostFoundListQueryDto {
   @IsOptional()
   @IsIn(STATUSES)
   status?: (typeof STATUSES)[number];
+
+  @ApiPropertyOptional({ description: 'true: yalnızca bakılmamış vatandaş bildirimi olan ilanlar, en çok bildirilen önce (K-126)' })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (value === 'true' ? true : value === 'false' ? false : value))
+  @IsBoolean()
+  reported?: boolean;
 }
 
 export class CloseLostFoundDto {
@@ -112,6 +118,29 @@ export class RemoveLostFoundDto {
   @IsString()
   @MaxLength(300)
   note?: string;
+}
+
+export class ReportLostFoundDto {
+  @ApiProperty({ enum: REPORT_REASONS, description: 'SPAM, SCAM (dolandırıcılık), OFFENSIVE, PERSONAL_DATA (başkasının kişisel bilgisi), OTHER' })
+  @IsIn(REPORT_REASONS)
+  reason!: (typeof REPORT_REASONS)[number];
+
+  @ApiPropertyOptional({ maxLength: 300, description: 'Yalnızca moderatör görür' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  note?: string;
+}
+
+export class LostFoundReportReceiptDto {
+  @ApiProperty({ example: true }) received!: boolean;
+}
+
+export class LostFoundReportDto {
+  @ApiProperty({ enum: REPORT_REASONS }) reason!: string;
+  @ApiProperty({ type: String, nullable: true }) note!: string | null;
+  @ApiProperty() createdAt!: Date;
+  @ApiProperty({ type: Date, nullable: true }) reviewedAt!: Date | null;
 }
 
 export class LostFoundPhotoDto {
@@ -161,6 +190,9 @@ export class MyLostFoundDto extends LostFoundDetailDto {
 
 export class AdminLostFoundDto extends MyLostFoundDto {
   @ApiProperty({ type: String, format: 'uuid', nullable: true, description: 'Anonimleştirilmiş hesapta null' }) userId!: string | null;
+  @ApiProperty({ description: 'Moderatörün henüz bakmadığı vatandaş bildirimi sayısı (K-126)' }) openReportCount!: number;
+  @ApiProperty({ type: [LostFoundReportDto], description: 'Bildirimler, yeniden eskiye; bildiren kişi gösterilmez' })
+  reports!: LostFoundReportDto[];
 }
 
 export class AdminLostFoundListDto {
