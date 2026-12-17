@@ -74,10 +74,47 @@ SLO (önbelleksiz p95 < 400 ms) bu küçük ölçekte ve boş veriyle sağlandı
 
 ## 4. Bulgular ve öneriler
 1. **Doğruluk tamam:** yarışta çift rezervasyon yok, 5xx yok; dolu slot temiz 409 ile reddediliyor.
-2. **DB havuzu yapılandırılamıyor** (`pg` varsayılanı 10). Üretimde kopya başına havuz boyutu PgBouncer ile birlikte
-   ayarlanabilmeli → `TODO`: `DATABASE_POOL_MAX` gibi bir ayar (ayrı küçük iş).
+2. ~~DB havuzu yapılandırılamıyor~~ → `DATABASE_POOL_MAX` eklendi (K-124, varsayılan 10).
 3. Randevu açılışı için §11'deki "sanal kuyruk / hız sınırı" önerisi geçerli: tek slota yığılmada istekler kilitte bekliyor;
    kullanıcıya hızlı "dolu" yanıtı için slot zaten doluysa transaction'a girmeden reddetmek (okuma ile ön kontrol) düşünülebilir.
 
-## 5. Nasıl koşulur
+## 5. Hedef ölçek planı (K-124) — hazır, **henüz koşulmadı**
+
+§11 hedefi: kısa patlamalarda 2–3 bin istek/sn, ~3000 eşzamanlı kullanıcı. Bu makinede (4 vCPU, her şey aynı kapta) anlamlı değil;
+betikler ve ortam tarifi hazır, gerçek koşum barındırma seçilince yapılacak.
+
+### 5.1 Ortam (üretime eş hazırlık ortamı)
+| | Gereken | Neden |
+|---|---|---|
+| API | ≥2 kopya, yük dengeleyici arkasında; `NODE_ENV=staging`, `JOBS_ENABLED` yalnız birinde, `ACCESS_LOG=true` | §11 mimari |
+| DB | Ayrı sunucu, PgBouncer (transaction modu), `DATABASE_POOL_MAX` × kopya < PgBouncer istemci sınırı | K-104 bulgusu 2 |
+| Redis | Açık (`REDIS_URL`): iş kuyruğu + ortak hız sınırı | K-054, K-125 |
+| Veri | `npm run demo:seed` (`[DEMO]` içerik: eczane, pazar, duyuru dolu) + `seed-target.sql` | Boş tablo ölçümü yanıltır (§2.3) |
+| Yük üreteci | API'den **ayrı** makine(ler); her biri ≤ ~1500 istek/sn; `RPS` makine sayısına bölünür | k6 CPU'yu API ile paylaşmasın |
+| İzleme | `/metrics` (K-102) Prometheus'a; DB CPU, bağlantı, kilit bekleme | Darboğazı görmek için |
+
+### 5.2 Senaryolar
+| Betik / profil | Yük | Geçme ölçütü |
+|---|---|---|
+| `target-mix.js` `peak` | 2 dk artış → 5 dk **2500 istek/sn** → 1 dk iniş | okuma ve girişli p95 < 400 ms, p99 < 1 s; hata < %0,5; düşen yineleme ≈ 0 |
+| `target-mix.js` `spike` | 1 dk 300/sn → 10 sn'de **3000/sn** → 2 dk → iniş | aynı eşikler; 5xx yok |
+| `target-mix.js` `soak` | 60 dk 300/sn | aynı eşikler; bellek/bağlantı sayısı düz kalmalı |
+| `booking-open.js` | 3000 vatandaş 10 sn içinde, 300 slot × 5 kişi | her yanıt 201 ya da 409; `verify-booking.sql` hepsi 0; p95 < 1 s (hedef) |
+| `otp.js` (ayrı) | Gerçek SMS sağlayıcısı seçilince, sağlayıcının test hesabıyla | 5xx yok; sağlayıcı gecikmesi ölçülür |
+
+Trafik karışımı (K-124, varsayım): ana sayfa %30, eczane %15, pazar %12, duyuru %10, uygulama ayarı %8, acil numara/etkinlik %4'er,
+kesinti %3, mahalle %2; girişliyse `/me` %3, randevularım %4, bildirimlerim %3.
+
+### 5.3 Betiklerin bu kapta doğrulanması (2026-12-17) — **kapasite ölçümü değildir**
+Amaç yalnızca betiklerin ve verinin doğru çalıştığını görmek. Aynı 4 vCPU'da aynı anda bir OWASP ZAP taraması da koşuyordu;
+süreler bu yüzden **anlamsızdır** ve rapora sonuç olarak alınmamalıdır.
+
+| Betik | Yük | Sonuç |
+|---|---|---|
+| `target-mix.js` `smoke` (OTP payı 2) | 20 istek/sn, 30 sn, 599 istek | hata 0, tüm denetimler geçti |
+| `booking-open.js` | 3000 vatandaş / 10 sn, 300 slot × 5 = 1500 yer | 1500 randevu, kalan 1438 vatandaş temiz 409 aldı, 5xx 0; `verify-booking.sql`: fazla dolu slot **0**, sayaç uyuşmazlığı **0**, iki randevulu kişi **0** |
+
+Bu koşumda `booking-open.js` p95 eşiği (1 s) aşıldı (ZAP ile paylaşılan CPU, 20 bağlantılık havuz, tek kopya): hedef ortamda tekrarlanmalı.
+
+## 6. Nasıl koşulur
 `infra/k6/README.md`.

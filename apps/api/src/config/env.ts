@@ -87,6 +87,11 @@ export const envSchema = z
       .default('1.0'),
     /** Deleted accounts are anonymized this many days after deletion (CLAUDE.md §10.1). */
     ACCOUNT_ANONYMIZE_AFTER_DAYS: z.coerce.number().int().positive().default(30),
+    /**
+     * node-postgres pool size per API process (K-124). Default 10 = the driver's own default. With
+     * PgBouncer in front, replicas × DATABASE_POOL_MAX must stay under its client limit.
+     */
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(200).default(10),
     /** Runs in-process scheduled jobs (retention). Turn off on extra replicas if desired; a DB lock prevents double runs. */
     JOBS_ENABLED: z
       .enum(['true', 'false', '1', '0'])
