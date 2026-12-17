@@ -369,3 +369,25 @@ Dal: `feat/faz4-poi` (`feat/faz4-events` üstüne).
 **Panel** (`/api/v1/admin/poi`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN, `no-store`): `GET ?q=&category=&active=&limit=&offset=` → `{ total, items }`,
 `GET /{id}`, `POST` (zorunlu: `name, category, lat, lng, source, sourceCheckedOn`), `PATCH /{id}` (adres, koordinat, telefon ya da saat değişirse yeni
 `sourceCheckedOn` zorunlu), `DELETE /{id}` (kalıcı; gizlemek için `active: false`). Yazmalar `audit_logs`'a aynı işlemde (`POI_CREATED/UPDATED/DELETED`).
+
+## Çöp toplama ve temizlik günleri (Faz 4, §6.7, K-085)
+Dal: `feat/faz4-waste-collection` (`feat/faz4-poi` üstüne).
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/waste-collection?neighborhoodId=&from=&to=` | Herkese açık, `max-age=300`. `neighborhoodId` zorunlu; `from` varsayılan bugün, `to` varsayılan `from`+6, en çok 31 gün. Yanıt `{ configured, neighborhood {id,name}, days: [{ date, items: [{ type, timeNote, note, status, reason, otherDate }] }] }` |
+
+`type`: `HOUSEHOLD, RECYCLING, BULKY, GARDEN, STREET_CLEANING, OTHER`. `status`: `SCHEDULED`, `CANCELLED`, `MOVED_AWAY` (`otherDate` = yeni gün),
+`MOVED_HERE` (`otherDate` = asıl gün). `timeNote` serbest metin (ör. "20:00'den sonra çıkarın"). `configured: false` = bu mahallenin takvimi girilmedi.
+
+**Panel** (CONTENT_EDITOR / ADMIN / SUPER_ADMIN, `no-store`):
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/v1/admin/waste-schedules?neighborhoodId=` | Haftalık kurallar |
+| POST | `/api/v1/admin/waste-schedules` | Zorunlu: `neighborhoodId, type, weekday (0=Pzt…6=Paz), activeFrom, source, sourceCheckedOn`; isteğe bağlı `timeNote, note, activeTo` |
+| PATCH | `/api/v1/admin/waste-schedules/{id}` | Gün, saat, tür, mahalle ya da geçerlilik değişirse yeni `sourceCheckedOn` zorunlu |
+| DELETE | `/api/v1/admin/waste-schedules/{id}` | Yanlış girişler için; kuralı bitirmek için `activeTo` |
+| GET | `/api/v1/admin/waste-exceptions?from=&to=` | Varsayılan bugün−7 … +90 |
+| POST | `/api/v1/admin/waste-exceptions` | `{ neighborhoodId? (boş = ilçe), type? (boş = tümü), date, kind: CANCELLED\|MOVED, movedTo? (MOVED için, ±14 gün), reason }`. Aynı mahalle+tür+gün için ikinci kayıt 409 `WASTE_EXCEPTION_EXISTS` |
+| DELETE | `/api/v1/admin/waste-exceptions/{id}` | |
