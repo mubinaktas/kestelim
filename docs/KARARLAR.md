@@ -110,6 +110,7 @@
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
+| K-133 | 2026-12-17 | Mobil anketler: Mahallem süzgeci, telefonda oy pusulası denetimi, sunucu hata kodları metne, sonuçlar yalnız kapanınca | 🟡 |
 | K-132 | 2026-12-17 | Mobil kesintiler: Mahallem + ilçe geneli (anahtarla tümü), durum telefonda, ana sayfada süren ve bugün başlayacak kesintiler | 🟡 |
 | K-131 | 2026-12-17 | Mobil "Mahallem" + çöp toplama günleri: mahalle telefonda (ilk seferde profilden), 14 gün, mahalle başına çevrimdışı kopya | 🟡 |
 | K-130 | 2026-12-17 | Mobil harita/önemli yerler: liste + ayrıntı, süzgeç ve "en yakın" telefonda, harita için platform uygulaması | 🟡 |
@@ -1372,4 +1373,21 @@ CLAUDE.md §6.2, §6.7; API K-086 (`feat/faz4-outages`). Dal `feat/mobile-outage
 - Ayrıntı: kurum adı ve varsa "arıza hattını ara" (numara paneldeki kayıttan; uygulama numara uydurmaz), "ani kesinti" uyarısı, kaynak notu.
   Ağ yoksa ayrıntı en son gösterilen listeden gelir.
 - Kalan: kesinti push'u sunucuda (K-086); cihaz jetonu `feat/mobile-push` (K-091) birleşince ulaşır.
+
+### K-133 — Mobil anketler 🟡
+CLAUDE.md §6.7, §17 ("Anket → karar"); API K-087 (`feat/faz4-surveys`). Dal `feat/mobile-surveys` (`feat/mobile-outages` üstünde).
+- Hizmetler > **Anketler**: `GET /surveys?neighborhoodId=<Mahallem>` (ilçe geneli + o mahalle), çevrimdışı okunabilir. Sıra API ile aynı:
+  açıklar (en yakın bitiş önce), sonra kapananlar (en yeni önce); durum telefonda yeniden hesaplanır, saklı liste zamanında kapanır.
+  Girişliyse `GET /me/survey-votes` ile "Oy verdiniz" işareti.
+- **Oy pusulası:** tek seçimli soruda radyo düğmesi, çok seçimlide onay kutusu; en çok seçim sınırına gelince fazla dokunuş yok sayılır
+  ve sınır yazılıdır. Sunucunun `ballotErrors` kuralı telefonda aynalanır: zorunlu boş soru ilk "Gönder"de işaretlenir, düzeltilince hemen
+  kalkar. Bilinmeyen soru türü **tek seçimli** sayılır (fazla oy riski yok). Cevaplar seçenek sırasıyla gönderilir.
+- **Gizlilik:** ekranda "seçimleriniz kimliğinizle ilişkilendirilmeden saklanır" yazar (sunucu K-087 böyle saklar). Oy giriş ister;
+  misafire giriş düğmesi.
+- **Sunucu yanıtları:** `SURVEY_ALREADY_VOTED` → "oyunuz alındı" (yanıtı kaybolan yeniden denemede çift oy yok, ilki sayıldı);
+  `SURVEY_NOT_ELIGIBLE` → "profilinizdeki mahalle kapsamda değil" (uygunluk **profil** mahallesine göre; Mahallem telefonda olduğundan
+  ekranda hedefli anket için not var); `SURVEY_CLOSED` → süre doldu; diğerleri genel hata metni. Idempotency-Key gerekmiyor: hesap
+  başına tek oy kuralı sunucuda benzersiz kısıtla korunuyor.
+- **Sonuçlar** yalnızca anket kapanınca ve belediye yayımlamayı seçtiyse (`resultsAvailable`); oy sayısı + yüzde (bir ondalık, Türkçe
+  virgül), çubuk ekran okuyucudan gizli (metin aynı bilgiyi verir). Oylama sürerken sonuç gösterilmez (sürü etkisi olmasın).
 

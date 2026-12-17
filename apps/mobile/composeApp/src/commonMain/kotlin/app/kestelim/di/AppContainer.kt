@@ -44,6 +44,9 @@ import app.kestelim.data.outage.NetworkOutageRepository
 import app.kestelim.data.outage.OutageApi
 import app.kestelim.data.outage.OutageRepository
 import app.kestelim.data.poi.NetworkPoiRepository
+import app.kestelim.data.survey.NetworkSurveyRepository
+import app.kestelim.data.survey.SurveyApi
+import app.kestelim.data.survey.SurveyRepository
 import app.kestelim.data.remote.ApiResult
 import app.kestelim.data.settings.MyNeighborhood
 import app.kestelim.data.settings.NeighborhoodRef
@@ -136,6 +139,8 @@ class AppContainer(
     private val authorizedClient = AuthorizedClient(httpClient, authApi, tokenStore)
 
     val eventRepository: EventRepository = NetworkEventRepository(EventApi(httpClient, authorizedClient), cache, clock)
+
+    val surveyRepository: SurveyRepository = NetworkSurveyRepository(SurveyApi(httpClient, authorizedClient), cache, clock)
 
     val profileRepository: ProfileRepository = NetworkProfileRepository(ProfileApi(authorizedClient), tokenStore)
 

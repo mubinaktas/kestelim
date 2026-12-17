@@ -550,4 +550,31 @@
     <string name="outage_utility_gas">Doğalgaz</string>
     <string name="outage_utility_road">Yol çalışması</string>
     <string name="outage_utility_other">Diğer</string>
+
+    <!-- Anketler (K-133) -->
+    <string name="surveys_title">Anketler</string>
+    <string name="service_surveys_desc">Belediyenin sorduğu konularda görüşünüzü bildirin</string>
+    <string name="survey_empty">Şu an açık anket yok. Belediye yeni anket açınca burada görünür.</string>
+    <string name="survey_status_upcoming">Yakında</string>
+    <string name="survey_status_open">Oylama açık</string>
+    <string name="survey_status_closed">Kapandı</string>
+    <string name="survey_voted_badge">Oy verdiniz</string>
+    <string name="survey_closes_at">Son oy: %1$s</string>
+    <string name="survey_closed_at">Kapandı: %1$s</string>
+    <string name="survey_targeted">Bu anket belirli mahallelerde oturanlar içindir. Oy verebilmek için profilinizde mahallenizin seçili olması gerekir.</string>
+    <string name="survey_optional">İsteğe bağlı</string>
+    <string name="survey_multi_hint">Birden fazla seçebilirsiniz.</string>
+    <string name="survey_max_choices">En çok %1$d seçenek işaretleyebilirsiniz.</string>
+    <string name="survey_question_invalid">Bu soruyu yanıtlayın.</string>
+    <string name="survey_privacy">Her hesap bir kez oy verir. Seçimleriniz kimliğinizle ilişkilendirilmeden saklanır.</string>
+    <string name="survey_submit">Oyumu gönder</string>
+    <string name="survey_login">Oy vermek için telefon numaranızla giriş yapın.</string>
+    <string name="survey_voted">Oyunuz alındı. Teşekkür ederiz.</string>
+    <string name="survey_results_later">Sonuçlar, anket kapandıktan sonra burada yayımlanır.</string>
+    <string name="survey_problem_not_eligible">Bu anket yalnızca belirli mahallelerde oturanlar için. Profilinizdeki mahalle bu anketin kapsamında değil.</string>
+    <string name="survey_problem_closed">Bu anketin süresi doldu; oy kabul edilmiyor.</string>
+    <string name="survey_results_title">Sonuçlar</string>
+    <string name="survey_no_results">Bu anketin sonuçları yayımlanmadı.</string>
+    <string name="survey_ballots">Toplam %1$d kişi oy verdi.</string>
+    <string name="survey_option_result">%1$s: %2$d oy (yüzde %3$s)</string>
 </resources>
