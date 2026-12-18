@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsDateString, IsIn, IsInt, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { LostFoundPhotoDto } from '../lost-found/lost-found.dto';
 
 const PHASES = ['DRAFT', 'UPCOMING', 'SUBMISSIONS', 'JUDGING', 'VOTING', 'COUNTING', 'RESULTS'] as const;
@@ -89,6 +89,66 @@ export class SubmitEntryDto {
   @Transform(({ value }: { value: unknown }) => value === true || value === 'true')
   @IsBoolean()
   rightsConsent!: boolean;
+
+  @ApiPropertyOptional({
+    default: false,
+    description:
+      'İsteğe bağlı, ayrı izin: fotoğraf yarışmadan sonra da uygulamanın manzara galerisinde fotoğrafçı adıyla gösterilebilir. Hesap silinince fotoğraf galeriden kaldırılır',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => value === true || value === 'true')
+  @IsBoolean()
+  galleryConsent?: boolean;
+}
+
+export class PromoteToGalleryDto {
+  @ApiPropertyOptional({ minLength: 2, maxLength: 120, description: 'Verilmezse gönderinin başlığı' })
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  title?: string;
+
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 120, description: 'Verilmezse gönderideki yer adı' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  locationName?: string | null;
+
+  @ApiPropertyOptional({ default: 0, minimum: 0, maximum: 10_000 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(10_000)
+  sortOrder?: number;
+
+  @ApiPropertyOptional({ default: true, description: 'false: galeriye gizli eklenir, sonra panelden açılır' })
+  @IsOptional()
+  @IsBoolean()
+  active?: boolean;
+
+  @ApiPropertyOptional({ type: Number, nullable: true, minimum: -90, maximum: 90, description: 'lng ile birlikte' })
+  @IsOptional()
+  @IsLatitude()
+  lat?: number | null;
+
+  @ApiPropertyOptional({ type: Number, nullable: true, minimum: -180, maximum: 180, description: 'lat ile birlikte' })
+  @IsOptional()
+  @IsLongitude()
+  lng?: number | null;
+}
+
+export class GalleryPromotionDto {
+  @ApiProperty({ format: 'uuid' }) galleryPhotoId!: string;
+  @ApiProperty({ format: 'uuid' }) entryId!: string;
+  @ApiProperty({ format: 'uuid' }) contestId!: string;
+  @ApiProperty({ description: 'Yarışmadaki sıra (eşit oyda aynı sıra)' }) rank!: number;
+  @ApiProperty() votes!: number;
+  @ApiProperty() title!: string;
+  @ApiProperty() photographer!: string;
+  @ApiProperty({ enum: ['CONTEST_CONSENT'] }) license!: 'CONTEST_CONSENT';
+  @ApiProperty() licenseNote!: string;
+  @ApiProperty() active!: boolean;
 }
 
 export class ContestVoteDto {
@@ -142,12 +202,14 @@ export class MyEntryDto extends ContestEntryDto {
   @ApiProperty({ format: 'uuid' }) contestId!: string;
   @ApiProperty({ enum: ENTRY_STATUSES }) status!: string;
   @ApiProperty({ type: String, nullable: true }) rejectionReason!: string | null;
+  @ApiProperty({ description: 'Galeri izni verildi mi' }) galleryConsent!: boolean;
   @ApiProperty() createdAt!: Date;
 }
 
 export class AdminEntryDto extends MyEntryDto {
   @ApiProperty({ type: String, format: 'uuid', nullable: true }) userId!: string | null;
   @ApiProperty() votes!: number;
+  @ApiProperty({ type: String, format: 'uuid', nullable: true, description: 'Galeriye alındıysa galeri fotoğrafı' }) galleryPhotoId!: string | null;
 }
 
 export class AdminEntryListDto {

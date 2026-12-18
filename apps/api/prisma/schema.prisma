@@ -563,20 +563,24 @@ enum PhotoLicense {
 
 /// Every photo must name its photographer and license (CLAUDE.md §7). No random web images.
 model GalleryPhoto {
-  id           String       @id @default(uuid(7)) @db.Uuid
-  fileKey      String       @map("file_key")
-  title        String
-  locationName String?      @map("location_name")
-  photographer String
-  license      PhotoLicense
-  licenseNote  String?      @map("license_note")
-  sourceUrl    String?      @map("source_url")
-  active       Boolean      @default(true)
-  sortOrder    Int          @default(0) @map("sort_order")
-  lat          Float?
-  lng          Float?
-  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id             String       @id @default(uuid(7)) @db.Uuid
+  fileKey        String       @map("file_key")
+  title          String
+  locationName   String?      @map("location_name")
+  photographer   String
+  license        PhotoLicense
+  licenseNote    String?      @map("license_note")
+  sourceUrl      String?      @map("source_url")
+  active         Boolean      @default(true)
+  sortOrder      Int          @default(0) @map("sort_order")
+  lat            Float?
+  lng            Float?
+  /// Set when the photo was taken over from a photo contest entry (K-127): one gallery copy per entry.
+  contestEntryId String?      @unique @map("contest_entry_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  contestEntry PhotoContestEntry? @relation(fields: [contestEntryId], references: [id], onDelete: SetNull)
 
   @@map("gallery_photos")
 }
@@ -1640,6 +1644,8 @@ model PhotoContestEntry {
   photographerName String             @map("photographer_name")
   /// The author's statement: own work, allowed to be shown by the municipality (CLAUDE.md §7 rights).
   rightsConsentAt  DateTime           @map("rights_consent_at") @db.Timestamptz(3)
+  /// Separate, optional permission to keep showing the photo in the app's landscape gallery after the contest (K-127).
+  galleryConsentAt DateTime?          @map("gallery_consent_at") @db.Timestamptz(3)
   status           ContestEntryStatus @default(PENDING_REVIEW)
   rejectionReason  String?            @map("rejection_reason")
   reviewedById     String?            @map("reviewed_by_id") @db.Uuid
@@ -1647,9 +1653,10 @@ model PhotoContestEntry {
   createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  contest PhotoContest       @relation(fields: [contestId], references: [id], onDelete: Cascade)
-  media   CommunityMedia[]
-  votes   PhotoContestVote[]
+  contest      PhotoContest       @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  media        CommunityMedia[]
+  votes        PhotoContestVote[]
+  galleryPhoto GalleryPhoto?
 
   @@unique([userId, idempotencyKey])
   @@index([contestId, status])

@@ -1,6 +1,7 @@
 import { Injectable, Module, OnModuleInit } from '@nestjs/common';
 import { Clock, SystemClock } from '../common/clock';
 import { CommunityMediaModule } from '../community-media/community-media.module';
+import { ContentCacheInvalidator, LoggingContentCacheInvalidator } from '../content-admin/content-cache';
 import { JobRegistry } from '../jobs/job-registry';
 import { HOUR_MS } from '../jobs/job.types';
 import { AdminPhotoContestsController, PhotoContestParticipationController, PhotoContestsController } from './photo-contest.controllers';
@@ -23,6 +24,11 @@ export class PhotoContestJobs implements OnModuleInit {
 @Module({
   imports: [CommunityMediaModule],
   controllers: [PhotoContestsController, PhotoContestParticipationController, AdminPhotoContestsController],
-  providers: [{ provide: Clock, useClass: SystemClock }, PhotoContestService, PhotoContestJobs],
+  providers: [
+    { provide: Clock, useClass: SystemClock },
+    { provide: ContentCacheInvalidator, useClass: LoggingContentCacheInvalidator },
+    PhotoContestService,
+    PhotoContestJobs,
+  ],
 })
 export class PhotoContestModule {}
