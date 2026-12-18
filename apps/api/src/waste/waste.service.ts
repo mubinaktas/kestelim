@@ -231,7 +231,8 @@ export class WasteService {
     return rows.map((r) => this.toException(r));
   }
 
-  async createException(input: ExceptionInput, actor: StaffActor): Promise<AdminWasteException> {
+  /** Same rules for create and edit: date window, MOVED needs a nearby target day, CANCELLED has none. */
+  private async checkException(input: ExceptionInput): Promise<void> {
     const today = istanbulDate(this.clock.now());
     const errors: string[] = [];
     if (!isValidDate(input.date) || diffDays(today, input.date) < -31 || diffDays(today, input.date) > 366) errors.push('date');
@@ -242,8 +243,13 @@ export class WasteService {
     } else if (input.movedTo !== undefined) errors.push('movedTo');
     if (errors.length) throw invalid(errors);
     const neighborhoodId = input.neighborhoodId ?? null;
-    const type = input.type ?? null;
     if (neighborhoodId && !(await this.prisma.neighborhood.count({ where: { id: neighborhoodId } }))) throw invalid(['neighborhoodId']);
+  }
+
+  async createException(input: ExceptionInput, actor: StaffActor): Promise<AdminWasteException> {
+    await this.checkException(input);
+    const neighborhoodId = input.neighborhoodId ?? null;
+    const type = input.type ?? null;
 
     return this.prisma.$transaction(async (tx) => {
       const clash = await tx.wasteException.count({ where: { neighborhoodId, type, date: dbDate(input.date) } });
@@ -263,6 +269,52 @@ export class WasteService {
       const view = this.toException(row);
       await auditInTx(tx, actor, { action: 'WASTE_EXCEPTION_CREATED', entity: 'waste_exception', entityId: row.id, diff: { after: view } });
       return view;
+    });
+  }
+
+  /**
+   * Fix a wrongly entered exception (panel: "düzenle" instead of delete + re-add, K-116). The merged record must pass
+   * the create rules; switching to CANCELLED drops the target day; the same scope/day may not be taken by another one.
+   */
+  async updateException(id: string, patch: Partial<ExceptionInput> & { movedTo?: string | null }, actor: StaffActor): Promise<AdminWasteException> {
+    const current = await this.prisma.wasteException.findUnique({ where: { id } });
+    if (!current) throw new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
+    const kind = patch.kind ?? current.kind;
+    const merged: ExceptionInput = {
+      neighborhoodId: patch.neighborhoodId === undefined ? current.neighborhoodId : patch.neighborhoodId,
+      type: patch.type === undefined ? current.type : patch.type,
+      date: patch.date ?? day(current.date),
+      kind,
+      // MOVED keeps its old target unless a new one is given; CANCELLED never has one.
+      movedTo: kind === 'MOVED' ? (patch.movedTo ?? (current.movedTo ? day(current.movedTo) : undefined)) : patch.movedTo === undefined || patch.movedTo === null ? undefined : patch.movedTo,
+      reason: patch.reason ?? current.reason,
+    };
+    await this.checkException(merged);
+    const next = {
+      neighborhoodId: merged.neighborhoodId ?? null,
+      type: merged.type ?? null,
+      date: dbDate(merged.date),
+      kind: merged.kind,
+      movedTo: merged.kind === 'MOVED' ? dbDate(merged.movedTo as string) : null,
+      reason: merged.reason.trim(),
+    };
+    return this.prisma.$transaction(async (tx) => {
+      const clash = await tx.wasteException.count({ where: { neighborhoodId: next.neighborhoodId, type: next.type, date: next.date, id: { not: id } } });
+      if (clash) throw new ApiError('WASTE_EXCEPTION_EXISTS', HttpStatus.CONFLICT);
+      const before: Record<string, unknown> = {};
+      const after: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(next)) {
+        const old = (current as Record<string, unknown>)[k];
+        const same = v instanceof Date && old instanceof Date ? v.getTime() === old.getTime() : v === old;
+        if (!same) {
+          before[k] = old instanceof Date ? day(old) : old;
+          after[k] = v instanceof Date ? day(v) : v;
+        }
+      }
+      if (!Object.keys(after).length) return this.toException(await tx.wasteException.findUniqueOrThrow({ where: { id }, select: EXCEPTION_SELECT }));
+      const row = await tx.wasteException.update({ where: { id }, data: next, select: EXCEPTION_SELECT });
+      await auditInTx(tx, actor, { action: 'WASTE_EXCEPTION_UPDATED', entity: 'waste_exception', entityId: id, diff: { before, after } });
+      return this.toException(row);
     });
   }
 

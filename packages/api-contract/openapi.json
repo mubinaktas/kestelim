@@ -7803,6 +7803,56 @@
       }
     },
     "/api/v1/admin/waste-exceptions/{id}": {
+      "patch": {
+        "operationId": "AdminWasteController_updateException",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WasteExceptionPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminWasteExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İstisnayı düzelt (silip yeniden eklemek yerine). Oluşturma kurallarıyla aynı; CANCELLED yapılırsa hedef gün düşer; aynı gün/kapsamda başka istisna varsa 409",
+        "tags": [
+          "admin-waste-collection"
+        ]
+      },
       "delete": {
         "operationId": "AdminWasteController_deleteException",
         "parameters": [
@@ -18016,6 +18066,52 @@
           "kind",
           "reason"
         ]
+      },
+      "WasteExceptionPatchDto": {
+        "type": "object",
+        "properties": {
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Boş: tüm ilçe"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "HOUSEHOLD",
+              "RECYCLING",
+              "BULKY",
+              "GARDEN",
+              "STREET_CLEANING",
+              "OTHER"
+            ],
+            "nullable": true,
+            "description": "Boş: tüm türler"
+          },
+          "date": {
+            "type": "string",
+            "example": "2027-03-30"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CANCELLED",
+              "MOVED"
+            ]
+          },
+          "movedTo": {
+            "type": "string",
+            "example": "2027-03-31",
+            "description": "MOVED için zorunlu; asıl günden en çok 14 gün uzakta"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "description": "Vatandaşa gösterilir, ör. \"Ramazan Bayramı\""
+          }
+        }
       },
       "OutageDto": {
         "type": "object",

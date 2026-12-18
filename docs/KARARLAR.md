@@ -147,6 +147,7 @@
 | K-113 | 2026-12-18 | Yedek kapsamı ve tatbikat: fotoğraflar için sürümleme+çoğaltma, geri yüklemede izleme eklentisi atlanır, `media:verify` | ✅ |
 | K-114 | 2026-12-18 | KVKK silme günlüğü veritabanı dışında (nesne deposu, 40 gün); geri yüklemeden sonra silmeler yeniden uygulanır | ✅ |
 | K-115 | 2026-12-18 | Randevu/kütüphane ziyaret puanı (1–5, yorumsuz, 14 gün) ve panel memnuniyet eğilimi (dönem, birim, kategori) | ✅ |
+| K-116 | 2026-12-18 | Çöp toplama istisnası için PATCH (oluşturma kurallarıyla aynı, çakışma denetimi, denetim kaydı) | ✅ |
 
 ---
 
@@ -1837,4 +1838,11 @@ CLAUDE.md §1 ("Belediye ikna olsun: memnuniyet"), §8.1 (raporlar). Panel ajan�
 - **Gizlilik:** yanıt kişiye bağlanmaz (yalnız sayılar). Az sayıda puanlı birimde ortalama tek kişiyi yansıtabilir; panel `count` göstermelidir (5'ten azsa "az veri" uyarısı panelin işi).
 - **KVKK:** "Verilerimi indir" puanları içerir; anonimleştirmede puan kalır (kişiye bağ hesap satırı üzerinden kopar).
 - **Kalan:** mobilde puan ekranı ve hatırlatma, uygulama geri bildirimi (§6.7) ayrı.
+
+
+### K-116 — Çöp toplama istisnasını düzeltme (PATCH) ✅
+Panel ajanının eksik listesi (`feat/admin-schedule-edit`: "çöp toplama günlük istisnası için PATCH yok; yanlış girileni silip yeniden ekleyin"). Dal `feat/api-faz5-waste-exception-patch`. K-085'in uzantısı.
+- Silip yeniden eklemek, denetim kaydında "silindi + yeni kayıt" iki ayrı olay bırakıyor ve iki adım arasında vatandaş takvimi yanlış/boş görünüyordu. PATCH tek işlemde düzeltir.
+- Kurallar oluşturmayla **aynı** fonksiyondan geçer (`checkException`): tarih penceresi (−31…+366 gün), `MOVED` için ±14 gün hedef, `CANCELLED`'da hedef yok. Birleşen kayıt denetlenir: `CANCELLED`'a çevirince hedef gün kendiliğinden düşer; `MOVED` iken yalnız gerekçe değişirse hedef korunur.
+- Aynı mahalle+tür+gün için başka istisna varsa 409 (kaydın kendisi hariç). Denetim kaydı yalnız değişen alanları yazar; değişiklik yoksa yazmaz.
 
