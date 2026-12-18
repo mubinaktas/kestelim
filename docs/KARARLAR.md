@@ -143,6 +143,7 @@
 | K-150 | 2026-12-17 | Mobil İngilizce çeviri tamamlandı (584/584 anahtar); sunulan dillerde eksik anahtar testi | 🟡 |
 | K-151 | 2026-12-17 | Faz 4 ekranlarında çevrimdışı / hata / boş durumları gözden geçirildi; her biri için UI testi | 🟡 |
 | K-111 | 2026-12-18 | Sorgu incelemesi (bir yıllık sentetik veri, EXPLAIN ANALYZE): 5 dizin + günlük liste sorgusu; pg_trgm | ✅ |
+| K-112 | 2026-12-18 | Gözlemlenebilirlik 2: hazırlıkta yalnız DB karar verir + kapanışta boşaltma; iş ve veri kaynağı ölçüleri; erişim logunda kitle; alarm kuralları | ✅ |
 
 ---
 
@@ -1656,6 +1657,7 @@ CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/sr
   sıfırdan sayılır.
 - **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
 - Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+
 ### K-123 — OWASP ZAP taraması ve NUL bayt koruması 🟡
 CLAUDE.md §10.2, §13 Faz 5. Sonuçlar: `docs/GUVENLIK-TARAMASI.md`; betikler `infra/zap/`.
 - **Nasıl:** ZAP Automation Framework planı OpenAPI sözleşmesini içe aktarır (270 işlem), pasif + aktif tarar; **misafir,
@@ -1707,6 +1709,7 @@ CLAUDE.md §5.1, §10.2, §11. K-006 (OTP'de DB sayımı) ve K-030'daki "süreç
   trafiğiyle gözden geçirilmeli.
 - Testler: birim (bellek, Redis sahte, hata → geri dönüş, anahtarda telefon/IP yok), gerçek Redis (`TEST_REDIS_URL`; atomiklik, pencere
   bitişi, erişilemeyen Redis'te < 1 sn'de geri dönüş, OTP 50 eşzamanlı → 5 SMS).
+
 ### K-127 — Yarışma fotoğrafını manzara galerisine alma 🟡
 CLAUDE.md §7 (fotoğraf hakları, "ayın fotoğrafı galeride"), K-089'un "Kalan" maddesi. Dal `feat/api-faz5-contest-gallery`. Kod: `apps/api/src/photo-contest`; uç: `docs/API.md` "Galeriye alma".
 - **Ayrı izin:** K-089'daki zorunlu hak onayı "belediyenin **yarışma kapsamında** göstermesi" içindir; galeride süresiz gösterim bunun dışına taşar. Bu yüzden gönderimde **isteğe bağlı, ayrı** `galleryConsent` kutusu ("yarışmadan sonra da galeride fotoğrafçı adımla gösterilebilir"); zamanı `gallery_consent_at` olarak saklanır. İzin yoksa fotoğraf galeriye alınamaz (409). İzin vermemek yarışmaya katılımı etkilemez (§10.1: açık rıza ayrı ve isteğe bağlı).
@@ -1795,4 +1798,14 @@ CLAUDE.md §11. Dal `feat/api-faz5-query-indexes`. Ölçümler ve yöntem: `docs
 - **`pg_trgm`:** güvenilir eklenti, veritabanı sahibi oluşturur; barındırma seçiminde kontrol edilecek. Alternatif (arama yalnız takip no'ya indirgemek) personelin "başlıkta 'çukur' geçenler" ihtiyacını karşılamazdı.
 - **Dokunulmayan:** aylık randevu raporu (~60 ms; doğru plan, ileride ön toplama), küçük tablolardaki aramalar.
 - **Test:** `src/prisma/query-indexes.int.spec.ts` dizinlerin varlığını ve sorgu biçimlerine hizmet edebildiğini (`enable_seqscan=off`) denetler; günlük liste davranışı mevcut panel testleriyle korunuyor.
+
+
+### K-112 — Gözlemlenebilirlik: sağlık, boşaltma, iş ölçüleri, alarmlar ✅
+CLAUDE.md §11. Dal `feat/api-faz5-observability`. Belge: `docs/IZLEME.md`; kurallar `infra/monitoring/alerts.yml`.
+- **Hazırlık (`/health/ready`):** yalnız veritabanı (2 sn zaman aşımı) ve kapanış durumu 503'e götürür. Redis ve zamanlayıcı bilgi olarak raporlanır; ikisinin de geri çekilme yolu var, Redis kesintisinde tüm kopyaları trafikten çıkarmak kesintiyi büyütürdü. Canlılık (`/health`) bağımlılığa bakmaz; sürüm ve çalışma süresi eklendi.
+- **Zarif kapanış:** SIGTERM/SIGINT'te `SHUTDOWN_DRAIN_SECONDS` boyunca hazırlık 503 `draining`, istekler karşılanmaya devam eder, sonra `app.close()`. Nest'in `enableShutdownHooks()`'u kaldırıldı: hemen kapatıyordu ve Prisma bağlantısı `onModuleDestroy`'da kesildiği için bir kapanış kancası içinde boşaltma yapılamazdı. Gerçek süreçte denendi (çıkış kodu 0).
+- **Ölçüler:** `kestelim_job_runs_total{job,outcome}`, `kestelim_job_duration_seconds`, `kestelim_job_last_success_timestamp_seconds`, `kestelim_data_source_last_{success,run}_timestamp_seconds{source}` (`data_source_runs`'tan, 30 sn önbellek, her kopyada aynı değer), `kestelim_build_info{version}` (`APP_VERSION`). Etiketlerde kişisel veri yok (test, artık yalnız etiketleri denetliyor: sayısal değerler tesadüfen "0532" içerebiliyordu).
+- **Loglar:** erişim satırına `actor` (`citizen|staff|anonymous`, kimlik değil) ve `bytes`; 5xx satırları `warn`. İş hataları yapılandırılmış nesne.
+- **Alarmlar:** 8 kural (kopya düştü, hazır kopya yok, 5xx > %0,5, rota p95 > 400 ms, veri kaynağı 20 saattir başarısız, iş tekrar tekrar başarısız, KVKK saklama işi 3 saattir çalışmıyor, karışık sürüm). YAML doğrulandı; `promtool` bu ortamda yok, denetlenmedi.
+- **Test düzeltmesi:** erişim logu testi ayrı dosyaya alındı. Aynı spec dosyasındaki ikinci uygulama, `ConfigModule` ilk ortamı önbelleğe aldığı için silinmiş ilk veritabanına bağlanıyordu (eski test durumu denetlemediği için 500 fark edilmemişti).
 

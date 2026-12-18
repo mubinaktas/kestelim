@@ -1,6 +1,7 @@
 import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NextFunction, Request, Response } from 'express';
+import type { RequestWithPrincipal } from '../authz/auth.decorators';
 import { REQUEST_ID_HEADER } from '../common/request-id.middleware';
 import type { Env } from '../config/env';
 import { MetricsService } from './metrics.service';
@@ -36,14 +37,20 @@ export class HttpTelemetryMiddleware implements NestMiddleware {
       if (route === '/metrics') return;
       this.metrics.observeRequest(req.method, route, res.statusCode, seconds);
       if (this.accessLog) {
-        this.logger.log({
+        const length = Number(res.getHeader('content-length'));
+        const line = {
           msg: 'request',
           method: req.method,
           route,
           status: res.statusCode,
           ms: Math.round(seconds * 1000),
           requestId: res.getHeader(REQUEST_ID_HEADER),
-        });
+          // Who, without saying who (K-112): audience only, never the user id.
+          actor: (req as Request & RequestWithPrincipal).principal?.audience ?? 'anonymous',
+          ...(Number.isFinite(length) ? { bytes: length } : {}),
+        };
+        if (res.statusCode >= 500) this.logger.warn(line);
+        else this.logger.log(line);
       }
     });
     next();

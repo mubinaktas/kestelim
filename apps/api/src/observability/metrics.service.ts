@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { collectDefaultMetrics, Counter, Histogram, Registry } from 'prom-client';
+import { collectDefaultMetrics, Counter, Gauge, Histogram, Registry } from 'prom-client';
 
 /**
  * Prometheus metrics (CLAUDE.md §11, K-102). One registry per app instance (tests create many).
@@ -26,8 +26,38 @@ export class MetricsService {
     registers: [this.registry],
   });
 
+  // ── Background jobs (K-112): alert on "no success for N × interval", not on a single failure. ──
+  private readonly jobRuns = new Counter({
+    name: 'kestelim_job_runs_total',
+    help: 'Scheduled job runs by job and outcome (done, failed, skipped-locked = another replica held the lock)',
+    labelNames: ['job', 'outcome'] as const,
+    registers: [this.registry],
+  });
+
+  private readonly jobDuration = new Histogram({
+    name: 'kestelim_job_duration_seconds',
+    help: 'Duration of scheduled job runs that executed (done or failed)',
+    labelNames: ['job'] as const,
+    buckets: [0.05, 0.25, 1, 5, 15, 60, 300],
+    registers: [this.registry],
+  });
+
+  private readonly jobLastSuccess = new Gauge({
+    name: 'kestelim_job_last_success_timestamp_seconds',
+    help: 'Unix time of the last successful run of each job on this replica',
+    labelNames: ['job'] as const,
+    registers: [this.registry],
+  });
+
   constructor() {
     collectDefaultMetrics({ register: this.registry, prefix: 'kestelim_' });
+  }
+
+  observeJob(job: string, outcome: 'done' | 'failed' | 'skipped-locked', seconds: number, at: Date): void {
+    this.jobRuns.inc({ job, outcome });
+    if (outcome === 'skipped-locked') return;
+    this.jobDuration.observe({ job }, seconds);
+    if (outcome === 'done') this.jobLastSuccess.set({ job }, at.getTime() / 1000);
   }
 
   observeRequest(method: string, route: string, status: number, seconds: number): void {

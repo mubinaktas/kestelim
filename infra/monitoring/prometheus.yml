@@ -4,6 +4,9 @@
 global:
   scrape_interval: 15s
 
+rule_files:
+  - alerts.yml # docs/IZLEME.md (K-112)
+
 scrape_configs:
   - job_name: kestelim-api
     metrics_path: /metrics
