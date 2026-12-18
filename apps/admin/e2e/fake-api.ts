@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { handleContent, newContentState, type ContentState } from './fake-content.ts';
 import { handleFaz4, newFaz4State, type Faz4State } from './fake-faz4.ts';
 import { handleLostFound, newLostFoundState, type LostFoundState } from './fake-lost-found.ts';
+import { handleNotifications, newNotificationState, type NotificationState } from './fake-notifications.ts';
 import { totp } from './totp.ts';
 
 /**
@@ -85,6 +86,7 @@ export type FakeApi = {
   /** Faz 4 content endpoints (events, POI, waste days, outages, surveys). */
   faz4: Faz4State;
   lostFound: LostFoundState;
+  notifications: NotificationState;
   /** Make `GET /admin/dashboard/summary` answer 500 (error-state test). */
   failDashboard: boolean;
   /** Seconds the API reports for access tokens (the panel keeps the cookie 30 s shorter). */
@@ -117,7 +119,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const revokedFamilies = new Set<string>();
   const calls: Record<string, number> = {};
 
-  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null, events: [], registrations: [] }, slots: [], appointments: [], calls, content: newContentState(), faz4: newFaz4State(), lostFound: newLostFoundState(), failDashboard: false, accessTokenExpiresIn: 600, close: async () => {} };
+  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null, events: [], registrations: [] }, slots: [], appointments: [], calls, content: newContentState(), faz4: newFaz4State(), lostFound: newLostFoundState(), notifications: newNotificationState(), failDashboard: false, accessTokenExpiresIn: 600, close: async () => {} };
   let auditSeq = 1000;
   const record = (action: string, entityId: string, diff: unknown = {}) =>
     api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity: 'user', entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
@@ -209,6 +211,15 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       }
     }
 
+    if (path.startsWith('admin/notifications')) {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      if (!['UNIT_MANAGER', 'CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role)) return fail(403, 'FORBIDDEN');
+      const audit = (action: string, entity: string, entityId: string, diff: unknown = {}) =>
+        api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity, entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
+      const q = new URL(req.url ?? '', 'http://x').searchParams;
+      const ctx = { method: req.method ?? 'GET', path, query: q, body, raw, contentType: String(req.headers['content-type'] ?? ''), send, fail, audit };
+      if (handleNotifications(api.notifications, ctx, staff)) return;
+    }
     const contentRole = ['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role);
     if (/^admin\/(markets|market-|announcements|emergency-contacts|neighborhoods|gallery|events|poi|waste-|outages|surveys|lost-found)/.test(path)) {
       if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
