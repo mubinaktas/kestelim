@@ -78,7 +78,7 @@ export function NeighborhoodManager({ neighborhoods }: { neighborhoods: AdminNei
           {neighborhoods.map((n) => (
             <li key={n.id} className={cardClass}>
               <div className="min-w-0">
-                <h3 className="text-lg font-semibold text-on-surface">{n.name}</h3>
+                <h2 className="text-lg font-semibold text-on-surface">{n.name}</h2>
                 <p className="text-base text-on-surface">{n.muhtarName || n.muhtarPhone || n.muhtarAddress ? [n.muhtarName, n.muhtarPhone, n.muhtarAddress].filter(Boolean).join(' · ') : t.noMuhtar}</p>
                 <p className="text-sm text-on-surface-variant">{n.source ? c.checkedLine.replace('{source}', n.source).replace('{date}', dayLabel(n.sourceCheckedAt?.slice(0, 10))) : c.noSource}</p>
               </div>

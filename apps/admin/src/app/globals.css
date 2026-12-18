@@ -166,7 +166,13 @@ body {
 }
 
 /* Clear keyboard focus for every interactive element. */
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--kt-tertiary);
+  outline-offset: 2px;
+}
+
+/* Date/time inputs keep focus in their inner segments, where the host never matches :focus-visible (K-148). */
+:where(input[type='date'], input[type='time'], input[type='datetime-local']):focus-within {
   outline: 3px solid var(--kt-tertiary);
   outline-offset: 2px;
 }

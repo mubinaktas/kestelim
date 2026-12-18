@@ -137,7 +137,7 @@ export function OutageManager({ outages, neighborhoods }: { outages: AdminOutage
               <li key={o.id} className={cardClass}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="text-lg font-semibold text-on-surface">{o.title}</h3>
+                    <h2 className="text-lg font-semibold text-on-surface">{o.title}</h2>
                     <p className="text-sm text-on-surface">
                       {t.utilities[o.utility] ?? o.utility} · {o.provider} · {names.join(', ')}
                     </p>
