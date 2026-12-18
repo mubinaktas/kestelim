@@ -9,7 +9,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { canSeeSummary } from '../dashboard/summary.ts';
 import { readApiRoutes } from './api-routes.ts';
-import { canEditUnits, canManageAppointments, canManageComplaints, MENU, type MenuKey, ROLES } from './menu.ts';
+import { audiencesFor } from '../notifications/campaigns.ts';
+import { canAccess, canEditUnits, canManageAppointments, canManageComplaints, MENU, type MenuKey, ROLES } from './menu.ts';
 
 const apiSrc = join(import.meta.dirname, '../../../../api/src');
 const routes = readApiRoutes(apiSrc);
@@ -48,17 +49,29 @@ const SCREEN_ENDPOINTS: Record<MenuKey, readonly string[]> = {
     'GET admin/library/units/:unitId/rules',
     'PUT admin/library/units/:unitId/rules',
     'POST admin/library/check-in',
+    'GET admin/library/units/:unitId/events',
+    'POST admin/library/units/:unitId/events',
+    'GET admin/library/events/:id',
+    'GET admin/library/events/:id/registrations',
+    'PATCH admin/library/events/:id',
+    'POST admin/library/events/:id/cancel',
+    'POST admin/library/events/check-in',
   ],
+  // The neighbourhood list (district audiences) is requested only for some roles; see the role-conditional test below.
+  notifications: ['GET admin/notifications', 'POST admin/notifications/preview', 'POST admin/notifications', 'POST admin/notifications/:id/cancel'],
+  // The complaint satisfaction block is requested only for roles that see complaints; see below.
+  reports: ['GET admin/units', 'GET admin/appointment-reports/summary', 'GET admin/appointment-reports/export.xlsx', 'GET admin/appointment-reports/export.csv', 'GET admin/satisfaction/trend'],
   pharmacies: ['GET admin/pharmacies', 'POST admin/pharmacies', 'PATCH admin/pharmacies/:id', 'GET admin/pharmacy-shifts', 'POST admin/pharmacy-shifts', 'PATCH admin/pharmacy-shifts/:id', 'DELETE admin/pharmacy-shifts/:id'],
-  markets: ['GET admin/markets', 'POST admin/markets', 'PATCH admin/markets/:id', 'POST admin/markets/:id/schedule', 'POST admin/markets/:id/exceptions'],
+  markets: ['GET admin/markets', 'POST admin/markets', 'PATCH admin/markets/:id', 'POST admin/markets/:id/schedule', 'POST admin/markets/:id/exceptions', 'PATCH admin/market-schedules/:id', 'DELETE admin/market-schedules/:id', 'PATCH admin/market-exceptions/:id', 'DELETE admin/market-exceptions/:id', 'GET admin/neighborhoods'],
   announcements: ['GET admin/announcements', 'POST admin/announcements', 'PATCH admin/announcements/:id'],
   contacts: ['GET admin/emergency-contacts', 'POST admin/emergency-contacts', 'PATCH admin/emergency-contacts/:id'],
   neighborhoods: ['GET admin/neighborhoods', 'POST admin/neighborhoods', 'PATCH admin/neighborhoods/:id'],
   gallery: ['GET admin/gallery', 'PATCH admin/gallery/:id'],
   events: ['GET admin/events', 'POST admin/events', 'PATCH admin/events/:id', 'POST admin/events/:id/cancel'],
   poi: ['GET admin/poi', 'POST admin/poi', 'PATCH admin/poi/:id'],
-  waste: ['GET admin/waste-schedules', 'POST admin/waste-schedules', 'GET admin/waste-exceptions', 'POST admin/waste-exceptions'],
+  waste: ['GET admin/waste-schedules', 'POST admin/waste-schedules', 'PATCH admin/waste-schedules/:id', 'DELETE admin/waste-schedules/:id', 'GET admin/waste-exceptions', 'POST admin/waste-exceptions', 'PATCH admin/waste-exceptions/:id', 'DELETE admin/waste-exceptions/:id', 'GET admin/neighborhoods'],
   outages: ['GET admin/outages', 'POST admin/outages', 'PATCH admin/outages/:id'],
+  lostFound: ['GET admin/lost-found', 'GET admin/neighborhoods', 'POST admin/lost-found/:id/approve', 'POST admin/lost-found/:id/reject', 'POST admin/lost-found/:id/remove', 'POST admin/lost-found/:id/dismiss-reports'],
   surveys: ['GET admin/surveys', 'POST admin/surveys', 'PATCH admin/surveys/:id', 'POST admin/surveys/:id/publish', 'POST admin/surveys/:id/close', 'GET admin/surveys/:id/results'],
   staff: ['GET admin/staff', 'POST admin/staff', 'PATCH admin/staff/:userId', 'POST admin/staff/:userId/reset-password', 'POST admin/staff/:userId/reset-2fa', 'POST admin/staff/:userId/unlock', 'GET admin/units'],
   audit: ['GET admin/audit-logs'],
@@ -71,6 +84,7 @@ const SCREEN_ENDPOINTS: Record<MenuKey, readonly string[]> = {
  */
 const NARROWER: Partial<Record<MenuKey, Record<string, string>>> = {
   appointments: { LIBRARY_STAFF: 'library staff work from the library screen (K-078); the desk endpoints also serve them there' },
+  staff: { UNIT_MANAGER: 'GET admin/staff gives a unit manager only their own unit team (K-122, a narrower response shape for pickers), not account management' },
 };
 
 function rolesOf(endpoint: string): readonly string[] {
@@ -103,6 +117,18 @@ test('panel never narrower than the API without a written reason', () => {
     const missing = couldUse.filter((r) => !item.roles.includes(r) && !NARROWER[item.key]?.[r]);
     assert.deepEqual(missing, [], `menu "${item.key}" hides ${missing.join(', ')} although the API allows them`);
   }
+});
+
+test('role-conditional requests: made only for roles the API accepts', () => {
+  // Notification centre: the neighbourhood list is loaded only for roles that may target neighbourhoods.
+  const hoods = rolesOf('GET admin/neighborhoods');
+  for (const r of ROLES.filter((x) => canAccess(x, 'notifications') && audiencesFor(x).includes('NEIGHBORHOODS'))) assert.ok(hoods.includes(r), `notifications loads neighbourhoods for ${r}`);
+  // Unit-appointment audiences pick a unit from GET admin/units.
+  const units = rolesOf('GET admin/units');
+  for (const r of ROLES.filter((x) => canAccess(x, 'notifications') && audiencesFor(x).includes('UNIT_APPOINTMENTS'))) assert.ok(units.includes(r), `notifications loads units for ${r}`);
+  // Reports: complaint satisfaction only for roles that see complaints.
+  const sat = rolesOf('GET admin/complaint-reports/summary');
+  for (const r of ROLES.filter((x) => canAccess(x, 'reports') && canAccess(x, 'complaints'))) assert.ok(sat.includes(r), `reports loads complaint satisfaction for ${r}`);
 });
 
 test('home summary: requested only for roles the API accepts, and for all of them', () => {

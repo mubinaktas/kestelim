@@ -27,17 +27,25 @@ export function readApiRoutes(apiSrc: string): RouteRoles {
   const files = walk(apiSrc).map((path) => ({ path, text: readFileSync(path, 'utf8') }));
   const constIn = (text: string, name: string) => new RegExp(`(?:^|\\n)\\s*(?:export\\s+)?const\\s+${name}\\b[^=]*=\\s*\\[([^\\]]*)\\]`).exec(text)?.[1];
 
+  // An array literal: quoted roles plus `...NAME` spreads of other role lists (e.g. `['UNIT_MANAGER', ...ADMINS]`).
+  const list = (body: string, text: string, where: string): readonly string[] => [
+    ...strings(body),
+    ...[...body.matchAll(/\.\.\.([A-Za-z_][A-Za-z0-9_]*)/g)].flatMap((m) => named(m[1], text, where)),
+  ];
+  const named = (name: string, text: string, where: string): readonly string[] => {
+    const local = constIn(text, name);
+    if (local !== undefined) return list(local, text, where);
+    for (const f of files) {
+      const exported = new RegExp(`export\\s+const\\s+${name}\\b[^=]*=\\s*\\[([^\\]]*)\\]`).exec(f.text)?.[1];
+      if (exported !== undefined) return list(exported, f.text, f.path);
+    }
+    throw new Error(`cannot resolve role list "${name}" in ${where}`);
+  };
   const resolve = (expr: string, text: string, where: string): readonly string[] => {
     const arg = expr.split(/,\s*\{/)[0].trim();
     if (arg === '') return STAFF_ROLES;
-    if (arg.startsWith('[')) return strings(arg);
-    const local = constIn(text, arg);
-    if (local !== undefined) return strings(local);
-    for (const f of files) {
-      const exported = new RegExp(`export\\s+const\\s+${arg}\\b[^=]*=\\s*\\[([^\\]]*)\\]`).exec(f.text)?.[1];
-      if (exported !== undefined) return strings(exported);
-    }
-    throw new Error(`cannot resolve role list "${arg}" in ${where}`);
+    if (arg.startsWith('[')) return list(arg, text, where);
+    return named(arg, text, where);
   };
 
   const routes: RouteRoles = new Map();
