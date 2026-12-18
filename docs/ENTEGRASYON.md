@@ -5,7 +5,7 @@ PR açmak bu ortamda engelli olduğu için PR'ı kullanıcı açar:
 
 **Tek PR bağlantısı:** https://github.com/mubinaktas/kestelim/compare/main...integration/2026-12?expand=1
 
-Bu PR birleşince aşağıdaki 99 birleştirmenin (95 ayrı dal) PR'ları (açıksa) gereksiz kalır; kapatılabilirler.
+Bu PR birleşince aşağıdaki 89 ayrı dalın (91 birleştirme) PR'ları (açıksa) gereksiz kalır; kapatılabilirler.
 
 ## Birleştirilen dallar (sırayla, `git merge --no-ff`)
 
