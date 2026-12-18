@@ -106,6 +106,8 @@
 | K-143 | 2026-12-18 | Panel kayıp/bulunan moderasyon ekranı: onay bekleyen/bildirilen sekmeleri, onay, ret, kaldır, bildirimleri kapat | ✅ |
 | K-144 | 2026-12-18 | Panel kütüphane etkinlikleri ekranı: kontenjan, bekleme listesi, kayıtlar, girişte QR, iptal | ✅ |
 | K-145 | 2026-12-18 | Panel bildirim merkezi ekranı: role göre alıcı seçimi, önce erişim önizlemesi, zamanlama, gönderim raporu, durdur | ✅ |
+| K-146 | 2026-12-18 | Panel raporlar ekranı: randevu + kütüphane kullanımı (hafta/ay/aralık), Excel/CSV, şikayet memnuniyeti | ✅ |
+| K-147 | 2026-12-18 | Panel pazar kuralı, pazar istisnası ve çöp günü yerinde düzenleme | ✅ |
 | K-079 | 2026-12-17 | Panel ana sayfası: günün özeti (`/admin/dashboard/summary`), ilgilenilecekler, memnuniyet; içerik editörü için hızlı erişim | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
