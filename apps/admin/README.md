@@ -10,6 +10,7 @@ npm test -w apps/admin           # birim testleri (Node test runner): kontrast, 
 npm run typecheck -w apps/admin
 npm run test:e2e -w apps/admin   # derler + Playwright (ortamda kurulu Chromium) ile sahte API'ye karşı (e2e/fake-api.ts, fake-content.ts, fake-faz4.ts) tüm ekran akışları;
                                  # e2e/a11y.e2e.ts tüm ekranlarda erişilebilirlik + klavye odağı denetimi (K-148)
+                                 # e2e/role-matrix.e2e.ts altı rol × tüm ekranlar: menü, açılır/yetkisiz, yetkisiz ekranda API isteği yok
 ```
 
 İlk yönetici hesabı API'de `npm run staff:create -w apps/api` ile açılır (K-030).
@@ -23,6 +24,8 @@ süresi dolan erişim jetonunun jeton başına **tek** yenilemesi. Tarayıcıdan
 
 ## İskelet (K-071)
 - Menü `src/lib/nav/menu.ts`: her girdinin rolleri API'deki `@StaffAuth` listesiyle aynı; yeni ekran eklenince girdisi `ready: true` olur.
+  `menu.contract.test.ts` bunu API kaynaklarını okuyarak denetler: yeni ekran eklenince çağırdığı uçlar `SCREEN_ENDPOINTS`'e yazılır;
+  API'nin izin verdiği bir rolü bilerek gizlemek `NARROWER`'a gerekçesiyle girer.
 - API çağrısı: sunucu bileşeninde `adminGet()` (`src/lib/server/me.ts`), tarayıcıda `bff('/bff/api/admin/...')`.
   `/bff/api` yalnızca `/api/v1/admin/*`'e (oturum uçları hariç) iletir.
 - Ortak durumlar `src/components/shell/States.tsx`: `LoadingRows`, `EmptyState`, `Forbidden`, `StateMessage`.

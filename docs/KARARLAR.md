@@ -899,6 +899,14 @@ CLAUDE.md §13 Faz 5 "sahte-olmayan ama kişisel veri içermeyen demo verisi" il
   `aria-current="page"`; telefon genişliğinde menü düğmesi `aria-expanded` ile, yatay kaydırma yok (e2e).
 - **Hesabım:** e-posta/rol, parola değiştirme bağlantısı, kalan kurtarma kodu (3 ve altında uyarı), TOTP koduyla yeni kurtarma
   kodları (bir kez gösterilir).
+- **"Menü = API" artık testle kanıtlanır** (2026-12-18, dal `feat/admin-role-matrix`; yeni K numarası almadı, bu kararın testi):
+  `src/lib/nav/menu.contract.test.ts` API kaynaklarındaki `@StaffAuth` listelerini okur (`api-routes.ts`, derleyicisiz metin okuması; okuyamadığı biçimde
+  test düşer) ve her menü girdisinin rollerinin, ekranın çağırdığı **her** uca (okuma + düğmeler) dahil olduğunu; müdür/yönetici kapılarının
+  (`canManageAppointments`, `canEditUnits`, `canManageComplaints`, ana sayfa özeti) API listeleriyle birebir aynı olduğunu denetler. Panel API'den dar
+  olabilir ama yalnız yazılı gerekçeyle (`NARROWER`: kütüphane görevlisi randevu masasını görmez, kütüphane ekranından çalışır).
+  `e2e/role-matrix.e2e.ts` altı rolün her biri için: menü tam `menuFor(role)`; her ekran ve alt ekran ya açılır ya "yetkiniz yok" der; yetkisiz ekran
+  API'ye o modül için **hiç istek atmaz**; rol düğmeleri (randevu ayarları, yanıt şablonları) kapıya uyar; elle `/bff/api` ile atılan yetkisiz okuma
+  ve yazma API'de 403 alır; bilinmeyen rol menü görmez. Sahte API `GET /admin/units`'te CONTENT_EDITOR'a gerçek API gibi 403 verir.
 
 ### K-072 — Panel: personel ve rol yönetimi, denetim kaydı görüntüleyici ✅
 - **Form yalnızca API'nin kabul edeceğini sunar** (`src/lib/staff/rules.ts`, K-030 kuralları): ADMIN rol listesinde yönetici
