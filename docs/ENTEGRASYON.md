@@ -5,7 +5,7 @@ PR açmak bu ortamda engelli olduğu için PR'ı kullanıcı açar:
 
 **Tek PR bağlantısı:** https://github.com/mubinaktas/kestelim/compare/main...integration/2026-12?expand=1
 
-Bu PR birleşince aşağıdaki 89 ayrı dalın (91 birleştirme) PR'ları (açıksa) gereksiz kalır; kapatılabilirler.
+Bu PR birleşince aşağıdaki 90 ayrı dalın (92 birleştirme) PR'ları (açıksa) gereksiz kalır; kapatılabilirler.
 
 ## Birleştirilen dallar (sırayla, `git merge --no-ff`)
 
@@ -114,6 +114,7 @@ Bu PR birleşince aşağıdaki 89 ayrı dalın (91 birleştirme) PR'ları (açı
 88. `feat/admin-notifications` — bildirim merkezi ekranı (K-145).
 89. `feat/admin-reports` — raporlar ekranı (K-146).
 90. `feat/admin-schedule-edit` — pazar kuralı/istisnası ve çöp günü yerinde düzenleme (K-147).
+91. `feat/admin-a11y-audit` — tüm ekranlarda otomatik erişilebilirlik + klavye denetimi, bulunan sorunlar düzeltildi (K-148).
 
 ## Atlananlar
 - `feat/faz1-staff-auth` — eski ve geçersiz (görev tanımı); personel girişi main'de ve panel dallarında başka biçimde var.
@@ -152,11 +153,11 @@ Bu PR birleşince aşağıdaki 89 ayrı dalın (91 birleştirme) PR'ları (açı
     K-127 maddeleri eklendi.
   - **KARARLAR:** dizin satırları iki taraftan birleştirildi, K-088…K-153 bloğu numaraya göre sıralandı. `api-faz5-openapi-docs` diğer API
     yapraklarını kendi içinde birleştirdiği için K-122 dizin satırı ve K-123/K-126 bölümleri iki kez geldi; birebir aynı kopyalar silindi.
-    Panel dalları K-143…K-147 için dizin satırı eklememişti; eklendi. Son durumda her bölümün tek dizin satırı var, yinelenen numara yok.
+    Panel dalları K-143…K-148 için dizin satırı eklememişti; eklendi. Son durumda her bölümün tek dizin satırı var, yinelenen numara yok.
   - **Mobil `values-en/strings.xml`:** `mobile-images` ile `mobile-i18n-en-complete` çakıştı; iki tarafın anahtarları tutuldu, `images`
     dalının sildiği `lf_open_photo` İngilizce dosyadan da silindi. TR ve EN anahtar kümeleri birebir aynı.
   - **Mobil `AppContainer.kt`:** `createImageHttpClient` (images) ve `PendingDeepLink` (deeplinks) importlarının ikisi de tutuldu.
-  - **Panel ortak dosyaları** (`menu.ts`, `menu.test.ts`, `messages/tr.ts`, `e2e/fake-api.ts`, README rota tablosu): kayıp/bulunan,
+  - **Panel ortak dosyaları** (`menu.ts`, `menu.test.ts`, `messages/tr.ts`, `e2e/fake-api.ts`, README rota tablosu ve e2e açıklaması): kayıp/bulunan,
     kütüphane etkinlikleri, bildirim merkezi ve raporlar birlikte. Menü sırası: … kütüphane → bildirimler → raporlar → içerik; rol
     beklentileri birleşik menüye göre (ör. UNIT_MANAGER `notifications`+`reports`, LIBRARY_STAFF `reports`). Sahte API durumunda
     `lostFound`, `notifications`, `library.events/registrations` alanlarının hepsi var.
@@ -172,7 +173,7 @@ Bu PR birleşince aşağıdaki 89 ayrı dalın (91 birleştirme) PR'ları (açı
 | API build + `openapi:export` | tamam; üretilen `openapi.json` depodakiyle birebir (fark yok) |
 | Panel typecheck | temiz |
 | Panel birim testleri | 169/169 |
-| Panel e2e (Playwright, `next build` dahil) | 121/121 |
+| Panel e2e (Playwright, `next build` dahil) | 153/153 (K-148 erişilebilirlik denetimi, diğer dallardan gelen bildirim/rapor/kayıp-bulunan/etkinlik ekranları dahil) |
 | Mobil `jvmTest` | 319/319 |
 | Mobil `testAndroidHostTest` | 267/267 |
 | Android `assembleDebug` | APK üretildi |
