@@ -35,7 +35,17 @@ export class AuthGuard implements CanActivate {
 
     const record = await this.principals.load(claims.sub);
     if (!record || record.status !== 'ACTIVE') throw unauthenticated();
-    if (audience === 'staff' && !STAFF_ROLES.includes(record.role)) throw unauthenticated();
+    if (audience === 'staff') {
+      if (!STAFF_ROLES.includes(record.role)) throw unauthenticated();
+      // A password change, admin reset or 2FA reset kills access tokens at once, not after 15 min (K-170).
+      // iat has 1 s resolution: a token from the same second as the change still passes (≤1 s window).
+      if (record.sessionsValidFrom && (claims.iat ?? 0) < Math.floor(record.sessionsValidFrom.getTime() / 1000)) {
+        throw unauthenticated();
+      }
+      if (record.mustChangePassword && !requirement.allowPendingPasswordChange) {
+        throw new ApiError('PASSWORD_CHANGE_REQUIRED', HttpStatus.FORBIDDEN);
+      }
+    }
 
     const principal: Principal = {
       userId: record.id,

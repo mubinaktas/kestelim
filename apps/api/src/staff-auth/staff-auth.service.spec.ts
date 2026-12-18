@@ -230,6 +230,28 @@ describe('StaffAuthService (password + mandatory TOTP)', () => {
     await expectCode(s.service.verifySecondFactor(step.challengeToken, { recoveryCode: session.recoveryCodes[0] }, META), 'TOTP_INVALID');
   });
 
+  it('a lock stops TOTP setup/activation, password change and recovery-code regeneration too (K-170)', async () => {
+    // Setup stage: brute-forcing the first code is stopped once the account locks.
+    const a = await setup();
+    const step = await a.service.login(EMAIL, PASSWORD, META);
+    const { secret } = await a.service.beginTotpSetup(step.challengeToken);
+    const wrong = a.code(secret) === '000000' ? '111111' : '000000';
+    for (let i = 0; i < 5; i++) await expectCode(a.service.activateTotp(step.challengeToken, wrong, META), 'TOTP_INVALID');
+    await expectCode(a.service.activateTotp(step.challengeToken, a.code(secret), META), 'STAFF_ACCOUNT_LOCKED');
+    await expectCode(a.service.beginTotpSetup(step.challengeToken), 'STAFF_ACCOUNT_LOCKED');
+
+    // Signed in: a stolen access token cannot be used to guess the password or the TOTP code without limit.
+    const b = await setup();
+    const enrolled = await enroll(b);
+    for (let i = 0; i < 5; i++) await expectCode(b.service.changePassword(b.userId, 'Yanlis-Parola-123', NEW_PASSWORD, META), 'INVALID_CREDENTIALS');
+    await expectCode(b.service.changePassword(b.userId, PASSWORD, NEW_PASSWORD, META), 'STAFF_ACCOUNT_LOCKED');
+    b.clock.advanceSeconds(30);
+    await expectCode(b.service.regenerateRecoveryCodes(b.userId, b.code(enrolled.secret), META), 'STAFF_ACCOUNT_LOCKED');
+
+    b.clock.advanceSeconds(15 * 60);
+    await expect(b.service.regenerateRecoveryCodes(b.userId, b.code(enrolled.secret), META)).resolves.toHaveProperty('recoveryCodes');
+  });
+
   it('per-IP limiter answers 429 RATE_LIMITED', async () => {
     const s = await setup({ loginsPerIpPer15Min: 2 });
     await s.service.login(EMAIL, PASSWORD, META);

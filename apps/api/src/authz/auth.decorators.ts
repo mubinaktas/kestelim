@@ -12,6 +12,11 @@ export interface AuthRequirement {
   roles: readonly Role[];
   /** Route param holding a unit id that must be inside the caller's unit scope. */
   unitParam?: string;
+  /**
+   * Staff routes still reachable while an admin-issued temporary password is pending (K-170):
+   * only "who am I" and "change my password".
+   */
+  allowPendingPasswordChange?: boolean;
 }
 
 export type RequestWithPrincipal = { principal?: Principal } & Record<string, unknown>;
@@ -35,8 +40,8 @@ export function CitizenAuth() {
  * Panel endpoints (/admin/*): a staff access token (password + TOTP login) with one of `roles`.
  * Add `{ unitParam: 'unitId' }` to also enforce the unit scope on a route param.
  */
-export function StaffAuth(roles: readonly Role[] = [], opts: { unitParam?: string } = {}) {
-  return auth({ audience: 'staff', roles, unitParam: opts.unitParam });
+export function StaffAuth(roles: readonly Role[] = [], opts: { unitParam?: string; allowPendingPasswordChange?: boolean } = {}) {
+  return auth({ audience: 'staff', roles, unitParam: opts.unitParam, allowPendingPasswordChange: opts.allowPendingPasswordChange });
 }
 
 /** The authenticated caller (set by AuthGuard). */

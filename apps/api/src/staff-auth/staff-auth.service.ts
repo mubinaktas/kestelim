@@ -110,6 +110,7 @@ export class StaffAuthService {
   /** First login: create (or re-create) the pending TOTP secret for the authenticator app. */
   async beginTotpSetup(challengeToken: string): Promise<{ secret: string; otpauthUrl: string }> {
     const cred = await this.readChallenge(challengeToken, 'setup');
+    this.assertNotLocked(cred, this.clock.now());
     if (cred.totpEnabledAt) throw new ApiError('TOTP_ALREADY_ENABLED', HttpStatus.CONFLICT);
     const secret = generateTotpSecret();
     if (!(await this.repo.setPendingTotp(cred.id, this.box.seal(secret)))) {
@@ -121,9 +122,11 @@ export class StaffAuthService {
   /** First login: prove the authenticator works → TOTP on, recovery codes shown once, session starts. */
   async activateTotp(challengeToken: string, code: string, meta: RequestMeta): Promise<TokenPair & { recoveryCodes: string[] }> {
     const cred = await this.readChallenge(challengeToken, 'setup');
+    const now = this.clock.now();
+    // A lock stops every step that checks a secret, not only the first one (K-170).
+    this.assertNotLocked(cred, now);
     if (cred.totpEnabledAt) throw new ApiError('TOTP_ALREADY_ENABLED', HttpStatus.CONFLICT);
     if (!cred.totpSecretEnc) throw new ApiError('CHALLENGE_INVALID', HttpStatus.UNAUTHORIZED);
-    const now = this.clock.now();
 
     const step = verifyTotp(this.box.open(cred.totpSecretEnc), code, now, null);
     if (step === null) {
@@ -179,6 +182,7 @@ export class StaffAuthService {
 
   async changePassword(userId: string, current: string, next: string, meta: RequestMeta): Promise<void> {
     const cred = await this.mustFindByUser(userId);
+    this.assertNotLocked(cred, this.clock.now());
     if (!(await this.hasher.verify(cred.passwordHash, current))) {
       await this.fail(cred, 'bad_password_change', meta);
       throw invalidCredentials();
@@ -194,6 +198,7 @@ export class StaffAuthService {
 
   async regenerateRecoveryCodes(userId: string, code: string, meta: RequestMeta): Promise<{ recoveryCodes: string[] }> {
     const cred = await this.mustFindByUser(userId);
+    this.assertNotLocked(cred, this.clock.now());
     if (!cred.totpSecretEnc || !cred.totpEnabledAt) throw new ApiError('CHALLENGE_INVALID', HttpStatus.UNAUTHORIZED);
     const step = verifyTotp(this.box.open(cred.totpSecretEnc), code, this.clock.now(), cred.totpLastStep);
     if (step === null || !(await this.repo.advanceTotpStep(cred.id, step))) {

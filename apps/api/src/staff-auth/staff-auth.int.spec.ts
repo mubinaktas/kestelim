@@ -96,4 +96,44 @@ describeDb('Panel login on real PostgreSQL (password + TOTP, staff tokens, unit 
     const wins = await Promise.all(Array.from({ length: 10 }, () => repo.advanceTotpStep(cred!.id, step)));
     expect(wins.filter(Boolean)).toHaveLength(1);
   });
+  it('admin password reset: old access token dies at once; the temporary password only opens /me and /password (K-170)', async () => {
+    const svc = t.app.get(StaffAuthService);
+    const enroll = async (email: string, password: string) => {
+      const login = await http().post('/api/v1/admin/auth/login').send({ email, password }).expect(200);
+      const challengeToken = (login.body as { challengeToken: string }).challengeToken;
+      const setup = await http().post('/api/v1/admin/auth/totp/setup').send({ challengeToken }).expect(200);
+      const secret = (setup.body as { secret: string }).secret;
+      const res = await http().post('/api/v1/admin/auth/totp/activate').send({ challengeToken, code: totpAt(secret, timeStep(new Date())) }).expect(200);
+      return { token: (res.body as { accessToken: string }).accessToken, secret };
+    };
+    await svc.createStaff({ email: 'yonetici@example.org', fullName: 'Yönetici Deneme', role: 'ADMIN', password: PASSWORD });
+    const { userId } = await svc.createStaff({ email: 'sifirla@example.org', fullName: 'Sıfırlanan Personel', role: 'STAFF', password: PASSWORD });
+    const admin = await enroll('yonetici@example.org', PASSWORD);
+    const victim = await enroll('sifirla@example.org', PASSWORD);
+    const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+    await http().get('/api/v1/admin/auth/me').set(auth(victim.token)).expect(200);
+
+    // iat has 1 s resolution; make sure the reset lands in a later second than the token.
+    await new Promise((r) => setTimeout(r, 1100));
+    const reset = await http().post(`/api/v1/admin/staff/${userId}/reset-password`).set(auth(admin.token)).expect(200);
+    const temporary = (reset.body as { temporaryPassword: string }).temporaryPassword;
+    expect(typeof temporary).toBe('string');
+    const dead = await http().get('/api/v1/admin/auth/me').set(auth(victim.token)).expect(401);
+    expect(dead.body).toMatchObject({ code: 'UNAUTHENTICATED' });
+
+    // Log in with the temporary password: only "who am I" and "change password" answer.
+    await new Promise((r) => setTimeout(r, 1000));
+    const login = await http().post('/api/v1/admin/auth/login').send({ email: 'sifirla@example.org', password: temporary }).expect(200);
+    const verify = await http()
+      .post('/api/v1/admin/auth/totp/verify')
+      // The 2FA secret survives a password reset. Activation used this or the previous 30 s step, so the next step
+      // (inside the ±1 window) is always fresh.
+      .send({ challengeToken: (login.body as { challengeToken: string }).challengeToken, code: totpAt(victim.secret, timeStep(new Date()) + 1) })
+      .expect(200);
+    const temp = (verify.body as { accessToken: string }).accessToken;
+    await http().get('/api/v1/admin/auth/me').set(auth(temp)).expect(200).expect((r) => expect(r.body).toMatchObject({ mustChangePassword: true }));
+    const blocked = await http().get('/api/v1/admin/staff').set(auth(temp)).expect(403);
+    expect(blocked.body).toMatchObject({ code: 'PASSWORD_CHANGE_REQUIRED' });
+    await http().post('/api/v1/admin/auth/password').set(auth(temp)).send({ currentPassword: temporary, newPassword: 'Yepyeni-Uzun-Parola-77' }).expect(204);
+  });
 });

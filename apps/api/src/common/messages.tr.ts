@@ -44,6 +44,7 @@ export const ERROR_MESSAGES_TR = {
   LIBRARY_CHECKIN_WINDOW: 'Giriş yalnızca rezervasyon saatinden 5 dakika önce ile 15 dakika sonrası arasında yapılabilir.',
   INVALID_CREDENTIALS: 'E-posta adresi ya da parola hatalı.',
   STAFF_ACCOUNT_LOCKED: 'Çok fazla hatalı deneme yapıldı. Hesap geçici olarak kilitlendi; lütfen daha sonra tekrar deneyin.',
+  PASSWORD_CHANGE_REQUIRED: 'Devam etmeden önce size verilen geçici parolayı değiştirmeniz gerekiyor.',
   CHALLENGE_INVALID: 'Giriş adımının süresi doldu. Lütfen e-posta ve parolanızla yeniden giriş yapın.',
   TOTP_INVALID: 'Doğrulama kodu hatalı ya da daha önce kullanılmış.',
   TOTP_ALREADY_ENABLED: 'İki adımlı doğrulama bu hesapta zaten etkin.',

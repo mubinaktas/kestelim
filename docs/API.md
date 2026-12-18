@@ -30,6 +30,7 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 | `RATE_LIMITED` | 429 | Panel girişi: IP başına 15 dk'da 30 giriş isteği aşıldı (genel IP sınırı yok, K-125) |
 | `INVALID_CREDENTIALS` | 401 | Panel: e-posta ya da parola hatalı (hangisi olduğu söylenmez) |
 | `STAFF_ACCOUNT_LOCKED` | 423 | Panel: 5 hatalı denemeden sonra 15 dk kilit (`details.lockedUntil`) |
+| `PASSWORD_CHANGE_REQUIRED` | 403 | Panel: yönetici geçici parola verdi; önce `POST /admin/auth/password` (yalnızca o ve `GET /admin/auth/me` açık, K-170) |
 | `CHALLENGE_INVALID` | 401 | Panel: giriş adımı jetonu geçersiz/süresi dolmuş → baştan giriş |
 | `TOTP_INVALID` | 401 | Panel: doğrulama/kurtarma kodu yanlış ya da kullanılmış |
 | `TOTP_ALREADY_ENABLED` | 409 | Panel: 2FA zaten kurulu |
@@ -138,6 +139,10 @@ Giriş yanıtındaki `user.kvkkConsentRequired`, kullanıcı *güncel* sürümü
 | GET | `/api/v1/admin/auth/me` | `StaffAuth` — e-posta, rol, birimler, kalan kurtarma kodu |
 | POST | `/api/v1/admin/auth/password` | `StaffAuth` — `{ currentPassword, newPassword }` → 204, tüm panel oturumları kapanır |
 | POST | `/api/v1/admin/auth/totp/recovery-codes` | `StaffAuth` — `{ code }` → yeni 10 kod (eskiler geçersiz) |
+
+Oturum kuralları (K-170): parola değişimi, yönetici parola sıfırlaması ya da 2FA sıfırlamasından **önce** verilmiş personel erişim jetonu hemen
+`401 UNAUTHENTICATED` alır (15 dk beklemez). Geçici parolayla giren personel parolasını değiştirene kadar yalnızca `me` ve `password` uçlarını
+kullanabilir; diğer `/admin` uçları `403 PASSWORD_CHANGE_REQUIRED`. Kilitli hesap (423) TOTP kurulumu, parola değişimi ve kurtarma kodu yenilemede de reddedilir.
 
 ## Panelden nöbetçi eczane düzeltme (Faz 1, K-050)
 
