@@ -149,6 +149,8 @@
 | K-115 | 2026-12-18 | Randevu/kütüphane ziyaret puanı (1–5, yorumsuz, 14 gün) ve panel memnuniyet eğilimi (dönem, birim, kategori) | ✅ |
 | K-116 | 2026-12-18 | Çöp toplama istisnası için PATCH (oluşturma kurallarıyla aynı, çakışma denetimi, denetim kaydı) | ✅ |
 | K-117 | 2026-12-18 | Kütüphane etkinliği için personel tek okuma ucu (yaş sınırı yok, duruma göre kayıt sayıları) | ✅ |
+| K-118 | 2026-12-18 | Kayıp/bulunan panel listesinde mahalle süzgeci serviste uygulanır (önceden yok sayılıyordu) | ✅ |
+| K-119 | 2026-12-18 | Panelde vatandaş arama ucu yapılmadı (KVKK: amaç dışı toplu sorgulama, yetki genişlemesi); kişi hedefli bildirim randevu/şikayet bağlamından | ✅ |
 
 ---
 
@@ -1853,4 +1855,16 @@ Panel ajanının eksik listesi (`feat/admin-library-events`: "tek etkinlik okuma
 - `GET /admin/library/events/{id}`: liste ucuyla aynı etkinlik görünümü + durum, iptal gerekçesi, zaman damgaları ve **duruma göre** kayıt/koltuk sayıları (geçmiş etkinliğin raporu için: kaç kişi geldi, kaç kişi gelmedi). Yaş sınırı yok; liste 30 günde kesildiği için geçmiş etkinlik artık kimliğiyle açılır.
 - Kişi bilgisi bu uçta yok (ad listesi ayrı `…/registrations` ucunda, aynı yetkiyle). Birim kapsamı mevcut kuralla (`assertUnitAccess`), başka kütüphane 404.
 - "Gelmedi" elle işaretleme ve etkinlik saatini değiştirme bu dalda yok: ilki zamanlayıcının işi (K-037), ikincisi kayıtlı kişilere bildirim gerektiren ayrı bir karar.
+
+
+### K-118 — Kayıp/bulunan panel listesi: mahalle süzgeci ✅
+Panel ajanının bulgusu (`feat/admin-lost-found`: "admin liste sorgusu `neighborhoodId` parametresini kabul ediyor ama servis bu süzgeci uygulamıyor"). Dal `feat/api-faz5-lost-found-hood-filter`.
+- Panel sorgu DTO'su vatandaş listesinin DTO'sundan türediği için parametre doğrulanıp kabul ediliyor, serviste ise hiç kullanılmıyordu: personel "Mahalle A" seçince **tüm** ilanları görüyordu (sessiz yanlış sonuç, hatadan kötü). Artık uygulanıyor; test düzeltme olmadan düştüğü doğrulanarak yazıldı.
+
+### K-119 — Panelde vatandaş arama ucu yapılmadı ✅
+Panel ajanının notu (`feat/admin-notifications`: "Seçilen kişiler (USERS) kitlesi için vatandaş arama ucu yok"). Karar: **yapılmadı**, yalnız gerekçe yazıldı.
+- **Amaç sınırlaması (KVKK m.4/2-c, "belirli, açık ve meşru amaç"):** ad/telefon/mahalleyle serbest vatandaş araması, personelin herhangi bir vatandaşın varlığını ve iletişim bilgisini işinden bağımsız sorgulamasını sağlar. Bugün personel bir vatandaşı yalnız bir **iş kaydı** üzerinden görür (randevu, şikayet, kayıp ilanı) ve birim kapsamıyla sınırlıdır (K-026, IDOR envanteri K-100). Arama ucu bu sınırı kaldırır; hangi birimin hangi vatandaşı neden aradığı denetim kaydıyla bile sonradan ancak açıklanabilir.
+- **Veri minimizasyonu ve risk:** tek bir çalınmış personel oturumu, arama ucuyla vatandaş rehberini sayfa sayfa çekebilir (numaralandırma). Hız sınırı bunu yavaşlatır ama ortadan kaldırmaz.
+- **İhtiyaç zaten karşılanıyor:** kişi hedefli bildirimin gerçek kullanımları (randevusu iptal edilenler, şikayet sahibi, etkinliğe kayıtlılar) **bağlamdan** hedeflenir: `APPOINTMENT_HOLDERS` kitlesi ve şikayet/etkinlik bildirimleri zaten var (K-036, K-082, K-037). `USERS` kitlesi (kimlik listesiyle, yalnız yönetici) bu bağlamlardan seçilmiş kimliklerle kullanılır; panel kimlikleri bu ekranlardan taşımalıdır, elle yazdırmamalıdır.
+- **İleride gerekirse:** belediyenin hukukçusu belirli bir amaç tanımlarsa (ör. çağrı merkezinde arayan kişinin kaydını bulmak) dar bir uç: yalnız **tam telefon numarasıyla** tek eşleşme, gerekçe alanı zorunlu, sonuçta yalnız kimlik + ad, her sorgu denetim kaydına, rol `ADMIN` ya da yeni bir çağrı merkezi rolü, düşük hız sınırı. Telefonla randevu/şikayet girişi zaten numarayla eşleşip kişiyi buluyor/oluşturuyor (K-032, K-048), bu yüzden çağrı merkezi akışı bugün de çalışıyor. Açık Sorular'a eklendi.
 

@@ -123,6 +123,30 @@ describeDb('Lost & found on real PostgreSQL (moderation, privacy, IDOR, KVKK)', 
     expect(audit.map((x) => x.action).sort()).toEqual(['LOST_FOUND_APPROVED', 'LOST_FOUND_REJECTED']);
   });
 
+  it('panel list filters by neighborhood (K-118); the public list did already', async () => {
+    const [h1, h2] = await Promise.all([
+      db.prisma.neighborhood.create({ data: { name: '[ÖRNEK] Süzgeç Mahalle 1' } }),
+      db.prisma.neighborhood.create({ data: { name: '[ÖRNEK] Süzgeç Mahalle 2' } }),
+    ]);
+    const a = await citizen();
+    const b = await citizen();
+    const p1 = (await post(a.h, { neighborhoodId: h1.id }).expect(201)).body as { id: string };
+    const p2 = (await post(b.h, { neighborhoodId: h2.id }).expect(201)).body as { id: string };
+
+    const ids = async (url: string, h?: Record<string, string>) => {
+      const req = http().get(url);
+      if (h) req.set(h);
+      return ((await req.expect(200)).body as { items: { id: string }[] }).items.map((i) => i.id);
+    };
+    const admin1 = await ids(`/api/v1/admin/lost-found?neighborhoodId=${h1.id}`, editor);
+    expect(admin1).toContain(p1.id);
+    expect(admin1).not.toContain(p2.id);
+    expect(await ids(`/api/v1/admin/lost-found?neighborhoodId=${h2.id}`, editor)).toEqual([p2.id]);
+    expect(await ids('/api/v1/admin/lost-found', editor)).toEqual(expect.arrayContaining([p1.id, p2.id]));
+    expect(await ids(`/api/v1/lost-found?neighborhoodId=${h1.id}`)).toEqual([p1.id]);
+    await http().get('/api/v1/admin/lost-found?neighborhoodId=not-a-uuid').set(editor).expect(400);
+  });
+
   it('IDOR: only the author may close; others get 404 and nothing changes', async () => {
     const a = await citizen();
     const b = await citizen();
