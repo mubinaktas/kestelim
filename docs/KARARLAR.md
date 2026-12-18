@@ -113,6 +113,8 @@
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
+| K-118 | 2026-12-18 | Kayıp/bulunan panel listesinde mahalle süzgeci serviste uygulanır (önceden yok sayılıyordu) | ✅ |
+| K-119 | 2026-12-18 | Panelde vatandaş arama ucu yapılmadı (KVKK: amaç dışı toplu sorgulama, yetki genişlemesi); kişi hedefli bildirim randevu/şikayet bağlamından | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1402,4 +1404,15 @@ CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/sr
   sıfırdan sayılır.
 - **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
 - Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+
+### K-118 — Kayıp/bulunan panel listesi: mahalle süzgeci ✅
+Panel ajanının bulgusu (`feat/admin-lost-found`: "admin liste sorgusu `neighborhoodId` parametresini kabul ediyor ama servis bu süzgeci uygulamıyor"). Dal `feat/api-faz5-lost-found-hood-filter`.
+- Panel sorgu DTO'su vatandaş listesinin DTO'sundan türediği için parametre doğrulanıp kabul ediliyor, serviste ise hiç kullanılmıyordu: personel "Mahalle A" seçince **tüm** ilanları görüyordu (sessiz yanlış sonuç, hatadan kötü). Artık uygulanıyor; test düzeltme olmadan düştüğü doğrulanarak yazıldı.
+
+### K-119 — Panelde vatandaş arama ucu yapılmadı ✅
+Panel ajanının notu (`feat/admin-notifications`: "Seçilen kişiler (USERS) kitlesi için vatandaş arama ucu yok"). Karar: **yapılmadı**, yalnız gerekçe yazıldı.
+- **Amaç sınırlaması (KVKK m.4/2-c, "belirli, açık ve meşru amaç"):** ad/telefon/mahalleyle serbest vatandaş araması, personelin herhangi bir vatandaşın varlığını ve iletişim bilgisini işinden bağımsız sorgulamasını sağlar. Bugün personel bir vatandaşı yalnız bir **iş kaydı** üzerinden görür (randevu, şikayet, kayıp ilanı) ve birim kapsamıyla sınırlıdır (K-026, IDOR envanteri K-100). Arama ucu bu sınırı kaldırır; hangi birimin hangi vatandaşı neden aradığı denetim kaydıyla bile sonradan ancak açıklanabilir.
+- **Veri minimizasyonu ve risk:** tek bir çalınmış personel oturumu, arama ucuyla vatandaş rehberini sayfa sayfa çekebilir (numaralandırma). Hız sınırı bunu yavaşlatır ama ortadan kaldırmaz.
+- **İhtiyaç zaten karşılanıyor:** kişi hedefli bildirimin gerçek kullanımları (randevusu iptal edilenler, şikayet sahibi, etkinliğe kayıtlılar) **bağlamdan** hedeflenir: `APPOINTMENT_HOLDERS` kitlesi ve şikayet/etkinlik bildirimleri zaten var (K-036, K-082, K-037). `USERS` kitlesi (kimlik listesiyle, yalnız yönetici) bu bağlamlardan seçilmiş kimliklerle kullanılır; panel kimlikleri bu ekranlardan taşımalıdır, elle yazdırmamalıdır.
+- **İleride gerekirse:** belediyenin hukukçusu belirli bir amaç tanımlarsa (ör. çağrı merkezinde arayan kişinin kaydını bulmak) dar bir uç: yalnız **tam telefon numarasıyla** tek eşleşme, gerekçe alanı zorunlu, sonuçta yalnız kimlik + ad, her sorgu denetim kaydına, rol `ADMIN` ya da yeni bir çağrı merkezi rolü, düşük hız sınırı. Telefonla randevu/şikayet girişi zaten numarayla eşleşip kişiyi buluyor/oluşturuyor (K-032, K-048), bu yüzden çağrı merkezi akışı bugün de çalışıyor. Açık Sorular'a eklendi.
 

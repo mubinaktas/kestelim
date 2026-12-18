@@ -445,7 +445,7 @@ Dal: `feat/faz4-lost-found` (`integration/2026-12` üstüne). Fotoğraf hattı �
 | GET | `/api/v1/me/lost-found` | `CitizenAuth`. Kendi ilanlarım (+ `contactPhone`, `moderationReasons`, `rejectionReason`, `expiresAt`) |
 | POST | `/api/v1/lost-found/{id}/close` | `CitizenAuth`. `{ reason: RESOLVED\|WITHDRAWN }` → 200. Başkasının ilanı: 404. Zaten kapalı: 409 `LOST_FOUND_CLOSED`. Fotoğraflar ve telefon silinir |
 
-**Panel** (`/api/v1/admin/lost-found`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN): `GET ?status=&kind=&category=&page=&limit=` (`status=PENDING_REVIEW` moderasyon kuyruğu, eskiden yeniye; `AdminLostFoundDto`: + `userId`), `GET /{id}`, `POST /{id}/approve`, `POST /{id}/reject` `{ reason }` (3–300; ilan sahibine görünür), `POST /{id}/remove` `{ note? }` (yayındaki/bekleyen ilanı kaldırır; fotoğraf ve telefon silinir). Bekleyen olmayana approve/reject: 409 `LOST_FOUND_NOT_PENDING`. Denetim: `LOST_FOUND_APPROVED|REJECTED|REMOVED`.
+**Panel** (`/api/v1/admin/lost-found`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN): `GET ?status=&kind=&category=&neighborhoodId=&page=&limit=` (`neighborhoodId` süzgeci K-118'e kadar kabul edilip yok sayılıyordu; `status=PENDING_REVIEW` moderasyon kuyruğu, eskiden yeniye; `AdminLostFoundDto`: + `userId`), `GET /{id}`, `POST /{id}/approve`, `POST /{id}/reject` `{ reason }` (3–300; ilan sahibine görünür), `POST /{id}/remove` `{ note? }` (yayındaki/bekleyen ilanı kaldırır; fotoğraf ve telefon silinir). Bekleyen olmayana approve/reject: 409 `LOST_FOUND_NOT_PENDING`. Denetim: `LOST_FOUND_APPROVED|REJECTED|REMOVED`.
 
 `GET /me/export` yanıtına `lostFoundPosts` eklendi (K-088).
 

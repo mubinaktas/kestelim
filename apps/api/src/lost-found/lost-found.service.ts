@@ -261,6 +261,7 @@ export class LostFoundService {
     status?: PostRow['status'];
     kind?: PostRow['kind'];
     category?: PostRow['category'];
+    neighborhoodId?: string;
     reported?: boolean;
     page?: number;
     limit?: number;
@@ -272,6 +273,8 @@ export class LostFoundService {
       ...(q.status ? { status: q.status } : {}),
       ...(q.kind ? { kind: q.kind } : {}),
       ...(q.category ? { category: q.category } : {}),
+      // Accepted by the shared query DTO but ignored until K-118: the panel's neighborhood filter showed everything.
+      ...(q.neighborhoodId ? { neighborhoodId: q.neighborhoodId } : {}),
       ...(q.reported === true ? { openReportCount: { gt: 0 } } : q.reported === false ? { openReportCount: 0 } : {}),
     };
     const orderBy: Prisma.LostFoundPostOrderByWithRelationInput[] = q.reported
