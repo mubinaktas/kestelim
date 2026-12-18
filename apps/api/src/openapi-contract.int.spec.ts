@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import type { OpenAPIObject } from '@nestjs/swagger';
 import { buildOpenApiDocument } from './app.setup';
 import { createDbTestApp, TestApp } from './testing/app';
@@ -48,5 +49,18 @@ describeDb('OpenAPI response schemas the panel relies on', () => {
     expect(day.properties.citizen).toEqual({ $ref: '#/components/schemas/DayListCitizenDto' });
     expect(day.properties.completedAt).toMatchObject({ nullable: true, type: 'string', format: 'date-time' });
     expect(day.required).toEqual(expect.arrayContaining(['id', 'status', 'code', 'startsAt', 'service', 'citizen']));
+  });
+
+  it('has no two DTO classes with the same name (one schema would silently replace the other)', () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const staticWarn = jest.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+    try {
+      buildOpenApiDocument(t.app);
+      const messages = [...warn.mock.calls, ...staticWarn.mock.calls].map((c) => String(c[0]));
+      expect(messages.filter((m) => m.includes('Duplicate DTO'))).toEqual([]);
+    } finally {
+      warn.mockRestore();
+      staticWarn.mockRestore();
+    }
   });
 });

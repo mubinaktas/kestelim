@@ -27,7 +27,7 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 | `ACCOUNT_DISABLED` | 403 | Hesap askıya alınmış |
 | `UNAUTHENTICATED` | 401 | Jeton yok / geçersiz / süresi dolmuş / yanlış oturum türü / hesap aktif değil |
 | `FORBIDDEN` | 403 | Rol ya da birim kapsamı yetmiyor |
-| `RATE_LIMITED` | 429 | Genel istek sınırı aşıldı |
+| `RATE_LIMITED` | 429 | Panel girişi: IP başına 15 dk'da 30 giriş isteği aşıldı (genel IP sınırı yok, K-125) |
 | `INVALID_CREDENTIALS` | 401 | Panel: e-posta ya da parola hatalı (hangisi olduğu söylenmez) |
 | `STAFF_ACCOUNT_LOCKED` | 423 | Panel: 5 hatalı denemeden sonra 15 dk kilit (`details.lockedUntil`) |
 | `CHALLENGE_INVALID` | 401 | Panel: giriş adımı jetonu geçersiz/süresi dolmuş → baştan giriş |
@@ -500,3 +500,33 @@ Dal: `feat/api-panel-gaps` (`feat/faz4-obituaries` üstüne).
 - `GET /api/v1/admin/staff?unitId=` — `UNIT_MANAGER`: `unitId` zorunlu (400), yalnızca kendi birimi (başka birim 404); `[{ id, fullName, role (STAFF|UNIT_MANAGER|LIBRARY_STAFF), status (ACTIVE|SUSPENDED) }]`. `ADMIN`/`SUPER_ADMIN`: `StaffAccountDto[]`, `unitId` süzgeç. Diğer roller 403.
 - `GET /api/v1/admin/complaints/{id}` — `timeline[]` olaylarına `actorKind` (`STAFF|CITIZEN|SYSTEM`) ve `actorName` (personel adı; diğerlerinde null) eklendi.
 - `POST /api/v1/auth/otp/request` — isteğe bağlı `integrityToken`, `integrityPlatform` (`ANDROID|IOS`); nonce = SHA-256(hex) of E.164 telefon. `APP_INTEGRITY_MODE=off|monitor|enforce`; `enforce` iken geçersiz/eksik/doğrulanamayan 403 `APP_INTEGRITY_FAILED`. Doğrulayıcı adaptörü yokken `enforce` ile başlatma reddedilir.
+
+## Hız sınırları, sözleşme ve güvenlik taraması (Faz 5, K-123…K-125)
+Dallar: `feat/api-faz5-zap-scan` (K-123), `feat/api-faz5-load-target` (K-124), `feat/api-faz5-redis-rate-limit` (K-125),
+hepsi `feat/api-panel-gaps` üstünde; `feat/api-faz5-openapi-docs` üçünü birleştirir.
+
+**Hız sınırları** (istemci açısından yanıtlar değişmedi):
+
+| Kapsam | Sınır | Yanıt | Sayaç |
+|---|---|---|---|
+| OTP isteği, numara başına | `OTP_MAX_PER_PHONE_PER_HOUR` (5) / saat | 429 `OTP_RATE_LIMITED` | Redis (tüm kopyalar ortak, atomik); Redis yoksa DB sayımı |
+| OTP isteği, IP başına | `OTP_MAX_PER_IP_PER_HOUR` (20) / saat | 429 `OTP_RATE_LIMITED` | aynı |
+| OTP doğrulama | kod başına `OTP_MAX_ATTEMPTS` (5) | 429 `OTP_TOO_MANY_ATTEMPTS` | DB (atomik, değişmedi) |
+| Panel girişi, IP başına | 30 / 15 dk | 429 `RATE_LIMITED` | Redis; Redis yoksa süreç içi |
+| Panel hesabı | 5 hatalı deneme → 15 dk kilit | 423 `STAFF_ACCOUNT_LOCKED` | DB (değişmedi) |
+| Şikayet | 24 saatte 10 | 429 `COMPLAINT_RATE_LIMITED` | DB (değişmedi) |
+
+Sınır pencereleri sabittir ve ilk istekle başlar; reddedilen istekler de sayılır. Redis kesintisinde istek beklemez (250 ms zaman
+aşımı, ardından geri dönüş). IP, `TRUST_PROXY` ayarıyla doğru okunmalıdır (K-103).
+
+**Sözleşme düzeltmesi:** aynı adlı iki DTO, şemalardan birinin diğerini sessizce ezmesine yol açıyordu. Yeniden adlandırıldı:
+esnaf rehberi kategorisi `CategoryDto` → `DirectoryCategoryDto`; fotoğraf yarışması oyu `VoteDto` → `ContestVoteDto`,
+`MyVoteDto` → `MyContestVoteDto`. Şikayet `CategoryDto` ve anket `VoteDto`/`MyVoteDto` adları korunur; artık doğru şemayı gösterirler.
+Yol ve gövde alanları değişmedi. Test: `openapi-contract.int.spec.ts` yinelenen DTO adı uyarısında kırmızı olur.
+
+**Ortam değişkenleri:** `DATABASE_POOL_MAX` (kopya başına DB havuzu, varsayılan 10; K-124). `REDIS_URL` artık hız sınırı için de
+kullanılır (K-125).
+
+**Güvenlik taraması:** OWASP ZAP otomasyon planı `infra/zap/` (misafir, vatandaş, yönetici kimliğiyle); sonuçlar
+`docs/GUVENLIK-TARAMASI.md` (K-123). **Yük testi:** hedef ölçek betikleri `infra/k6/`, plan `docs/YUK-TESTI.md` §5 (K-124).
+

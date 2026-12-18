@@ -15,7 +15,7 @@ import {
   BusinessListDto,
   BusinessPatchDto,
   BusinessQueryDto,
-  CategoryDto,
+  DirectoryCategoryDto,
   CategoryInputDto,
   CategoryPatchDto,
 } from './directory.dto';
@@ -29,7 +29,7 @@ export class DirectoryController {
   @Get('categories')
   @Header('Cache-Control', PUBLIC_CACHE)
   @ApiOperation({ summary: 'Esnaf rehberi kategorileri (aktif işletme sayısıyla)' })
-  @ApiOkResponse({ type: [CategoryDto] })
+  @ApiOkResponse({ type: [DirectoryCategoryDto] })
   categories(): Promise<CategoryView[]> {
     return this.directory.categories();
   }

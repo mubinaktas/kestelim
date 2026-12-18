@@ -115,6 +115,11 @@
 | K-088 | 2026-12-17 | Kayıp / bulunan ilanları (moderasyon, fotoğraf, KVKK) | 🟡 |
 | K-089 | 2026-12-17 | Hemşehri Objektifi fotoğraf yarışması (gönderim, moderasyon, oylama, sonuç) | 🟡 |
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
+| K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
+| K-123 | 2026-12-17 | OWASP ZAP taraması: üç kimlikle otomasyon planı, doğrulanmış yüksek bulgu 0; NUL bayt girdisi artık 400 | 🟡 |
+| K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
+| K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
+| K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
 | K-123 | 2026-12-17 | OWASP ZAP taraması: üç kimlikle otomasyon planı, doğrulanmış yüksek bulgu 0; NUL bayt girdisi artık 400 | 🟡 |
@@ -1645,6 +1650,20 @@ CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/sr
   sıfırdan sayılır.
 - **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
 - Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+### K-123 — OWASP ZAP taraması ve NUL bayt koruması 🟡
+CLAUDE.md §10.2, §13 Faz 5. Sonuçlar: `docs/GUVENLIK-TARAMASI.md`; betikler `infra/zap/`.
+- **Nasıl:** ZAP Automation Framework planı OpenAPI sözleşmesini içe aktarır (270 işlem), pasif + aktif tarar; **misafir,
+  vatandaş, yönetici** kimlikleriyle ayrı koşar (jetonlar yerel API'nin sırrıyla üretilir, yalnızca yerel/atılabilir ortam;
+  yerel olmayan hedef ve adında `zap|test` olmayan veritabanı reddedilir). Kimlikli koşumda `DELETE /me` ve çıkış uçları
+  sözleşmeden çıkarılır: ilk koşumda vatandaş taraması kendi hesabını ilk dakikalarda silip kalan süreyi kimliksiz geçirdi.
+- **Ölçüt:** ZAP uyarıları + tarama süresince API logundaki sunucu hataları (ZAP 500'leri her zaman uyarıya çevirmez).
+- **Bulgu ve düzeltme:** `\u0000` içeren girdi PostgreSQL'de 22021 → 500 veriyordu. `RejectNulBytePipe` (genel, doğrulamadan
+  önce) gövde/sorgu/yol parametrelerinde NUL'u 400 `VALIDATION_FAILED` ile reddeder; temizlemez (meşru istemci NUL göndermez).
+- **Yanlış pozitifler** (gerekçeli, raporda): `appVersion` "Path Traversal" (dosya yolu kullanımı yok), JSON yanıtta "kalıcı XSS"
+  (taramanın yazdığı veri; JSON + nosniff + CSP, kodlama gösterim katmanında).
+- **Sonuç:** doğrulanmış yüksek/kritik bulgu **0**, sunucu hatası **0** (son koşum). Faz 5 kabulünün güvenlik kısmı için
+  üretime eş ortamda tekrar ve MobSF gerekiyor (Açık Sorular: barındırma).
+
 ### K-124 — Hedef ölçek yük testi hazırlığı 🟡
 CLAUDE.md §11, §13 Faz 5. Ayrıntı ve koşum adımları: `docs/YUK-TESTI.md` §5; betikler `infra/k6/`.
 - **Açık model:** `target-mix.js` istek hızını sabitler (`ramping-arrival-rate`); API yavaşlarsa istemci yavaşlamaz, gecikme ve
@@ -1662,6 +1681,7 @@ CLAUDE.md §11, §13 Faz 5. Ayrıntı ve koşum adımları: `docs/YUK-TESTI.md` 
   kopya sayısı × havuz < PgBouncer istemci sınırı. K-104 bulgusu 2 kapandı.
 - Hedef ölçekte koşum **yapılmadı**: geliştirme kabı (4 vCPU, API + DB + yük üreteci aynı makinede) anlamlı sonuç vermez. Gerçek
   koşum, barındırma seçilince üretime eş bir hazırlık ortamında ve ayrı yük üreticisi makine(ler)den yapılır (Açık Sorular: barındırma).
+
 ### K-125 — Redis ortak hız sınırı ✅
 CLAUDE.md §5.1, §10.2, §11. K-006 (OTP'de DB sayımı) ve K-030'daki "süreç içi sayaç, Redis gelince ortak sınırlayıcı" notunu kapatır.
 - **`RateLimiter` (global modül):** sabit pencereli sayaç; Redis'te `INCR` + `PEXPIRE` tek Lua betiğinde → eşzamanlı isteklerde
@@ -1694,4 +1714,22 @@ CLAUDE.md §10.2, §13 Faz 5. Sonuçlar: `docs/GUVENLIK-TARAMASI.md`; betikler `
   (taramanın yazdığı veri; JSON + nosniff + CSP, kodlama gösterim katmanında).
 - **Sonuç:** doğrulanmış yüksek/kritik bulgu **0**, sunucu hatası **0** (son koşum). Faz 5 kabulünün güvenlik kısmı için
   üretime eş ortamda tekrar ve MobSF gerekiyor (Açık Sorular: barındırma).
+
+### K-126 — Kayıp / bulunan ilanında "bildir" 🟡
+CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/src/lost-found`, tablo `lost_found_reports`.
+- **Kim:** giriş yapmış vatandaş, açık (yayında ya da incelemede) bir ilanı gerekçeyle bildirir: `SPAM`, `SCAM` (dolandırıcılık, ör.
+  "ödül için önce para gönderin"), `OFFENSIVE`, `PERSONAL_DATA` (başkasının kimlik no'su, adresi), `OTHER`; isteğe bağlı not
+  (≤300, yalnız moderatör görür). Kendi ilanı bildirilemez (409); kişi başına ilan başına **bir** bildirim (UNIQUE; tekrar ve çift
+  dokunuş aynı yanıtı alır, iki kez sayılmaz).
+- **Eşik = 3 farklı kişi** (varsayım; belediye moderasyon kapasitesine göre değişebilir): yayındaki ilan **kendiliğinden
+  incelemeye alınır** (`PENDING_REVIEW`, `moderationReasons += REPORTED`), herkese açık listeden düşer; moderatör onaylarsa geri
+  gelir, reddeder ya da kaldırırsa kapanır. Tek kişi ilanı indiremez; üç kişi indirebilir ama silemez — son söz moderatörde.
+  Eşik geçişi satır üzerinde tek koşullu UPDATE: eşzamanlı bildirimlerde ilan bir kez tutulur (6 kişi × çift dokunuş testi).
+- **Kötüye kullanım:** hesap başına 24 saatte en çok 10 bildirim (429). Bildiren kişi panelde **gösterilmez** (moderatör yalnızca
+  gerekçe, not, zaman görür); ilan sahibine bildirim sayısı söylenmez, yalnızca `REPORTED` incelemede olduğu görünür.
+- **Moderatör:** `?reported=true` kuyruğu (en çok bildirilen önce); onay / ret / kaldır açık bildirimleri kapatır ve sayacı sıfırlar;
+  yayındaki uygun ilan için "bildirimleri kapat" (`dismiss-reports`, denetim kaydıyla). Kapandıktan sonra gelen yeni bildirimler
+  sıfırdan sayılır.
+- **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
+- Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
 

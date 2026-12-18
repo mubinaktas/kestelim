@@ -9681,7 +9681,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/VoteDto"
+                "$ref": "#/components/schemas/ContestVoteDto"
               }
             }
           }
@@ -9692,7 +9692,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MyVoteDto"
+                  "$ref": "#/components/schemas/MyContestVoteDto"
                 }
               }
             }
@@ -9804,7 +9804,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/MyVoteDto"
+                    "$ref": "#/components/schemas/MyContestVoteDto"
                   }
                 }
               }
@@ -10331,7 +10331,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/CategoryDto"
+                    "$ref": "#/components/schemas/DirectoryCategoryDto"
                   }
                 }
               }
@@ -14436,23 +14436,45 @@
             "type": "string",
             "format": "uuid"
           },
+          "slug": {
+            "type": "string"
+          },
           "name": {
             "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
           },
           "icon": {
             "type": "string",
             "nullable": true
           },
-          "businessCount": {
-            "type": "number",
-            "description": "Aktif işletme sayısı"
+          "acceptsSubmissions": {
+            "type": "boolean"
+          },
+          "redirect": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CategoryRedirectDto"
+              }
+            ]
+          },
+          "slaHours": {
+            "type": "number"
           }
         },
         "required": [
           "id",
+          "slug",
           "name",
+          "description",
           "icon",
-          "businessCount"
+          "acceptsSubmissions",
+          "redirect",
+          "slaHours"
         ]
       },
       "CategoryListDto": {
@@ -18186,34 +18208,31 @@
       "VoteDto": {
         "type": "object",
         "properties": {
-          "entryId": {
-            "type": "string",
-            "format": "uuid"
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoteAnswerDto"
+            }
           }
         },
         "required": [
-          "entryId"
+          "answers"
         ]
       },
       "MyVoteDto": {
         "type": "object",
         "properties": {
-          "contestId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "entryId": {
+          "surveyId": {
             "type": "string",
             "format": "uuid"
           },
           "votedAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": [
-          "contestId",
-          "entryId",
+          "surveyId",
           "votedAt"
         ]
       },
@@ -19758,6 +19777,40 @@
           "createdAt"
         ]
       },
+      "ContestVoteDto": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "entryId"
+        ]
+      },
+      "MyContestVoteDto": {
+        "type": "object",
+        "properties": {
+          "contestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "votedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contestId",
+          "entryId",
+          "votedAt"
+        ]
+      },
       "AdminContestDto": {
         "type": "object",
         "properties": {
@@ -20030,6 +20083,32 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "DirectoryCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true
+          },
+          "businessCount": {
+            "type": "number",
+            "description": "Aktif işletme sayısı"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "businessCount"
         ]
       },
       "BusinessDto": {

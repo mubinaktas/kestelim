@@ -88,14 +88,14 @@ export class BusinessPatchDto {
   @ApiPropertyOptional() @IsOptional() @IsBoolean() active?: boolean;
 }
 
-export class CategoryDto {
+export class DirectoryCategoryDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() name!: string;
   @ApiProperty({ type: String, nullable: true }) icon!: string | null;
   @ApiProperty({ description: 'Aktif işletme sayısı' }) businessCount!: number;
 }
 
-export class AdminCategoryDto extends CategoryDto {
+export class AdminCategoryDto extends DirectoryCategoryDto {
   @ApiProperty() sortOrder!: number;
   @ApiProperty() active!: boolean;
 }

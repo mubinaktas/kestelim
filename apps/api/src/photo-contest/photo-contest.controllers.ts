@@ -37,11 +37,11 @@ import {
   ContestPatchDto,
   ContestResultsDto,
   MyEntryDto,
-  MyVoteDto,
+  MyContestVoteDto,
   PageQueryDto,
   RejectEntryDto,
   SubmitEntryDto,
-  VoteDto,
+  ContestVoteDto,
 } from './photo-contest.dto';
 import {
   AdminContestView,
@@ -128,8 +128,8 @@ export class PhotoContestParticipationController {
 
   @Post('photo-contests/:id/vote')
   @ApiOperation({ summary: 'Oy ver (yarışma başına bir oy, değiştirilemez; kendi fotoğrafına verilemez)' })
-  @ApiCreatedResponse({ type: MyVoteDto })
-  vote(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: VoteDto): ReturnType<PhotoContestService['vote']> {
+  @ApiCreatedResponse({ type: MyContestVoteDto })
+  vote(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: ContestVoteDto): ReturnType<PhotoContestService['vote']> {
     return this.contests.vote(p.userId, id, dto.entryId);
   }
 
@@ -150,7 +150,7 @@ export class PhotoContestParticipationController {
 
   @Get('me/photo-contest-votes')
   @Header('Cache-Control', 'private, no-store')
-  @ApiOkResponse({ type: [MyVoteDto] })
+  @ApiOkResponse({ type: [MyContestVoteDto] })
   myVotes(@CurrentPrincipal() p: Principal): ReturnType<PhotoContestService['myVotes']> {
     return this.contests.myVotes(p.userId);
   }
