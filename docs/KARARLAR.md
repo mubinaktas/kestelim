@@ -113,6 +113,7 @@
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
+| K-128 | 2026-12-18 | KVKK taslakları (saklama/imha, envanter, kapsamlı aydınlatma 2.0) koddaki gerçek duruma göre; RUNBOOK olay süreci ve ihlal (72 saat) | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1402,4 +1403,12 @@ CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/sr
   sıfırdan sayılır.
 - **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
 - Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+
+### K-128 — KVKK belge taslakları ve RUNBOOK olay müdahalesi 🟡
+CLAUDE.md §10.1, §11, §13 Faz 5. Dal `feat/api-faz5-kvkk-runbook`. Belgeler: `docs/KVKK/saklama-ve-imha-politikasi.md`, `docs/KVKK/isleme-envanteri.md`, `docs/KVKK/aydinlatma-metni-tam.md`, `docs/RUNBOOK.md`.
+- **Politika = kodun bugünkü davranışı.** Saklama tablosunun her satırı bir tabloya ve onu silen/anonimleştiren koda dayanır; kodda olmayan "planlanan" diye işaretlenir. Yasal süreler (şikayet/randevu arşivi, denetim kaydı) uydurulmadı: `TODO(VERİ)`. Yeni modül için 4 adımlı kontrol listesi (belge satırı, silme/anonimleştirme, dışa aktarma, KVKK testi).
+- **Uygulamadaki aydınlatma metni değişmedi (1.0).** Yeni modüller 1.0'da yok; kapsamlı 2.0 taslağı hukuki incelemeye ayrı belge olarak verildi. Metni değiştirmek mobil + API `KVKK_NOTICE_VERSION`'ı birlikte artırmayı ve herkesten yeniden onay almayı gerektirdiği için hukukçu onayından önce yapılmaz.
+- **İhlal süreci:** geliştirici veri işleyendir; belediyeye gecikmeden bildirir, Kurul'a 72 saatlik bildirim veri sorumlusunundur (Kurul 2019/10). RUNBOOK'ta sınırlama, kanıt koruma, kapsam belirleme ve oturum iptali SQL'leri (yerel şemada denendi).
+- **Bulunan eksik:** süresi dolmuş/iptal edilmiş yenileme jetonları silinmiyor (politika §5). Ayrı iş olarak ele alınacak.
+- **RUNBOOK SQL'leri** (bakım modu, zorunlu güncelleme, oturum iptali, eczane çalışma geçmişi) yerel PostgreSQL'de geri alınan bir işlemde çalıştırılıp doğrulandı.
 
