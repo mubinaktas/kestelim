@@ -366,7 +366,8 @@ model Appointment {
 
   @@unique([userId, idempotencyKey])
   @@index([userId, status])
-  @@index([slotId])
+  /// (slot_id, status): the panel dashboard counts today's bookings per status from the index alone (K-111).
+  @@index([slotId, status])
   @@index([unitId, status])
   @@map("appointments")
 }
@@ -767,6 +768,12 @@ model Complaint {
   @@index([status, slaDueAt])
   @@index([categoryId, createdAt])
   @@index([moderationStatus])
+  /// Panel inbox default order (all units) and period reports (K-111).
+  @@index([slaDueAt, id])
+  @@index([createdAt])
+  /// Inbox search `title ILIKE '%…%'` (pg_trgm). Also, outside Prisma (partial index, migration only):
+  /// complaints_resolved_at_rated_idx ON (resolved_at) WHERE satisfaction_score IS NOT NULL — dashboard average.
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "complaints_title_trgm_idx")
   @@map("complaints")
 }
 

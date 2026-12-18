@@ -142,6 +142,7 @@
 | K-138 | 2026-12-17 | Mobil etkileşimli harita (MapLibre) şimdilik yok: liste + telefonun harita uygulaması; eklenme koşulları (karo kaynağı, boyut, iOS denemesi) | 🟡 |
 | K-150 | 2026-12-17 | Mobil İngilizce çeviri tamamlandı (584/584 anahtar); sunulan dillerde eksik anahtar testi | 🟡 |
 | K-151 | 2026-12-17 | Faz 4 ekranlarında çevrimdışı / hata / boş durumları gözden geçirildi; her biri için UI testi | 🟡 |
+| K-111 | 2026-12-18 | Sorgu incelemesi (bir yıllık sentetik veri, EXPLAIN ANALYZE): 5 dizin + günlük liste sorgusu; pg_trgm | ✅ |
 
 ---
 
@@ -1786,3 +1787,12 @@ CLAUDE.md §5.3, §10.1, §11. Dal `feat/api-faz5-token-retention`. (API K aral�
 - Bulunup düzeltilenler: (1) açılır kutu başlıklarında (`summary`) odak halkası yoktu → genel `:focus-visible` kuralına eklendi; (2) tarih/saat alanlarında odak iç parçada kaldığı için halka görünmüyordu → `:focus-within` kuralı; (3) içerik listelerinde kart başlıkları h1'den h3'e atlıyordu → kart başlıkları h2, alt başlıklar h3; (4) yeni personel formunda hata yokken `aria-describedby` var olmayan `units-error`'ı gösteriyordu.
 - Sınır: otomatik denetim renk kontrastını ölçmez (o `src/theme/contrast.test.ts`'te) ve gerçek ekran okuyucu (NVDA/VoiceOver) denemesinin yerini tutmaz; elle denetim belediye pilotunda yapılacak.
 - Yeni ekran dalları (K-143…K-147) birleşince ekranları `PAGES` listesine otomatik girer (menüden okunur); alt sayfaları `EXTRA`'ya eklenmeli.
+
+### K-111 — Sık sorguların EXPLAIN incelemesi ve dizinler ✅
+CLAUDE.md §11. Dal `feat/api-faz5-query-indexes`. Ölçümler ve yöntem: `docs/SORGU-INCELEMESI.md`; veri betiği `infra/perf/seed-volume.sql`.
+- **Yaklaşım:** tahmin değil ölçüm. Bir yıllık hacimde sentetik veri, API'nin ürettiği gerçek SQL (`pg_stat_statements`), gerçek parametreli planlar (`auto_explain`). Dizin yalnız ölçülen kazançla ve planda kullanıldığı görülünce eklendi.
+- **Eklenen:** `complaints_title_trgm_idx` (GIN/pg_trgm; gelen kutusu araması 24,7→0,15 ms), `complaints (sla_due_at, id)`, `complaints (created_at)`, kısmi `complaints (resolved_at) WHERE satisfaction_score IS NOT NULL` (yalnız migration; Prisma kısmi dizinleri modellemez ve yok sayar), `appointments (slot_id, status)` (eski `(slot_id)` yerine). Kod: birim günlük listesi slotları birimin hizmetleriyle sınırlar (10→0,76 ms).
+- **`pg_trgm`:** güvenilir eklenti, veritabanı sahibi oluşturur; barındırma seçiminde kontrol edilecek. Alternatif (arama yalnız takip no'ya indirgemek) personelin "başlıkta 'çukur' geçenler" ihtiyacını karşılamazdı.
+- **Dokunulmayan:** aylık randevu raporu (~60 ms; doğru plan, ileride ön toplama), küçük tablolardaki aramalar.
+- **Test:** `src/prisma/query-indexes.int.spec.ts` dizinlerin varlığını ve sorgu biçimlerine hizmet edebildiğini (`enable_seqscan=off`) denetler; günlük liste davranışı mevcut panel testleriyle korunuyor.
+
