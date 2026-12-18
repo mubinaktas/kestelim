@@ -1838,7 +1838,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PublicServiceDto"
+                  "$ref": "#/components/schemas/PublicServiceDetailDto"
                 }
               }
             }
@@ -4143,7 +4143,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CitizenComplaintDetailDto"
+                  "$ref": "#/components/schemas/CreatedComplaintDto"
                 }
               }
             }
@@ -4153,7 +4153,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CitizenComplaintDetailDto"
+                  "$ref": "#/components/schemas/CreatedComplaintDto"
                 }
               }
             }
@@ -13241,6 +13241,92 @@
           "bookAheadDays"
         ]
       },
+      "PublicServiceUnitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "phone",
+          "lat",
+          "lng"
+        ]
+      },
+      "PublicServiceDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "requiredDocuments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "durationMinutes": {
+            "type": "number"
+          },
+          "requiresAppointment": {
+            "type": "boolean"
+          },
+          "cancelMinMinutes": {
+            "type": "number"
+          },
+          "bookAheadDays": {
+            "type": "number"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PublicServiceUnitDto"
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "name",
+          "description",
+          "requiredDocuments",
+          "durationMinutes",
+          "requiresAppointment",
+          "cancelMinMinutes",
+          "bookAheadDays",
+          "unit"
+        ]
+      },
       "SlotDto": {
         "type": "object",
         "properties": {
@@ -14971,6 +15057,104 @@
           "canReopen"
         ]
       },
+      "ComplaintPhotoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CITIZEN",
+              "BEFORE",
+              "AFTER"
+            ],
+            "description": "CITIZEN: sent with the complaint; BEFORE/AFTER: staff photos of the fix"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "description": "Short-lived signed link (10 min); null if storage is unavailable"
+          },
+          "thumbUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Small JPEG for lists; null until processed, for WebP, or if storage is unavailable"
+          },
+          "scanStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CLEAN",
+              "FAILED",
+              "UNSCANNED"
+            ],
+            "description": "Virus scan state (infected files are never listed)"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "mime",
+          "width",
+          "height",
+          "url",
+          "thumbUrl",
+          "scanStatus",
+          "createdAt"
+        ]
+      },
+      "CreatedComplaintDto": {
+        "type": "object",
+        "properties": {
+          "complaint": {
+            "$ref": "#/components/schemas/CitizenComplaintDto"
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CitizenEventDto"
+            }
+          },
+          "actions": {
+            "$ref": "#/components/schemas/CitizenActionsDto"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplaintPhotoDto"
+            }
+          },
+          "photoUploadFailed": {
+            "type": "boolean",
+            "description": "True: the complaint is saved but its photos are not; retry them with POST /complaints/{id}/photos"
+          }
+        },
+        "required": [
+          "complaint",
+          "timeline",
+          "actions",
+          "photos",
+          "photoUploadFailed"
+        ]
+      },
       "CitizenComplaintDetailDto": {
         "type": "object",
         "properties": {
@@ -14985,12 +15169,19 @@
           },
           "actions": {
             "$ref": "#/components/schemas/CitizenActionsDto"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplaintPhotoDto"
+            }
           }
         },
         "required": [
           "complaint",
           "timeline",
-          "actions"
+          "actions",
+          "photos"
         ]
       },
       "PrecheckDto": {

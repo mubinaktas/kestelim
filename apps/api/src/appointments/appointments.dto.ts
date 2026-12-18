@@ -109,3 +109,17 @@ export class PublicServiceDto {
   @ApiProperty() cancelMinMinutes!: number;
   @ApiProperty() bookAheadDays!: number;
 }
+
+/** The unit block of a single service (where to go): K-173 found it sent but undocumented. */
+export class PublicServiceUnitDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() name!: string;
+  @ApiProperty({ nullable: true, type: String }) address!: string | null;
+  @ApiProperty({ nullable: true, type: String }) phone!: string | null;
+  @ApiProperty({ nullable: true, type: Number }) lat!: number | null;
+  @ApiProperty({ nullable: true, type: Number }) lng!: number | null;
+}
+
+export class PublicServiceDetailDto extends PublicServiceDto {
+  @ApiProperty({ type: PublicServiceUnitDto }) unit!: PublicServiceUnitDto;
+}

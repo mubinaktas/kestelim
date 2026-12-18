@@ -22,6 +22,7 @@ import { ApiError } from '../common/api-error';
 import {
   CategoryListDto,
   CitizenComplaintDetailDto,
+  CreatedComplaintDto,
   CitizenComplaintPageDto,
   CommentDto,
   CreateComplaintDto,
@@ -77,8 +78,8 @@ export class ComplaintController {
     description: 'JSON ya da çok parçalı form; çok parçalıda en çok 5 fotoğraf `photos` alanında (JPEG/PNG/WebP, 8 MB).',
   })
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Same key on retry → same complaint, 200' })
-  @ApiCreatedResponse({ type: CitizenComplaintDetailDto })
-  @ApiOkResponse({ type: CitizenComplaintDetailDto, description: 'Retry of an already accepted submission' })
+  @ApiCreatedResponse({ type: CreatedComplaintDto })
+  @ApiOkResponse({ type: CreatedComplaintDto, description: 'Retry of an already accepted submission' })
   async create(
     @CurrentPrincipal() p: Principal,
     @Headers('idempotency-key') key: string | undefined,

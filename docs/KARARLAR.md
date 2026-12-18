@@ -115,6 +115,7 @@
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
 | K-115 | 2026-12-18 | Randevu/kütüphane ziyaret puanı (1–5, yorumsuz, 14 gün) ve panel memnuniyet eğilimi (dönem, birim, kategori) | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
+| K-173 | 2026-12-18 | Sözleşme testleri: gerçek yanıtlar OpenAPI şemasıyla birebir; şemasız JSON uçları yalnızca küçülebilen listede | ✅ |
 
 ---
 
@@ -1412,3 +1413,20 @@ CLAUDE.md §1 ("Belediye ikna olsun: memnuniyet"), §8.1 (raporlar). Panel ajan�
 - **KVKK:** "Verilerimi indir" puanları içerir; anonimleştirmede puan kalır (kişiye bağ hesap satırı üzerinden kopar).
 - **Kalan:** mobilde puan ekranı ve hatırlatma, uygulama geri bildirimi (§6.7) ayrı.
 
+### K-173 — Sözleşme testleri: gerçek yanıtlar OpenAPI ile birebir ✅
+CLAUDE.md §15 ("tam OpenAPI otomatik üretilecek"), K-103 (panel tiplerini şemadan üretir). Dal `feat/api-faz5-contract-tests`.
+- **Ne yapılıyor** (`src/contract.int.spec.ts`): gerçek PostgreSQL üzerinde demo verisi (K-107), gerçek vatandaş oturumu (SMS OTP), gerçek
+  panel oturumu (parola + TOTP, `SUPER_ADMIN`) ve API'den oluşturulan randevu + şikayetle, yol parametresi doldurulabilen **her GET ucu**
+  çağrılır (en az 60) ve yanıt, o ucun OpenAPI 200 şemasıyla karşılaştırılır: zorunlu alan eksik mi, tür/biçim (uuid, date-time, enum)
+  doğru mu, `null` yalnızca `nullable` alanda mı, **şemada olmayan alan** var mı (istemci onu göremez ya da sızıntıdır). Randevu alma ve
+  şikayet gönderme yanıtları da aynı şekilde. Doğrulayıcı bağımlılıksız (`src/testing/openapi-validator.ts`; ajv OpenAPI 3.0 `nullable`'ı
+  anlamaz) ve kendi birim testleri var.
+- **Bulunan ve düzeltilen uyumsuzluklar:** (1) `GET /services/{id}` `unit` bloğunu (ad, adres, telefon, konum) gönderiyordu ama şemada
+  yoktu → `PublicServiceDetailDto`. (2) Vatandaş şikayet ayrıntısı (`GET /complaints/{trackingNo}`, ek bilgi/puan/yeniden aç/fotoğraf
+  yanıtları) `photos` dizisini gönderiyordu ama şemada yoktu → `ComplaintPhotoDto`. (3) `POST /complaints` ayrıca `photoUploadFailed`
+  gönderiyordu → `CreatedComplaintDto`. Alan adları ve değerler değişmedi; yalnızca belge gerçeğe getirildi.
+- **Şemasız uçlar:** 29 JSON GET ucunun 200 yanıtı şemasız (kütüphane vatandaş uçları, panel şikayet/içerik/gösterge/rapor uçları).
+  Test bunları **yalnızca küçülebilen** bir listede tutar: yeni uç şemasız eklenemez, birine şema yazılınca listeden çıkarılması zorunlu.
+  Kütüphane uçlarının belgelenmesi mobil, panel uçlarınınki panel için öncelikli sonraki iş.
+- **Kapsam dışı:** kimliği bilinmeyen kayıtların ayrıntı uçları (etkinlik, POI, anket…: demo verisinde kayıt yok) ve 4xx gövdeleri
+  (hepsi tek `HttpExceptionFilter`'dan çıkar, `app.e2e.spec.ts` biçimini zaten test ediyor).

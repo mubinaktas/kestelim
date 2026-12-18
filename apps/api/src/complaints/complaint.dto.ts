@@ -205,10 +205,34 @@ export class CitizenActionsDto {
   @ApiProperty() canReopen!: boolean;
 }
 
+/** A photo on a complaint (K-068, K-081). Documented in K-173: it was sent but missing from the schema. */
+export class ComplaintPhotoDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty({ enum: ['CITIZEN', 'BEFORE', 'AFTER'], description: 'CITIZEN: sent with the complaint; BEFORE/AFTER: staff photos of the fix' })
+  kind!: string;
+  @ApiProperty() mime!: string;
+  @ApiProperty({ nullable: true, type: Number }) width!: number | null;
+  @ApiProperty({ nullable: true, type: Number }) height!: number | null;
+  @ApiProperty({ nullable: true, type: String, description: 'Short-lived signed link (10 min); null if storage is unavailable' })
+  url!: string | null;
+  @ApiProperty({ nullable: true, type: String, description: 'Small JPEG for lists; null until processed, for WebP, or if storage is unavailable' })
+  thumbUrl!: string | null;
+  @ApiProperty({ enum: ['PENDING', 'CLEAN', 'FAILED', 'UNSCANNED'], description: 'Virus scan state (infected files are never listed)' })
+  scanStatus!: string;
+  @ApiProperty({ format: 'date-time' }) createdAt!: Date;
+}
+
 export class CitizenComplaintDetailDto {
   @ApiProperty({ type: CitizenComplaintDto }) complaint!: CitizenComplaintDto;
   @ApiProperty({ type: [CitizenEventDto] }) timeline!: CitizenEventDto[];
   @ApiProperty({ type: CitizenActionsDto }) actions!: CitizenActionsDto;
+  @ApiProperty({ type: [ComplaintPhotoDto] }) photos!: ComplaintPhotoDto[];
+}
+
+/** Answer of POST /complaints: the detail plus whether the photos of a multipart submission failed to store. */
+export class CreatedComplaintDto extends CitizenComplaintDetailDto {
+  @ApiProperty({ description: 'True: the complaint is saved but its photos are not; retry them with POST /complaints/{id}/photos' })
+  photoUploadFailed!: boolean;
 }
 
 export class PrecheckResultDto {
