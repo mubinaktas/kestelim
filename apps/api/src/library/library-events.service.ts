@@ -152,6 +152,28 @@ export class LibraryEventsService {
     return events.map((e) => ({ ...this.eventView(e, counts.get(e.id), now), status: e.status, cancelReason: e.cancelReason }));
   }
 
+  /**
+   * One event for the staff detail page (K-117): any age (the list stops at 30 days), with cancel reason and the
+   * registrations counted per status (seats and people). Another library's event is 404.
+   */
+  async getForStaff(p: Principal, id: string) {
+    const e = await this.prisma.libraryEvent.findUnique({ where: { id } });
+    assertUnitAccess(p, e?.unitId);
+    const now = this.clock.now();
+    const [counts, groups] = await Promise.all([
+      this.counts([id]),
+      this.prisma.libraryEventRegistration.groupBy({ by: ['status'], where: { eventId: id }, _count: { _all: true }, _sum: { seats: true } }),
+    ]);
+    return {
+      ...this.eventView(e!, counts.get(id), now),
+      status: e!.status,
+      cancelReason: e!.cancelReason,
+      createdAt: e!.createdAt.toISOString(),
+      updatedAt: e!.updatedAt.toISOString(),
+      registrationsByStatus: Object.fromEntries(groups.map((g) => [g.status, { registrations: g._count._all, seats: g._sum.seats ?? 0 }])),
+    };
+  }
+
   async create(p: Principal, unitId: string, dto: LibraryEventDto) {
     assertUnitAccess(p, unitId);
     const startsAt = new Date(dto.startsAt);

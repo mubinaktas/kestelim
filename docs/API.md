@@ -256,6 +256,7 @@ Masa rolleri: STAFF, UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN — hepsi b
 | GET · PUT | `/api/v1/admin/library/units/{unitId}/rules` | LIBRARY_STAFF+ | Kurallar, sınav dönemleri |
 | GET · POST | `/api/v1/admin/library/units/{unitId}/resources` | LIBRARY_STAFF+ | Toplu masa/oda ekleme |
 | PATCH | `/api/v1/admin/library/resources/{id}` | LIBRARY_STAFF+ | |
+| GET | `/api/v1/admin/library/events/{id}` | LIBRARY_STAFF+ (kendi kütüphanesi) | K-117: tek etkinlik (listenin 30 günlük sınırı yok): etkinlik alanları + `status, cancelReason, createdAt, updatedAt, registrationsByStatus: { REGISTERED: { registrations, seats }, WAITLISTED: …, … }`; kişi bilgisi yok (o `…/events/{id}/registrations`'ta). Başka kütüphane 404 |
 
 ## Şikayet / talep (Faz 3 — çekirdek)
 

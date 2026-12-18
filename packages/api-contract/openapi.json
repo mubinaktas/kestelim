@@ -3977,6 +3977,36 @@
         "tags": [
           "admin-library"
         ]
+      },
+      "get": {
+        "operationId": "AdminLibraryEventsController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tek etkinlik (personel; 30 günden eski de açılır): durum, iptal gerekçesi, duruma göre kayıt/koltuk sayıları. Başka kütüphanenin etkinliği 404",
+        "tags": [
+          "admin-library"
+        ]
       }
     },
     "/api/v1/admin/library/events/{id}/cancel": {

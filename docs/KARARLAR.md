@@ -113,6 +113,7 @@
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
+| K-117 | 2026-12-18 | Kütüphane etkinliği için personel tek okuma ucu (yaş sınırı yok, duruma göre kayıt sayıları) | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1402,4 +1403,10 @@ CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/sr
   sıfırdan sayılır.
 - **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
 - Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+
+### K-117 — Kütüphane etkinliği: personel için tek okuma ucu ✅
+Panel ajanının eksik listesi (`feat/admin-library-events`: "tek etkinlik okuma ucu yok — ayrıntı sayfası birim listesinden bulur, 30 günden eski etkinlik açılamaz"). Dal `feat/api-faz5-library-event-detail`. K-037'nin uzantısı.
+- `GET /admin/library/events/{id}`: liste ucuyla aynı etkinlik görünümü + durum, iptal gerekçesi, zaman damgaları ve **duruma göre** kayıt/koltuk sayıları (geçmiş etkinliğin raporu için: kaç kişi geldi, kaç kişi gelmedi). Yaş sınırı yok; liste 30 günde kesildiği için geçmiş etkinlik artık kimliğiyle açılır.
+- Kişi bilgisi bu uçta yok (ad listesi ayrı `…/registrations` ucunda, aynı yetkiyle). Birim kapsamı mevcut kuralla (`assertUnitAccess`), başka kütüphane 404.
+- "Gelmedi" elle işaretleme ve etkinlik saatini değiştirme bu dalda yok: ilki zamanlayıcının işi (K-037), ikincisi kayıtlı kişilere bildirim gerektiren ayrı bir karar.
 
