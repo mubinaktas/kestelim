@@ -26,7 +26,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     return (
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
         <h1 className="text-3xl font-semibold text-on-surface">{t.title}</h1>
-        {ok ? <EmptyState>{t.noUnits}</EmptyState> : <Banner tone="error">{tr.scope.unitsUnavailable}</Banner>}
+        {ok ? <EmptyState>{t.noUnits}</EmptyState> : <Banner tone="error" role="alert">{tr.scope.unitsUnavailable}</Banner>}
       </div>
     );
   }

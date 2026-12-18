@@ -1,4 +1,5 @@
 import 'server-only';
+import type { ApiError } from '../api/errors.ts';
 import { adminGet } from './me.ts';
 import { loadUnits, type UnitOption } from './units.ts';
 
@@ -23,15 +24,21 @@ export async function unitContext(requested: string): Promise<{ units: UnitOptio
   return { units, unitId, ok };
 }
 
-export async function loadServices(unitId: string): Promise<AdminService[]> {
+/** Services of a unit; `ok` is false when the list could not be read (not the same as "no services"). */
+export async function loadServices(unitId: string): Promise<{ services: AdminService[]; ok: boolean }> {
   const res = await adminGet<AdminService[]>(`admin/units/${encodeURIComponent(unitId)}/services`);
-  return res.ok && Array.isArray(res.data) ? res.data : [];
+  return res.ok && Array.isArray(res.data) ? { services: res.data, ok: true } : { services: [], ok: false };
 }
 
-/** One service (`GET /admin/services/{id}`, K-109); null when it is missing or belongs to a unit outside the caller's scope. */
-export async function loadService(id: string): Promise<AdminService | null> {
+/**
+ * One service (`GET /admin/services/{id}`, K-109). `service: null, error: null` means it is missing or belongs to a unit
+ * outside the caller's scope (404/400); any other failure comes back as `error` so the page does not say "not found".
+ */
+export async function loadService(id: string): Promise<{ service: AdminService | null; error: ApiError | null }> {
   const res = await adminGet<AdminService>(`admin/services/${encodeURIComponent(id)}`);
-  return res.ok && res.data && typeof res.data === 'object' ? res.data : null;
+  if (res.ok && res.data && typeof res.data === 'object') return { service: res.data, error: null };
+  if (!res.ok && res.status !== 404 && res.status !== 400) return { service: null, error: res.error };
+  return { service: null, error: null };
 }
 
 /** Closure row from GET /admin/units/{unitId}/slot-exceptions (K-109). */

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ComplaintBadges } from '@/components/complaints/Badges';
 import { CaseActions } from '@/components/complaints/CaseActions';
-import { Forbidden } from '@/components/shell/States';
+import { Forbidden, PartialDataNotice } from '@/components/shell/States';
 import { Banner } from '@/components/ui/Banner';
 import { errorMessage } from '@/lib/api/errors';
 import { formatPhone, type StaffComplaintDetail, type StaffEvent } from '@/lib/complaints/inbox';
@@ -52,7 +52,7 @@ export default async function ComplaintDetailPage({ params, searchParams }: { pa
   const { complaint: c, timeline, photos, citizen } = res.data;
   const manager = canManageComplaints(me.role);
   const [units, templates, staffRes] = await Promise.all([
-    manager ? loadUnits().then((u) => u.units) : Promise.resolve([]),
+    manager ? loadUnits().then((u) => ({ items: u.units, ok: u.ok })) : Promise.resolve({ items: [], ok: true }),
     loadTemplates(c.categoryId),
     canEditUnits(me.role)
       ? adminGet<Array<{ id: string; fullName: string | null; email: string | null; role: string; status: string; unitIds: string[] }>>('admin/staff')
@@ -78,6 +78,7 @@ export default async function ComplaintDetailPage({ params, searchParams }: { pa
         </div>
         {backLink}
       </div>
+      <PartialDataNotice show={!units.ok || !templates.ok || staffRes?.ok === false} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
@@ -196,7 +197,7 @@ export default async function ComplaintDetailPage({ params, searchParams }: { pa
 
         <aside aria-label={t.actions.title} className="flex flex-col gap-4">
           <h2 className="text-xl font-semibold text-on-surface">{t.actions.title}</h2>
-          <CaseActions c={c} meId={me.id} manager={manager} units={units} staff={staff} templates={templates.map(({ id, title, body }) => ({ id, title, body }))} />
+          <CaseActions c={c} meId={me.id} manager={manager} units={units.items} staff={staff} templates={templates.items.map(({ id, title, body }) => ({ id, title, body }))} />
         </aside>
       </div>
     </div>

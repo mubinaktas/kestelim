@@ -151,6 +151,7 @@
 | K-117 | 2026-12-18 | Kütüphane etkinliği için personel tek okuma ucu (yaş sınırı yok, duruma göre kayıt sayıları) | ✅ |
 | K-118 | 2026-12-18 | Kayıp/bulunan panel listesinde mahalle süzgeci serviste uygulanır (önceden yok sayılıyordu) | ✅ |
 | K-119 | 2026-12-18 | Panelde vatandaş arama ucu yapılmadı (KVKK: amaç dışı toplu sorgulama, yetki genişlemesi); kişi hedefli bildirim randevu/şikayet bağlamından | ✅ |
+| K-149 | 2026-12-18 | Panel durum taraması: tüm ekranlarda boş / API hatası / bağlantı kopması / bulunamadı e2e; okunamayan yardımcı liste "yok" gibi görünmez (`PartialDataNotice`) | ✅ |
 
 ---
 
@@ -1647,6 +1648,7 @@ CLAUDE.md §3.1 (Coil 3), §6.2, §7, §9, §10.1. Dal `feat/mobile-images` (`fe
 - Memnuniyet son 30 günün ortalaması; puan yoksa "henüz puan verilmedi" der (0 değil). Ondalık virgül Türkçe.
 - API hatasında sayfa bozulmaz: hata kutusu + "Yenile" bağlantısı, menü yerinde. Önbellek yok (`no-store`); sayfa her açılışta taze okur.
 - API'de eksik (uydurulmadı): grafik/ısı haritası (§8.1) için mahalle ve kategori dağılımı uçları yok (`complaint-reports` ayrı); özet kütüphane doluluğunu içermiyor. Bunlar ayrı bir dilimde `complaints/reports` ve kütüphane ekranına bağlı kalır.
+
 ### K-126 — Kayıp / bulunan ilanında "bildir" 🟡
 CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/src/lost-found`, tablo `lost_found_reports`.
 - **Kim:** giriş yapmış vatandaş, açık (yayında ya da incelemede) bir ilanı gerekçeyle bildirir: `SPAM`, `SCAM` (dolandırıcılık, ör.
@@ -1868,3 +1870,16 @@ Panel ajanının notu (`feat/admin-notifications`: "Seçilen kişiler (USERS) ki
 - **İhtiyaç zaten karşılanıyor:** kişi hedefli bildirimin gerçek kullanımları (randevusu iptal edilenler, şikayet sahibi, etkinliğe kayıtlılar) **bağlamdan** hedeflenir: `APPOINTMENT_HOLDERS` kitlesi ve şikayet/etkinlik bildirimleri zaten var (K-036, K-082, K-037). `USERS` kitlesi (kimlik listesiyle, yalnız yönetici) bu bağlamlardan seçilmiş kimliklerle kullanılır; panel kimlikleri bu ekranlardan taşımalıdır, elle yazdırmamalıdır.
 - **İleride gerekirse:** belediyenin hukukçusu belirli bir amaç tanımlarsa (ör. çağrı merkezinde arayan kişinin kaydını bulmak) dar bir uç: yalnız **tam telefon numarasıyla** tek eşleşme, gerekçe alanı zorunlu, sonuçta yalnız kimlik + ad, her sorgu denetim kaydına, rol `ADMIN` ya da yeni bir çağrı merkezi rolü, düşük hız sınırı. Telefonla randevu/şikayet girişi zaten numarayla eşleşip kişiyi buluyor/oluşturuyor (K-032, K-048), bu yüzden çağrı merkezi akışı bugün de çalışıyor. Açık Sorular'a eklendi.
 
+
+### K-149 — Panel durum taraması: boş, hata, bağlantı kopması, bulunamadı ✅
+- `e2e/states.e2e.ts` ADMIN olarak menüdeki tüm ekranları + alt ekranları dört durumda gezer: **boş** (veri yok: tek h1, hata kutusu yok, liste ekranları "kayıt yok"u `role=status` ile söyler),
+  **API hatası** (her okuma 500), **bağlantı kopması** (sahte API soketi keser → `API_UNREACHABLE`) ve **bulunamadı** (bilinmeyen personel/şikayet/hizmet kimliği, olmayan sayfa).
+  Hata durumlarında: Türkçe `role=alert` kutusu, başlık ve menü yerinde, hata sayfasına (error.tsx) düşmez, ekranda ham kod (`INTERNAL_ERROR`, `HTTP_500`) görünmez; bağlantı kopması genel hata gibi değil
+  "Sunucuya ulaşılamıyor" diye anlatılır. Sahte API'ye `failGets` (yol deseni + `error`/`drop`) eklendi; oturum uçları etkilenmez.
+- Bulunup düzeltilenler: (1) birim/hizmet/kategori/mahalle/şablon listesi okunamayınca ekranlar **sessizce boş liste** gösteriyordu (personel "hiç yok" sanabilirdi) → yükleyiciler `{ items, ok }`
+  döndürür, ekran `PartialDataNotice` uyarısını gösterir (randevu masası, randevu ayarları, telefonla randevu, şikayet listesi/kaydı, vatandaş adına kayıt, yanıt şablonları, yeni/düzenlenen personel);
+  (2) telefonla randevu, kütüphane salon/kurallar ekranlarında birim yokken ya da okunamazken **h1 yoktu**; telefonla randevu birim listesi okunamayınca "kapsamınızda birim yok" diyordu;
+  (3) hizmet ekranı her hatada "hizmet bulunamadı" diyordu → yalnız 404/400'de, diğerlerinde gerçek hata; (4) personel düzenleme ekranı hata verince başlık ve geri bağlantısı kayboluyordu;
+  (5) "birim listesi alınamadı" kutuları ve şikayet listesindeki "kayıt yok" ekran okuyucuya duyurulmuyordu (`role=alert` / `role=status` eklendi).
+- Yetkisiz durum bu taramada değil: rol × ekran matrisi ayrı dalda (`feat/admin-role-matrix`).
+- Yeni ekran dalları (K-143…K-147) birleşince menüdeki ekranlar taramaya kendiliğinden girer; alt sayfaları `EXTRA`'ya, liste olmayanlar `NOT_A_LIST`'e eklenmeli.

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { TemplateManager } from '@/components/complaints/TemplateManager';
-import { Forbidden } from '@/components/shell/States';
+import { Forbidden, PartialDataNotice } from '@/components/shell/States';
 import { canEditUnits, canManageComplaints } from '@/lib/nav/menu';
 import { loadCategories, loadTemplates } from '@/lib/server/complaints';
 import { requireMe } from '@/lib/server/me';
@@ -12,7 +12,7 @@ export default async function TemplatesPage() {
   const me = await requireMe();
   if (!canManageComplaints(me.role)) return <Forbidden />;
   const t = tr.complaints.templates;
-  const [templates, { units }, categories] = await Promise.all([loadTemplates(), loadUnits(), loadCategories()]);
+  const [templates, units, categories] = await Promise.all([loadTemplates(), loadUnits(), loadCategories()]);
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -24,7 +24,8 @@ export default async function TemplatesPage() {
           {tr.complaints.detail.back}
         </Link>
       </div>
-      <TemplateManager templates={templates} units={units} categories={categories} admin={canEditUnits(me.role)} />
+      <PartialDataNotice show={!templates.ok || !units.ok || !categories.ok} />
+      <TemplateManager templates={templates.items} units={units.units} categories={categories.items} admin={canEditUnits(me.role)} />
     </div>
   );
 }

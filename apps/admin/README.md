@@ -10,6 +10,7 @@ npm test -w apps/admin           # birim testleri (Node test runner): kontrast, 
 npm run typecheck -w apps/admin
 npm run test:e2e -w apps/admin   # derler + Playwright (ortamda kurulu Chromium) ile sahte API'ye karşı (e2e/fake-api.ts, fake-content.ts, fake-faz4.ts, fake-lost-found.ts, fake-notifications.ts) tüm ekran akışları;
                                  # e2e/a11y.e2e.ts tüm ekranlarda erişilebilirlik + klavye odağı denetimi (K-148)
+                                 # e2e/states.e2e.ts tüm ekranlarda boş / API hatası / bağlantı kopması / bulunamadı durumları (K-149)
 ```
 
 İlk yönetici hesabı API'de `npm run staff:create -w apps/api` ile açılır (K-030).
@@ -25,7 +26,8 @@ süresi dolan erişim jetonunun jeton başına **tek** yenilemesi. Tarayıcıdan
 - Menü `src/lib/nav/menu.ts`: her girdinin rolleri API'deki `@StaffAuth` listesiyle aynı; yeni ekran eklenince girdisi `ready: true` olur.
 - API çağrısı: sunucu bileşeninde `adminGet()` (`src/lib/server/me.ts`), tarayıcıda `bff('/bff/api/admin/...')`.
   `/bff/api` yalnızca `/api/v1/admin/*`'e (oturum uçları hariç) iletir.
-- Ortak durumlar `src/components/shell/States.tsx`: `LoadingRows`, `EmptyState`, `Forbidden`, `StateMessage`.
+- Ortak durumlar `src/components/shell/States.tsx`: `LoadingRows`, `EmptyState`, `Forbidden`, `StateMessage`, `PartialDataNotice`.
+  Yardımcı liste (birim, hizmet, kategori, şablon) okunamazsa ekran boş liste ile çalışmaya devam eder ama `PartialDataNotice` ile söyler; okunamayan liste "hiç yok" gibi görünmez (K-149).
 
 ## Tasarım belirteçleri
 Renkler mobil uygulamayla aynı paletten gelir (docs/TASARIM-SISTEMI.md, K-012) ve `src/app/globals.css` içinde

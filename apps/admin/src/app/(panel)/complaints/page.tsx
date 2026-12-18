@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ComplaintCard } from '@/components/complaints/ComplaintCard';
-import { Forbidden } from '@/components/shell/States';
+import { Forbidden, PartialDataNotice } from '@/components/shell/States';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
@@ -70,8 +70,8 @@ export default async function ComplaintsPage({ searchParams }: { searchParams: P
           {[
             { id: 'status', label: t.filters.status, value: f.status, options: STATUSES.map((s) => ({ id: s, name: t.status[s] })) },
             { id: 'priority', label: t.filters.priority, value: f.priority, options: PRIORITIES.map((p) => ({ id: p, name: t.priority[p] })) },
-            { id: 'category', label: t.filters.category, value: f.categoryId, options: categories },
-            { id: 'neighborhood', label: t.filters.neighborhood, value: f.neighborhoodId, options: neighborhoods },
+            { id: 'category', label: t.filters.category, value: f.categoryId, options: categories.items },
+            { id: 'neighborhood', label: t.filters.neighborhood, value: f.neighborhoodId, options: neighborhoods.items },
           ].map((s) => (
             <div key={s.id} className="flex flex-col gap-1.5">
               <label htmlFor={`f-${s.id}`} className="text-sm font-semibold text-on-surface">
@@ -103,6 +103,7 @@ export default async function ComplaintsPage({ searchParams }: { searchParams: P
         </div>
       </form>
 
+      <PartialDataNotice show={!categories.ok || !neighborhoods.ok} />
       {!inbox.ok ? (
         <Banner tone="error" role="alert">
           {errorMessage(inbox.error)}
@@ -121,7 +122,7 @@ export default async function ComplaintsPage({ searchParams }: { searchParams: P
               ))}
             </ul>
           ) : (
-            <p className="rounded-md bg-surface-low px-4 py-6 text-center text-on-surface-variant">{t.empty}</p>
+            <p role="status" className="rounded-md bg-surface-low px-4 py-6 text-center text-on-surface-variant">{t.empty}</p>
           )}
           {pages > 1 ? (
             <nav aria-label={t.page.replace('{page}', String(f.page)).replace('{pages}', String(pages))} className="flex flex-wrap items-center gap-3">

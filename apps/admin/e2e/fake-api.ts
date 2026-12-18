@@ -89,6 +89,12 @@ export type FakeApi = {
   notifications: NotificationState;
   /** Make `GET /admin/dashboard/summary` answer 500 (error-state test). */
   failDashboard: boolean;
+  /**
+   * Fault injection for the state sweep (states.e2e.ts): every authenticated GET whose path matches answers
+   * 500 `INTERNAL_ERROR` (`mode: 'error'`) or has its connection dropped (`mode: 'drop'`, the panel sees
+   * API_UNREACHABLE). Session endpoints (`admin/auth/*`) are never affected.
+   */
+  failGets: { match: RegExp; mode: 'error' | 'drop' } | null;
   /** Seconds the API reports for access tokens (the panel keeps the cookie 30 s shorter). */
   accessTokenExpiresIn: number;
   close(): Promise<void>;
@@ -119,7 +125,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const revokedFamilies = new Set<string>();
   const calls: Record<string, number> = {};
 
-  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null, events: [], registrations: [] }, slots: [], appointments: [], calls, content: newContentState(), faz4: newFaz4State(), lostFound: newLostFoundState(), notifications: newNotificationState(), failDashboard: false, accessTokenExpiresIn: 600, close: async () => {} };
+  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null, events: [], registrations: [] }, slots: [], appointments: [], calls, content: newContentState(), faz4: newFaz4State(), lostFound: newLostFoundState(), notifications: newNotificationState(), failDashboard: false, failGets: null, accessTokenExpiresIn: 600, close: async () => {} };
   let auditSeq = 1000;
   const record = (action: string, entityId: string, diff: unknown = {}) =>
     api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity: 'user', entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
@@ -179,6 +185,10 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       res.end(data === undefined ? undefined : JSON.stringify(data));
     };
     const fail = (status: number, code: string, details?: unknown) => send(status, { code, message: code, requestId: 'req-test', details });
+    if (api.failGets && req.method === 'GET' && !path.startsWith('admin/auth/') && api.failGets.match.test(path)) {
+      if (api.failGets.mode === 'drop') return void req.socket.destroy();
+      return send(500, { code: 'INTERNAL_ERROR', message: '', requestId: 'req-test' });
+    }
 
     const m = /^admin\/staff\/([^/]+)(?:\/(reset-password|reset-2fa|unlock))?$/.exec(path);
     if (m) {

@@ -18,7 +18,14 @@ export default async function LibraryRulesPage({ searchParams }: { searchParams:
   const t = tr.library;
   const u = (await searchParams).unit;
   const { units, unitId, ok } = await unitContext(typeof u === 'string' ? u : '');
-  if (!unitId) return <div className="mx-auto max-w-5xl">{ok ? <EmptyState>{t.noUnits}</EmptyState> : <Banner tone="error">{tr.scope.unitsUnavailable}</Banner>}</div>;
+  if (!unitId) {
+    return (
+      <div className="mx-auto flex max-w-5xl flex-col gap-6">
+        <h1 className="text-3xl font-semibold text-on-surface">{t.title}</h1>
+        {ok ? <EmptyState>{t.noUnits}</EmptyState> : <Banner tone="error" role="alert">{tr.scope.unitsUnavailable}</Banner>}
+      </div>
+    );
+  }
   const res = await adminGet<LibraryRules>(`admin/library/units/${encodeURIComponent(unitId)}/rules`);
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
