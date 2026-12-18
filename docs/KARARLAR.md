@@ -115,6 +115,7 @@
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
 | K-115 | 2026-12-18 | Randevu/kütüphane ziyaret puanı (1–5, yorumsuz, 14 gün) ve panel memnuniyet eğilimi (dönem, birim, kategori) | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
+| K-172 | 2026-12-18 | Yerel `make verify`: CI'ın API adımları + OpenAPI sözleşmesi güncellik kontrolü, CI'a bağımlı olmadan | ✅ |
 
 ---
 
@@ -1412,3 +1413,16 @@ CLAUDE.md §1 ("Belediye ikna olsun: memnuniyet"), §8.1 (raporlar). Panel ajan�
 - **KVKK:** "Verilerimi indir" puanları içerir; anonimleştirmede puan kalır (kişiye bağ hesap satırı üzerinden kopar).
 - **Kalan:** mobilde puan ekranı ve hatırlatma, uygulama geri bildirimi (§6.7) ayrı.
 
+### K-172 — Yerel doğrulama betiği (`make verify`) ✅
+CLAUDE.md §0.1 ("her faz sonunda testler yeşil, uygulama derlenir"), §0.10 (paralel ajanlar). PR açmak ve CI koşturmak her oturumda mümkün
+olmadığından, CI'ın API işinin aynısı yerelde tek komutla. Dal `feat/api-faz5-local-verify`. Kod: `scripts/verify.sh`, kökte `Makefile`.
+- **`make verify`:** Prisma generate + validate, lint, tip kontrolü, testler (`REQUIRE_DB_TESTS=1`: gerçek PostgreSQL testleri sessizce
+  atlanamaz), build, **migration kayması** (yeni, boş bir geçici veritabanına `migrate deploy` + `migrate diff --exit-code`; veritabanı
+  sonunda `DROP … WITH (FORCE)` ile silinir, `psql` gerekmez) ve **OpenAPI sözleşmesi güncel mi** (koddan yeniden üretip
+  `packages/api-contract/openapi.json` ile karşılaştırır; farklıysa dosyayı güncel hâliyle bırakır ve başarısız olur). Son madde CI'da
+  yok; paralel dallarda sözleşmenin koddan geri kalmasını yakalar.
+- **`make verify-quick`:** veritabanısız (lint, tip, testler). **`make verify-all`:** + panel (tip, birim testleri, build) + `npm audit
+  --omit=dev --audit-level=high` (ağ gerekir). `gitleaks` kuruluysa tam turda çalışma ağacını da tarar.
+- **Sır yok:** betik `.env` okumaz; OpenAPI dışa aktarımı uygulamayı ayağa kaldırdığı için gereken `JWT_ACCESS_SECRET` vb. her koşuda
+  rastgele, atılabilir değerlerle verilir (veritabanına bağlanılmaz). `TEST_DATABASE_URL` yoksa tam tur açık bir mesajla durur.
+- Doğrulandı: tam tur yeşil; bayatlatılmış `openapi.json` ile sözleşme adımı kırmızı; `TEST_DATABASE_URL`siz tam tur mesajla çıkıyor.
