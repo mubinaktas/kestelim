@@ -1323,3 +1323,13 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
 - Memnuniyet son 30 günün ortalaması; puan yoksa "henüz puan verilmedi" der (0 değil). Ondalık virgül Türkçe.
 - API hatasında sayfa bozulmaz: hata kutusu + "Yenile" bağlantısı, menü yerinde. Önbellek yok (`no-store`); sayfa her açılışta taze okur.
 - API'de eksik (uydurulmadı): grafik/ısı haritası (§8.1) için mahalle ve kategori dağılımı uçları yok (`complaint-reports` ayrı); özet kütüphane doluluğunu içermiyor. Bunlar ayrı bir dilimde `complaints/reports` ve kütüphane ekranına bağlı kalır.
+
+### K-143 — Panel kayıp/bulunan ilanları moderasyon ekranı ✅
+- `/content/lost-found` (CONTENT_EDITOR, ADMIN, SUPER_ADMIN; API `MODERATION_ROLES` ile aynı). Uçlar K-088 + K-126 (dal `feat/api-faz4-lost-found-report`): liste, onay, ret, kaldır, bildirimleri kapat.
+- Beş sekme adreste (`?view=`): **Onay bekleyenler** (`status=PENDING_REVIEW`, API eskiden yeniye verir — kimse sonsuza dek beklemez), **Bildirilenler** (`status=PUBLISHED&reported=true`, en çok bildirilen önce),
+  Yayında, Reddedilenler, Kapananlar. Tür ve kategori süzgeci; 20'lik sayfalama (API `page`, panel adresi `offset`).
+- Kartta "Neden kuyrukta" yazıyla (hakaret / kişisel veri / üç vatandaş bildirdi) ve yalnızca **bakılmamış** bildirimler (neden + not + zaman). Düğmeler API durum kurallarıyla aynı: onay/ret yalnızca bekleyende,
+  kaldır açık ilanda, "Bildirimler yersiz" yalnızca yayında ve bildirimi olan ilanda. Başka görevli önce karar verdiyse `LOST_FOUND_NOT_PENDING` Türkçe çıkar.
+- **Ret nedeni ilan sahibine gösterilir** (3-300 karakter, boşken gönderilmez); kaldırmada not isteğe bağlı ve yalnızca denetim kaydına gider. Ret ve kaldırma onaylıdır; kaldırmanın fotoğraf ve telefonu sildiği yazılır.
+- **Telefon maskeli** gösterilir (son 2 hane), görevli "Telefonu göster" derse açılır (§10.2 kişisel veri asgarisi). Fotoğraflar API'nin kısa ömürlü imzalı adresi; yoksa metin.
+- API'de gördüğüm eksik (uydurulmadı): admin liste sorgusu `neighborhoodId` parametresini kabul ediyor ama servis bu süzgeci uygulamıyor; panel mahalle süzgeci göstermiyor. Bildirim gönderen vatandaşın kimliği bilerek dönmüyor.

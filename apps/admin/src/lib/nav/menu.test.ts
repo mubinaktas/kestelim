@@ -7,7 +7,7 @@ const keys = (role: string) => menuFor(role, { includePlanned: true }).map((m) =
 test('each role sees only the modules its API endpoints accept', () => {
   assert.deepEqual(keys('STAFF'), ['home', 'appointments', 'complaints', 'account']);
   assert.deepEqual(keys('UNIT_MANAGER'), ['home', 'appointments', 'complaints', 'account']);
-  assert.deepEqual(keys('CONTENT_EDITOR'), ['home', 'pharmacies', 'markets', 'announcements', 'contacts', 'neighborhoods', 'gallery', 'events', 'poi', 'waste', 'outages', 'surveys', 'account']);
+  assert.deepEqual(keys('CONTENT_EDITOR'), ['home', 'pharmacies', 'markets', 'announcements', 'contacts', 'neighborhoods', 'gallery', 'events', 'poi', 'waste', 'outages', 'surveys', 'lostFound', 'account']);
   assert.deepEqual(keys('LIBRARY_STAFF'), ['home', 'library', 'account']);
   assert.deepEqual(keys('ADMIN'), MENU.map((m) => m.key));
   assert.deepEqual(keys('SUPER_ADMIN'), MENU.map((m) => m.key));
