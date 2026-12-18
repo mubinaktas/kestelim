@@ -14,7 +14,7 @@ const UNIT_DESK: readonly Role[] = ['STAFF', 'UNIT_MANAGER', 'ADMIN', 'SUPER_ADM
 const LIBRARY: readonly Role[] = ['LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'];
 const CONTENT: readonly Role[] = ['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'];
 
-export type MenuKey = 'home' | 'appointments' | 'complaints' | 'library' | 'pharmacies' | 'markets' | 'announcements' | 'contacts' | 'neighborhoods' | 'gallery' | 'events' | 'poi' | 'waste' | 'outages' | 'surveys' | 'staff' | 'audit' | 'account';
+export type MenuKey = 'home' | 'appointments' | 'complaints' | 'library' | 'pharmacies' | 'markets' | 'announcements' | 'contacts' | 'neighborhoods' | 'gallery' | 'events' | 'poi' | 'waste' | 'outages' | 'surveys' | 'lostFound' | 'staff' | 'audit' | 'account';
 
 export type MenuItem = {
   key: MenuKey;
@@ -42,6 +42,7 @@ export const MENU: readonly MenuItem[] = [
   { key: 'waste', href: '/content/waste', icon: 'trash', roles: CONTENT, group: 'content', ready: true },
   { key: 'outages', href: '/content/outages', icon: 'bolt', roles: CONTENT, group: 'content', ready: true },
   { key: 'surveys', href: '/content/surveys', icon: 'poll', roles: CONTENT, group: 'content', ready: true },
+  { key: 'lostFound', href: '/content/lost-found', icon: 'shield', roles: CONTENT, group: 'content', ready: true },
   { key: 'staff', href: '/staff', icon: 'users', roles: ADMINS, group: 'system', ready: true },
   { key: 'audit', href: '/audit', icon: 'list', roles: ADMINS, group: 'system', ready: true },
   { key: 'account', href: '/account', icon: 'user', roles: ALL, group: 'system', ready: true },

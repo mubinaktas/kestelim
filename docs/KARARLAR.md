@@ -1751,3 +1751,13 @@ CLAUDE.md §10.1, §11, §13 Faz 5. Dal `feat/api-faz5-kvkk-runbook`. Belgeler: 
 - **Bulunan eksik:** süresi dolmuş/iptal edilmiş yenileme jetonları silinmiyor (politika §5). Ayrı iş olarak ele alınacak.
 - **RUNBOOK SQL'leri** (bakım modu, zorunlu güncelleme, oturum iptali, eczane çalışma geçmişi) yerel PostgreSQL'de geri alınan bir işlemde çalıştırılıp doğrulandı.
 
+
+### K-143 — Panel kayıp/bulunan ilanları moderasyon ekranı ✅
+- `/content/lost-found` (CONTENT_EDITOR, ADMIN, SUPER_ADMIN; API `MODERATION_ROLES` ile aynı). Uçlar K-088 + K-126 (dal `feat/api-faz4-lost-found-report`): liste, onay, ret, kaldır, bildirimleri kapat.
+- Beş sekme adreste (`?view=`): **Onay bekleyenler** (`status=PENDING_REVIEW`, API eskiden yeniye verir — kimse sonsuza dek beklemez), **Bildirilenler** (`status=PUBLISHED&reported=true`, en çok bildirilen önce),
+  Yayında, Reddedilenler, Kapananlar. Tür ve kategori süzgeci; 20'lik sayfalama (API `page`, panel adresi `offset`).
+- Kartta "Neden kuyrukta" yazıyla (hakaret / kişisel veri / üç vatandaş bildirdi) ve yalnızca **bakılmamış** bildirimler (neden + not + zaman). Düğmeler API durum kurallarıyla aynı: onay/ret yalnızca bekleyende,
+  kaldır açık ilanda, "Bildirimler yersiz" yalnızca yayında ve bildirimi olan ilanda. Başka görevli önce karar verdiyse `LOST_FOUND_NOT_PENDING` Türkçe çıkar.
+- **Ret nedeni ilan sahibine gösterilir** (3-300 karakter, boşken gönderilmez); kaldırmada not isteğe bağlı ve yalnızca denetim kaydına gider. Ret ve kaldırma onaylıdır; kaldırmanın fotoğraf ve telefonu sildiği yazılır.
+- **Telefon maskeli** gösterilir (son 2 hane), görevli "Telefonu göster" derse açılır (§10.2 kişisel veri asgarisi). Fotoğraflar API'nin kısa ömürlü imzalı adresi; yoksa metin.
+- API'de gördüğüm eksik (uydurulmadı): admin liste sorgusu `neighborhoodId` parametresini kabul ediyor ama servis bu süzgeci uygulamıyor; panel mahalle süzgeci göstermiyor. Bildirim gönderen vatandaşın kimliği bilerek dönmüyor.
