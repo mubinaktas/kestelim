@@ -70,6 +70,9 @@ export type FakeApi = {
     reservations: Array<{ id: string; unitId: string; status: string; code: string; startsAt: string; endsAt: string; resource: { name: string; zone: string | null }; citizen: { fullName: string | null }; checkedInAt: string | null }>;
     resources: Array<Record<string, any> & { id: string; unitId: string; name: string; active: boolean }>;
     rules: Record<string, unknown> | null;
+    /** Library events (K-037) and their registrations. */
+    events: Array<Record<string, any> & { id: string; unitId: string }>;
+    registrations: Array<Record<string, any> & { id: string; eventId: string; status: string; seats: number; code: string }>;
   };
   /** Closures from POST /admin/slot-exceptions. */
   exceptions: Array<{ id: string; unitId: string; serviceId: string | null; startsAt: string; endsAt: string; reason: string }>;
@@ -114,7 +117,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const revokedFamilies = new Set<string>();
   const calls: Record<string, number> = {};
 
-  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null }, slots: [], appointments: [], calls, content: newContentState(), faz4: newFaz4State(), lostFound: newLostFoundState(), failDashboard: false, accessTokenExpiresIn: 600, close: async () => {} };
+  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null, events: [], registrations: [] }, slots: [], appointments: [], calls, content: newContentState(), faz4: newFaz4State(), lostFound: newLostFoundState(), failDashboard: false, accessTokenExpiresIn: 600, close: async () => {} };
   let auditSeq = 1000;
   const record = (action: string, entityId: string, diff: unknown = {}) =>
     api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity: 'user', entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
@@ -267,6 +270,61 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       return send(200, shiftView(row));
     }
 
+    // Library events (K-037): list/create per unit, edit (capacity never below seats given), cancel, registrations, ticket QR check-in.
+    const em = /^admin\/library\/(?:units\/([^/]+)\/events|events\/(check-in)|events\/([^/]+)(?:\/(cancel|registrations))?)$/.exec(path);
+    if (em) {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      if (!['LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role)) return fail(403, 'FORBIDDEN');
+      const L = api.library;
+      const scoped = (u: string | undefined) => !!u && (isAdmin() || staff.unitIds.includes(u));
+      const taken = (id: string) => L.registrations.filter((r) => r.eventId === id && (r.status === 'REGISTERED' || r.status === 'ATTENDED')).reduce((n, r) => n + r.seats, 0);
+      const view = (e: Record<string, any>) => ({ ...e, seatsLeft: Math.max(0, e.capacity - taken(e.id)), waitlistLength: L.registrations.filter((r) => r.eventId === e.id && r.status === 'WAITLISTED').length, registrationOpen: e.status === 'ACTIVE' && Date.parse(e.startsAt) > Date.now() });
+      if (em[1]) {
+        if (!scoped(em[1])) return fail(403, 'FORBIDDEN');
+        if (req.method === 'POST') {
+          const s0 = Date.parse(body.startsAt);
+          const e0 = Date.parse(body.endsAt);
+          if (!(e0 > s0) || s0 <= Date.now() || e0 - s0 > 12 * 3600e3) return fail(422, 'DATE_RANGE_INVALID');
+          const row = { id: `lev-${L.events.length + 1}`, unitId: em[1], description: null, place: null, audienceNote: null, waitlistCapacity: 10, maxSeatsPerRegistration: 1, registrationOpensAt: null, status: 'ACTIVE', cancelReason: null, ...body };
+          L.events.push(row);
+          record('LIBRARY_EVENT_CREATED', row.id);
+          return send(201, view(row));
+        }
+        return send(200, L.events.filter((e) => e.unitId === em[1]).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)).map(view));
+      }
+      if (em[2]) {
+        const m = /^KESTELIM:LEV:1:([^:]+):([A-Z0-9]{6})$/.exec(String(body.qrPayload ?? ''));
+        if (!m) return fail(400, 'VALIDATION_FAILED');
+        const r = L.registrations.find((x) => x.id === m[1]);
+        const ev = r && L.events.find((e) => e.id === r.eventId);
+        if (!r || !ev || !scoped(ev.unitId)) return fail(404, 'NOT_FOUND');
+        if (r.code !== m[2]) return fail(400, 'CHECKIN_CODE_MISMATCH');
+        if (Date.now() < Date.parse(ev.startsAt) - 30 * 60000 || Date.now() >= Date.parse(ev.endsAt)) return fail(409, 'LIBRARY_EVENT_CHECKIN_WINDOW');
+        if (r.status !== 'REGISTERED') return fail(409, 'APPOINTMENT_NOT_ACTIVE');
+        r.status = 'ATTENDED';
+        r.checkedInAt = new Date().toISOString();
+        return send(200, { id: r.id, status: r.status, seats: r.seats, code: r.code, checkedInAt: r.checkedInAt });
+      }
+      const ev = L.events.find((e) => e.id === em[3]);
+      if (!ev || !scoped(ev.unitId)) return fail(404, 'NOT_FOUND');
+      if (em[4] === 'registrations') return send(200, L.registrations.filter((r) => r.eventId === ev.id).map(({ eventId: _e, ...r }) => r));
+      const closed = ev.status !== 'ACTIVE' || Date.parse(ev.endsAt) <= Date.now();
+      if (em[4] === 'cancel' && req.method === 'POST') {
+        if (closed) return fail(409, 'LIBRARY_EVENT_CLOSED');
+        const affected = L.registrations.filter((r) => r.eventId === ev.id && (r.status === 'REGISTERED' || r.status === 'WAITLISTED'));
+        for (const r of affected) r.status = 'EVENT_CANCELLED';
+        Object.assign(ev, { status: 'CANCELLED', cancelReason: body.reason });
+        record('LIBRARY_EVENT_CANCELLED', ev.id);
+        return send(200, { ...view(ev), notified: affected.length });
+      }
+      if (!em[4] && req.method === 'PATCH') {
+        if (closed) return fail(409, 'LIBRARY_EVENT_CLOSED');
+        if (body.capacity !== undefined && body.capacity < taken(ev.id)) return fail(409, 'LIBRARY_EVENT_CAPACITY_TOO_LOW');
+        Object.assign(ev, body);
+        record('LIBRARY_EVENT_UPDATED', ev.id);
+        return send(200, view(ev));
+      }
+    }
     // Library (K-033): day list, QR check-in (−5/+15 min), resources, rules.
     const lm = /^(?:admin\/library\/(?:units\/([^/]+)\/(reservations|rules|resources)|resources\/([^/]+)|(check-in))|library\/units\/([^/]+)\/occupancy)$/.exec(path);
     if (lm) {

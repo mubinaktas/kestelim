@@ -1761,3 +1761,13 @@ CLAUDE.md §10.1, §11, §13 Faz 5. Dal `feat/api-faz5-kvkk-runbook`. Belgeler: 
 - **Ret nedeni ilan sahibine gösterilir** (3-300 karakter, boşken gönderilmez); kaldırmada not isteğe bağlı ve yalnızca denetim kaydına gider. Ret ve kaldırma onaylıdır; kaldırmanın fotoğraf ve telefonu sildiği yazılır.
 - **Telefon maskeli** gösterilir (son 2 hane), görevli "Telefonu göster" derse açılır (§10.2 kişisel veri asgarisi). Fotoğraflar API'nin kısa ömürlü imzalı adresi; yoksa metin.
 - API'de gördüğüm eksik (uydurulmadı): admin liste sorgusu `neighborhoodId` parametresini kabul ediyor ama servis bu süzgeci uygulamıyor; panel mahalle süzgeci göstermiyor. Bildirim gönderen vatandaşın kimliği bilerek dönmüyor.
+
+### K-144 — Panel kütüphane etkinlikleri ekranı ✅
+- Kütüphane sekmelerine **Etkinlikler** eklendi (`/library/events?unit=`, `/library/events/{id}?unit=`; LIBRARY_STAFF kendi biriminde, ADMIN, SUPER_ADMIN — API `LIBRARY_DESK`). Uçlar K-037 (dal `feat/library-events`, `feat/api-panel-gaps` içinde de var).
+- Liste API'nin verdiği gibi (son 30 gün + ileri, başlangıca göre). Kartta durum **yazıyla**: kayıt açık / henüz açılmadı / dolu (bekleme listesi de dolu) / sürüyor / sona erdi / iptal; kontenjan, boş yer ve bekleme listesi sayısı.
+- Yeni etkinlik formu API sınırlarını önceden denetler: ad 3-120, başlangıç ileride, bitiş sonra, en çok 12 saat, kontenjan 1-2000, bekleme 0-500 (boşsa API varsayılanı 10), kayıt başı 1-6 yer, kayıt açılışı başlangıçtan önce. Saatler Türkiye saatiyle (`+03:00`).
+- **Düzenleme yalnızca ad/açıklama/yer/kimler için/kontenjan/bekleme listesi** (API `UpdateLibraryEventDto`); gün ve saat değişmez, ekran bunu söyler (gerekirse iptal + yeni etkinlik). Kontenjan verilmiş yerin altına inemez (önce panel, sonra API `LIBRARY_EVENT_CAPACITY_TOO_LOW`).
+- İptal nedeni zorunlu (3-300), onaylıdır; başarıda API'nin `notified` sayısı gösterilir ("N kişiye bildirim gönderildi").
+- **Kapıda giriş:** bilet karekodu (`KESTELIM:LEV:1:…`) olduğu gibi gider; söylenen 6 karakterlik kod bu etkinliğin kayıtlı biletiyle eşlenir. Bekleme listesindeki, zaten giriş yapmış ya da başka tür karekod (masa/randevu) gönderilmeden Türkçe açıklanır. Pencere (−30 dk … bitiş) API'de.
+- Katılımcı listesi yalnızca ad + yer sayısı + kod (API telefon vermiyor, §10.1). Sayılar **yer** ve **kişi** ayrı yazılır (bir kayıt 6 yere kadar tutabilir).
+- API'de eksik (uydurulmadı): personel için **tek etkinlik okuma ucu yok** — ayrıntı sayfası birim listesinden bulur, 30 günden eski etkinlik açılamaz; "gelmedi" elle işaretleme ucu yok (iş zamanlayıcısı yapıyor); etkinlik saatini değiştirme ucu yok.
