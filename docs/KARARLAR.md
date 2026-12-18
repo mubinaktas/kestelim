@@ -121,6 +121,7 @@
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
 | K-127 | 2026-12-18 | Yarışma fotoğrafını galeriye alma: ayrı isteğe bağlı galeri izni, sonuçtan sonra tek adım, hesap silinince galeriden kalkar | 🟡 |
+| K-128 | 2026-12-18 | KVKK taslakları (saklama/imha, envanter, kapsamlı aydınlatma 2.0) koddaki gerçek duruma göre; RUNBOOK olay süreci ve ihlal (72 saat) | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
 | K-123 | 2026-12-17 | OWASP ZAP taraması: üç kimlikle otomasyon planı, doğrulanmış yüksek bulgu 0; NUL bayt girdisi artık 400 | 🟡 |
@@ -1742,4 +1743,11 @@ CLAUDE.md §7 (fotoğraf hakları, "ayın fotoğrafı galeride"), K-089'un "Kala
 - **Kayıt:** `gallery_photos.contest_entry_id` (UNIQUE) → gönderi başına tek galeri kopyası (eşzamanlı isteklerde de); lisans `CONTEST_CONSENT`, fotoğrafçı gönderideki ad, `licenseNote` = yarışma adı + sıra + oy + izin tarihi. Başlık/yer/sıra/görünürlük isteğe bağlı değiştirilebilir; sonra normal galeri uçlarıyla düzenlenir. Denetim `PHOTO_CONTEST_ENTRY_TO_GALLERY`; `/gallery`, `/home` önbelleği geçersiz kılınır.
 - **KVKK / hesap silme:** hesap silinince galeri kopyası **hemen gizlenir** (`active=false`), saatlik yarışma işi satırı ve dosyayı siler (denetim kaydı `GALLERY_PHOTO_DELETED`, aktör sistem). Gerekçe: fotoğrafçı adı kişisel veri olabilir ve izin hesaba bağlı verildi; telif lisansının hesap silmeyle bitip bitmediği hukuki bir soru — muhafazakâr tarafta kalındı (Açık Sorular). "Verilerimi indir" `galleryConsentAt` içerir. Galeri iznini hesabı silmeden geri alma ucu henüz yok (kişi belediyeye başvurur; personel galeriden siler).
 - **Kalan:** panel düğmesi ve mobil gönderim formunda ikinci onay kutusu; "ayın fotoğrafı" seçimi; izni uygulamadan geri alma.
+### K-128 — KVKK belge taslakları ve RUNBOOK olay müdahalesi 🟡
+CLAUDE.md §10.1, §11, §13 Faz 5. Dal `feat/api-faz5-kvkk-runbook`. Belgeler: `docs/KVKK/saklama-ve-imha-politikasi.md`, `docs/KVKK/isleme-envanteri.md`, `docs/KVKK/aydinlatma-metni-tam.md`, `docs/RUNBOOK.md`.
+- **Politika = kodun bugünkü davranışı.** Saklama tablosunun her satırı bir tabloya ve onu silen/anonimleştiren koda dayanır; kodda olmayan "planlanan" diye işaretlenir. Yasal süreler (şikayet/randevu arşivi, denetim kaydı) uydurulmadı: `TODO(VERİ)`. Yeni modül için 4 adımlı kontrol listesi (belge satırı, silme/anonimleştirme, dışa aktarma, KVKK testi).
+- **Uygulamadaki aydınlatma metni değişmedi (1.0).** Yeni modüller 1.0'da yok; kapsamlı 2.0 taslağı hukuki incelemeye ayrı belge olarak verildi. Metni değiştirmek mobil + API `KVKK_NOTICE_VERSION`'ı birlikte artırmayı ve herkesten yeniden onay almayı gerektirdiği için hukukçu onayından önce yapılmaz.
+- **İhlal süreci:** geliştirici veri işleyendir; belediyeye gecikmeden bildirir, Kurul'a 72 saatlik bildirim veri sorumlusunundur (Kurul 2019/10). RUNBOOK'ta sınırlama, kanıt koruma, kapsam belirleme ve oturum iptali SQL'leri (yerel şemada denendi).
+- **Bulunan eksik:** süresi dolmuş/iptal edilmiş yenileme jetonları silinmiyor (politika §5). Ayrı iş olarak ele alınacak.
+- **RUNBOOK SQL'leri** (bakım modu, zorunlu güncelleme, oturum iptali, eczane çalışma geçmişi) yerel PostgreSQL'de geri alınan bir işlemde çalıştırılıp doğrulandı.
 
