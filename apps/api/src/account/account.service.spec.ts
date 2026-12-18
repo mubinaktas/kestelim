@@ -15,7 +15,7 @@ function setup() {
   const auditRepo = new InMemoryAuditRepository();
   const audit = new AuditService(auditRepo);
   const service = new AccountService(repo, audit, clock, TEST_AUTH_CONFIG);
-  const retention = new RetentionService(repo, audit, clock, { anonymizeAfterDays: 30, otpRetentionHours: 24, batchSize: 2 });
+  const retention = new RetentionService(repo, audit, clock, { anonymizeAfterDays: 30, otpRetentionHours: 24, refreshTokenPurgeAfterDays: 30, batchSize: 2 });
   return { clock, repo, auditRepo, service, retention };
 }
 
@@ -224,6 +224,15 @@ describe('AccountService', () => {
       const active = repo.addUser({ fullName: 'Aktif' });
       expect(await retention.run()).toMatchObject({ anonymized: 5 });
       expect(repo.users.get(active.id)?.fullName).toBe('Aktif');
+    });
+
+    it('purges refresh-token rows only 30 days after they expired (K-110)', async () => {
+      const { repo, retention, clock } = setup();
+      const now = clock.now().getTime();
+      repo.refreshTokenExpiries = [new Date(now - 31 * 86_400_000), new Date(now - 29 * 86_400_000), new Date(now + 86_400_000)];
+      expect(await retention.run()).toMatchObject({ refreshTokensPurged: 1 });
+      expect(repo.refreshTokenExpiries).toHaveLength(2);
+      expect(await retention.run()).toMatchObject({ refreshTokensPurged: 0 });
     });
 
     it('purges OTP rows older than 24 hours', async () => {

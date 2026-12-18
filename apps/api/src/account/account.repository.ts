@@ -116,4 +116,9 @@ export abstract class AccountRepository {
   abstract exportActivity(userId: string): Promise<ActivityExport>;
   /** OTP rows are kept 24 h (CLAUDE.md §10.1). Returns how many were removed. */
   abstract purgeOtpRequests(createdBefore: Date): Promise<number>;
+  /**
+   * Refresh-token rows (hash only) whose expiry lies before `expiredBefore`, in batches of `batchSize` so a large
+   * backlog never holds one long lock. Returns how many were removed (K-110).
+   */
+  abstract purgeExpiredRefreshTokens(expiredBefore: Date, batchSize: number): Promise<number>;
 }

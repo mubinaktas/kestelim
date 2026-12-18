@@ -2,6 +2,8 @@ import request from 'supertest';
 import { PrismaService } from '../prisma/prisma.service';
 import { createDbTestApp, TestApp } from '../testing/app';
 import { createTestDatabase, describeDb, TestDatabase } from '../testing/db';
+import { sha256Hex } from '../common/crypto';
+import { AccountRepository } from './account.repository';
 import { RetentionService } from './retention.service';
 
 describeDb('Citizen account + KVKK flow (real PostgreSQL, real AppModule)', () => {
@@ -231,6 +233,54 @@ describeDb('Citizen account + KVKK flow (real PostgreSQL, real AppModule)', () =
     expect((await db.prisma.complaint.findUniqueOrThrow({ where: { id: theirsId } })).supportCount).toBe(1);
     // Other people's records are untouched.
     expect((await db.prisma.complaint.findUniqueOrThrow({ where: { id: theirsId } })).userId).toBe(other.user.id);
+  });
+
+  it('retention deletes refresh-token rows 30 days after expiry, not earlier; an old rotated token still trips theft detection (K-110)', async () => {
+    const me = await login('0532 555 66 90', 'install-ret-0001');
+    const userId = me.user.id;
+    const DAY = 86_400_000;
+    const row = (raw: string, familyId: string, expiresInDays: number, revoked: boolean) =>
+      db.prisma.refreshToken.create({
+        data: {
+          userId,
+          familyId,
+          tokenHash: sha256Hex(raw),
+          expiresAt: new Date(Date.now() + expiresInDays * DAY),
+          revokedAt: revoked ? new Date(Date.now() - 40 * DAY) : null,
+        },
+      });
+    // Family F: a long-expired rotated token, a recently expired rotated token, and the person's live session.
+    const family = (await db.prisma.refreshToken.findUniqueOrThrow({ where: { tokenHash: sha256Hex(me.refreshToken) } })).familyId;
+    const ancient = await row('raw-ancient-token-0000000000000001', family, -31, true);
+    const recent = await row('raw-recent-token-00000000000000002', family, -29, true);
+    const otherFamily = await row('raw-other-family-token-000000003', '00000000-0000-7000-8000-00000000a110', -45, false);
+
+    const result = await t.app.get(RetentionService).run();
+    expect(result.refreshTokensPurged).toBeGreaterThanOrEqual(2);
+    const left = new Set((await db.prisma.refreshToken.findMany({ where: { userId }, select: { id: true } })).map((r) => r.id));
+    expect(left.has(ancient.id)).toBe(false);
+    expect(left.has(otherFamily.id)).toBe(false);
+    expect(left.has(recent.id)).toBe(true);
+
+    // The live session is untouched…
+    const rotated = (await http().post('/api/v1/auth/refresh').send({ refreshToken: me.refreshToken }).expect(200)).body as { refreshToken: string };
+    // …and replaying the recently expired, already rotated token still revokes the whole family (theft detection).
+    await http().post('/api/v1/auth/refresh').send({ refreshToken: 'raw-recent-token-00000000000000002' }).expect(401);
+    await http().post('/api/v1/auth/refresh').send({ refreshToken: rotated.refreshToken }).expect(401);
+    // A purged token is simply unknown.
+    await http().post('/api/v1/auth/refresh').send({ refreshToken: 'raw-ancient-token-0000000000000001' }).expect(401);
+  });
+
+  it('the refresh-token purge works in batches until the backlog is gone (K-110)', async () => {
+    const u = await db.prisma.user.create({ data: { phoneE164: '+905325556691' } });
+    const old = new Date(Date.now() - 60 * 86_400_000);
+    await db.prisma.refreshToken.createMany({
+      data: Array.from({ length: 7 }, (_, i) => ({ userId: u.id, familyId: '00000000-0000-7000-8000-00000000b110', tokenHash: `batch-${i}`, expiresAt: old })),
+    });
+    const cutoff = new Date(Date.now() - 30 * 86_400_000);
+    expect(await t.app.get(AccountRepository).purgeExpiredRefreshTokens(cutoff, 3)).toBe(7);
+    expect(await db.prisma.refreshToken.count({ where: { userId: u.id } })).toBe(0);
+    expect(await t.app.get(AccountRepository).purgeExpiredRefreshTokens(cutoff, 3)).toBe(0);
   });
 
   it('a push token follows the last account that registered it', async () => {

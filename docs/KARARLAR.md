@@ -128,6 +128,7 @@
 | K-127 | 2026-12-18 | Yarışma fotoğrafını galeriye alma: ayrı isteğe bağlı galeri izni, sonuçtan sonra tek adım, hesap silinince galeriden kalkar | 🟡 |
 | K-128 | 2026-12-18 | KVKK taslakları (saklama/imha, envanter, kapsamlı aydınlatma 2.0) koddaki gerçek duruma göre; RUNBOOK olay süreci ve ihlal (72 saat) | 🟡 |
 | K-129 | 2026-12-18 | Kapsam raporundan test boşlukları: personel sıfırlama/kilit, kütüphane paneli IDOR, birim/hizmet düzenleme, slot üretim işi; iki hata düzeltildi | ✅ |
+| K-110 | 2026-12-18 | Süresi dolmuş yenileme jetonu satırları süre bitiminden 30 gün sonra silinir (çalınma tespiti korunur), `expires_at` dizini, parçalı silme | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 | K-130 | 2026-12-17 | Mobil harita/önemli yerler: liste + ayrıntı, süzgeç ve "en yakın" telefonda, harita için platform uygulaması | 🟡 |
 | K-131 | 2026-12-17 | Mobil "Mahallem" + çöp toplama günleri: mahalle telefonda (ilk seferde profilden), 14 gün, mahalle başına çevrimdışı kopya | 🟡 |
@@ -1770,3 +1771,10 @@ CLAUDE.md §0.5, §14. Dal `feat/api-faz5-test-gaps`. Ölçüm: `npx jest --cove
 - Pazar değişikliğinin türü değişince (ör. iptal → saat değişikliği) diğer türün alanları API'de temizlenir (`checkException`); panel yalnızca seçili türün alanlarını gönderir. Çakışma (`MARKET_RULE_EXISTS`, `MARKET_EXCEPTION_EXISTS`) ekleme gibi Türkçe gösterilir.
 - Çöp gününde kaynak ve kontrol günü formda kalır (zorunlu, §0.2); "yeniden doğruladıysanız kontrol gününü güncelleyin" ipucu var.
 - API'de eksik (uydurulmadı): **çöp toplama günlük istisnası için PATCH yok** (yalnızca ekle/sil); ekranda "yanlış girileni silip yeniden ekleyin" yazıyor.
+### K-110 — Yenileme jetonu satırlarının saklanması ✅
+CLAUDE.md §5.3, §10.1, §11. Dal `feat/api-faz5-token-retention`. (API K aralığı K-127…K-129 doldu; taşma aralığından.)
+- **Sorun:** `refresh_tokens` her yenilemede bir satır büyüyor (döndürme), süresi dolan ve iptal edilen satırlar hiç silinmiyordu. Özet kişisel veri sayılmasa da satır kullanıcı ve cihaz bağı taşır (saklama politikası taslağı §5) ve tablo sınırsız büyür (25 bin aylık aktif × günlük yenileme ≈ ayda yüz binlerce satır).
+- **Kural:** satır, **süresi dolduktan 30 gün sonra** saatlik `retention` işiyle silinir (`refreshTokenPurgeAfterDays`). Süre dolar dolmaz silinmez: daha önce döndürülmüş bir jetonun yeniden sunulması çalınma işaretidir ve tüm aileyi iptal eder (K-008); bu kontrol satıra ihtiyaç duyar. 30 günlük ek süre içinde eski jetonla deneme yine aileyi iptal eder; sonrasında jeton yalnızca "bilinmeyen" (401) olur — erişim hiçbir durumda verilmez. Personel jetonları (12 saat) aynı kuralla silinir.
+- **Uygulama:** `expires_at` dizini (migration `20261218160000_refresh_token_expiry_index`); `DELETE … WHERE id IN (SELECT … LIMIT 5000)` döngüsü — büyük birikimde bile kısa kilitler. İş idempotent; çoklu kopyada iş kilidi zaten tek koşucuya izin verir (K-054).
+- **Test:** 31 gün önce dolmuş satır silinir, 29 gün önce dolmuş kalır ve onunla deneme aileyi iptal eder (canlı oturum da düşer), canlı oturum etkilenmez; parçalı silme 3'lük partilerle 7 satırı bitirir.
+
