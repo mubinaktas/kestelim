@@ -14,6 +14,8 @@ npm run test:e2e -w apps/admin   # derler + Playwright (ortamda kurulu Chromium)
 
 İlk yönetici hesabı API'de `npm run staff:create -w apps/api` ile açılır (K-030).
 
+Belediye personeli için kullanım kılavuzu (taslak): [`docs/PANEL-KILAVUZU.md`](../../docs/PANEL-KILAVUZU.md). Ekran ya da düğme adı değişince kılavuz da güncellenir.
+
 ## Oturum (K-070)
 Tarayıcı API'ye doğrudan gitmez; panelin kendi sunucu yolları (`src/app/bff/*`) API'yi çağırır. Jetonlar yalnızca
 `httpOnly`, `SameSite=Strict` çerezlerde (HTTPS'te `__Host-` + `Secure`) durur; tarayıcı kodu jeton görmez.
