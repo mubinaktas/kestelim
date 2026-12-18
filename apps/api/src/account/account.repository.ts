@@ -40,9 +40,10 @@ export interface ActivityExport {
     startsAt: string;
     channel: string;
     note: string | null;
+    satisfactionScore: number | null;
     createdAt: string;
   }[];
-  libraryReservations: { id: string; status: string; resource: string; startsAt: string; endsAt: string; createdAt: string }[];
+  libraryReservations: { id: string; status: string; resource: string; startsAt: string; endsAt: string; satisfactionScore: number | null; createdAt: string }[];
   /** The citizen's complaints with what they wrote themselves (K-049). Staff-internal notes are not personal data of the citizen and stay out. */
   complaints: {
     trackingNo: string;

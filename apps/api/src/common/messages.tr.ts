@@ -110,6 +110,8 @@ export const ERROR_MESSAGES_TR = {
   CONTEST_PUBLISHED: 'Yayınlanmış yarışmada yalnızca başlık ve açıklama değiştirilebilir.',
   CONTEST_ENTRY_NOT_PENDING: 'Bu fotoğraf inceleme bekleyenler arasında değil.',
   CONTEST_RESULTS_NOT_READY: 'Sonuçlar henüz açıklanmadı.',
+  RATING_NOT_ALLOWED: 'Bu ziyaret için şu anda puan verilemez. Puan, tamamlanan ziyaretten sonraki 14 gün içinde verilebilir.',
+  RATING_ALREADY_GIVEN: 'Bu ziyaret için puanınızı zaten verdiniz. Teşekkürler.',
   DIRECTORY_CATEGORY_EXISTS: 'Bu adla bir rehber kategorisi zaten var.',
   DIRECTORY_CATEGORY_NOT_EMPTY: 'İçinde işletme olan kategori silinemez. Önce işletmeleri başka kategoriye taşıyın ya da kategoriyi pasife alın.',
   OBITUARY_DISABLED: 'Vefat ilanları bu ilçede henüz açılmadı. Belediyenin yazılı onayı gerekir.',

@@ -355,6 +355,9 @@ model Appointment {
   completedAt        DateTime?          @map("completed_at") @db.Timestamptz(3)
   reminderDaySentAt  DateTime?          @map("reminder_day_sent_at") @db.Timestamptz(3)
   reminderHourSentAt DateTime?          @map("reminder_hour_sent_at") @db.Timestamptz(3)
+  /// 1–5 after a COMPLETED visit (K-115); score only, no free text (KVKK). CHECK 1..5 in the migration.
+  satisfactionScore  Int?               @map("satisfaction_score") @db.SmallInt
+  ratedAt            DateTime?          @map("rated_at") @db.Timestamptz(3)
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -987,21 +990,24 @@ enum CheckinMethod {
 /// Time-range booking of a resource. Overlaps are impossible: an exclusion constraint on
 /// (resource_id, tstzrange(starts_at, ends_at)) for active statuses (hand-written in the migration).
 model LibraryReservation {
-  id             String                   @id @default(uuid(7)) @db.Uuid
-  resourceId     String                   @map("resource_id") @db.Uuid
-  unitId         String                   @map("unit_id") @db.Uuid
-  userId         String                   @map("user_id") @db.Uuid
-  startsAt       DateTime                 @map("starts_at") @db.Timestamptz(3)
-  endsAt         DateTime                 @map("ends_at") @db.Timestamptz(3)
-  status         LibraryReservationStatus @default(BOOKED)
-  code           String
-  idempotencyKey String?                  @map("idempotency_key")
-  checkedInAt    DateTime?                @map("checked_in_at") @db.Timestamptz(3)
-  checkinMethod  CheckinMethod?           @map("checkin_method")
-  checkinStaffId String?                  @map("checkin_staff_id") @db.Uuid
-  releasedAt     DateTime?                @map("released_at") @db.Timestamptz(3)
-  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                String                   @id @default(uuid(7)) @db.Uuid
+  resourceId        String                   @map("resource_id") @db.Uuid
+  unitId            String                   @map("unit_id") @db.Uuid
+  userId            String                   @map("user_id") @db.Uuid
+  startsAt          DateTime                 @map("starts_at") @db.Timestamptz(3)
+  endsAt            DateTime                 @map("ends_at") @db.Timestamptz(3)
+  status            LibraryReservationStatus @default(BOOKED)
+  code              String
+  idempotencyKey    String?                  @map("idempotency_key")
+  checkedInAt       DateTime?                @map("checked_in_at") @db.Timestamptz(3)
+  checkinMethod     CheckinMethod?           @map("checkin_method")
+  checkinStaffId    String?                  @map("checkin_staff_id") @db.Uuid
+  releasedAt        DateTime?                @map("released_at") @db.Timestamptz(3)
+  /// 1–5 after the block ended (K-115); score only.
+  satisfactionScore Int?                     @map("satisfaction_score") @db.SmallInt
+  ratedAt           DateTime?                @map("rated_at") @db.Timestamptz(3)
+  createdAt         DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   resource LibraryResource @relation(fields: [resourceId], references: [id], onDelete: Restrict)
   user     User            @relation(fields: [userId], references: [id], onDelete: Restrict)

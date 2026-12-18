@@ -113,6 +113,7 @@
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
+| K-115 | 2026-12-18 | Randevu/kütüphane ziyaret puanı (1–5, yorumsuz, 14 gün) ve panel memnuniyet eğilimi (dönem, birim, kategori) | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1402,4 +1403,12 @@ CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/sr
   sıfırdan sayılır.
 - **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
 - Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+
+### K-115 — Ziyaret memnuniyeti ve memnuniyet eğilimi ✅
+CLAUDE.md §1 ("Belediye ikna olsun: memnuniyet"), §8.1 (raporlar). Panel ajanının eksik listesi (`feat/admin-reports`: "randevu/kütüphane memnuniyeti toplanmıyor; birim/kategori kırılımı ve eğilim ucu yok"). Dal `feat/api-faz5-satisfaction-trend`. Kod: `apps/api/src/satisfaction`.
+- **Toplama:** vatandaş tamamlanan randevuyu ya da kullanılmış kütüphane bloğunu 1–5 puanlar. Yalnız sahibi, bitişten sonra 14 gün içinde, bir kez (koşullu UPDATE; üç eşzamanlı dokunuşta tek kayıt). Gelmedi/iptal/gelecek ziyaret puanlanamaz. **Yorum alanı yok:** serbest metin kişisel veri içerebilir, moderasyon ve saklama ister; şikayetin zaten denetlenen kendi notu var. Hatırlatma push'u bu dalda yok (mobil + bildirim metni ayrı iş).
+- **Eğilim ucu:** son N hafta/ay (İstanbul takvimi), şikayet (kapanış zamanına göre), randevu ve kütüphane (puan zamanına göre) için `{count, avg}`; tüm pencere için birim ve şikayet kategorisi kırılımı. Tek sorgu her kaynak için (`width_bucket` ile dönem ataması). Birim kapsamı mevcut kurallarla (`unitFilter`); `STAFF` göremez (randevu raporlarıyla aynı roller).
+- **Gizlilik:** yanıt kişiye bağlanmaz (yalnız sayılar). Az sayıda puanlı birimde ortalama tek kişiyi yansıtabilir; panel `count` göstermelidir (5'ten azsa "az veri" uyarısı panelin işi).
+- **KVKK:** "Verilerimi indir" puanları içerir; anonimleştirmede puan kalır (kişiye bağ hesap satırı üzerinden kopar).
+- **Kalan:** mobilde puan ekranı ve hatırlatma, uygulama geri bildirimi (§6.7) ayrı.
 

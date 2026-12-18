@@ -146,6 +146,7 @@ export class PrismaAccountRepository extends AccountRepository {
           status: true,
           channel: true,
           note: true,
+          satisfactionScore: true,
           createdAt: true,
           slot: { select: { startsAt: true } },
           service: { select: { name: true, unit: { select: { name: true } } } },
@@ -154,7 +155,7 @@ export class PrismaAccountRepository extends AccountRepository {
       this.prisma.libraryReservation.findMany({
         where: { userId },
         orderBy: { createdAt: 'desc' },
-        select: { id: true, status: true, startsAt: true, endsAt: true, createdAt: true, resource: { select: { name: true } } },
+        select: { id: true, status: true, startsAt: true, endsAt: true, satisfactionScore: true, createdAt: true, resource: { select: { name: true } } },
       }),
       this.prisma.complaint.findMany({
         where: { userId, deletedAt: null },
@@ -222,6 +223,7 @@ export class PrismaAccountRepository extends AccountRepository {
         startsAt: a.slot.startsAt.toISOString(),
         channel: a.channel,
         note: a.note,
+        satisfactionScore: a.satisfactionScore,
         createdAt: a.createdAt.toISOString(),
       })),
       libraryReservations: reservations.map((r) => ({
@@ -230,6 +232,7 @@ export class PrismaAccountRepository extends AccountRepository {
         resource: r.resource.name,
         startsAt: r.startsAt.toISOString(),
         endsAt: r.endsAt.toISOString(),
+        satisfactionScore: r.satisfactionScore,
         createdAt: r.createdAt.toISOString(),
       })),
       complaints: complaints.map((c) => ({
