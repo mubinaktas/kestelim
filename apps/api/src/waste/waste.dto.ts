@@ -202,6 +202,8 @@ export class WasteExceptionInputDto {
   reason!: string;
 }
 
+export class WasteExceptionPatchDto extends PartialType(WasteExceptionInputDto) {}
+
 export class AdminWasteExceptionDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;

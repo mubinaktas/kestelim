@@ -390,6 +390,7 @@ Dal: `feat/faz4-waste-collection` (`feat/faz4-poi` üstüne).
 | DELETE | `/api/v1/admin/waste-schedules/{id}` | Yanlış girişler için; kuralı bitirmek için `activeTo` |
 | GET | `/api/v1/admin/waste-exceptions?from=&to=` | Varsayılan bugün−7 … +90 |
 | POST | `/api/v1/admin/waste-exceptions` | `{ neighborhoodId? (boş = ilçe), type? (boş = tümü), date, kind: CANCELLED\|MOVED, movedTo? (MOVED için, ±14 gün), reason }`. Aynı mahalle+tür+gün için ikinci kayıt 409 `WASTE_EXCEPTION_EXISTS` |
+| PATCH | `/api/v1/admin/waste-exceptions/{id}` | K-116: yanlış girilen istisnayı düzelt (silip yeniden eklemek yerine). POST alanlarının herhangi biri; birleşen kayıt oluşturma kurallarına uymalı (400 `details.fields`), `CANCELLED` yapılırsa `movedTo` düşer, `MOVED` yalnız gerekçe değişince eski hedef günü korur; aynı mahalle+tür+günde başka istisna 409 `WASTE_EXCEPTION_EXISTS`. Denetim `WASTE_EXCEPTION_UPDATED` (yalnız değişen alanlar; değişiklik yoksa kayıt yok) |
 | DELETE | `/api/v1/admin/waste-exceptions/{id}` | |
 
 ## Kesinti bildirimleri (Faz 4, §6.7, K-086)

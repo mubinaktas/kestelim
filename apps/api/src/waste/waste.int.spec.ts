@@ -123,4 +123,40 @@ describeDb('Waste collection on real PostgreSQL (calendar, exceptions, panel + a
       'WASTE_SCHEDULE_DELETED',
     ]);
   });
+
+  it('PATCH an exception: fix kind/day/reason, same rules as create, no clash, audited (K-116)', async () => {
+    const day1 = addDays(today, 20);
+    const day2 = addDays(today, 21);
+    const create = (body: Record<string, unknown>) => http().post('/api/v1/admin/waste-exceptions').set(editor).send(body).expect(201);
+    const ex = (await create({ neighborhoodId: hood, date: day1, kind: 'CANCELLED', reason: '[ÖRNEK] Yanlış girildi' })).body as { id: string };
+    await create({ neighborhoodId: hood, date: day2, kind: 'CANCELLED', reason: '[ÖRNEK] Başka gün' });
+    const patch = (body: Record<string, unknown>, h = editor) => http().patch(`/api/v1/admin/waste-exceptions/${ex.id}`).set(h).send(body);
+
+    // Roles and unknown id.
+    await patch({ reason: '[ÖRNEK] x y z' }, await staff('STAFF')).expect(403);
+    await http().patch('/api/v1/admin/waste-exceptions/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b').set(editor).send({ reason: 'abc' }).expect(404);
+
+    // CANCELLED → MOVED needs a target day close by.
+    await patch({ kind: 'MOVED' }).expect(400);
+    await patch({ kind: 'MOVED', movedTo: addDays(day1, 30) }).expect(400);
+    const moved = (await patch({ kind: 'MOVED', movedTo: addDays(day1, 1), reason: '[ÖRNEK] Bayram, ertesi gün' }).expect(200)).body as Record<string, unknown>;
+    expect(moved).toMatchObject({ id: ex.id, kind: 'MOVED', movedTo: addDays(day1, 1), date: day1, reason: '[ÖRNEK] Bayram, ertesi gün' });
+
+    // MOVED keeps its target when only the reason changes; back to CANCELLED drops it.
+    expect((await patch({ reason: '[ÖRNEK] Yeni gerekçe' }).expect(200)).body).toMatchObject({ kind: 'MOVED', movedTo: addDays(day1, 1) });
+    expect((await patch({ kind: 'CANCELLED' }).expect(200)).body).toMatchObject({ kind: 'CANCELLED', movedTo: null });
+
+    // Moving it onto a day that already has an exception for the same scope: conflict; its own day is fine.
+    expect((await patch({ date: day2 }).expect(409)).body).toMatchObject({ code: 'WASTE_EXCEPTION_EXISTS' });
+    await patch({ date: day1 }).expect(200);
+    await patch({ date: addDays(today, 400) }).expect(400);
+
+    const audits = await db.prisma.auditLog.findMany({ where: { action: 'WASTE_EXCEPTION_UPDATED', entityId: ex.id }, orderBy: { createdAt: 'asc' } });
+    expect(audits).toHaveLength(3); // the no-change PATCH (same day) writes nothing
+    expect(audits[0].diff).toMatchObject({ before: { kind: 'CANCELLED' }, after: { kind: 'MOVED', movedTo: addDays(day1, 1) } });
+
+    // The panel list shows the edited record.
+    const list = (await http().get(`/api/v1/admin/waste-exceptions?from=${day1}&to=${day2}`).set(editor).expect(200)).body as { id: string; reason: string; kind: string }[];
+    expect(list.find((x) => x.id === ex.id)).toMatchObject({ kind: 'CANCELLED', reason: '[ÖRNEK] Yeni gerekçe' });
+  });
 });

@@ -113,6 +113,7 @@
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
+| K-116 | 2026-12-18 | Çöp toplama istisnası için PATCH (oluşturma kurallarıyla aynı, çakışma denetimi, denetim kaydı) | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1402,4 +1403,10 @@ CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/sr
   sıfırdan sayılır.
 - **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
 - Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+
+### K-116 — Çöp toplama istisnasını düzeltme (PATCH) ✅
+Panel ajanının eksik listesi (`feat/admin-schedule-edit`: "çöp toplama günlük istisnası için PATCH yok; yanlış girileni silip yeniden ekleyin"). Dal `feat/api-faz5-waste-exception-patch`. K-085'in uzantısı.
+- Silip yeniden eklemek, denetim kaydında "silindi + yeni kayıt" iki ayrı olay bırakıyor ve iki adım arasında vatandaş takvimi yanlış/boş görünüyordu. PATCH tek işlemde düzeltir.
+- Kurallar oluşturmayla **aynı** fonksiyondan geçer (`checkException`): tarih penceresi (−31…+366 gün), `MOVED` için ±14 gün hedef, `CANCELLED`'da hedef yok. Birleşen kayıt denetlenir: `CANCELLED`'a çevirince hedef gün kendiliğinden düşer; `MOVED` iken yalnız gerekçe değişirse hedef korunur.
+- Aynı mahalle+tür+gün için başka istisna varsa 409 (kaydın kendisi hariç). Denetim kaydı yalnız değişen alanları yazar; değişiklik yoksa yazmaz.
 

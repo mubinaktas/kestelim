@@ -12,6 +12,7 @@ import {
   AdminWasteScheduleQueryDto,
   WasteCalendarDto,
   WasteExceptionInputDto,
+  WasteExceptionPatchDto,
   WasteQueryDto,
   WasteScheduleInputDto,
   WasteSchedulePatchDto,
@@ -83,6 +84,20 @@ export class AdminWasteController {
   @ApiCreatedResponse({ type: AdminWasteExceptionDto })
   createException(@Body() dto: WasteExceptionInputDto, @CurrentPrincipal() p: Principal, @Req() req: Request): Promise<AdminWasteException> {
     return this.waste.createException(dto, staffActor(p, req));
+  }
+
+  @Patch('waste-exceptions/:id')
+  @ApiOperation({
+    summary: 'İstisnayı düzelt (silip yeniden eklemek yerine). Oluşturma kurallarıyla aynı; CANCELLED yapılırsa hedef gün düşer; aynı gün/kapsamda başka istisna varsa 409',
+  })
+  @ApiOkResponse({ type: AdminWasteExceptionDto })
+  updateException(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: WasteExceptionPatchDto,
+    @CurrentPrincipal() p: Principal,
+    @Req() req: Request,
+  ): Promise<AdminWasteException> {
+    return this.waste.updateException(id, dto, staffActor(p, req));
   }
 
   @Delete('waste-exceptions/:id')
