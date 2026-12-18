@@ -224,9 +224,12 @@ describeDb('Photo contest on real PostgreSQL (rights, moderation, one vote, resu
 
     const results = (await http().get(`/api/v1/photo-contests/${c.id}/results`).expect(200)).body as { totalVotes: number; ranking: { id: string; rank: number; votes: number }[] };
     expect(results.totalVotes).toBe(3);
+    // Which of v1's parallel votes won is up to the race; that entry has 2 votes, the other 1.
+    const v1Pick = (await db.prisma.photoContestVote.findFirstOrThrow({ where: { contestId: c.id, userId: v1.id } })).entryId;
+    const other = v1Pick === ea.id ? eb.id : ea.id;
     expect(results.ranking.map((r) => [r.id, r.rank, r.votes])).toEqual([
-      [ea.id, 1, 2],
-      [eb.id, 2, 1],
+      [v1Pick, 1, 2],
+      [other, 2, 1],
     ]);
     expect(((await http().get(`/api/v1/photo-contests/${c.id}`).expect(200)).body as Contest).phase).toBe('RESULTS');
   });
