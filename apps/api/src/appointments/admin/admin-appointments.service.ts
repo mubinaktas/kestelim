@@ -30,7 +30,10 @@ export class AdminAppointmentsService {
     assertUnitAccess(p, unitId);
     const { start, end } = localDayBounds(date);
     const rows = await this.prisma.appointment.findMany({
-      where: { unitId, ...(serviceId ? { serviceId } : {}), slot: { startsAt: { gte: start, lt: end } } },
+      // `slot.service.unitId` is redundant for correctness (appointments.unit_id already scopes) but lets PostgreSQL
+      // start from the unit's own slots of the day (UNIQUE(service_id, starts_at)) instead of every appointment the unit
+      // ever had: ~10 ms → <1 ms on a year of data (docs/SORGU-INCELEMESI.md, K-111).
+      where: { unitId, ...(serviceId ? { serviceId } : {}), slot: { startsAt: { gte: start, lt: end }, service: { unitId } } },
       include: {
         slot: { select: { startsAt: true, endsAt: true } },
         service: { select: { id: true, name: true } },

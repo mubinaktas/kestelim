@@ -113,6 +113,7 @@
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
+| K-111 | 2026-12-18 | Sorgu incelemesi (bir yıllık sentetik veri, EXPLAIN ANALYZE): 5 dizin + günlük liste sorgusu; pg_trgm | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1402,4 +1403,12 @@ CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/sr
   sıfırdan sayılır.
 - **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
 - Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+
+### K-111 — Sık sorguların EXPLAIN incelemesi ve dizinler ✅
+CLAUDE.md §11. Dal `feat/api-faz5-query-indexes`. Ölçümler ve yöntem: `docs/SORGU-INCELEMESI.md`; veri betiği `infra/perf/seed-volume.sql`.
+- **Yaklaşım:** tahmin değil ölçüm. Bir yıllık hacimde sentetik veri, API'nin ürettiği gerçek SQL (`pg_stat_statements`), gerçek parametreli planlar (`auto_explain`). Dizin yalnız ölçülen kazançla ve planda kullanıldığı görülünce eklendi.
+- **Eklenen:** `complaints_title_trgm_idx` (GIN/pg_trgm; gelen kutusu araması 24,7→0,15 ms), `complaints (sla_due_at, id)`, `complaints (created_at)`, kısmi `complaints (resolved_at) WHERE satisfaction_score IS NOT NULL` (yalnız migration; Prisma kısmi dizinleri modellemez ve yok sayar), `appointments (slot_id, status)` (eski `(slot_id)` yerine). Kod: birim günlük listesi slotları birimin hizmetleriyle sınırlar (10→0,76 ms).
+- **`pg_trgm`:** güvenilir eklenti, veritabanı sahibi oluşturur; barındırma seçiminde kontrol edilecek. Alternatif (arama yalnız takip no'ya indirgemek) personelin "başlıkta 'çukur' geçenler" ihtiyacını karşılamazdı.
+- **Dokunulmayan:** aylık randevu raporu (~60 ms; doğru plan, ileride ön toplama), küçük tablolardaki aramalar.
+- **Test:** `src/prisma/query-indexes.int.spec.ts` dizinlerin varlığını ve sorgu biçimlerine hizmet edebildiğini (`enable_seqscan=off`) denetler; günlük liste davranışı mevcut panel testleriyle korunuyor.
 
