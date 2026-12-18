@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Forbidden } from '@/components/shell/States';
+import { Forbidden, PartialDataNotice } from '@/components/shell/States';
 import { StaffActions } from '@/components/staff/StaffActions';
 import { StaffForm } from '@/components/staff/StaffForm';
 import { Banner } from '@/components/ui/Banner';
@@ -19,12 +19,18 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
   const { id } = await params;
   const t = tr.staff;
   // The API has no single-staff GET; the list is small (tens of people).
-  const [res, { units }] = await Promise.all([adminGet<StaffRow[]>('admin/staff'), loadUnits()]);
+  const [res, { units, ok: unitsOk }] = await Promise.all([adminGet<StaffRow[]>('admin/staff'), loadUnits()]);
   if (!res.ok) {
     return (
-      <Banner tone="error" role="alert">
-        {errorMessage(res.error)}
-      </Banner>
+      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+        <Link href="/staff" className="text-sm font-semibold text-primary underline underline-offset-4">
+          {t.form.back}
+        </Link>
+        <h1 className="text-3xl font-semibold text-on-surface">{t.title}</h1>
+        <Banner tone="error" role="alert">
+          {errorMessage(res.error)}
+        </Banner>
+      </div>
     );
   }
   const staff = res.data.find((s) => s.id === id);
@@ -55,6 +61,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
         </p>
       </div>
 
+      <PartialDataNotice show={!unitsOk} />
       <StaffForm mode="edit" roles={assignableRoles(me.role)} units={units} staff={staff} editable={editable} reason={reason} />
 
       {editable ? (

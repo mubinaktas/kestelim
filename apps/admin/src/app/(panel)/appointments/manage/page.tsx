@@ -3,7 +3,7 @@ import { ClosureForm } from '@/components/appointments/manage/ClosureForm';
 import { ClosureList } from '@/components/appointments/manage/ClosureList';
 import { ServiceForm } from '@/components/appointments/manage/ServiceForm';
 import { UnitForm } from '@/components/appointments/manage/UnitForm';
-import { EmptyState, Forbidden } from '@/components/shell/States';
+import { EmptyState, Forbidden, PartialDataNotice } from '@/components/shell/States';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -27,7 +27,7 @@ export default async function ManageAppointmentsPage({ searchParams }: { searchP
   const { units, ok } = await loadUnitDetails();
   const unit = units.find((u) => u.id === one(sp.unit)) ?? units[0] ?? null;
   const admin = canEditUnits(me.role);
-  const [services, { closures, ok: closuresOk }] = await Promise.all([unit ? loadServices(unit.id) : [], unit ? loadClosures(unit.id) : { closures: [], ok: true }]);
+  const [{ services, ok: servicesOk }, { closures, ok: closuresOk }] = await Promise.all([unit ? loadServices(unit.id) : { services: [], ok: true }, unit ? loadClosures(unit.id) : { closures: [], ok: true }]);
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
@@ -44,7 +44,8 @@ export default async function ManageAppointmentsPage({ searchParams }: { searchP
         </Link>
       </div>
 
-      {!ok ? <Banner tone="error">{tr.scope.unitsUnavailable}</Banner> : null}
+      {!ok ? <Banner tone="error" role="alert">{tr.scope.unitsUnavailable}</Banner> : null}
+      <PartialDataNotice show={!servicesOk} />
 
       {unit ? (
         <form method="get" className="flex flex-wrap items-end gap-3">

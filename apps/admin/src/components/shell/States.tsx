@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Banner } from '@/components/ui/Banner';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { tr } from '@/messages/tr';
 
@@ -50,5 +51,18 @@ export function LoadingRows({ rows = 4 }: { rows?: number }) {
         <div key={i} aria-hidden="true" className="h-14 animate-pulse rounded-md bg-surface-container motion-reduce:animate-none" />
       ))}
     </div>
+  );
+}
+
+/**
+ * A supporting list (units, services, categories, templates…) could not be read. The page still works with what it has,
+ * but says so out loud: an empty drop-down after a failed request must not look like "there are none" (CLAUDE.md §9).
+ */
+export function PartialDataNotice({ show }: { show: boolean }) {
+  if (!show) return null;
+  return (
+    <Banner tone="warning" role="alert" title={tr.states.partialTitle}>
+      {tr.states.partialText}
+    </Banner>
   );
 }

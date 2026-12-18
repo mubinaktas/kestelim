@@ -4,6 +4,7 @@ import { ServiceForm } from '@/components/appointments/manage/ServiceForm';
 import { TemplateEditor } from '@/components/appointments/manage/TemplateEditor';
 import { Forbidden } from '@/components/shell/States';
 import { Banner } from '@/components/ui/Banner';
+import { errorMessage } from '@/lib/api/errors';
 import { canManageAppointments } from '@/lib/nav/menu';
 import { todayIstanbul } from '@/lib/pharmacy/shifts';
 import { loadService, unitContext } from '@/lib/server/appointments';
@@ -24,7 +25,7 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
   const t = tr.appointments.manage;
   const { id } = await params;
   const sp = await searchParams;
-  const service = await loadService(id);
+  const { service, error } = await loadService(id);
   const { unitId, units } = await unitContext(service?.unitId ?? one(sp.unit));
   const back = unitId ? `/appointments/manage?unit=${encodeURIComponent(unitId)}` : '/appointments/manage';
   const backLink = (
@@ -37,7 +38,9 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
     return (
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
         <h1 className="text-3xl font-semibold text-on-surface">{t.title}</h1>
-        <Banner tone="error">{t.serviceNotFound}</Banner>
+        <Banner tone="error" role="alert">
+          {error ? errorMessage(error) : t.serviceNotFound}
+        </Banner>
         <div>{backLink}</div>
       </div>
     );

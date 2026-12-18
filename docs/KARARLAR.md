@@ -102,6 +102,8 @@
 | K-141 | 2026-12-17 | Panel randevu ayarları K-109 uçlarına bağlandı: kapanış listesi/kaldırma, tek hizmet okuma, `SERVICE_NAME_TAKEN` | ✅ |
 | K-142 | 2026-12-17 | Panel Faz 4 içerik ekranları: etkinlik, harita noktası, çöp günleri, kesinti, anket; geri alınamaz adımlar onaylı ve metinle açıklı | ✅ |
 | K-079 | 2026-12-17 | Panel ana sayfası: günün özeti (`/admin/dashboard/summary`), ilgilenilecekler, memnuniyet; içerik editörü için hızlı erişim | ✅ |
+| K-148 | 2026-12-18 | Panel erişilebilirlik ve klavye denetimi: tüm ekranlarda otomatik e2e, bulunan 4 sorun düzeltildi | ✅ |
+| K-149 | 2026-12-18 | Panel durum taraması: tüm ekranlarda boş / API hatası / bağlantı kopması / bulunamadı e2e; okunamayan yardımcı liste "yok" gibi görünmez (`PartialDataNotice`) | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
 | K-083 | 2026-12-11 | Etkinlikler API'si | 🟡 |
@@ -1330,3 +1332,16 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
 - Bulunup düzeltilenler: (1) açılır kutu başlıklarında (`summary`) odak halkası yoktu → genel `:focus-visible` kuralına eklendi; (2) tarih/saat alanlarında odak iç parçada kaldığı için halka görünmüyordu → `:focus-within` kuralı; (3) içerik listelerinde kart başlıkları h1'den h3'e atlıyordu → kart başlıkları h2, alt başlıklar h3; (4) yeni personel formunda hata yokken `aria-describedby` var olmayan `units-error`'ı gösteriyordu.
 - Sınır: otomatik denetim renk kontrastını ölçmez (o `src/theme/contrast.test.ts`'te) ve gerçek ekran okuyucu (NVDA/VoiceOver) denemesinin yerini tutmaz; elle denetim belediye pilotunda yapılacak.
 - Yeni ekran dalları (K-143…K-147) birleşince ekranları `PAGES` listesine otomatik girer (menüden okunur); alt sayfaları `EXTRA`'ya eklenmeli.
+
+### K-149 — Panel durum taraması: boş, hata, bağlantı kopması, bulunamadı ✅
+- `e2e/states.e2e.ts` ADMIN olarak menüdeki tüm ekranları + alt ekranları dört durumda gezer: **boş** (veri yok: tek h1, hata kutusu yok, liste ekranları "kayıt yok"u `role=status` ile söyler),
+  **API hatası** (her okuma 500), **bağlantı kopması** (sahte API soketi keser → `API_UNREACHABLE`) ve **bulunamadı** (bilinmeyen personel/şikayet/hizmet kimliği, olmayan sayfa).
+  Hata durumlarında: Türkçe `role=alert` kutusu, başlık ve menü yerinde, hata sayfasına (error.tsx) düşmez, ekranda ham kod (`INTERNAL_ERROR`, `HTTP_500`) görünmez; bağlantı kopması genel hata gibi değil
+  "Sunucuya ulaşılamıyor" diye anlatılır. Sahte API'ye `failGets` (yol deseni + `error`/`drop`) eklendi; oturum uçları etkilenmez.
+- Bulunup düzeltilenler: (1) birim/hizmet/kategori/mahalle/şablon listesi okunamayınca ekranlar **sessizce boş liste** gösteriyordu (personel "hiç yok" sanabilirdi) → yükleyiciler `{ items, ok }`
+  döndürür, ekran `PartialDataNotice` uyarısını gösterir (randevu masası, randevu ayarları, telefonla randevu, şikayet listesi/kaydı, vatandaş adına kayıt, yanıt şablonları, yeni/düzenlenen personel);
+  (2) telefonla randevu, kütüphane salon/kurallar ekranlarında birim yokken ya da okunamazken **h1 yoktu**; telefonla randevu birim listesi okunamayınca "kapsamınızda birim yok" diyordu;
+  (3) hizmet ekranı her hatada "hizmet bulunamadı" diyordu → yalnız 404/400'de, diğerlerinde gerçek hata; (4) personel düzenleme ekranı hata verince başlık ve geri bağlantısı kayboluyordu;
+  (5) "birim listesi alınamadı" kutuları ve şikayet listesindeki "kayıt yok" ekran okuyucuya duyurulmuyordu (`role=alert` / `role=status` eklendi).
+- Yetkisiz durum bu taramada değil: rol × ekran matrisi ayrı dalda (`feat/admin-role-matrix`).
+- Yeni ekran dalları (K-143…K-147) birleşince menüdeki ekranlar taramaya kendiliğinden girer; alt sayfaları `EXTRA`'ya, liste olmayanlar `NOT_A_LIST`'e eklenmeli.

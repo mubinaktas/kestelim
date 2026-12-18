@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { DeskBoard } from '@/components/appointments/DeskBoard';
-import { EmptyState, Forbidden } from '@/components/shell/States';
+import { EmptyState, Forbidden, PartialDataNotice } from '@/components/shell/States';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
@@ -30,7 +30,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
     return (
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
         <h1 className="text-3xl font-semibold text-on-surface">{t.title}</h1>
-        {ok ? <EmptyState>{t.noUnits}</EmptyState> : <Banner tone="error">{tr.scope.unitsUnavailable}</Banner>}
+        {ok ? <EmptyState>{t.noUnits}</EmptyState> : <Banner tone="error" role="alert">{tr.scope.unitsUnavailable}</Banner>}
         {canManageAppointments(me.role) ? (
           <div>
             <Link href="/appointments/manage" className="inline-flex min-h-12 items-center rounded-sm border border-outline bg-surface-lowest px-5 font-semibold text-primary">
@@ -43,7 +43,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   }
 
   const serviceId = one(sp.service);
-  const [services, list] = await Promise.all([
+  const [{ services, ok: servicesOk }, list] = await Promise.all([
     loadServices(unitId),
     adminGet<DeskAppointment[]>(`admin/units/${encodeURIComponent(unitId)}/appointments`, { date: day, serviceId }),
   ]);
@@ -72,6 +72,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
           </Link>
         </div>
       </div>
+      <PartialDataNotice show={!servicesOk} />
 
       <form method="get" className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1.5">

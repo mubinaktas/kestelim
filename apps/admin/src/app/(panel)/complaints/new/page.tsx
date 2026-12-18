@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { OnBehalfForm } from '@/components/complaints/OnBehalfForm';
-import { Forbidden } from '@/components/shell/States';
+import { Forbidden, PartialDataNotice } from '@/components/shell/States';
 import { canAccess } from '@/lib/nav/menu';
 import { loadCategoryDetails, loadNeighborhoods } from '@/lib/server/complaints';
 import { requireMe } from '@/lib/server/me';
@@ -23,8 +23,9 @@ export default async function OnBehalfPage() {
           {tr.complaints.detail.back}
         </Link>
       </div>
+      <PartialDataNotice show={!categories.ok || !neighborhoods.ok} />
       <section className="rounded-lg bg-surface-lowest p-5 shadow-sm">
-        <OnBehalfForm categories={categories} neighborhoods={neighborhoods} />
+        <OnBehalfForm categories={categories.items} neighborhoods={neighborhoods.items} />
       </section>
     </div>
   );

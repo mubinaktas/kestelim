@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { PhoneBookingForm, type Slot } from '@/components/appointments/PhoneBookingForm';
-import { EmptyState, Forbidden } from '@/components/shell/States';
+import { EmptyState, Forbidden, PartialDataNotice } from '@/components/shell/States';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
@@ -22,10 +22,18 @@ export default async function PhoneBookingPage({ searchParams }: { searchParams:
   if (!canAccess(me.role, 'appointments')) return <Forbidden />;
   const t = tr.appointments;
   const sp = await searchParams;
-  const { units, unitId } = await unitContext(one(sp.unit));
-  if (!unitId) return <EmptyState>{t.noUnits}</EmptyState>;
+  const { units, unitId, ok } = await unitContext(one(sp.unit));
+  if (!unitId) {
+    return (
+      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+        <h1 className="text-3xl font-semibold text-on-surface">{t.phone.title}</h1>
+        {ok ? <EmptyState>{t.noUnits}</EmptyState> : <Banner tone="error" role="alert">{tr.scope.unitsUnavailable}</Banner>}
+      </div>
+    );
+  }
 
-  const services = (await loadServices(unitId)).filter((s) => s.active && s.requiresAppointment);
+  const loaded = await loadServices(unitId);
+  const services = loaded.services.filter((s) => s.active && s.requiresAppointment);
   const service = services.find((s) => s.id === one(sp.service)) ?? services[0];
   const today = todayIstanbul();
   const day = /^\d{4}-\d{2}-\d{2}$/.test(one(sp.date)) && one(sp.date) >= today ? one(sp.date) : today;
@@ -42,6 +50,8 @@ export default async function PhoneBookingPage({ searchParams }: { searchParams:
         <h1 className="text-3xl font-semibold text-on-surface">{t.phone.title}</h1>
         <p className="mt-2 text-base text-on-surface-variant">{t.phone.lead}</p>
       </div>
+
+      <PartialDataNotice show={!loaded.ok} />
 
       <form method="get" className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1.5">

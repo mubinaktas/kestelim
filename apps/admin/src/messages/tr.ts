@@ -271,6 +271,8 @@ export const tr = {
     forbiddenTitle: 'Bu sayfa için yetkiniz yok',
     forbiddenText: 'Bu bölüm rolünüze açık değil. Erişim gerekiyorsa birim yöneticinize ya da bilgi işlem birimine başvurun.',
     empty: 'Gösterilecek kayıt yok.',
+    partialTitle: 'Bazı bilgiler alınamadı',
+    partialText: 'Seçenek listelerinden biri şu an okunamadı; boş görünen bir liste gerçekte dolu olabilir. Sayfayı yenileyin; sorun sürerse bilgi işlem birimine haber verin.',
   },
   account: {
     title: 'Hesabım',
