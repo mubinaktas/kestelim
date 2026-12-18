@@ -155,6 +155,7 @@
 | K-160 | 2026-12-18 | Panel memnuniyet eğilimi ekranı (`/reports/satisfaction`): hafta/ay, birim kapsamı, grafik + tablo, 5'ten az puanda "az veri" | ✅ |
 | K-161 | 2026-12-18 | Panelde çöp toplama istisnası yerinde düzenlenir (`PATCH /admin/waste-exceptions/{id}`); silip yeniden ekleme yok | ✅ |
 | K-162 | 2026-12-18 | Panel kütüphane etkinlik ayrıntısı tek okuma ucundan (`GET /admin/library/events/{id}`): 30 günden eski etkinlik açılır, duruma göre kayıt sayıları | ✅ |
+| K-163 | 2026-12-18 | Panel kayıp/bulunan listesinde mahalle süzgeci (API K-118 ile serviste uygulanıyor) | ✅ |
 
 ---
 
@@ -1917,3 +1918,10 @@ API K-117 `GET /admin/library/events/{id}` (dal `feat/api-faz5-library-event-det
 - Kütüphane sekmeleri ve "Etkinliklere dön" bağlantısı etkinliğin **kendi** birimini izler (`?unit=` gerekmez). API 404 (silinmiş ya da başka kütüphanenin) → "Etkinlik bulunamadı"; başka hata → Türkçe hata kutusu, sekmeler yerinde.
 - Yeni "Kayıt sayıları" bölümü: `registrationsByStatus` sabit okuma sırasıyla (Kayıtlı, Geldi, Gelmedi, Bekleme, Sıra gelmedi, Vazgeçti, Etkinlik iptal), **kişi** ve **yer** ayrı sütun (bir kayıt birden çok yer tutar). Geldi/gelmedi varsa "gelme oranı" (gelen yer / gelen + gelmeyen yer); oluşturma ve son değişiklik zamanı. Bu uç kişi bilgisi içermez; katılımcı adları yine `…/registrations`'tan, aynı yetkiyle.
 - "Gelmedi" elle işaretleme ve etkinlik saatini değiştirme yok (API K-117 kapsamı dışında bıraktı).
+
+### K-163 — Panel: kayıp/bulunan listesinde mahalle süzgeci ✅
+API K-118 (dal `feat/api-faz5-lost-found-hood-filter`): `GET /admin/lost-found?neighborhoodId=` önceden doğrulanıp yok sayılıyordu, artık uygulanıyor. Panel dalı `feat/admin-lost-found-hood-filter` (`feat/admin-a11y-audit` üstüne `feat/admin-lost-found` birleştirildi). K-143'te süzgeç bu yüzden konmamıştı.
+- `/content/lost-found` formuna "Mahalle" seçici (`admin/neighborhoods` listesinden); adres çubuğunda `hood=`, sekme ve sayfa bağlantıları süzgeci korur. Açıkken "{mahalle} süzgeci açık: N ilan." satırı ve "Süzgeci kaldır" bağlantısı (`role=status`).
+- İpucu: süzgeç yalnız mahalle seçilerek verilen ilanları gösterir; mahallesiz ilan (yalnız yer metni olan) bu süzgeçte görünmez — API'nin eşitlik süzgeci bu, panel bunu metinle söyler.
+- Mahalle listesi alınamazsa seçici gizlenir, uyarı çıkar; liste ve diğer süzgeçler çalışır (yanlış süzgeç sessizce uygulanmaz).
+- Sahte API (`e2e/fake-lost-found.ts`) artık süzgeci API gibi uygular.

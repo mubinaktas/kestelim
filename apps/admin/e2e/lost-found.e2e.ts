@@ -22,11 +22,13 @@ describe('lost & found moderation', { concurrency: false }, () => {
   before(async () => {
     api = await startFakeApi({ role: 'CONTENT_EDITOR', totpSecret: TEST_SECRET, totpEnabled: true, mustChangePassword: false });
     api.lostFound.posts.push(
-      lostFoundPost({ id: 'lf-1', title: '[ÖRNEK] Siyah cüzdan', moderationReasons: ['PERSONAL_DATA'], contactPhone: '+905320000012' }),
-      lostFoundPost({ id: 'lf-2', title: '[ÖRNEK] Gri kedi', kind: 'FOUND', category: 'PET', moderationReasons: ['PROFANITY'] }),
+      lostFoundPost({ id: 'lf-1', title: '[ÖRNEK] Siyah cüzdan', moderationReasons: ['PERSONAL_DATA'], contactPhone: '+905320000012', neighborhoodId: 'nh-1', neighborhoodName: '[ÖRNEK] Merkez Mahallesi' }),
+      lostFoundPost({ id: 'lf-2', title: '[ÖRNEK] Gri kedi', kind: 'FOUND', category: 'PET', moderationReasons: ['PROFANITY'], neighborhoodId: 'nh-2', neighborhoodName: '[ÖRNEK] Vakıf Mahallesi' }),
       lostFoundPost({ id: 'lf-3', title: '[ÖRNEK] Anahtarlık', category: 'KEYS', status: 'PUBLISHED', publishedAt: new Date().toISOString(), openReportCount: 2, reports: [{ reason: 'SCAM', note: '[ÖRNEK] para istiyor', createdAt: new Date().toISOString(), reviewedAt: null }, { reason: 'SPAM', note: null, createdAt: new Date().toISOString(), reviewedAt: null }] }),
       lostFoundPost({ id: 'lf-4', title: '[ÖRNEK] Mavi çanta', category: 'BAG', status: 'PUBLISHED', publishedAt: new Date().toISOString() }),
     );
+    const hood = (id: string, name: string) => ({ id, name, muhtarName: null, muhtarPhone: null, muhtarAddress: null, lat: null, lng: null, source: '[ÖRNEK]', sourceCheckedAt: '2026-12-01T00:00:00.000Z' });
+    api.content.neighborhoods.push(hood('nh-1', '[ÖRNEK] Merkez Mahallesi'), hood('nh-2', '[ÖRNEK] Vakıf Mahallesi'));
     panel = await startPanel(api.url);
     browser = await chromium.launch();
     page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -61,6 +63,31 @@ describe('lost & found moderation', { concurrency: false }, () => {
     await open('?view=queue&kind=FOUND');
     await card('[ÖRNEK] Gri kedi').waitFor();
     assert.equal(await card('[ÖRNEK] Siyah cüzdan').count(), 0);
+  });
+
+  test('neighbourhood filter goes to the API and stays on tab links; it can be cleared (K-118/K-163)', async () => {
+    await open('?view=queue');
+    await page.locator('#hood').selectOption('nh-1');
+    await page.getByRole('button', { name: 'Göster', exact: true }).click();
+    await page.waitForURL(/hood=nh-1/);
+    await page.getByText('[ÖRNEK] Merkez Mahallesi süzgeci açık: 1 ilan.').waitFor();
+    await card('[ÖRNEK] Siyah cüzdan').waitFor();
+    assert.equal(await card('[ÖRNEK] Gri kedi').count(), 0, 'the other neighbourhood is filtered out');
+    assert.equal(await page.locator('#hood').inputValue(), 'nh-1');
+    const published = await page.getByRole('navigation', { name: 'İlan listeleri' }).getByRole('link', { name: 'Yayında' }).getAttribute('href');
+    assert.match(published ?? '', /hood=nh-1/, 'switching tabs keeps the filter');
+    await page.getByRole('link', { name: 'Süzgeci kaldır' }).click();
+    await card('[ÖRNEK] Gri kedi').waitFor();
+    assert.ok(!page.url().includes('hood='));
+  });
+
+  test('if the neighbourhood list fails the page still works without that filter', async () => {
+    api.content.failNeighborhoods = true;
+    await open('?view=queue');
+    await page.getByText('Mahalle listesi alınamadı').waitFor();
+    assert.equal(await page.locator('#hood').count(), 0);
+    await card('[ÖRNEK] Siyah cüzdan').waitFor();
+    api.content.failNeighborhoods = false;
   });
 
   test('approve publishes the post', async () => {

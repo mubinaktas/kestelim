@@ -83,5 +83,5 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/content/waste` | aynı | Çöp toplama: mahalle bazlı haftalık gün (ekle / düzenle / sil) + tek günlük iptal/taşıma (ekle / düzenle / sil) (K-085, K-142, K-147, K-161) |
 | `/content/outages` | aynı | Kesinti: planlı/sürüyor/giderildi, mahalleye bildirim iste / gönderilmeden geri çek (K-086, K-142) |
 | `/content/surveys` | aynı | Anket: taslak → yayınla → kapat, yayından sonra yalnız başlık/açıklama/bitiş/sonuç görünürlüğü; sonuçlar yazıyla (K-087, K-142) |
-| `/content/lost-found` | aynı | Kayıp/bulunan ilanları: onay kuyruğu, vatandaş bildirimleri, onay / ret (neden ilan sahibine) / kaldır / bildirimleri kapat; telefon maskeli (K-088, K-126, K-143) |
+| `/content/lost-found` | aynı | Kayıp/bulunan ilanları: onay kuyruğu, vatandaş bildirimleri, onay / ret (neden ilan sahibine) / kaldır / bildirimleri kapat; tür/kategori/mahalle süzgeci; telefon maskeli (K-088, K-118, K-126, K-143, K-163) |
 

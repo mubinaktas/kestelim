@@ -7,6 +7,7 @@ import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { errorMessage } from '@/lib/api/errors';
 import { LOST_FOUND_CATEGORIES, LOST_FOUND_VIEWS, parseView, viewQuery, type LostFoundList } from '@/lib/content/lost-found';
+import type { NeighborhoodOption } from '@/lib/content/types';
 import { canAccess } from '@/lib/nav/menu';
 import { adminGet, requireMe } from '@/lib/server/me';
 import { tr } from '@/messages/tr';
@@ -16,7 +17,7 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v.tri
 const LIMIT = 20;
 const KINDS = ['LOST', 'FOUND'];
 
-/** Lost & found moderation (K-088, K-126; panel K-143): CONTENT_EDITOR, ADMIN, SUPER_ADMIN. */
+/** Lost & found moderation (K-088, K-126; panel K-143) with the neighbourhood filter (API K-118, panel K-163): CONTENT_EDITOR, ADMIN, SUPER_ADMIN. */
 export default async function LostFoundPage({ searchParams }: { searchParams: Promise<Search> }) {
   const me = await requireMe();
   if (!canAccess(me.role, 'lostFound')) return <Forbidden />;
@@ -25,10 +26,16 @@ export default async function LostFoundPage({ searchParams }: { searchParams: Pr
   const view = parseView(one(sp.view));
   const kind = KINDS.includes(one(sp.kind)) ? one(sp.kind) : '';
   const category = (LOST_FOUND_CATEGORIES as readonly string[]).includes(one(sp.category)) ? one(sp.category) : '';
+  const hood = /^[\w-]{1,64}$/.test(one(sp.hood)) ? one(sp.hood) : '';
   const offset = Math.max(0, Number.parseInt(one(sp.offset), 10) || 0);
   const page = Math.floor(offset / LIMIT) + 1;
-  const list = await adminGet<LostFoundList>('admin/lost-found', { ...viewQuery(view), ...(kind ? { kind } : {}), ...(category ? { category } : {}), page, limit: LIMIT });
-  const href = (o: number, v: string = view) => `/content/lost-found?${new URLSearchParams({ view: v, ...(kind ? { kind } : {}), ...(category ? { category } : {}), ...(o ? { offset: String(o) } : {}) })}`;
+  const [list, hoods] = await Promise.all([
+    adminGet<LostFoundList>('admin/lost-found', { ...viewQuery(view), ...(kind ? { kind } : {}), ...(category ? { category } : {}), ...(hood ? { neighborhoodId: hood } : {}), page, limit: LIMIT }),
+    adminGet<NeighborhoodOption[]>('admin/neighborhoods'),
+  ]);
+  const neighborhoods = hoods.ok ? hoods.data.map((n) => ({ id: n.id, name: n.name })) : [];
+  const hoodName = neighborhoods.find((n) => n.id === hood)?.name;
+  const href = (o: number, v: string = view) => `/content/lost-found?${new URLSearchParams({ view: v, ...(kind ? { kind } : {}), ...(category ? { category } : {}), ...(hood ? { hood } : {}), ...(o ? { offset: String(o) } : {}) })}`;
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <div>
@@ -68,10 +75,29 @@ export default async function LostFoundPage({ searchParams }: { searchParams: Pr
             </option>
           ))}
         </SelectField>
+        {neighborhoods.length ? (
+          <SelectField id="hood" name="hood" label={t.hood} hint={t.hoodHint} defaultValue={hood}>
+            <option value="">{t.all}</option>
+            {neighborhoods.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.name}
+              </option>
+            ))}
+          </SelectField>
+        ) : null}
         <Button type="submit" variant="secondary">
           {t.show}
         </Button>
       </form>
+      {!hoods.ok ? <Banner tone="warning">{t.hoodsUnavailable}</Banner> : null}
+      {hood && list.ok ? (
+        <p className="text-base text-on-surface" role="status">
+          {t.hoodActive.replace('{hood}', hoodName ?? t.hoodUnknown).replace('{count}', String(list.data.total))}{' '}
+          <Link href={`/content/lost-found?${new URLSearchParams({ view, ...(kind ? { kind } : {}), ...(category ? { category } : {}) })}`} className="font-semibold text-primary underline">
+            {t.hoodClear}
+          </Link>
+        </p>
+      ) : null}
       {list.ok ? (
         <>
           <LostFoundModeration posts={list.data.items} view={view} />

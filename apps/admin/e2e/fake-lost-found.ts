@@ -39,9 +39,10 @@ export function lostFoundPost(over: Partial<Row> & { id: string }): Row {
 export function handleLostFound(s: LostFoundState, c: Ctx): boolean {
   const { method, path, body, send, fail, query: q } = c;
   if (path === 'admin/lost-found' && method === 'GET') {
+    // neighborhoodId is applied like the API since K-118 (before it was accepted and ignored).
     const status = q.get('status');
     const reported = q.get('reported');
-    let rows = s.posts.filter((p) => (!status || p.status === status) && (!q.get('kind') || p.kind === q.get('kind')) && (!q.get('category') || p.category === q.get('category')) && (reported !== 'true' || p.openReportCount > 0));
+    let rows = s.posts.filter((p) => (!status || p.status === status) && (!q.get('kind') || p.kind === q.get('kind')) && (!q.get('category') || p.category === q.get('category')) && (!q.get('neighborhoodId') || p.neighborhoodId === q.get('neighborhoodId')) && (reported !== 'true' || p.openReportCount > 0));
     if (reported === 'true') rows = [...rows].sort((a, b) => b.openReportCount - a.openReportCount);
     const page = Number(q.get('page') ?? 1);
     const limit = Number(q.get('limit') ?? 20);
