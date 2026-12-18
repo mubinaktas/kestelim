@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { EmptyState } from '@/components/shell/States';
 import { Button } from '@/components/ui/Button';
 import { ConfirmAction } from '@/components/ui/ConfirmAction';
@@ -13,13 +14,15 @@ import { cardClass, Disclosure, SelectField, SourceFields, Status, text, useActi
 const t = tr.content.waste;
 const c = tr.content.common;
 
-function ScheduleForm({ neighborhoods, hoodId }: { neighborhoods: NeighborhoodOption[]; hoodId: string }) {
+/** Add a collection day, or edit one (`PATCH /admin/waste-schedules/{id}`, K-147) when `schedule` is given. */
+function ScheduleForm({ neighborhoods, hoodId, schedule, onDone }: { neighborhoods: NeighborhoodOption[]; hoodId: string; schedule?: WasteSchedule; onDone?: () => void }) {
   const a = useAction();
+  const idp = schedule ? `ws-ed-${schedule.id}` : 'ws';
   return (
     <form
       noValidate
       className="flex flex-col gap-4"
-      aria-label={t.addSchedule}
+      aria-label={schedule ? t.editSchedule : t.addSchedule}
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -35,12 +38,16 @@ function ScheduleForm({ neighborhoods, hoodId }: { neighborhoods: NeighborhoodOp
         const src = checkSource(source, sourceCheckedOn);
         if (src) return a.fail(c.problems[src]);
         const body = { neighborhoodId, type: text(d, 'type'), weekday: Number(text(d, 'weekday')), timeNote: text(d, 'timeNote') || null, note: text(d, 'note') || null, activeFrom, activeTo: activeTo || null, source, sourceCheckedOn };
-        if (await a.run(() => bff('/bff/api/admin/waste-schedules', { body }), { message: c.saved })) form.reset();
+        const ok = await a.run(() => (schedule ? bff(`/bff/api/admin/waste-schedules/${schedule.id}`, { method: 'PATCH', body }) : bff('/bff/api/admin/waste-schedules', { body })), { message: c.saved });
+        if (ok) {
+          if (!schedule) form.reset();
+          onDone?.();
+        }
       }}
     >
       <Status a={a} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField id="ws-hood" name="neighborhoodId" label={t.hood} defaultValue={hoodId}>
+        <SelectField id={`${idp}-hood`} name="neighborhoodId" label={t.hood} defaultValue={schedule?.neighborhood.id ?? hoodId}>
           <option value="">—</option>
           {neighborhoods.map((n) => (
             <option key={n.id} value={n.id}>
@@ -48,30 +55,36 @@ function ScheduleForm({ neighborhoods, hoodId }: { neighborhoods: NeighborhoodOp
             </option>
           ))}
         </SelectField>
-        <SelectField id="ws-type" name="type" label={t.type} defaultValue="HOUSEHOLD">
+        <SelectField id={`${idp}-type`} name="type" label={t.type} defaultValue={schedule?.type ?? 'HOUSEHOLD'}>
           {Object.entries(t.types).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
             </option>
           ))}
         </SelectField>
-        <SelectField id="ws-day" name="weekday" label={t.weekday} defaultValue="0">
+        <SelectField id={`${idp}-day`} name="weekday" label={t.weekday} defaultValue={String(schedule?.weekday ?? 0)}>
           {WEEKDAYS.map((w, i) => (
             <option key={w} value={i}>
               {w}
             </option>
           ))}
         </SelectField>
-        <TextField id="ws-time" name="timeNote" label={t.timeNote} hint={t.timeNoteHint} maxLength={200} />
-        <TextField id="ws-from" name="activeFrom" type="date" label={t.activeFrom} />
-        <TextField id="ws-to" name="activeTo" type="date" label={t.activeTo} />
+        <TextField id={`${idp}-time`} name="timeNote" label={t.timeNote} hint={t.timeNoteHint} maxLength={200} defaultValue={schedule?.timeNote ?? ''} />
+        <TextField id={`${idp}-from`} name="activeFrom" type="date" label={t.activeFrom} defaultValue={schedule?.activeFrom ?? ''} />
+        <TextField id={`${idp}-to`} name="activeTo" type="date" label={t.activeTo} defaultValue={schedule?.activeTo ?? ''} />
       </div>
-      <TextField id="ws-note" name="note" label={t.note} maxLength={500} />
-      <SourceFields idp="ws" />
-      <div>
+      <TextField id={`${idp}-note`} name="note" label={t.note} maxLength={500} defaultValue={schedule?.note ?? ''} />
+      <SourceFields idp={idp} source={schedule?.source} checkedAt={schedule?.sourceCheckedOn} />
+      {schedule ? <p className="text-sm text-on-surface-variant">{t.editSourceHint}</p> : null}
+      <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={a.busy} aria-busy={a.busy}>
-          {t.saveSchedule}
+          {schedule ? t.saveScheduleEdit : t.saveSchedule}
         </Button>
+        {schedule && onDone ? (
+          <Button variant="secondary" onClick={onDone}>
+            {c.cancel}
+          </Button>
+        ) : null}
       </div>
     </form>
   );
@@ -148,6 +161,7 @@ function Remove({ label, question, path }: { label: string; question: string; pa
 }
 
 export function WasteManager({ schedules, exceptions, neighborhoods, hoodId }: { schedules: WasteSchedule[]; exceptions: WasteException[]; neighborhoods: NeighborhoodOption[]; hoodId: string }) {
+  const [editing, setEditing] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-8">
       <section aria-labelledby="waste-schedules" className="flex flex-col gap-4">
@@ -164,8 +178,16 @@ export function WasteManager({ schedules, exceptions, neighborhoods, hoodId }: {
                     <p className="text-sm text-on-surface">{[s.timeNote, s.note, `${dayLabel(s.activeFrom)} → ${s.activeTo ? dayLabel(s.activeTo) : '∞'}`].filter(Boolean).join(' · ')}</p>
                     <p className="text-sm text-on-surface-variant">{c.checkedLine.replace('{source}', s.source).replace('{date}', dayLabel(s.sourceCheckedOn))}</p>
                   </div>
-                  <Remove label={t.deleteSchedule} question={t.deleteScheduleConfirm} path={`/bff/api/admin/waste-schedules/${s.id}`} />
+                  {editing === s.id ? null : (
+                    <div className="flex flex-wrap items-start gap-2">
+                      <Button variant="secondary" onClick={() => setEditing(s.id)} aria-label={`${c.edit}: ${s.neighborhood.name}, ${t.types[s.type] ?? s.type}, ${WEEKDAYS[s.weekday] ?? ''}`}>
+                        {c.edit}
+                      </Button>
+                      <Remove label={t.deleteSchedule} question={t.deleteScheduleConfirm} path={`/bff/api/admin/waste-schedules/${s.id}`} />
+                    </div>
+                  )}
                 </div>
+                {editing === s.id ? <ScheduleForm neighborhoods={neighborhoods} hoodId={hoodId} schedule={s} onDone={() => setEditing(null)} /> : null}
               </li>
             ))}
           </ul>
@@ -181,6 +203,7 @@ export function WasteManager({ schedules, exceptions, neighborhoods, hoodId }: {
         <h2 id="waste-exceptions" className="text-2xl font-semibold text-on-surface">
           {t.exceptionsTitle}
         </h2>
+        <p className="text-sm text-on-surface-variant">{t.exceptionEditHint}</p>
         {exceptions.length ? (
           <ul className="flex flex-col gap-3">
             {exceptions.map((x) => (

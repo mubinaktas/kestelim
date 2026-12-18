@@ -105,6 +105,50 @@ describe('content management', { concurrency: false }, () => {
       assert.equal(api.content.markets[0].exceptions.length, 0);
     });
 
+    test('weekly rule can be edited in place (K-147); a clash with another rule shows the conflict', async () => {
+      const card = page.getByRole('listitem').filter({ hasText: '[ÖRNEK] Salı Pazarı' }).first();
+      const ruleId = api.content.markets[0].schedule[0].id;
+      await card.getByRole('button', { name: 'Düzenle: Salı 08:00–18:00' }).click();
+      const form = card.getByRole('form', { name: 'Haftalık kuralı düzenle' });
+      await form.getByLabel('Kapanış', { exact: true }).fill('07:00');
+      await form.getByRole('button', { name: 'Kuralı kaydet' }).click();
+      await form.getByText('Kapanış saati açılıştan sonra olmalı.').waitFor();
+      await form.getByLabel('Kapanış', { exact: true }).fill('13:00');
+      await form.getByLabel('Gün', { exact: true }).selectOption('3');
+      await form.getByLabel('Bitiş tarihi').fill('2026-12-31');
+      await form.getByRole('button', { name: 'Kuralı kaydet' }).click();
+      await card.getByText('Perşembe 08:00–13:00').waitFor();
+      const rule = api.content.markets[0].schedule.find((r: { id: string }) => r.id === ruleId);
+      assert.equal(rule.weekday, 3);
+      assert.equal(rule.closesAt, '13:00');
+      assert.equal(rule.activeTo, '2026-12-31');
+      assert.equal(api.audit[0]!.action, 'MARKET_SCHEDULE_UPDATED');
+    });
+
+    test('day exception can be edited: a cancellation becomes a time change (K-147)', async () => {
+      const card = page.getByRole('listitem').filter({ hasText: '[ÖRNEK] Salı Pazarı' }).first();
+      // The "Değişiklik ekle" box is still open from the previous test.
+      await card.getByLabel('Tarih', { exact: true }).fill('2026-12-22');
+      await card.getByLabel('Tür').selectOption('CANCELLED');
+      await card.getByLabel('Vatandaşa gösterilecek açıklama').fill('[ÖRNEK] Bayram nedeniyle kurulmayacak.');
+      await card.getByRole('button', { name: 'Değişikliği ekle' }).click();
+      await card.getByText('22.12.2026').first().waitFor();
+      await card.getByRole('button', { name: 'Düzenle: 22.12.2026' }).click();
+      const form = card.getByRole('form', { name: 'Günlük değişikliği düzenle' });
+      await form.getByLabel('Tür').selectOption('TIME_CHANGED');
+      await form.getByLabel('Vatandaşa gösterilecek açıklama').fill('[ÖRNEK] Yarım gün kurulacak.');
+      await form.getByRole('button', { name: 'Değişikliği kaydet' }).click();
+      await form.getByText('Yeni açılış', { exact: false }).first().waitFor();
+      await form.getByLabel('Yeni açılış').fill('08:00');
+      await form.getByLabel('Yeni kapanış').fill('12:00');
+      await form.getByRole('button', { name: 'Değişikliği kaydet' }).click();
+      await card.getByText('[ÖRNEK] Yarım gün kurulacak.').waitFor();
+      const ex = api.content.markets[0].exceptions.find((x: { date: string }) => x.date === '2026-12-22');
+      assert.equal(ex.type, 'TIME_CHANGED');
+      assert.equal(ex.newClosesAt, '12:00');
+      assert.equal(api.audit[0]!.action, 'MARKET_EXCEPTION_UPDATED');
+    });
+
     test('hiding a market asks first', async () => {
       const card = page.getByRole('listitem').filter({ hasText: '[ÖRNEK] Salı Pazarı' }).first();
       await card.getByRole('button', { name: 'Listeden kaldır' }).click();

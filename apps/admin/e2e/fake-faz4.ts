@@ -127,6 +127,16 @@ export function handleFaz4(s: Faz4State, hoods: Row[], c: Ctx): boolean {
       return send(201, row), true;
     }
   }
+  if ((m = /^admin\/waste-schedules\/([^/]+)$/.exec(path)) && method === 'PATCH') {
+    const row = s.wasteSchedules.find((w) => w.id === m![1]);
+    if (!row) return fail(404, 'NOT_FOUND'), true;
+    if (badSource({ ...row, ...body }) || (body.neighborhoodId && !hood(body.neighborhoodId))) return fail(400, 'VALIDATION_FAILED'), true;
+    const { neighborhoodId, ...rest } = body;
+    Object.assign(row, rest);
+    if (neighborhoodId) row.neighborhood = hood(neighborhoodId);
+    c.audit('WASTE_SCHEDULE_UPDATED', 'waste_schedule', row.id, body);
+    return send(200, row), true;
+  }
   if ((m = /^admin\/waste-schedules\/([^/]+)$/.exec(path)) && method === 'DELETE') {
     const row = s.wasteSchedules.find((w) => w.id === m![1]);
     if (!row) return fail(404, 'NOT_FOUND'), true;
