@@ -223,6 +223,43 @@ describeDb('Library reservations on real PostgreSQL', () => {
     const p = await citizen();
     expect(await code(lib.reserve(p, { unitId, date: tomorrow(), startMinute: 1260, endMinute: 1380, idempotencyKey: randomUUID() }))).toBe('LIBRARY_WINDOW_INVALID');
   });
+  it('panel: rules can be read back, invalid hours refused; desks listed, duplicates 409; another library’s desk is 404 (K-129)', async () => {
+    const desk = await librarian(unitId);
+    const other = await librarian(otherUnitId);
+    const rules = (await http().get(`/api/v1/admin/library/units/${unitId}/rules`).set(desk).expect(200)).body as { openMinute: number; closeMinute: number };
+    expect(rules.closeMinute).toBeGreaterThan(rules.openMinute);
+    await http().get(`/api/v1/admin/library/units/${unitId}/rules`).set(other).expect(403);
+
+    const base = {
+      openMinute: 540, closeMinute: 1320, slotGranularityMin: 30, maxBlockMinutes: 120, maxMinutesPerDay: 240, bookAheadDays: 1,
+      checkinEarlyMinutes: 5, checkinGraceMinutes: 15, noShowLimit: 3, noShowWindowDays: 30, noShowBlockDays: 7, examPeriods: [],
+    };
+    expect((await http().put(`/api/v1/admin/library/units/${unitId}/rules`).set(desk).send({ ...base, openMinute: 1320 }).expect(400)).body).toMatchObject({ code: 'INVALID_TEMPLATE' });
+    expect((await http().put(`/api/v1/admin/library/units/${unitId}/rules`).set(desk).send({ ...base, maxBlockMinutes: 15, slotGranularityMin: 30 }).expect(400)).body).toMatchObject({ code: 'INVALID_TEMPLATE' });
+
+    const list = (await http().get(`/api/v1/admin/library/units/${unitId}/resources`).set(desk).expect(200)).body as { id: string; unitId: string; name: string }[];
+    expect(list.length).toBeGreaterThanOrEqual(10);
+    expect(list.every((r) => r.unitId === unitId)).toBe(true); // never the other library's desks
+    await http().get(`/api/v1/admin/library/units/${unitId}/resources`).set(other).expect(403);
+
+    // Bulk add is all-or-nothing: one duplicate name refuses the whole batch.
+    const before = await db.prisma.libraryResource.count({ where: { unitId } });
+    await http().post(`/api/v1/admin/library/units/${unitId}/resources`).set(desk).send({ resources: [{ type: 'DESK', name: 'Masa 99' }, { type: 'DESK', name: 'Masa 1' }] }).expect(409);
+    expect(await db.prisma.libraryResource.count({ where: { unitId } })).toBe(before);
+
+    // IDOR: a librarian of the other library cannot edit this library's desk (it simply does not exist for them).
+    const target = list.find((r) => r.name === 'Masa 10')!;
+    await http().patch(`/api/v1/admin/library/resources/${target.id}`).set(other).send({ active: false }).expect(404);
+    await http().patch('/api/v1/admin/library/resources/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b').set(desk).send({ active: false }).expect(404);
+    expect((await db.prisma.libraryResource.findUniqueOrThrow({ where: { id: target.id } })).active).toBe(true);
+
+    const renamed = await http().patch(`/api/v1/admin/library/resources/${target.id}`).set(desk).send({ name: 'Masa 10 (pencere)', features: ['WINDOW'] }).expect(200);
+    expect(renamed.body).toMatchObject({ name: 'Masa 10 (pencere)', features: ['WINDOW'] });
+    // Renaming onto an existing desk name is a conflict, not a server error.
+    await http().patch(`/api/v1/admin/library/resources/${target.id}`).set(desk).send({ name: 'Masa 2' }).expect(409);
+    expect(await db.prisma.auditLog.count({ where: { action: 'LIBRARY_RESOURCE_UPDATED', entityId: target.id } })).toBe(1);
+  });
+
   it('publishes the booking rules without login, with today’s exam-period limits (K-108)', async () => {
     const res = await http().get(`/api/v1/library/units/${unitId}/rules`).expect(200);
     expect(res.headers['cache-control']).toBe('public, max-age=300');

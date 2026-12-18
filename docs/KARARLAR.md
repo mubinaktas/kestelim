@@ -125,6 +125,7 @@
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
 | K-127 | 2026-12-18 | Yarışma fotoğrafını galeriye alma: ayrı isteğe bağlı galeri izni, sonuçtan sonra tek adım, hesap silinince galeriden kalkar | 🟡 |
 | K-128 | 2026-12-18 | KVKK taslakları (saklama/imha, envanter, kapsamlı aydınlatma 2.0) koddaki gerçek duruma göre; RUNBOOK olay süreci ve ihlal (72 saat) | 🟡 |
+| K-129 | 2026-12-18 | Kapsam raporundan test boşlukları: personel sıfırlama/kilit, kütüphane paneli IDOR, birim/hizmet düzenleme, slot üretim işi; iki hata düzeltildi | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 | K-130 | 2026-12-17 | Mobil harita/önemli yerler: liste + ayrıntı, süzgeç ve "en yakın" telefonda, harita için platform uygulaması | 🟡 |
 | K-131 | 2026-12-17 | Mobil "Mahallem" + çöp toplama günleri: mahalle telefonda (ilk seferde profilden), 14 gün, mahalle başına çevrimdışı kopya | 🟡 |
@@ -1746,3 +1747,10 @@ CLAUDE.md §10.1, §11, §13 Faz 5. Dal `feat/api-faz5-kvkk-runbook`. Belgeler: 
 - **"Seçilen kişiler" (USERS) kitlesi sunulmadı:** API'de var (yalnız yönetici) ama panelde vatandaş arama ucu yok; hesap kimliklerini elle yazmak hataya açık. Gerekirse vatandaş arama ucu + seçici ayrı dilim.
 - Rapor alanları API'nin `report` nesnesi: kitledeki kişi, kapatan, cihazsız, hedeflenen cihaz, iletildi, geçersiz cihaz, 500'lük parça, deneme, son hata. Gönderim başlamadan "rapor gönderim başlayınca dolar" yazar.
 - API'de eksik (uydurulmadı): kampanyayı oluşturanın adı dönmüyor (yalnız `createdById`), mahalle adları dönmüyor (sayı gösteriliyor).
+### K-129 — Kapsam raporuna göre test boşlukları ✅
+CLAUDE.md §0.5, §14. Dal `feat/api-faz5-test-gaps`. Ölçüm: `npx jest --coverage` (gerçek PostgreSQL ile, `TEST_DATABASE_URL`). Başlangıç: satır %95,6, dal %81,7, fonksiyon %90,0 (generated hariç). Hedef sayı değil, **kritik modüllerdeki test edilmemiş yollar**: yetki, oturum, birim kapsamı, zamanlanmış işler.
+- **Eklenen testler:** personel parola sıfırlama (eski parola geçersiz, yeni bir kez, oturumlar biter, kilit kalkar, parola denetim kaydına yazılmaz), kilit açma (423 → 200; ADMIN, ADMIN'in kilidini açamaz), birim ataması (oturum iptal etmez, bilinmeyen birim 404, ADMIN ADMIN atayamaz), denetim kaydı süzgeçleri; kütüphane kuralları okuma/doğrulama, masa listesinin birim kapsamı, toplu masa ekleme "hepsi ya da hiçbiri", **başka kütüphanenin masasını düzenleme 404 (IDOR)**; birim düzenleme (yalnız yönetici, kaynak tarihi), başka birimin hizmeti/şablonu/slot üretimi 404, hizmet kural ve ad çakışması; **gece slot üretim işi** (yalnız aktif + randevulu hizmetler ve aktif birimler, ufuk, hizmete ve birime özel kapanışlar, ikinci çalıştırmada çift kayıt yok).
+- **Bulunan hatalar:** (1) masa adını aynı kütüphanedeki başka masanın adına değiştirmek **500** veriyordu (UNIQUE ihlali yakalanmıyordu) → 409 `UNIT_NAME_TAKEN` (toplu eklemeyle aynı kod; mesaj genel "Bu adla bir kayıt zaten var"). (2) Randevu ve şikayet dışa aktarma uçları (`@Res()`) dosyayı **denetim kaydı yazılmadan önce** gönderiyordu; yük altında test sayımı yarışa giriyordu, süreç o anda çökse dışa aktarma kayıtsız kalırdı. Artık dosya `StreamableFile` olarak döndürülüyor (`common/download.ts`), yanıt denetim kaydından sonra çıkıyor. Sözleşme (OpenAPI) değişmedi.
+- **Kararsız test:** fotoğraf yarışması sıralama testi eşzamanlı oy yarışının sonucunu sabit sanıyordu (K-127 dalındaki düzeltme buraya da alındı).
+- **Bilinçli olarak eklenmeyen:** log-only bildirici sınıfları, DTO dalları (class-validator dekoratörleri) — davranış değil.
+

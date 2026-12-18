@@ -255,6 +255,30 @@ describeDb('Panel appointment endpoints on real PostgreSQL (scope, desk work, cl
     expect((clash.body as { code: string }).code).toBe('SERVICE_NAME_TAKEN');
   });
 
+  it('editing units and services: admins edit units (source date stamped), managers only their own services (K-129)', async () => {
+    const admin = await staff('ADMIN');
+    const managerA = await staff('UNIT_MANAGER', [unitA]);
+
+    // Units: admins only; a manager is stopped even for their own unit; unknown unit 404; name clash 409.
+    await http().patch(`/api/v1/admin/units/${unitA}`).set(managerA).send({ phone: '0224 000 00 00' }).expect(403);
+    const edited = await http().patch(`/api/v1/admin/units/${unitA}`).set(admin).send({ source: 'kestel.bel.tr (telefonla doğrulandı)' }).expect(200);
+    expect((edited.body as { sourceCheckedAt: string | null }).sourceCheckedAt).toBeTruthy();
+    await http().patch('/api/v1/admin/units/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b').set(admin).send({ source: 'x' }).expect(404);
+    expect((await http().patch(`/api/v1/admin/units/${unitA}`).set(admin).send({ name: '[ÖRNEK] Birim B' }).expect(409)).body).toMatchObject({ code: 'UNIT_NAME_TAKEN' });
+
+    // Services: another unit's service does not exist for this manager — edit, templates and generation alike.
+    await http().patch(`/api/v1/admin/services/${serviceB}`).set(managerA).send({ durationMinutes: 30 }).expect(404);
+    await http().put(`/api/v1/admin/services/${serviceB}/templates`).set(managerA).send({ templates: [] }).expect(404);
+    await http().post(`/api/v1/admin/services/${serviceB}/slots/generate`).set(managerA).send({ days: 7 }).expect(404);
+    expect((await db.prisma.service.findUniqueOrThrow({ where: { id: serviceB } })).durationMinutes).toBe(20);
+
+    const extra = (await http().post(`/api/v1/admin/units/${unitA}/services`).set(managerA).send({ name: '[ÖRNEK] Düzenlenecek', durationMinutes: 15 }).expect(201)).body as { id: string };
+    const saved = await http().patch(`/api/v1/admin/services/${extra.id}`).set(managerA).send({ durationMinutes: 25, bookingRules: { maxPerDay: 2 } }).expect(200);
+    expect(saved.body).toMatchObject({ durationMinutes: 25, bookingRules: { maxPerDay: 2 } });
+    await http().patch(`/api/v1/admin/services/${extra.id}`).set(managerA).send({ bookingRules: { maxPerDay: 0 } }).expect(400);
+    expect((await http().patch(`/api/v1/admin/services/${extra.id}`).set(managerA).send({ name: '[ÖRNEK] Hizmet A' }).expect(409)).body).toMatchObject({ code: 'SERVICE_NAME_TAKEN' });
+  });
+
   it('phone booking: creates or reuses the citizen by number, same rules, idempotent, notifies', async () => {
     const desk = await staff('STAFF', [unitA]);
     const s = await slot(serviceA, 4 * DAY, 2);

@@ -159,4 +159,99 @@ describeDb('Panel user & role management on real PostgreSQL', () => {
     const everyone = (await http().get('/api/v1/admin/staff').set(admin.auth).expect(200)).body as unknown[];
     expect(everyone.length).toBeGreaterThan(all.length - 1);
   });
+
+  // ── Coverage gaps (K-129): reset-password, unlock, unit reassignment, audit filters ─────────────────────────────
+
+  async function created(admin: { auth: Record<string, string> }, email: string, role: Role = 'STAFF', unitIds: string[] = []) {
+    const res = await http().post('/api/v1/admin/staff').set(admin.auth).send({ email, fullName: `[ÖRNEK] ${email}`, role, unitIds }).expect(201);
+    return res.body as { id: string; temporaryPassword: string };
+  }
+  const session = (userId: string, n: string) =>
+    db.prisma.refreshToken.create({
+      data: { userId, familyId: `00000000-0000-7000-8000-0000000001${n}`, audience: 'STAFF', tokenHash: `gap-${n}`, expiresAt: new Date(Date.now() + 3600_000) },
+    });
+
+  it('reset-password: new one-time password replaces the old one, must be changed, ends panel sessions, clears a lock; audited', async () => {
+    const admin = await actor('ADMIN');
+    const { id, temporaryPassword: first } = await created(admin, 'sifre@example.org');
+    await session(id, '01');
+    await db.prisma.staffCredential.update({ where: { userId: id }, data: { mustChangePassword: false, failedAttempts: 4, lockedUntil: new Date(Date.now() + 600_000) } });
+
+    const res = await http().post(`/api/v1/admin/staff/${id}/reset-password`).set(admin.auth).expect(200);
+    const second = (res.body as { temporaryPassword: string }).temporaryPassword;
+    expect(second).toMatch(/^[a-z2-7]{4}(-[a-z2-7]{4}){3}$/);
+    expect(second).not.toBe(first);
+
+    const cred = await db.prisma.staffCredential.findUniqueOrThrow({ where: { userId: id } });
+    expect(cred).toMatchObject({ mustChangePassword: true, failedAttempts: 0, lockedUntil: null });
+    expect(await db.prisma.refreshToken.count({ where: { userId: id, revokedAt: null } })).toBe(0);
+    await http().post('/api/v1/admin/auth/login').send({ email: 'sifre@example.org', password: first }).expect(401);
+    await http().post('/api/v1/admin/auth/login').send({ email: 'sifre@example.org', password: second }).expect(200);
+
+    const audit = await db.prisma.auditLog.findFirstOrThrow({ where: { action: 'STAFF_PASSWORD_RESET', entityId: id } });
+    expect(audit.actorId).toBe(admin.id);
+    expect(JSON.stringify(audit)).not.toContain(second); // the password is never written to the audit trail
+
+    // Roles: non-admins 403; unknown / citizen 404.
+    await http().post(`/api/v1/admin/staff/${id}/reset-password`).set((await actor('UNIT_MANAGER')).auth).expect(403);
+    const citizen = await db.prisma.user.create({ data: { phoneE164: '+905389990021' } });
+    await http().post(`/api/v1/admin/staff/${citizen.id}/reset-password`).set(admin.auth).expect(404);
+  });
+
+  it('unlock: clears failed attempts and the lock so the person can log in again; ADMIN cannot unlock an ADMIN', async () => {
+    const admin = await actor('ADMIN');
+    const { id, temporaryPassword } = await created(admin, 'kilit@example.org');
+    await db.prisma.staffCredential.update({ where: { userId: id }, data: { failedAttempts: 5, lockedUntil: new Date(Date.now() + 600_000) } });
+    expect((await http().get(`/api/v1/admin/staff/${id}`).set(admin.auth).expect(200)).body).toMatchObject({ locked: true });
+    await http().post('/api/v1/admin/auth/login').send({ email: 'kilit@example.org', password: temporaryPassword }).expect(423);
+
+    const res = await http().post(`/api/v1/admin/staff/${id}/unlock`).set(admin.auth).expect(200);
+    expect(res.body).toMatchObject({ id, locked: false });
+    expect(await db.prisma.staffCredential.findUniqueOrThrow({ where: { userId: id } })).toMatchObject({ failedAttempts: 0, lockedUntil: null });
+    await http().post('/api/v1/admin/auth/login').send({ email: 'kilit@example.org', password: temporaryPassword }).expect(200);
+    expect(await db.prisma.auditLog.count({ where: { action: 'STAFF_UNLOCKED', entityId: id } })).toBe(1);
+
+    const superAdmin = await actor('SUPER_ADMIN');
+    const other = await created(superAdmin, 'kilit-admin@example.org', 'ADMIN');
+    await http().post(`/api/v1/admin/staff/${other.id}/unlock`).set(admin.auth).expect(403);
+    await http().post(`/api/v1/admin/staff/${other.id}/unlock`).set(superAdmin.auth).expect(200);
+  });
+
+  it('unit reassignment replaces the unit list without revoking sessions; unknown units 404; ADMIN cannot grant ADMIN', async () => {
+    const admin = await actor('ADMIN');
+    const second = (await db.prisma.unit.create({ data: { name: '[ÖRNEK] Fen İşleri' } })).id;
+    const { id } = await created(admin, 'birim@example.org', 'STAFF', [unitId]);
+    await session(id, '02');
+
+    const moved = await http().patch(`/api/v1/admin/staff/${id}`).set(admin.auth).send({ unitIds: [second], fullName: '  [ÖRNEK] Yeni Ad  ' }).expect(200);
+    expect(moved.body).toMatchObject({ unitIds: [second], fullName: '[ÖRNEK] Yeni Ad' });
+    expect(await db.prisma.staffMember.findMany({ where: { userId: id }, select: { unitId: true } })).toEqual([{ unitId: second }]);
+    expect(await db.prisma.refreshToken.count({ where: { userId: id, revokedAt: null } })).toBe(1); // same role, still active
+
+    await http().patch(`/api/v1/admin/staff/${id}`).set(admin.auth).send({ unitIds: [second, '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b'] }).expect(404);
+    expect((await http().patch(`/api/v1/admin/staff/${id}`).set(admin.auth).send({ role: 'ADMIN' }).expect(403)).body).toMatchObject({ code: 'ROLE_NOT_ALLOWED' });
+    await http().patch(`/api/v1/admin/staff/${id}`).set(admin.auth).send({ unitIds: [] }).expect(200);
+    expect(await db.prisma.staffMember.count({ where: { userId: id } })).toBe(0);
+  });
+
+  it('audit log viewer: actor, entity, entityId and time-window filters', async () => {
+    const admin = await actor('ADMIN');
+    const { id } = await created(admin, 'denetim@example.org');
+    await http().post(`/api/v1/admin/staff/${id}/unlock`).set(admin.auth).expect(200);
+
+    const byActor = (await http().get(`/api/v1/admin/audit-logs?actorId=${admin.id}`).set(admin.auth).expect(200)).body as { items: { actorId: string; action: string }[] };
+    expect(byActor.items.map((i) => i.action).sort()).toEqual(['STAFF_CREATED', 'STAFF_UNLOCKED']);
+    expect(byActor.items.every((i) => i.actorId === admin.id)).toBe(true);
+
+    const byEntity = (await http().get(`/api/v1/admin/audit-logs?entity=user&entityId=${id}`).set(admin.auth).expect(200)).body as { items: unknown[]; nextBefore: string | null };
+    expect(byEntity.items).toHaveLength(2);
+    expect(byEntity.nextBefore).toBeNull();
+
+    const future = new Date(Date.now() + 3600_000).toISOString();
+    const empty = (await http().get(`/api/v1/admin/audit-logs?actorId=${admin.id}&from=${future}`).set(admin.auth).expect(200)).body as { items: unknown[] };
+    expect(empty.items).toHaveLength(0);
+    const past = new Date(Date.now() - 3600_000).toISOString();
+    const none = (await http().get(`/api/v1/admin/audit-logs?actorId=${admin.id}&to=${past}`).set(admin.auth).expect(200)).body as { items: unknown[] };
+    expect(none.items).toHaveLength(0);
+  });
 });
