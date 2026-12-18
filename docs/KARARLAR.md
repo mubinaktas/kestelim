@@ -101,6 +101,7 @@
 | K-140 | 2026-12-17 | Panel içerik yönetimi: pazar, duyuru, acil numara, muhtar, galeri; kaynak + kontrol günü formda zorunlu, bildirim geri alınamaz uyarısı | ✅ |
 | K-141 | 2026-12-17 | Panel randevu ayarları K-109 uçlarına bağlandı: kapanış listesi/kaldırma, tek hizmet okuma, `SERVICE_NAME_TAKEN` | ✅ |
 | K-142 | 2026-12-17 | Panel Faz 4 içerik ekranları: etkinlik, harita noktası, çöp günleri, kesinti, anket; geri alınamaz adımlar onaylı ve metinle açıklı | ✅ |
+| K-163 | 2026-12-18 | Panel kayıp/bulunan listesinde mahalle süzgeci (API K-118 ile serviste uygulanıyor) | ✅ |
 | K-079 | 2026-12-17 | Panel ana sayfası: günün özeti (`/admin/dashboard/summary`), ilgilenilecekler, memnuniyet; içerik editörü için hızlı erişim | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
@@ -1340,3 +1341,10 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
 - **Ret nedeni ilan sahibine gösterilir** (3-300 karakter, boşken gönderilmez); kaldırmada not isteğe bağlı ve yalnızca denetim kaydına gider. Ret ve kaldırma onaylıdır; kaldırmanın fotoğraf ve telefonu sildiği yazılır.
 - **Telefon maskeli** gösterilir (son 2 hane), görevli "Telefonu göster" derse açılır (§10.2 kişisel veri asgarisi). Fotoğraflar API'nin kısa ömürlü imzalı adresi; yoksa metin.
 - API'de gördüğüm eksik (uydurulmadı): admin liste sorgusu `neighborhoodId` parametresini kabul ediyor ama servis bu süzgeci uygulamıyor; panel mahalle süzgeci göstermiyor. Bildirim gönderen vatandaşın kimliği bilerek dönmüyor.
+
+### K-163 — Panel: kayıp/bulunan listesinde mahalle süzgeci ✅
+API K-118 (dal `feat/api-faz5-lost-found-hood-filter`): `GET /admin/lost-found?neighborhoodId=` önceden doğrulanıp yok sayılıyordu, artık uygulanıyor. Panel dalı `feat/admin-lost-found-hood-filter` (`feat/admin-a11y-audit` üstüne `feat/admin-lost-found` birleştirildi). K-143'te süzgeç bu yüzden konmamıştı.
+- `/content/lost-found` formuna "Mahalle" seçici (`admin/neighborhoods` listesinden); adres çubuğunda `hood=`, sekme ve sayfa bağlantıları süzgeci korur. Açıkken "{mahalle} süzgeci açık: N ilan." satırı ve "Süzgeci kaldır" bağlantısı (`role=status`).
+- İpucu: süzgeç yalnız mahalle seçilerek verilen ilanları gösterir; mahallesiz ilan (yalnız yer metni olan) bu süzgeçte görünmez — API'nin eşitlik süzgeci bu, panel bunu metinle söyler.
+- Mahalle listesi alınamazsa seçici gizlenir, uyarı çıkar; liste ve diğer süzgeçler çalışır (yanlış süzgeç sessizce uygulanmaz).
+- Sahte API (`e2e/fake-lost-found.ts`) artık süzgeci API gibi uygular.

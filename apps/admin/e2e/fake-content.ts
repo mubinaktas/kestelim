@@ -8,6 +8,8 @@ import { randomUUID } from 'node:crypto';
 type Row = Record<string, any> & { id: string };
 
 export type ContentState = {
+  /** GET /admin/neighborhoods answers 500 (supporting-list failure). */
+  failNeighborhoods?: boolean;
   markets: Row[];
   announcements: Row[];
   contacts: Row[];
@@ -180,6 +182,7 @@ export function handleContent(s: ContentState, c: Ctx): boolean {
 
   // ── neighborhoods (muhtar directory) ──
   if (path === 'admin/neighborhoods') {
+    if (method === 'GET' && s.failNeighborhoods) return fail(500, 'INTERNAL'), true;
     if (method === 'GET') return send(200, [...s.neighborhoods].sort((a, b) => a.name.localeCompare(b.name, 'tr'))), true;
     if (method === 'POST') {
       if (badSource(body) || !body.name) return fail(400, 'VALIDATION_FAILED'), true;
