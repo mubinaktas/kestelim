@@ -81,6 +81,9 @@ export type FakeApi = {
   appointments: Array<{ id: string; unitId: string; slotId: string; serviceId: string; status: string; code: string; channel: string; citizen: { fullName: string | null; phone: string }; note: string | null; completedAt: string | null; idemKey?: string }>;
   shifts: Array<{ id: string; pharmacyId: string; startsAt: string; endsAt: string; source: 'SCRAPER' | 'MANUAL'; updatedAt: string }>;
   calls: Record<string, number>;
+  /** Satisfaction trend (K-115): answer 500 / answer with no ratings at all. */
+  failTrend?: boolean;
+  satisfactionEmpty?: boolean;
   /** Content endpoints (markets, announcements, contacts, muhtars, gallery; K-080). */
   content: ContentState;
   /** Faz 4 content endpoints (events, POI, waste days, outages, surveys). */
@@ -458,6 +461,52 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
         days, hours,
         library: [{ unitId: 'u-lib', name: '[ÖRNEK] Kent Kütüphanesi', total: 30, checkedIn: 24, noShow: 3, cancelled: 2, booked: 1, usedMinutes: 2970, usedHours: 49.5, noShowRatePct: 11.1 }],
       });
+    }
+    // Satisfaction trend (K-115): last N weeks/months, Istanbul calendar; aggregates only, unit-scoped like the API.
+    if (path === 'admin/satisfaction/trend') {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      if (!['UNIT_MANAGER', 'LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role)) return fail(403, 'FORBIDDEN');
+      if (api.failTrend) return fail(500, 'INTERNAL');
+      const q = new URL(req.url ?? '', 'http://x').searchParams;
+      const period = q.get('period') ?? 'month';
+      const count = Number(q.get('count') ?? 6);
+      if (!['week', 'month'].includes(period) || !Number.isInteger(count) || count < 1 || count > 24) return fail(400, 'VALIDATION_FAILED');
+      const unitId = q.get('unitId');
+      if (unitId && !isAdmin() && !staff.unitIds.includes(unitId)) return fail(404, 'NOT_FOUND');
+      api.calls[`satisfaction-trend ${period} ${count} ${unitId ?? ''}`] = 1;
+      const add = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400e3).toISOString().slice(0, 10);
+      const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+      const periods: Array<Record<string, unknown>> = [];
+      for (let i = count - 1; i >= 0; i--) {
+        let from: string;
+        let to: string;
+        if (period === 'week') {
+          const monday = add(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
+          from = add(monday, -7 * i);
+          to = add(from, 6);
+        } else {
+          const d = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1 - i, 1));
+          from = d.toISOString().slice(0, 10);
+          to = add(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString().slice(0, 10), -1);
+        }
+        const k = count - 1 - i; // 0 = oldest
+        const empty = api.satisfactionEmpty;
+        periods.push({
+          from, to,
+          complaints: empty ? { count: 0, avg: null } : { count: 8 + k, avg: Math.round((3.2 + 0.2 * (k % 4)) * 100) / 100 },
+          appointments: empty || k === 1 ? { count: 0, avg: null } : { count: k === 0 ? 3 : 12, avg: k === 0 ? 4 : 4.4 },
+          library: empty ? { count: 0, avg: null } : { count: 20, avg: 4.6 },
+        });
+      }
+      const units = [{ id: 'u-1', name: '[ÖRNEK] Zabıta' }, { id: 'u-2', name: '[ÖRNEK] İmar' }, { id: 'u-lib', name: '[ÖRNEK] Kent Kütüphanesi' }].filter((u) => (unitId ? u.id === unitId : isAdmin() || staff.unitIds.includes(u.id)));
+      const byUnit = api.satisfactionEmpty ? [] : units.map((u) => ({
+        unitId: u.id, unitName: u.name,
+        complaints: u.id === 'u-lib' ? { count: 0, avg: null } : { count: u.id === 'u-2' ? 2 : 30, avg: u.id === 'u-2' ? 2.5 : 3.6 },
+        appointments: u.id === 'u-lib' ? { count: 0, avg: null } : { count: 40, avg: 4.3 },
+        library: u.id === 'u-lib' ? { count: 60, avg: 4.6 } : { count: 0, avg: null },
+      }));
+      const byCategory = api.satisfactionEmpty || units.every((u) => u.id === 'u-lib') ? [] : [{ categoryId: 'cat-1', categoryName: '[ÖRNEK] Yol ve kaldırım', count: 25, avg: 3.4 }, { categoryId: 'cat-2', categoryName: '[ÖRNEK] Aydınlatma', count: 3, avg: 4.67 }];
+      return send(200, { period, unitId: unitId ?? null, periods, byUnit, byCategory });
     }
     if (path === 'admin/complaint-reports/summary') {
       if (!authed(req)) return fail(401, 'UNAUTHENTICATED');

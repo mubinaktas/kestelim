@@ -15,7 +15,7 @@ const css = readFileSync(join(import.meta.dirname, '..', 'app', 'globals.css'), 
 
 function readTokens(block: string): Tokens {
   const tokens: Tokens = {};
-  for (const match of block.matchAll(/--kt-([a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)) {
+  for (const match of block.matchAll(/--kt-([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)) {
     tokens[match[1]] = match[2].toLowerCase();
   }
   return tokens;
@@ -83,6 +83,10 @@ const nonTextPairs: Array<[fg: string, bg: string]> = [
   ['outline', 'surface-lowest'],
   ['outline', 'surface'],
   ['tertiary', 'background'],
+  // Chart series lines/markers (reports satisfaction trend, K-160); the table next to the chart carries the numbers.
+  ['chart-1', 'surface-lowest'],
+  ['chart-2', 'surface-lowest'],
+  ['chart-3', 'surface-lowest'],
 ];
 
 for (const [name, tokens] of [
@@ -121,7 +125,7 @@ for (const [name, tokens] of [
 
 test('every Tailwind colour maps to a defined token', () => {
   const [, theme] = css.split('@theme inline');
-  const refs = [...theme.matchAll(/var\(--kt-([a-z-]+)\)/g)].map((m) => m[1]);
+  const refs = [...theme.matchAll(/var\(--kt-([a-z0-9-]+)\)/g)].map((m) => m[1]);
   assert.ok(refs.length > 20, 'expected the @theme block to map the colour tokens');
   const missing = refs.filter((token) => !(token in light));
   assert.deepEqual(missing, [], `undefined tokens: ${missing.join(', ')}`);

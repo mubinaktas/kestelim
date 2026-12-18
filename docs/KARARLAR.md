@@ -152,6 +152,7 @@
 | K-118 | 2026-12-18 | Kayıp/bulunan panel listesinde mahalle süzgeci serviste uygulanır (önceden yok sayılıyordu) | ✅ |
 | K-119 | 2026-12-18 | Panelde vatandaş arama ucu yapılmadı (KVKK: amaç dışı toplu sorgulama, yetki genişlemesi); kişi hedefli bildirim randevu/şikayet bağlamından | ✅ |
 | K-149 | 2026-12-18 | Panel durum taraması: tüm ekranlarda boş / API hatası / bağlantı kopması / bulunamadı e2e; okunamayan yardımcı liste "yok" gibi görünmez (`PartialDataNotice`) | ✅ |
+| K-160 | 2026-12-18 | Panel memnuniyet eğilimi ekranı (`/reports/satisfaction`): hafta/ay, birim kapsamı, grafik + tablo, 5'ten az puanda "az veri" | ✅ |
 
 ---
 
@@ -1891,3 +1892,12 @@ Panel ajanının notu (`feat/admin-notifications`: "Seçilen kişiler (USERS) ki
   (5) "birim listesi alınamadı" kutuları ve şikayet listesindeki "kayıt yok" ekran okuyucuya duyurulmuyordu (`role=alert` / `role=status` eklendi).
 - Yetkisiz durum bu taramada değil: rol × ekran matrisi ayrı dalda (`feat/admin-role-matrix`).
 - Yeni ekran dalları (K-143…K-147) birleşince menüdeki ekranlar taramaya kendiliğinden girer; alt sayfaları `EXTRA`'ya, liste olmayanlar `NOT_A_LIST`'e eklenmeli.
+
+### K-160 — Panel memnuniyet eğilimi ekranı ✅
+API K-115 `GET /admin/satisfaction/trend` (dal `feat/api-faz5-satisfaction-trend`). Panel dalı `feat/admin-satisfaction-trend` (`feat/admin-a11y-audit` üstüne `feat/admin-reports` birleştirildi; raporlar ekranı o dalda).
+- **Yer:** ayrı alt sayfa `/reports/satisfaction`; raporlar ekranında "Memnuniyet eğilimi" bölümü bağlantı verir (seçili birimi taşır). K-146'daki "randevu/kütüphane memnuniyeti API'de yok" notu kaldırıldı. Menüye ayrı satır eklenmedi: yetki raporlarla aynı (API `REPORT_ROLES`: UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN).
+- **Denetimler:** dönem türü hafta/ay, dönem sayısı (4/6/8/12/24; API 1–24), birden çok birimi olana birim seçici. Geçersiz değer API varsayılanına (ay, 6) düşer.
+- **Gösterilen:** tüm pencere için üç kaynak (şikayet/talep, randevu, kütüphane) ortalaması — dönem ortalamalarının puan sayısıyla ağırlıklı ortalaması, panelde hesaplanır; dönem tablosu; çizgi grafik; birim ve şikayet kategorisi kırılımı (API tüm pencere için verir). Her ortalamanın yanında puan sayısı.
+- **Az veri:** API notu gereği 1–4 puana dayanan her ortalama "az veri" diye yazılır ve sayfada uyarı çıkar (bir iki kişinin görüşü). Eşik `FEW_RATINGS = 5`.
+- **Grafik:** dekoratif SVG (`aria-hidden`); sayıların tamamı altındaki tabloda. Puanı olmayan dönemde çizgi kesilir (ara değer uydurulmaz). Kimlik yalnız renkle değil: işaret şekli (daire/kare/üçgen) + açıklama. Renkler yeni `--kt-chart-1…3` belirteçleri: açık temada mavi/turuncu/yeşil-mavi (turuncu ve yeşil-mavi yüzeyde 3:1 için koyulaştırıldı), koyu temada ayrı adımlar; renk körlüğü ayrımı ölçüldü, yüzey kontrastı `src/theme/contrast.test.ts`'te. Fare için her noktada yerel ipucu (`<title>`).
+- **Gizlilik:** ekran kişi göstermez; API görüntülemeyi denetim kaydına yazar.

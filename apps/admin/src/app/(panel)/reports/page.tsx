@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { SelectField } from '@/components/content/kit';
+import { Section, Table } from '@/components/reports/kit';
 import { EmptyState, Forbidden } from '@/components/shell/States';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
@@ -19,46 +19,7 @@ type Search = Record<string, string | string[] | undefined>;
 type Satisfaction = { satisfaction: { count: number; average: number | null; distribution: Record<string, number> } };
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v.trim() : '');
 const t = tr.reports;
-const section = 'flex flex-col gap-3 rounded-lg bg-surface-lowest p-5 shadow-sm';
 const linkBtn = 'inline-flex min-h-12 items-center rounded-sm border border-outline bg-surface-lowest px-4 font-semibold text-primary hover:bg-surface-low';
-
-function Table({ caption, head, rows }: { caption: string; head: string[]; rows: ReactNode[][] }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[36rem] text-left text-base">
-        <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr className="border-b border-outline-variant">
-            {head.map((h, i) => (
-              <th key={h} scope="col" className={`py-2 font-semibold ${i ? 'text-right' : ''}`}>
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, ri) => (
-            <tr key={ri} className="border-b border-outline-variant last:border-0">
-              {r.map((cell, i) => (i === 0 ? <th key={i} scope="row" className="py-2 pr-3 font-normal">{cell}</th> : <td key={i} className="py-2 text-right tabular-nums">{cell}</td>))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Section({ id, title, hint, children }: { id: string; title: string; hint?: string; children: ReactNode }) {
-  return (
-    <section className={section} aria-labelledby={id}>
-      <h2 id={id} className="text-xl font-semibold text-on-surface">
-        {title}
-      </h2>
-      {hint ? <p className="text-sm text-on-surface-variant">{hint}</p> : null}
-      {children}
-    </section>
-  );
-}
 
 /** Appointment & library usage report + complaint satisfaction (K-038, K-047; panel K-146). */
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -219,7 +180,13 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               </div>
             </Section>
           ) : null}
-          <p className="text-sm text-on-surface-variant">{t.satisfactionMissing}</p>
+          <Section id="rp-trend" title={t.trendLink} hint={t.trendLinkHint}>
+            <div>
+              <Link href={`/reports/satisfaction${query.unitId ? `?${new URLSearchParams({ unit: query.unitId })}` : ''}`} className={linkBtn}>
+                {t.trend.title}
+              </Link>
+            </div>
+          </Section>
         </>
       )}
     </div>
