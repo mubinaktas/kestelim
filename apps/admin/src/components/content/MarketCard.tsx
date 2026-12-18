@@ -126,7 +126,7 @@ export function MarketCard({ market, neighborhoods }: { market: AdminMarket; nei
     <li className={cardClass}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-lg font-semibold text-on-surface">{market.name}</h3>
+          <h2 className="text-lg font-semibold text-on-surface">{market.name}</h2>
           <p className="text-sm text-on-surface">{[hood, market.address].filter(Boolean).join(' · ')}</p>
           <p className="text-sm text-on-surface-variant">{market.source ? c.checkedLine.replace('{source}', market.source).replace('{date}', dayLabel(market.sourceCheckedAt?.slice(0, 10))) : c.noSource}</p>
         </div>
@@ -152,7 +152,7 @@ export function MarketCard({ market, neighborhoods }: { market: AdminMarket; nei
       <Status a={a} />
 
       <section aria-label={`${market.name}: ${t.rulesTitle}`} className="flex flex-col gap-3">
-        <h4 className="text-base font-semibold text-on-surface">{t.rulesTitle}</h4>
+        <h3 className="text-base font-semibold text-on-surface">{t.rulesTitle}</h3>
         {market.schedule.length ? (
           <ul className="flex flex-col gap-2">
             {market.schedule.map((r) => (
@@ -178,7 +178,7 @@ export function MarketCard({ market, neighborhoods }: { market: AdminMarket; nei
       </section>
 
       <section aria-label={`${market.name}: ${t.exceptionsTitle}`} className="flex flex-col gap-3">
-        <h4 className="text-base font-semibold text-on-surface">{t.exceptionsTitle}</h4>
+        <h3 className="text-base font-semibold text-on-surface">{t.exceptionsTitle}</h3>
         {market.exceptions.length ? (
           <ul className="flex flex-col gap-2">
             {market.exceptions.map((x) => (

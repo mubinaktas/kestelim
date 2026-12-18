@@ -8,7 +8,8 @@ cp apps/admin/.env.example apps/admin/.env.local   # ADMIN_API_BASE_URL → çal
 npm run dev -w apps/admin        # http://localhost:3001
 npm test -w apps/admin           # birim testleri (Node test runner): kontrast, oturum çerezleri, CSRF, hata metinleri
 npm run typecheck -w apps/admin
-npm run test:e2e -w apps/admin   # derler + Playwright (ortamda kurulu Chromium) ile sahte API'ye karşı (e2e/fake-api.ts, fake-content.ts, fake-faz4.ts) tüm ekran akışları
+npm run test:e2e -w apps/admin   # (e2e/a11y.e2e.ts: tüm ekranlarda erişilebilirlik + klavye odağı denetimi, K-148)
+# derler + Playwright (ortamda kurulu Chromium) ile sahte API'ye karşı (e2e/fake-api.ts, fake-content.ts, fake-faz4.ts) tüm ekran akışları
 ```
 
 İlk yönetici hesabı API'de `npm run staff:create -w apps/api` ile açılır (K-030).

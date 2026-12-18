@@ -142,7 +142,7 @@ export function GalleryManager({ photos }: { photos: AdminPhoto[] }) {
               )}
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h3 className="text-lg font-semibold text-on-surface">{p.title}</h3>
+                  <h2 className="text-lg font-semibold text-on-surface">{p.title}</h2>
                   <p className="text-sm text-on-surface-variant">
                     {[p.locationName, t.by.replace('{name}', p.photographer), t.licenses[p.license] ?? p.license].filter(Boolean).join(' · ')}
                   </p>

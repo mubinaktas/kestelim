@@ -103,7 +103,7 @@ export function PoiManager({ items, neighborhoods }: { items: AdminPoi[]; neighb
             <li key={p.id} className={cardClass}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="text-lg font-semibold text-on-surface">{p.name}</h3>
+                  <h2 className="text-lg font-semibold text-on-surface">{p.name}</h2>
                   <p className="text-sm text-on-surface">{[t.categories[p.category] ?? p.category, p.address, p.phone].filter(Boolean).join(' · ')}</p>
                   <p className="text-sm text-on-surface-variant">
                     {c.checkedLine.replace('{source}', p.source).replace('{date}', dayLabel(p.sourceCheckedOn))} · {p.lat.toFixed(5)}, {p.lng.toFixed(5)}

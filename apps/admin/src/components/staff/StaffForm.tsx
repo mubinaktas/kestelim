@@ -119,7 +119,7 @@ export function StaffForm(props: Props) {
           </p>
         </div>
 
-        <fieldset className="flex flex-col gap-2" aria-describedby="units-hint units-error">
+        <fieldset className="flex flex-col gap-2" aria-describedby={unitError ? 'units-hint units-error' : 'units-hint'}>
           <legend className="text-sm font-semibold text-on-surface">{f.units}</legend>
           <p id="units-hint" className="text-sm text-on-surface-variant">
             {unitScoped ? f.unitsHint : f.unitsNotNeeded}

@@ -28,7 +28,7 @@ export function AnnouncementList({ items, neighborhoods }: { items: AdminAnnounc
             <li key={n.id} className={cardClass}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="text-lg font-semibold text-on-surface">{n.title}</h3>
+                  <h2 className="text-lg font-semibold text-on-surface">{n.title}</h2>
                   <p className="text-sm text-on-surface-variant">
                     {t.window.replace('{from}', formatDateTime(n.publishStartAt)).replace('{to}', n.publishEndAt ? formatDateTime(n.publishEndAt) : t.openEnded)}
                   </p>

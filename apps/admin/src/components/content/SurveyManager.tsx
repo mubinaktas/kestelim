@@ -84,7 +84,7 @@ function SurveyForm({ survey, neighborhoods, onDone }: { survey?: AdminSurvey; n
 
       {!published ? (
         <section aria-label={t.questionsTitle} className="flex flex-col gap-4">
-          <h4 className="text-lg font-semibold text-on-surface">{t.questionsTitle}</h4>
+          <h3 className="text-lg font-semibold text-on-surface">{t.questionsTitle}</h3>
           {questions.map((q, i) => (
             <fieldset key={i} className="flex flex-col gap-3 rounded-md border border-outline-variant p-4">
               <legend className="px-1 text-sm font-semibold text-on-surface">{t.question.replace('{n}', String(i + 1))}</legend>
@@ -217,7 +217,7 @@ export function SurveyManager({ surveys, neighborhoods }: { surveys: AdminSurvey
               <li key={s.id} className={cardClass}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="text-lg font-semibold text-on-surface">{s.title}</h3>
+                    <h2 className="text-lg font-semibold text-on-surface">{s.title}</h2>
                     <p className="text-sm text-on-surface-variant">{t.window.replace('{from}', formatDateTime(s.opensAt)).replace('{to}', formatDateTime(s.closesAt))}</p>
                     <p className="text-sm text-on-surface-variant">
                       {t.target.replace('{names}', names.length ? names.join(', ') : c.wholeDistrict)} · {s.resultsPublic ? t.resultsVisibleToCitizens : t.resultsHiddenFromCitizens}
