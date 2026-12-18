@@ -103,6 +103,9 @@
 | K-140 | 2026-12-17 | Panel içerik yönetimi: pazar, duyuru, acil numara, muhtar, galeri; kaynak + kontrol günü formda zorunlu, bildirim geri alınamaz uyarısı | ✅ |
 | K-141 | 2026-12-17 | Panel randevu ayarları K-109 uçlarına bağlandı: kapanış listesi/kaldırma, tek hizmet okuma, `SERVICE_NAME_TAKEN` | ✅ |
 | K-142 | 2026-12-17 | Panel Faz 4 içerik ekranları: etkinlik, harita noktası, çöp günleri, kesinti, anket; geri alınamaz adımlar onaylı ve metinle açıklı | ✅ |
+| K-143 | 2026-12-18 | Panel kayıp/bulunan moderasyon ekranı: onay bekleyen/bildirilen sekmeleri, onay, ret, kaldır, bildirimleri kapat | ✅ |
+| K-144 | 2026-12-18 | Panel kütüphane etkinlikleri ekranı: kontenjan, bekleme listesi, kayıtlar, girişte QR, iptal | ✅ |
+| K-145 | 2026-12-18 | Panel bildirim merkezi ekranı: role göre alıcı seçimi, önce erişim önizlemesi, zamanlama, gönderim raporu, durdur | ✅ |
 | K-079 | 2026-12-17 | Panel ana sayfası: günün özeti (`/admin/dashboard/summary`), ilgilenilecekler, memnuniyet; içerik editörü için hızlı erişim | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
@@ -123,11 +126,6 @@
 | K-127 | 2026-12-18 | Yarışma fotoğrafını galeriye alma: ayrı isteğe bağlı galeri izni, sonuçtan sonra tek adım, hesap silinince galeriden kalkar | 🟡 |
 | K-128 | 2026-12-18 | KVKK taslakları (saklama/imha, envanter, kapsamlı aydınlatma 2.0) koddaki gerçek duruma göre; RUNBOOK olay süreci ve ihlal (72 saat) | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
-| K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
-| K-123 | 2026-12-17 | OWASP ZAP taraması: üç kimlikle otomasyon planı, doğrulanmış yüksek bulgu 0; NUL bayt girdisi artık 400 | 🟡 |
-| K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
-| K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
-| K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
 | K-130 | 2026-12-17 | Mobil harita/önemli yerler: liste + ayrıntı, süzgeç ve "en yakın" telefonda, harita için platform uygulaması | 🟡 |
 | K-131 | 2026-12-17 | Mobil "Mahallem" + çöp toplama günleri: mahalle telefonda (ilk seferde profilden), 14 gün, mahalle başına çevrimdışı kopya | 🟡 |
 | K-132 | 2026-12-17 | Mobil kesintiler: Mahallem + ilçe geneli (anahtarla tümü), durum telefonda, ana sayfada süren ve bugün başlayacak kesintiler | 🟡 |
@@ -1703,38 +1701,6 @@ CLAUDE.md §5.1, §10.2, §11. K-006 (OTP'de DB sayımı) ve K-030'daki "süreç
   trafiğiyle gözden geçirilmeli.
 - Testler: birim (bellek, Redis sahte, hata → geri dönüş, anahtarda telefon/IP yok), gerçek Redis (`TEST_REDIS_URL`; atomiklik, pencere
   bitişi, erişilemeyen Redis'te < 1 sn'de geri dönüş, OTP 50 eşzamanlı → 5 SMS).
-### K-123 — OWASP ZAP taraması ve NUL bayt koruması 🟡
-CLAUDE.md §10.2, §13 Faz 5. Sonuçlar: `docs/GUVENLIK-TARAMASI.md`; betikler `infra/zap/`.
-- **Nasıl:** ZAP Automation Framework planı OpenAPI sözleşmesini içe aktarır (270 işlem), pasif + aktif tarar; **misafir,
-  vatandaş, yönetici** kimlikleriyle ayrı koşar (jetonlar yerel API'nin sırrıyla üretilir, yalnızca yerel/atılabilir ortam;
-  yerel olmayan hedef ve adında `zap|test` olmayan veritabanı reddedilir). Kimlikli koşumda `DELETE /me` ve çıkış uçları
-  sözleşmeden çıkarılır: ilk koşumda vatandaş taraması kendi hesabını ilk dakikalarda silip kalan süreyi kimliksiz geçirdi.
-- **Ölçüt:** ZAP uyarıları + tarama süresince API logundaki sunucu hataları (ZAP 500'leri her zaman uyarıya çevirmez).
-- **Bulgu ve düzeltme:** `\u0000` içeren girdi PostgreSQL'de 22021 → 500 veriyordu. `RejectNulBytePipe` (genel, doğrulamadan
-  önce) gövde/sorgu/yol parametrelerinde NUL'u 400 `VALIDATION_FAILED` ile reddeder; temizlemez (meşru istemci NUL göndermez).
-- **Yanlış pozitifler** (gerekçeli, raporda): `appVersion` "Path Traversal" (dosya yolu kullanımı yok), JSON yanıtta "kalıcı XSS"
-  (taramanın yazdığı veri; JSON + nosniff + CSP, kodlama gösterim katmanında).
-- **Sonuç:** doğrulanmış yüksek/kritik bulgu **0**, sunucu hatası **0** (son koşum). Faz 5 kabulünün güvenlik kısmı için
-  üretime eş ortamda tekrar ve MobSF gerekiyor (Açık Sorular: barındırma).
-
-### K-126 — Kayıp / bulunan ilanında "bildir" 🟡
-CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/src/lost-found`, tablo `lost_found_reports`.
-- **Kim:** giriş yapmış vatandaş, açık (yayında ya da incelemede) bir ilanı gerekçeyle bildirir: `SPAM`, `SCAM` (dolandırıcılık, ör.
-  "ödül için önce para gönderin"), `OFFENSIVE`, `PERSONAL_DATA` (başkasının kimlik no'su, adresi), `OTHER`; isteğe bağlı not
-  (≤300, yalnız moderatör görür). Kendi ilanı bildirilemez (409); kişi başına ilan başına **bir** bildirim (UNIQUE; tekrar ve çift
-  dokunuş aynı yanıtı alır, iki kez sayılmaz).
-- **Eşik = 3 farklı kişi** (varsayım; belediye moderasyon kapasitesine göre değişebilir): yayındaki ilan **kendiliğinden
-  incelemeye alınır** (`PENDING_REVIEW`, `moderationReasons += REPORTED`), herkese açık listeden düşer; moderatör onaylarsa geri
-  gelir, reddeder ya da kaldırırsa kapanır. Tek kişi ilanı indiremez; üç kişi indirebilir ama silemez — son söz moderatörde.
-  Eşik geçişi satır üzerinde tek koşullu UPDATE: eşzamanlı bildirimlerde ilan bir kez tutulur (6 kişi × çift dokunuş testi).
-- **Kötüye kullanım:** hesap başına 24 saatte en çok 10 bildirim (429). Bildiren kişi panelde **gösterilmez** (moderatör yalnızca
-  gerekçe, not, zaman görür); ilan sahibine bildirim sayısı söylenmez, yalnızca `REPORTED` incelemede olduğu görünür.
-- **Moderatör:** `?reported=true` kuyruğu (en çok bildirilen önce); onay / ret / kaldır açık bildirimleri kapatır ve sayacı sıfırlar;
-  yayındaki uygun ilan için "bildirimleri kapat" (`dismiss-reports`, denetim kaydıyla). Kapandıktan sonra gelen yeni bildirimler
-  sıfırdan sayılır.
-- **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
-- Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
-
 ### K-127 — Yarışma fotoğrafını manzara galerisine alma 🟡
 CLAUDE.md §7 (fotoğraf hakları, "ayın fotoğrafı galeride"), K-089'un "Kalan" maddesi. Dal `feat/api-faz5-contest-gallery`. Kod: `apps/api/src/photo-contest`; uç: `docs/API.md` "Galeriye alma".
 - **Ayrı izin:** K-089'daki zorunlu hak onayı "belediyenin **yarışma kapsamında** göstermesi" içindir; galeride süresiz gösterim bunun dışına taşar. Bu yüzden gönderimde **isteğe bağlı, ayrı** `galleryConsent` kutusu ("yarışmadan sonra da galeride fotoğrafçı adımla gösterilebilir"); zamanı `gallery_consent_at` olarak saklanır. İzin yoksa fotoğraf galeriye alınamaz (409). İzin vermemek yarışmaya katılımı etkilemez (§10.1: açık rıza ayrı ve isteğe bağlı).
