@@ -144,6 +144,7 @@
 | K-151 | 2026-12-17 | Faz 4 ekranlarında çevrimdışı / hata / boş durumları gözden geçirildi; her biri için UI testi | 🟡 |
 | K-111 | 2026-12-18 | Sorgu incelemesi (bir yıllık sentetik veri, EXPLAIN ANALYZE): 5 dizin + günlük liste sorgusu; pg_trgm | ✅ |
 | K-112 | 2026-12-18 | Gözlemlenebilirlik 2: hazırlıkta yalnız DB karar verir + kapanışta boşaltma; iş ve veri kaynağı ölçüleri; erişim logunda kitle; alarm kuralları | ✅ |
+| K-113 | 2026-12-18 | Yedek kapsamı ve tatbikat: fotoğraflar için sürümleme+çoğaltma, geri yüklemede izleme eklentisi atlanır, `media:verify` | ✅ |
 
 ---
 
@@ -1808,4 +1809,12 @@ CLAUDE.md §11. Dal `feat/api-faz5-observability`. Belge: `docs/IZLEME.md`; kura
 - **Loglar:** erişim satırına `actor` (`citizen|staff|anonymous`, kimlik değil) ve `bytes`; 5xx satırları `warn`. İş hataları yapılandırılmış nesne.
 - **Alarmlar:** 8 kural (kopya düştü, hazır kopya yok, 5xx > %0,5, rota p95 > 400 ms, veri kaynağı 20 saattir başarısız, iş tekrar tekrar başarısız, KVKK saklama işi 3 saattir çalışmıyor, karışık sürüm). YAML doğrulandı; `promtool` bu ortamda yok, denetlenmedi.
 - **Test düzeltmesi:** erişim logu testi ayrı dosyaya alındı. Aynı spec dosyasındaki ikinci uygulama, `ConfigModule` ilk ortamı önbelleğe aldığı için silinmiş ilk veritabanına bağlanıyordu (eski test durumu denetlemediği için 500 fark edilmemişti).
+
+
+### K-113 — Yedek kapsamı, geri yükleme düzeltmesi, fotoğraf denetimi ✅
+CLAUDE.md §10.2, §11. Dal `feat/api-faz5-backup-drill`. Belge: `docs/YEDEK-TATBIKAT.md`.
+- **Tatbikat gerçekçi hacimde:** bir yıllık sentetik veri (1,76 milyon satır, 515 MB) — yedek 8 sn, geri yükleme 8 sn, tablolar birebir.
+- **Bulunan hata:** kaynakta süper kullanıcı gerektiren bir eklenti (`pg_stat_statements`, K-111'de üretim için önerildi) varken, süper kullanıcı olmayan rolle geri yükleme tek işlem içinde **tamamen** başarısız oluyordu. `restore.sh` artık içindekiler listesinden `RESTORE_SKIP_EXTENSIONS` (varsayılan `pg_stat_statements`) eklentilerini çıkarır; zorunlu `pg_trgm`'in atlanması reddedilir (çıkış 5). Döküm diske açılmaz: şifre iki kez açılır (liste, veri). İçindekiler okunurken `age`'in SIGPIPE'ı `pipefail` ile betiği sessizce durduruyordu; düzeltildi. Öz test 10 → 13 kontrol.
+- **Fotoğraflar:** veritabanı yedeği fotoğrafları kapsamıyordu. Karar: ayrı döküm yerine kovada sürümleme + yurt içi ikinci konuma çoğaltma, eski sürümler 30 gün (barındırma ile `TODO`). Geri yüklemeden sonra `npm run media:verify` veritabanının işaret ettiği her dosyanın depoda olduğunu denetler (salt okunur; virüslü işaretlenenler hariç; `ObjectStorage.exists`, S3'te `HeadObject`). S3 yolu MinIO bu ortamda olmadığı için yalnız bellek içi depoyla sınandı.
+- **Açık KVKK riski:** yedekten sonra hesabını silenler geri yüklemede yeniden etkin olur (silme kaydı aynı veritabanında). Ayrı iş: K-114.
 

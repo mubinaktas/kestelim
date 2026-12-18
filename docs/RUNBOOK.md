@@ -103,6 +103,7 @@ açmak panelden yapılır (K-072); her işlem denetim kaydına girer.
   `TODO`: barındırma seçilince eşitleme komutu ve kova (KVKK: yurt içi).
 - **Dinlenme halinde şifreleme:** yedekler age ile; canlı DB diski için barındırma sağlayıcısının disk şifrelemesi (`TODO`).
 - **Haftalık tatbikat:** `infra/backup/drill.sh` (aşağıda). Hata yollarının öz testi: `infra/backup/test.sh`.
+  Kapsam (fotoğraflar dahil), üç ayda bir tam tatbikat adımları ve geri yükleme sonrası kontroller: docs/YEDEK-TATBIKAT.md.
 
 ## Veritabanı yedekten dönme
 **Belirti:** veri kaybı/bozulması, yanlış migration, disk arızası. **Karar:** geri dönüş veri kaybettirir (son yedekten bu yana
@@ -128,6 +129,7 @@ Daha küçük RPO için sürekli WAL arşivleme (pgBackRest/WAL-G) Faz 5+ — `T
 | Tarih | Ortam | Kaynak | Sonuç | Süre (yedek / geri yükleme) | Kim |
 |---|---|---|---|---|---|
 | 2026-12-11 | Geliştirme kabı, yerel PostgreSQL 16 (üretim değil) | Yük testi veritabanı: 37 tablo, 11 537 satır, tüm migration'lar | **OK** — her tablonun satır sayısı ve migration geçmişi aynı | 0 sn / 1 sn (881 KB şifreli döküm) | Claude (API ajanı) |
+| 2026-12-18 | Geliştirme kabı, yerel PostgreSQL 16 (üretim değil) | Bir yıllık sentetik hacim (K-111): 60 tablo, 1 756 440 satır, 515 MB | **OK** — ilk denemede izleme eklentisi yüzünden başarısızdı, `restore.sh` düzeltildi (docs/YEDEK-TATBIKAT.md §5) | 8 sn / 8 sn (115,6 MB şifreli döküm) | Claude (API ajanı) |
 
 Üretim verisiyle ilk tatbikat barındırma kurulunca yapılır (`TODO`); her hafta bir satır eklenir.
 

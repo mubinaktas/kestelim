@@ -10,6 +10,8 @@ export abstract class ObjectStorage {
   /** Reads an object back (background jobs: virus scan, thumbnails). */
   abstract get(key: string): Promise<Buffer>;
   abstract delete(key: string): Promise<void>;
+  /** Whether the object is there (restore checks, docs/YEDEK-TATBIKAT.md). Errors other than "not found" throw. */
+  abstract exists(key: string): Promise<boolean>;
   /** Time-limited GET URL for a private object. */
   abstract signedUrl(key: string, ttlSeconds: number): Promise<string>;
 }
@@ -24,6 +26,9 @@ export class DisabledObjectStorage extends ObjectStorage {
   }
   delete(): Promise<void> {
     return Promise.resolve();
+  }
+  exists(): Promise<boolean> {
+    return Promise.reject(new ApiError('MEDIA_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE));
   }
   signedUrl(): Promise<string> {
     return Promise.reject(new ApiError('MEDIA_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE));
@@ -47,6 +52,9 @@ export class InMemoryObjectStorage extends ObjectStorage {
   delete(key: string): Promise<void> {
     this.objects.delete(key);
     return Promise.resolve();
+  }
+  exists(key: string): Promise<boolean> {
+    return Promise.resolve(this.objects.has(key));
   }
   signedUrl(key: string, ttlSeconds: number): Promise<string> {
     return Promise.resolve(`memory://${key}?ttl=${ttlSeconds}`);
