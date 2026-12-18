@@ -29,7 +29,7 @@ Durum: ✅ kodda uygulanıyor · 🟡 kısmen / varsayım · ⬜ planlanan · `T
 |---|---|---|---|---|
 | OTP istekleri (telefon, kod özeti, IP) | `otp_requests` | **24 saat** | Satır silinir (`retention` işi, saatlik) | ✅ |
 | Vatandaş hesabı (telefon, ad, mahalle, bildirim tercihleri, KVKK onay sürümü/zamanı) | `users` | Hesap açık kaldıkça | Silmede hesap kapanır; 30 gün sonra telefon, ad, mahalle, tercihler, onay bilgisi **boşaltılır**, satır kimliksiz kalır | ✅ |
-| Oturum jetonları (yalnızca özet) | `refresh_tokens` | Erişim 15 dk, yenileme 30 gün | Silmede iptal edilir, anonimleştirmede silinir. **Süresi dolmuş/iptal edilmiş jetonlar şu an silinmiyor** (bkz. §5) | 🟡 |
+| Oturum jetonları (yalnızca özet) | `refresh_tokens` | Erişim 15 dk, yenileme 30 gün | Silmede iptal edilir, anonimleştirmede silinir. Süresi dolmuş satırlar **süre bitiminden 30 gün sonra** silinir (çalınma tespiti için; dal `feat/api-faz5-token-retention`, K-110) | ✅ (K-110 birleşince) |
 | Cihaz kayıtları (FCM jetonu, platform, sürüm) | `devices` | Hesap açık kaldıkça | Silmede hemen silinir | ✅ |
 | Randevular (zaman, hizmet, durum, not) | `appointments`, `library_reservations` | Belediye hizmet kaydı: `TODO(VERİ)` | Silmede gelecek randevular iptal; anonimleştirmede not ve tekrar anahtarı silinir, zaman/durum istatistik için kalır | ✅ (süre `TODO(VERİ)`) |
 | Kütüphane etkinlik kayıtları | `library_event_registrations` | `TODO(VERİ)` | Silmede gelecek kayıtlar iptal; anonimleştirmede tekrar anahtarı silinir | ✅ |
@@ -69,8 +69,8 @@ Test: `apps/api/src/account/*.int.spec.ts`, ilgili modüllerin "KVKK" başlıkl�
 | Açık rızayı geri alma | Bildirim tercihleri anında kapatılabilir; konum izni cihaz ayarından; yarışma galeri izni için şimdilik başvuru (K-127) |
 
 ## 5. Bilinen eksikler (kod tarafı) ve öneriler
-- **Süresi dolmuş/iptal edilmiş yenileme jetonları** ve personel oturumları tabloda birikiyor (özetler kişisel veri sayılmasa da
-  kullanıcı/cihaz bağı taşır). Öneri: süresi dolduktan 7 gün sonra saatlik işle silinsin (çalınma tespiti için kısa süre tutulur).
+- ~~Süresi dolmuş/iptal edilmiş yenileme jetonları birikiyor~~ → K-110: süre bitiminden 30 gün sonra saatlik işle silinir
+  (döndürülmüş eski jetonla deneme 30 gün boyunca aileyi iptal etmeye devam eder).
 - Denetim kaydı saklama süresi ve arşivleme yöntemi hukukla belirlenmeli (tablo değiştirilemez olduğu için silme ayrı, kayıtlı bir
   yönetici işlemi olacak).
 - Şikayet ve randevu kayıtlarının yasal saklama süresi belediyenin arşiv mevzuatından alınmalı; süre gelince anonim istatistik
