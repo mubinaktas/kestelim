@@ -41,6 +41,17 @@ export const envSchema = z
       .pipe(z.string().min(32, 'must be at least 32 characters').optional()),
     /** One JSON line per request (method, route template, status, ms, requestId). Default: on outside tests. */
     ACCESS_LOG: z.enum(['true', 'false', '1', '0']).optional(),
+    /**
+     * On SIGTERM/SIGINT: answer /health/ready with 503 "draining" this long before closing, so the load balancer stops
+     * sending traffic first (K-112). Set it a little above the balancer's health-check interval × failure threshold.
+     */
+    SHUTDOWN_DRAIN_SECONDS: z.coerce.number().int().min(0).max(120).default(0),
+    /** Build identifier (git sha / image tag) shown by /health and the kestelim_build_info metric (K-112). */
+    APP_VERSION: z
+      .string()
+      .max(64)
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined)),
     /** Error reporting (Sentry). Unset = errors are only logged (K-102). */
     SENTRY_DSN: z
       .string()

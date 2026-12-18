@@ -70,7 +70,7 @@ describe('KESTELİM API (e2e, in-memory persistence)', () => {
 
   it('GET /health/ready reports the database state', async () => {
     const res = await request(app.getHttpServer()).get('/health/ready').expect(200);
-    expect(res.body).toEqual({ status: 'ok', db: 'up' });
+    expect(res.body).toEqual({ status: 'ok', db: 'up', checks: { db: 'up', redis: 'off', scheduler: 'off' }, version: 'unknown' });
   });
 
   it('returns the standard error shape with a Turkish message', async () => {

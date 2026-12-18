@@ -194,7 +194,7 @@
             "description": ""
           }
         },
-        "summary": "Liveness: process is up",
+        "summary": "Liveness: the process is up (no dependency checks; restart only if this fails)",
         "tags": [
           "health"
         ]
@@ -209,7 +209,7 @@
             "description": ""
           }
         },
-        "summary": "Readiness: dependencies (database) reachable",
+        "summary": "Readiness: 200 when the database answers; 503 when it does not or the replica is shutting down (draining)",
         "tags": [
           "health"
         ]

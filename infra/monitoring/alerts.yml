@@ -1,0 +1,72 @@
+# KESTELİM API — Prometheus alert rules (docs/IZLEME.md, K-112). Thresholds follow CLAUDE.md §11 SLOs; tune after
+# a few weeks of real traffic. Load with `rule_files: [alerts.yml]` (see prometheus.yml).
+groups:
+  - name: kestelim-api
+    rules:
+      - alert: KestelimApiDown
+        expr: up{job="kestelim-api"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "API kopyası {{ $labels.instance }} 2 dakikadır kazınamıyor"
+          runbook: "docs/RUNBOOK.md §0 İlk 15 dakika"
+
+      - alert: KestelimNoReadyReplica
+        # Every replica reports 5xx on its own readiness route (database down or all draining).
+        expr: sum(rate(kestelim_http_requests_total{route="/health/ready",status="200"}[5m])) == 0
+          and sum(rate(kestelim_http_requests_total{route="/health/ready"}[5m])) > 0
+        for: 3m
+        labels: { severity: critical }
+        annotations:
+          summary: "Hiçbir API kopyası hazır değil (veritabanı?)"
+
+      - alert: KestelimHighErrorRate
+        # SLO: critical error rate < 0.5 %.
+        expr: |
+          sum(rate(kestelim_http_requests_total{status=~"5.."}[10m]))
+            / sum(rate(kestelim_http_requests_total[10m])) > 0.005
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "5xx oranı %0,5'in üzerinde ({{ $value | humanizePercentage }})"
+
+      - alert: KestelimSlowRequests
+        # SLO: p95 < 400 ms uncached. Per route template, ignoring tiny routes.
+        expr: |
+          histogram_quantile(0.95, sum by (le, route) (rate(kestelim_http_request_duration_seconds_bucket{route!="unmatched"}[10m]))) > 0.4
+          and sum by (route) (rate(kestelim_http_request_duration_seconds_count[10m])) > 0.2
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.route }} p95 {{ $value | humanizeDuration }} (hedef < 400 ms)"
+
+      - alert: KestelimDataSourceStale
+        # The app shows its own yellow warning after 24 h (CLAUDE.md §6.5); staff should know before citizens see it.
+        expr: time() - max by (source) (kestelim_data_source_last_success_timestamp_seconds) > 20 * 3600
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.source }} 20 saattir başarıyla alınamadı — panelden elle nöbet girişi gerekebilir"
+          runbook: "docs/RUNBOOK.md Nöbetçi eczane verisi bozulması"
+
+      - alert: KestelimJobFailing
+        expr: increase(kestelim_job_runs_total{outcome="failed"}[1h]) >= 3
+        labels: { severity: warning }
+        annotations:
+          summary: "Zamanlanmış iş {{ $labels.job }} son 1 saatte {{ $value }} kez başarısız"
+
+      - alert: KestelimRetentionNotRunning
+        # KVKK: anonymization and OTP purge run hourly (K-028). No success on any replica for 3 h = retention stopped.
+        expr: time() - max(kestelim_job_last_success_timestamp_seconds{job="retention"}) > 3 * 3600
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Saklama/anonimleştirme işi 3 saattir başarıyla çalışmadı (KVKK)"
+
+      - alert: KestelimMixedVersions
+        # Different builds behind the balancer for more than a deploy window.
+        expr: count(count by (version) (kestelim_build_info)) > 1
+        for: 30m
+        labels: { severity: info }
+        annotations:
+          summary: "Birden çok API sürümü 30 dakikadır birlikte çalışıyor"

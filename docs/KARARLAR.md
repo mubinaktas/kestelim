@@ -113,6 +113,7 @@
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
+| K-112 | 2026-12-18 | Gözlemlenebilirlik 2: hazırlıkta yalnız DB karar verir + kapanışta boşaltma; iş ve veri kaynağı ölçüleri; erişim logunda kitle; alarm kuralları | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1402,4 +1403,13 @@ CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/sr
   sıfırdan sayılır.
 - **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
 - Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+
+### K-112 — Gözlemlenebilirlik: sağlık, boşaltma, iş ölçüleri, alarmlar ✅
+CLAUDE.md §11. Dal `feat/api-faz5-observability`. Belge: `docs/IZLEME.md`; kurallar `infra/monitoring/alerts.yml`.
+- **Hazırlık (`/health/ready`):** yalnız veritabanı (2 sn zaman aşımı) ve kapanış durumu 503'e götürür. Redis ve zamanlayıcı bilgi olarak raporlanır; ikisinin de geri çekilme yolu var, Redis kesintisinde tüm kopyaları trafikten çıkarmak kesintiyi büyütürdü. Canlılık (`/health`) bağımlılığa bakmaz; sürüm ve çalışma süresi eklendi.
+- **Zarif kapanış:** SIGTERM/SIGINT'te `SHUTDOWN_DRAIN_SECONDS` boyunca hazırlık 503 `draining`, istekler karşılanmaya devam eder, sonra `app.close()`. Nest'in `enableShutdownHooks()`'u kaldırıldı: hemen kapatıyordu ve Prisma bağlantısı `onModuleDestroy`'da kesildiği için bir kapanış kancası içinde boşaltma yapılamazdı. Gerçek süreçte denendi (çıkış kodu 0).
+- **Ölçüler:** `kestelim_job_runs_total{job,outcome}`, `kestelim_job_duration_seconds`, `kestelim_job_last_success_timestamp_seconds`, `kestelim_data_source_last_{success,run}_timestamp_seconds{source}` (`data_source_runs`'tan, 30 sn önbellek, her kopyada aynı değer), `kestelim_build_info{version}` (`APP_VERSION`). Etiketlerde kişisel veri yok (test, artık yalnız etiketleri denetliyor: sayısal değerler tesadüfen "0532" içerebiliyordu).
+- **Loglar:** erişim satırına `actor` (`citizen|staff|anonymous`, kimlik değil) ve `bytes`; 5xx satırları `warn`. İş hataları yapılandırılmış nesne.
+- **Alarmlar:** 8 kural (kopya düştü, hazır kopya yok, 5xx > %0,5, rota p95 > 400 ms, veri kaynağı 20 saattir başarısız, iş tekrar tekrar başarısız, KVKK saklama işi 3 saattir çalışmıyor, karışık sürüm). YAML doğrulandı; `promtool` bu ortamda yok, denetlenmedi.
+- **Test düzeltmesi:** erişim logu testi ayrı dosyaya alındı. Aynı spec dosyasındaki ikinci uygulama, `ConfigModule` ilk ortamı önbelleğe aldığı için silinmiş ilk veritabanına bağlanıyordu (eski test durumu denetlemediği için 500 fark edilmemişti).
 

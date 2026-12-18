@@ -3,7 +3,7 @@
 Faz 5'te doldurulacak (bkz. CLAUDE.md §11): Prometheus + Grafana panoları, uptime kontrolleri,
 alarm kanalları (Telegram/e-posta), scraper ve SMS sağlık panoları.
 
-Şu an API'de yalnızca `GET /health` (canlılık) ve `GET /health/ready` (veritabanı bağlantısı) vardır.
+Sağlık uçları, ölçü listesi, log alanları ve alarm kuralları: [docs/IZLEME.md](../../docs/IZLEME.md) (K-112).
 
 ## Prometheus
 

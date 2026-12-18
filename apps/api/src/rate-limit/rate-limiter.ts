@@ -29,6 +29,12 @@ export class RateLimiter implements OnModuleDestroy {
   private readonly memory: MemoryWindows;
   private lastWarnAt = 0;
 
+  /** For /health/ready (K-112): `off` = no REDIS_URL, the limiter runs on its fallbacks by design. */
+  redisState(): 'up' | 'down' | 'off' {
+    if (!this.redis) return 'off';
+    return this.redis.status === 'ready' ? 'up' : 'down';
+  }
+
   constructor(
     private readonly redis: IORedis | null,
     private readonly clock: Clock,
