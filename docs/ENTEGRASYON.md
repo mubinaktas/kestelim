@@ -5,7 +5,7 @@ PR açmak bu ortamda engelli olduğu için PR'ı kullanıcı açar:
 
 **Tek PR bağlantısı:** https://github.com/mubinaktas/kestelim/compare/main...integration/2026-12?expand=1
 
-Bu PR birleşince aşağıdaki 90 ayrı dalın (92 birleştirme) PR'ları (açıksa) gereksiz kalır; kapatılabilirler.
+Bu PR birleşince aşağıdaki 106 ayrı dalın (108 birleştirme) PR'ları (açıksa) gereksiz kalır; kapatılabilirler.
 
 ## Birleştirilen dallar (sırayla, `git merge --no-ff`)
 
@@ -116,6 +116,28 @@ Bu PR birleşince aşağıdaki 90 ayrı dalın (92 birleştirme) PR'ları (açı
 90. `feat/admin-schedule-edit` — pazar kuralı/istisnası ve çöp günü yerinde düzenleme (K-147).
 91. `feat/admin-a11y-audit` — tüm ekranlarda otomatik erişilebilirlik + klavye denetimi, bulunan sorunlar düzeltildi (K-148).
 
+**Dördüncü tur (2026-12-18; API dalları `62afd3d`, panel dalları `eff2dfa` üstünde)**
+
+*API (hepsi yaprak; her biri aynı "fotoğraf yarışması sıralama testi" düzeltmesini ayrı commit olarak taşıyor, içerik aynı; 95 94'ü içerir)*
+92. `feat/api-faz5-query-indexes` — EXPLAIN incelemesi, 5 dizin + günlük liste sorgusu, `pg_trgm` (K-111; migration `20261218170000`).
+93. `feat/api-faz5-observability` — hazırlıkta yalnız DB, SIGTERM'de boşaltma, iş/veri tazelik ölçüleri, alarm kuralları (K-112).
+94. `feat/api-faz5-backup-drill` — yedek tatbikatı, izleme eklentisi geri yükleme düzeltmesi, `media:verify` (K-113).
+95. `feat/api-faz5-deletion-journal` — veritabanı dışı KVKK silme günlüğü + geri yüklemeden sonra yeniden uygulama (K-114).
+96. `feat/api-faz5-satisfaction-trend` — ziyaret memnuniyeti + panel eğilim ucu (K-115; migration `20261218180000`).
+97. `feat/api-faz5-waste-exception-patch` — çöp istisnası PATCH (K-116).
+98. `feat/api-faz5-library-event-detail` — kütüphane etkinliği tek okuma ucu (K-117).
+99. `feat/api-faz5-lost-found-hood-filter` — panel kayıp/bulunan mahalle süzgeci düzeltmesi; vatandaş arama ucu yok (K-118, K-119).
+100. `feat/api-faz5-staff-session-hardening` — sıfırlamada oturum ölür, geçici parola sunucuda zorunlu, kilit her adımda (K-170; tur sırasında açıldı).
+
+*Panel*
+101. `feat/admin-state-coverage` — tüm ekranlarda boş/hata/kopma/bulunamadı taraması, `PartialDataNotice` (K-149).
+102. `feat/admin-role-matrix` — rol matrisi e2e + menü/API `@StaffAuth` sözleşme testi.
+103. `feat/admin-user-guide` — `docs/PANEL-KILAVUZU.md` taslağı.
+104. `feat/admin-satisfaction-trend` — raporlar altında memnuniyet eğilimi ekranı (K-160).
+105. `feat/admin-waste-exception-edit` — çöp istisnasını yerinde düzenleme (K-161).
+106. `feat/admin-library-event-detail` — etkinlik ayrıntısı tek okuma ucundan, durum sayıları + gelme oranı (K-162).
+107. `feat/admin-lost-found-hood-filter` — kayıp/bulunan moderasyonunda mahalle süzgeci (K-163).
+
 ## Atlananlar
 - `feat/faz1-staff-auth` — eski ve geçersiz (görev tanımı); personel girişi main'de ve panel dallarında başka biçimde var.
 - `feat/mobile-docs-status` — yerine `feat/mobile-docs-status-2` geçti (görev tanımı).
@@ -166,23 +188,46 @@ Bu PR birleşince aşağıdaki 90 ayrı dalın (92 birleştirme) PR'ları (açı
     değişmedi). Redis durduruldu, dosya son uçtan silindi (`24028e8`); içeriği yalnızca yerel test verisiydi, kişisel veri ya da sır yok.
     Geçmişte duruyor; zorla gönderme yasak olduğu için geçmiş yeniden yazılmadı.
 
+- **Dördüncü tur notları:**
+  - Depo yine sığ klonmuştu; `git fetch --unshallow` sonrası kapsam 15 dal çıktı, birleştirmeler sırasında `feat/api-faz5-staff-session-hardening`
+    (K-170) açıldı ve o da alındı. Mobile dokunan dal yok; mobil doğrulama tekrarlanmadı.
+  - **`dump.rdb`:** `.gitignore`'a `dump.rdb` ve `*.rdb` eklendi (ilk commit). Redis bu turda `--dir` ile kazı alanında ve `--save ''` ile
+    çalıştırıldı; depoda `.rdb` dosyası yok.
+  - **KARARLAR:** çakışmalar dizin satırı / `### K-` bölümü düzeyinde üç yönlü birleştirildi (iki tarafın yeni satırları ve bölümleri
+    tutuldu, yalnız bir tarafta değişen bölüm o taraftan alındı). Son durumda her bölümün tek dizin satırı var, yinelenen numara yok
+    (K-111…K-119, K-149, K-160…K-163, K-170 yeni).
+  - **CLAUDE.md §19:** her birleştirmede bizim satır tutuldu, dalların eklediği metin sonra elle işlendi: Faz 1 panel bölümünde kayıp/bulunan,
+    kütüphane etkinlikleri, raporlar ve çöp istisnası cümleleri yenileriyle değiştirildi ("PATCH API'de yok", "eğilim ucu API'de yok"
+    notları düştü), K-149/rol matrisi/kılavuz eklendi; Faz 5'e K-111…K-119 ve K-170; Açık Sorular'a K-119 (vatandaş arama ucu).
+  - **API `messages.tr.ts`:** yarışma galerisi hata kodları ile `RATING_*` kodlarının ikisi de tutuldu.
+  - **Panel `e2e/fake-api.ts`:** `failGets` (durum taraması), `failTrend`/`satisfactionEmpty` (eğilim) ve `failEventDetail` (etkinlik ayrıntısı)
+    alanları birlikte; `a11y.e2e.ts` `EXTRA` listesinde hem `/reports/satisfaction` hem `/library/events/lev-a11y` var. README e2e açıklaması
+    birleşik.
+  - **Entegrasyonun ortaya çıkardığı iki test boşluğu (düzeltildi):**
+    1. Rol sözleşme testi (`menu.contract.test.ts`) bildirim, rapor, kayıp/bulunan ekranlarından önce yazılmıştı → tip hatası. Bu ekranların
+       uçları eklendi; kütüphane etkinlik, pazar/çöp düzenleme uçları da listeye girdi; role göre yapılan istekler (bildirimde mahalle/birim
+       listesi, raporlarda şikayet memnuniyeti) ayrı bir testle denetleniyor. Ayrıştırıcı (`api-routes.ts`) `['UNIT_MANAGER', ...ADMINS]`
+       yayılımını (K-122) ve `@StaffAuth([], {…})` boş listesini (K-170) okuyamıyordu; ikisi de çözüldü. Müdürün yalnız kendi birim ekibini
+       veren `GET admin/staff`'ı gerekçeli daraltma (`NARROWER`) olarak yazıldı. Panelde rol hatası bulunmadı.
+    2. Durum taraması (`states.e2e.ts`) `/reports`'u liste sanıyordu; `/complaints/reports` gibi özet ekranı olarak işaretlendi.
+
 ## Doğrulama (son durum, 2026-12-18)
 | Alan | Sonuç |
 |---|---|
 | API lint + typecheck + `prisma validate` | temiz |
-| API testleri (gerçek PostgreSQL 16 + Redis 7) | **114 suite, 721 test geçti, 0 atlandı, 0 hata** (Redis'li BullMQ ve hız sınırı testleri dahil, `TEST_REDIS_URL`) |
-| Migration | boş veritabanına `migrate deploy` (30 migration) tamam; `migrate diff` → boş migration (kayma 0) |
-| API build + `openapi:export` | tamam; üretilen `openapi.json` depodakiyle birebir (fark yok) |
+| API testleri (gerçek PostgreSQL 16 + Redis 7, `REQUIRE_DB_TESTS=1`) | **121 suite, 749 test geçti, 0 atlandı, 0 hata** (Redis'li BullMQ ve hız sınırı testleri dahil, `TEST_REDIS_URL`) |
+| Migration | boş veritabanına `migrate deploy` (31 migration) tamam; `migrate diff --exit-code` → "No difference detected" (kayma 0) |
+| API build + `openapi:export` | tamam; git'in birleştirdiği `openapi.json` birleşik koddan yeniden üretildi, depodakiyle birebir (fark yok) |
 | Panel typecheck | temiz |
-| Panel birim testleri | 169/169 |
-| Panel e2e (Playwright, `next build` dahil) | 153/153 (K-148 erişilebilirlik denetimi, diğer dallardan gelen bildirim/rapor/kayıp-bulunan/etkinlik ekranları dahil) |
+| Panel birim testleri | 190/190 (rol sözleşme testi dahil) |
+| Panel e2e (Playwright, `next build` dahil) | 437/437 (erişilebilirlik K-148, durum taraması K-149, rol matrisi, memnuniyet eğilimi, etkinlik ayrıntısı, mahalle süzgeci dahil) |
 | Mobil `jvmTest` | 319/319 |
 | Mobil `testAndroidHostTest` | 267/267 |
 | Android `assembleDebug` | APK üretildi |
 | iOS klib çapraz derleme (`compileKotlinIosSimulatorArm64`, `compileKotlinIosArm64`) | tamam (cihazda/simülatörde deneme Mac gerektirir, K-022) |
 
-Mobil doğrulama `f6df519`'da yapıldı; sonraki birleştirmeler `apps/mobile`'a dokunmadı. API ve panel son uçta (`integration/2026-12`) yeniden
-koşuldu. Panel lint betiği yok (`npm run lint` panelde tanımlı değil).
+Mobil doğrulama `f6df519`'da yapıldı; sonraki birleştirmeler (dördüncü tur dahil) `apps/mobile`'a dokunmadı, bu yüzden tekrarlanmadı. API ve panel
+dördüncü turun son ucunda (`integration/2026-12`) yeniden koşuldu. Panel lint betiği yok (`npm run lint` panelde tanımlı değil).
 
 Not: `prisma migrate reset --force` Prisma'nın yapay zekâ korumasıyla reddedildi (kullanıcı onayı istiyor); yerine her doğrulamada yeni,
 boş bir geçici veritabanı açılıp `migrate deploy` kullanıldı.
