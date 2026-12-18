@@ -113,6 +113,7 @@
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
+| K-113 | 2026-12-18 | Yedek kapsamı ve tatbikat: fotoğraflar için sürümleme+çoğaltma, geri yüklemede izleme eklentisi atlanır, `media:verify` | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1402,4 +1403,11 @@ CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/sr
   sıfırdan sayılır.
 - **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
 - Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+
+### K-113 — Yedek kapsamı, geri yükleme düzeltmesi, fotoğraf denetimi ✅
+CLAUDE.md §10.2, §11. Dal `feat/api-faz5-backup-drill`. Belge: `docs/YEDEK-TATBIKAT.md`.
+- **Tatbikat gerçekçi hacimde:** bir yıllık sentetik veri (1,76 milyon satır, 515 MB) — yedek 8 sn, geri yükleme 8 sn, tablolar birebir.
+- **Bulunan hata:** kaynakta süper kullanıcı gerektiren bir eklenti (`pg_stat_statements`, K-111'de üretim için önerildi) varken, süper kullanıcı olmayan rolle geri yükleme tek işlem içinde **tamamen** başarısız oluyordu. `restore.sh` artık içindekiler listesinden `RESTORE_SKIP_EXTENSIONS` (varsayılan `pg_stat_statements`) eklentilerini çıkarır; zorunlu `pg_trgm`'in atlanması reddedilir (çıkış 5). Döküm diske açılmaz: şifre iki kez açılır (liste, veri). İçindekiler okunurken `age`'in SIGPIPE'ı `pipefail` ile betiği sessizce durduruyordu; düzeltildi. Öz test 10 → 13 kontrol.
+- **Fotoğraflar:** veritabanı yedeği fotoğrafları kapsamıyordu. Karar: ayrı döküm yerine kovada sürümleme + yurt içi ikinci konuma çoğaltma, eski sürümler 30 gün (barındırma ile `TODO`). Geri yüklemeden sonra `npm run media:verify` veritabanının işaret ettiği her dosyanın depoda olduğunu denetler (salt okunur; virüslü işaretlenenler hariç; `ObjectStorage.exists`, S3'te `HeadObject`). S3 yolu MinIO bu ortamda olmadığı için yalnız bellek içi depoyla sınandı.
+- **Açık KVKK riski:** yedekten sonra hesabını silenler geri yüklemede yeniden etkin olur (silme kaydı aynı veritabanında). Ayrı iş: K-114.
 

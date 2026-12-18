@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Self-test for backup.sh / restore.sh failure paths (K-105). Needs a local PostgreSQL:
 #   ADMIN_DATABASE_URL=postgresql://user:pass@localhost:5432/postgres ./test.sh
+# Optional SUPERUSER_DATABASE_URL (same server): also checks that a monitoring-only extension in the source
+# (pg_stat_statements) does not break a restore by a non-superuser.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 : "${ADMIN_DATABASE_URL:?}"
@@ -51,5 +53,20 @@ sleep 1
 "$here/backup.sh" >/dev/null
 [[ ! -e "$f" && ! -e "$f.sha256" ]] && ok "prunes dumps older than 30 days" || fail "old dump kept"
 [[ "$(ls -1 "$work/out"/kestelim-*.dump.age | wc -l)" == "1" ]] && ok "keeps the new one" || fail "new dump missing"
+
+if [[ -n "${SUPERUSER_DATABASE_URL:-}" ]]; then
+  su_db="$(python3 -c 'import sys,urllib.parse as u; p=u.urlsplit(sys.argv[1]); print(u.urlunsplit(p._replace(path="/"+sys.argv[2])))' "$SUPERUSER_DATABASE_URL" "$db")"
+  psql "$su_db" -qc "CREATE EXTENSION IF NOT EXISTS pg_stat_statements"
+  "$here/backup.sh" >/dev/null
+  f2="$(ls -1t "$work/out"/kestelim-*.dump.age | head -n 1)"
+  psql "$ADMIN_DATABASE_URL" -qc "DROP DATABASE \"${db}_r\"" -c "CREATE DATABASE \"${db}_r\""
+  out="$(AGE_IDENTITY_FILE="$work/k1" "$here/restore.sh" "$f2" "$r_url" 2>&1)" || fail "restore failed on a monitoring extension: $out"
+  grep -q "pg_stat_statements not recreated" <<<"$out" && ok "skips pg_stat_statements for a non-superuser restore" || fail "no skip note"
+  [[ "$(psql "$r_url" -tAc 'select count(*) from t')" == "500" ]] && ok "rows intact after skipping the extension" || fail "row count"
+  rc=0; RESTORE_SKIP_EXTENSIONS="pg_trgm" AGE_IDENTITY_FILE="$work/k1" "$here/restore.sh" "$f2" "$r_url" >/dev/null 2>&1 || rc=$?
+  [[ $rc == 5 ]] && ok "refuses to skip a required extension" || fail "skipping pg_trgm: exit $rc (want 5)"
+else
+  echo "skip - extension checks (set SUPERUSER_DATABASE_URL)"
+fi
 
 echo "$pass checks passed"
