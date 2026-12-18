@@ -90,13 +90,18 @@ function ScheduleForm({ neighborhoods, hoodId, schedule, onDone }: { neighborhoo
   );
 }
 
-function ExceptionForm({ neighborhoods, hoodId }: { neighborhoods: NeighborhoodOption[]; hoodId: string }) {
+/**
+ * Add a day change, or correct one in place (`PATCH /admin/waste-exceptions/{id}`, API K-116, panel K-161) when
+ * `exception` is given — one audited step instead of delete + re-add (the citizen calendar never goes blank).
+ */
+function ExceptionForm({ neighborhoods, hoodId, exception, onDone }: { neighborhoods: NeighborhoodOption[]; hoodId: string; exception?: WasteException; onDone?: () => void }) {
   const a = useAction();
+  const idp = exception ? `wx-ed-${exception.id}` : 'wx';
   return (
     <form
       noValidate
       className="flex flex-col gap-4"
-      aria-label={t.addException}
+      aria-label={exception ? t.editException : t.addException}
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -109,12 +114,16 @@ function ExceptionForm({ neighborhoods, hoodId }: { neighborhoods: NeighborhoodO
         if (kind === 'MOVED' && !isDay(movedTo)) return a.fail(t.problems.MOVED);
         if (reason.length < 3) return a.fail(t.problems.REASON);
         const body = { neighborhoodId: text(d, 'neighborhoodId') || null, type: text(d, 'type') || null, date, kind, ...(kind === 'MOVED' ? { movedTo } : {}), reason };
-        if (await a.run(() => bff('/bff/api/admin/waste-exceptions', { body }), { message: c.saved })) form.reset();
+        const ok = await a.run(() => (exception ? bff(`/bff/api/admin/waste-exceptions/${exception.id}`, { method: 'PATCH', body }) : bff('/bff/api/admin/waste-exceptions', { body })), { message: c.saved });
+        if (ok) {
+          if (!exception) form.reset();
+          onDone?.();
+        }
       }}
     >
       <Status a={a} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField id="wx-hood" name="neighborhoodId" label={t.exHood} hint={t.exHoodHint} defaultValue={hoodId}>
+        <SelectField id={`${idp}-hood`} name="neighborhoodId" label={t.exHood} hint={t.exHoodHint} defaultValue={exception ? (exception.neighborhood?.id ?? '') : hoodId}>
           <option value="">{t.wholeDistrict}</option>
           {neighborhoods.map((n) => (
             <option key={n.id} value={n.id}>
@@ -122,7 +131,7 @@ function ExceptionForm({ neighborhoods, hoodId }: { neighborhoods: NeighborhoodO
             </option>
           ))}
         </SelectField>
-        <SelectField id="wx-type" name="type" label={t.exType} hint={t.exTypeHint} defaultValue="">
+        <SelectField id={`${idp}-type`} name="type" label={t.exType} hint={t.exTypeHint} defaultValue={exception?.type ?? ''}>
           <option value="">{t.allTypes}</option>
           {Object.entries(t.types).map(([k, v]) => (
             <option key={k} value={k}>
@@ -130,21 +139,26 @@ function ExceptionForm({ neighborhoods, hoodId }: { neighborhoods: NeighborhoodO
             </option>
           ))}
         </SelectField>
-        <TextField id="wx-date" name="date" type="date" label={t.exDate} />
-        <SelectField id="wx-kind" name="kind" label={t.exKind} defaultValue="CANCELLED">
+        <TextField id={`${idp}-date`} name="date" type="date" label={t.exDate} defaultValue={exception?.date ?? ''} />
+        <SelectField id={`${idp}-kind`} name="kind" label={t.exKind} defaultValue={exception?.kind ?? 'CANCELLED'}>
           {Object.entries(t.kinds).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
             </option>
           ))}
         </SelectField>
-        <TextField id="wx-moved" name="movedTo" type="date" label={t.movedTo} />
+        <TextField id={`${idp}-moved`} name="movedTo" type="date" label={t.movedTo} hint={t.movedToHint} defaultValue={exception?.movedTo ?? ''} />
       </div>
-      <TextField id="wx-reason" name="reason" label={t.reason} hint={t.reasonHint} maxLength={300} />
-      <div>
+      <TextField id={`${idp}-reason`} name="reason" label={t.reason} hint={t.reasonHint} maxLength={300} defaultValue={exception?.reason ?? ''} />
+      <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={a.busy} aria-busy={a.busy}>
-          {t.saveException}
+          {exception ? t.saveExceptionEdit : t.saveException}
         </Button>
+        {exception && onDone ? (
+          <Button variant="secondary" onClick={onDone}>
+            {c.cancel}
+          </Button>
+        ) : null}
       </div>
     </form>
   );
@@ -207,7 +221,8 @@ export function WasteManager({ schedules, exceptions, neighborhoods, hoodId }: {
         {exceptions.length ? (
           <ul className="flex flex-col gap-3">
             {exceptions.map((x) => (
-              <li key={x.id} className="flex flex-wrap items-start justify-between gap-3 rounded-md bg-warning-container px-4 py-3 text-on-warning-container">
+              <li key={x.id} className="flex flex-col gap-3 rounded-md bg-warning-container px-4 py-3 text-on-warning-container">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                 <p className="text-base">
                   <strong>
                     {t.exceptionLine
@@ -224,7 +239,20 @@ export function WasteManager({ schedules, exceptions, neighborhoods, hoodId }: {
                     </>
                   ) : null}
                 </p>
-                <Remove label={t.deleteException} question={t.deleteExceptionConfirm} path={`/bff/api/admin/waste-exceptions/${x.id}`} />
+                {editing === x.id ? null : (
+                  <div className="flex flex-wrap items-start gap-2">
+                    <Button variant="secondary" onClick={() => setEditing(x.id)} aria-label={`${c.edit}: ${dayLabel(x.date)}, ${x.neighborhood?.name ?? t.wholeDistrict}`}>
+                      {c.edit}
+                    </Button>
+                    <Remove label={t.deleteException} question={t.deleteExceptionConfirm} path={`/bff/api/admin/waste-exceptions/${x.id}`} />
+                  </div>
+                )}
+                </div>
+                {editing === x.id ? (
+                  <div className="rounded-md bg-surface-lowest p-4 text-on-surface">
+                    <ExceptionForm neighborhoods={neighborhoods} hoodId={hoodId} exception={x} onDone={() => setEditing(null)} />
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>

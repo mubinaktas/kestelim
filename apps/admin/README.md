@@ -80,7 +80,7 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/content/gallery` | aynı | Manzara galerisi: fotoğraf yükleme (EXIF'i API siler), fotoğrafçı + lisans zorunlu, gizle/sil (K-140) |
 | `/content/events` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Etkinlik: taslak → yayınla (geri alınmaz) → iptal + neden (bildirim); süzgeç + sayfalama (K-083, K-142) |
 | `/content/poi` | aynı | Haritadaki yerler: koordinat + kaynak + kontrol günü zorunlu, haritadan kaldır, sil (K-084, K-142) |
-| `/content/waste` | aynı | Çöp toplama: mahalle bazlı haftalık gün (ekle / düzenle / sil) + tek günlük iptal/taşıma (ekle/sil) (K-085, K-142, K-147) |
+| `/content/waste` | aynı | Çöp toplama: mahalle bazlı haftalık gün (ekle / düzenle / sil) + tek günlük iptal/taşıma (ekle / düzenle / sil) (K-085, K-142, K-147, K-161) |
 | `/content/outages` | aynı | Kesinti: planlı/sürüyor/giderildi, mahalleye bildirim iste / gönderilmeden geri çek (K-086, K-142) |
 | `/content/surveys` | aynı | Anket: taslak → yayınla → kapat, yayından sonra yalnız başlık/açıklama/bitiş/sonuç görünürlüğü; sonuçlar yazıyla (K-087, K-142) |
 | `/content/lost-found` | aynı | Kayıp/bulunan ilanları: onay kuyruğu, vatandaş bildirimleri, onay / ret (neden ilan sahibine) / kaldır / bildirimleri kapat; telefon maskeli (K-088, K-126, K-143) |

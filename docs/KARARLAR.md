@@ -153,6 +153,7 @@
 | K-119 | 2026-12-18 | Panelde vatandaş arama ucu yapılmadı (KVKK: amaç dışı toplu sorgulama, yetki genişlemesi); kişi hedefli bildirim randevu/şikayet bağlamından | ✅ |
 | K-149 | 2026-12-18 | Panel durum taraması: tüm ekranlarda boş / API hatası / bağlantı kopması / bulunamadı e2e; okunamayan yardımcı liste "yok" gibi görünmez (`PartialDataNotice`) | ✅ |
 | K-160 | 2026-12-18 | Panel memnuniyet eğilimi ekranı (`/reports/satisfaction`): hafta/ay, birim kapsamı, grafik + tablo, 5'ten az puanda "az veri" | ✅ |
+| K-161 | 2026-12-18 | Panelde çöp toplama istisnası yerinde düzenlenir (`PATCH /admin/waste-exceptions/{id}`); silip yeniden ekleme yok | ✅ |
 
 ---
 
@@ -1901,3 +1902,10 @@ API K-115 `GET /admin/satisfaction/trend` (dal `feat/api-faz5-satisfaction-trend
 - **Az veri:** API notu gereği 1–4 puana dayanan her ortalama "az veri" diye yazılır ve sayfada uyarı çıkar (bir iki kişinin görüşü). Eşik `FEW_RATINGS = 5`.
 - **Grafik:** dekoratif SVG (`aria-hidden`); sayıların tamamı altındaki tabloda. Puanı olmayan dönemde çizgi kesilir (ara değer uydurulmaz). Kimlik yalnız renkle değil: işaret şekli (daire/kare/üçgen) + açıklama. Renkler yeni `--kt-chart-1…3` belirteçleri: açık temada mavi/turuncu/yeşil-mavi (turuncu ve yeşil-mavi yüzeyde 3:1 için koyulaştırıldı), koyu temada ayrı adımlar; renk körlüğü ayrımı ölçüldü, yüzey kontrastı `src/theme/contrast.test.ts`'te. Fare için her noktada yerel ipucu (`<title>`).
 - **Gizlilik:** ekran kişi göstermez; API görüntülemeyi denetim kaydına yazar.
+
+### K-161 — Panel: çöp toplama istisnasını yerinde düzeltme ✅
+API K-116 `PATCH /admin/waste-exceptions/{id}` (dal `feat/api-faz5-waste-exception-patch`). Panel dalı `feat/admin-waste-exception-edit` (`feat/admin-a11y-audit` üstüne `feat/admin-schedule-edit` birleştirildi; K-147'nin "PATCH yok, silip yeniden ekleyin" notu kalktı).
+- Her istisna satırında "Düzenle" (erişilebilir adı tarih + mahalleyi söyler): ekleme formu kaydın değerleriyle açılır; "Değişikliği kaydet" PATCH gönderir, "Vazgeç" kapatır. Aynı anda tek kayıt düzenlenir (haftalık günlerle aynı durum).
+- Gövde ekleme formuyla aynı alanlar ve aynı istemci denetimleri (tarih, `MOVED` için yeni tarih, en az 3 karakter neden). `CANCELLED` seçilince `movedTo` hiç gönderilmez; API hedef günü kendisi düşürür. Mahalle/tür boşsa `null` (tüm ilçe / tüm türler) açıkça gönderilir ki kapsam genişletilebilsin.
+- Aynı gün/kapsamda başka istisna varsa API 409 `WASTE_EXCEPTION_EXISTS` → form içinde Türkçe hata; kayıt değişmez. Hata metni artık "düzenleyin ya da silin" der.
+- Neden: silip eklemek denetim kaydında iki olay bırakıyor ve arada vatandaş takvimini yanlış/boş gösteriyordu (K-116).
