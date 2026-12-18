@@ -101,6 +101,7 @@
 | K-140 | 2026-12-17 | Panel içerik yönetimi: pazar, duyuru, acil numara, muhtar, galeri; kaynak + kontrol günü formda zorunlu, bildirim geri alınamaz uyarısı | ✅ |
 | K-141 | 2026-12-17 | Panel randevu ayarları K-109 uçlarına bağlandı: kapanış listesi/kaldırma, tek hizmet okuma, `SERVICE_NAME_TAKEN` | ✅ |
 | K-142 | 2026-12-17 | Panel Faz 4 içerik ekranları: etkinlik, harita noktası, çöp günleri, kesinti, anket; geri alınamaz adımlar onaylı ve metinle açıklı | ✅ |
+| K-162 | 2026-12-18 | Panel kütüphane etkinlik ayrıntısı tek okuma ucundan (`GET /admin/library/events/{id}`): 30 günden eski etkinlik açılır, duruma göre kayıt sayıları | ✅ |
 | K-079 | 2026-12-17 | Panel ana sayfası: günün özeti (`/admin/dashboard/summary`), ilgilenilecekler, memnuniyet; içerik editörü için hızlı erişim | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
@@ -1340,3 +1341,10 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
 - **Kapıda giriş:** bilet karekodu (`KESTELIM:LEV:1:…`) olduğu gibi gider; söylenen 6 karakterlik kod bu etkinliğin kayıtlı biletiyle eşlenir. Bekleme listesindeki, zaten giriş yapmış ya da başka tür karekod (masa/randevu) gönderilmeden Türkçe açıklanır. Pencere (−30 dk … bitiş) API'de.
 - Katılımcı listesi yalnızca ad + yer sayısı + kod (API telefon vermiyor, §10.1). Sayılar **yer** ve **kişi** ayrı yazılır (bir kayıt 6 yere kadar tutabilir).
 - API'de eksik (uydurulmadı): personel için **tek etkinlik okuma ucu yok** — ayrıntı sayfası birim listesinden bulur, 30 günden eski etkinlik açılamaz; "gelmedi" elle işaretleme ucu yok (iş zamanlayıcısı yapıyor); etkinlik saatini değiştirme ucu yok.
+
+### K-162 — Panel: kütüphane etkinlik ayrıntısı tek okuma ucundan ✅
+API K-117 `GET /admin/library/events/{id}` (dal `feat/api-faz5-library-event-detail`). Panel dalı `feat/admin-library-event-detail` (`feat/admin-a11y-audit` üstüne `feat/admin-library-events` birleştirildi).
+- `/library/events/{id}` artık etkinliği birim listesinden aramıyor (K-144'teki geçici çözüm): tek uçtan okur. Liste 30 gün geriye gittiği için eski etkinlik önceden "bulunamadı" görünüyordu; artık bağlantısıyla açılır. Liste altında bunu söyleyen not var.
+- Kütüphane sekmeleri ve "Etkinliklere dön" bağlantısı etkinliğin **kendi** birimini izler (`?unit=` gerekmez). API 404 (silinmiş ya da başka kütüphanenin) → "Etkinlik bulunamadı"; başka hata → Türkçe hata kutusu, sekmeler yerinde.
+- Yeni "Kayıt sayıları" bölümü: `registrationsByStatus` sabit okuma sırasıyla (Kayıtlı, Geldi, Gelmedi, Bekleme, Sıra gelmedi, Vazgeçti, Etkinlik iptal), **kişi** ve **yer** ayrı sütun (bir kayıt birden çok yer tutar). Geldi/gelmedi varsa "gelme oranı" (gelen yer / gelen + gelmeyen yer); oluşturma ve son değişiklik zamanı. Bu uç kişi bilgisi içermez; katılımcı adları yine `…/registrations`'tan, aynı yetkiyle.
+- "Gelmedi" elle işaretleme ve etkinlik saatini değiştirme yok (API K-117 kapsamı dışında bıraktı).

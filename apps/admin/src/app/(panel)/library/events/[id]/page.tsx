@@ -4,7 +4,7 @@ import { LibraryNav } from '@/components/library/LibraryNav';
 import { EmptyState, Forbidden } from '@/components/shell/States';
 import { Banner } from '@/components/ui/Banner';
 import { errorMessage } from '@/lib/api/errors';
-import type { EventRegistration, LibraryEvent } from '@/lib/library/events';
+import type { EventRegistration, LibraryEventDetailView } from '@/lib/library/events';
 import { canAccess } from '@/lib/nav/menu';
 import { unitContext } from '@/lib/server/appointments';
 import { adminGet, requireMe } from '@/lib/server/me';
@@ -14,8 +14,9 @@ type Search = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v.trim() : '');
 
 /**
- * One library event (K-144). The API has no single-event read for staff, so the event is taken from the unit's
- * list (last 30 days and later); the attendee list comes from `/registrations`.
+ * One library event (panel K-144, K-162): read by id from `GET /admin/library/events/{id}` (API K-117), so events
+ * older than the list's 30 days open too; the library tabs follow the event's own unit. Attendees come from
+ * `/registrations` (same permission). Another library's event is 404 → "not found".
  */
 export default async function LibraryEventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Search> }) {
   const me = await requireMe();
@@ -23,7 +24,8 @@ export default async function LibraryEventPage({ params, searchParams }: { param
   const t = tr.library;
   const { id } = await params;
   const sp = await searchParams;
-  const { units, unitId, ok } = await unitContext(one(sp.unit));
+  const [ev, regs] = await Promise.all([adminGet<LibraryEventDetailView>(`admin/library/events/${encodeURIComponent(id)}`), adminGet<EventRegistration[]>(`admin/library/events/${encodeURIComponent(id)}/registrations`)]);
+  const { units, unitId, ok } = await unitContext(ev.ok ? ev.data.unitId : one(sp.unit));
   if (!unitId) {
     return (
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
@@ -32,8 +34,6 @@ export default async function LibraryEventPage({ params, searchParams }: { param
       </div>
     );
   }
-  const [list, regs] = await Promise.all([adminGet<LibraryEvent[]>(`admin/library/units/${encodeURIComponent(unitId)}/events`), adminGet<EventRegistration[]>(`admin/library/events/${encodeURIComponent(id)}/registrations`)]);
-  const event = list.ok ? list.data.find((e) => e.id === id) : undefined;
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <LibraryNav current="events" unitId={unitId} units={units} />
@@ -42,18 +42,20 @@ export default async function LibraryEventPage({ params, searchParams }: { param
           {t.events.back}
         </Link>
       </div>
-      {!list.ok ? (
-        <Banner tone="error" role="alert">
-          {errorMessage(list.error)}
-        </Banner>
-      ) : !event ? (
-        <EmptyState>{t.events.notFound}</EmptyState>
+      {!ev.ok ? (
+        ev.status === 404 ? (
+          <EmptyState>{t.events.notFound}</EmptyState>
+        ) : (
+          <Banner tone="error" role="alert">
+            {errorMessage(ev.error)}
+          </Banner>
+        )
       ) : !regs.ok ? (
         <Banner tone="error" role="alert">
           {errorMessage(regs.error)}
         </Banner>
       ) : (
-        <LibraryEventDetail event={event} regs={regs.data} />
+        <LibraryEventDetail event={ev.data} regs={regs.data} />
       )}
     </div>
   );

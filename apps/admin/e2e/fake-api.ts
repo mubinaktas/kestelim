@@ -79,6 +79,8 @@ export type FakeApi = {
   appointments: Array<{ id: string; unitId: string; slotId: string; serviceId: string; status: string; code: string; channel: string; citizen: { fullName: string | null; phone: string }; note: string | null; completedAt: string | null; idemKey?: string }>;
   shifts: Array<{ id: string; pharmacyId: string; startsAt: string; endsAt: string; source: 'SCRAPER' | 'MANUAL'; updatedAt: string }>;
   calls: Record<string, number>;
+  /** GET /admin/library/events/{id} answers 500 (K-117). */
+  failEventDetail?: boolean;
   /** Content endpoints (markets, announcements, contacts, muhtars, gallery; K-080). */
   content: ContentState;
   /** Faz 4 content endpoints (events, POI, waste days, outages, surveys). */
@@ -282,12 +284,13 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
           const s0 = Date.parse(body.startsAt);
           const e0 = Date.parse(body.endsAt);
           if (!(e0 > s0) || s0 <= Date.now() || e0 - s0 > 12 * 3600e3) return fail(422, 'DATE_RANGE_INVALID');
-          const row = { id: `lev-${L.events.length + 1}`, unitId: em[1], description: null, place: null, audienceNote: null, waitlistCapacity: 10, maxSeatsPerRegistration: 1, registrationOpensAt: null, status: 'ACTIVE', cancelReason: null, ...body };
+          const row = { id: `lev-${L.events.length + 1}`, unitId: em[1], description: null, place: null, audienceNote: null, waitlistCapacity: 10, maxSeatsPerRegistration: 1, registrationOpensAt: null, status: 'ACTIVE', cancelReason: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), ...body };
           L.events.push(row);
           record('LIBRARY_EVENT_CREATED', row.id);
           return send(201, view(row));
         }
-        return send(200, L.events.filter((e) => e.unitId === em[1]).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)).map(view));
+        // Like the API: the list stops 30 days back (older events open by id, K-117).
+        return send(200, L.events.filter((e) => e.unitId === em[1] && Date.parse(e.startsAt) >= Date.now() - 30 * 86400e3).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)).map(view));
       }
       if (em[2]) {
         const m = /^KESTELIM:LEV:1:([^:]+):([A-Z0-9]{6})$/.exec(String(body.qrPayload ?? ''));
@@ -304,6 +307,18 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       }
       const ev = L.events.find((e) => e.id === em[3]);
       if (!ev || !scoped(ev.unitId)) return fail(404, 'NOT_FOUND');
+      // One event for staff (K-117): any age, counts per registration status, no people.
+      if (!em[4] && req.method === 'GET') {
+        if (api.failEventDetail) return fail(500, 'INTERNAL');
+        const byStatus: Record<string, { registrations: number; seats: number }> = {};
+        for (const r of L.registrations.filter((x) => x.eventId === ev.id)) {
+          byStatus[r.status] ??= { registrations: 0, seats: 0 };
+          byStatus[r.status].registrations += 1;
+          byStatus[r.status].seats += r.seats;
+        }
+        const stamp = ev.createdAt ?? '2026-12-01T09:00:00.000Z';
+        return send(200, { ...view(ev), status: ev.status, cancelReason: ev.cancelReason ?? null, createdAt: stamp, updatedAt: ev.updatedAt ?? stamp, registrationsByStatus: byStatus });
+      }
       if (em[4] === 'registrations') return send(200, L.registrations.filter((r) => r.eventId === ev.id).map(({ eventId: _e, ...r }) => r));
       const closed = ev.status !== 'ACTIVE' || Date.parse(ev.endsAt) <= Date.now();
       if (em[4] === 'cancel' && req.method === 'POST') {
@@ -317,7 +332,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       if (!em[4] && req.method === 'PATCH') {
         if (closed) return fail(409, 'LIBRARY_EVENT_CLOSED');
         if (body.capacity !== undefined && body.capacity < taken(ev.id)) return fail(409, 'LIBRARY_EVENT_CAPACITY_TOO_LOW');
-        Object.assign(ev, body);
+        Object.assign(ev, body, { updatedAt: new Date().toISOString() });
         record('LIBRARY_EVENT_UPDATED', ev.id);
         return send(200, view(ev));
       }

@@ -29,6 +29,11 @@ describe('library events', { concurrency: false }, () => {
     api.library.events.push({ id: 'lev-seed', unitId: 'u-lib', title: '[ÖRNEK] Masal saati', description: null, place: '[ÖRNEK] Çocuk bölümü', audienceNote: '7–12 yaş', startsAt: iso(now + 10 * MIN), endsAt: iso(now + 70 * MIN), capacity: 3, waitlistCapacity: 2, maxSeatsPerRegistration: 2, registrationOpensAt: null, status: 'ACTIVE', cancelReason: null });
     const reg = (id: string, status: string, seats: number, code: string, name: string, at: number) => ({ id, eventId: 'lev-seed', status, seats, code, citizen: { fullName: name }, createdAt: iso(at), promotedAt: null, checkedInAt: null });
     api.library.registrations.push(reg(R1, 'REGISTERED', 2, 'AB12CD', '[ÖRNEK] Ayşe Veli', now - 60 * MIN), reg('r2', 'REGISTERED', 1, 'EF34GH', '[ÖRNEK] Mehmet Okur', now - 50 * MIN), reg('r3', 'WAITLISTED', 1, 'JK56LM', '[ÖRNEK] Zeynep Bekler', now - 40 * MIN));
+    // A finished event 60 days back (outside the list's 30 days) and one of another library (K-117 / K-162).
+    api.library.events.push({ id: 'lev-old', unitId: 'u-lib', title: '[ÖRNEK] Eski söyleşi', description: null, place: null, audienceNote: null, startsAt: iso(now - 60 * 86400e3), endsAt: iso(now - 60 * 86400e3 + 120 * MIN), capacity: 10, waitlistCapacity: 0, maxSeatsPerRegistration: 2, registrationOpensAt: null, status: 'ACTIVE', cancelReason: null, createdAt: '2026-10-01T07:00:00.000Z', updatedAt: '2026-10-02T07:00:00.000Z' });
+    api.library.events.push({ id: 'lev-other', unitId: 'u-other', title: '[ÖRNEK] Başka kütüphane', description: null, place: null, audienceNote: null, startsAt: iso(now + 86400e3), endsAt: iso(now + 86400e3 + 60 * MIN), capacity: 5, waitlistCapacity: 0, maxSeatsPerRegistration: 1, registrationOpensAt: null, status: 'ACTIVE', cancelReason: null });
+    const old = (id: string, status: string, seats: number) => ({ id, eventId: 'lev-old', status, seats, code: 'ZZ99ZZ', citizen: { fullName: '[ÖRNEK] Katılımcı' }, createdAt: iso(now - 61 * 86400e3), promotedAt: null, checkedInAt: null });
+    api.library.registrations.push(old('o1', 'ATTENDED', 2), old('o2', 'ATTENDED', 1), old('o3', 'NO_SHOW', 1), old('o4', 'CANCELLED', 1));
     panel = await startPanel(api.url);
     browser = await chromium.launch();
     page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -85,6 +90,10 @@ describe('library events', { concurrency: false }, () => {
     await page.getByRole('heading', { name: '[ÖRNEK] Masal saati', level: 2 }).waitFor();
     await page.getByText('Verilen yer 3 · Giriş yapan 0 · Bekleme listesinde 1 kişi').waitFor();
     await page.getByText('[ÖRNEK] Zeynep Bekler · 1 yer · Kod JK56LM').waitFor();
+    // Counts per status come from the single-event read (K-117): people and seats are different numbers.
+    const counts = page.getByRole('table', { name: 'Kayıt sayıları' });
+    assert.deepEqual(await counts.locator('tbody tr').allInnerTexts(), ['Kayıtlı\t2\t3', 'Bekleme listesinde\t1\t1']);
+    assert.equal(await page.getByText(/Gelme oranı/).count(), 0, 'no outcome yet');
     await page.getByRole('button', { name: 'Düzenle' }).click();
     await page.locator('#lev-ed-cap').fill('2');
     await page.getByRole('button', { name: 'Değişiklikleri kaydet' }).click();
@@ -124,5 +133,30 @@ describe('library events', { concurrency: false }, () => {
     await page.getByText('İptal nedeni: [ÖRNEK] Elektrik kesintisi').waitFor();
     assert.equal(await page.getByRole('button', { name: 'Düzenle' }).count(), 0);
     await page.getByText('Etkinlik sona erdi ya da iptal edildi; giriş alınmaz.').waitFor();
+  });
+
+  test('an event older than the list opens by its link, with its own report (K-162)', async () => {
+    await open();
+    assert.equal(await page.getByRole('heading', { name: '[ÖRNEK] Eski söyleşi' }).count(), 0, 'the list stops at 30 days');
+    await page.getByText('daha eski bir etkinliğin bağlantısı').waitFor();
+    await page.goto(`${panel.url}/library/events/lev-old`);
+    await page.getByRole('heading', { name: '[ÖRNEK] Eski söyleşi', level: 2 }).waitFor();
+    const counts = page.getByRole('table', { name: 'Kayıt sayıları' });
+    assert.deepEqual(await counts.locator('tbody th').allInnerTexts(), ['Geldi', 'Gelmedi', 'Vazgeçti']);
+    await page.getByText('Gelme oranı: %75').waitFor();
+    await page.getByText('Oluşturuldu: 01.10.2026').waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Düzenle' }).count(), 0, 'a finished event is read-only');
+    assert.equal(await page.getByRole('link', { name: 'Etkinliklere dön' }).getAttribute('href'), '/library/events?unit=u-lib', 'tabs follow the event’s library without ?unit=');
+  });
+
+  test('another library’s event is “not found”; an API error is shown, the tabs stay', async () => {
+    await page.goto(`${panel.url}/library/events/lev-other?unit=u-lib`);
+    await page.getByText('Etkinlik bulunamadı.').waitFor();
+    assert.equal(await page.getByText('[ÖRNEK] Başka kütüphane').count(), 0);
+    api.failEventDetail = true;
+    await page.goto(`${panel.url}/library/events/lev-old`);
+    await page.locator('main').getByRole('alert').waitFor();
+    await page.getByRole('link', { name: 'Etkinliklere dön' }).waitFor();
+    api.failEventDetail = false;
   });
 });
