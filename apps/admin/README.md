@@ -8,7 +8,7 @@ cp apps/admin/.env.example apps/admin/.env.local   # ADMIN_API_BASE_URL → çal
 npm run dev -w apps/admin        # http://localhost:3001
 npm test -w apps/admin           # birim testleri (Node test runner): kontrast, oturum çerezleri, CSRF, hata metinleri
 npm run typecheck -w apps/admin
-npm run test:e2e -w apps/admin   # derler + Playwright (ortamda kurulu Chromium) ile sahte API'ye karşı (e2e/fake-api.ts, fake-content.ts, fake-faz4.ts) tüm ekran akışları
+npm run test:e2e -w apps/admin   # derler + Playwright (ortamda kurulu Chromium) ile sahte API'ye karşı (e2e/fake-api.ts, fake-content.ts, fake-faz4.ts, fake-notifications.ts) tüm ekran akışları
 ```
 
 İlk yönetici hesabı API'de `npm run staff:create -w apps/api` ile açılır (K-030).
@@ -59,6 +59,7 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/appointments/manage`, `/appointments/manage/services/{id}` | UNIT_MANAGER, ADMIN, SUPER_ADMIN (birim ekleme/düzenleme: ADMIN, SUPER_ADMIN) | Hizmet + kurallar, haftalık plan, saatleri aç, kapanış + süren kapanışların listesi ve kaldırma (K-075, K-109, K-141) |
 | `/complaints`, `/complaints/{id}` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (moderasyon, öncelik, taşıma, birleştirme: müdür ve üstü) | Gelen kutusu + süzgeç, kayıt ekranı, durum/yanıt/iç not/atama (K-076) |
 | `/complaints/new`, `/complaints/reports`, `/complaints/templates` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (şablon yönetimi: müdür ve üstü) | Vatandaş adına kayıt, rapor + CSV, yanıt şablonları (K-077) |
+| `/notifications`, `/notifications/{id}` | UNIT_MANAGER (kendi biriminin randevu sahipleri), CONTENT_EDITOR (ilçe/mahalle), ADMIN, SUPER_ADMIN (+ acil uyarı) | Bildirim merkezi: önce erişim hesabı, sonra gönder/zamanla; rapor, durdurma (K-036, K-145) |
 | `/library`, `/library/resources`, `/library/rules` | LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Günün listesi + giriş doğrulama, salon/masa, kurallar (K-078) |
 | `/content/pharmacies` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Nöbetçi eczane elle düzeltme (K-050, K-073) |
 | `/content/markets` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Semt pazarı: pazar bilgisi, haftalık kural (ekle/sil), iptal/taşınma/saat istisnası (K-080, K-140) |

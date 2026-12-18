@@ -1323,3 +1323,12 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
 - Memnuniyet son 30 günün ortalaması; puan yoksa "henüz puan verilmedi" der (0 değil). Ondalık virgül Türkçe.
 - API hatasında sayfa bozulmaz: hata kutusu + "Yenile" bağlantısı, menü yerinde. Önbellek yok (`no-store`); sayfa her açılışta taze okur.
 - API'de eksik (uydurulmadı): grafik/ısı haritası (§8.1) için mahalle ve kategori dağılımı uçları yok (`complaint-reports` ayrı); özet kütüphane doluluğunu içermiyor. Bunlar ayrı bir dilimde `complaints/reports` ve kütüphane ekranına bağlı kalır.
+
+### K-145 — Panel bildirim merkezi ekranı ✅
+- `/notifications` (liste + "Yeni bildirim hazırla") ve `/notifications/{id}` (gönderim raporu + durdur). Menüde "İşler" grubunda; roller API `CAMPAIGN_ROLES` ile aynı: UNIT_MANAGER, CONTENT_EDITOR, ADMIN, SUPER_ADMIN. Uçlar K-036 (dal `feat/push-campaigns`, `feat/api-panel-gaps` içinde).
+- Seçenekler rolden türer (API `canSend` / `validateTarget` ile aynı): içerik editörü **tüm ilçe / mahalleler**; birim müdürü yalnızca **kendi biriminde randevusu olanlar** (gün aralığı, en çok 31 gün, İstanbul günü başından ertesi gün başına); yönetici üçü birden. **Acil uyarı** (vatandaşın ayarlarını aşar) yalnız yöneticiye görünür ve seçilince uyarı kutusu çıkar; "Randevu bilgisi" yalnız randevu kitlesine.
+- **Önce erişim hesabı, sonra gönder:** "Gönder/Zamanla" düğmesi, o anki alıcı seçimi için `/preview` alınmadan çıkmaz; seçim değişirse sayı "eski" sayılır ve düğme gizlenir. Onay sorusu ulaşılacak kişi sayısını (kitle − kapatan − cihazsız) tekrar eder. Bildirim geri alınamaz; zamanlanmış/gönderilmekte olan durdurulabilir.
+- Başlık 3-65, metin 3-240 karakter, sayaçla (kilit ekranı sınırı); kişisel bilgi yazılmaması ipucunda. Zamanlama Türkiye saatiyle, en çok 30 gün ileri. Dokununca açılacak ekran isteğe bağlı (API `PUSH_LINK_TYPES`); `linkId` (belirli bir duyuru) şimdilik seçilmiyor.
+- **"Seçilen kişiler" (USERS) kitlesi sunulmadı:** API'de var (yalnız yönetici) ama panelde vatandaş arama ucu yok; hesap kimliklerini elle yazmak hataya açık. Gerekirse vatandaş arama ucu + seçici ayrı dilim.
+- Rapor alanları API'nin `report` nesnesi: kitledeki kişi, kapatan, cihazsız, hedeflenen cihaz, iletildi, geçersiz cihaz, 500'lük parça, deneme, son hata. Gönderim başlamadan "rapor gönderim başlayınca dolar" yazar.
+- API'de eksik (uydurulmadı): kampanyayı oluşturanın adı dönmüyor (yalnız `createdById`), mahalle adları dönmüyor (sayı gösteriliyor).
