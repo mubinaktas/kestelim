@@ -57,6 +57,12 @@ class ProbeController {
     return { unitId };
   }
 
+  @Get('admin/whoami')
+  @StaffAuth([], { allowPendingPasswordChange: true })
+  whoami() {
+    return { ok: true };
+  }
+
   @Get('admin/cases/:id')
   @StaffAuth(['STAFF', 'UNIT_MANAGER', 'ADMIN', 'SUPER_ADMIN'])
   caseById(@CurrentPrincipal() p: Principal, @Param('id') id: string) {
@@ -91,6 +97,9 @@ describe('AuthGuard — authorization matrix (IDOR, roles, unit scope)', () => {
     user('editor', 'CONTENT_EDITOR');
     user('admin', 'ADMIN');
     user('demoted', 'CITIZEN'); // holds an old staff token
+    principals.users.set('temp-pass', { id: 'temp-pass', role: 'ADMIN', status: 'ACTIVE', unitIds: [], mustChangePassword: true });
+    // Password changed / reset "now": tokens issued before that second are dead.
+    principals.users.set('reset', { id: 'reset', role: 'ADMIN', status: 'ACTIVE', unitIds: [], sessionsValidFrom: new Date() });
 
     const moduleRef = await Test.createTestingModule({
       controllers: [ProbeController],
@@ -145,6 +154,29 @@ describe('AuthGuard — authorization matrix (IDOR, roles, unit scope)', () => {
     it('uses the current DB role, not the token claim (demoted staff lose access at once)', async () => {
       await get('admin/any', staff('demoted', 'ADMIN')).expect(401);
       await get('admin/content', staff('staff-a', 'ADMIN')).expect(403);
+    });
+  });
+
+  describe('staff session state (K-170)', () => {
+    it('an admin-issued temporary password blocks every panel route except whoami / change password', async () => {
+      const res = await get('admin/any', staff('temp-pass', 'ADMIN')).expect(403);
+      expect(res.body).toMatchObject({ code: 'PASSWORD_CHANGE_REQUIRED' });
+      await get('admin/content', staff('temp-pass', 'ADMIN')).expect(403);
+      await get('admin/whoami', staff('temp-pass', 'ADMIN')).expect(200);
+    });
+
+    it('staff without a pending change reach the whoami route too', () => get('admin/whoami', staff('admin', 'ADMIN')).expect(200));
+
+    it('an access token issued before a password change / reset is rejected at once', async () => {
+      const old = jwt.sign({ sub: 'reset', role: 'ADMIN', typ: 'staff', iat: Math.floor(Date.now() / 1000) - 120 }, { expiresIn: 900 });
+      await get('admin/any', old).expect(401);
+      const fresh = jwt.sign({ sub: 'reset', role: 'ADMIN', typ: 'staff', iat: Math.floor(Date.now() / 1000) + 1 }, { expiresIn: 900 });
+      await get('admin/any', fresh).expect(200);
+    });
+
+    it('session state of staff records does not affect citizen tokens', async () => {
+      principals.users.set('citizen-x', { id: 'citizen-x', role: 'CITIZEN', status: 'ACTIVE', unitIds: [], mustChangePassword: true });
+      await get('me', citizen('citizen-x')).expect(200);
     });
   });
 

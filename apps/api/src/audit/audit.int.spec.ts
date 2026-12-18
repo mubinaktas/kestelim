@@ -31,7 +31,15 @@ describeDb('audit_logs + principal loading on real PostgreSQL', () => {
     await db.prisma.staffMember.create({ data: { userId: user.id, unitId: unit.id } });
 
     const repo = new PrismaPrincipalRepository(db.prisma as unknown as PrismaService);
-    await expect(repo.load(user.id)).resolves.toEqual({ id: user.id, role: 'STAFF', status: 'ACTIVE', unitIds: [unit.id] });
+    await expect(repo.load(user.id)).resolves.toEqual({
+      id: user.id,
+      role: 'STAFF',
+      status: 'ACTIVE',
+      unitIds: [unit.id],
+      // No staff credential yet → no session cut-off and no pending password change (K-170).
+      sessionsValidFrom: null,
+      mustChangePassword: false,
+    });
     await expect(repo.load('00000000-0000-7000-8000-000000000000')).resolves.toBeNull();
   });
 });

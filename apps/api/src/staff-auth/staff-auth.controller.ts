@@ -78,14 +78,14 @@ export class StaffAuthController {
   }
 
   @Get('me')
-  @StaffAuth()
+  @StaffAuth([], { allowPendingPasswordChange: true })
   @ApiOkResponse({ type: StaffMeDto })
   me(@CurrentPrincipal() p: Principal): Promise<StaffMeDto> {
     return this.auth.me(p.userId, p.unitIds);
   }
 
   @Post('password')
-  @StaffAuth()
+  @StaffAuth([], { allowPendingPasswordChange: true })
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Change password; every panel session (this one too) is logged out' })
   @ApiNoContentResponse()

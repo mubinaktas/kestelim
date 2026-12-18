@@ -63,4 +63,6 @@ export interface AccessTokenClaims {
   typ?: 'citizen' | 'staff';
   /** device id */
   did?: string;
+  /** Issued-at (seconds), set by the JWT library. */
+  iat?: number;
 }

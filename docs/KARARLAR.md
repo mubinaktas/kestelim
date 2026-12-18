@@ -156,6 +156,7 @@
 | K-161 | 2026-12-18 | Panelde çöp toplama istisnası yerinde düzenlenir (`PATCH /admin/waste-exceptions/{id}`); silip yeniden ekleme yok | ✅ |
 | K-162 | 2026-12-18 | Panel kütüphane etkinlik ayrıntısı tek okuma ucundan (`GET /admin/library/events/{id}`): 30 günden eski etkinlik açılır, duruma göre kayıt sayıları | ✅ |
 | K-163 | 2026-12-18 | Panel kayıp/bulunan listesinde mahalle süzgeci (API K-118 ile serviste uygulanıyor) | ✅ |
+| K-170 | 2026-12-18 | Personel oturumu sertleştirmesi: parola/2FA sıfırlamada erişim jetonu anında ölür, geçici parola sunucuda zorunlu, kilit her gizli adımda | ✅ |
 
 ---
 
@@ -1856,7 +1857,6 @@ CLAUDE.md §1 ("Belediye ikna olsun: memnuniyet"), §8.1 (raporlar). Panel ajan�
 - **KVKK:** "Verilerimi indir" puanları içerir; anonimleştirmede puan kalır (kişiye bağ hesap satırı üzerinden kopar).
 - **Kalan:** mobilde puan ekranı ve hatırlatma, uygulama geri bildirimi (§6.7) ayrı.
 
-
 ### K-116 — Çöp toplama istisnasını düzeltme (PATCH) ✅
 Panel ajanının eksik listesi (`feat/admin-schedule-edit`: "çöp toplama günlük istisnası için PATCH yok; yanlış girileni silip yeniden ekleyin"). Dal `feat/api-faz5-waste-exception-patch`. K-085'in uzantısı.
 - Silip yeniden eklemek, denetim kaydında "silindi + yeni kayıt" iki ayrı olay bırakıyor ve iki adım arasında vatandaş takvimi yanlış/boş görünüyordu. PATCH tek işlemde düzeltir.
@@ -1925,3 +1925,10 @@ API K-118 (dal `feat/api-faz5-lost-found-hood-filter`): `GET /admin/lost-found?n
 - İpucu: süzgeç yalnız mahalle seçilerek verilen ilanları gösterir; mahallesiz ilan (yalnız yer metni olan) bu süzgeçte görünmez — API'nin eşitlik süzgeci bu, panel bunu metinle söyler.
 - Mahalle listesi alınamazsa seçici gizlenir, uyarı çıkar; liste ve diğer süzgeçler çalışır (yanlış süzgeç sessizce uygulanmaz).
 - Sahte API (`e2e/fake-lost-found.ts`) artık süzgeci API gibi uygular.
+
+### K-170 — Personel oturumu sertleştirmesi ✅
+CLAUDE.md §5.3, §8.2, §10.2. Yetki matrisi gözden geçirmesinde (staff-auth + `AuthGuard`) bulunan üç açık. Dal `feat/api-faz5-staff-session-hardening`.
+- **Erişim jetonu sıfırlamada hemen ölür.** Önceden parola değişimi, yönetici parola sıfırlaması ve 2FA sıfırlaması yalnızca yenileme jetonlarını iptal ediyordu; elde kalan erişim jetonu 15 dk daha geçerliydi. Artık `AuthGuard`, personel jetonunun `iat`'ını kimlik bilgisinin `password_changed_at`'ı ile karşılaştırır (zaten her istekte rol/durum için okunan kullanıcı satırına tek ilişki eklendi, ek sorgu yok). Üç işlem de bu alanı güncellediği için üçü de kapsanır. `iat` saniye çözünürlüklü olduğundan değişiklikle **aynı saniyede** verilmiş eski jeton geçer (≤1 sn pencere); kabul edildi, milisaniyelik özel talep eklemek jeton biçimini değiştirirdi. Vatandaş jetonları etkilenmez (K-034 "tüm cihazlardan çıkış" yalnızca yenileme jetonlarını iptal etmeye devam eder).
+- **Geçici parola sunucuda zorunlu.** `mustChangePassword` yalnızca panelde (yönlendirme) uygulanıyordu; geçici parolayla alınmış jeton API'nin tüm uçlarını açıyordu. Artık bu durumdaki personel yalnızca `GET /admin/auth/me` ve `POST /admin/auth/password` uçlarına erişir; diğerleri `403 PASSWORD_CHANGE_REQUIRED`. Uç bazında `StaffAuth(roles, { allowPendingPasswordChange: true })` ile açılır. Panel zaten `me.mustChangePassword` görünce başka çağrı yapmadan yönlendirdiği için arayüz akışı değişmez; panelin hata eşlemesine bu kodun eklenmesi panel işi.
+- **Kilit her gizli adımda.** 5 hatalı denemeden sonraki 15 dk kilit önceden yalnızca giriş ve TOTP doğrulamada kontrol ediliyordu. Şimdi TOTP kurulumu/etkinleştirme, parola değişimi ve kurtarma kodu yenileme de kilitliyken `423 STAFF_ACCOUNT_LOCKED` verir (çalınmış bir erişim jetonuyla parola ya da TOTP kodu sınırsız denenemez).
+- **Gözden geçirilip değişmeyenler:** jeton kitlesi ayrımı (vatandaş ↔ personel), her istekte güncel rol/durum/birim (rolü düşürülen hemen düşer), birim kapsamı 404 (IDOR), rol tavanı (K-072), e-posta varlığını gizleyen sabit iş, TOTP tekrar kullanımı (atomik adım), kurtarma kodlarının HMAC'li saklanması. Testler: `auth.guard.spec.ts` (oturum durumu), `staff-auth.service.spec.ts` (kilit), `staff-auth.int.spec.ts` (gerçek PostgreSQL: sıfırlama → eski jeton 401, geçici parolayla yalnızca `me`/`password`).
