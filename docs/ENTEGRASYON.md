@@ -162,7 +162,9 @@ Bu PR birleşince aşağıdaki 90 ayrı dalın (92 birleştirme) PR'ları (açı
     beklentileri birleşik menüye göre (ör. UNIT_MANAGER `notifications`+`reports`, LIBRARY_STAFF `reports`). Sahte API durumunda
     `lostFound`, `notifications`, `library.events/registrations` alanlarının hepsi var.
   - **Bir hata ve düzeltmesi:** Redis'i depo kökünde başlattığım için `dump.rdb` bir çakışma çözümünde `git add -A` ile birleştirme
-    commit'ine girdi; ayrı bir `chore:` commit'iyle silindi (push'tan önce fark edildi, içeriği yalnızca test verisi).
+    commit'ine girdi ve silmemden sonra Redis yeniden yazdığı için sonraki birkaç commit'e tekrar girdi (`dir` ayarı Redis 7'de korumalı,
+    değişmedi). Redis durduruldu, dosya son uçtan silindi (`24028e8`); içeriği yalnızca yerel test verisiydi, kişisel veri ya da sır yok.
+    Geçmişte duruyor; zorla gönderme yasak olduğu için geçmiş yeniden yazılmadı.
 
 ## Doğrulama (son durum, 2026-12-18)
 | Alan | Sonuç |
