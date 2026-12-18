@@ -333,6 +333,50 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       Object.assign(row, body);
       return send(200, row);
     }
+    // Appointment & library usage report (K-038): aggregates only; range rules like AppointmentReportService.range.
+    if (path.startsWith('admin/appointment-reports/')) {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      if (!['UNIT_MANAGER', 'LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role)) return fail(403, 'FORBIDDEN');
+      const q = new URL(req.url ?? '', 'http://x').searchParams;
+      const add = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400e3).toISOString().slice(0, 10);
+      let from: string;
+      let to: string;
+      let period = 'custom';
+      if (q.get('from') || q.get('to')) {
+        from = q.get('from') ?? '';
+        to = q.get('to') ?? '';
+        if (!from || !to || from > to || (Date.parse(to) - Date.parse(from)) / 86400e3 >= 366) return fail(400, 'DATE_RANGE_INVALID');
+      } else {
+        const anchorDay = q.get('date') ?? new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+        period = q.get('period') ?? 'week';
+        if (period === 'week') {
+          from = add(anchorDay, -((new Date(`${anchorDay}T00:00:00Z`).getUTCDay() + 6) % 7));
+          to = add(from, 6);
+        } else {
+          from = `${anchorDay.slice(0, 7)}-01`;
+          to = add(new Date(Date.UTC(Number(anchorDay.slice(0, 4)), Number(anchorDay.slice(5, 7)), 1)).toISOString().slice(0, 10), -1);
+        }
+      }
+      const unitId = q.get('unitId');
+      if (unitId && !isAdmin() && !staff.unitIds.includes(unitId)) return fail(404, 'NOT_FOUND');
+      api.calls[`appointment-report ${from} ${to} ${unitId ?? ''}`] = 1;
+      if (path.endsWith('export.csv') || path.endsWith('export.xlsx')) {
+        res.writeHead(200, { 'content-type': path.endsWith('csv') ? 'text/csv; charset=utf-8' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'content-disposition': `attachment; filename="randevu-raporu-${from}.${path.endsWith('csv') ? 'csv' : 'xlsx'}"` });
+        return res.end(path.endsWith('csv') ? '\uFEFFBirim;Hizmet;Toplam\r\n[ÖRNEK] Zabıta;[ÖRNEK] Ruhsat;12\r\n' : 'PK');
+      }
+      const counts = { total: 12, booked: 2, completed: 7, noShow: 1, cancelledByUser: 1, cancelledByUnit: 1, offeredCapacity: 20, utilizationPct: 50, noShowRatePct: 12.5 };
+      const days: Array<Record<string, unknown>> = [];
+      for (let d = from; d <= to; d = add(d, 1)) days.push({ date: d, total: d === from ? 12 : 0, completed: d === from ? 7 : 0, noShow: d === from ? 1 : 0, cancelled: d === from ? 2 : 0 });
+      const hours = Array.from({ length: 24 }, (_, hour) => ({ hour, appointments: hour === 10 ? 8 : hour === 14 ? 4 : 0, libraryReservations: hour === 9 ? 9 : 0 }));
+      return send(200, {
+        period, from, to, generatedAt: new Date().toISOString(),
+        totals: { ...counts, byChannel: { APP: 9, PHONE: 2, WALK_IN: 1 } },
+        units: [{ unitId: 'u-1', name: '[ÖRNEK] Zabıta', ...counts }],
+        services: [{ serviceId: 's-1', unitId: 'u-1', unitName: '[ÖRNEK] Zabıta', name: '[ÖRNEK] İşyeri ruhsatı', ...counts }],
+        days, hours,
+        library: [{ unitId: 'u-lib', name: '[ÖRNEK] Kent Kütüphanesi', total: 30, checkedIn: 24, noShow: 3, cancelled: 2, booked: 1, usedMinutes: 2970, usedHours: 49.5, noShowRatePct: 11.1 }],
+      });
+    }
     if (path === 'admin/complaint-reports/summary') {
       if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
       const q = new URL(req.url ?? '', 'http://x').searchParams;
