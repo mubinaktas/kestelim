@@ -1754,3 +1754,10 @@ CLAUDE.md §0.5, §14. Dal `feat/api-faz5-test-gaps`. Ölçüm: `npx jest --cove
 - **Kararsız test:** fotoğraf yarışması sıralama testi eşzamanlı oy yarışının sonucunu sabit sanıyordu (K-127 dalındaki düzeltme buraya da alındı).
 - **Bilinçli olarak eklenmeyen:** log-only bildirici sınıfları, DTO dalları (class-validator dekoratörleri) — davranış değil.
 
+
+### K-146 — Panel raporlar ve memnuniyet ekranı ✅
+- `/reports` ("İşler" grubunda "Raporlar"; UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN — API `REPORT_ROLES`). Uçlar K-038 `GET /admin/appointment-reports/summary`, `export.csv`, `export.xlsx` (dal `feat/appointment-reports`, `feat/api-panel-gaps` içinde).
+- Dönem: hafta (Pzt–Paz) / ay / tarih aralığı (en çok 366 gün, API kuralı). Geçersiz aralık API hatası yerine "bu hafta gösteriliyor" uyarısıyla düşer; hafta/ayda önceki/sonraki dönem bağlantısı. Birden çok birimi olan için birim seçici (API kapsam dışı birime 404 verir).
+- Gösterilen: toplam/gerçekleşen/gelmedi/bekleyen/vatandaş iptali/birim iptali, doluluk ve gelmeme oranı (tanımları yazıyla), kanal (uygulama/telefon/yüz yüze), birim ve hizmet tabloları, **en yoğun 5 saat** (randevu + kütüphane), günler, kütüphane kullanımı (saat, gelmeme). Tüm sayılar tablo/metin; çubuk yalnızca süs (`aria-hidden`). Excel ve CSV indirmeleri panel köprüsünden (`/bff/api`) geçer; API indirmeyi denetim kaydına yazar.
+- **Memnuniyet:** API'de yalnızca şikayet/talep için var (`complaint-reports/summary.satisfaction`, K-047). Şikayet modülünü görebilen roller (UNIT_MANAGER, ADMIN, SUPER_ADMIN) için aynı tarih aralığında ortalama + yıldız dağılımı (sayı ve yüzde yazıyla) ve şikayet raporuna bağlantı; kütüphane görevlisine bu istek hiç atılmaz.
+- API'de eksik (uydurulmadı, `TODO` olarak bırakıldı): randevu/kütüphane hizmeti için memnuniyet puanı toplanmıyor; memnuniyetin **birim/kategori kırılımı** ve dönemler arası **eğilim** ucu yok; uygulama geri bildirimi/puanı (§6.7) için uç yok; mahalle ısı haritası için koordinatlı dağılım ucu yok. STAFF rolü randevu raporunu API'de göremiyor (REPORT_ROLES), menüde de yok.

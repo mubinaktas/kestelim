@@ -60,6 +60,7 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/complaints`, `/complaints/{id}` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (moderasyon, öncelik, taşıma, birleştirme: müdür ve üstü) | Gelen kutusu + süzgeç, kayıt ekranı, durum/yanıt/iç not/atama (K-076) |
 | `/complaints/new`, `/complaints/reports`, `/complaints/templates` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (şablon yönetimi: müdür ve üstü) | Vatandaş adına kayıt, rapor + CSV, yanıt şablonları (K-077) |
 | `/notifications`, `/notifications/{id}` | UNIT_MANAGER (kendi biriminin randevu sahipleri), CONTENT_EDITOR (ilçe/mahalle), ADMIN, SUPER_ADMIN (+ acil uyarı) | Bildirim merkezi: önce erişim hesabı, sonra gönder/zamanla; rapor, durdurma (K-036, K-145) |
+| `/reports` | UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Randevu + kütüphane kullanımı (hafta/ay/aralık, birim), Excel/CSV; şikayet memnuniyeti (şikayet rolleri) (K-038, K-146) |
 | `/library`, `/library/resources`, `/library/rules` | LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Günün listesi + giriş doğrulama, salon/masa, kurallar (K-078) |
 | `/library/events`, `/library/events/{id}` | LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Kontenjanlı etkinlik: ekle, düzenle (kontenjan tabanı), iptal + bildirim sayısı, katılımcılar, bilet karekodu/koduyla giriş (K-037, K-144) |
 | `/content/pharmacies` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Nöbetçi eczane elle düzeltme (K-050, K-073) |

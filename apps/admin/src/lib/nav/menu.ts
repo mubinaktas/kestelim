@@ -15,8 +15,10 @@ const LIBRARY: readonly Role[] = ['LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'];
 const CONTENT: readonly Role[] = ['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'];
 /** Notification centre (API CAMPAIGN_ROLES, K-036). */
 const CAMPAIGN: readonly Role[] = ['UNIT_MANAGER', 'CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'];
+/** Appointment & library usage reports (API REPORT_ROLES, K-038). */
+const REPORTS: readonly Role[] = ['UNIT_MANAGER', 'LIBRARY_STAFF', 'ADMIN', 'SUPER_ADMIN'];
 
-export type MenuKey = 'home' | 'appointments' | 'complaints' | 'library' | 'notifications' | 'pharmacies' | 'markets' | 'announcements' | 'contacts' | 'neighborhoods' | 'gallery' | 'events' | 'poi' | 'waste' | 'outages' | 'surveys' | 'lostFound' | 'staff' | 'audit' | 'account';
+export type MenuKey = 'home' | 'appointments' | 'complaints' | 'library' | 'notifications' | 'reports' | 'pharmacies' | 'markets' | 'announcements' | 'contacts' | 'neighborhoods' | 'gallery' | 'events' | 'poi' | 'waste' | 'outages' | 'surveys' | 'lostFound' | 'staff' | 'audit' | 'account';
 
 export type MenuItem = {
   key: MenuKey;
@@ -34,6 +36,7 @@ export const MENU: readonly MenuItem[] = [
   { key: 'complaints', href: '/complaints', icon: 'message', roles: UNIT_DESK, group: 'main', ready: true },
   { key: 'library', href: '/library', icon: 'book', roles: LIBRARY, group: 'main', ready: true },
   { key: 'notifications', href: '/notifications', icon: 'bell', roles: CAMPAIGN, group: 'main', ready: true },
+  { key: 'reports', href: '/reports', icon: 'chart', roles: REPORTS, group: 'main', ready: true },
   { key: 'pharmacies', href: '/content/pharmacies', icon: 'pharmacy', roles: CONTENT, group: 'content', ready: true },
   { key: 'markets', href: '/content/markets', icon: 'basket', roles: CONTENT, group: 'content', ready: true },
   { key: 'announcements', href: '/content/announcements', icon: 'megaphone', roles: CONTENT, group: 'content', ready: true },
