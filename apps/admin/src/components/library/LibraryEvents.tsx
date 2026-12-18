@@ -15,7 +15,7 @@ import { TextField } from '@/components/ui/TextField';
 import { errorMessage, type ApiError } from '@/lib/api/errors';
 import { bff } from '@/lib/bff-client';
 import { dayLabel } from '@/lib/content/rules';
-import { checkEventEdit, checkNewEvent, eventCheckIn, eventPhase, isChangeable, registrationSummary, seatsTaken, sortRegistrations, type EventPhase, type EventRegistration, type LibraryEvent } from '@/lib/library/events';
+import { attendanceRate, checkEventEdit, checkNewEvent, eventCheckIn, eventPhase, isChangeable, registrationSummary, seatsTaken, sortRegistrations, statusCounts, type EventPhase, type EventRegistration, type LibraryEvent, type LibraryEventDetailView } from '@/lib/library/events';
 import { formatDateTime } from '@/lib/format';
 import { istanbulParts, istanbulToIso } from '@/lib/pharmacy/shifts';
 import { tr } from '@/messages/tr';
@@ -128,6 +128,7 @@ export function LibraryEventList({ unitId, events }: { unitId: string; events: L
       ) : (
         <EmptyState>{t.empty}</EmptyState>
       )}
+      <p className="text-sm text-on-surface-variant">{t.olderHint}</p>
     </div>
   );
 }
@@ -257,7 +258,56 @@ function DoorCheckIn({ regs, closed }: { regs: EventRegistration[]; closed: bool
 }
 
 /** One event: edit, cancel, door check-in and the attendee list (names only, no phone numbers — §10.1). */
-export function LibraryEventDetail({ event, regs }: { event: LibraryEvent; regs: EventRegistration[] }) {
+/** Counts per registration status from the single-event read (K-117): the event's own report, also for past events. */
+function EventCounts({ event }: { event: LibraryEventDetailView }) {
+  const rows = statusCounts(event.registrationsByStatus);
+  const rate = attendanceRate(event.registrationsByStatus);
+  return (
+    <section className={cardClass} aria-labelledby="lev-counts">
+      <h2 id="lev-counts" className="text-xl font-semibold text-on-surface">
+        {t.counts.title}
+      </h2>
+      <p className="text-sm text-on-surface-variant">{t.counts.hint}</p>
+      {rows.length ? (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[24rem] text-left text-base">
+            <caption className="sr-only">{t.counts.title}</caption>
+            <thead>
+              <tr className="border-b border-outline-variant">
+                <th scope="col" className="py-2 font-semibold">
+                  {t.counts.status}
+                </th>
+                <th scope="col" className="py-2 text-right font-semibold">
+                  {t.counts.people}
+                </th>
+                <th scope="col" className="py-2 text-right font-semibold">
+                  {t.counts.seats}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.status} className="border-b border-outline-variant last:border-0">
+                  <th scope="row" className="py-2 pr-3 font-normal">
+                    {t.regStatus[r.status] ?? r.status}
+                  </th>
+                  <td className="py-2 text-right tabular-nums">{r.registrations}</td>
+                  <td className="py-2 text-right tabular-nums">{r.seats}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <EmptyState>{t.regEmpty}</EmptyState>
+      )}
+      {rate !== null ? <p className="text-base font-semibold text-on-surface">{t.counts.attendance.replace('{pct}', String(rate))}</p> : null}
+      <p className="text-sm text-on-surface-variant">{t.counts.stamps.replace('{created}', formatDateTime(event.createdAt)).replace('{updated}', formatDateTime(event.updatedAt))}</p>
+    </section>
+  );
+}
+
+export function LibraryEventDetail({ event, regs }: { event: LibraryEventDetailView; regs: EventRegistration[] }) {
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const phase = eventPhase(event);
@@ -298,6 +348,7 @@ export function LibraryEventDetail({ event, regs }: { event: LibraryEvent; regs:
           )
         ) : null}
       </section>
+      <EventCounts event={event} />
       <section className={cardClass} aria-labelledby="lev-checkin">
         <h2 id="lev-checkin" className="text-xl font-semibold text-on-surface">
           {t.checkIn.title}

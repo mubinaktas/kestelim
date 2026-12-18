@@ -154,6 +154,7 @@
 | K-149 | 2026-12-18 | Panel durum taraması: tüm ekranlarda boş / API hatası / bağlantı kopması / bulunamadı e2e; okunamayan yardımcı liste "yok" gibi görünmez (`PartialDataNotice`) | ✅ |
 | K-160 | 2026-12-18 | Panel memnuniyet eğilimi ekranı (`/reports/satisfaction`): hafta/ay, birim kapsamı, grafik + tablo, 5'ten az puanda "az veri" | ✅ |
 | K-161 | 2026-12-18 | Panelde çöp toplama istisnası yerinde düzenlenir (`PATCH /admin/waste-exceptions/{id}`); silip yeniden ekleme yok | ✅ |
+| K-162 | 2026-12-18 | Panel kütüphane etkinlik ayrıntısı tek okuma ucundan (`GET /admin/library/events/{id}`): 30 günden eski etkinlik açılır, duruma göre kayıt sayıları | ✅ |
 
 ---
 
@@ -1909,3 +1910,10 @@ API K-116 `PATCH /admin/waste-exceptions/{id}` (dal `feat/api-faz5-waste-excepti
 - Gövde ekleme formuyla aynı alanlar ve aynı istemci denetimleri (tarih, `MOVED` için yeni tarih, en az 3 karakter neden). `CANCELLED` seçilince `movedTo` hiç gönderilmez; API hedef günü kendisi düşürür. Mahalle/tür boşsa `null` (tüm ilçe / tüm türler) açıkça gönderilir ki kapsam genişletilebilsin.
 - Aynı gün/kapsamda başka istisna varsa API 409 `WASTE_EXCEPTION_EXISTS` → form içinde Türkçe hata; kayıt değişmez. Hata metni artık "düzenleyin ya da silin" der.
 - Neden: silip eklemek denetim kaydında iki olay bırakıyor ve arada vatandaş takvimini yanlış/boş gösteriyordu (K-116).
+
+### K-162 — Panel: kütüphane etkinlik ayrıntısı tek okuma ucundan ✅
+API K-117 `GET /admin/library/events/{id}` (dal `feat/api-faz5-library-event-detail`). Panel dalı `feat/admin-library-event-detail` (`feat/admin-a11y-audit` üstüne `feat/admin-library-events` birleştirildi).
+- `/library/events/{id}` artık etkinliği birim listesinden aramıyor (K-144'teki geçici çözüm): tek uçtan okur. Liste 30 gün geriye gittiği için eski etkinlik önceden "bulunamadı" görünüyordu; artık bağlantısıyla açılır. Liste altında bunu söyleyen not var.
+- Kütüphane sekmeleri ve "Etkinliklere dön" bağlantısı etkinliğin **kendi** birimini izler (`?unit=` gerekmez). API 404 (silinmiş ya da başka kütüphanenin) → "Etkinlik bulunamadı"; başka hata → Türkçe hata kutusu, sekmeler yerinde.
+- Yeni "Kayıt sayıları" bölümü: `registrationsByStatus` sabit okuma sırasıyla (Kayıtlı, Geldi, Gelmedi, Bekleme, Sıra gelmedi, Vazgeçti, Etkinlik iptal), **kişi** ve **yer** ayrı sütun (bir kayıt birden çok yer tutar). Geldi/gelmedi varsa "gelme oranı" (gelen yer / gelen + gelmeyen yer); oluşturma ve son değişiklik zamanı. Bu uç kişi bilgisi içermez; katılımcı adları yine `…/registrations`'tan, aynı yetkiyle.
+- "Gelmedi" elle işaretleme ve etkinlik saatini değiştirme yok (API K-117 kapsamı dışında bıraktı).

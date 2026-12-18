@@ -71,7 +71,7 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/reports` | UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Randevu + kütüphane kullanımı (hafta/ay/aralık, birim), Excel/CSV; şikayet memnuniyeti (şikayet rolleri) (K-038, K-146) |
 | `/reports/satisfaction` | UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Memnuniyet eğilimi: hafta/ay, şikayet + randevu + kütüphane puanı, birim ve kategori kırılımı, "az veri" uyarısı (K-115, K-160) |
 | `/library`, `/library/resources`, `/library/rules` | LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Günün listesi + giriş doğrulama, salon/masa, kurallar (K-078) |
-| `/library/events`, `/library/events/{id}` | LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Kontenjanlı etkinlik: ekle, düzenle (kontenjan tabanı), iptal + bildirim sayısı, katılımcılar, bilet karekodu/koduyla giriş (K-037, K-144) |
+| `/library/events`, `/library/events/{id}` | LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Kontenjanlı etkinlik: ekle, düzenle (kontenjan tabanı), iptal + bildirim sayısı, katılımcılar, duruma göre kayıt sayıları + gelme oranı, 30 günden eski etkinlik bağlantısıyla açılır, bilet karekodu/koduyla giriş (K-037, K-117, K-144, K-162) |
 | `/content/pharmacies` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Nöbetçi eczane elle düzeltme (K-050, K-073) |
 | `/content/markets` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Semt pazarı: pazar bilgisi, haftalık kural ve iptal/taşınma/saat istisnası (ekle / yerinde düzenle / sil) (K-080, K-140, K-147) |
 | `/content/announcements` | aynı | Duyuru: tür süzgeci, sayfalama, yayın aralığı (Türkiye saati), hedef mahalle, bildirim isteği (K-140) |

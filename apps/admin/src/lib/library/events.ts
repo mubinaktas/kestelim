@@ -24,6 +24,15 @@ export type LibraryEvent = {
   notified?: number;
 };
 
+/** `GET /admin/library/events/{id}` (API K-117): the list view + status, timestamps and counts per registration status. */
+export type LibraryEventDetailView = LibraryEvent & {
+  status: 'ACTIVE' | 'CANCELLED';
+  cancelReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  registrationsByStatus: Partial<Record<RegistrationStatus, { registrations: number; seats: number }>>;
+};
+
 export type RegistrationStatus = 'REGISTERED' | 'WAITLISTED' | 'CANCELLED' | 'ATTENDED' | 'NO_SHOW' | 'EVENT_CANCELLED' | 'EXPIRED';
 export type EventRegistration = {
   id: string;
@@ -111,4 +120,25 @@ export function registrationSummary(regs: readonly EventRegistration[]) {
 export function sortRegistrations(regs: readonly EventRegistration[]): EventRegistration[] {
   const order: Record<RegistrationStatus, number> = { REGISTERED: 0, ATTENDED: 1, WAITLISTED: 2, NO_SHOW: 3, CANCELLED: 4, EXPIRED: 5, EVENT_CANCELLED: 6 };
   return [...regs].sort((a, b) => order[a.status] - order[b.status] || Date.parse(a.createdAt) - Date.parse(b.createdAt));
+}
+
+const COUNT_ORDER: RegistrationStatus[] = ['REGISTERED', 'ATTENDED', 'NO_SHOW', 'WAITLISTED', 'EXPIRED', 'CANCELLED', 'EVENT_CANCELLED'];
+
+/**
+ * Rows for the per-status count table (K-162), in a fixed reading order, only statuses that occur. For a past event
+ * this is the report: how many came, how many did not. Unknown statuses from a newer API go last, not dropped.
+ */
+export function statusCounts(by: LibraryEventDetailView['registrationsByStatus']): Array<{ status: string; registrations: number; seats: number }> {
+  const known = COUNT_ORDER.filter((s) => by[s]).map((s) => ({ status: s as string, ...by[s]! }));
+  const rest = Object.entries(by as Record<string, { registrations: number; seats: number }>)
+    .filter(([s]) => !COUNT_ORDER.includes(s as RegistrationStatus))
+    .map(([status, v]) => ({ status, ...v }));
+  return [...known, ...rest];
+}
+
+/** Share of seats that came among seats that were expected (ATTENDED / (ATTENDED + NO_SHOW)), 0–100; null before any outcome. */
+export function attendanceRate(by: LibraryEventDetailView['registrationsByStatus']): number | null {
+  const came = by.ATTENDED?.seats ?? 0;
+  const missed = by.NO_SHOW?.seats ?? 0;
+  return came + missed ? Math.round((came / (came + missed)) * 100) : null;
 }

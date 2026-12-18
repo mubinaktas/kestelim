@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkEventEdit, checkNewEvent, eventCheckIn, eventPhase, isChangeable, registrationSummary, seatsTaken, sortRegistrations, type EventRegistration } from './events.ts';
+import { checkEventEdit, checkNewEvent, eventCheckIn, eventPhase, isChangeable, registrationSummary, seatsTaken, sortRegistrations, type EventRegistration, attendanceRate, statusCounts } from './events.ts';
 
 const NOW = Date.parse('2026-12-18T09:00:00Z');
 const base = { status: 'ACTIVE' as const, startsAt: '2026-12-20T10:00:00Z', endsAt: '2026-12-20T12:00:00Z', registrationOpensAt: null, seatsLeft: 3, waitlistCapacity: 10, waitlistLength: 0 };
@@ -54,4 +54,16 @@ test('summary counts seats, not people; waiting list keeps arrival order', () =>
   const regs = [reg({ seats: 2 }), reg({ id: 'b', status: 'ATTENDED', seats: 3 }), reg({ id: 'c', status: 'WAITLISTED', createdAt: '2026-12-18T09:00:00Z' }), reg({ id: 'd', status: 'WAITLISTED', createdAt: '2026-12-18T08:30:00Z' })];
   assert.deepEqual(registrationSummary(regs), { registeredSeats: 5, attendedSeats: 3, waitingPeople: 2 });
   assert.deepEqual(sortRegistrations(regs).map((r) => r.id), ['0190a1b2-0000-7000-8000-000000000001', 'b', 'd', 'c']);
+});
+
+test('statusCounts: fixed reading order, only present statuses, unknown ones kept at the end', () => {
+  const rows = statusCounts({ WAITLISTED: { registrations: 1, seats: 2 }, REGISTERED: { registrations: 3, seats: 4 }, NO_SHOW: { registrations: 1, seats: 1 }, ...({ LATE: { registrations: 1, seats: 1 } } as object) });
+  assert.deepEqual(rows.map((r) => r.status), ['REGISTERED', 'NO_SHOW', 'WAITLISTED', 'LATE']);
+  assert.deepEqual(rows[0], { status: 'REGISTERED', registrations: 3, seats: 4 });
+  assert.deepEqual(statusCounts({}), []);
+});
+
+test('attendanceRate: seats that came among came + did not come; null before any outcome', () => {
+  assert.equal(attendanceRate({ ATTENDED: { registrations: 3, seats: 6 }, NO_SHOW: { registrations: 1, seats: 2 } }), 75);
+  assert.equal(attendanceRate({ REGISTERED: { registrations: 3, seats: 3 } }), null);
 });

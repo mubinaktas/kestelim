@@ -16,7 +16,7 @@ import { startPanel } from './panel.ts';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright') as typeof import('playwright');
 
-const EXTRA = ['/appointments/manage', '/appointments/phone', '/complaints/new', '/complaints/reports', '/complaints/templates', '/reports/satisfaction', '/library/resources', '/library/rules', '/staff/new', '/change-password'];
+const EXTRA = ['/appointments/manage', '/appointments/phone', '/complaints/new', '/complaints/reports', '/complaints/templates', '/reports/satisfaction', '/library/resources', '/library/rules', '/library/events/lev-a11y', '/staff/new', '/change-password'];
 const PAGES = [...MENU.map((m) => m.href), ...EXTRA.filter((p) => p !== '/change-password')];
 
 describe('accessibility audit', { concurrency: false }, () => {
@@ -29,6 +29,8 @@ describe('accessibility audit', { concurrency: false }, () => {
     api = await startFakeApi({ role: 'ADMIN', totpSecret: TEST_SECRET, totpEnabled: true, mustChangePassword: false, unitIds: ['u-1'], units: [{ id: 'u-1', name: '[ÖRNEK] Zabıta' }, { id: 'u-lib', name: '[ÖRNEK] Kent Kütüphanesi' }] });
     api.content.neighborhoods.push({ id: 'nh-1', name: '[ÖRNEK] Merkez Mahallesi', muhtarName: null, muhtarPhone: null, muhtarAddress: null, lat: null, lng: null, source: '[ÖRNEK]', sourceCheckedAt: '2026-12-01T00:00:00.000Z' });
     api.content.markets.push({ id: 'mk-1', name: '[ÖRNEK] Salı Pazarı', neighborhoodId: 'nh-1', address: '[ÖRNEK] Pazar yeri', lat: null, lng: null, description: null, transportInfo: null, active: true, source: '[ÖRNEK]', sourceCheckedAt: '2026-12-01T00:00:00.000Z', schedule: [{ id: 'r-1', weekday: 1, opensAt: '08:00', closesAt: '18:00', activeFrom: '2026-01-01', activeTo: null }], exceptions: [] });
+    api.library.events.push({ id: 'lev-a11y', unitId: 'u-lib', title: '[ÖRNEK] Masal saati', description: null, place: null, audienceNote: null, startsAt: new Date(Date.now() + 86400e3).toISOString(), endsAt: new Date(Date.now() + 86400e3 + 3600e3).toISOString(), capacity: 5, waitlistCapacity: 2, maxSeatsPerRegistration: 1, registrationOpensAt: null, status: 'ACTIVE', cancelReason: null });
+    api.library.registrations.push({ id: 'lr-a11y', eventId: 'lev-a11y', status: 'REGISTERED', seats: 1, code: 'AB12CD', citizen: { fullName: '[ÖRNEK] Ayşe Veli' }, createdAt: new Date().toISOString(), promotedAt: null, checkedInAt: null });
     panel = await startPanel(api.url);
     browser = await chromium.launch();
     page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
