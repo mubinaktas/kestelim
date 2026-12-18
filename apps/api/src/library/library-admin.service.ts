@@ -38,20 +38,27 @@ export class LibraryAdminService {
   /** Bulk add (a reading hall has dozens of desks). All-or-nothing. */
   async addResources(p: Principal, unitId: string, items: ResourceDto[]) {
     assertUnitAccess(p, unitId);
-    try {
+    return uniqueName(async () => {
       const { count } = await this.prisma.libraryResource.createMany({
         data: items.map((r) => ({ unitId, ...r, features: r.features ?? [] })),
       });
       return { created: count };
-    } catch (err) {
-      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') throw new ApiError('UNIT_NAME_TAKEN', HttpStatus.CONFLICT);
-      throw err;
-    }
+    });
   }
 
   async updateResource(p: Principal, id: string, dto: UpdateResourceDto) {
     const r = await this.prisma.libraryResource.findUnique({ where: { id }, select: { unitId: true } });
     assertUnitAccess(p, r?.unitId);
-    return this.prisma.libraryResource.update({ where: { id }, data: dto });
+    // Renaming onto another desk's name in the same library: 409, not a 500 (UNIQUE(unit_id, name)).
+    return uniqueName(() => this.prisma.libraryResource.update({ where: { id }, data: dto }));
+  }
+}
+
+async function uniqueName<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') throw new ApiError('UNIT_NAME_TAKEN', HttpStatus.CONFLICT);
+    throw err;
   }
 }
