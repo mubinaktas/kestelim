@@ -50,3 +50,7 @@ next-env.d.ts
 
 # Written by `next dev` for AI agents; not project documentation
 apps/admin/AGENTS.md
+
+# Local Redis snapshots (never commit)
+dump.rdb
+*.rdb
