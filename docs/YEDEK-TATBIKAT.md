@@ -9,7 +9,7 @@
 | Varlık | Nasıl | Saklama | Durum |
 |---|---|---|---|
 | PostgreSQL (tüm tablolar, migration geçmişi, eklentiler) | `infra/backup/backup.sh`: `pg_dump -Fc` → `age` (açık anahtar), günde bir | 30 gün | ✅ betik + tatbikat |
-| Fotoğraflar (nesne deposu: şikayet, kayıp/bulunan, yarışma, galeri) | Kovada **sürümleme** + yurt içi ikinci konuma **çoğaltma** (sağlayıcı özelliği) | Eski sürümler 30 gün (veritabanı yedekleriyle aynı) | ⬜ barındırma seçilince (`TODO`) |
+| Fotoğraflar (nesne deposu: şikayet, kayıp/bulunan, yarışma, galeri) ve KVKK silme günlüğü (K-114) | Kovada **sürümleme** + yurt içi ikinci konuma **çoğaltma** (sağlayıcı özelliği) | Eski sürümler 30 gün (veritabanı yedekleriyle aynı) | ⬜ barındırma seçilince (`TODO`) |
 | Sırlar (JWT, OTP pepper, TOTP anahtarı, S3/SMS kimlikleri) | Secret manager; **TOTP anahtarı kaybolursa personel 2FA'sı yeniden kurulur** | — | ⬜ barındırma |
 | `age` gizli anahtarı | Çevrimdışı, en az iki kişide (K-105) | — | `TODO(VERİ)`: anahtar sahipleri |
 | Redis | Yedeklenmez: yalnız hız sınırı sayaçları ve iş kuyruğu; kaybı zararsız (işler idempotent, K-054) | — | bilinçli |
@@ -47,20 +47,22 @@ Her adımın saatini not et.
 7. **Fotoğraf denetimi:** `npm run media:verify` (aynı `DATABASE_URL`, üretim kovasına salt okunur kimlik) — veritabanının
    işaret ettiği her dosya depoda mı? Eksik varsa kovanın eski sürümlerinden/ikinci konumdan getir; getirilemeyen dosya için
    uygulama zaten "fotoğraf yok" gösterir (bağlantı `null`).
-8. **KVKK kontrolü:** §4'teki "yedekten sonra silinen hesaplar" adımı.
+8. **KVKK:** `npm run kvkk:replay-deletions` (§4). Tatbikatta en az bir test hesabını yedekten *sonra* silip yeniden
+   uygulamanın onu tekrar sildiğini gör.
 9. **Kapat:** API'yi durdur, tatbikat veritabanını sil, RUNBOOK "Tatbikat kayıtları" tablosuna satır ekle (süreler, sonuç, kim).
 
 ## 4. Geri yüklemeden sonra (gerçek olayda da)
 - **Yedekten sonra yazılanlar kaybolur** (RPO ≤ 24 saat): o aralıktaki randevu/şikayetler için duyuru (RUNBOOK).
-- **Yedekten sonra hesabını silenler — AÇIK RİSK (K-114 ile kapatılacak):** geri yüklenen veritabanında bu hesaplar yeniden
-  *etkin* görünür ve silme kaydı (`audit_logs`) da aynı veritabanında olduğu için kaybolmuştur. KVKK açısından kişinin silme
-  talebi geri alınmış olur. Çözüm (K-114): hesap silindiğinde kullanıcı kimliğinin veritabanı **dışına** (nesne deposunda
-  ayrı bir önek) yazılması ve geri yükleme sonrası bir komutla bu silmelerin yeniden uygulanması. O gelene kadar elle yol:
-  yedek tarihinden sonraki erişim loglarında `DELETE /api/v1/me` satırları sayılır; kimlik loglarda olmadığı için kişiler
-  belediye başvuru kanalından yeniden teyit edilir — yetersiz, bu yüzden K-114 öncelikli.
+- **Yedekten sonra hesabını silenler (K-114):** geri yüklenen veritabanında bu hesaplar yeniden *etkin* görünür ve silme
+  kaydı (`audit_logs`) da aynı veritabanında olduğu için kaybolmuştur — kişinin silme talebi geri alınmış olurdu. Bu yüzden
+  her silme ayrıca nesne deposuna, veritabanı **dışına** yazılır (`kvkk/deleted-accounts/<zaman>_<uuid>`; telefon/ad yok;
+  40 gün tutulur). **API trafiğe açılmadan önce** `npm run kvkk:replay-deletions` çalıştırılır: günlükte olup geri yüklenen
+  veritabanında etkin görünen hesaplar özgün silme zamanıyla yeniden silinir (oturumlar biter, gelecek randevular iptal,
+  açık ilanlar kapanır), denetim kaydı `ACCOUNT_DELETION_REPLAYED`. Komut idempotenttir; çıktısındaki `replayed` sayısı
+  olay notuna yazılır. Kova da kaybolduysa günlük, kovanın çoğaltılmış kopyasından gelir (§1).
 - **Yedekten sonra silinen fotoğraflar** (KVKK süpürmesi): veritabanı onları yeniden gösterir ama dosya yoktur; `media:verify`
-  bunları "eksik" raporlar — bu durumda dosyayı **geri getirme**, satır saatlik süpürmeyle yeniden silinir (hesap silme
-  süpürmesi K-114 ile birlikte yeniden uygulanınca).
+  bunları "eksik" raporlar — bu durumda dosyayı **geri getirme**: silmeler yeniden uygulanınca (K-114) saatlik süpürmeler
+  satırları da kaldırır.
 - Saklama işi (`retention`) ilk çalıştığında, yedekte "silinmiş" görünen ve 30 günü dolmuş hesapları anonimleştirir (iş
   idempotent).
 
