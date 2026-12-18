@@ -148,6 +148,7 @@
 | K-114 | 2026-12-18 | KVKK silme günlüğü veritabanı dışında (nesne deposu, 40 gün); geri yüklemeden sonra silmeler yeniden uygulanır | ✅ |
 | K-115 | 2026-12-18 | Randevu/kütüphane ziyaret puanı (1–5, yorumsuz, 14 gün) ve panel memnuniyet eğilimi (dönem, birim, kategori) | ✅ |
 | K-116 | 2026-12-18 | Çöp toplama istisnası için PATCH (oluşturma kurallarıyla aynı, çakışma denetimi, denetim kaydı) | ✅ |
+| K-117 | 2026-12-18 | Kütüphane etkinliği için personel tek okuma ucu (yaş sınırı yok, duruma göre kayıt sayıları) | ✅ |
 
 ---
 
@@ -1845,4 +1846,11 @@ Panel ajanının eksik listesi (`feat/admin-schedule-edit`: "çöp toplama günl
 - Silip yeniden eklemek, denetim kaydında "silindi + yeni kayıt" iki ayrı olay bırakıyor ve iki adım arasında vatandaş takvimi yanlış/boş görünüyordu. PATCH tek işlemde düzeltir.
 - Kurallar oluşturmayla **aynı** fonksiyondan geçer (`checkException`): tarih penceresi (−31…+366 gün), `MOVED` için ±14 gün hedef, `CANCELLED`'da hedef yok. Birleşen kayıt denetlenir: `CANCELLED`'a çevirince hedef gün kendiliğinden düşer; `MOVED` iken yalnız gerekçe değişirse hedef korunur.
 - Aynı mahalle+tür+gün için başka istisna varsa 409 (kaydın kendisi hariç). Denetim kaydı yalnız değişen alanları yazar; değişiklik yoksa yazmaz.
+
+
+### K-117 — Kütüphane etkinliği: personel için tek okuma ucu ✅
+Panel ajanının eksik listesi (`feat/admin-library-events`: "tek etkinlik okuma ucu yok — ayrıntı sayfası birim listesinden bulur, 30 günden eski etkinlik açılamaz"). Dal `feat/api-faz5-library-event-detail`. K-037'nin uzantısı.
+- `GET /admin/library/events/{id}`: liste ucuyla aynı etkinlik görünümü + durum, iptal gerekçesi, zaman damgaları ve **duruma göre** kayıt/koltuk sayıları (geçmiş etkinliğin raporu için: kaç kişi geldi, kaç kişi gelmedi). Yaş sınırı yok; liste 30 günde kesildiği için geçmiş etkinlik artık kimliğiyle açılır.
+- Kişi bilgisi bu uçta yok (ad listesi ayrı `…/registrations` ucunda, aynı yetkiyle). Birim kapsamı mevcut kuralla (`assertUnitAccess`), başka kütüphane 404.
+- "Gelmedi" elle işaretleme ve etkinlik saatini değiştirme bu dalda yok: ilki zamanlayıcının işi (K-037), ikincisi kayıtlı kişilere bildirim gerektiren ayrı bir karar.
 

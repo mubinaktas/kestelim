@@ -103,6 +103,14 @@ export class AdminLibraryEventsController {
     return this.events.cancelEvent(p, id, dto.reason);
   }
 
+  @Get('events/:id')
+  @StaffAuth(LIBRARY_DESK)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Tek etkinlik (personel; 30 günden eski de açılır): durum, iptal gerekçesi, duruma göre kayıt/koltuk sayıları. Başka kütüphanenin etkinliği 404' })
+  one(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string) {
+    return this.events.getForStaff(p, id);
+  }
+
   @Get('events/:id/registrations')
   @StaffAuth(LIBRARY_DESK)
   registrations(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string) {

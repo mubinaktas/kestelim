@@ -172,6 +172,35 @@ describeDb('Library events with quota and waiting list on real PostgreSQL (K-037
     expect(Object.keys(list[0].citizen)).toEqual(['fullName']); // no phone numbers
   });
 
+  it('staff read one event: counts per status, any age, scoped to their library (K-117)', async () => {
+    const id = await newEvent({ capacity: 2, waitlistCapacity: 2 });
+    const [a, b, c] = [await citizen(), await citizen(), await citizen()];
+    await register(a, id).expect(201);
+    await register(b, id).expect(201);
+    await register(c, id).expect(201); // waiting list
+
+    const one = (await http().get(`/api/v1/admin/library/events/${id}`).set(librarian).expect(200)).body as Record<string, unknown> & {
+      registrationsByStatus: Record<string, { registrations: number; seats: number }>;
+    };
+    expect(one).toMatchObject({ id, unitId, status: 'ACTIVE', cancelReason: null, seatsLeft: 0, waitlistLength: 1 });
+    expect(one.registrationsByStatus).toEqual({ REGISTERED: { registrations: 2, seats: 2 }, WAITLISTED: { registrations: 1, seats: 1 } });
+    expect(JSON.stringify(one)).not.toMatch(/fullName|phone/); // people are on the registrations route only
+
+    // Another library's staff and citizens: no.
+    await http().get(`/api/v1/admin/library/events/${id}`).set(await staffOf(otherUnitId)).expect(404);
+    await http().get(`/api/v1/admin/library/events/${id}`).set(a.auth).expect(401);
+    await http().get('/api/v1/admin/library/events/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b').set(librarian).expect(404);
+
+    // Older than the list's 30-day window: still readable by id.
+    await db.prisma.libraryEvent.update({
+      where: { id },
+      data: { startsAt: new Date(Date.now() - 60 * 24 * HOUR), endsAt: new Date(Date.now() - 60 * 24 * HOUR + 2 * HOUR) },
+    });
+    const list = (await http().get(`/api/v1/admin/library/units/${unitId}/events`).set(librarian).expect(200)).body as { id: string }[];
+    expect(list.map((e) => e.id)).not.toContain(id);
+    await http().get(`/api/v1/admin/library/events/${id}`).set(librarian).expect(200);
+  });
+
   it('door check-in works from 30 minutes before the start; wrong code and desk QRs are refused', async () => {
     const id = await newEvent();
     const a = await citizen();
