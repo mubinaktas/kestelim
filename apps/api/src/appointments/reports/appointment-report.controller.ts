@@ -1,9 +1,10 @@
-import { Controller, Get, Header, Query, Res } from '@nestjs/common';
+import { Controller, Get, Header, Query, Res, StreamableFile } from '@nestjs/common';
 import { ApiOperation, ApiPropertyOptional, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsUUID, Matches } from 'class-validator';
 import type { Response } from 'express';
 import { Audit } from '../../audit/audit.interceptor';
 import { CurrentPrincipal, Principal, StaffAuth } from '../../authz';
+import { download } from '../../common/download';
 import { AppointmentReportService } from './appointment-report.service';
 import type { ReportPeriod } from './appointment-report.service';
 
@@ -54,27 +55,18 @@ export class AppointmentReportController {
   @ApiProduces('text/csv')
   @Audit({ action: 'APPOINTMENT_REPORT_EXPORTED', entity: 'appointment', includeBody: false })
   @ApiOperation({ summary: 'Per-service table as CSV (Excel, Turkish locale); aggregates only' })
-  async csv(@CurrentPrincipal() p: Principal, @Query() q: AppointmentReportQueryDto, @Res() res: Response): Promise<void> {
+  async csv(@CurrentPrincipal() p: Principal, @Query() q: AppointmentReportQueryDto, @Res({ passthrough: true }) res: Response): Promise<StreamableFile> {
     const { filename, body } = await this.reports.exportCsv(p, q);
-    res
-      .status(200)
-      .setHeader('Content-Type', 'text/csv; charset=utf-8')
-      .setHeader('Content-Disposition', `attachment; filename="${filename}"`)
-      .setHeader('Cache-Control', 'private, no-store')
-      .send(body);
+    return download(res, Buffer.from(body, 'utf8'), 'text/csv; charset=utf-8', filename);
   }
 
   @Get('export.xlsx')
   @ApiProduces('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
   @Audit({ action: 'APPOINTMENT_REPORT_EXPORTED', entity: 'appointment', includeBody: false })
   @ApiOperation({ summary: 'Full report as XLSX: summary, units, services, days, hours, library' })
-  async xlsx(@CurrentPrincipal() p: Principal, @Query() q: AppointmentReportQueryDto, @Res() res: Response): Promise<void> {
+  async xlsx(@CurrentPrincipal() p: Principal, @Query() q: AppointmentReportQueryDto, @Res({ passthrough: true }) res: Response): Promise<StreamableFile> {
     const { filename, body } = await this.reports.exportXlsx(p, q);
-    res
-      .status(200)
-      .setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-      .setHeader('Content-Disposition', `attachment; filename="${filename}"`)
-      .setHeader('Cache-Control', 'private, no-store')
-      .send(body);
+    return download(res, body, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', filename);
   }
 }
+

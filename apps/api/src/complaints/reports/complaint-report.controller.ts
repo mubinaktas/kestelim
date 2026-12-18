@@ -1,9 +1,10 @@
-import { Controller, Get, Header, Query, Res } from '@nestjs/common';
+import { Controller, Get, Header, Query, Res, StreamableFile } from '@nestjs/common';
 import { ApiOperation, ApiPropertyOptional, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { IsOptional, Matches } from 'class-validator';
 import type { Response } from 'express';
 import { Audit } from '../../audit/audit.interceptor';
 import { CurrentPrincipal, Principal, StaffAuth } from '../../authz';
+import { download } from '../../common/download';
 import { COMPLAINT_STAFF_ROLES } from '../complaint-admin.service';
 import type { ComplaintStats } from './complaint-stats';
 import { ComplaintReportService, ReportRange } from './complaint-report.service';
@@ -37,13 +38,8 @@ export class ComplaintReportController {
   @ApiProduces('text/csv')
   @Audit({ action: 'COMPLAINT_EXPORTED', entity: 'complaint', includeBody: false })
   @ApiOperation({ summary: 'Dışa aktarma (CSV, Excel uyumlu; metin ve kişisel veri içermez)' })
-  async export(@CurrentPrincipal() p: Principal, @Query() q: ReportRangeDto, @Res() res: Response): Promise<void> {
+  async export(@CurrentPrincipal() p: Principal, @Query() q: ReportRangeDto, @Res({ passthrough: true }) res: Response): Promise<StreamableFile> {
     const { filename, csv } = await this.reports.exportCsv(p, q);
-    res
-      .status(200)
-      .setHeader('Content-Type', 'text/csv; charset=utf-8')
-      .setHeader('Content-Disposition', `attachment; filename="${filename}"`)
-      .setHeader('Cache-Control', 'private, no-store')
-      .send(csv);
+    return download(res, Buffer.from(csv, 'utf8'), 'text/csv; charset=utf-8', filename);
   }
 }
