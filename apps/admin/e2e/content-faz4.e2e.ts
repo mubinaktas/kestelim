@@ -195,6 +195,54 @@ describe('faz 4 content', { concurrency: false }, () => {
       await page.getByText('Yaklaşan bir değişiklik yok.').waitFor();
       assert.equal(api.faz4.wasteExceptions.length, 0);
     });
+
+    test('exception: corrected in place with PATCH (K-116/K-161); a clash shows the conflict; cancelled drops the new date', async () => {
+      const add = async (date: string, reason: string) => {
+        await page.locator('#wx-date').fill(date);
+        await page.locator('#wx-kind').selectOption('CANCELLED');
+        await page.locator('#wx-reason').fill(reason);
+        await page.getByRole('button', { name: 'Değişikliği ekle' }).click();
+        await page.getByText(reason).waitFor();
+      };
+      await add(day(5), '[ÖRNEK] Yanlış gün');
+      await add(day(6), '[ÖRNEK] Başka gün');
+      const id = api.faz4.wasteExceptions.find((x) => x.reason === '[ÖRNEK] Yanlış gün')!.id;
+      const row = page.getByRole('listitem').filter({ hasText: '[ÖRNEK] Yanlış gün' });
+      await row.getByRole('button', { name: /^Düzenle:/ }).click();
+      const form = page.getByRole('form', { name: 'Değişikliği düzenle' });
+      assert.equal(await form.locator(`#wx-ed-${id}-date`).inputValue(), day(5), 'form starts from the saved values');
+      // Clash with the other day → API 409, nothing changes.
+      await form.locator(`#wx-ed-${id}-date`).fill(day(6));
+      await form.getByRole('button', { name: 'Değişikliği kaydet' }).click();
+      await form.getByText('için zaten bir değişiklik var').waitFor();
+      assert.equal(api.faz4.wasteExceptions.find((x) => x.id === id)!.date, day(5));
+      // Move it to another day instead.
+      await form.locator(`#wx-ed-${id}-date`).fill(day(5));
+      await form.locator(`#wx-ed-${id}-kind`).selectOption('MOVED');
+      await form.locator(`#wx-ed-${id}-moved`).fill(day(7));
+      await form.locator(`#wx-ed-${id}-reason`).fill('[ÖRNEK] Bayram (düzeltildi)');
+      await form.getByRole('button', { name: 'Değişikliği kaydet' }).click();
+      await page.getByText('[ÖRNEK] Bayram (düzeltildi)').waitFor();
+      await form.waitFor({ state: 'detached' });
+      const saved = api.faz4.wasteExceptions.find((x) => x.id === id)!;
+      assert.equal(saved.kind, 'MOVED');
+      assert.equal(saved.movedTo, day(7));
+      assert.equal(api.faz4.wasteExceptions.length, 2, 'edited in place, not deleted and re-added');
+      assert.deepEqual(api.faz4.wasteExceptionPatches.at(-1), { neighborhoodId: null, type: null, date: day(5), kind: 'MOVED', movedTo: day(7), reason: '[ÖRNEK] Bayram (düzeltildi)' });
+      assert.ok(api.audit.some((a) => a.action === 'WASTE_EXCEPTION_UPDATED' && a.entityId === id));
+      // Back to "not collected": no target day is sent and the saved one is gone.
+      await page.getByRole('listitem').filter({ hasText: '[ÖRNEK] Bayram (düzeltildi)' }).getByRole('button', { name: /^Düzenle:/ }).click();
+      await form.locator(`#wx-ed-${id}-kind`).selectOption('CANCELLED');
+      await form.getByRole('button', { name: 'Değişikliği kaydet' }).click();
+      await form.waitFor({ state: 'detached' });
+      assert.equal(api.faz4.wasteExceptions.find((x) => x.id === id)!.movedTo, null);
+      assert.ok(!('movedTo' in api.faz4.wasteExceptionPatches.at(-1)!));
+      // Cancel leaves it untouched.
+      await page.getByRole('listitem').filter({ hasText: '[ÖRNEK] Bayram (düzeltildi)' }).getByRole('button', { name: /^Düzenle:/ }).click();
+      await form.getByRole('button', { name: 'Vazgeç' }).click();
+      await form.waitFor({ state: 'detached' });
+      assert.equal(api.faz4.wasteExceptionPatches.length, 2);
+    });
   });
 
   describe('outages', { concurrency: false }, () => {

@@ -12,13 +12,15 @@ export type Faz4State = {
   poi: Row[];
   wasteSchedules: Row[];
   wasteExceptions: Row[];
+  /** Bodies of PATCH /admin/waste-exceptions/{id} (K-116), oldest first. */
+  wasteExceptionPatches: Array<Record<string, any>>;
   outages: Row[];
   surveys: Row[];
   /** Ballots per survey id for GET results. */
   results: Record<string, any>;
 };
 
-export const newFaz4State = (): Faz4State => ({ events: [], poi: [], wasteSchedules: [], wasteExceptions: [], outages: [], surveys: [], results: {} });
+export const newFaz4State = (): Faz4State => ({ events: [], poi: [], wasteSchedules: [], wasteExceptions: [], wasteExceptionPatches: [], outages: [], surveys: [], results: {} });
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const today = () => new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
@@ -155,6 +157,26 @@ export function handleFaz4(s: Faz4State, hoods: Row[], c: Ctx): boolean {
       c.audit('WASTE_EXCEPTION_CREATED', 'waste_exception', row.id);
       return send(201, row), true;
     }
+  }
+  // PATCH (K-116): same rules as create; CANCELLED drops the target day; 409 on another exception for the same day/scope.
+  if ((m = /^admin\/waste-exceptions\/([^/]+)$/.exec(path)) && method === 'PATCH') {
+    const row = s.wasteExceptions.find((w) => w.id === m![1]);
+    if (!row) return fail(404, 'NOT_FOUND'), true;
+    const next = {
+      neighborhoodId: 'neighborhoodId' in body ? body.neighborhoodId : (row.neighborhood?.id ?? null),
+      type: 'type' in body ? body.type : row.type,
+      date: body.date ?? row.date,
+      kind: body.kind ?? row.kind,
+      movedTo: body.movedTo ?? row.movedTo,
+      reason: body.reason ?? row.reason,
+    };
+    if (next.kind === 'CANCELLED') next.movedTo = null;
+    if (next.kind === 'MOVED' && !next.movedTo) return fail(400, 'VALIDATION_FAILED'), true;
+    if (s.wasteExceptions.some((x) => x !== row && x.date === next.date && (x.neighborhood?.id ?? null) === (next.neighborhoodId ?? null) && (x.type ?? null) === (next.type ?? null))) return fail(409, 'WASTE_EXCEPTION_EXISTS'), true;
+    s.wasteExceptionPatches.push(body);
+    Object.assign(row, { neighborhood: hood(next.neighborhoodId), type: next.type ?? null, date: next.date, kind: next.kind, movedTo: next.movedTo, reason: next.reason });
+    c.audit('WASTE_EXCEPTION_UPDATED', 'waste_exception', row.id);
+    return send(200, row), true;
   }
   if ((m = /^admin\/waste-exceptions\/([^/]+)$/.exec(path)) && method === 'DELETE') {
     const row = s.wasteExceptions.find((w) => w.id === m![1]);

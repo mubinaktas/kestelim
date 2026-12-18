@@ -101,6 +101,7 @@
 | K-140 | 2026-12-17 | Panel içerik yönetimi: pazar, duyuru, acil numara, muhtar, galeri; kaynak + kontrol günü formda zorunlu, bildirim geri alınamaz uyarısı | ✅ |
 | K-141 | 2026-12-17 | Panel randevu ayarları K-109 uçlarına bağlandı: kapanış listesi/kaldırma, tek hizmet okuma, `SERVICE_NAME_TAKEN` | ✅ |
 | K-142 | 2026-12-17 | Panel Faz 4 içerik ekranları: etkinlik, harita noktası, çöp günleri, kesinti, anket; geri alınamaz adımlar onaylı ve metinle açıklı | ✅ |
+| K-161 | 2026-12-18 | Panelde çöp toplama istisnası yerinde düzenlenir (`PATCH /admin/waste-exceptions/{id}`); silip yeniden ekleme yok | ✅ |
 | K-079 | 2026-12-17 | Panel ana sayfası: günün özeti (`/admin/dashboard/summary`), ilgilenilecekler, memnuniyet; içerik editörü için hızlı erişim | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
@@ -1337,3 +1338,10 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
 - Pazar değişikliğinin türü değişince (ör. iptal → saat değişikliği) diğer türün alanları API'de temizlenir (`checkException`); panel yalnızca seçili türün alanlarını gönderir. Çakışma (`MARKET_RULE_EXISTS`, `MARKET_EXCEPTION_EXISTS`) ekleme gibi Türkçe gösterilir.
 - Çöp gününde kaynak ve kontrol günü formda kalır (zorunlu, §0.2); "yeniden doğruladıysanız kontrol gününü güncelleyin" ipucu var.
 - API'de eksik (uydurulmadı): **çöp toplama günlük istisnası için PATCH yok** (yalnızca ekle/sil); ekranda "yanlış girileni silip yeniden ekleyin" yazıyor.
+
+### K-161 — Panel: çöp toplama istisnasını yerinde düzeltme ✅
+API K-116 `PATCH /admin/waste-exceptions/{id}` (dal `feat/api-faz5-waste-exception-patch`). Panel dalı `feat/admin-waste-exception-edit` (`feat/admin-a11y-audit` üstüne `feat/admin-schedule-edit` birleştirildi; K-147'nin "PATCH yok, silip yeniden ekleyin" notu kalktı).
+- Her istisna satırında "Düzenle" (erişilebilir adı tarih + mahalleyi söyler): ekleme formu kaydın değerleriyle açılır; "Değişikliği kaydet" PATCH gönderir, "Vazgeç" kapatır. Aynı anda tek kayıt düzenlenir (haftalık günlerle aynı durum).
+- Gövde ekleme formuyla aynı alanlar ve aynı istemci denetimleri (tarih, `MOVED` için yeni tarih, en az 3 karakter neden). `CANCELLED` seçilince `movedTo` hiç gönderilmez; API hedef günü kendisi düşürür. Mahalle/tür boşsa `null` (tüm ilçe / tüm türler) açıkça gönderilir ki kapsam genişletilebilsin.
+- Aynı gün/kapsamda başka istisna varsa API 409 `WASTE_EXCEPTION_EXISTS` → form içinde Türkçe hata; kayıt değişmez. Hata metni artık "düzenleyin ya da silin" der.
+- Neden: silip eklemek denetim kaydında iki olay bırakıyor ve arada vatandaş takvimini yanlış/boş gösteriyordu (K-116).
