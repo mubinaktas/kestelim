@@ -155,6 +155,23 @@ describe('faz 4 content', { concurrency: false }, () => {
       assert.equal(api.faz4.wasteSchedules[0].weekday, 2);
     });
 
+    test('weekly day can be edited in place with its source (K-147)', async () => {
+      const id = api.faz4.wasteSchedules[0].id;
+      await page.getByRole('button', { name: 'Düzenle: [ÖRNEK] Merkez Mahallesi, Evsel çöp, Çarşamba' }).click();
+      const form = page.getByRole('form', { name: 'Toplama gününü düzenle' });
+      await form.locator(`#ws-ed-${id}-day`).selectOption('4');
+      await form.locator(`#ws-ed-${id}-time`).fill('[ÖRNEK] 07:00–10:00');
+      await form.locator(`#ws-ed-${id}-checked`).fill('2099-01-01');
+      await form.getByRole('button', { name: 'Toplama gününü kaydet' }).click();
+      await form.getByText('ileri bir tarih olamaz').waitFor();
+      await form.locator(`#ws-ed-${id}-checked`).fill(TODAY);
+      await form.getByRole('button', { name: 'Toplama gününü kaydet' }).click();
+      await page.getByText('[ÖRNEK] Merkez Mahallesi · Evsel çöp · Cuma').waitFor();
+      assert.equal(api.faz4.wasteSchedules[0].weekday, 4);
+      assert.equal(api.faz4.wasteSchedules[0].timeNote, '[ÖRNEK] 07:00–10:00');
+      assert.equal(api.audit[0]!.action, 'WASTE_SCHEDULE_UPDATED');
+    });
+
     test('exception: moved needs a new date; the same day twice shows the conflict; delete asks first', async () => {
       await page.getByText('Değişiklik ekle').click();
       await page.locator('#wx-date').fill(day(3));

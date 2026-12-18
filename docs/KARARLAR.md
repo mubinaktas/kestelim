@@ -1330,3 +1330,10 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
 - Bulunup düzeltilenler: (1) açılır kutu başlıklarında (`summary`) odak halkası yoktu → genel `:focus-visible` kuralına eklendi; (2) tarih/saat alanlarında odak iç parçada kaldığı için halka görünmüyordu → `:focus-within` kuralı; (3) içerik listelerinde kart başlıkları h1'den h3'e atlıyordu → kart başlıkları h2, alt başlıklar h3; (4) yeni personel formunda hata yokken `aria-describedby` var olmayan `units-error`'ı gösteriyordu.
 - Sınır: otomatik denetim renk kontrastını ölçmez (o `src/theme/contrast.test.ts`'te) ve gerçek ekran okuyucu (NVDA/VoiceOver) denemesinin yerini tutmaz; elle denetim belediye pilotunda yapılacak.
 - Yeni ekran dalları (K-143…K-147) birleşince ekranları `PAGES` listesine otomatik girer (menüden okunur); alt sayfaları `EXTRA`'ya eklenmeli.
+
+### K-147 — Panel pazar kuralı / pazar istisnası / çöp günü düzenleme ✅
+- K-140 ve K-142'de "ekle + sil" olarak bırakılan üç kayıt artık **yerinde düzenlenir**: pazar haftalık kuralı (`PATCH /admin/market-schedules/{id}`), pazar günlük değişikliği (`PATCH /admin/market-exceptions/{id}`), çöp toplama haftalık günü (`PATCH /admin/waste-schedules/{id}`).
+- Her satırda "Düzenle" düğmesi (ekran okuyucu için satırı adlandıran etiketle, ör. "Düzenle: Salı 08:00–18:00"); aynı anda tek satır düzenlenir, form ekleme formuyla aynı denetimleri yapar ve mevcut değerlerle dolu gelir. Vazgeç düğmesi formu kapatır.
+- Pazar değişikliğinin türü değişince (ör. iptal → saat değişikliği) diğer türün alanları API'de temizlenir (`checkException`); panel yalnızca seçili türün alanlarını gönderir. Çakışma (`MARKET_RULE_EXISTS`, `MARKET_EXCEPTION_EXISTS`) ekleme gibi Türkçe gösterilir.
+- Çöp gününde kaynak ve kontrol günü formda kalır (zorunlu, §0.2); "yeniden doğruladıysanız kontrol gününü güncelleyin" ipucu var.
+- API'de eksik (uydurulmadı): **çöp toplama günlük istisnası için PATCH yok** (yalnızca ekle/sil); ekranda "yanlış girileni silip yeniden ekleyin" yazıyor.

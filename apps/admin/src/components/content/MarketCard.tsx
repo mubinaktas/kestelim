@@ -8,7 +8,7 @@ import { TextArea } from '@/components/ui/TextArea';
 import { TextField } from '@/components/ui/TextField';
 import { bff } from '@/lib/bff-client';
 import { checkMarketException, checkMarketRule, dayLabel, WEEKDAYS } from '@/lib/content/rules';
-import type { AdminMarket, NeighborhoodOption } from '@/lib/content/types';
+import type { AdminMarket, MarketException, MarketRule, NeighborhoodOption } from '@/lib/content/types';
 import { tr } from '@/messages/tr';
 import { cardClass, Disclosure, SelectField, Status, text, useAction } from './kit';
 import { MarketForm } from './MarketForm';
@@ -16,28 +16,34 @@ import { MarketForm } from './MarketForm';
 const t = tr.content.markets;
 const c = tr.content.common;
 
-function RuleForm({ marketId }: { marketId: string }) {
+/** Add a weekly rule, or edit one (`PATCH /admin/market-schedules/{id}`, K-147) when `rule` is given. */
+function RuleForm({ marketId, rule, onDone }: { marketId: string; rule?: MarketRule; onDone?: () => void }) {
   const a = useAction();
+  const idp = rule ? `rule-ed-${rule.id}` : `rule-${marketId}`;
   return (
     <form
       noValidate
       className="grid gap-4 sm:grid-cols-2"
-      aria-label={t.addRule}
+      aria-label={rule ? t.editRule : t.addRule}
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
         const d = new FormData(form);
-        const rule = { opensAt: text(d, 'opensAt'), closesAt: text(d, 'closesAt'), activeFrom: text(d, 'activeFrom'), activeTo: text(d, 'activeTo') };
-        const problem = checkMarketRule(rule);
+        const values = { opensAt: text(d, 'opensAt'), closesAt: text(d, 'closesAt'), activeFrom: text(d, 'activeFrom'), activeTo: text(d, 'activeTo') };
+        const problem = checkMarketRule(values);
         if (problem) return a.fail(c.problems[problem]);
-        const ok = await a.run(() => bff(`/bff/api/admin/markets/${marketId}/schedule`, { body: { weekday: Number(text(d, 'weekday')), ...rule, activeTo: rule.activeTo || null } }), { message: c.saved });
-        if (ok) form.reset();
+        const body = { weekday: Number(text(d, 'weekday')), ...values, activeTo: values.activeTo || null };
+        const ok = await a.run(() => (rule ? bff(`/bff/api/admin/market-schedules/${rule.id}`, { method: 'PATCH', body }) : bff(`/bff/api/admin/markets/${marketId}/schedule`, { body })), { message: c.saved });
+        if (ok) {
+          if (!rule) form.reset();
+          onDone?.();
+        }
       }}
     >
       <div className="sm:col-span-2">
         <Status a={a} />
       </div>
-      <SelectField id={`rule-${marketId}-day`} name="weekday" label={t.weekday} defaultValue="1">
+      <SelectField id={`${idp}-day`} name="weekday" label={t.weekday} defaultValue={String(rule?.weekday ?? 1)}>
         {WEEKDAYS.map((w, i) => (
           <option key={w} value={i}>
             {w}
@@ -45,27 +51,34 @@ function RuleForm({ marketId }: { marketId: string }) {
         ))}
       </SelectField>
       <span />
-      <TextField id={`rule-${marketId}-open`} name="opensAt" label={t.opensAt} placeholder="08:00" defaultValue="08:00" inputMode="numeric" maxLength={5} />
-      <TextField id={`rule-${marketId}-close`} name="closesAt" label={t.closesAt} hint={t.closesHint} placeholder="18:00" defaultValue="18:00" inputMode="numeric" maxLength={5} />
-      <TextField id={`rule-${marketId}-from`} name="activeFrom" type="date" label={t.activeFrom} />
-      <TextField id={`rule-${marketId}-to`} name="activeTo" type="date" label={t.activeTo} />
-      <div className="sm:col-span-2">
+      <TextField id={`${idp}-open`} name="opensAt" label={t.opensAt} placeholder="08:00" defaultValue={rule?.opensAt ?? '08:00'} inputMode="numeric" maxLength={5} />
+      <TextField id={`${idp}-close`} name="closesAt" label={t.closesAt} hint={t.closesHint} placeholder="18:00" defaultValue={rule?.closesAt ?? '18:00'} inputMode="numeric" maxLength={5} />
+      <TextField id={`${idp}-from`} name="activeFrom" type="date" label={t.activeFrom} defaultValue={rule?.activeFrom ?? ''} />
+      <TextField id={`${idp}-to`} name="activeTo" type="date" label={t.activeTo} hint={rule ? t.activeToHint : undefined} defaultValue={rule?.activeTo ?? ''} />
+      <div className="flex flex-wrap gap-3 sm:col-span-2">
         <Button type="submit" disabled={a.busy} aria-busy={a.busy}>
-          {t.saveRule}
+          {rule ? t.saveRuleEdit : t.saveRule}
         </Button>
+        {rule && onDone ? (
+          <Button variant="secondary" onClick={onDone}>
+            {c.cancel}
+          </Button>
+        ) : null}
       </div>
     </form>
   );
 }
 
-function ExceptionForm({ marketId }: { marketId: string }) {
+/** Add a day exception, or edit one (`PATCH /admin/market-exceptions/{id}`, K-147); the API clears fields of other types. */
+function ExceptionForm({ marketId, exception, onDone }: { marketId: string; exception?: MarketException; onDone?: () => void }) {
   const a = useAction();
-  const [type, setType] = useState('CANCELLED');
+  const [type, setType] = useState<string>(exception?.type ?? 'CANCELLED');
+  const idp = exception ? `ex-ed-${exception.id}` : `ex-${marketId}`;
   return (
     <form
       noValidate
       className="flex flex-col gap-4"
-      aria-label={t.addException}
+      aria-label={exception ? t.editException : t.addException}
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -75,14 +88,17 @@ function ExceptionForm({ marketId }: { marketId: string }) {
         if (problem) return a.fail(c.problems[problem]);
         const body =
           type === 'MOVED' ? { date: x.date, type, note: x.note, movedAddress: x.movedAddress } : type === 'TIME_CHANGED' ? { date: x.date, type, note: x.note, newOpensAt: x.newOpensAt, newClosesAt: x.newClosesAt } : { date: x.date, type, note: x.note };
-        const ok = await a.run(() => bff(`/bff/api/admin/markets/${marketId}/exceptions`, { body }), { message: c.saved });
-        if (ok) form.reset();
+        const ok = await a.run(() => (exception ? bff(`/bff/api/admin/market-exceptions/${exception.id}`, { method: 'PATCH', body }) : bff(`/bff/api/admin/markets/${marketId}/exceptions`, { body })), { message: c.saved });
+        if (ok) {
+          if (!exception) form.reset();
+          onDone?.();
+        }
       }}
     >
       <Status a={a} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField id={`ex-${marketId}-date`} name="date" type="date" label={t.exDate} />
-        <SelectField id={`ex-${marketId}-type`} label={t.exType} value={type} onChange={(e) => setType(e.target.value)}>
+        <TextField id={`${idp}-date`} name="date" type="date" label={t.exDate} defaultValue={exception?.date ?? ''} />
+        <SelectField id={`${idp}-type`} label={t.exType} value={type} onChange={(e) => setType(e.target.value)}>
           {Object.entries(t.types).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
@@ -90,18 +106,23 @@ function ExceptionForm({ marketId }: { marketId: string }) {
           ))}
         </SelectField>
       </div>
-      <TextArea id={`ex-${marketId}-note`} name="note" label={t.exNote} hint={t.exNoteHint} rows={2} maxLength={300} />
-      {type === 'MOVED' ? <TextField id={`ex-${marketId}-addr`} name="movedAddress" label={t.movedAddress} maxLength={300} /> : null}
+      <TextArea id={`${idp}-note`} name="note" label={t.exNote} hint={t.exNoteHint} rows={2} maxLength={300} defaultValue={exception?.note ?? ''} />
+      {type === 'MOVED' ? <TextField id={`${idp}-addr`} name="movedAddress" label={t.movedAddress} maxLength={300} defaultValue={exception?.movedAddress ?? ''} /> : null}
       {type === 'TIME_CHANGED' ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField id={`ex-${marketId}-o`} name="newOpensAt" label={t.newOpens} placeholder="08:00" inputMode="numeric" maxLength={5} />
-          <TextField id={`ex-${marketId}-c`} name="newClosesAt" label={t.newCloses} placeholder="13:00" inputMode="numeric" maxLength={5} />
+          <TextField id={`${idp}-o`} name="newOpensAt" label={t.newOpens} placeholder="08:00" inputMode="numeric" maxLength={5} defaultValue={exception?.newOpensAt ?? ''} />
+          <TextField id={`${idp}-c`} name="newClosesAt" label={t.newCloses} placeholder="13:00" inputMode="numeric" maxLength={5} defaultValue={exception?.newClosesAt ?? ''} />
         </div>
       ) : null}
-      <div>
+      <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={a.busy} aria-busy={a.busy}>
-          {t.saveException}
+          {exception ? t.saveExceptionEdit : t.saveException}
         </Button>
+        {exception && onDone ? (
+          <Button variant="secondary" onClick={onDone}>
+            {c.cancel}
+          </Button>
+        ) : null}
       </div>
     </form>
   );
@@ -120,6 +141,8 @@ function RemoveButton({ label, question, path }: { label: string; question: stri
 /** One market place with its details, weekly rules and day exceptions (K-140). */
 export function MarketCard({ market, neighborhoods }: { market: AdminMarket; neighborhoods: NeighborhoodOption[] }) {
   const [editing, setEditing] = useState(false);
+  /** Id of the rule or exception being edited inline (one at a time). */
+  const [editingRow, setEditingRow] = useState<string | null>(null);
   const a = useAction();
   const hood = neighborhoods.find((n) => n.id === market.neighborhoodId)?.name;
   return (
@@ -155,7 +178,12 @@ export function MarketCard({ market, neighborhoods }: { market: AdminMarket; nei
         <h3 className="text-base font-semibold text-on-surface">{t.rulesTitle}</h3>
         {market.schedule.length ? (
           <ul className="flex flex-col gap-2">
-            {market.schedule.map((r) => (
+            {market.schedule.map((r) =>
+              editingRow === r.id ? (
+                <li key={r.id} className="rounded-md border border-outline-variant p-3">
+                  <RuleForm marketId={market.id} rule={r} onDone={() => setEditingRow(null)} />
+                </li>
+              ) : (
               <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 rounded-md bg-surface-low px-3 py-2">
                 <span className="text-base text-on-surface">
                   {t.ruleLine
@@ -165,9 +193,15 @@ export function MarketCard({ market, neighborhoods }: { market: AdminMarket; nei
                     .replace('{from}', dayLabel(r.activeFrom))
                     .replace('{to}', r.activeTo ? t.toDate.replace('{date}', dayLabel(r.activeTo)) : t.toOpenEnded)}
                 </span>
-                <RemoveButton label={t.deleteRule} question={t.deleteRuleConfirm} path={`/bff/api/admin/market-schedules/${r.id}`} />
+                <div className="flex flex-wrap items-start gap-2">
+                  <Button variant="secondary" onClick={() => setEditingRow(r.id)} aria-label={`${c.edit}: ${WEEKDAYS[r.weekday] ?? ''} ${r.opensAt}–${r.closesAt}`}>
+                    {c.edit}
+                  </Button>
+                  <RemoveButton label={t.deleteRule} question={t.deleteRuleConfirm} path={`/bff/api/admin/market-schedules/${r.id}`} />
+                </div>
               </li>
-            ))}
+              ),
+            )}
           </ul>
         ) : (
           <p className="text-sm text-on-surface-variant">{t.noRules}</p>
@@ -181,7 +215,12 @@ export function MarketCard({ market, neighborhoods }: { market: AdminMarket; nei
         <h3 className="text-base font-semibold text-on-surface">{t.exceptionsTitle}</h3>
         {market.exceptions.length ? (
           <ul className="flex flex-col gap-2">
-            {market.exceptions.map((x) => (
+            {market.exceptions.map((x) =>
+              editingRow === x.id ? (
+                <li key={x.id} className="rounded-md border border-outline-variant p-3">
+                  <ExceptionForm marketId={market.id} exception={x} onDone={() => setEditingRow(null)} />
+                </li>
+              ) : (
               <li key={x.id} className="flex flex-wrap items-start justify-between gap-3 rounded-md bg-warning-container px-3 py-2 text-on-warning-container">
                 <span className="text-base">
                   <strong>{t.exLine.replace('{date}', dayLabel(x.date)).replace('{type}', t.types[x.type] ?? x.type)}</strong>
@@ -190,9 +229,15 @@ export function MarketCard({ market, neighborhoods }: { market: AdminMarket; nei
                   {x.movedAddress ? <><br />{t.movedTo.replace('{address}', x.movedAddress)}</> : null}
                   {x.newOpensAt && x.newClosesAt ? <><br />{t.newTimes.replace('{opens}', x.newOpensAt).replace('{closes}', x.newClosesAt)}</> : null}
                 </span>
-                <RemoveButton label={t.deleteException} question={t.deleteExceptionConfirm} path={`/bff/api/admin/market-exceptions/${x.id}`} />
+                <div className="flex flex-wrap items-start gap-2">
+                  <Button variant="secondary" onClick={() => setEditingRow(x.id)} aria-label={`${c.edit}: ${dayLabel(x.date)}`}>
+                    {c.edit}
+                  </Button>
+                  <RemoveButton label={t.deleteException} question={t.deleteExceptionConfirm} path={`/bff/api/admin/market-exceptions/${x.id}`} />
+                </div>
               </li>
-            ))}
+              ),
+            )}
           </ul>
         ) : (
           <p className="text-sm text-on-surface-variant">{t.noExceptions}</p>
