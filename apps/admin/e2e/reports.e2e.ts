@@ -1,6 +1,7 @@
 /**
  * End-to-end: reports screen (K-146) against the fake API — appointment & library usage by week/month/range,
- * downloads, complaint satisfaction for roles that may see complaints, none for library staff. All data `[ÖRNEK]`.
+ * downloads, complaint satisfaction for roles that may see complaints, none for library staff; satisfaction trend
+ * (K-160) by week/month with unit/category breakdown and the few-ratings note. All data `[ÖRNEK]`.
  */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -83,6 +84,51 @@ describe('reports — unit manager', { concurrency: false }, () => {
     assert.match(body, /Birim;Hizmet;Toplam/);
     assert.equal(await page.getByRole('link', { name: 'Tam rapor (Excel)' }).getAttribute('href'), '/bff/api/admin/appointment-reports/export.xlsx?from=2026-10-01&to=2026-10-15');
   });
+  test('satisfaction trend: monthly by default, chart + table, few-ratings note, unit and category breakdown (K-160)', async () => {
+    await page.goto(`${panel.url}/reports`);
+    await page.getByRole('link', { name: 'Memnuniyet eğilimi', exact: true }).click();
+    await page.getByRole('heading', { name: 'Memnuniyet eğilimi', level: 1 }).waitFor();
+    assert.ok(api.calls['satisfaction-trend month 6 '], 'API defaults: 6 months, all of my units');
+    const table = page.getByRole('table', { name: 'Dönemlere göre ortalama puan' });
+    assert.equal(await table.locator('tbody tr').count(), 6);
+    // Oldest month: appointments rest on 3 ratings → flagged; second month has no appointment ratings → "—".
+    const rows = table.locator('tbody tr');
+    assert.match((await rows.nth(0).textContent()) ?? '', /4,0 \(3 puan · az veri\)/);
+    assert.match((await rows.nth(1).locator('td').nth(1).textContent()) ?? '', /^—$/);
+    await page.getByText('“Az veri” yazan ortalamalar').waitFor();
+    // The chart is decorative (numbers are in the table); the appointment line breaks at the empty month.
+    assert.equal(await page.getByTestId('trend-chart').getAttribute('aria-hidden'), 'true');
+    assert.equal(await page.locator('[data-series="appointments"]').count(), 2);
+    await page.getByRole('row', { name: /\[ÖRNEK\] İmar/ }).getByText('2,5 (2 puan · az veri)').waitFor();
+    await page.getByRole('row', { name: /\[ÖRNEK\] Aydınlatma/ }).getByText('4,7 (3 puan · az veri)').waitFor();
+    assert.equal(await page.getByRole('row', { name: /Kent Kütüphanesi/ }).count(), 0, 'units outside my scope are not shown');
+  });
+
+  test('satisfaction trend: weekly, 12 periods, one unit — goes to the API', async () => {
+    await page.locator('#st-period').selectOption('week');
+    await page.locator('#st-count').selectOption('12');
+    await page.locator('#st-unit').selectOption('u-2');
+    await page.getByRole('button', { name: 'Göster' }).click();
+    await page.waitForURL(/trend=week/);
+    await page.getByRole('table', { name: 'Dönemlere göre ortalama puan' }).locator('tbody tr').nth(11).waitFor();
+    assert.ok(api.calls['satisfaction-trend week 12 u-2']);
+    assert.equal(await page.getByRole('table', { name: 'Birimlere göre (tüm dönemler)' }).locator('tbody tr').count(), 1);
+    const first = await page.getByRole('table', { name: 'Dönemlere göre ortalama puan' }).locator('tbody th').first().textContent();
+    assert.match(first ?? '', /^\d{2}\.\d{2}–\d{2}\.\d{2}\.\d{4}$/, 'week label is a date range');
+  });
+
+  test('satisfaction trend: no ratings yet, and an API error, both leave the page usable', async () => {
+    api.satisfactionEmpty = true;
+    await page.goto(`${panel.url}/reports/satisfaction`);
+    await page.getByText('Bu dönemlerde hiç puan verilmedi.').waitFor();
+    assert.equal(await page.getByTestId('trend-chart').count(), 0);
+    api.satisfactionEmpty = false;
+    api.failTrend = true;
+    await page.goto(`${panel.url}/reports/satisfaction`);
+    await page.locator('main').getByRole('alert').waitFor();
+    await page.getByRole('link', { name: 'Raporlara dön' }).waitFor();
+    api.failTrend = false;
+  });
 });
 
 describe('reports — library staff', { concurrency: false }, () => {
@@ -107,5 +153,12 @@ describe('reports — library staff', { concurrency: false }, () => {
     assert.equal(await page.getByRole('heading', { name: 'Vatandaş memnuniyeti (şikayet/talep)' }).count(), 0);
     assert.equal(await page.locator('#rp-unit').count(), 0, 'one unit: no unit picker');
     assert.ok(!Object.keys(api.calls).some((k) => k.startsWith('summary ')));
+  });
+
+  test('library staff sees the trend for their library only (no complaint categories)', async () => {
+    await page.goto(`${panel.url}/reports/satisfaction`);
+    await page.getByRole('row', { name: /\[ÖRNEK\] Kent Kütüphanesi/ }).getByText('4,6 (60 puan)').waitFor();
+    assert.equal(await page.getByRole('heading', { name: 'Şikayet kategorilerine göre (tüm dönemler)' }).count(), 0);
+    assert.equal(await page.locator('#st-unit').count(), 0);
   });
 });

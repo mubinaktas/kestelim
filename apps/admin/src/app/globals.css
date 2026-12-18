@@ -53,6 +53,11 @@
   --kt-hero-top: #2f6a8f;
   --kt-hero-bottom: #2e6b3f;
   --kt-on-hero: #ffffff;
+
+  /* Chart series (dataviz reference hues blue, orange, aqua; light steps darkened to ≥ 3:1, CVD-validated); always with marker shape + label. */
+  --kt-chart-1: #257de0;
+  --kt-chart-2: #d45a1a;
+  --kt-chart-3: #008a6e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -97,6 +102,9 @@
     --kt-on-info-container: #c9e6ff;
     --kt-neutral-container: #414941;
     --kt-on-neutral-container: #c0c9be;
+    --kt-chart-1: #338ced;
+    --kt-chart-2: #e76624;
+    --kt-chart-3: #00a888;
   }
 }
 
@@ -146,6 +154,9 @@
   --color-hero-top: var(--kt-hero-top);
   --color-hero-bottom: var(--kt-hero-bottom);
   --color-on-hero: var(--kt-on-hero);
+  --color-chart-1: var(--kt-chart-1);
+  --color-chart-2: var(--kt-chart-2);
+  --color-chart-3: var(--kt-chart-3);
 
   /* Warm, rounded shapes — same radii as the mobile app (10 / 16 / 24). */
   --radius-sm: 10px;

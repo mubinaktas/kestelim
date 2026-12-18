@@ -101,6 +101,7 @@
 | K-140 | 2026-12-17 | Panel içerik yönetimi: pazar, duyuru, acil numara, muhtar, galeri; kaynak + kontrol günü formda zorunlu, bildirim geri alınamaz uyarısı | ✅ |
 | K-141 | 2026-12-17 | Panel randevu ayarları K-109 uçlarına bağlandı: kapanış listesi/kaldırma, tek hizmet okuma, `SERVICE_NAME_TAKEN` | ✅ |
 | K-142 | 2026-12-17 | Panel Faz 4 içerik ekranları: etkinlik, harita noktası, çöp günleri, kesinti, anket; geri alınamaz adımlar onaylı ve metinle açıklı | ✅ |
+| K-160 | 2026-12-18 | Panel memnuniyet eğilimi ekranı (`/reports/satisfaction`): hafta/ay, birim kapsamı, grafik + tablo, 5'ten az puanda "az veri" | ✅ |
 | K-079 | 2026-12-17 | Panel ana sayfası: günün özeti (`/admin/dashboard/summary`), ilgilenilecekler, memnuniyet; içerik editörü için hızlı erişim | ✅ |
 | K-097 | 2026-12-17 | Mobil etkinlikler: liste + ayrıntı çevrimdışı, durum telefonda hesaplanır, girişli "Hatırlat" (1 sa / 3 sa / 1 gün) | 🟡 |
 | K-098 | 2026-12-17 | Mağaza hazırlığı: tek sürüm dosyası (Android + iOS), imzasız AAB/APK; imzalama kullanıcıda | 🟡 |
@@ -1337,3 +1338,12 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
 - Gösterilen: toplam/gerçekleşen/gelmedi/bekleyen/vatandaş iptali/birim iptali, doluluk ve gelmeme oranı (tanımları yazıyla), kanal (uygulama/telefon/yüz yüze), birim ve hizmet tabloları, **en yoğun 5 saat** (randevu + kütüphane), günler, kütüphane kullanımı (saat, gelmeme). Tüm sayılar tablo/metin; çubuk yalnızca süs (`aria-hidden`). Excel ve CSV indirmeleri panel köprüsünden (`/bff/api`) geçer; API indirmeyi denetim kaydına yazar.
 - **Memnuniyet:** API'de yalnızca şikayet/talep için var (`complaint-reports/summary.satisfaction`, K-047). Şikayet modülünü görebilen roller (UNIT_MANAGER, ADMIN, SUPER_ADMIN) için aynı tarih aralığında ortalama + yıldız dağılımı (sayı ve yüzde yazıyla) ve şikayet raporuna bağlantı; kütüphane görevlisine bu istek hiç atılmaz.
 - API'de eksik (uydurulmadı, `TODO` olarak bırakıldı): randevu/kütüphane hizmeti için memnuniyet puanı toplanmıyor; memnuniyetin **birim/kategori kırılımı** ve dönemler arası **eğilim** ucu yok; uygulama geri bildirimi/puanı (§6.7) için uç yok; mahalle ısı haritası için koordinatlı dağılım ucu yok. STAFF rolü randevu raporunu API'de göremiyor (REPORT_ROLES), menüde de yok.
+
+### K-160 — Panel memnuniyet eğilimi ekranı ✅
+API K-115 `GET /admin/satisfaction/trend` (dal `feat/api-faz5-satisfaction-trend`). Panel dalı `feat/admin-satisfaction-trend` (`feat/admin-a11y-audit` üstüne `feat/admin-reports` birleştirildi; raporlar ekranı o dalda).
+- **Yer:** ayrı alt sayfa `/reports/satisfaction`; raporlar ekranında "Memnuniyet eğilimi" bölümü bağlantı verir (seçili birimi taşır). K-146'daki "randevu/kütüphane memnuniyeti API'de yok" notu kaldırıldı. Menüye ayrı satır eklenmedi: yetki raporlarla aynı (API `REPORT_ROLES`: UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN).
+- **Denetimler:** dönem türü hafta/ay, dönem sayısı (4/6/8/12/24; API 1–24), birden çok birimi olana birim seçici. Geçersiz değer API varsayılanına (ay, 6) düşer.
+- **Gösterilen:** tüm pencere için üç kaynak (şikayet/talep, randevu, kütüphane) ortalaması — dönem ortalamalarının puan sayısıyla ağırlıklı ortalaması, panelde hesaplanır; dönem tablosu; çizgi grafik; birim ve şikayet kategorisi kırılımı (API tüm pencere için verir). Her ortalamanın yanında puan sayısı.
+- **Az veri:** API notu gereği 1–4 puana dayanan her ortalama "az veri" diye yazılır ve sayfada uyarı çıkar (bir iki kişinin görüşü). Eşik `FEW_RATINGS = 5`.
+- **Grafik:** dekoratif SVG (`aria-hidden`); sayıların tamamı altındaki tabloda. Puanı olmayan dönemde çizgi kesilir (ara değer uydurulmaz). Kimlik yalnız renkle değil: işaret şekli (daire/kare/üçgen) + açıklama. Renkler yeni `--kt-chart-1…3` belirteçleri: açık temada mavi/turuncu/yeşil-mavi (turuncu ve yeşil-mavi yüzeyde 3:1 için koyulaştırıldı), koyu temada ayrı adımlar; renk körlüğü ayrımı ölçüldü, yüzey kontrastı `src/theme/contrast.test.ts`'te. Fare için her noktada yerel ipucu (`<title>`).
+- **Gizlilik:** ekran kişi göstermez; API görüntülemeyi denetim kaydına yazar.
