@@ -115,6 +115,8 @@ export const ERROR_MESSAGES_TR = {
   CONTEST_ALREADY_IN_GALLERY: 'Bu fotoğraf zaten galeride.',
   MEDIA_SCAN_PENDING: 'Fotoğrafın güvenlik taraması henüz bitmedi. Lütfen birkaç dakika sonra yeniden deneyin.',
   MEDIA_REJECTED: 'Bu fotoğraf güvenlik taramasından geçmedi; kullanılamaz.',
+  RATING_NOT_ALLOWED: 'Bu ziyaret için şu anda puan verilemez. Puan, tamamlanan ziyaretten sonraki 14 gün içinde verilebilir.',
+  RATING_ALREADY_GIVEN: 'Bu ziyaret için puanınızı zaten verdiniz. Teşekkürler.',
   DIRECTORY_CATEGORY_EXISTS: 'Bu adla bir rehber kategorisi zaten var.',
   DIRECTORY_CATEGORY_NOT_EMPTY: 'İçinde işletme olan kategori silinemez. Önce işletmeleri başka kategoriye taşıyın ya da kategoriyi pasife alın.',
   OBITUARY_DISABLED: 'Vefat ilanları bu ilçede henüz açılmadı. Belediyenin yazılı onayı gerekir.',

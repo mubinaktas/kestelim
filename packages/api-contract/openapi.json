@@ -11344,6 +11344,179 @@
           "admin-obituaries"
         ]
       }
+    },
+    "/api/v1/appointments/{id}/rate": {
+      "post": {
+        "operationId": "VisitRatingController_rateAppointment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RateVisitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitRatingDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tamamlanan randevuyu 1–5 puanla (ziyaretten sonra 14 gün; bir kez). 409 RATING_NOT_ALLOWED / RATING_ALREADY_GIVEN",
+        "tags": [
+          "satisfaction"
+        ]
+      }
+    },
+    "/api/v1/library/reservations/{id}/rate": {
+      "post": {
+        "operationId": "VisitRatingController_rateLibrary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RateVisitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitRatingDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Kullanılmış kütüphane rezervasyonunu 1–5 puanla (bitişten sonra 14 gün; bir kez)",
+        "tags": [
+          "satisfaction"
+        ]
+      }
+    },
+    "/api/v1/admin/satisfaction/trend": {
+      "get": {
+        "operationId": "SatisfactionAdminController_trend",
+        "parameters": [
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "month",
+              "type": "string",
+              "enum": [
+                "week",
+                "month"
+              ]
+            }
+          },
+          {
+            "name": "count",
+            "required": false,
+            "in": "query",
+            "description": "Kaç dönem (en eskiden bugüne)",
+            "schema": {
+              "minimum": 1,
+              "maximum": 24,
+              "default": 6,
+              "type": "number"
+            }
+          },
+          {
+            "name": "unitId",
+            "required": false,
+            "in": "query",
+            "description": "Tek birim (yetki kapsamında olmalı)",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SatisfactionTrendDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memnuniyet eğilimi: son N hafta/ay için şikayet, randevu ve kütüphane puanları; birim ve kategori kırılımı (birim kapsamlı)",
+        "tags": [
+          "admin-reports"
+        ]
+      }
     }
   },
   "info": {
@@ -21031,6 +21204,182 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "RateVisitDto": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "1 = hiç memnun değilim … 5 = çok memnunum. Yorum alanı yok (KVKK)"
+          }
+        },
+        "required": [
+          "score"
+        ]
+      },
+      "VisitRatingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "score": {
+            "type": "number"
+          },
+          "ratedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "score",
+          "ratedAt"
+        ]
+      },
+      "ScoreDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number"
+          },
+          "avg": {
+            "type": "number",
+            "nullable": true,
+            "description": "1–5 ortalama, 2 basamak; puan yoksa null"
+          }
+        },
+        "required": [
+          "count",
+          "avg"
+        ]
+      },
+      "TrendPeriodDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "complaints": {
+            "$ref": "#/components/schemas/ScoreDto"
+          },
+          "appointments": {
+            "$ref": "#/components/schemas/ScoreDto"
+          },
+          "library": {
+            "$ref": "#/components/schemas/ScoreDto"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "complaints",
+          "appointments",
+          "library"
+        ]
+      },
+      "TrendUnitDto": {
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitName": {
+            "type": "string"
+          },
+          "complaints": {
+            "$ref": "#/components/schemas/ScoreDto"
+          },
+          "appointments": {
+            "$ref": "#/components/schemas/ScoreDto"
+          },
+          "library": {
+            "$ref": "#/components/schemas/ScoreDto"
+          }
+        },
+        "required": [
+          "unitId",
+          "unitName",
+          "complaints",
+          "appointments",
+          "library"
+        ]
+      },
+      "TrendCategoryDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "avg": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "categoryId",
+          "categoryName",
+          "count",
+          "avg"
+        ]
+      },
+      "SatisfactionTrendDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "week",
+              "month"
+            ]
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrendPeriodDto"
+            }
+          },
+          "byUnit": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrendUnitDto"
+            }
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrendCategoryDto"
+            }
+          }
+        },
+        "required": [
+          "period",
+          "unitId",
+          "periods",
+          "byUnit",
+          "byCategory"
         ]
       }
     }

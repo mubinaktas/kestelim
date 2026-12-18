@@ -241,6 +241,17 @@ Başkasının randevusu her uçta **404** döner (IDOR testi: `appointments.int.
 
 Masa rolleri: STAFF, UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN — hepsi birim kapsamıyla (K-026). Tüm yazma uçları `audit_logs`'a yazılır.
 
+## Ziyaret memnuniyeti ve memnuniyet eğilimi (K-115)
+Dal: `feat/api-faz5-satisfaction-trend`. Yalnız puan (1–5), yorum alanı yok (KVKK: serbest metin denetim ve saklama ister).
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| POST | `/api/v1/appointments/{id}/rate` | `CitizenAuth`, `{ score: 1–5 }` → 200 `{ id, score, ratedAt }`. Yalnız `COMPLETED`, slot bitiminden sonra 14 gün, bir kez (eşzamanlı dokunuşta tek kayıt). 409 `RATING_NOT_ALLOWED` / `RATING_ALREADY_GIVEN`; başkasının randevusu 404; fazladan alan 400 |
+| POST | `/api/v1/library/reservations/{id}/rate` | Aynı kurallar; `COMPLETED` ya da `CHECKED_IN` ve blok bitmiş olmalı (gelmedi/iptal 409) |
+| GET | `/api/v1/admin/satisfaction/trend?period=week\|month&count=1–24&unitId=` | `UNIT_MANAGER`, `LIBRARY_STAFF` (kendi birimleri), `ADMIN`, `SUPER_ADMIN`. `{ period, unitId, periods: [{ from, to, complaints, appointments, library }], byUnit: [{ unitId, unitName, complaints, appointments, library }], byCategory: [{ categoryId, categoryName, count, avg }] }`; her puan `{ count, avg }` (avg 2 basamak, puan yoksa null). Dönemler İstanbul takvimiyle (hafta pazartesi), en eskiden bugüne; şikayet puanı kapanış zamanına, randevu/kütüphane puanı verildiği zamana göre sayılır. Başka birim 404. Denetim: `SATISFACTION_TREND_VIEWED` |
+
+`GET /me/export`: `appointments[].satisfactionScore`, `libraryReservations[].satisfactionScore`.
+
 ## Kütüphane (Faz 2, §6.3.1, K-033)
 
 | Yöntem | Yol | Erişim | Açıklama |

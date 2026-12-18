@@ -146,6 +146,7 @@
 | K-112 | 2026-12-18 | Gözlemlenebilirlik 2: hazırlıkta yalnız DB karar verir + kapanışta boşaltma; iş ve veri kaynağı ölçüleri; erişim logunda kitle; alarm kuralları | ✅ |
 | K-113 | 2026-12-18 | Yedek kapsamı ve tatbikat: fotoğraflar için sürümleme+çoğaltma, geri yüklemede izleme eklentisi atlanır, `media:verify` | ✅ |
 | K-114 | 2026-12-18 | KVKK silme günlüğü veritabanı dışında (nesne deposu, 40 gün); geri yüklemeden sonra silmeler yeniden uygulanır | ✅ |
+| K-115 | 2026-12-18 | Randevu/kütüphane ziyaret puanı (1–5, yorumsuz, 14 gün) ve panel memnuniyet eğilimi (dönem, birim, kategori) | ✅ |
 
 ---
 
@@ -1827,4 +1828,13 @@ CLAUDE.md §10.1 ("Hesabımı sil"), §11 (yedekten dönme). Dal `feat/api-faz5-
 - **Yeniden uygulama:** `npm run kvkk:replay-deletions` — geri yüklemeden sonra, API trafiğe açılmadan önce. Günlükteki her hesap geri yüklenen veritabanında `ACTIVE` ise, **özgün silme zamanıyla** silinir (aynı `markDeleted`: oturumlar iptal, cihazlar, gelecek randevu/rezervasyon/kayıt iptal, ilanlar ve yarışma gönderileri kalkar), denetim `ACCOUNT_DELETION_REPLAYED` (aktör sistem). Özgün zaman, 30 günlük anonimleştirmenin kişinin talebinden itibaren işlemesini sağlar. Veritabanında olmayan (yedekten sonra açılmış) hesaplar atlanır; komut idempotent.
 - **Test:** silme → günlük girdisi; "eski yedek" (hesap yeniden etkin + canlı oturum) → yeniden uygulama hesabı siler, oturumu bitirir, `/me` 401; depolama hatasında silme yine 204 ve saatlik iş eksik girdiyi yazar, 41 günlük girdiyi siler.
 - **Kalan:** üretim kovasında `kvkk/` önekinin erişimi yalnız API kimliğine açık olmalı (barındırma ile).
+
+
+### K-115 — Ziyaret memnuniyeti ve memnuniyet eğilimi ✅
+CLAUDE.md §1 ("Belediye ikna olsun: memnuniyet"), §8.1 (raporlar). Panel ajanının eksik listesi (`feat/admin-reports`: "randevu/kütüphane memnuniyeti toplanmıyor; birim/kategori kırılımı ve eğilim ucu yok"). Dal `feat/api-faz5-satisfaction-trend`. Kod: `apps/api/src/satisfaction`.
+- **Toplama:** vatandaş tamamlanan randevuyu ya da kullanılmış kütüphane bloğunu 1–5 puanlar. Yalnız sahibi, bitişten sonra 14 gün içinde, bir kez (koşullu UPDATE; üç eşzamanlı dokunuşta tek kayıt). Gelmedi/iptal/gelecek ziyaret puanlanamaz. **Yorum alanı yok:** serbest metin kişisel veri içerebilir, moderasyon ve saklama ister; şikayetin zaten denetlenen kendi notu var. Hatırlatma push'u bu dalda yok (mobil + bildirim metni ayrı iş).
+- **Eğilim ucu:** son N hafta/ay (İstanbul takvimi), şikayet (kapanış zamanına göre), randevu ve kütüphane (puan zamanına göre) için `{count, avg}`; tüm pencere için birim ve şikayet kategorisi kırılımı. Tek sorgu her kaynak için (`width_bucket` ile dönem ataması). Birim kapsamı mevcut kurallarla (`unitFilter`); `STAFF` göremez (randevu raporlarıyla aynı roller).
+- **Gizlilik:** yanıt kişiye bağlanmaz (yalnız sayılar). Az sayıda puanlı birimde ortalama tek kişiyi yansıtabilir; panel `count` göstermelidir (5'ten azsa "az veri" uyarısı panelin işi).
+- **KVKK:** "Verilerimi indir" puanları içerir; anonimleştirmede puan kalır (kişiye bağ hesap satırı üzerinden kopar).
+- **Kalan:** mobilde puan ekranı ve hatırlatma, uygulama geri bildirimi (§6.7) ayrı.
 
