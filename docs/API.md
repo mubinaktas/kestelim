@@ -473,6 +473,8 @@ Dal: `feat/faz4-photo-contest` (`feat/faz4-lost-found` üstüne; fotoğraf tablo
 
 `GET /me/export` yanıtına `photoContestEntries` ve `photoContestVotes` eklendi (K-089).
 
+**Galeriye alma (K-127, dal `feat/api-faz5-contest-gallery`):** gönderimde isteğe bağlı ayrı izin `galleryConsent=true` (çok parçalı alan; varsayılan false). `MyEntryDto`'ya `galleryConsent`, `AdminEntryDto`'ya `galleryPhotoId` eklendi. `POST /api/v1/admin/photo-contests/entries/{entryId}/promote-to-gallery` `{ title?, locationName?, sortOrder?, active? (varsayılan true), lat?+lng? }` → 201 `{ galleryPhotoId, entryId, contestId, rank, votes, title, photographer, license: "CONTEST_CONSENT", licenseNote, active }`. Koşullar: yarışma `RESULTS` (yoksa 409 `CONTEST_PHASE`), gönderi onaylı ve sahibi hesabını silmemiş (409 `CONTEST_ENTRY_NOT_APPROVED`), galeri izni var (409 `CONTEST_GALLERY_CONSENT_MISSING`), daha önce alınmamış (409 `CONTEST_ALREADY_IN_GALLERY`), fotoğraf taraması bitmiş (409 `MEDIA_SCAN_PENDING`) ve virüslü/başarısız değil (409 `MEDIA_REJECTED`); tek koordinat 400. Fotoğraf `gallery/` altına kopyalanır, `/gallery` ve `/home` önbelleği geçersiz kılınır. Denetim: `PHOTO_CONTEST_ENTRY_TO_GALLERY`. `GET /me/export` → `photoContestEntries[].galleryConsentAt`.
+
 ## Esnaf rehberi (Faz 4, §6.7, K-120)
 Dal: `feat/faz4-business-directory` (`feat/faz4-photo-contest` üstüne). Kayıtları yalnızca belediye girer; her kayıtta kaynak notu ve kontrol tarihi vardır.
 

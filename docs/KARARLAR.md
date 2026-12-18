@@ -113,6 +113,7 @@
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
+| K-127 | 2026-12-18 | Yarışma fotoğrafını galeriye alma: ayrı isteğe bağlı galeri izni, sonuçtan sonra tek adım, hesap silinince galeriden kalkar | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1243,7 +1244,7 @@ Faz 4, CLAUDE.md §7 (fotoğraf hakları, yarışma), §17. Taban: K-088 dalı (
 - **Oylama:** yalnızca `VOTING`'de, yarışma başına **hesap başına bir oy**, değiştirilemez (UNIQUE(yarışma, hesap); eşzamanlı üç istekte tek 201). Kendi fotoğrafına oy verilemez (403). Telefonla OTP girişi sahte hesabı pahalılaştırır; başka kimlik doğrulaması yok (e-Devlet girişi gelirse güçlendirilir). Oylama galerisi onaylı fotoğrafları **yarışmaya özgü sabit karışık sırayla** gösterir (gönderim sırası ilk gönderenlere avantaj sağlamasın) ve **oy sayısı göstermez** (sürü etkisi).
 - **Sonuç:** personel her zaman anlık sayıları görür; halk yalnızca personel `publish-results` dediğinde (oylama bittikten sonra) sıralamayı ve oy sayılarını görür. **Eşit oy = aynı sıra** ("1, 2, 2, 4"): kimse bir gün geç gönderdi diye geride kalmaz; birden çok kazanan çıkabilir, ödül kararı belediyenindir. Sıralama canlı hesaplanır (sonradan geri çekilen gönderi düşer).
 - **KVKK:** "Verilerimi indir" `photoContestEntries` ve `photoContestVotes` içerir. Hesap silinince gönderiler hemen `WITHDRAWN` olur, onlara verilen oylar silinir, fotoğraflar saatlik işle depodan silinir; kişinin kendi oyları sayı olarak kalır. 30 gün sonraki anonimleştirmede gönderi başlığı/fotoğrafçı yazısı "[silindi]", açıklama/yer boşaltılır, oy `userId`'si null olur.
-- **Kalan:** kazananı tek adımla galeriye alma (`CONTEST_CONSENT` lisanslı `gallery_photos`; galeri servisi şimdilik dışarı açık değil), "ayın fotoğrafı" seçimi, ödül/jüri oylaması, push duyurusu, panel ve mobil ekranlar, yarışma şartnamesi metni (belediye/hukuk).
+- **Kalan:** ~~kazananı tek adımla galeriye alma~~ (K-127), "ayın fotoğrafı" seçimi, ödül/jüri oylaması, push duyurusu, panel ve mobil ekranlar, yarışma şartnamesi metni (belediye/hukuk).
 
 ### K-120 — Hemşehri / esnaf rehberi 🟡
 Faz 4, CLAUDE.md §6.7 ("Hemşehri Rehberi / Esnaf Rehberi"), §16.7 (reklam alanı fikri). Taban: K-089 dalı → `feat/faz4-business-directory`. Kod: `apps/api/src/directory`. Uçlar: `docs/API.md` "Esnaf rehberi".
@@ -1402,4 +1403,13 @@ CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/sr
   sıfırdan sayılır.
 - **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
 - Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+
+### K-127 — Yarışma fotoğrafını manzara galerisine alma 🟡
+CLAUDE.md §7 (fotoğraf hakları, "ayın fotoğrafı galeride"), K-089'un "Kalan" maddesi. Dal `feat/api-faz5-contest-gallery`. Kod: `apps/api/src/photo-contest`; uç: `docs/API.md` "Galeriye alma".
+- **Ayrı izin:** K-089'daki zorunlu hak onayı "belediyenin **yarışma kapsamında** göstermesi" içindir; galeride süresiz gösterim bunun dışına taşar. Bu yüzden gönderimde **isteğe bağlı, ayrı** `galleryConsent` kutusu ("yarışmadan sonra da galeride fotoğrafçı adımla gösterilebilir"); zamanı `gallery_consent_at` olarak saklanır. İzin yoksa fotoğraf galeriye alınamaz (409). İzin vermemek yarışmaya katılımı etkilemez (§10.1: açık rıza ayrı ve isteğe bağlı).
+- **Ne zaman / kim:** yalnızca sonuç açıklandıktan sonra (`RESULTS`; sonuç oylamadan sonra oynamasın ve personel sıralamayı görerek karar versin), `CONTENT_EDITOR/ADMIN/SUPER_ADMIN`. Yalnızca birinciyle sınırlanmadı: eşit oyda birden çok kazanan olabilir ve ödül kararı belediyenin (K-089); yanıt ve denetim kaydı sırayı ve oy sayısını taşır.
+- **Dosya:** saklanan (zaten EXIF/GPS'siz) bayt yeniden doğrulanıp `gallery/<uuid>` olarak **kopyalanır**; galeri yarışma dosyalarına bağlı kalmaz. Tarama sürüyorsa (`PENDING`) 409, virüslü/başarısız ise 409; `UNSCANNED` (tarayıcı kurulu değil) kabul edilir — personelin doğrudan galeri yüklemesi de taranmıyor, aynı seviye. Kayıt hatasında kopya silinir.
+- **Kayıt:** `gallery_photos.contest_entry_id` (UNIQUE) → gönderi başına tek galeri kopyası (eşzamanlı isteklerde de); lisans `CONTEST_CONSENT`, fotoğrafçı gönderideki ad, `licenseNote` = yarışma adı + sıra + oy + izin tarihi. Başlık/yer/sıra/görünürlük isteğe bağlı değiştirilebilir; sonra normal galeri uçlarıyla düzenlenir. Denetim `PHOTO_CONTEST_ENTRY_TO_GALLERY`; `/gallery`, `/home` önbelleği geçersiz kılınır.
+- **KVKK / hesap silme:** hesap silinince galeri kopyası **hemen gizlenir** (`active=false`), saatlik yarışma işi satırı ve dosyayı siler (denetim kaydı `GALLERY_PHOTO_DELETED`, aktör sistem). Gerekçe: fotoğrafçı adı kişisel veri olabilir ve izin hesaba bağlı verildi; telif lisansının hesap silmeyle bitip bitmediği hukuki bir soru — muhafazakâr tarafta kalındı (Açık Sorular). "Verilerimi indir" `galleryConsentAt` içerir. Galeri iznini hesabı silmeden geri alma ucu henüz yok (kişi belediyeye başvurur; personel galeriden siler).
+- **Kalan:** panel düğmesi ve mobil gönderim formunda ikinci onay kutusu; "ayın fotoğrafı" seçimi; izni uygulamadan geri alma.
 

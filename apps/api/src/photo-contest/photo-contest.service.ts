@@ -1,10 +1,14 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { auditInTx, StaffActor } from '../common/tx-audit';
 import { CommunityMediaService, CommunityMediaView } from '../community-media/community-media.service';
+import { sanitizeImage } from '../complaints/media/image-sanitizer';
+import { ContentCacheInvalidator } from '../content-admin/content-cache';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { ObjectStorage } from '../storage/object-storage';
 import { ballotOrder, ContestPhase, contestPhase, rank, timelineErrors } from './contest-rules';
 
 type ContestRow = Prisma.PhotoContestGetPayload<object>;
@@ -50,11 +54,35 @@ export interface MyEntryView extends EntryView {
   contestId: string;
   status: EntryRow['status'];
   rejectionReason: string | null;
+  /** The author allowed the photo to stay in the app's gallery after the contest (K-127). */
+  galleryConsent: boolean;
   createdAt: Date;
 }
 export interface AdminEntryView extends MyEntryView {
   userId: string | null;
   votes: number;
+  /** Gallery photo made from this entry, if any. */
+  galleryPhotoId: string | null;
+}
+export interface GalleryPromotionInput {
+  title?: string;
+  locationName?: string | null;
+  sortOrder?: number;
+  active?: boolean;
+  lat?: number | null;
+  lng?: number | null;
+}
+export interface GalleryPromotionView {
+  galleryPhotoId: string;
+  entryId: string;
+  contestId: string;
+  rank: number;
+  votes: number;
+  title: string;
+  photographer: string;
+  license: 'CONTEST_CONSENT';
+  licenseNote: string;
+  active: boolean;
 }
 export interface Page<T> {
   items: T[];
@@ -68,6 +96,7 @@ export interface EntryInput {
   locationName?: string;
   photographerName: string;
   rightsConsent: boolean;
+  galleryConsent?: boolean;
 }
 
 const DAY = 86_400_000;
@@ -86,6 +115,8 @@ export class PhotoContestService {
     private readonly prisma: PrismaService,
     private readonly clock: Clock,
     private readonly media: CommunityMediaService,
+    private readonly storage: ObjectStorage,
+    private readonly cache: ContentCacheInvalidator,
   ) {}
 
   // ── Public ────────────────────────────────────────────────────────────────────────────────
@@ -154,6 +185,7 @@ export class PhotoContestService {
           locationName: input.locationName?.trim() || null,
           photographerName: input.photographerName.trim(),
           rightsConsentAt: now,
+          galleryConsentAt: input.galleryConsent ? now : null,
           idempotencyKey,
         },
       });
@@ -285,9 +317,18 @@ export class PhotoContestService {
       this.prisma.photoContestEntry.count({ where }),
       this.prisma.photoContestEntry.findMany({ where, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], skip: (page - 1) * limit, take: limit }),
     ]);
-    const votes = await this.voteCounts(contestId);
+    const [votes, copies] = await Promise.all([
+      this.voteCounts(contestId),
+      this.prisma.galleryPhoto.findMany({ where: { contestEntryId: { in: rows.map((r) => r.id) } }, select: { id: true, contestEntryId: true } }),
+    ]);
+    const gallery = new Map(copies.map((g) => [g.contestEntryId!, g.id]));
     const mine = await Promise.all(rows.map((r) => this.myView(r)));
-    return { items: mine.map((m, i) => ({ ...m, userId: rows[i].userId, votes: votes.get(m.id) ?? 0 })), total, page, limit };
+    return {
+      items: mine.map((m, i) => ({ ...m, userId: rows[i].userId, votes: votes.get(m.id) ?? 0, galleryPhotoId: gallery.get(m.id) ?? null })),
+      total,
+      page,
+      limit,
+    };
   }
 
   async approve(entryId: string, actor: StaffActor): Promise<AdminEntryView> {
@@ -320,17 +361,111 @@ export class PhotoContestService {
     return this.adminView(saved);
   }
 
+  /**
+   * Takes an entry over into the landscape gallery (K-127), once results are public. Only with the author's separate
+   * gallery permission; the photo must not be waiting for / have failed the virus scan. The stored (already
+   * metadata-free) bytes are copied to a gallery object, so the gallery does not depend on the contest's files.
+   * One gallery copy per entry (UNIQUE); the license is CONTEST_CONSENT with the consent time in the note.
+   */
+  async promoteToGallery(entryId: string, input: GalleryPromotionInput, actor: StaffActor): Promise<GalleryPromotionView> {
+    const entry = await this.prisma.photoContestEntry.findUnique({ where: { id: entryId }, include: { contest: true, galleryPhoto: { select: { id: true } } } });
+    if (!entry || entry.contest.deletedAt) throw new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
+    if (contestPhase(entry.contest, this.clock.now()) !== 'RESULTS') throw new ApiError('CONTEST_PHASE', HttpStatus.CONFLICT);
+    if (entry.status !== 'APPROVED' || !entry.userId) throw new ApiError('CONTEST_ENTRY_NOT_APPROVED', HttpStatus.CONFLICT);
+    if (!entry.galleryConsentAt) throw new ApiError('CONTEST_GALLERY_CONSENT_MISSING', HttpStatus.CONFLICT);
+    if (entry.galleryPhoto) throw new ApiError('CONTEST_ALREADY_IN_GALLERY', HttpStatus.CONFLICT, { galleryPhotoId: entry.galleryPhoto.id });
+    if ((input.lat == null) !== (input.lng == null)) throw invalid('lat', 'lng');
+
+    const photo = await this.prisma.communityMedia.findFirst({ where: { contestEntryId: entryId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    if (!photo) throw new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
+    if (photo.scanStatus === 'PENDING') throw new ApiError('MEDIA_SCAN_PENDING', HttpStatus.CONFLICT);
+    if (photo.scanStatus === 'INFECTED' || photo.scanStatus === 'FAILED') throw new ApiError('MEDIA_REJECTED', HttpStatus.CONFLICT);
+
+    const { ranking } = await this.ranking(entry.contestId);
+    const place = ranking.find((r) => r.id === entryId)!;
+    // Re-validated on the way (cheap; the bytes were already sanitized on upload).
+    const image = sanitizeImage(await this.storage.get(photo.fileKey));
+    const fileKey = `gallery/${randomUUID()}.${image.ext}`;
+    await this.storage.put(fileKey, image.data, image.mime);
+
+    const consentDay = entry.galleryConsentAt.toISOString().slice(0, 10);
+    const licenseNote = `Hemşehri Objektifi: "${entry.contest.title}" (${place.rank}. sıra, ${place.votes} oy). Katılımcının galeri izni: ${consentDay}.`;
+    const data = {
+      fileKey,
+      title: input.title?.trim() || entry.title,
+      locationName: input.locationName === undefined ? entry.locationName : input.locationName?.trim() || null,
+      photographer: entry.photographerName,
+      license: 'CONTEST_CONSENT' as const,
+      licenseNote,
+      sourceUrl: null,
+      active: input.active ?? true,
+      sortOrder: input.sortOrder ?? 0,
+      lat: input.lat ?? null,
+      lng: input.lng ?? null,
+      contestEntryId: entryId,
+    };
+    let created: { id: string };
+    try {
+      created = await this.prisma.$transaction(async (tx) => {
+        const row = await tx.galleryPhoto.create({ data, select: { id: true } });
+        await auditInTx(tx, actor, {
+          action: 'PHOTO_CONTEST_ENTRY_TO_GALLERY',
+          entity: 'gallery_photo',
+          entityId: row.id,
+          diff: { entryId, contestId: entry.contestId, rank: place.rank, votes: place.votes, title: data.title, active: data.active },
+        });
+        return row;
+      });
+    } catch (err) {
+      await this.storage.delete(fileKey).catch(() => undefined);
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') throw new ApiError('CONTEST_ALREADY_IN_GALLERY', HttpStatus.CONFLICT);
+      throw err;
+    }
+    await this.cache.invalidate('gallery').catch((err: unknown) => this.logger.warn(`cache invalidation failed: ${String(err)}`));
+    return {
+      galleryPhotoId: created.id,
+      entryId,
+      contestId: entry.contestId,
+      rank: place.rank,
+      votes: place.votes,
+      title: data.title,
+      photographer: data.photographer,
+      license: 'CONTEST_CONSENT',
+      licenseNote,
+      active: data.active,
+    };
+  }
+
   // ── Housekeeping (job) ────────────────────────────────────────────────────────────────────
 
-  /** Photos of rejected / withdrawn entries (e.g. after account deletion) are deleted from storage. */
-  async sweep(): Promise<{ photosPurged: number }> {
+  /**
+   * Photos of rejected / withdrawn entries (e.g. after account deletion) are deleted from storage, and so are gallery
+   * copies of withdrawn entries (account deletion ends the gallery permission, K-127; they were hidden at deletion).
+   */
+  async sweep(): Promise<{ photosPurged: number; galleryPhotosRemoved: number }> {
     const stale = await this.prisma.photoContestEntry.findMany({
       where: { status: { in: ['REJECTED', 'WITHDRAWN'] }, media: { some: {} } },
       select: { id: true },
       take: 100,
     });
     for (const e of stale) await this.media.purge({ contestEntryId: e.id });
-    return { photosPurged: stale.length };
+
+    const copies = await this.prisma.galleryPhoto.findMany({
+      where: { contestEntry: { status: 'WITHDRAWN' } },
+      select: { id: true, fileKey: true, contestEntryId: true },
+      take: 100,
+    });
+    for (const g of copies) {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.galleryPhoto.delete({ where: { id: g.id } });
+        await tx.auditLog.create({
+          data: { actorId: null, action: 'GALLERY_PHOTO_DELETED', entity: 'gallery_photo', entityId: g.id, diff: { reason: 'CONTEST_ENTRY_WITHDRAWN', entryId: g.contestEntryId } },
+        });
+      });
+      await this.storage.delete(g.fileKey).catch((err: unknown) => this.logger.warn(`gallery file not removed: ${String(err)}`));
+    }
+    if (copies.length) await this.cache.invalidate('gallery').catch((err: unknown) => this.logger.warn(`cache invalidation failed: ${String(err)}`));
+    return { photosPurged: stale.length, galleryPhotosRemoved: copies.length };
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────────────────────
@@ -447,12 +582,12 @@ export class PhotoContestService {
 
   private async myView(r: EntryRow): Promise<MyEntryView> {
     const [v] = await this.entryViews([r]);
-    return { ...v, contestId: r.contestId, status: r.status, rejectionReason: r.rejectionReason, createdAt: r.createdAt };
+    return { ...v, contestId: r.contestId, status: r.status, rejectionReason: r.rejectionReason, galleryConsent: r.galleryConsentAt !== null, createdAt: r.createdAt };
   }
 
   private async adminEntry(id: string): Promise<AdminEntryView> {
-    const r = await this.prisma.photoContestEntry.findUniqueOrThrow({ where: { id } });
+    const r = await this.prisma.photoContestEntry.findUniqueOrThrow({ where: { id }, include: { galleryPhoto: { select: { id: true } } } });
     const votes = await this.prisma.photoContestVote.count({ where: { entryId: id } });
-    return { ...(await this.myView(r)), userId: r.userId, votes };
+    return { ...(await this.myView(r)), userId: r.userId, votes, galleryPhotoId: r.galleryPhoto?.id ?? null };
   }
 }

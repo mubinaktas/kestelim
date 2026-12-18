@@ -10319,6 +10319,59 @@
         ]
       }
     },
+    "/api/v1/admin/photo-contests/entries/{entryId}/promote-to-gallery": {
+      "post": {
+        "description": "Fotoğraf galeri için kopyalanır, lisans CONTEST_CONSENT, fotoğrafçı gönderideki ad. 409: CONTEST_PHASE, CONTEST_ENTRY_NOT_APPROVED, CONTEST_GALLERY_CONSENT_MISSING, CONTEST_ALREADY_IN_GALLERY, MEDIA_SCAN_PENDING, MEDIA_REJECTED",
+        "operationId": "AdminPhotoContestsController_promote",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromoteToGalleryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GalleryPromotionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gönderiyi manzara galerisine al (sonuç açıklandıktan sonra; katılımcının ayrı galeri izni şart)",
+        "tags": [
+          "admin-photo-contests"
+        ]
+      }
+    },
     "/api/v1/directory/categories": {
       "get": {
         "operationId": "DirectoryController_categories",
@@ -19704,6 +19757,11 @@
           "rightsConsent": {
             "type": "boolean",
             "description": "Fotoğrafın bana ait olduğunu ve belediyenin yarışma kapsamında göstermesine izin verdiğimi onaylıyorum (true olmalı)"
+          },
+          "galleryConsent": {
+            "type": "boolean",
+            "default": false,
+            "description": "İsteğe bağlı, ayrı izin: fotoğraf yarışmadan sonra da uygulamanın manzara galerisinde fotoğrafçı adıyla gösterilebilir. Hesap silinince fotoğraf galeriden kaldırılır"
           }
         },
         "required": [
@@ -19759,6 +19817,10 @@
             "type": "string",
             "nullable": true
           },
+          "galleryConsent": {
+            "type": "boolean",
+            "description": "Galeri izni verildi mi"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -19774,6 +19836,7 @@
           "contestId",
           "status",
           "rejectionReason",
+          "galleryConsent",
           "createdAt"
         ]
       },
@@ -20017,6 +20080,10 @@
             "type": "string",
             "nullable": true
           },
+          "galleryConsent": {
+            "type": "boolean",
+            "description": "Galeri izni verildi mi"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -20028,6 +20095,12 @@
           },
           "votes": {
             "type": "number"
+          },
+          "galleryPhotoId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Galeriye alındıysa galeri fotoğrafı"
           }
         },
         "required": [
@@ -20040,9 +20113,11 @@
           "contestId",
           "status",
           "rejectionReason",
+          "galleryConsent",
           "createdAt",
           "userId",
-          "votes"
+          "votes",
+          "galleryPhotoId"
         ]
       },
       "AdminEntryListDto": {
@@ -20083,6 +20158,102 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "PromoteToGalleryDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "Verilmezse gönderinin başlığı"
+          },
+          "locationName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "description": "Verilmezse gönderideki yer adı"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "active": {
+            "type": "boolean",
+            "default": true,
+            "description": "false: galeriye gizli eklenir, sonra panelden açılır"
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "minimum": -90,
+            "maximum": 90,
+            "description": "lng ile birlikte"
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "minimum": -180,
+            "maximum": 180,
+            "description": "lat ile birlikte"
+          }
+        }
+      },
+      "GalleryPromotionDto": {
+        "type": "object",
+        "properties": {
+          "galleryPhotoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rank": {
+            "type": "number",
+            "description": "Yarışmadaki sıra (eşit oyda aynı sıra)"
+          },
+          "votes": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "photographer": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string",
+            "enum": [
+              "CONTEST_CONSENT"
+            ]
+          },
+          "licenseNote": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "galleryPhotoId",
+          "entryId",
+          "contestId",
+          "rank",
+          "votes",
+          "title",
+          "photographer",
+          "license",
+          "licenseNote",
+          "active"
         ]
       },
       "DirectoryCategoryDto": {

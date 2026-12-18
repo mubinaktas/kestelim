@@ -131,6 +131,8 @@ export class PrismaAccountRepository extends AccountRepository {
         await tx.photoContestVote.deleteMany({ where: { entryId: { in: mine.map((e) => e.id) } } });
         await tx.photoContestEntry.updateMany({ where: { id: { in: mine.map((e) => e.id) } }, data: { status: 'WITHDRAWN' } });
       }
+      // Gallery copies of the person's contest photos (K-127) are hidden now and deleted by the hourly contest sweep.
+      await tx.galleryPhoto.updateMany({ where: { contestEntry: { userId } }, data: { active: false } });
       return true;
     });
   }
@@ -284,6 +286,7 @@ export class PrismaAccountRepository extends AccountRepository {
         locationName: e.locationName,
         photographerName: e.photographerName,
         status: e.status,
+        galleryConsentAt: e.galleryConsentAt?.toISOString() ?? null,
         createdAt: e.createdAt.toISOString(),
       })),
       photoContestVotes: contestVotes.map((v) => ({ contest: v.contest.title, entryId: v.entryId, votedAt: v.createdAt.toISOString() })),

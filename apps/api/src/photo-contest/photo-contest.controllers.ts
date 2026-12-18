@@ -42,12 +42,15 @@ import {
   RejectEntryDto,
   SubmitEntryDto,
   ContestVoteDto,
+  GalleryPromotionDto,
+  PromoteToGalleryDto,
 } from './photo-contest.dto';
 import {
   AdminContestView,
   AdminEntryView,
   ContestView,
   EntryView,
+  GalleryPromotionView,
   MyEntryView,
   Page,
   PhotoContestService,
@@ -253,5 +256,22 @@ export class AdminPhotoContestsController {
     @Req() req: Request,
   ): Promise<AdminEntryView> {
     return this.contests.reject(entryId, dto.reason, staffActor(p, req));
+  }
+
+  @Post('entries/:entryId/promote-to-gallery')
+  @ApiOperation({
+    summary: 'Gönderiyi manzara galerisine al (sonuç açıklandıktan sonra; katılımcının ayrı galeri izni şart)',
+    description:
+      'Fotoğraf galeri için kopyalanır, lisans CONTEST_CONSENT, fotoğrafçı gönderideki ad. 409: CONTEST_PHASE, CONTEST_ENTRY_NOT_APPROVED, ' +
+      'CONTEST_GALLERY_CONSENT_MISSING, CONTEST_ALREADY_IN_GALLERY, MEDIA_SCAN_PENDING, MEDIA_REJECTED',
+  })
+  @ApiCreatedResponse({ type: GalleryPromotionDto })
+  promote(
+    @Param('entryId', ParseUUIDPipe) entryId: string,
+    @Body() dto: PromoteToGalleryDto,
+    @CurrentPrincipal() p: Principal,
+    @Req() req: Request,
+  ): Promise<GalleryPromotionView> {
+    return this.contests.promoteToGallery(entryId, dto, staffActor(p, req));
   }
 }
