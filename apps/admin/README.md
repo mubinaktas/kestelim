@@ -60,6 +60,7 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/appointments/manage`, `/appointments/manage/services/{id}` | UNIT_MANAGER, ADMIN, SUPER_ADMIN (birim ekleme/düzenleme: ADMIN, SUPER_ADMIN) | Hizmet + kurallar, haftalık plan, saatleri aç, kapanış + süren kapanışların listesi ve kaldırma (K-075, K-109, K-141) |
 | `/complaints`, `/complaints/{id}` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (moderasyon, öncelik, taşıma, birleştirme: müdür ve üstü) | Gelen kutusu + süzgeç, kayıt ekranı, durum/yanıt/iç not/atama (K-076) |
 | `/complaints/new`, `/complaints/reports`, `/complaints/templates` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (şablon yönetimi: müdür ve üstü) | Vatandaş adına kayıt, rapor + CSV, yanıt şablonları (K-077) |
+| `/reports` | UNIT_MANAGER, LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Randevu + kütüphane kullanımı (hafta/ay/aralık, birim), Excel/CSV; şikayet memnuniyeti (şikayet rolleri) (K-038, K-146) |
 | `/library`, `/library/resources`, `/library/rules` | LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Günün listesi + giriş doğrulama, salon/masa, kurallar (K-078) |
 | `/content/pharmacies` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Nöbetçi eczane elle düzeltme (K-050, K-073) |
 | `/content/markets` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Semt pazarı: pazar bilgisi, haftalık kural (ekle/sil), iptal/taşınma/saat istisnası (K-080, K-140) |
