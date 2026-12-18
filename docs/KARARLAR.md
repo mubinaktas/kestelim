@@ -1717,7 +1717,7 @@ CLAUDE.md §10.1, §11, §13 Faz 5. Dal `feat/api-faz5-kvkk-runbook`. Belgeler: 
 - **Politika = kodun bugünkü davranışı.** Saklama tablosunun her satırı bir tabloya ve onu silen/anonimleştiren koda dayanır; kodda olmayan "planlanan" diye işaretlenir. Yasal süreler (şikayet/randevu arşivi, denetim kaydı) uydurulmadı: `TODO(VERİ)`. Yeni modül için 4 adımlı kontrol listesi (belge satırı, silme/anonimleştirme, dışa aktarma, KVKK testi).
 - **Uygulamadaki aydınlatma metni değişmedi (1.0).** Yeni modüller 1.0'da yok; kapsamlı 2.0 taslağı hukuki incelemeye ayrı belge olarak verildi. Metni değiştirmek mobil + API `KVKK_NOTICE_VERSION`'ı birlikte artırmayı ve herkesten yeniden onay almayı gerektirdiği için hukukçu onayından önce yapılmaz.
 - **İhlal süreci:** geliştirici veri işleyendir; belediyeye gecikmeden bildirir, Kurul'a 72 saatlik bildirim veri sorumlusunundur (Kurul 2019/10). RUNBOOK'ta sınırlama, kanıt koruma, kapsam belirleme ve oturum iptali SQL'leri (yerel şemada denendi).
-- **Bulunan eksik:** süresi dolmuş/iptal edilmiş yenileme jetonları silinmiyor (politika §5). Ayrı iş olarak ele alınacak.
+- **Bulunan eksik:** süresi dolmuş/iptal edilmiş yenileme jetonları silinmiyordu (politika §5) → K-110 (`feat/api-faz5-token-retention`).
 - **RUNBOOK SQL'leri** (bakım modu, zorunlu güncelleme, oturum iptali, eczane çalışma geçmişi) yerel PostgreSQL'de geri alınan bir işlemde çalıştırılıp doğrulandı.
 
 
