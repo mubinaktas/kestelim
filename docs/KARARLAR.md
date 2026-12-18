@@ -115,6 +115,8 @@
 | K-088 | 2026-12-17 | Kayıp / bulunan ilanları (moderasyon, fotoğraf, KVKK) | 🟡 |
 | K-089 | 2026-12-17 | Hemşehri Objektifi fotoğraf yarışması (gönderim, moderasyon, oylama, sonuç) | 🟡 |
 | K-120 | 2026-12-17 | Hemşehri / esnaf rehberi (kategori + işletme, kaynaklı kayıt, panelden yönetim) | 🟡 |
+| K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
+| K-123 | 2026-12-17 | OWASP ZAP taraması: üç kimlikle otomasyon planı, doğrulanmış yüksek bulgu 0; NUL bayt girdisi artık 400 | 🟡 |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 | K-122 | 2026-12-17 | Panel için eksik uçlar: birim ekibi listesi, zaman çizelgesinde personel adı, OTP isteğinde uygulama bütünlük jetonu | 🟡 |
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
@@ -1680,4 +1682,17 @@ CLAUDE.md §5.1, §10.2, §11. K-006 (OTP'de DB sayımı) ve K-030'daki "süreç
   trafiğiyle gözden geçirilmeli.
 - Testler: birim (bellek, Redis sahte, hata → geri dönüş, anahtarda telefon/IP yok), gerçek Redis (`TEST_REDIS_URL`; atomiklik, pencere
   bitişi, erişilemeyen Redis'te < 1 sn'de geri dönüş, OTP 50 eşzamanlı → 5 SMS).
+### K-123 — OWASP ZAP taraması ve NUL bayt koruması 🟡
+CLAUDE.md §10.2, §13 Faz 5. Sonuçlar: `docs/GUVENLIK-TARAMASI.md`; betikler `infra/zap/`.
+- **Nasıl:** ZAP Automation Framework planı OpenAPI sözleşmesini içe aktarır (270 işlem), pasif + aktif tarar; **misafir,
+  vatandaş, yönetici** kimlikleriyle ayrı koşar (jetonlar yerel API'nin sırrıyla üretilir, yalnızca yerel/atılabilir ortam;
+  yerel olmayan hedef ve adında `zap|test` olmayan veritabanı reddedilir). Kimlikli koşumda `DELETE /me` ve çıkış uçları
+  sözleşmeden çıkarılır: ilk koşumda vatandaş taraması kendi hesabını ilk dakikalarda silip kalan süreyi kimliksiz geçirdi.
+- **Ölçüt:** ZAP uyarıları + tarama süresince API logundaki sunucu hataları (ZAP 500'leri her zaman uyarıya çevirmez).
+- **Bulgu ve düzeltme:** `\u0000` içeren girdi PostgreSQL'de 22021 → 500 veriyordu. `RejectNulBytePipe` (genel, doğrulamadan
+  önce) gövde/sorgu/yol parametrelerinde NUL'u 400 `VALIDATION_FAILED` ile reddeder; temizlemez (meşru istemci NUL göndermez).
+- **Yanlış pozitifler** (gerekçeli, raporda): `appVersion` "Path Traversal" (dosya yolu kullanımı yok), JSON yanıtta "kalıcı XSS"
+  (taramanın yazdığı veri; JSON + nosniff + CSP, kodlama gösterim katmanında).
+- **Sonuç:** doğrulanmış yüksek/kritik bulgu **0**, sunucu hatası **0** (son koşum). Faz 5 kabulünün güvenlik kısmı için
+  üretime eş ortamda tekrar ve MobSF gerekiyor (Açık Sorular: barındırma).
 

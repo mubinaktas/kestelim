@@ -5,6 +5,7 @@ import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { HttpExceptionFilter } from './common/http-exception.filter';
 import { ERROR_MESSAGES_TR } from './common/messages.tr';
+import { RejectNulBytePipe } from './common/nul-byte.pipe';
 import { ensureRequestId } from './common/request-id.middleware';
 import { ErrorReporter } from './observability/error-reporter';
 
@@ -66,7 +67,8 @@ export function configureApp(app: INestApplication, opts: ConfigureAppOptions = 
       { path: 'metrics', method: RequestMethod.GET },
     ],
   });
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  // NUL first: it must reach neither validation nor the database (K-123).
+  app.useGlobalPipes(new RejectNulBytePipe(), new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   app.useGlobalFilters(new HttpExceptionFilter(errorReporterOf(app)));
 }
 
