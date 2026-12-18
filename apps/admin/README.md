@@ -8,7 +8,7 @@ cp apps/admin/.env.example apps/admin/.env.local   # ADMIN_API_BASE_URL → çal
 npm run dev -w apps/admin        # http://localhost:3001
 npm test -w apps/admin           # birim testleri (Node test runner): kontrast, oturum çerezleri, CSRF, hata metinleri
 npm run typecheck -w apps/admin
-npm run test:e2e -w apps/admin   # derler + Playwright (ortamda kurulu Chromium) ile sahte API'ye karşı (e2e/fake-api.ts, fake-content.ts, fake-faz4.ts) tüm ekran akışları;
+npm run test:e2e -w apps/admin   # derler + Playwright (ortamda kurulu Chromium) ile sahte API'ye karşı (e2e/fake-api.ts, fake-content.ts, fake-faz4.ts, fake-lost-found.ts) tüm ekran akışları;
                                  # e2e/a11y.e2e.ts tüm ekranlarda erişilebilirlik + klavye odağı denetimi (K-148)
 ```
 
@@ -72,4 +72,5 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/content/waste` | aynı | Çöp toplama: mahalle bazlı haftalık gün + tek günlük iptal/taşıma (K-085, K-142) |
 | `/content/outages` | aynı | Kesinti: planlı/sürüyor/giderildi, mahalleye bildirim iste / gönderilmeden geri çek (K-086, K-142) |
 | `/content/surveys` | aynı | Anket: taslak → yayınla → kapat, yayından sonra yalnız başlık/açıklama/bitiş/sonuç görünürlüğü; sonuçlar yazıyla (K-087, K-142) |
+| `/content/lost-found` | aynı | Kayıp/bulunan ilanları: onay kuyruğu, vatandaş bildirimleri, onay / ret (neden ilan sahibine) / kaldır / bildirimleri kapat; telefon maskeli (K-088, K-126, K-143) |
 

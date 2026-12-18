@@ -1330,3 +1330,13 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
 - Bulunup düzeltilenler: (1) açılır kutu başlıklarında (`summary`) odak halkası yoktu → genel `:focus-visible` kuralına eklendi; (2) tarih/saat alanlarında odak iç parçada kaldığı için halka görünmüyordu → `:focus-within` kuralı; (3) içerik listelerinde kart başlıkları h1'den h3'e atlıyordu → kart başlıkları h2, alt başlıklar h3; (4) yeni personel formunda hata yokken `aria-describedby` var olmayan `units-error`'ı gösteriyordu.
 - Sınır: otomatik denetim renk kontrastını ölçmez (o `src/theme/contrast.test.ts`'te) ve gerçek ekran okuyucu (NVDA/VoiceOver) denemesinin yerini tutmaz; elle denetim belediye pilotunda yapılacak.
 - Yeni ekran dalları (K-143…K-147) birleşince ekranları `PAGES` listesine otomatik girer (menüden okunur); alt sayfaları `EXTRA`'ya eklenmeli.
+
+### K-143 — Panel kayıp/bulunan ilanları moderasyon ekranı ✅
+- `/content/lost-found` (CONTENT_EDITOR, ADMIN, SUPER_ADMIN; API `MODERATION_ROLES` ile aynı). Uçlar K-088 + K-126 (dal `feat/api-faz4-lost-found-report`): liste, onay, ret, kaldır, bildirimleri kapat.
+- Beş sekme adreste (`?view=`): **Onay bekleyenler** (`status=PENDING_REVIEW`, API eskiden yeniye verir — kimse sonsuza dek beklemez), **Bildirilenler** (`status=PUBLISHED&reported=true`, en çok bildirilen önce),
+  Yayında, Reddedilenler, Kapananlar. Tür ve kategori süzgeci; 20'lik sayfalama (API `page`, panel adresi `offset`).
+- Kartta "Neden kuyrukta" yazıyla (hakaret / kişisel veri / üç vatandaş bildirdi) ve yalnızca **bakılmamış** bildirimler (neden + not + zaman). Düğmeler API durum kurallarıyla aynı: onay/ret yalnızca bekleyende,
+  kaldır açık ilanda, "Bildirimler yersiz" yalnızca yayında ve bildirimi olan ilanda. Başka görevli önce karar verdiyse `LOST_FOUND_NOT_PENDING` Türkçe çıkar.
+- **Ret nedeni ilan sahibine gösterilir** (3-300 karakter, boşken gönderilmez); kaldırmada not isteğe bağlı ve yalnızca denetim kaydına gider. Ret ve kaldırma onaylıdır; kaldırmanın fotoğraf ve telefonu sildiği yazılır.
+- **Telefon maskeli** gösterilir (son 2 hane), görevli "Telefonu göster" derse açılır (§10.2 kişisel veri asgarisi). Fotoğraflar API'nin kısa ömürlü imzalı adresi; yoksa metin.
+- API'de gördüğüm eksik (uydurulmadı): admin liste sorgusu `neighborhoodId` parametresini kabul ediyor ama servis bu süzgeci uygulamıyor; panel mahalle süzgeci göstermiyor. Bildirim gönderen vatandaşın kimliği bilerek dönmüyor.
