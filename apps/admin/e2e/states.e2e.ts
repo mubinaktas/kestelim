@@ -23,7 +23,7 @@ const { chromium } = require('playwright') as typeof import('playwright');
 const EXTRA = ['/appointments/manage', '/appointments/phone', '/complaints/new', '/complaints/reports', '/complaints/templates', '/library/resources', '/library/rules', '/staff/new'];
 const PAGES = [...MENU.map((m) => m.href), ...EXTRA];
 /** Screens that are forms or summaries rather than lists: no "nothing here" line expected when empty. */
-const NOT_A_LIST = new Set(['/', '/staff', '/account', '/complaints/new', '/complaints/reports', '/complaints/templates', '/staff/new']);
+const NOT_A_LIST = new Set(['/', '/reports', '/staff', '/account', '/complaints/new', '/complaints/reports', '/complaints/templates', '/staff/new']);
 /** Screens that read nothing from the API beyond the session (always available). */
 const NO_READS = new Set(['/account']);
 const EVERYTHING_BUT_SESSION = /^(?!admin\/auth\/)/;
