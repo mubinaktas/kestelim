@@ -60,6 +60,7 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/complaints`, `/complaints/{id}` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (moderasyon, öncelik, taşıma, birleştirme: müdür ve üstü) | Gelen kutusu + süzgeç, kayıt ekranı, durum/yanıt/iç not/atama (K-076) |
 | `/complaints/new`, `/complaints/reports`, `/complaints/templates` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (şablon yönetimi: müdür ve üstü) | Vatandaş adına kayıt, rapor + CSV, yanıt şablonları (K-077) |
 | `/library`, `/library/resources`, `/library/rules` | LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Günün listesi + giriş doğrulama, salon/masa, kurallar (K-078) |
+| `/library/events`, `/library/events/{id}` | LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Kontenjanlı etkinlik: ekle, düzenle (kontenjan tabanı), iptal + bildirim sayısı, katılımcılar, bilet karekodu/koduyla giriş (K-037, K-144) |
 | `/content/pharmacies` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Nöbetçi eczane elle düzeltme (K-050, K-073) |
 | `/content/markets` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Semt pazarı: pazar bilgisi, haftalık kural (ekle/sil), iptal/taşınma/saat istisnası (K-080, K-140) |
 | `/content/announcements` | aynı | Duyuru: tür süzgeci, sayfalama, yayın aralığı (Türkiye saati), hedef mahalle, bildirim isteği (K-140) |

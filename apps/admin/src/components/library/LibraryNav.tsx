@@ -3,9 +3,9 @@ import { tr } from '@/messages/tr';
 
 const t = tr.library;
 
-/** Tabs + unit picker shared by the three library pages; the unit stays in the address bar. */
-export function LibraryNav({ current, unitId, units }: { current: 'desk' | 'resources' | 'rules'; unitId: string; units: Array<{ id: string; name: string }> }) {
-  const href = { desk: '/library', resources: '/library/resources', rules: '/library/rules' } as const;
+/** Tabs + unit picker shared by the library pages; the unit stays in the address bar. */
+export function LibraryNav({ current, unitId, units }: { current: 'desk' | 'events' | 'resources' | 'rules'; unitId: string; units: Array<{ id: string; name: string }> }) {
+  const href = { desk: '/library', events: '/library/events', resources: '/library/resources', rules: '/library/rules' } as const;
   const cls = (on: boolean) => `inline-flex min-h-12 items-center rounded-sm px-4 font-semibold ${on ? 'bg-primary text-on-primary' : 'border border-outline bg-surface-lowest text-primary'}`;
   return (
     <div className="flex flex-col gap-4">
@@ -14,7 +14,7 @@ export function LibraryNav({ current, unitId, units }: { current: 'desk' | 'reso
         <p className="mt-2 text-base text-on-surface-variant">{t.lead}</p>
       </div>
       <nav aria-label={t.title} className="flex flex-wrap gap-2">
-        {(['desk', 'resources', 'rules'] as const).map((k) => (
+        {(['desk', 'events', 'resources', 'rules'] as const).map((k) => (
           <Link key={k} href={`${href[k]}?unit=${encodeURIComponent(unitId)}`} className={cls(current === k)} aria-current={current === k ? 'page' : undefined}>
             {t.tabs[k]}
           </Link>
