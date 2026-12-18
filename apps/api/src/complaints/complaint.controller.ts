@@ -19,6 +19,7 @@ import { ApiConsumes, ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiOperation
 import type { Response } from 'express';
 import { CitizenAuth, CurrentPrincipal, Principal } from '../authz';
 import { ApiError } from '../common/api-error';
+import { USER_LIMITS, UserRateLimit } from '../rate-limit/user-rate-limit';
 import {
   CategoryListDto,
   CitizenComplaintDetailDto,
@@ -172,6 +173,7 @@ export class ComplaintController {
 
   @Post('complaints/:id/comments')
   @CitizenAuth()
+  @UserRateLimit(USER_LIMITS.complaintComment)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Ek bilgi ekle' })
   @ApiOkResponse({ type: CitizenComplaintDetailDto })

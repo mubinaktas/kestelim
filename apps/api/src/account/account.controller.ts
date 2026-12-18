@@ -3,6 +3,7 @@ import { ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nes
 import type { Request } from 'express';
 import { CitizenAuth, CurrentPrincipal } from '../authz/auth.decorators';
 import type { Principal } from '../authz/principal';
+import { USER_LIMITS, UserRateLimit } from '../rate-limit/user-rate-limit';
 import {
   DeviceRegisteredDto,
   KvkkConsentDto,
@@ -58,6 +59,7 @@ export class AccountController {
   }
 
   @Post('devices')
+  @UserRateLimit(USER_LIMITS.deviceRegistration)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Register / refresh this install and its push token' })
   @ApiOkResponse({ type: DeviceRegisteredDto })
@@ -72,6 +74,7 @@ export class AccountController {
   }
 
   @Get('me/export')
+  @UserRateLimit(USER_LIMITS.dataExport)
   @ApiOperation({ summary: 'KVKK: download all personal data (JSON)' })
   @ApiOkResponse({ schema: { type: 'object' } })
   export(@CurrentPrincipal() p: Principal, @Req() req: Request): Promise<Record<string, unknown>> {

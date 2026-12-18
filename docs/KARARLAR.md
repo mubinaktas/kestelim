@@ -115,6 +115,7 @@
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
 | K-115 | 2026-12-18 | Randevu/kütüphane ziyaret puanı (1–5, yorumsuz, 14 gün) ve panel memnuniyet eğilimi (dönem, birim, kategori) | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
+| K-171 | 2026-12-18 | HTTP politika denetimi: önbellek/yazma freni envanteri testi, hesap başına hız sınırı (ek bilgi, cihaz kaydı, veri indirme) | 🟡 |
 
 ---
 
@@ -1412,3 +1413,20 @@ CLAUDE.md §1 ("Belediye ikna olsun: memnuniyet"), §8.1 (raporlar). Panel ajan�
 - **KVKK:** "Verilerimi indir" puanları içerir; anonimleştirmede puan kalır (kişiye bağ hesap satırı üzerinden kopar).
 - **Kalan:** mobilde puan ekranı ve hatırlatma, uygulama geri bildirimi (§6.7) ayrı.
 
+### K-171 — HTTP politika denetimi ve hesap başına hız sınırı 🟡
+CLAUDE.md §10.2, §11. Başlık/CORS/hız sınırı tutarlılık denetimi. Dal `feat/api-faz5-http-policy-audit`.
+- **Denetim testi** (`src/common/http-policy.spec.ts`, K-100 yetki envanterinin eşi): rota tarayıcısı ortak yardımcıya taşındı
+  (`src/testing/routes.ts`; `@Header` ve hız sınırı üst verisini de okur). Kurallar: (1) paylaşılan önbelleğe izin veren `Cache-Control`
+  (`public`, `s-maxage`, `max-age>0`; `private`/`no-store` olmadan) **yalnızca girişsiz `GET`** uçlarında; (2) girişli uçlar kendi
+  `Cache-Control`'ünü koyuyorsa `no-store` ya da `private`; (3) her vatandaş/girişsiz yazma ucu, onu neyin frenlediğiyle birlikte bir
+  listede (liste eskirse test kırmızı); (4) hesap başına sınırlar yalnızca listelenen girişli uçlarda. Denetim anında ihlal **yoktu**;
+  test bundan sonrası için kilit. Başlıklar (helmet/CSP/HSTS), CORS (birebir köken, kimlik bilgili) ve gövde sınırları zaten
+  `app.setup.spec.ts`'de (K-101) test ediliyor; değişiklik gerekmedi.
+- **Bulunan boşluklar ve kapatılması:** üç girişli uçta hiçbir fren yoktu: şikayete "ek bilgi" (her biri personel gelen kutusuna düşer),
+  cihaz kaydı (her `installationId` yeni satır → toplu push'ta gereksiz hedef), "Verilerimi indir" (hesabın tüm tablolarını okuyan en ağır
+  sorgu). `@UserRateLimit` (önleyici; `AuthGuard`'dan sonra çalışır) hesap kimliğiyle sayar, IP ile değil (CGNAT, K-125). Sayaç ortak
+  `RateLimiter` (Redis; yoksa süreç içi). Sınır aşımında 429 `RATE_LIMITED`, `Retry-After` başlığı ve `details.retryAfterSeconds`.
+- **Varsayım sayılar (🟡):** ek bilgi 20/saat, cihaz kaydı 30/saat, veri indirme 5/saat. Normal kullanımın çok üstünde seçildi
+  (uygulama cihazı açılışta ve jeton yenilenince kaydeder; ek bilgi bir şikayete birkaç kez yazılır). Beta trafiğiyle gözden geçirilmeli.
+- **Bilinçli olarak sınırlanmayan:** `POST /complaints/precheck` (yalnızca metin kontrolü, DB/depolama işi yok), kendi tek satırını
+  değiştiren uçlar (profil, bildirim ayarı, KVKK onayı), "bir kişi bir kez" kuralı olan uçlar (oy, destek, puan). Fren nedeni listede yazılı.
