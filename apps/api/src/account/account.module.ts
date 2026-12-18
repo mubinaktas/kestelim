@@ -22,6 +22,7 @@ import { RETENTION_CONFIG, RetentionConfig, RetentionService } from './retention
       useFactory: (config: ConfigService<Env, true>): RetentionConfig => ({
         anonymizeAfterDays: config.get('ACCOUNT_ANONYMIZE_AFTER_DAYS', { infer: true }),
         otpRetentionHours: 24,
+        refreshTokenPurgeAfterDays: 30,
         batchSize: 200,
       }),
     },

@@ -143,6 +143,8 @@ model RefreshToken {
 
   @@index([familyId])
   @@index([userId])
+  /// Hourly retention purge of long-expired rows (K-110).
+  @@index([expiresAt])
   @@map("refresh_tokens")
 }
 

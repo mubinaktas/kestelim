@@ -113,6 +113,7 @@
 | K-124 | 2026-12-17 | Hedef ölçek yük testi hazırlığı: açık model trafik karışımı, randevu açılış anı, DB havuz ayarı | 🟡 |
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
+| K-110 | 2026-12-18 | Süresi dolmuş yenileme jetonu satırları süre bitiminden 30 gün sonra silinir (çalınma tespiti korunur), `expires_at` dizini, parçalı silme | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1402,4 +1403,11 @@ CLAUDE.md §6.7 (moderasyonlu pano), K-088'in "Kalan" maddesi. Kod: `apps/api/sr
   sıfırdan sayılır.
 - **KVKK:** "Verilerimi indir" `lostFoundReports` içerir. Hesap anonimleşince bildirim sayılmaya devam eder; bildiren ve not silinir.
 - Kalan: panel arayüzü ve mobil "Bildir" düğmesi (`TODO`: mobil ve panel dalları), eşiğin panelden ayarlanması.
+
+### K-110 — Yenileme jetonu satırlarının saklanması ✅
+CLAUDE.md §5.3, §10.1, §11. Dal `feat/api-faz5-token-retention`. (API K aralığı K-127…K-129 doldu; taşma aralığından.)
+- **Sorun:** `refresh_tokens` her yenilemede bir satır büyüyor (döndürme), süresi dolan ve iptal edilen satırlar hiç silinmiyordu. Özet kişisel veri sayılmasa da satır kullanıcı ve cihaz bağı taşır (saklama politikası taslağı §5) ve tablo sınırsız büyür (25 bin aylık aktif × günlük yenileme ≈ ayda yüz binlerce satır).
+- **Kural:** satır, **süresi dolduktan 30 gün sonra** saatlik `retention` işiyle silinir (`refreshTokenPurgeAfterDays`). Süre dolar dolmaz silinmez: daha önce döndürülmüş bir jetonun yeniden sunulması çalınma işaretidir ve tüm aileyi iptal eder (K-008); bu kontrol satıra ihtiyaç duyar. 30 günlük ek süre içinde eski jetonla deneme yine aileyi iptal eder; sonrasında jeton yalnızca "bilinmeyen" (401) olur — erişim hiçbir durumda verilmez. Personel jetonları (12 saat) aynı kuralla silinir.
+- **Uygulama:** `expires_at` dizini (migration `20261218160000_refresh_token_expiry_index`); `DELETE … WHERE id IN (SELECT … LIMIT 5000)` döngüsü — büyük birikimde bile kısa kilitler. İş idempotent; çoklu kopyada iş kilidi zaten tek koşucuya izin verir (K-054).
+- **Test:** 31 gün önce dolmuş satır silinir, 29 gün önce dolmuş kalır ve onunla deneme aileyi iptal eder (canlı oturum da düşer), canlı oturum etkilenmez; parçalı silme 3'lük partilerle 7 satırı bitirir.
 

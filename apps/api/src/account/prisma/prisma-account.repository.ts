@@ -352,6 +352,18 @@ export class PrismaAccountRepository extends AccountRepository {
     ]);
   }
 
+  async purgeExpiredRefreshTokens(expiredBefore: Date, batchSize: number): Promise<number> {
+    let total = 0;
+    for (;;) {
+      const n = await this.prisma.$executeRaw`
+        DELETE FROM refresh_tokens WHERE id IN (
+          SELECT id FROM refresh_tokens WHERE expires_at < ${expiredBefore} ORDER BY expires_at LIMIT ${batchSize}
+        )`;
+      total += n;
+      if (n < batchSize) return total;
+    }
+  }
+
   async purgeOtpRequests(createdBefore: Date): Promise<number> {
     const { count } = await this.prisma.otpRequest.deleteMany({ where: { createdAt: { lt: createdBefore } } });
     return count;

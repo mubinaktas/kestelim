@@ -168,6 +168,15 @@ export class InMemoryAccountRepository extends AccountRepository {
     });
   }
 
+  /** Expiry times of refresh-token rows (the tests only need the purge rule). */
+  refreshTokenExpiries: Date[] = [];
+
+  purgeExpiredRefreshTokens(expiredBefore: Date): Promise<number> {
+    const before = this.refreshTokenExpiries.length;
+    this.refreshTokenExpiries = this.refreshTokenExpiries.filter((e) => e >= expiredBefore);
+    return Promise.resolve(before - this.refreshTokenExpiries.length);
+  }
+
   purgeOtpRequests(createdBefore: Date): Promise<number> {
     const before = this.otpRows.length;
     this.otpRows = this.otpRows.filter((r) => r.createdAt >= createdBefore);
