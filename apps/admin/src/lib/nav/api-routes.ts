@@ -43,7 +43,8 @@ export function readApiRoutes(apiSrc: string): RouteRoles {
   };
   const resolve = (expr: string, text: string, where: string): readonly string[] => {
     const arg = expr.split(/,\s*\{/)[0].trim();
-    if (arg === '') return STAFF_ROLES;
+    // No list, or an empty one (`@StaffAuth([], { … })`): every staff role, as in the API's guard.
+    if (arg === '' || /^\[\s*\]$/.test(arg)) return STAFF_ROLES;
     if (arg.startsWith('[')) return list(arg, text, where);
     return named(arg, text, where);
   };
