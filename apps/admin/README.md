@@ -61,14 +61,14 @@ Kullanıcıya görünen tüm metinler `src/messages/tr.ts` içindedir (CLAUDE.md
 | `/complaints/new`, `/complaints/reports`, `/complaints/templates` | STAFF, UNIT_MANAGER, ADMIN, SUPER_ADMIN (şablon yönetimi: müdür ve üstü) | Vatandaş adına kayıt, rapor + CSV, yanıt şablonları (K-077) |
 | `/library`, `/library/resources`, `/library/rules` | LIBRARY_STAFF, ADMIN, SUPER_ADMIN | Günün listesi + giriş doğrulama, salon/masa, kurallar (K-078) |
 | `/content/pharmacies` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Nöbetçi eczane elle düzeltme (K-050, K-073) |
-| `/content/markets` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Semt pazarı: pazar bilgisi, haftalık kural (ekle/sil), iptal/taşınma/saat istisnası (K-080, K-140) |
+| `/content/markets` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Semt pazarı: pazar bilgisi, haftalık kural ve iptal/taşınma/saat istisnası (ekle / yerinde düzenle / sil) (K-080, K-140, K-147) |
 | `/content/announcements` | aynı | Duyuru: tür süzgeci, sayfalama, yayın aralığı (Türkiye saati), hedef mahalle, bildirim isteği (K-140) |
 | `/content/contacts` | aynı | Acil ve önemli numaralar: kaynak + kontrol günü zorunlu (K-140) |
 | `/content/neighborhoods` | aynı | Mahalle ve muhtar bilgisi; muhtar değişince yeni kontrol günü (K-140) |
 | `/content/gallery` | aynı | Manzara galerisi: fotoğraf yükleme (EXIF'i API siler), fotoğrafçı + lisans zorunlu, gizle/sil (K-140) |
 | `/content/events` | CONTENT_EDITOR, ADMIN, SUPER_ADMIN | Etkinlik: taslak → yayınla (geri alınmaz) → iptal + neden (bildirim); süzgeç + sayfalama (K-083, K-142) |
 | `/content/poi` | aynı | Haritadaki yerler: koordinat + kaynak + kontrol günü zorunlu, haritadan kaldır, sil (K-084, K-142) |
-| `/content/waste` | aynı | Çöp toplama: mahalle bazlı haftalık gün + tek günlük iptal/taşıma (K-085, K-142) |
+| `/content/waste` | aynı | Çöp toplama: mahalle bazlı haftalık gün (ekle / düzenle / sil) + tek günlük iptal/taşıma (ekle/sil) (K-085, K-142, K-147) |
 | `/content/outages` | aynı | Kesinti: planlı/sürüyor/giderildi, mahalleye bildirim iste / gönderilmeden geri çek (K-086, K-142) |
 | `/content/surveys` | aynı | Anket: taslak → yayınla → kapat, yayından sonra yalnız başlık/açıklama/bitiş/sonuç görünürlüğü; sonuçlar yazıyla (K-087, K-142) |
 

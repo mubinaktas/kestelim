@@ -92,6 +92,25 @@ export function handleContent(s: ContentState, c: Ctx): boolean {
     }
     if (!m[2] && method === 'GET') return send(200, view(row)), true;
   }
+  // PATCH (K-147): same conflict rules as create; an exception's fields of other types are cleared like the API's checkException.
+  if ((m = /^admin\/market-(schedules|exceptions)\/([^/]+)$/.exec(path)) && method === 'PATCH') {
+    const key = m[1] === 'schedules' ? 'schedule' : 'exceptions';
+    const owner = s.markets.find((x) => x[key].some((r: Row) => r.id === m![2]));
+    if (!owner) return fail(404, 'NOT_FOUND'), true;
+    const row = owner[key].find((r: Row) => r.id === m![2]);
+    if (key === 'schedule') {
+      const next = { ...row, ...body };
+      if (owner.schedule.some((r: Row) => r.id !== row.id && r.weekday === next.weekday && r.activeFrom === next.activeFrom)) return fail(409, 'MARKET_RULE_EXISTS'), true;
+      Object.assign(row, body);
+      c.audit('MARKET_SCHEDULE_UPDATED', 'market_schedule', row.id, body);
+    } else {
+      const next = { ...row, ...body };
+      if (owner.exceptions.some((r: Row) => r.id !== row.id && r.date === next.date)) return fail(409, 'MARKET_EXCEPTION_EXISTS'), true;
+      Object.assign(row, body, next.type !== 'MOVED' ? { movedAddress: null } : {}, next.type !== 'TIME_CHANGED' ? { newOpensAt: null, newClosesAt: null } : {});
+      c.audit('MARKET_EXCEPTION_UPDATED', 'market_exception', row.id, body);
+    }
+    return send(200, view(owner)), true;
+  }
   if ((m = /^admin\/market-(schedules|exceptions)\/([^/]+)$/.exec(path)) && method === 'DELETE') {
     const key = m[1] === 'schedules' ? 'schedule' : 'exceptions';
     const owner = s.markets.find((x) => x[key].some((r: Row) => r.id === m![2]));

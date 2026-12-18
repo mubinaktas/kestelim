@@ -1323,3 +1323,10 @@ CLAUDE.md §12, §14. Ayrıntı: `docs/MAGAZA.md`, `docs/RELEASE_CHECKLIST.md`.
 - Memnuniyet son 30 günün ortalaması; puan yoksa "henüz puan verilmedi" der (0 değil). Ondalık virgül Türkçe.
 - API hatasında sayfa bozulmaz: hata kutusu + "Yenile" bağlantısı, menü yerinde. Önbellek yok (`no-store`); sayfa her açılışta taze okur.
 - API'de eksik (uydurulmadı): grafik/ısı haritası (§8.1) için mahalle ve kategori dağılımı uçları yok (`complaint-reports` ayrı); özet kütüphane doluluğunu içermiyor. Bunlar ayrı bir dilimde `complaints/reports` ve kütüphane ekranına bağlı kalır.
+
+### K-147 — Panel pazar kuralı / pazar istisnası / çöp günü düzenleme ✅
+- K-140 ve K-142'de "ekle + sil" olarak bırakılan üç kayıt artık **yerinde düzenlenir**: pazar haftalık kuralı (`PATCH /admin/market-schedules/{id}`), pazar günlük değişikliği (`PATCH /admin/market-exceptions/{id}`), çöp toplama haftalık günü (`PATCH /admin/waste-schedules/{id}`).
+- Her satırda "Düzenle" düğmesi (ekran okuyucu için satırı adlandıran etiketle, ör. "Düzenle: Salı 08:00–18:00"); aynı anda tek satır düzenlenir, form ekleme formuyla aynı denetimleri yapar ve mevcut değerlerle dolu gelir. Vazgeç düğmesi formu kapatır.
+- Pazar değişikliğinin türü değişince (ör. iptal → saat değişikliği) diğer türün alanları API'de temizlenir (`checkException`); panel yalnızca seçili türün alanlarını gönderir. Çakışma (`MARKET_RULE_EXISTS`, `MARKET_EXCEPTION_EXISTS`) ekleme gibi Türkçe gösterilir.
+- Çöp gününde kaynak ve kontrol günü formda kalır (zorunlu, §0.2); "yeniden doğruladıysanız kontrol gününü güncelleyin" ipucu var.
+- API'de eksik (uydurulmadı): **çöp toplama günlük istisnası için PATCH yok** (yalnızca ekle/sil); ekranda "yanlış girileni silip yeniden ekleyin" yazıyor.
