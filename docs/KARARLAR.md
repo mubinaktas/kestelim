@@ -114,6 +114,7 @@
 | K-125 | 2026-12-17 | Redis ortak hız sınırı: atomik Lua sayaç, anahtarda kişisel veri yok; Redis yoksa OTP'de DB sayımı, panel girişinde süreç içi | ✅ |
 | K-126 | 2026-12-17 | Kayıp/bulunan "bildir": kişi başına bir bildirim, 3 farklı bildirimde ilan incelemeye alınır, bildiren gizli | 🟡 |
 | K-113 | 2026-12-18 | Yedek kapsamı ve tatbikat: fotoğraflar için sürümleme+çoğaltma, geri yüklemede izleme eklentisi atlanır, `media:verify` | ✅ |
+| K-114 | 2026-12-18 | KVKK silme günlüğü veritabanı dışında (nesne deposu, 40 gün); geri yüklemeden sonra silmeler yeniden uygulanır | ✅ |
 | K-121 | 2026-12-17 | Vefat ilanları: yalnızca altyapı, varsayılan KAPALI, belediye onay bayrağı | 🟡 |
 
 ---
@@ -1409,5 +1410,14 @@ CLAUDE.md §10.2, §11. Dal `feat/api-faz5-backup-drill`. Belge: `docs/YEDEK-TAT
 - **Tatbikat gerçekçi hacimde:** bir yıllık sentetik veri (1,76 milyon satır, 515 MB) — yedek 8 sn, geri yükleme 8 sn, tablolar birebir.
 - **Bulunan hata:** kaynakta süper kullanıcı gerektiren bir eklenti (`pg_stat_statements`, K-111'de üretim için önerildi) varken, süper kullanıcı olmayan rolle geri yükleme tek işlem içinde **tamamen** başarısız oluyordu. `restore.sh` artık içindekiler listesinden `RESTORE_SKIP_EXTENSIONS` (varsayılan `pg_stat_statements`) eklentilerini çıkarır; zorunlu `pg_trgm`'in atlanması reddedilir (çıkış 5). Döküm diske açılmaz: şifre iki kez açılır (liste, veri). İçindekiler okunurken `age`'in SIGPIPE'ı `pipefail` ile betiği sessizce durduruyordu; düzeltildi. Öz test 10 → 13 kontrol.
 - **Fotoğraflar:** veritabanı yedeği fotoğrafları kapsamıyordu. Karar: ayrı döküm yerine kovada sürümleme + yurt içi ikinci konuma çoğaltma, eski sürümler 30 gün (barındırma ile `TODO`). Geri yüklemeden sonra `npm run media:verify` veritabanının işaret ettiği her dosyanın depoda olduğunu denetler (salt okunur; virüslü işaretlenenler hariç; `ObjectStorage.exists`, S3'te `HeadObject`). S3 yolu MinIO bu ortamda olmadığı için yalnız bellek içi depoyla sınandı.
-- **Açık KVKK riski:** yedekten sonra hesabını silenler geri yüklemede yeniden etkin olur (silme kaydı aynı veritabanında). Ayrı iş: K-114.
+- **Açık KVKK riski:** yedekten sonra hesabını silenler geri yüklemede yeniden etkin olur (silme kaydı aynı veritabanında) → K-114.
+
+### K-114 — KVKK silme günlüğü ve geri yükleme sonrası yeniden uygulama ✅
+CLAUDE.md §10.1 ("Hesabımı sil"), §11 (yedekten dönme). Dal `feat/api-faz5-deletion-journal` (`feat/api-faz5-backup-drill` üstünde: `ObjectStorage`'a oradaki `exists` ile yan yana `list` eklendi). Kod: `apps/api/src/account/deletion-journal.service.ts`.
+- **Sorun:** eski bir yedekten dönülünce, yedekten sonra hesabını silen kişinin hesabı yeniden etkin olur; silme denetim kaydı da aynı veritabanında olduğu için kimin sildiği bilinemez. KVKK açısından silme talebi sessizce geri alınmış olur.
+- **Çözüm:** her silme ayrıca nesne deposuna yazılır: anahtar `kvkk/deleted-accounts/<silme zamanı ISO>_<kullanıcı uuid>`, gövde boş — telefon, ad yok (uuid takma addır, veritabanı olmadan kimseyi göstermez). Nesne deposu veritabanından ayrı yedeklenir (sürümleme + çoğaltma, K-113).
+- **Yazma:** silme anında denenir, başarısız olursa silmeyi bozmaz; saatlik `deletion-journal` işi son 40 günün silmelerinden eksik olanı yazar ve 40 günden eskileri siler (en eski yedek 30 gün + pay). Depo kapalıysa (geliştirme) iş "storage-unavailable" döner.
+- **Yeniden uygulama:** `npm run kvkk:replay-deletions` — geri yüklemeden sonra, API trafiğe açılmadan önce. Günlükteki her hesap geri yüklenen veritabanında `ACTIVE` ise, **özgün silme zamanıyla** silinir (aynı `markDeleted`: oturumlar iptal, cihazlar, gelecek randevu/rezervasyon/kayıt iptal, ilanlar ve yarışma gönderileri kalkar), denetim `ACCOUNT_DELETION_REPLAYED` (aktör sistem). Özgün zaman, 30 günlük anonimleştirmenin kişinin talebinden itibaren işlemesini sağlar. Veritabanında olmayan (yedekten sonra açılmış) hesaplar atlanır; komut idempotent.
+- **Test:** silme → günlük girdisi; "eski yedek" (hesap yeniden etkin + canlı oturum) → yeniden uygulama hesabı siler, oturumu bitirir, `/me` 401; depolama hatasında silme yine 204 ve saatlik iş eksik girdiyi yazar, 41 günlük girdiyi siler.
+- **Kalan:** üretim kovasında `kvkk/` önekinin erişimi yalnız API kimliğine açık olmalı (barındırma ile).
 

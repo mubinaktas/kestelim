@@ -1,10 +1,11 @@
-import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
 import { AUTH_CONFIG, AuthConfig } from '../auth/auth.types';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { maskPhone } from '../common/phone';
 import { AccountRepository, DeviceRegistration, ProfileRecord } from './account.repository';
+import { DeletionJournalService } from './deletion-journal.service';
 import { NotificationSettings, NOTIFICATION_TOPICS, parseNotificationSettings } from './notification-settings';
 
 export interface Profile {
@@ -31,6 +32,7 @@ export class AccountService {
     private readonly audit: AuditService,
     private readonly clock: Clock,
     @Inject(AUTH_CONFIG) private readonly config: AuthConfig,
+    @Optional() private readonly journal?: DeletionJournalService,
   ) {}
 
   async getProfile(userId: string): Promise<Profile> {
@@ -85,7 +87,10 @@ export class AccountService {
    */
   async deleteAccount(userId: string, meta: RequestMeta): Promise<void> {
     const profile = await this.mustFind(userId);
-    if (!(await this.repo.markDeleted(userId, this.clock.now()))) throw new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
+    const at = this.clock.now();
+    if (!(await this.repo.markDeleted(userId, at))) throw new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
+    // Outside the database too, so a restore from an older backup cannot bring the account back (K-114).
+    await this.journal?.record(userId, at);
     await this.audit.record({ actorId: userId, action: 'ACCOUNT_DELETED', entity: 'user', entityId: userId, ...meta });
     this.logger.log(`Account deleted user=${userId} phone=${maskPhone(profile.phoneE164 ?? '')}`);
   }

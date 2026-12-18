@@ -7,6 +7,7 @@ import { AccountController } from './account.controller';
 import { AccountRepository } from './account.repository';
 import { AccountService } from './account.service';
 import { PrismaAccountRepository } from './prisma/prisma-account.repository';
+import { DeletionJournalService } from './deletion-journal.service';
 import { RetentionJobs } from './retention.jobs';
 import { RETENTION_CONFIG, RetentionConfig, RetentionService } from './retention.service';
 
@@ -26,9 +27,10 @@ import { RETENTION_CONFIG, RetentionConfig, RetentionService } from './retention
       }),
     },
     AccountService,
+    DeletionJournalService,
     RetentionService,
     RetentionJobs,
   ],
-  exports: [RetentionService],
+  exports: [RetentionService, DeletionJournalService],
 })
 export class AccountModule {}

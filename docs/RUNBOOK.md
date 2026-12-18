@@ -35,8 +35,9 @@ yazılanlar). Bu kararı teknik sorumlu + belediye bilgi işlem birlikte verir; 
    — tek transaction'da; hata olursa hiçbir şey yarım kalmaz. Hedefte tablo varsa betik reddeder.
 5. **Doğrula:** `_prisma_migrations` son kaydı beklenen sürüm mü; kritik tablolarda sayım (`users`, `appointments`, `complaints`);
    uygulamadan salt okunur birkaç ekran.
-6. **Geçiş:** API'nin `DATABASE_URL`'ini yeni veritabanına çevir, `npx prisma migrate deploy` (yedek eski sürümdeyse), API'yi aç,
-   bakım modunu kaldır. Eski veritabanını **silme**; incelenmek üzere en az 30 gün sakla (erişimi kısıtla).
+6. **Geçiş:** API'nin `DATABASE_URL`'ini yeni veritabanına çevir, `npx prisma migrate deploy` (yedek eski sürümdeyse),
+   **`npm run kvkk:replay-deletions`** (yedekten sonra silinen hesaplar yeniden silinir, K-114; çıktıyı olay notuna yaz),
+   `npm run media:verify` (K-113), API'yi aç, bakım modunu kaldır. Eski veritabanını **silme**; incelenmek üzere en az 30 gün sakla (erişimi kısıtla).
 7. **Sonra:** kaybolan aralıkta yapılmış randevu/şikayetler için vatandaşa duyuru (uygulama içi + belediye çağrı merkezi);
    olay notu bu dosyanın sonuna.
 

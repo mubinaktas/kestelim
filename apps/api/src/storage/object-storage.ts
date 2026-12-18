@@ -12,6 +12,8 @@ export abstract class ObjectStorage {
   abstract delete(key: string): Promise<void>;
   /** Whether the object is there (restore checks, docs/YEDEK-TATBIKAT.md). Errors other than "not found" throw. */
   abstract exists(key: string): Promise<boolean>;
+  /** Every key under a prefix (small, bounded prefixes only, e.g. the KVKK deletion journal, K-114). */
+  abstract list(prefix: string): Promise<string[]>;
   /** Time-limited GET URL for a private object. */
   abstract signedUrl(key: string, ttlSeconds: number): Promise<string>;
 }
@@ -28,6 +30,9 @@ export class DisabledObjectStorage extends ObjectStorage {
     return Promise.resolve();
   }
   exists(): Promise<boolean> {
+    return Promise.reject(new ApiError('MEDIA_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE));
+  }
+  list(): Promise<string[]> {
     return Promise.reject(new ApiError('MEDIA_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE));
   }
   signedUrl(): Promise<string> {
@@ -55,6 +60,9 @@ export class InMemoryObjectStorage extends ObjectStorage {
   }
   exists(key: string): Promise<boolean> {
     return Promise.resolve(this.objects.has(key));
+  }
+  list(prefix: string): Promise<string[]> {
+    return Promise.resolve([...this.objects.keys()].filter((k) => k.startsWith(prefix)).sort());
   }
   signedUrl(key: string, ttlSeconds: number): Promise<string> {
     return Promise.resolve(`memory://${key}?ttl=${ttlSeconds}`);
