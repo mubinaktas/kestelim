@@ -834,6 +834,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       }
       case 'GET admin/units': {
         if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+        if (staff.role === 'CONTENT_EDITOR') return fail(403, 'FORBIDDEN'); // API DESK list has no CONTENT_EDITOR
         const all = staff.role === 'ADMIN' || staff.role === 'SUPER_ADMIN';
         return send(200, staff.units.filter((u) => all || staff.unitIds.includes(u.id)));
       }
