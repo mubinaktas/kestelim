@@ -157,6 +157,7 @@
 | K-162 | 2026-12-18 | Panel kütüphane etkinlik ayrıntısı tek okuma ucundan (`GET /admin/library/events/{id}`): 30 günden eski etkinlik açılır, duruma göre kayıt sayıları | ✅ |
 | K-163 | 2026-12-18 | Panel kayıp/bulunan listesinde mahalle süzgeci (API K-118 ile serviste uygulanıyor) | ✅ |
 | K-170 | 2026-12-18 | Personel oturumu sertleştirmesi: parola/2FA sıfırlamada erişim jetonu anında ölür, geçici parola sunucuda zorunlu, kilit her gizli adımda | ✅ |
+| K-171 | 2026-12-18 | HTTP politika denetimi: önbellek/yazma freni envanteri testi, hesap başına hız sınırı (ek bilgi, cihaz kaydı, veri indirme) | 🟡 |
 
 ---
 
@@ -1932,3 +1933,21 @@ CLAUDE.md §5.3, §8.2, §10.2. Yetki matrisi gözden geçirmesinde (staff-auth 
 - **Geçici parola sunucuda zorunlu.** `mustChangePassword` yalnızca panelde (yönlendirme) uygulanıyordu; geçici parolayla alınmış jeton API'nin tüm uçlarını açıyordu. Artık bu durumdaki personel yalnızca `GET /admin/auth/me` ve `POST /admin/auth/password` uçlarına erişir; diğerleri `403 PASSWORD_CHANGE_REQUIRED`. Uç bazında `StaffAuth(roles, { allowPendingPasswordChange: true })` ile açılır. Panel zaten `me.mustChangePassword` görünce başka çağrı yapmadan yönlendirdiği için arayüz akışı değişmez; panelin hata eşlemesine bu kodun eklenmesi panel işi.
 - **Kilit her gizli adımda.** 5 hatalı denemeden sonraki 15 dk kilit önceden yalnızca giriş ve TOTP doğrulamada kontrol ediliyordu. Şimdi TOTP kurulumu/etkinleştirme, parola değişimi ve kurtarma kodu yenileme de kilitliyken `423 STAFF_ACCOUNT_LOCKED` verir (çalınmış bir erişim jetonuyla parola ya da TOTP kodu sınırsız denenemez).
 - **Gözden geçirilip değişmeyenler:** jeton kitlesi ayrımı (vatandaş ↔ personel), her istekte güncel rol/durum/birim (rolü düşürülen hemen düşer), birim kapsamı 404 (IDOR), rol tavanı (K-072), e-posta varlığını gizleyen sabit iş, TOTP tekrar kullanımı (atomik adım), kurtarma kodlarının HMAC'li saklanması. Testler: `auth.guard.spec.ts` (oturum durumu), `staff-auth.service.spec.ts` (kilit), `staff-auth.int.spec.ts` (gerçek PostgreSQL: sıfırlama → eski jeton 401, geçici parolayla yalnızca `me`/`password`).
+
+### K-171 — HTTP politika denetimi ve hesap başına hız sınırı 🟡
+CLAUDE.md §10.2, §11. Başlık/CORS/hız sınırı tutarlılık denetimi. Dal `feat/api-faz5-http-policy-audit`.
+- **Denetim testi** (`src/common/http-policy.spec.ts`, K-100 yetki envanterinin eşi): rota tarayıcısı ortak yardımcıya taşındı
+  (`src/testing/routes.ts`; `@Header` ve hız sınırı üst verisini de okur). Kurallar: (1) paylaşılan önbelleğe izin veren `Cache-Control`
+  (`public`, `s-maxage`, `max-age>0`; `private`/`no-store` olmadan) **yalnızca girişsiz `GET`** uçlarında; (2) girişli uçlar kendi
+  `Cache-Control`'ünü koyuyorsa `no-store` ya da `private`; (3) her vatandaş/girişsiz yazma ucu, onu neyin frenlediğiyle birlikte bir
+  listede (liste eskirse test kırmızı); (4) hesap başına sınırlar yalnızca listelenen girişli uçlarda. Denetim anında ihlal **yoktu**;
+  test bundan sonrası için kilit. Başlıklar (helmet/CSP/HSTS), CORS (birebir köken, kimlik bilgili) ve gövde sınırları zaten
+  `app.setup.spec.ts`'de (K-101) test ediliyor; değişiklik gerekmedi.
+- **Bulunan boşluklar ve kapatılması:** üç girişli uçta hiçbir fren yoktu: şikayete "ek bilgi" (her biri personel gelen kutusuna düşer),
+  cihaz kaydı (her `installationId` yeni satır → toplu push'ta gereksiz hedef), "Verilerimi indir" (hesabın tüm tablolarını okuyan en ağır
+  sorgu). `@UserRateLimit` (önleyici; `AuthGuard`'dan sonra çalışır) hesap kimliğiyle sayar, IP ile değil (CGNAT, K-125). Sayaç ortak
+  `RateLimiter` (Redis; yoksa süreç içi). Sınır aşımında 429 `RATE_LIMITED`, `Retry-After` başlığı ve `details.retryAfterSeconds`.
+- **Varsayım sayılar (🟡):** ek bilgi 20/saat, cihaz kaydı 30/saat, veri indirme 5/saat. Normal kullanımın çok üstünde seçildi
+  (uygulama cihazı açılışta ve jeton yenilenince kaydeder; ek bilgi bir şikayete birkaç kez yazılır). Beta trafiğiyle gözden geçirilmeli.
+- **Bilinçli olarak sınırlanmayan:** `POST /complaints/precheck` (yalnızca metin kontrolü, DB/depolama işi yok), kendi tek satırını
+  değiştiren uçlar (profil, bildirim ayarı, KVKK onayı), "bir kişi bir kez" kuralı olan uçlar (oy, destek, puan). Fren nedeni listede yazılı.

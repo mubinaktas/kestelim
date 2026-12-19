@@ -27,7 +27,7 @@ Tüm hatalar aynı biçimde döner (CLAUDE.md §15):
 | `ACCOUNT_DISABLED` | 403 | Hesap askıya alınmış |
 | `UNAUTHENTICATED` | 401 | Jeton yok / geçersiz / süresi dolmuş / yanlış oturum türü / hesap aktif değil |
 | `FORBIDDEN` | 403 | Rol ya da birim kapsamı yetmiyor |
-| `RATE_LIMITED` | 429 | Panel girişi: IP başına 15 dk'da 30 giriş isteği aşıldı (genel IP sınırı yok, K-125) |
+| `RATE_LIMITED` | 429 | Panel girişi: IP başına 15 dk'da 30 giriş isteği aşıldı (genel IP sınırı yok, K-125); hesap başına sınırlı vatandaş uçları (K-171): `Retry-After` başlığı + `details.retryAfterSeconds` |
 | `INVALID_CREDENTIALS` | 401 | Panel: e-posta ya da parola hatalı (hangisi olduğu söylenmez) |
 | `STAFF_ACCOUNT_LOCKED` | 423 | Panel: 5 hatalı denemeden sonra 15 dk kilit (`details.lockedUntil`) |
 | `PASSWORD_CHANGE_REQUIRED` | 403 | Panel: yönetici geçici parola verdi; önce `POST /admin/auth/password` (yalnızca o ve `GET /admin/auth/me` açık, K-170) |
@@ -535,6 +535,14 @@ hepsi `feat/api-panel-gaps` üstünde; `feat/api-faz5-openapi-docs` üçünü bi
 | Panel girişi, IP başına | 30 / 15 dk | 429 `RATE_LIMITED` | Redis; Redis yoksa süreç içi |
 | Panel hesabı | 5 hatalı deneme → 15 dk kilit | 423 `STAFF_ACCOUNT_LOCKED` | DB (değişmedi) |
 | Şikayet | 24 saatte 10 | 429 `COMPLAINT_RATE_LIMITED` | DB (değişmedi) |
+| Şikayete "ek bilgi" (`POST /complaints/:id/comments`), hesap başına | 20 / saat | 429 `RATE_LIMITED` + `Retry-After` (K-171) | Redis; Redis yoksa süreç içi |
+| Cihaz kaydı (`POST /devices`), hesap başına | 30 / saat | aynı | aynı |
+| "Verilerimi indir" (`GET /me/export`), hesap başına | 5 / saat | aynı | aynı |
+
+Hesap başına sınırlar IP'ye değil kullanıcı kimliğine bağlıdır (CGNAT arkasındaki vatandaşlar birbirini kesmez). 429 gövdesinde
+`details.retryAfterSeconds`, başlıkta `Retry-After` (saniye) bulunur; istemci bu süre dolmadan yeniden denememelidir. Hangi yazma ucunun
+hangi frenle korunduğu `src/common/http-policy.spec.ts` içindeki listede; yeni bir vatandaş yazma ucu bu listeye girmeden test geçmez.
+Herkese açık önbellek (`public, max-age`) yalnızca girişsiz `GET` uçlarında olabilir; girişli yanıtlar `no-store`/`private` kalır.
 
 Sınır pencereleri sabittir ve ilk istekle başlar; reddedilen istekler de sayılır. Redis kesintisinde istek beklemez (250 ms zaman
 aşımı, ardından geri dönüş). IP, `TRUST_PROXY` ayarıyla doğru okunmalıdır (K-103).

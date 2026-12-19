@@ -1,9 +1,4 @@
-import 'reflect-metadata';
-import { RequestMethod } from '@nestjs/common';
-import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
-import { readdirSync, statSync } from 'node:fs';
-import path from 'node:path';
-import { AUTH_REQUIREMENT, AuthRequirement } from './auth.decorators';
+import { discoverRoutes } from '../testing/routes';
 
 /**
  * Authorization inventory (CLAUDE.md §2, §10.2): every HTTP route of every controller is found
@@ -101,61 +96,6 @@ const PENDING_PUBLIC_ROUTES = [
 
 /** Staff routes open to every staff role: the caller's own panel account. */
 const ANY_STAFF_ROUTES = ['GET /admin/auth/me', 'POST /admin/auth/password', 'POST /admin/auth/totp/recovery-codes'];
-
-interface Route {
-  key: string;
-  file: string;
-  requirement: AuthRequirement | undefined;
-}
-
-const SRC = path.resolve(__dirname, '..');
-
-function controllerFiles(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const full = path.join(dir, name);
-    if (statSync(full).isDirectory()) return name === 'generated' ? [] : controllerFiles(full);
-    return /\.controllers?\.ts$/.test(name) ? [full] : [];
-  });
-}
-
-function join(...parts: (string | undefined)[]): string {
-  const p = parts
-    .flatMap((x) => (x ?? '').split('/'))
-    .filter(Boolean)
-    .join('/');
-  return `/${p}`;
-}
-
-function discoverRoutes(): Route[] {
-  const routes: Route[] = [];
-  for (const file of controllerFiles(SRC)) {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const mod = require(file) as Record<string, unknown>;
-    for (const exported of Object.values(mod)) {
-      if (typeof exported !== 'function') continue;
-      const ctrlPath = Reflect.getMetadata(PATH_METADATA, exported) as string | string[] | undefined;
-      if (ctrlPath === undefined) continue;
-      const prefixes = Array.isArray(ctrlPath) ? ctrlPath : [ctrlPath];
-      const proto = (exported as { prototype: object }).prototype;
-      for (const name of Object.getOwnPropertyNames(proto)) {
-        const handler = (proto as Record<string, unknown>)[name];
-        if (name === 'constructor' || typeof handler !== 'function') continue;
-        const method = Reflect.getMetadata(METHOD_METADATA, handler) as RequestMethod | undefined;
-        const routePath = Reflect.getMetadata(PATH_METADATA, handler) as string | string[] | undefined;
-        if (method === undefined || routePath === undefined) continue;
-        const requirement =
-          (Reflect.getMetadata(AUTH_REQUIREMENT, handler) as AuthRequirement | undefined) ??
-          (Reflect.getMetadata(AUTH_REQUIREMENT, exported) as AuthRequirement | undefined);
-        for (const prefix of prefixes) {
-          for (const p of Array.isArray(routePath) ? routePath : [routePath]) {
-            routes.push({ key: `${RequestMethod[method]} ${join(prefix, p)}`, file: path.relative(SRC, file), requirement });
-          }
-        }
-      }
-    }
-  }
-  return routes;
-}
 
 describe('Route authorization inventory', () => {
   const routes = discoverRoutes();
