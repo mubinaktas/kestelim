@@ -5,7 +5,7 @@ PR açmak bu ortamda engelli olduğu için PR'ı kullanıcı açar:
 
 **Tek PR bağlantısı:** https://github.com/mubinaktas/kestelim/compare/main...integration/2026-12?expand=1
 
-Bu PR birleşince aşağıdaki 106 ayrı dalın (108 birleştirme) PR'ları (açıksa) gereksiz kalır; kapatılabilirler.
+Bu PR birleşince aşağıdaki 110 ayrı dalın (112 birleştirme) PR'ları (açıksa) gereksiz kalır; kapatılabilirler.
 
 ## Birleştirilen dallar (sırayla, `git merge --no-ff`)
 
@@ -138,6 +138,11 @@ Bu PR birleşince aşağıdaki 106 ayrı dalın (108 birleştirme) PR'ları (aç
 106. `feat/admin-library-event-detail` — etkinlik ayrıntısı tek okuma ucundan, durum sayıları + gelme oranı (K-162).
 107. `feat/admin-lost-found-hood-filter` — kayıp/bulunan moderasyonunda mahalle süzgeci (K-163).
 
+**Beşinci tur (2026-12-19; API yaprakları, `e881492` üstünde, birbirinden bağımsız)**
+108. `feat/api-faz5-http-policy-audit` — HTTP politika denetimi + hesap başına hız sınırı (K-171).
+109. `feat/api-faz5-local-verify` — `make verify` / `scripts/verify.sh` yerel doğrulama (K-172).
+110. `feat/api-faz5-contract-tests` — gerçek yanıtları OpenAPI belgesine karşı denetleyen sözleşme testleri (K-173).
+
 ## Atlananlar
 - `feat/faz1-staff-auth` — eski ve geçersiz (görev tanımı); personel girişi main'de ve panel dallarında başka biçimde var.
 - `feat/mobile-docs-status` — yerine `feat/mobile-docs-status-2` geçti (görev tanımı).
@@ -211,12 +216,23 @@ Bu PR birleşince aşağıdaki 106 ayrı dalın (108 birleştirme) PR'ları (aç
        veren `GET admin/staff`'ı gerekçeli daraltma (`NARROWER`) olarak yazıldı. Panelde rol hatası bulunmadı.
     2. Durum taraması (`states.e2e.ts`) `/reports`'u liste sanıyordu; `/complaints/reports` gibi özet ekranı olarak işaretlendi.
 
-## Doğrulama (son durum, 2026-12-18)
+- **Beşinci tur notları:**
+  - Depo sığ klonmuştu; `git fetch --unshallow` sonrası beklenen 8 API + 7 panel dalının hepsi ve K-170 zaten içerideydi (tekrar
+    birleştirilmedi). Birleşmemiş tek yeni dal 3 API yaprağı çıktı (K-171…K-173). `dump.rdb`/`*.rdb` zaten `.gitignore`'da; Redis bu
+    turda kazı alanında `--save ''` ile çalıştırıldı, depoda `.rdb` yok.
+  - **KARARLAR:** üç dal da dizin satırı ve `### K-` bölümü sonuna eklediği için çakıştı; iki taraf tutuldu (K-171, K-172, K-173
+    dizinde ve bölümlerde birer kez, yinelenen numara yok). `openapi.json` ve `API.md` otomatik birleşti; `openapi.json` birleşik
+    koddan yeniden üretildi, depodakiyle birebir.
+  - **Entegrasyonun ortaya çıkardığı boşluk (düzeltildi):** K-173 sözleşme testinin "gözden geçirilmiş belgesiz 200 yanıtı" listesi
+    K-117'den önce yazılmıştı; `GET /admin/library/events/{id}` (K-117) listede olmadığı için test kırıldı. Uç, kardeşi
+    `/registrations` gibi listeye eklendi (`fix:` commit'i). Şemasını belgelemek ayrı iş: liste küçüldükçe test sıkılaşır.
+
+## Doğrulama (son durum, 2026-12-19)
 | Alan | Sonuç |
 |---|---|
 | API lint + typecheck + `prisma validate` | temiz |
-| API testleri (gerçek PostgreSQL 16 + Redis 7, `REQUIRE_DB_TESTS=1`) | **121 suite, 749 test geçti, 0 atlandı, 0 hata** (Redis'li BullMQ ve hız sınırı testleri dahil, `TEST_REDIS_URL`) |
-| Migration | boş veritabanına `migrate deploy` (31 migration) tamam; `migrate diff --exit-code` → "No difference detected" (kayma 0) |
+| API testleri (gerçek PostgreSQL 16 + Redis 7, `REQUIRE_DB_TESTS=1`) | **124 suite, 765 test geçti, 0 atlandı, 0 hata** (Redis'li BullMQ ve hız sınırı testleri dahil, `TEST_REDIS_URL`) |
+| Migration | boş veritabanına `migrate deploy` (31 migration; `scripts/verify.sh` ile) tamam; `migrate diff --exit-code` → "No difference detected" (kayma 0) |
 | API build + `openapi:export` | tamam; git'in birleştirdiği `openapi.json` birleşik koddan yeniden üretildi, depodakiyle birebir (fark yok) |
 | Panel typecheck | temiz |
 | Panel birim testleri | 190/190 (rol sözleşme testi dahil) |
@@ -227,7 +243,7 @@ Bu PR birleşince aşağıdaki 106 ayrı dalın (108 birleştirme) PR'ları (aç
 | iOS klib çapraz derleme (`compileKotlinIosSimulatorArm64`, `compileKotlinIosArm64`) | tamam (cihazda/simülatörde deneme Mac gerektirir, K-022) |
 
 Mobil doğrulama `f6df519`'da yapıldı; sonraki birleştirmeler (dördüncü tur dahil) `apps/mobile`'a dokunmadı, bu yüzden tekrarlanmadı. API ve panel
-dördüncü turun son ucunda (`integration/2026-12`) yeniden koşuldu. Panel lint betiği yok (`npm run lint` panelde tanımlı değil).
+beşinci turun son ucunda (`integration/2026-12`) yeniden koşuldu (panel koduna dokunulmadı; yine de tam koşuldu). Panel lint betiği yok (`npm run lint` panelde tanımlı değil).
 
 Not: `prisma migrate reset --force` Prisma'nın yapay zekâ korumasıyla reddedildi (kullanıcı onayı istiyor); yerine her doğrulamada yeni,
 boş bir geçici veritabanı açılıp `migrate deploy` kullanıldı.
