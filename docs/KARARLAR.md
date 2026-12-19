@@ -158,6 +158,7 @@
 | K-163 | 2026-12-18 | Panel kayıp/bulunan listesinde mahalle süzgeci (API K-118 ile serviste uygulanıyor) | ✅ |
 | K-170 | 2026-12-18 | Personel oturumu sertleştirmesi: parola/2FA sıfırlamada erişim jetonu anında ölür, geçici parola sunucuda zorunlu, kilit her gizli adımda | ✅ |
 | K-171 | 2026-12-18 | HTTP politika denetimi: önbellek/yazma freni envanteri testi, hesap başına hız sınırı (ek bilgi, cihaz kaydı, veri indirme) | 🟡 |
+| K-172 | 2026-12-18 | Yerel `make verify`: CI'ın API adımları + OpenAPI sözleşmesi güncellik kontrolü, CI'a bağımlı olmadan | ✅ |
 
 ---
 
@@ -1951,3 +1952,17 @@ CLAUDE.md §10.2, §11. Başlık/CORS/hız sınırı tutarlılık denetimi. Dal 
   (uygulama cihazı açılışta ve jeton yenilenince kaydeder; ek bilgi bir şikayete birkaç kez yazılır). Beta trafiğiyle gözden geçirilmeli.
 - **Bilinçli olarak sınırlanmayan:** `POST /complaints/precheck` (yalnızca metin kontrolü, DB/depolama işi yok), kendi tek satırını
   değiştiren uçlar (profil, bildirim ayarı, KVKK onayı), "bir kişi bir kez" kuralı olan uçlar (oy, destek, puan). Fren nedeni listede yazılı.
+
+### K-172 — Yerel doğrulama betiği (`make verify`) ✅
+CLAUDE.md §0.1 ("her faz sonunda testler yeşil, uygulama derlenir"), §0.10 (paralel ajanlar). PR açmak ve CI koşturmak her oturumda mümkün
+olmadığından, CI'ın API işinin aynısı yerelde tek komutla. Dal `feat/api-faz5-local-verify`. Kod: `scripts/verify.sh`, kökte `Makefile`.
+- **`make verify`:** Prisma generate + validate, lint, tip kontrolü, testler (`REQUIRE_DB_TESTS=1`: gerçek PostgreSQL testleri sessizce
+  atlanamaz), build, **migration kayması** (yeni, boş bir geçici veritabanına `migrate deploy` + `migrate diff --exit-code`; veritabanı
+  sonunda `DROP … WITH (FORCE)` ile silinir, `psql` gerekmez) ve **OpenAPI sözleşmesi güncel mi** (koddan yeniden üretip
+  `packages/api-contract/openapi.json` ile karşılaştırır; farklıysa dosyayı güncel hâliyle bırakır ve başarısız olur). Son madde CI'da
+  yok; paralel dallarda sözleşmenin koddan geri kalmasını yakalar.
+- **`make verify-quick`:** veritabanısız (lint, tip, testler). **`make verify-all`:** + panel (tip, birim testleri, build) + `npm audit
+  --omit=dev --audit-level=high` (ağ gerekir). `gitleaks` kuruluysa tam turda çalışma ağacını da tarar.
+- **Sır yok:** betik `.env` okumaz; OpenAPI dışa aktarımı uygulamayı ayağa kaldırdığı için gereken `JWT_ACCESS_SECRET` vb. her koşuda
+  rastgele, atılabilir değerlerle verilir (veritabanına bağlanılmaz). `TEST_DATABASE_URL` yoksa tam tur açık bir mesajla durur.
+- Doğrulandı: tam tur yeşil; bayatlatılmış `openapi.json` ile sözleşme adımı kırmızı; `TEST_DATABASE_URL`siz tam tur mesajla çıkıyor.

@@ -35,6 +35,8 @@ npm run dev:admin
 ## Komutlar
 | Komut | Ne yapar |
 |---|---|
+| `TEST_DATABASE_URL=postgresql://kullanici:parola@localhost:5432/postgres make verify` | CI'ı beklemeden API doğrulaması: lint, tip, gerçek PostgreSQL testleri, build, migration kayması, OpenAPI sözleşmesinin güncelliği (`scripts/verify.sh`, K-172) |
+| `make verify-quick` · `make verify-all` | Veritabanısız hızlı tur · API + panel + üretim bağımlılık denetimi |
 | `npm test` | Tüm JS/TS testleri (API: birim + HTTP e2e; panel: renk kontrastı) |
 | `TEST_DATABASE_URL=postgresql://kullanici:parola@localhost:5432/postgres npm test -w apps/api` | API testleri + gerçek PostgreSQL entegrasyon testleri (`*.int.spec.ts`, suite başına geçici veritabanı; K-027) |
 | `npm run lint` | ESLint (API) |
