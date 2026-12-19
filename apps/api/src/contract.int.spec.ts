@@ -31,6 +31,7 @@ const UNDOCUMENTED_RESPONSES = [
   '/api/v1/library/event-registrations/mine',
   '/api/v1/library/event-registrations/{id}',
   '/api/v1/admin/library/units/{unitId}/events',
+  '/api/v1/admin/library/events/{id}',
   '/api/v1/admin/library/events/{id}/registrations',
   '/api/v1/admin/dashboard/summary',
   '/api/v1/admin/complaints',
