@@ -558,3 +558,14 @@ kullanılır (K-125).
 **Güvenlik taraması:** OWASP ZAP otomasyon planı `infra/zap/` (misafir, vatandaş, yönetici kimliğiyle); sonuçlar
 `docs/GUVENLIK-TARAMASI.md` (K-123). **Yük testi:** hedef ölçek betikleri `infra/k6/`, plan `docs/YUK-TESTI.md` §5 (K-124).
 
+## Sözleşme testleri (Faz 5, K-173)
+`src/contract.int.spec.ts` gerçek yanıtları `openapi.json` şemasıyla karşılaştırır (eksik/yanlış türde/şemada olmayan alan = kırmızı).
+Bu turda belgeye eklenen, zaten gönderilen alanlar (istemciler için **yeni değil**, yalnızca artık tipli):
+
+| Uç | Eklenen şema |
+|---|---|
+| `GET /services/{id}` | `unit: { id, name, address?, phone?, lat?, lng? }` (`PublicServiceDetailDto`) |
+| Vatandaş şikayet ayrıntısı (`GET /complaints/{trackingNo}` ve aynı gövdeyi dönen yazma uçları) | `photos: ComplaintPhotoDto[]` (`id, kind, mime, width?, height?, url?, thumbUrl?, scanStatus, createdAt`; `url` 10 dk geçerli) |
+| `POST /complaints` | + `photoUploadFailed: boolean` (`CreatedComplaintDto`): `true` ise şikayet kayıtlı, fotoğrafları `POST /complaints/{id}/photos` ile yeniden gönderin |
+
+Yanıt şeması henüz olmayan JSON uçlarının listesi testte (`UNDOCUMENTED_RESPONSES`); liste yalnızca küçülebilir.

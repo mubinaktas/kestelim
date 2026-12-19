@@ -1,7 +1,7 @@
 import { Controller, Get, Header, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { CatalogService } from './catalog.service';
-import { PublicServiceDto, PublicUnitDto, SlotDto, SlotQueryDto } from './appointments.dto';
+import { PublicServiceDetailDto, PublicServiceDto, PublicUnitDto, SlotDto, SlotQueryDto } from './appointments.dto';
 
 /** Public (no login): browsing units, services and free slots (CLAUDE.md §6.2 "giriş duvarı yalnızca gerektiğinde"). */
 @ApiTags('appointments')
@@ -25,7 +25,7 @@ export class CatalogController {
 
   @Get('services/:id')
   @Header('Cache-Control', 'public, max-age=300')
-  @ApiOkResponse({ type: PublicServiceDto })
+  @ApiOkResponse({ type: PublicServiceDetailDto })
   service(@Param('id', ParseUUIDPipe) id: string) {
     return this.catalog.getService(id);
   }
