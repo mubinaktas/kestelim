@@ -12,7 +12,7 @@
 4. **Yazı sistem ayarına uyar.** Tüm yazı boyutları `sp`. Sabit yükseklikli metin kutusu yok, uzun etiketler satır kırar.
 5. **Çıkmaz sokak yok.** Hata ekranında her zaman "Tekrar dene", uygun yerde "Telefonla ulaşın".
 6. **Dürüst boş durum.** Veri bağlanmadıysa "henüz bağlanmadı" yazar, örnek veri gösterilmez (CLAUDE.md §0.2).
-7. **Resmî görünüm yok.** Belediye arması/logosu kullanılmaz, "bağımsız hemşehri uygulaması" notu görünür (CLAUDE.md §12).
+7. **Resmî görünüm yok.** "Bağımsız hemşehri uygulaması" notu görünür (CLAUDE.md §12). Kestel amblemi yalnızca demo/pilot için, tek `KestelLogo` bileşeniyle kullanılır; belediye izni olmadan yayına çıkmaz (K-065).
 
 ## 2. Renk
 Doğa paleti (K-012). Dinamik (duvar kâğıdı) renk kapalı: kimlik ve kontrast her cihazda aynı kalsın.
