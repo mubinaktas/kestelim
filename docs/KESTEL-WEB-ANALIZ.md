@@ -59,7 +59,7 @@ Tüm iç sayfalar aynı iskeleti kullanır: `div.icerik-sayfa-content` içinde b
 | **Duyuru / İmar planı listesi** | `a.mlink2` + `.duyurubaslik` | bağlantı, başlık, tarih (yalnız duyuruda; imar planlarında tarih başlığın içinde) |
 | **Müdürlük listesi** | `a.mlink` (`/mudurlukler/<müdür-slug>/<id>`) | müdürlük adı. (Bağlantı adresi müdür adını içerir: ayrıştırıcı bunu **kullanıcıya göstermez**, yalnız sitedeki görünür metni gösterir.) |
 | **Muhtarlık listesi** | `div.muhtarlik-buyuk-kutu` | muhtar adı (`p` kalın), "Mahalle:", "Telefon:", fotoğraf (`/upload/muhtarliklar/<slug>.webp`) |
-| **Telefon rehberi** | `table#datatable` | satır = kurum adı + bir/çok telefon (aynı hücrede satır sonu ile). Hücrede birden çok kurum birleşebiliyor: ayrıştırıcı yalnız iki sütunlu net satırları alır |
+| **Telefon rehberi** | `table#datatable` | satır = kurum adı + bir/çok telefon (aynı hücrede satır sonu ile) |
 | **SSS** | `div.accordion-item` | soru (`accordion-button`), cevap (`accordion-body`, HTML) |
 | **AFAD** | `entry-content` içinde tablo (S.NU, ADI, …) | toplanma alanı satırları |
 | **Statik sayfa** | `div.entry-content` | zengin metin (HTML) |
@@ -97,7 +97,7 @@ Sayfalama yalnızca haberlerde görüldü (`?page=N`). Detay sayfaları ikinci d
   üçüncü tarafta. Bu kaynağı ayrıştırmak "sitenin dışına çıkma" ve izin sorunu doğurur → uygulama bu sayfayı **uygulama içi tarayıcıda** gösterir; kendi veri ayrıştırıcısı yazılmaz.
   (Eski API tabanlı eczane ekranı ayrı kalır; yeni gruba alınmaz.)
 - **Nöbetçi Zabıta Listesi:** sayfa gövdesi boş bir görsel alanı; liste görüntü olarak yükleniyor olabilir. Metin ayrıştırılamaz → tarayıcıda açılır.
-- **Telefon rehberi** satırlarında bazı hücreler birden çok kurumu tek hücrede birleştiriyor (ör. Valilik + Büyükşehir + Kaymakamlık); bu satırlar ayrıştırıcıda
+- **Telefon rehberi:** satırlar iki hücre (kurum adı + bir/çok numara, `<br>` ile ayrık); bazı satırlarda numara hücresi `<th>`, bazılarında `<td>`: ayrıştırıcı ikisini de hücre sayar. İki hücreli olmayan ya da numarasız satırlar atlanır, tahmin edilmez.
   kısmi sayılır ve atlanır/işaretlenir, tahmin edilmez.
 - Muhtarlık kartlarında telefon numarası siteden olduğu gibi (ör. `05423450344`) gösterilir; biçim düzeltmesi yalnız çevirme bağlantısı içindir.
 
