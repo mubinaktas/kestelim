@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder launcher mark: stylised mountain + sun (no municipal emblem, CLAUDE.md §7). -->
+<!-- Monochrome (themed icon) silhouette: neutral mountain + sun, no municipal emblem. The coloured icon is the Kestel emblem (docs/KARARLAR.md K-065).-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="@color/ic_launcher_foreground"
+        android:fillColor="#FF000000"
         android:pathData="M30,72 L46,46 L54,58 L62,44 L78,72 Z" />
     <path
         android:fillColor="#FFF2B35B"

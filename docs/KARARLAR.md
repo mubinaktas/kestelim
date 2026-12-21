@@ -47,6 +47,7 @@
 | K-062 | 2026-12-08 | Hata ekranında "Telefonla ulaşın" → doğrulanmış numaralar listesi | 🟡 |
 | K-063 | 2026-12-08 | Mobil oturum: tek seferde yenileme, "Tüm cihazlardan çıkış" için API ucu eksik | 🟡 |
 | K-064 | 2026-12-08 | Şikayet offline kuyruğu: güvenli depoda, aynı Idempotency-Key ile yeniden gönderim | 🟡 |
+| K-065 | 2026-12-21 | Mobilde Kestel amblemi yalnızca demo/pilot için; mağaza yayınından önce izinsiz kaldırılır | 🟡 |
 
 ---
 
@@ -521,3 +522,22 @@ CLAUDE.md §9 ("hiçbir veri sessizce kaybolmasın") ve Faz 3 kabulü ("zayıf a
 - Saklama yeri: **güvenli depo** (Android Keystore ile şifreli / iOS Keychain), çünkü metin kişisel veri içerebilir (K-060:
   kişisel veri düz depoya konmaz). En çok 10 bekleyen bildirim. Çıkış yapınca kuyruk silinir (başka kullanıcının hesabına gitmesin).
 - Arka planda (uygulama kapalıyken) gönderim Android WorkManager / iOS BGTaskScheduler ile ayrı dilimde; fotoğraflar da öyle.
+
+---
+
+### K-065 — Mobilde Kestel amblemi: yalnızca demo/pilot, izin olmadan yayına çıkmaz 🟡
+Kullanıcı (geliştirici) amblemin mobilde de kullanılmasını açıkça istedi (yönetim panelinde de "demo amblem" olarak var). CLAUDE.md §7/§12 ve K-012
+gereği belediyeden **yazılı izin yok**; bu yüzden:
+- **Kullanım:** açılış (Android 12+ sistem splash'ı, daha eskilerde pencere arka planı, iOS launch screen), giriş ekranı, ana sayfa üst bölümü,
+  "KESTELİM hakkında" kartı (Profil + ana sayfa sonu), Android başlatıcı simgesi (adaptive) ve iOS AppIcon. Kaynak görsel: kullanıcının verdiği
+  `kestel logo.jpg`; kırpılmış, daire maskeli, şeffaf köşeli PNG. Kaynak görsel yalnızca ~240 px olduğu için büyütülmüştür: keskin sonuç için
+  belediyeden vektör (SVG/AI) istenmeli (`TODO(VERİ)`).
+- **Tek noktadan:** Compose'ta yalnızca `KestelLogo` bileşeni (`ui/components/KestelLogo.kt`) amblemi çizer; `SHOW_MUNICIPAL_LOGO = false` yapılınca
+  uygulama içinde amblem kaybolur. Platform varlıkları (kaldırmak için sil): `composeResources/drawable/kestel_logo.png`,
+  `androidApp/.../drawable-nodpi/ic_launcher_foreground.png`, `mipmap-xxxhdpi/ic_launcher_legacy.png`, iOS `AppIcon.appiconset` ve `LaunchLogo.imageset`.
+- **Konumlandırma korunur:** "KESTELİM bağımsız bir hemşehri uygulamasıdır; Kestel Belediyesi'nin resmî uygulaması değildir" notu hakkında kartında
+  amblemle birlikte görünür; kart ana sayfanın sonunda ve Profil'de vardır. Amblem, resmî uygulama izlenimi vermemeli.
+- **Yayın kapısı:** belediyeden yazılı izin gelmeden Play Store/App Store'a **gönderilmez**; `docs/RELEASE_CHECKLIST.md` bu maddeyi zorunlu tutar.
+  İzin gelirse marka rehberine göre renk (K-012) ve kullanım kuralları güncellenir.
+- **Renk paleti değişmedi:** mevcut orman yeşili (`#2E6B3F`) zaten amblemin yeşil ailesinde; amblemin parlak yeşiline yaklaşmak beyaz yazı kontrastını
+  (WCAG AA) zorlardı, bu yüzden palet ve `ThemeContrastTest` aynı bırakıldı.

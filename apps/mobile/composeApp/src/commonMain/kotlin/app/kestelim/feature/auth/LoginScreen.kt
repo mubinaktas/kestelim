@@ -60,6 +60,9 @@ import app.kestelim.resources.login_resend
 import app.kestelim.resources.login_send_code
 import app.kestelim.resources.login_title
 import app.kestelim.resources.login_verify
+import app.kestelim.ui.components.KestelLogo
+import app.kestelim.ui.theme.Spacing
+import androidx.compose.ui.Alignment
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -93,9 +96,10 @@ fun LoginScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = Spacing.xl, vertical = Spacing.l),
+            verticalArrangement = Arrangement.spacedBy(Spacing.l),
         ) {
+            KestelLogo(size = 96.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
             when (state.step) {
                 LoginUiState.Step.PHONE -> PhoneStep(
                     state = state,

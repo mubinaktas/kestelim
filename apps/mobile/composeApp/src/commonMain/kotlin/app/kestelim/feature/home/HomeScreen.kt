@@ -52,7 +52,9 @@ import app.kestelim.resources.pharmacy_empty_short
 import app.kestelim.resources.pharmacy_on_duty_now
 import app.kestelim.resources.pharmacy_stale_title
 import app.kestelim.resources.pharmacy_starts_at
+import app.kestelim.ui.components.AboutCard
 import app.kestelim.ui.components.InfoBanner
+import app.kestelim.ui.components.KestelLogo
 import app.kestelim.ui.components.SecondaryButton
 import app.kestelim.ui.components.StatusBadge
 import app.kestelim.ui.components.StatusTone
@@ -161,6 +163,8 @@ fun HomeScreen(
 
             SectionHeader(stringResource(Res.string.home_quick_actions))
             QuickActionGrid(onQuickAction)
+
+            AboutCard()
         }
     }
 }
@@ -243,11 +247,13 @@ private fun HeroGallery() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(220.dp)
+            .heightIn(min = 220.dp)
             .background(Brush.verticalGradient(listOf(HeroTop, HeroBottom))),
         contentAlignment = Alignment.BottomStart,
     ) {
-        Column(modifier = Modifier.padding(Spacing.xl)) {
+        Column(modifier = Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            KestelLogo(size = 72.dp)
+            Spacer(Modifier.height(Spacing.s))
             Text(
                 text = stringResource(Res.string.home_hero_title),
                 style = MaterialTheme.typography.headlineMedium,

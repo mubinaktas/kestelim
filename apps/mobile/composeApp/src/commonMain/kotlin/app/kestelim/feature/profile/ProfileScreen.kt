@@ -41,7 +41,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.data.profile.NotificationSettingsDto
 import app.kestelim.resources.Res
 import app.kestelim.resources.action_cancel
-import app.kestelim.resources.independent_app_notice
 import app.kestelim.resources.kvkk_accept
 import app.kestelim.resources.kvkk_body_data
 import app.kestelim.resources.kvkk_body_draft
@@ -81,6 +80,7 @@ import app.kestelim.resources.profile_phone
 import app.kestelim.resources.profile_save
 import app.kestelim.resources.profile_saved
 import app.kestelim.ui.components.ErrorState
+import app.kestelim.ui.components.AboutCard
 import app.kestelim.ui.components.InfoBanner
 import app.kestelim.ui.components.LoadingState
 import app.kestelim.ui.components.PrimaryButton
@@ -147,11 +147,7 @@ fun ProfileScreen(
             }
         }
         // Positioning rule: never look like the municipality's official app (CLAUDE.md §7, §12).
-        Text(
-            stringResource(Res.string.independent_app_notice),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        AboutCard()
     }
 }
 
