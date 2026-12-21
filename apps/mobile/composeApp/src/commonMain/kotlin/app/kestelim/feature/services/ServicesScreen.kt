@@ -1,29 +1,18 @@
 package app.kestelim.feature.services
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
@@ -40,8 +29,9 @@ import app.kestelim.resources.nav_services
 import app.kestelim.resources.pharmacy_title
 import app.kestelim.resources.service_market_desc
 import app.kestelim.resources.service_pharmacy_desc
+import app.kestelim.ui.components.ActionGrid
+import app.kestelim.ui.components.ActionTile
 import app.kestelim.ui.components.EmergencyCallout
-import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -69,30 +59,18 @@ fun ServicesScreen(onOpen: (ServiceEntry) -> Unit, modifier: Modifier = Modifier
                 modifier = Modifier.semantics { heading() },
             )
         }
-        items(ServiceEntry.entries) { entry -> ServiceRow(entry, onClick = { onOpen(entry) }) }
-        // Real, verified content (K-024): shown wherever someone might look for help.
-        item { EmergencyCallout() }
-    }
-}
-
-@Composable
-private fun ServiceRow(entry: ServiceEntry, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.buttonHeight)) {
-        Row(
-            modifier = Modifier.padding(Spacing.l),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(entry.icon, contentDescription = null, modifier = Modifier.size(Sizes.iconLarge))
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Text(stringResource(entry.title), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    stringResource(entry.description),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+        item {
+            ActionGrid(items = ServiceEntry.entries, normalColumns = 2) { entry, tileModifier ->
+                ActionTile(
+                    title = stringResource(entry.title),
+                    description = stringResource(entry.description),
+                    icon = entry.icon,
+                    onClick = { onOpen(entry) },
+                    modifier = tileModifier,
                 )
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
         }
+        // Real, verified content (K-024): shown wherever someone might look for help.
+        item { EmergencyCallout() }
     }
 }

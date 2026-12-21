@@ -15,6 +15,7 @@ import app.kestelim.data.profile.NetworkProfileRepository
 import app.kestelim.data.profile.ProfileApi
 import app.kestelim.data.profile.ProfileRepository
 import app.kestelim.data.auth.InstallationIdProvider
+import app.kestelim.feature.onboarding.OnboardingState
 import app.kestelim.data.auth.NetworkAuthRepository
 import app.kestelim.data.auth.SecureTokenStore
 import app.kestelim.data.auth.TokenStore
@@ -49,6 +50,8 @@ class AppContainer(
     platformInfo: PlatformInfo,
 ) {
     private val installation = InstallationIdProvider(prefsStore)
+
+    val onboarding = OnboardingState(prefsStore)
 
     /** Complaints that could not be sent yet; secure store, cleared on logout (K-064). */
     private val complaintOutbox = ComplaintOutbox(secureStore)

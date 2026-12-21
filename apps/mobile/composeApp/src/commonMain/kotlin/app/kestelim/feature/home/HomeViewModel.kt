@@ -42,6 +42,8 @@ data class HomeUiState(
     val pharmacies: Section<TodayPharmacies> = Section.Loading,
     /** Active emergency and outage notices, shown above everything (CLAUDE.md §6.2). */
     val urgent: List<Announcement> = emptyList(),
+    /** Newest active announcements for the home carousel, urgent ones included. */
+    val recent: List<Announcement> = emptyList(),
     val offlineSavedAt: Instant? = null,
     /** True when nothing could be loaded at all (no network and no saved copy). */
     val failed: ApiError? = null,
@@ -94,6 +96,7 @@ class HomeViewModel(
                 markets = HomeMapping.markets(dto, KestelTime.date(now)),
                 pharmacies = HomeMapping.pharmacies(dto, now),
                 urgent = HomeMapping.urgent(dto, now),
+                recent = HomeMapping.recent(dto, now),
             )
         }
     }
@@ -124,6 +127,16 @@ object HomeMapping {
             .mapNotNull { runCatching { it.toDomain() }.getOrNull() }
             .filter { it.type == AnnouncementType.EMERGENCY || it.type == AnnouncementType.OUTAGE }
             .filter { it.isActiveAt(now) }
+
+    /** At most [RECENT_ON_HOME] active announcements, newest first. */
+    fun recent(dto: HomeSummaryDto, now: Instant): List<Announcement> =
+        dto.announcements?.items.orEmpty()
+            .mapNotNull { runCatching { it.toDomain() }.getOrNull() }
+            .filter { it.isActiveAt(now) }
+            .sortedByDescending { it.publishStartAt }
+            .take(RECENT_ON_HOME)
+
+    const val RECENT_ON_HOME = 5
 
     private fun TodayMarketDto.toMarketDay() = MarketDay(
         id = market.id,

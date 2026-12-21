@@ -78,6 +78,19 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun recentAnnouncementsSkipEndedOnesAndAreCapped() {
+        val clock = FakeClock(instant("2026-12-08T18:00:00Z"))
+        val ids = (1..7).map { "n$it" }
+        val items = ids.map { announcementJson(it) } + announcementJson("ended", end = "2026-12-08T12:00:00.000Z")
+        val dto = parse(homeJson(MARKETS_TODAY, pageJson(items.size, *items.toTypedArray())))
+        val vm = HomeViewModel(FakeHomeRepository(CachedResult(dto, clock.now(), null)), clock)
+
+        val recent = vm.state.value.recent
+        assertEquals(HomeMapping.RECENT_ON_HOME, recent.size)
+        assertTrue(recent.none { it.id == "ended" }, "an announcement whose window ended must not be on the carousel")
+    }
+
+    @Test
     fun brokenSectionIsUnavailableWithoutHidingTheOthers() {
         val clock = FakeClock(instant("2026-12-08T18:00:00Z"))
         val dto = parse(homeJson(markets = null, announcements = null, unavailable = """["markets","announcements"]"""))
