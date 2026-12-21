@@ -20,8 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import app.kestelim.ui.theme.KestelimTheme
+import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.ui.theme.ToneColors
 
@@ -58,12 +58,12 @@ fun StatusBadge(text: String, tone: StatusTone, modifier: Modifier = Modifier) {
         modifier = modifier
             .semantics(mergeDescendants = true) {}
             .background(colors.container, MaterialTheme.shapes.small)
-            .heightIn(min = 32.dp)
+            .heightIn(min = Sizes.badgeMinHeight)
             .padding(horizontal = Spacing.m, vertical = Spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        tone.icon?.let { Icon(it, contentDescription = null, tint = colors.onContainer, modifier = Modifier.size(18.dp)) }
+        tone.icon?.let { Icon(it, contentDescription = null, tint = colors.onContainer, modifier = Modifier.size(Sizes.iconSmall)) }
         Text(text, style = MaterialTheme.typography.labelLarge, color = colors.onContainer)
     }
 }

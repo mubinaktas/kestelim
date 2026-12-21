@@ -197,7 +197,7 @@ fun AppointmentDetailScreen(
             }
             state.isLoading -> LoadingState(Modifier.padding(padding))
             else -> state.error?.let {
-                ErrorState(message = apiErrorMessage(it), onRetry = viewModel::load, onCallAlternative = onCallAlternative, modifier = Modifier.padding(padding))
+                ErrorState(message = apiErrorMessage(it), onRetry = viewModel::load, onCallAlternative = onCallAlternative, modifier = Modifier.padding(padding), fullScreen = true)
             }
         }
     }

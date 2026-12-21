@@ -2,6 +2,7 @@ package app.kestelim.feature.complaint
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,6 +51,7 @@ import app.kestelim.resources.cdetail_reopen_send
 import app.kestelim.resources.cdetail_reopen_title
 import app.kestelim.resources.cdetail_satisfaction
 import app.kestelim.resources.cdetail_send
+import app.kestelim.resources.cdetail_score_chosen
 import app.kestelim.resources.cdetail_star_cd
 import app.kestelim.resources.cdetail_timeline
 import app.kestelim.resources.cdetail_title
@@ -187,7 +189,7 @@ fun ComplaintDetailScreen(viewModel: ComplaintDetailViewModel, onBack: () -> Uni
             }
             state.isLoading -> LoadingState(Modifier.padding(padding))
             else -> state.error?.let {
-                ErrorState(message = apiErrorMessage(it), onRetry = viewModel::load, onCallAlternative = onCallAlternative, modifier = Modifier.padding(padding))
+                ErrorState(message = apiErrorMessage(it), onRetry = viewModel::load, onCallAlternative = onCallAlternative, modifier = Modifier.padding(padding), fullScreen = true)
             }
         }
     }
@@ -210,6 +212,10 @@ private fun RateSection(state: ComplaintDetailUiState, viewModel: ComplaintDetai
             )
         }
     }
+    // The chosen score is also written out; filled vs. empty stars differ by colour only.
+    if (state.score > 0) {
+        Text(stringResource(Res.string.cdetail_score_chosen, state.score, ComplaintLimits.SCORE.last), style = MaterialTheme.typography.bodyMedium)
+    }
     OutlinedTextField(
         value = state.rateNote,
         onValueChange = viewModel::onRateNote,
@@ -222,7 +228,11 @@ private fun RateSection(state: ComplaintDetailUiState, viewModel: ComplaintDetai
 @Composable
 private fun TimelineRow(e: ComplaintEventDto) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        // FlowRow: author and date go on two lines instead of overflowing at large font sizes.
+        FlowRow(
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
             Text(
                 stringResource(
                     when (e.author) {

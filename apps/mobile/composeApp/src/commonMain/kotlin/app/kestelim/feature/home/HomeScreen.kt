@@ -32,10 +32,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Refresh
 import app.kestelim.core.time.KestelTime
 import app.kestelim.feature.market.MarketStatus
-import app.kestelim.resources.action_retry
 import app.kestelim.resources.cd_loading
 import app.kestelim.resources.home_details
 import app.kestelim.resources.home_market_changed
@@ -44,8 +42,6 @@ import app.kestelim.resources.market_hours
 import app.kestelim.resources.market_none_today
 import app.kestelim.resources.market_not_configured_title
 import app.kestelim.resources.market_open_now
-import app.kestelim.resources.offline_saved_body
-import app.kestelim.resources.offline_saved_title
 import app.kestelim.resources.pharmacy_data_time
 import app.kestelim.resources.pharmacy_data_time_unknown
 import app.kestelim.resources.pharmacy_empty_short
@@ -53,11 +49,13 @@ import app.kestelim.resources.pharmacy_on_duty_now
 import app.kestelim.resources.pharmacy_stale_title
 import app.kestelim.resources.pharmacy_starts_at
 import app.kestelim.ui.components.AboutCard
+import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.InfoBanner
+import app.kestelim.ui.components.OfflineSavedBanner
 import app.kestelim.ui.components.KestelLogo
-import app.kestelim.ui.components.SecondaryButton
 import app.kestelim.ui.components.StatusBadge
 import app.kestelim.ui.components.StatusTone
+import app.kestelim.ui.components.apiErrorMessage
 import app.kestelim.ui.components.relativeDateTime
 import kotlin.time.Instant
 import kotlinx.coroutines.delay
@@ -65,6 +63,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -110,6 +109,7 @@ fun HomeScreen(
     onQuickAction: (QuickAction) -> Unit,
     onOpenAnnouncement: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onCallAlternative: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
@@ -140,11 +140,7 @@ fun HomeScreen(
             SectionHeader(stringResource(Res.string.home_today_title))
             val now = state.now
             if (state.offlineSavedAt != null && now != null) {
-                InfoBanner(
-                    title = stringResource(Res.string.offline_saved_title),
-                    body = stringResource(Res.string.offline_saved_body, relativeDateTime(state.offlineSavedAt!!, now)),
-                    tone = StatusTone.INFO,
-                )
+                OfflineSavedBanner(state.offlineSavedAt!!, now)
             }
             TodayCard(Res.string.home_today_market, onClick = { onQuickAction(QuickAction.MARKET) }) {
                 MarketSection(state.markets, now)
@@ -152,12 +148,12 @@ fun HomeScreen(
             TodayCard(Res.string.home_today_pharmacy, onClick = { onQuickAction(QuickAction.PHARMACY) }) {
                 PharmacySection(state.pharmacies, now)
             }
-            state.failed?.let {
-                SecondaryButton(
-                    text = stringResource(Res.string.action_retry),
-                    onClick = viewModel::refresh,
-                    icon = Icons.Filled.Refresh,
-                    modifier = Modifier.fillMaxWidth(),
+            // Same "try again" + phone alternative as every other error (CLAUDE.md §9).
+            state.failed?.let { error ->
+                ErrorState(
+                    message = apiErrorMessage(error),
+                    onRetry = viewModel::refresh,
+                    onCallAlternative = onCallAlternative,
                 )
             }
 
@@ -247,7 +243,7 @@ private fun HeroGallery() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 220.dp)
+            .heightIn(min = Sizes.heroMinHeight)
             .background(Brush.verticalGradient(listOf(HeroTop, HeroBottom))),
         contentAlignment = Alignment.BottomStart,
     ) {
@@ -283,15 +279,24 @@ private fun TodayCard(titleRes: StringResource, onClick: () -> Unit, content: @C
     }
 }
 
+/**
+ * Three tiles per row; two when the user enlarged the system font, so labels such as
+ * "Duyurular" wrap at word edges instead of breaking inside a word (CLAUDE.md §9, 200% text).
+ */
+internal fun quickActionColumns(fontScale: Float): Int = if (fontScale > LARGE_FONT_SCALE) 2 else 3
+
+private const val LARGE_FONT_SCALE = 1.3f
+
 @Composable
 private fun QuickActionGrid(onQuickAction: (QuickAction) -> Unit) {
+    val columns = quickActionColumns(LocalDensity.current.fontScale)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        QuickAction.entries.chunked(3).forEach { row ->
+        QuickAction.entries.chunked(columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 row.forEach { action ->
                     QuickActionTile(action, onClick = { onQuickAction(action) }, modifier = Modifier.weight(1f))
                 }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -301,7 +306,7 @@ private fun QuickActionGrid(onQuickAction: (QuickAction) -> Unit) {
 private fun QuickActionTile(action: QuickAction, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 96.dp),
+        modifier = modifier.heightIn(min = Sizes.tileMinHeight),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
         Column(

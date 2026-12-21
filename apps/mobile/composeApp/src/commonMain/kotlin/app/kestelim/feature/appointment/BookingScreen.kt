@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -101,6 +102,7 @@ fun BookingScreen(
                 onRetry = viewModel::retry,
                 onCallAlternative = onCallAlternative,
                 modifier = modifier,
+                fullScreen = true,
             )
             else -> LazyColumn(
                 modifier = modifier,
@@ -309,7 +311,7 @@ fun AppointmentCodeCard(code: String, modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
-            Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.heightIn(min = Sizes.iconLarge))
+            Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(Sizes.iconLarge))
             Text(stringResource(Res.string.booking_code), style = MaterialTheme.typography.titleSmall)
             Text(code, style = MaterialTheme.typography.displaySmall)
         }
