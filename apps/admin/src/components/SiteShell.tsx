@@ -7,6 +7,7 @@ import { tr } from '@/messages/tr';
 
 const LINKS = [
   { href: '/sikayet', label: 'Şikayet' },
+  { href: '/sikayet/takip', label: 'Takip' },
   { href: '/duyurular', label: 'Duyurular' },
   { href: '/pazar', label: 'Semt pazarı' },
   { href: '/eczane', label: 'Nöbetçi eczane' },

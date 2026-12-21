@@ -140,6 +140,7 @@ export default function ComplaintSitePage() {
             <h2 className="text-2xl font-bold text-primary">{t.doneTitle}</h2>
             <p>{t.doneTrack}: <b className="text-2xl">{done.trackingNo}</b></p>
             <p className="text-on-surface-variant">{t.doneNote}</p>
+            <a href={`/sikayet/takip?no=${done.trackingNo}`} className="font-semibold text-primary underline">{tr.track.trackThis}</a>
             <div className="flex gap-3">
               <Button onClick={() => { setDone(null); setF({ ...f, title: '', description: '', addressText: '' }); }}>{t.another}</Button>
               <Button variant="secondary" onClick={logout}>{t.logout}</Button>
