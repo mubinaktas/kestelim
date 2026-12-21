@@ -167,6 +167,13 @@
 
     <!-- Muhtar directory -->
     <string name="service_neighborhoods_desc">Mahalle muhtarlarının adı, telefonu ve adresi</string>
+    <string name="directory_title">Belediye Rehberi</string>
+    <string name="service_directory_desc">Müdürlükler, çağrı merkezi ve adres</string>
+    <string name="directory_call_center">Çağrı merkezini ara</string>
+    <string name="directory_email">E-posta: %1$s</string>
+    <string name="directory_address">Adres: %1$s</string>
+    <string name="directory_units">Müdürlükler</string>
+    <string name="directory_source">Kaynak: kestel.bel.tr (21 Aralık 2026’da kontrol edildi). Müdürlük telefonları yayımlanmadığı için gösterilmiyor.</string>
     <string name="neighborhoods_title">Muhtarlık Rehberi</string>
     <string name="neighborhoods_search">Mahalle veya muhtar ara</string>
     <string name="neighborhoods_empty">Mahalle listesi henüz eklenmedi.</string>
