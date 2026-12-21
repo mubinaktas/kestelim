@@ -388,6 +388,11 @@ export const tr = {
     trackThis: 'Durumu takip et',
     logout: 'Çıkış yap',
     systemAuthor: 'Belediye',
+    replyTitle: 'Belediyeye yanıt yazın',
+    replyPlaceholder: 'Ek bilgi veya cevabınızı yazın',
+    replySend: 'Yanıtı gönder',
+    replySent: 'Yanıtınız belediyeye iletildi.',
+    replyFailed: 'Yanıt gönderilemedi. Lütfen tekrar deneyin.',
     citizenAuthor: 'Siz',
     events: {
       CREATED: 'Bildirim alındı',

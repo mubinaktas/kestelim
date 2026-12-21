@@ -12,7 +12,8 @@ import { tr } from '@/messages/tr';
 
 type Item = { trackingNo: string; title: string; status: string; createdAt: string };
 type Detail = {
-  complaint: Item & { description: string; category: { name: string }; unitName: string | null; expectedBy: string | null; updatedAt: string };
+  complaint: Item & { id: string; description: string; category: { name: string }; unitName: string | null; expectedBy: string | null; updatedAt: string };
+  actions: { canComment: boolean };
   timeline: { id: string; type: string; createdAt: string; author: string; from: string | null; to: string | null; text: string | null }[];
 };
 
@@ -27,6 +28,9 @@ export default function TrackPage() {
   const [mine, setMine] = useState<Item[]>([]);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState('');
+  const [reply, setReply] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sentOk, setSentOk] = useState(false);
 
   const expired = (e: unknown) => {
     if (e instanceof ApiRequestError && e.status === 401) {
@@ -58,6 +62,23 @@ export default function TrackPage() {
       if (q) void open(tok, q);
     }
   }, [open]);
+
+  async function sendReply(e: FormEvent) {
+    e.preventDefault();
+    if (!token || !detail) return;
+    setSending(true);
+    setError('');
+    setSentOk(false);
+    try {
+      setDetail(await api<Detail>(`/complaints/${detail.complaint.id}/comments`, { token, body: { text: reply.trim() } }));
+      setReply('');
+      setSentOk(true);
+    } catch (err) {
+      if (!expired(err)) setError(t.replyFailed);
+    } finally {
+      setSending(false);
+    }
+  }
 
   const search = (e: FormEvent) => {
     e.preventDefault();
@@ -99,7 +120,7 @@ export default function TrackPage() {
                       <li key={ev.id}>
                         <p className="text-sm text-on-surface-variant">{fmt(ev.createdAt)}</p>
                         <p className="font-semibold">
-                          {t.events[ev.type] ?? ev.type}
+                          {ev.type === 'COMMENT' ? (ev.author === 'CITIZEN' ? t.citizenAuthor : t.systemAuthor) : t.events[ev.type] ?? ev.type}
                           {ev.type === 'STATUS_CHANGED' && ev.to ? `: ${st[ev.to] ?? ev.to}` : ''}
                         </p>
                         {ev.text ? <p className="whitespace-pre-line">{ev.text}</p> : null}
@@ -107,6 +128,14 @@ export default function TrackPage() {
                     ))}
                   </ol>
                 )}
+                {detail.actions.canComment ? (
+                  <form onSubmit={sendReply} className="mt-3 flex flex-col gap-2 border-t border-outline-variant pt-4">
+                    <label htmlFor="reply" className="font-bold">{t.replyTitle}</label>
+                    <textarea id="reply" required minLength={2} maxLength={2000} rows={4} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={t.replyPlaceholder} className="rounded-sm border border-outline bg-surface-lowest p-3 text-base text-on-surface" />
+                    {sentOk ? <Banner tone="success">{t.replySent}</Banner> : null}
+                    <div><Button type="submit" disabled={sending || reply.trim().length < 2}>{sending ? tr.complaintSite.sending : t.replySend}</Button></div>
+                  </form>
+                ) : null}
               </section>
             ) : null}
 
