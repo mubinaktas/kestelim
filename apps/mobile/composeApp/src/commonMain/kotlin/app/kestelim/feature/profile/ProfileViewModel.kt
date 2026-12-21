@@ -96,7 +96,7 @@ class ProfileViewModel(
     }
 
     fun onNameChange(value: String) {
-        _state.update { it.copy(nameInput = value.take(ProfileRules.NAME_MAX), nameInvalid = false, saved = false, saveError = null) }
+        _state.update { it.copy(nameInput = value.take(ProfileRules.NAME_MAX_LENGTH), nameInvalid = false, saved = false, saveError = null) }
     }
 
     fun onNeighborhoodChange(id: String?) {
