@@ -2043,3 +2043,9 @@ Dal `feat/mobile-web-polish`. Kullanıcı geri bildirimi: ekranlar sade ve tekd�
 - Arama yalnızca zaten yüklenmiş haber/duyuru ve menü başlıklarında (ek istek yok). Ana sayfa yalnız haber + duyuru sayfalarını okur; diğer sayfalar açılınca (siteye nazik, K-180).
 - Düzen desenleri (kare ızgara, duyuru kartı) PR #77/#78'deki yaklaşımdan esinlenildi, kodları kopyalanmadı; eski ekran grubuna dokunulmadı.
 - Koyu tema web grubunda kullanılmıyor (kullanıcı isteği). Erişilebilirlik denetimi (%100/%200 yazı) geçiyor.
+
+### K-188 — Siteye sadakat: menü adı ve sırası alt bilgi menüsünden ✅
+Kullanıcı notu: "şaşma" (içerik, menü ve akışlar kestel.bel.tr'den şaşmasın; sitede olmayan özellik/içerik uydurma).
+- Menü grupları sitenin alt bilgisiyle aynı ad ve sırada: Belediyemiz, Kestel, Güncel, Planlar-Raporlar, Hizmet Rehberi, İletişim (+ sitenin üst bilgi/ana sayfasında bağlanan diğer siteler). Ayrıntı ayrıştırılmayan sayfalar sitenin kendi sayfasında açılır.
+- Uydurma metin kaldırıldı: ana sayfa başlığı artık "Kestel Belediyesi / kestel.bel.tr".
+- Bilinçli sapmalar (sitede karşılığı yok, kullanıcı kolaylığı): yerel arama (yalnız yüklü içerikte), çekmece menü, alt gezinmede "Belediye" (yazı tipi büyüyünce "Belediyemiz" kesiliyordu) ve ana sayfa kare menüsünün seçimi (sitenin Hızlı Menü + İstek/Telefon/SSS öğelerinden).

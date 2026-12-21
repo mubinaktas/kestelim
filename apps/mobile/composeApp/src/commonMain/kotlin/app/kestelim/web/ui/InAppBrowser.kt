@@ -46,6 +46,7 @@ object ExternalSites {
     const val ZONING_STATUS = "https://keos.kestel.bel.tr:444/imardurumu/"
     const val JOBS = "https://istihdam.kestel.bel.tr"
     const val LIBRARY = "https://kutuphane.kestel.bel.tr"
+    const val BUS_PASS = "https://ulakbel.kestel.bel.tr/WebBasvuru/liseveuniversiteabonman2026#/"
 }
 
 /**

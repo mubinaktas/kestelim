@@ -181,12 +181,7 @@ private fun WebNav(
                         Spacer(Modifier.width(Spacing.m))
                         Text("KESTELİM", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                     }
-                    listOf(
-                        Res.string.web_group_current to CURRENT,
-                        Res.string.web_group_guide to GUIDE,
-                        Res.string.web_group_municipality to MUNICIPALITY,
-                        Res.string.web_group_online to ONLINE,
-                    ).forEach { (title, items) ->
+                    SITE_GROUPS.forEach { (title, items) ->
                         Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s))
                         items.forEach { item ->
                             NavigationDrawerItem(
@@ -279,7 +274,7 @@ fun WebBottomBar(selected: String?, onSelect: (WebTab) -> Unit) {
                 selected = selected == tab.route,
                 onClick = { onSelect(tab) },
                 icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(stringResource(tab.label), maxLines = 1) },
+                label = { Text(stringResource(tab.label), maxLines = 1, style = MaterialTheme.typography.labelSmall) },
             )
         }
     }
@@ -293,30 +288,70 @@ private sealed interface Target {
 
 private data class MenuItem(val title: StringResource, val target: Target)
 
+// Menu groups, in the order and with the names of the site's own footer menu (docs/KESTEL-WEB-ANALIZ.md §1).
+private val NEWS_TAB = Target.Screen(WebTab.NEWS.route)
+
+private val MUNICIPALITY = listOf(
+    MenuItem(Res.string.web_item_corporate, Target.Page("${ExternalSites.SITE}/sayfa/kurumsal-yapi")),
+    MenuItem(Res.string.web_item_vice_mayors, Target.Page("${ExternalSites.SITE}/baskanyardimcilari")),
+    MenuItem(Res.string.web_item_council_members, Target.Page("${ExternalSites.SITE}/meclisuyeleri")),
+    MenuItem(Res.string.web_item_council_decisions, Target.Page("${ExternalSites.SITE}/mecliskararlari")),
+    MenuItem(Res.string.web_item_encumen, Target.Page("${ExternalSites.SITE}/encumenler")),
+    MenuItem(Res.string.web_item_directorates, Target.Screen(Routes.DIRECTORATES)),
+    MenuItem(Res.string.web_item_former_mayors, Target.Page("${ExternalSites.SITE}/eskibaskanlar")),
+    MenuItem(Res.string.web_item_org_chart, Target.Page("${ExternalSites.SITE}/organizasyonsemasi")),
+    MenuItem(Res.string.web_item_mukhtars, Target.Screen(Routes.MUKHTARS)),
+    MenuItem(Res.string.web_item_regulations, Target.Page("${ExternalSites.SITE}/yonetmelikler")),
+    MenuItem(Res.string.web_item_kvkk, Target.Page(ExternalSites.KVKK)),
+    MenuItem(Res.string.web_item_public_spot, Target.Page("${ExternalSites.SITE}/videolar/kamu-spotu/1")),
+)
+
+private val KESTEL_GROUP = listOf(
+    MenuItem(Res.string.web_item_about, Target.Page(ExternalSites.ABOUT)),
+    MenuItem(Res.string.web_item_mps, Target.Page("${ExternalSites.SITE}/milletvekillerimiz")),
+    MenuItem(Res.string.web_item_sister_cities, Target.Page("${ExternalSites.SITE}/kardes-sehirlerimiz")),
+    MenuItem(Res.string.web_item_martyrs, Target.Page("${ExternalSites.SITE}/sehitlerimiz")),
+    MenuItem(Res.string.web_item_tourism_map, Target.Page("${ExternalSites.SITE}/sayfa/kestel-tarih-ve-turizm-haritasi")),
+    MenuItem(Res.string.web_item_kestel_guide, Target.Page("${ExternalSites.SITE}/tarihi-merkezler/gezilecek-yerler/2")),
+    MenuItem(Res.string.web_item_gallery, Target.Page("${ExternalSites.SITE}/sayfa/galeri")),
+)
+
 private val CURRENT = listOf(
     MenuItem(Res.string.web_item_pharmacy, Target.Page(ExternalSites.PHARMACIES)),
+    MenuItem(Res.string.web_tab_news, NEWS_TAB),
+    MenuItem(Res.string.web_tab_announcements, NEWS_TAB),
+    MenuItem(Res.string.web_tab_tenders, NEWS_TAB),
+    MenuItem(Res.string.web_item_events, Target.Page(ExternalSites.EVENTS)),
     MenuItem(Res.string.web_item_guard, Target.Page(ExternalSites.GUARD)),
     MenuItem(Res.string.web_item_afad, Target.Screen(Routes.AFAD)),
-    MenuItem(Res.string.web_item_events, Target.Page(ExternalSites.EVENTS)),
+)
+private val PLANS_GROUP = listOf(
+    MenuItem(Res.string.web_item_reports, Target.Page("${ExternalSites.SITE}/faaliyet-raporlari")),
+    MenuItem(Res.string.web_item_performance, Target.Page("${ExternalSites.SITE}/sayfa/performans-programi")),
+    MenuItem(Res.string.web_item_strategic, Target.Page("${ExternalSites.SITE}/sayfa/stratejik-planlar")),
+    MenuItem(Res.string.web_tab_plans, NEWS_TAB),
+    MenuItem(Res.string.web_item_internal_control, Target.Page("${ExternalSites.SITE}/sayfa/ic-kontrol-uyum-eylem-planlari")),
+    MenuItem(Res.string.web_item_quality, Target.Page("${ExternalSites.SITE}/sayfa/kalite")),
 )
 private val GUIDE = listOf(
+    MenuItem(Res.string.web_item_application_guides, Target.Page("${ExternalSites.SITE}/sayfa/basvuru-klavuzlari")),
+    MenuItem(Res.string.web_item_hall, Target.Page(ExternalSites.HALL)),
+    MenuItem(Res.string.web_item_bus_pass, Target.Page(ExternalSites.BUS_PASS)),
+)
+private val CONTACT_GROUP = listOf(
+    MenuItem(Res.string.web_item_contact_us, Target.Page("${ExternalSites.SITE}/iletisim")),
+    MenuItem(Res.string.web_item_info_access, Target.Page(ExternalSites.INFO_ACCESS)),
     MenuItem(Res.string.web_item_request, Target.Screen(Routes.REQUEST)),
     MenuItem(Res.string.web_item_phones, Target.Screen(Routes.PHONES)),
+    MenuItem(Res.string.web_item_useful_links, Target.Page("${ExternalSites.SITE}/yararli-linkler")),
     MenuItem(Res.string.web_item_faq, Target.Screen(Routes.FAQ)),
-    MenuItem(Res.string.web_item_info_access, Target.Page(ExternalSites.INFO_ACCESS)),
 )
+/** Other municipal services linked from the site's header and home page. */
 private val ONLINE = listOf(
-    MenuItem(Res.string.web_item_hall, Target.Page(ExternalSites.HALL)),
-    MenuItem(Res.string.web_item_zoning_status, Target.Page(ExternalSites.ZONING_STATUS)),
     MenuItem(Res.string.web_item_adopt, Target.Page(ExternalSites.ADOPT)),
     MenuItem(Res.string.web_item_jobs, Target.Page(ExternalSites.JOBS)),
     MenuItem(Res.string.web_item_library, Target.Page(ExternalSites.LIBRARY)),
-)
-private val MUNICIPALITY = listOf(
-    MenuItem(Res.string.web_item_directorates, Target.Screen(Routes.DIRECTORATES)),
-    MenuItem(Res.string.web_item_mukhtars, Target.Screen(Routes.MUKHTARS)),
-    MenuItem(Res.string.web_item_about, Target.Page(ExternalSites.ABOUT)),
-    MenuItem(Res.string.web_item_kvkk, Target.Page(ExternalSites.KVKK)),
+    MenuItem(Res.string.web_item_zoning_status, Target.Page(ExternalSites.ZONING_STATUS)),
 )
 
 @Composable
@@ -352,11 +387,22 @@ private fun Menu(groups: List<Pair<StringResource, List<MenuItem>>>, go: (String
     }
 }
 
+private val SITE_GROUPS = listOf(
+    Res.string.web_group_municipality to MUNICIPALITY,
+    Res.string.web_group_kestel to KESTEL_GROUP,
+    Res.string.web_group_current to CURRENT,
+    Res.string.web_group_plans to PLANS_GROUP,
+    Res.string.web_group_guide to GUIDE,
+    Res.string.web_group_contact to CONTACT_GROUP,
+    Res.string.web_group_online to ONLINE,
+)
+
 @Composable
 fun WebServicesScreen(go: (String) -> Unit, modifier: Modifier = Modifier) = Menu(
     listOf(
         Res.string.web_group_current to CURRENT,
         Res.string.web_group_guide to GUIDE,
+        Res.string.web_group_contact to CONTACT_GROUP,
         Res.string.web_group_online to ONLINE,
     ),
     go,
@@ -364,8 +410,15 @@ fun WebServicesScreen(go: (String) -> Unit, modifier: Modifier = Modifier) = Men
 )
 
 @Composable
-fun WebMunicipalityScreen(go: (String) -> Unit, modifier: Modifier = Modifier) =
-    Menu(listOf(Res.string.web_group_municipality to MUNICIPALITY), go, modifier)
+fun WebMunicipalityScreen(go: (String) -> Unit, modifier: Modifier = Modifier) = Menu(
+    listOf(
+        Res.string.web_group_municipality to MUNICIPALITY,
+        Res.string.web_group_kestel to KESTEL_GROUP,
+        Res.string.web_group_plans to PLANS_GROUP,
+    ),
+    go,
+    modifier,
+)
 
 private data class Tile(val label: StringResource, val icon: ImageVector, val target: Target)
 
@@ -449,7 +502,7 @@ fun WebSearchScreen(
     val annState by announcements.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     val q = query.trim()
-    val menu = (CURRENT + GUIDE + MUNICIPALITY + ONLINE).filter { q.length >= 2 && stringResource(it.title).contains(q, ignoreCase = true) }
+    val menu = (MUNICIPALITY + KESTEL_GROUP + CURRENT + PLANS_GROUP + GUIDE + CONTACT_GROUP + ONLINE).filter { q.length >= 2 && stringResource(it.title).contains(q, ignoreCase = true) }
     val newsHits = newsState.content.orEmpty().filter { q.length >= 2 && it.title.contains(q, ignoreCase = true) }
     val annHits = annState.content.orEmpty().filter { q.length >= 2 && it.title.contains(q, ignoreCase = true) }
     WebScaffold(stringResource(Res.string.web_search), onBack) { padding ->
