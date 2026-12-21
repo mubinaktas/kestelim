@@ -160,6 +160,10 @@
 | K-171 | 2026-12-18 | HTTP politika denetimi: önbellek/yazma freni envanteri testi, hesap başına hız sınırı (ek bilgi, cihaz kaydı, veri indirme) | 🟡 |
 | K-172 | 2026-12-18 | Yerel `make verify`: CI'ın API adımları + OpenAPI sözleşmesi güncellik kontrolü, CI'a bağımlı olmadan | ✅ |
 | K-173 | 2026-12-18 | Sözleşme testleri: gerçek yanıtlar OpenAPI şemasıyla birebir; şemasız JSON uçları yalnızca küçülebilen listede | ✅ |
+| K-180 | 2026-12-21 | Mobil yeni yön: içerik, bilgi mimarisi ve görsel dil yalnızca kestel.bel.tr'den türetilir; API/panel durdu, eski ekranlar silinmez | ✅ |
+| K-181 | 2026-12-21 | Site analizi bulguları: nöbetçi eczane üçüncü taraf iframe, istek formu ulakBEL iframe'i; ilk dalga kapsamı | 🟡 |
+| K-182 | 2026-12-21 | İstek ve Öneri: varsayılan gönderim uygulama içi tarayıcıda sitenin sayfası; canlı siteye otomatik POST yok; belediye izniyle adapter (`TODO(İZİN)`) | ✅ |
+| K-183 | 2026-12-21 | Marka varlıkları tek pakette (yer tutucu); "resmî uygulama değildir" ibaresi korunur; mağaza hazırlığı yapılmaz | ✅ |
 
 ---
 
@@ -1985,3 +1989,27 @@ CLAUDE.md §15 ("tam OpenAPI otomatik üretilecek"), K-103 (panel tiplerini şem
   Kütüphane uçlarının belgelenmesi mobil, panel uçlarınınki panel için öncelikli sonraki iş.
 - **Kapsam dışı:** kimliği bilinmeyen kayıtların ayrıntı uçları (etkinlik, POI, anket…: demo verisinde kayıt yok) ve 4xx gövdeleri
   (hepsi tek `HttpExceptionFilter`'dan çıkar, `app.e2e.spec.ts` biçimini zaten test ediyor).
+
+### K-180 — Mobil yeni yön: yalnızca kestel.bel.tr'den türetilen uygulama ✅
+Kullanıcı kararı (21 Aralık). CLAUDE.md §0.10 ve §19 geçerli; yalnız `apps/mobile` çalışılır, API ve panel işleri durdu.
+- **Kapsam:** içerik, menü yapısı, tema, sayfa içerikleri ve istek/öneri sayfası sitedeki gibi; sitenin dışına çıkılmaz. Site dışı bilgi (kendi API'miz dahil) yeni ekran grubunda kullanılmaz.
+- **Eski ekranlar silinmez:** Faz 1–4 ekranları yerinde kalır; yeni yön ayrı bir ekran grubu olarak (`feature/web/…`, `ui/webtheme`) eklenir, giriş noktası ayrı bir kök bileşenle seçilir. Karar: hangi kökün varsayılan olacağı yeni grup yeterince olgunlaşınca verilecek (varsayım: yeni grup).
+- **Nazik okuma:** saniyede en fazla 1 istek, tanımlayıcı User-Agent, önbellek (sayfa başına en az 15 dk), tek sayfa tekrar çekilmez. Ayrıntı ve bulgular: `docs/KESTEL-WEB-ANALIZ.md`.
+- K numaraları bu yön için K-180…K-199.
+
+### K-181 — Site analizi bulguları 🟡
+- **Nöbetçi Eczaneler** sitede üçüncü taraf (`eczaneler.gen.tr`) iframe'idir: veri sitenin kendisinde değil. Ayrıştırılmaz; sayfa uygulama içi tarayıcıda açılır. **Nöbetçi Zabıta** sayfası gövdesi görsel/boş: aynı yol.
+- **İlk dalga (ayrıştırılan):** haberler, duyurular, müdürlükler, muhtarlıklar, telefon rehberi, SSS, AFAD alanları, ihale kategorileri, imar planları. Kalan sayfalar tarayıcıda.
+- **Renk/yazı:** ana renk `#1a3f6a` (`--maincolor`), koyu lacivert `#10304a`, vurgu `#189dc0`, kırmızı düğme `#e41d2d`; web yazı tipleri Lato/PT Sans/Raleway/Gilroy. Mobil sistem fontunu korur (K-025).
+- Teyit bekleyen: sitenin otomatik çekilmesi için belediyeden yazılı onay (`TODO(İZİN)`).
+
+### K-182 — İstek ve Öneri: gönderim yapılandırılabilir arayüz arkasında ✅
+Sitedeki `/istekveoneri` sayfası, `ulakbel.kestel.bel.tr/WebBasvuru/istekoneri` iframe'idir. Alanlar: Kimlik No, Doğum Tarihi, Ad, Soyad, Cep Telefonu, Email, Başvuru Metni, Kişi Bilgilerimi Gizle, resim doğrulaması.
+- **`RequestSubmitter` arayüzü.** (a) **Varsayılan `InAppBrowserSubmitter`:** form uygulama içi tarayıcıda sitenin kendi sayfasında açılır; uygulama hiçbir alanı kendi içinde toplamaz/saklamaz/iletmez (TC kimlik ve doğum tarihi istendiği için KVKK veri minimizasyonu, CLAUDE.md §10.1). (b) `DirectSubmitter`: belediyeden yazılı izin ve resmi uç nokta gelince açılacak, şimdilik **devre dışı** (`TODO(İZİN)`); formun yerel biçimi (alan/doğrulama) yalnız bu arkada kullanılır.
+- **Geliştirme ve testlerde canlı siteye hiçbir şey gönderilmez;** testler sahte `RequestSubmitter` kullanır. Resim doğrulaması zaten uygulamadan otomatik gönderimi engeller.
+- Ekran: sitedeki başlık ve alan listesi birebir (önizleme), "Formu Kestel Belediyesi sayfasında aç" düğmesi, 112 uyarısı (acil durumlar için değildir).
+
+### K-183 — Marka varlıkları ve telif ✅
+- Belediye logosu/kurumsal kimliği için yazılı izin yok (Açık Sorular). Tüm logo/resmî görsel tek `BrandAssets` kaynak paketinde (şimdilik yer tutucu, "K" monogram); izin çıkınca yalnız bu paket değişir.
+- Uygulamada "Resmî uygulama değildir / bağımsız hemşehri uygulaması" ibaresi kalır (CLAUDE.md §12). **Mağaza hazırlığı yapılmaz.**
+- Site fotoğrafları ve haber metinleri uygulamaya gömülmez; URL'den yüklenir, kaynak (kestel.bel.tr) ve özgün bağlantı gösterilir.
