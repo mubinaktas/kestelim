@@ -2,6 +2,6 @@
 <resources>
     <!-- Window theme only; all in-app styling is Compose Material 3 (ui/theme). -->
     <style name="Theme.Kestelim" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowBackground">@drawable/splash_background</item>
     </style>
 </resources>

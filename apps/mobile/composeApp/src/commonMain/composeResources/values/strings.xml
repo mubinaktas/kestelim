@@ -72,6 +72,9 @@
     <string name="notif_emergency">Acil durum ve afet uyarıları</string>
     <string name="notif_emergency_note">Acil durum ve afet uyarıları güvenliğiniz için kapatılamaz.</string>
     <string name="profile_logout">Çıkış yap</string>
+    <string name="about_title">KESTELİM hakkında</string>
+    <string name="about_logo_note">Kestel amblemi yalnızca tanıtım ve pilot çalışma amacıyla gösterilir.</string>
+    <string name="cd_logo">Kestel amblemi</string>
     <string name="independent_app_notice">KESTELİM bağımsız bir hemşehri uygulamasıdır; Kestel Belediyesi’nin resmî uygulaması değildir.</string>
 
     <!-- Login -->
