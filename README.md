@@ -8,6 +8,10 @@ Android + iOS mobil uygulama (Kotlin Multiplatform) + NestJS API + belediye pers
 >
 > KESTELİM, Kestel Belediyesi ile sözleşme yapılana kadar **resmî belediye uygulaması değildir**.
 
+## Açık kaynak
+Kaynak kod [MIT](LICENSE) lisanslıdır. Belediye amblemi ve "KESTELİM" markası lisans dışıdır: [NOTICE.md](NOTICE.md).
+Katkı için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik bildirimi için [SECURITY.md](SECURITY.md).
+
 ## Yapı
 ```
 apps/api        NestJS + Prisma 7 + PostgreSQL     → http://localhost:3000 (Swagger: /api/docs)

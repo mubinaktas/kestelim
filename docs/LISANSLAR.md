@@ -1,6 +1,6 @@
 # Üçüncü taraf lisansları (CLAUDE.md §12)
 
-GPL/LGPL/AGPL bağımlılık kullanılmaz (kapalı kaynak dağıtım ve belediyeye devirle uyumsuz olabilir).
+GPL/LGPL/AGPL bağımlılık kullanılmaz (proje MIT ile açık kaynaktır, K-070; GPL ailesi MIT ile uyumsuz olabilir).
 Yeni bağımlılık eklerken bu tabloya ekleyin.
 
 ## Mobil (apps/mobile, `gradle/libs.versions.toml`)
