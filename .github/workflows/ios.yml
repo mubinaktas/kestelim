@@ -89,6 +89,34 @@ jobs:
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
             build
 
+      # Unsigned device IPA for trying the app on an iPhone without a paid Apple Developer account:
+      # re-sign it on your computer with Sideloadly or AltStore using a free Apple ID (valid 7 days).
+      # Only on manual runs ("Run workflow"), to save macOS minutes. Not for store distribution.
+      - name: Build unsigned device IPA
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: apps/mobile/iosApp
+        run: |
+          set -o pipefail
+          xcodebuild -project iosApp.xcodeproj -scheme iosApp -configuration Debug \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedDataDevice \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+            build
+          APP=$(ls -d build/DerivedDataDevice/Build/Products/Debug-iphoneos/*.app | head -n 1)
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          (cd ipa && zip -qry ../Kestelim-unsigned.ipa Payload)
+          ls -la Kestelim-unsigned.ipa
+
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: kestelim-ios-unsigned-ipa
+          path: apps/mobile/iosApp/Kestelim-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
