@@ -146,3 +146,47 @@ export function parseAnnouncementList(html: string): ParseResult<AnnouncementLis
   });
   return { records, issues };
 }
+
+// ───────────── Haberler (/haberler) ─────────────
+
+export interface NewsListItem {
+  title: string;
+  url: string;
+  publishedOn: string;
+  summary: string | null;
+  imageUrl: string | null;
+}
+
+const newsSchema = z.object({
+  title: z.string().min(3).max(300),
+  url: z.string().url(),
+  publishedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  summary: z.string().max(600).nullable(),
+  imageUrl: z.string().url().nullable(),
+});
+
+export function parseNewsList(html: string): ParseResult<NewsListItem> {
+  const cards = html.match(/<div class="haberkategori[\s\S]*?(?=<div class="haberkategori|$)/g) ?? [];
+  const records: NewsListItem[] = [];
+  const issues: ParseIssue[] = [];
+  cards.forEach((card, index) => {
+    const url = /<a href="(https:\/\/www\.kestel\.bel\.tr\/haberler\/[^"]+)"/.exec(card)?.[1] ?? '';
+    // The heading is cut with "..." on the page; the image's alt text carries the full title.
+    const alt = /<img[^>]*\salt="([^"]*)"/.exec(card)?.[1];
+    const heading = /<h3[^>]*>[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/.exec(card)?.[1];
+    const title = htmlText(alt || heading || '');
+    const date = /<div class="post-date">\s*<p>([\s\S]*?)<\/p>/.exec(card)?.[1];
+    const excerpt = /post-inner-content[^>]*>([\s\S]*?)<\/p>/.exec(card)?.[1];
+    const img = /data-src="(https?:\/\/[^"]+)"/.exec(card)?.[1];
+    const parsed = newsSchema.safeParse({
+      title,
+      url,
+      publishedOn: (date && parseTurkishLongDate(date)) || '',
+      summary: excerpt && htmlText(excerpt) ? htmlText(excerpt) : null,
+      imageUrl: img ? htmlText(img) : null,
+    });
+    if (parsed.success) records.push(parsed.data);
+    else issues.push({ index, reason: parsed.error.issues.map((i) => i.path.join('.')).join(',') });
+  });
+  return { records, issues };
+}

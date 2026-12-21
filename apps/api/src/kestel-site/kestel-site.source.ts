@@ -1,5 +1,15 @@
 import { Clock } from '../common/clock';
-import { DirectoryEntry, MuhtarRecord, ParseIssue, parseMuhtarliklar, parsePhoneDirectory } from './kestel-site.parsers';
+import {
+  AnnouncementListItem,
+  DirectoryEntry,
+  MuhtarRecord,
+  NewsListItem,
+  ParseIssue,
+  parseAnnouncementList,
+  parseMuhtarliklar,
+  parseNewsList,
+  parsePhoneDirectory,
+} from './kestel-site.parsers';
 
 export interface SiteSnapshot<T> {
   sourceId: string;
@@ -14,6 +24,9 @@ export class SiteUnavailableError extends Error {}
 export abstract class KestelSiteSource {
   abstract fetchMuhtarliklar(): Promise<SiteSnapshot<MuhtarRecord>>;
   abstract fetchPhoneDirectory(): Promise<SiteSnapshot<DirectoryEntry>>;
+  /** First page of /haberler (newest 24). */
+  abstract fetchNews(): Promise<SiteSnapshot<NewsListItem>>;
+  abstract fetchAnnouncements(): Promise<SiteSnapshot<AnnouncementListItem>>;
 }
 
 export type FetchFn = (url: string, init: RequestInit) => Promise<Response>;
@@ -23,6 +36,8 @@ const MAX_BYTES = 2 * 1024 * 1024;
 
 export const MUHTAR_SOURCE_ID = 'kestel.bel.tr/muhtarliklar';
 export const DIRECTORY_SOURCE_ID = 'kestel.bel.tr/sayfa/telefon-rehberi';
+export const NEWS_SOURCE_ID = 'kestel.bel.tr/haberler';
+export const ANNOUNCEMENT_SOURCE_ID = 'kestel.bel.tr/duyurular';
 
 export class HttpKestelSiteSource extends KestelSiteSource {
   constructor(
@@ -42,6 +57,16 @@ export class HttpKestelSiteSource extends KestelSiteSource {
   async fetchPhoneDirectory(): Promise<SiteSnapshot<DirectoryEntry>> {
     const html = await this.download('/sayfa/telefon-rehberi');
     return { sourceId: DIRECTORY_SOURCE_ID, fetchedAt: this.clock.now(), ...parsePhoneDirectory(html) };
+  }
+
+  async fetchNews(): Promise<SiteSnapshot<NewsListItem>> {
+    const html = await this.download('/haberler');
+    return { sourceId: NEWS_SOURCE_ID, fetchedAt: this.clock.now(), ...parseNewsList(html) };
+  }
+
+  async fetchAnnouncements(): Promise<SiteSnapshot<AnnouncementListItem>> {
+    const html = await this.download('/duyurular');
+    return { sourceId: ANNOUNCEMENT_SOURCE_ID, fetchedAt: this.clock.now(), ...parseAnnouncementList(html) };
   }
 
   private async download(path: string): Promise<string> {

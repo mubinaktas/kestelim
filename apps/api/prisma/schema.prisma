@@ -992,3 +992,30 @@ model LibraryReservation {
   @@index([status, startsAt])
   @@map("library_reservations")
 }
+
+// ───────────────────────────── Content copied from kestel.bel.tr ─────────────────────────────
+
+enum SiteItemKind {
+  NEWS
+  ANNOUNCEMENT
+}
+
+/// A news item or announcement listed on the municipality's website (docs/VERI-KAYNAKLARI.md §8).
+/// Only the card data is kept (title, date, thumbnail, short excerpt) and `url` leads to the full text.
+model SiteItem {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  kind        SiteItemKind
+  /// Canonical page on the municipality's site; the natural key.
+  url         String       @unique
+  title       String
+  summary     String?
+  imageUrl    String?      @map("image_url")
+  publishedOn DateTime     @map("published_on") @db.Date
+  source      String
+  fetchedAt   DateTime     @map("fetched_at") @db.Timestamptz(3)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([kind, publishedOn])
+  @@map("site_items")
+}

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseAnnouncementList, parseMuhtarliklar, parsePhoneDirectory, parseTurkishLongDate } from './kestel-site.parsers';
+import { parseAnnouncementList, parseNewsList, parseMuhtarliklar, parsePhoneDirectory, parseTurkishLongDate } from './kestel-site.parsers';
 
 const fixture = (name: string) => readFileSync(join(__dirname, 'testing', 'fixtures', name), 'utf8');
 
@@ -82,6 +82,29 @@ describe('Kestel site parsers', () => {
     it('returns null for anything else', () => {
       expect(parseTurkishLongDate('yakında')).toBeNull();
       expect(parseTurkishLongDate('5 Foo 2026')).toBeNull();
+    });
+  });
+
+  describe('parseNewsList', () => {
+    const result = parseNewsList(fixture('haberler.html'));
+
+    it('takes the full title from the image alt text, not the truncated heading', () => {
+      expect(result.records[0]).toEqual({
+        title: '[ÖRNEK] Tam haber başlığı burada',
+        url: 'https://www.kestel.bel.tr/haberler/ornek-haber-bir',
+        publishedOn: '2026-12-20',
+        summary: '[ÖRNEK] Kısa özet metni & devamı...',
+        imageUrl: 'https://kestel.bel.tr/storage/thumbnails/ornek.webp?crop=370x200&s=p',
+      });
+    });
+
+    it('accepts a card without image or excerpt', () => {
+      expect(result.records[1]).toMatchObject({ title: '[ÖRNEK] Görselsiz haber', summary: null, imageUrl: null });
+    });
+
+    it('reports a card without a link', () => {
+      expect(result.records).toHaveLength(2);
+      expect(result.issues).toHaveLength(1);
     });
   });
 });

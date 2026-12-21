@@ -8,11 +8,15 @@ import { KestelSiteSource, SiteSnapshot } from './kestel-site.source';
 /** Fewer records than this means the page layout changed; the old data stays. */
 export const MIN_MUHTARS = 20;
 export const MIN_DIRECTORY_ENTRIES = 5;
+export const MIN_NEWS = 5;
+export const MIN_ANNOUNCEMENTS = 1;
 const MAX_ERROR_LENGTH = 1000;
 
 export interface SyncOutcome {
   muhtars: FinishedRunStatus;
   directory: FinishedRunStatus;
+  news: FinishedRunStatus;
+  announcements: FinishedRunStatus;
 }
 
 /**
@@ -46,7 +50,25 @@ export class KestelSiteSyncService {
       () => this.source.fetchPhoneDirectory(),
       (s) => this.repo.saveDirectory(s.records.filter((e) => !/muhtar/i.test(e.name)), s.sourceId, s.fetchedAt),
     );
-    return { muhtars, directory };
+    const news = await this.sync(
+      'haberler',
+      MIN_NEWS,
+      () => this.source.fetchNews(),
+      (s) => this.repo.saveSiteItems('NEWS', s.records, s.sourceId, s.fetchedAt),
+    );
+    const announcements = await this.sync(
+      'duyurular',
+      MIN_ANNOUNCEMENTS,
+      () => this.source.fetchAnnouncements(),
+      (s) =>
+        this.repo.saveSiteItems(
+          'ANNOUNCEMENT',
+          s.records.map((r) => ({ ...r, summary: null, imageUrl: null })),
+          s.sourceId,
+          s.fetchedAt,
+        ),
+    );
+    return { muhtars, directory, news, announcements };
   }
 
   private async sync<T>(

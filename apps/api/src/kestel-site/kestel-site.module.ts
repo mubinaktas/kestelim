@@ -5,12 +5,14 @@ import { Clock, SystemClock } from '../common/clock';
 import type { Env } from '../config/env';
 import { DataSourceRunRepository } from '../pharmacy/pharmacy.repositories';
 import { PrismaDataSourceRunRepository } from '../pharmacy/prisma/prisma-data-source-run.repository';
+import { SiteItemsController } from './site-items.controller';
 import { KestelSiteSyncService } from './kestel-site-sync.service';
 import { KestelSiteRepository } from './kestel-site.repository';
 import { HttpKestelSiteSource, KestelSiteSource } from './kestel-site.source';
 import { PrismaKestelSiteRepository } from './prisma/prisma-kestel-site.repository';
 
 @Module({
+  controllers: [SiteItemsController],
   providers: [
     { provide: Clock, useClass: SystemClock },
     { provide: AlertNotifier, useClass: LogAlertNotifier },
