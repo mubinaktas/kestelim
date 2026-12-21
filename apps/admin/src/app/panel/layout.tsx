@@ -42,6 +42,8 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
   const nav = [
     { href: '/panel', label: t.navHome },
     { href: '/panel/complaints', label: t.navComplaints },
+    { href: '/panel/pharmacies', label: t.navPharmacies },
+    { href: '/panel/markets', label: t.navMarkets },
     { href: '/panel/units', label: t.navUnits },
     { href: '/panel/neighborhoods', label: t.navNeighborhoods },
     { href: '/panel/staff', label: t.navStaff },

@@ -55,6 +55,7 @@ export const ERROR_MESSAGES_TR = {
   PHARMACY_SOURCE_MANAGED:
     'Bu eczanenin bilgileri resmî kaynaktan otomatik güncelleniyor; burada değiştirilemez. Nöbet saatini elle girebilirsiniz.',
   SHIFT_INVALID: 'Nöbet saatleri geçersiz. Bitiş başlangıçtan sonra olmalı ve nöbet en fazla 48 saat sürmeli.',
+  MARKET_EXCEPTION_EXISTS: 'Bu pazar için o güne zaten bir istisna girilmiş. Önce onu silin.',
   SHIFT_CONFLICT: 'Bu eczane için aynı başlangıç saatinde elle girilmiş bir nöbet zaten var.',
   SHIFT_NOT_MANUAL: 'Bu nöbet resmî kaynaktan geldi; düzeltmek için aynı başlangıç saatiyle elle nöbet girin.',
   COMPLAINT_CATEGORY_INVALID: 'Seçtiğiniz konu artık kullanılmıyor. Lütfen listeden yeniden seçin.',
