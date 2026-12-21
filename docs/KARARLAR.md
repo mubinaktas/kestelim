@@ -2035,3 +2035,11 @@ Sitedeki `/istekveoneri` sayfası, `ulakbel.kestel.bel.tr/WebBasvuru/istekoneri`
 ### K-186 — Uygulama içi tarayıcı 🟡
 - `InAppBrowser` arayüzü + `ExternalSites` **izin listesi**: yalnız https ve bilinen belediye alan adları (www.kestel.bel.tr, ulakbel, sahiplen, istihdam, kutuphane, keos, kesteledeger.com, eczaneler.gen.tr — yalnız sitenin kendi eczane sayfasının gösterdiği). Başka adres hiçbir yerde açılmaz.
 - **Kalan:** şimdilik `LocalUriHandler` ile sistem tarayıcısı; Android Custom Tabs (`androidx.browser`) ve iOS `SFSafariViewController` köprüleri yazılacak (cihazda denenmeli).
+
+### K-187 — Web ekran grubu: site görünümüne yakın arayüz ✅
+Dal `feat/mobile-web-polish`. Kullanıcı geri bildirimi: ekranlar sade ve tekdüzeydi.
+- Lacivert üst çubuk (solda çekmece menü, ortada marka, sağda arama), hero manzara (çizilmiş tepeler, fotoğraf yok: lisanslı fotoğraf `TODO(VERİ)`), kare "Hızlı Menü" ızgarası, son haber ve duyuru karuselleri, büyük görselli haber kartı (tarih etiketli), duyuruda lacivert kare simgeli kart, alt gezinme, lacivert açılış ekranı, sayfa geçişleri (solma/kayma), yükleme iskeleti.
+- Haber görseli URL'den yüklenir; yüklenemezse/çevrimdışıysa çizilmiş yer tutucu (boş kutu yok). Logo/marka kararı değişmedi (K-183).
+- Arama yalnızca zaten yüklenmiş haber/duyuru ve menü başlıklarında (ek istek yok). Ana sayfa yalnız haber + duyuru sayfalarını okur; diğer sayfalar açılınca (siteye nazik, K-180).
+- Düzen desenleri (kare ızgara, duyuru kartı) PR #77/#78'deki yaklaşımdan esinlenildi, kodları kopyalanmadı; eski ekran grubuna dokunulmadı.
+- Koyu tema web grubunda kullanılmıyor (kullanıcı isteği). Erişilebilirlik denetimi (%100/%200 yazı) geçiyor.

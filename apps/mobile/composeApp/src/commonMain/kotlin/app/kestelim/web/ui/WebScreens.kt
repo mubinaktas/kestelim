@@ -15,7 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -68,16 +68,16 @@ fun NewsAndAnnouncementsScreen(
         stringResource(Res.string.web_tab_plans),
     )
     Column(modifier.fillMaxSize()) {
-        TabRow(selectedTabIndex = tab) {
+        ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
             titles.forEachIndexed { i, t ->
-                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t, maxLines = 2, overflow = TextOverflow.Ellipsis) })
+                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t, maxLines = 1, softWrap = false) })
             }
         }
         when (tab) {
             0 -> NewsList(news)
-            1 -> LinkList(announcements, "${WebSources.SITE}/duyurular")
+            1 -> LinkList(announcements, "${WebSources.SITE}/duyurular", announcementStyle = true)
             2 -> LinkList(tenders, "${WebSources.SITE}/ihale-kategorileri")
-            else -> LinkList(plans, "${WebSources.SITE}/imarplanlari")
+            else -> LinkList(plans, "${WebSources.SITE}/imarplanlari", announcementStyle = true)
         }
     }
 }
@@ -93,43 +93,31 @@ fun NewsList(viewModel: WebContentViewModel<List<NewsItem>>, modifier: Modifier 
         val shown = if (limit != null) items.take(limit) else items
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_empty)) }
         items(shown, key = { it.url }) { n ->
-            WebCard(onClick = { open.open(n.url) }) {
-                n.imageUrl?.let {
-                    RemoteImage(
-                        url = it,
-                        description = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().height(160.dp),
-                    )
-                    Spacer(Modifier.height(Spacing.s))
-                }
-                if (n.dateText.isNotBlank()) {
-                    Text(n.dateText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Text(n.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                if (n.summary.isNotBlank()) {
-                    Spacer(Modifier.height(Spacing.xs))
-                    Text(n.summary, style = MaterialTheme.typography.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis)
-                }
-            }
+            NewsCard(n.title, n.summary, n.dateText, n.imageUrl, onClick = { open.open(n.url) })
         }
     }
 }
 
 /** Announcements, tender categories, zoning plans and directorates: titled links that open the site's page. */
 @Composable
-fun LinkList(viewModel: WebContentViewModel<List<LinkItem>>, sourceUrl: String, modifier: Modifier = Modifier) {
+fun LinkList(
+    viewModel: WebContentViewModel<List<LinkItem>>,
+    sourceUrl: String,
+    modifier: Modifier = Modifier,
+    announcementStyle: Boolean = false,
+) {
     val open = LocalInAppBrowser.current
     WebContent(viewModel, sourceUrl, { it.firstOrNull()?.fetchedAtMs }, modifier) { items ->
         if (items.isEmpty()) item { EmptyState(stringResource(Res.string.web_empty)) }
         items(items, key = { it.url }) { l ->
-            WebCard(onClick = { open.open(l.url) }) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    Column(Modifier.weight(1f)) {
-                        Text(l.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                        l.dateText?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (announcementStyle) {
+                AnnouncementCard(l.title, l.dateText, onClick = { open.open(l.url) })
+            } else {
+                WebCard(onClick = { open.open(l.url) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                        Text(l.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
                     }
-                    androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
                 }
             }
         }

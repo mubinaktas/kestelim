@@ -10,7 +10,13 @@ import app.kestelim.a11y.A11yHost
 import app.kestelim.data.cache.CachedResult
 import app.kestelim.testing.FakeClock
 import app.kestelim.testing.instant
-import app.kestelim.ui.components.ScreenScaffold
+import androidx.compose.material3.Scaffold
+import app.kestelim.web.ui.WebBottomBar
+import app.kestelim.web.ui.WebScaffold
+import app.kestelim.web.ui.WebSearchScreen
+import app.kestelim.web.ui.WebSplash
+import app.kestelim.web.ui.WebTab
+import app.kestelim.web.ui.WebTopBar
 import app.kestelim.web.request.InAppBrowserSubmitter
 import app.kestelim.web.source.WebFixtures
 import app.kestelim.web.source.WebParsers
@@ -53,36 +59,46 @@ class ScreenshotsTest {
     @Test
     fun render() {
         if (System.getenv("KESTELIM_SCREENSHOTS") != "1") return
-        val news = vm(WebParsers.news(WebFixtures.NEWS, "$site/haberler", at))
+        // No network in the headless render: news pictures are drawn placeholders (K-185).
+        val news = vm(WebParsers.news(WebFixtures.NEWS, "$site/haberler", at).map { it.copy(imageUrl = null) })
         val ann = vm(WebParsers.titledCards(WebFixtures.ANN, "$site/duyurular", at))
         val plans = vm(WebParsers.titledCards(WebFixtures.PLANS, "$site/imarplanlari", at))
-        val tenders = vm(WebParsers.titledCards(WebFixtures.PLANS, "$site/ihale-kategorileri", at).take(0))
+        val tenders = vm(WebParsers.linkList(WebFixtures.DIR, "$site/ihale-kategorileri", at))
         val dirs = vm(WebParsers.linkList(WebFixtures.DIR, "$site/mudurlukler", at))
         val muh = vm(WebParsers.mukhtars(WebFixtures.MUH, "$site/muhtarliklar", at))
         val tel = vm(WebParsers.phoneDirectory(WebFixtures.TEL, "$site/sayfa/telefon-rehberi", at))
         val faq = vm(WebParsers.faq(WebFixtures.FAQ, "$site/sss", at))
         val afad = vm(WebParsers.table(WebFixtures.AFAD, "$site/sayfa/afad", at)!!)
         val submitter = InAppBrowserSubmitter(InAppBrowser { true })
+        val m = androidx.compose.ui.Modifier
+        @Composable fun Tab(tab: WebTab, body: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit) = Scaffold(
+            topBar = { WebTopBar(onMenu = {}, onSearch = {}) },
+            bottomBar = { WebBottomBar(tab.route) {} },
+            contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
+            content = body,
+        )
         val shots = listOf(
-            Shot("01-ana-sayfa", "Ana Sayfa", "$site/", { WebHomeScreen(news, onOpen = {}) }),
-            Shot("02-hizmetler-menu", "Hizmetler (menü)", "$site/ (Hızlı Menü, alt menü)", { ScreenScaffold("Hizmetler", null) { WebServicesScreen({}, androidx.compose.ui.Modifier.padding0(it)) } }),
-            Shot("03-belediyemiz-menu", "Belediyemiz (menü)", "$site/sayfa/kurumsal-yapi", { ScreenScaffold("Belediyemiz", null) { WebMunicipalityScreen({}, androidx.compose.ui.Modifier.padding0(it)) } }),
-            Shot("04-haberler", "Haberler listesi", "$site/haberler", { ScreenScaffold("Haber & Duyuru", null) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, androidx.compose.ui.Modifier.padding0(it)) } }),
-            Shot("05-duyurular", "Duyurular listesi", "$site/duyurular", { ScreenScaffold("Duyurular", null) { LinkList(ann, "$site/duyurular", androidx.compose.ui.Modifier.padding0(it)) } }),
-            Shot("06-mudurlukler", "Müdürlükler", "$site/mudurlukler", { ScreenScaffold("Müdürlükler", {}) { LinkList(dirs, "$site/mudurlukler", androidx.compose.ui.Modifier.padding0(it)) } }),
-            Shot("07-muhtarliklar", "Muhtarlıklar", "$site/muhtarliklar", { ScreenScaffold("Muhtarlıklar", {}) { MukhtarsScreen(muh, androidx.compose.ui.Modifier.padding0(it)) } }),
-            Shot("08-telefon-rehberi", "Telefon Rehberi", "$site/sayfa/telefon-rehberi", { ScreenScaffold("Telefon Rehberi", {}) { PhoneDirectoryScreen(tel, androidx.compose.ui.Modifier.padding0(it)) } }),
-            Shot("09-istek-oneri", "İstek ve Öneri", "$site/istekveoneri", { ScreenScaffold("İstek ve Öneri", {}) { RequestScreen(submitter, androidx.compose.ui.Modifier.padding0(it)) } }),
-            Shot("10-sss", "Sıkça Sorulan Sorular", "$site/sss", { ScreenScaffold("Sıkça Sorulan Sorular", {}) { FaqScreen(faq, androidx.compose.ui.Modifier.padding0(it)) } }),
-            Shot("11-afad-toplanma-alanlari", "AFAD Toplanma Alanları", "$site/sayfa/afad", { ScreenScaffold("AFAD", {}) { AssemblyAreasScreen(afad, androidx.compose.ui.Modifier.padding0(it)) } }),
-            Shot("12-iletisim", "İletişim", "$site/iletisim", { ScreenScaffold("İletişim", null) { WebContactScreen(androidx.compose.ui.Modifier.padding0(it)) } }),
+            Shot("00-acilis", "Açılış (splash)", "$site/ (renk ve marka alanı)", { WebSplash() }),
+            Shot("01-ana-sayfa", "Ana Sayfa", "$site/", { Tab(WebTab.HOME) { WebHomeScreen(news, ann, onOpen = {}, modifier = m.padding(it)) } }),
+            Shot("02-hizmetler-menu", "Hizmetler (menü)", "$site/ (Hızlı Menü, alt menü)", { Tab(WebTab.SERVICES) { WebServicesScreen({}, m.padding(it)) } }),
+            Shot("03-belediyemiz-menu", "Belediyemiz (menü)", "$site/sayfa/kurumsal-yapi", { Tab(WebTab.MUNICIPALITY) { WebMunicipalityScreen({}, m.padding(it)) } }),
+            Shot("04-haberler", "Haberler listesi", "$site/haberler", { Tab(WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, m.padding(it)) } }),
+            Shot("05-duyurular", "Duyurular listesi", "$site/duyurular", { WebScaffold("Duyurular", {}) { LinkList(ann, "$site/duyurular", m.padding(it), announcementStyle = true) } }),
+            Shot("06-mudurlukler", "Müdürlükler", "$site/mudurlukler", { WebScaffold("Müdürlükler", {}) { LinkList(dirs, "$site/mudurlukler", m.padding(it)) } }),
+            Shot("07-muhtarliklar", "Muhtarlıklar", "$site/muhtarliklar", { WebScaffold("Muhtarlıklar", {}) { MukhtarsScreen(muh, m.padding(it)) } }),
+            Shot("08-telefon-rehberi", "Telefon Rehberi", "$site/sayfa/telefon-rehberi", { WebScaffold("Telefon Rehberi", {}) { PhoneDirectoryScreen(tel, m.padding(it)) } }),
+            Shot("09-istek-oneri", "İstek ve Öneri", "$site/istekveoneri", { WebScaffold("İstek ve Öneri", {}) { RequestScreen(submitter, m.padding(it)) } }),
+            Shot("10-sss", "Sıkça Sorulan Sorular", "$site/sss", { WebScaffold("Sıkça Sorulan Sorular", {}) { FaqScreen(faq, m.padding(it)) } }),
+            Shot("11-afad-toplanma-alanlari", "AFAD Toplanma Alanları", "$site/sayfa/afad", { WebScaffold("AFAD Acil Toplanma Alanları", {}) { AssemblyAreasScreen(afad, m.padding(it)) } }),
+            Shot("12-iletisim", "İletişim", "$site/iletisim", { Tab(WebTab.CONTACT) { WebContactScreen(m.padding(it)) } }),
+            Shot("13-arama", "Arama", "$site/ (site içi arama)", { WebSearchScreen(news, ann, onBack = {}, onOpenRoute = {}) }),
         )
         val out = File("../docs/ekran-goruntuleri").also { it.mkdirs() }
         val index = StringBuilder(
             "# Ekran görüntüleri (başsız çizim)\n\n" +
                 "Bu PNG'ler Android emülatörü olmadan, Compose'un JVM'de Skia ile çizdiği 1080x2340 görüntülerdir (`scripts/ekranlari-uret.sh`). " +
                 "Yazı tipi cihazdakinden farklı olabilir; asıl amaç düzeni siteyle karşılaştırmaktır. Veri, gerçek sayfalardan kısaltılmış örnek HTML'den okunur " +
-                "(kişi/telefon sitede nasılsa öyle). Haber görselleri çevrimdışı çizimde yüklenmez.\n\n" +
+                "(kişi/telefon sitede nasılsa öyle). Haber görselleri çevrimdışı çizimde yüklenemediği için çizilmiş yer tutucu görünür (cihazda site görseli yüklenir).\n\n" +
                 "| Görüntü | Ekran | Karşılık gelen kestel.bel.tr sayfası |\n|---|---|---|\n",
         )
         for (s in shots) {
@@ -107,4 +123,3 @@ class ScreenshotsTest {
     }
 }
 
-private fun androidx.compose.ui.Modifier.padding0(p: androidx.compose.foundation.layout.PaddingValues) = this.padding(p)

@@ -657,9 +657,9 @@
 
     <!-- Website-derived app (K-180…K-186) -->
     <string name="web_nav_home">Ana Sayfa</string>
-    <string name="web_nav_news">Haber &amp; Duyuru</string>
+    <string name="web_nav_news">Haberler</string>
     <string name="web_nav_services">Hizmetler</string>
-    <string name="web_nav_municipality">Belediyemiz</string>
+    <string name="web_nav_municipality">Belediye</string>
     <string name="web_nav_contact">İletişim</string>
     <string name="web_home_title">KESTELİM</string>
     <string name="web_home_subtitle">Kestel Belediyesi web sitesindeki bilgilerle</string>
@@ -724,4 +724,17 @@
     <string name="web_mukhtar_hood">Mahalle: %1$s</string>
     <string name="web_faq_hint">Bir soruya dokunarak cevabını açın.</string>
     <string name="web_cd_call">%1$s numarasını ara</string>
+    <string name="web_search">Ara</string>
+    <string name="web_search_hint">Haber, duyuru veya hizmet ara</string>
+    <string name="web_search_none">Sonuç bulunamadı.</string>
+    <string name="web_cd_menu">Menüyü aç</string>
+    <string name="web_cd_search">Ara</string>
+    <string name="web_read_more">Devamını Oku</string>
+    <string name="web_see_all">Tümünü gör</string>
+    <string name="web_hero_title">Kestel’e hoş geldiniz</string>
+    <string name="web_hero_subtitle">Haberler, duyurular ve belediye hizmetleri</string>
+    <string name="web_home_announcements">Duyurular</string>
+    <string name="web_item_afad_short">AFAD Toplanma Alanları</string>
+    <string name="web_item_faq_short">Sık Sorulan Sorular</string>
+    <string name="web_item_guard_short">Nöbetçi Zabıta</string>
 </resources>

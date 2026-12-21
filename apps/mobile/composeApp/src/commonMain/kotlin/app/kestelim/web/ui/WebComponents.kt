@@ -61,7 +61,10 @@ fun <T> WebContent(
     val state: ContentState<T> by viewModel.state.collectAsStateWithLifecycle()
     val content = state.content
     when {
-        content == null && state.isLoading -> LoadingState(modifier)
+        content == null && state.isLoading -> Column(
+            modifier.padding(Spacing.l),
+            verticalArrangement = Arrangement.spacedBy(Spacing.m),
+        ) { repeat(4) { SkeletonCard() } }
         content == null -> ErrorState(
             message = state.error?.let { apiErrorMessage(it) }.orEmpty(),
             onRetry = viewModel::refresh,

@@ -667,4 +667,17 @@
     <string name="web_mukhtar_hood">Neighbourhood: %1$s</string>
     <string name="web_faq_hint">Tap a question to open its answer.</string>
     <string name="web_cd_call">Call %1$s</string>
+    <string name="web_search">Search</string>
+    <string name="web_search_hint">Search news, announcements or services</string>
+    <string name="web_search_none">No results.</string>
+    <string name="web_cd_menu">Open menu</string>
+    <string name="web_cd_search">Search</string>
+    <string name="web_read_more">Read more</string>
+    <string name="web_see_all">See all</string>
+    <string name="web_hero_title">Welcome to Kestel</string>
+    <string name="web_hero_subtitle">News, announcements and municipal services</string>
+    <string name="web_home_announcements">Announcements</string>
+    <string name="web_item_afad_short">AFAD assembly areas</string>
+    <string name="web_item_faq_short">FAQ</string>
+    <string name="web_item_guard_short">Police on duty</string>
 </resources>
