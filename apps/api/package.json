@@ -21,6 +21,7 @@
     "openapi:export": "node dist/scripts/export-openapi.js",
     "staff:create": "node dist/scripts/create-staff.js",
     "pharmacy:ingest": "node dist/scripts/ingest-pharmacies.js",
+    "kestel-site:sync": "node dist/scripts/sync-kestel-site.js",
     "complaints:sweep": "node dist/scripts/complaints-sweep.js"
   },
   "dependencies": {
