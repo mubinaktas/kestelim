@@ -10,7 +10,7 @@
 :root {
   color-scheme: light;
 
-  --kt-primary: #2e6b3f;
+  --kt-primary: #00703a;
   --kt-on-primary: #ffffff;
   --kt-primary-container: #b4f1bc;
   --kt-on-primary-container: #00210b;
@@ -50,8 +50,8 @@
   --kt-on-neutral-container: #414941;
 
   /* Brand panel keeps dark colours in both themes: its text is always white. */
-  --kt-hero-top: #2f6a8f;
-  --kt-hero-bottom: #2e6b3f;
+  --kt-hero-top: #006e37;
+  --kt-hero-bottom: #004d27;
   --kt-on-hero: #ffffff;
 }
 

@@ -48,6 +48,7 @@ import app.kestelim.feature.complaint.MyComplaintsViewModel
 import app.kestelim.feature.complaint.ComplaintFormViewModel
 import app.kestelim.feature.complaint.ComplaintsHomeScreen
 import app.kestelim.feature.complaint.ComplaintsHomeViewModel
+import app.kestelim.feature.directory.MunicipalityDirectoryScreen
 import app.kestelim.feature.emergency.EmergencyContactsScreen
 import app.kestelim.feature.emergency.EmergencyContactsViewModel
 import app.kestelim.feature.market.MarketScreen
@@ -93,6 +94,7 @@ private val ServiceEntry.route: String
         ServiceEntry.ANNOUNCEMENTS -> "announcements"
         ServiceEntry.CONTACTS -> "contacts"
         ServiceEntry.NEIGHBORHOODS -> "neighborhoods"
+        ServiceEntry.DIRECTORY -> "directory"
     }
 
 private const val ANNOUNCEMENT_ID = "id"
@@ -223,6 +225,9 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                     onBack = { navController.popBackStack() },
                 )
             }
+            composable(ServiceEntry.DIRECTORY.route) {
+                MunicipalityDirectoryScreen(onBack = { navController.popBackStack() })
+            }
             composable(ServiceEntry.NEIGHBORHOODS.route) {
                 NeighborhoodsScreen(
                     viewModel = viewModel { NeighborhoodsViewModel(container.localInfoRepository, container.clock) },
@@ -290,6 +295,8 @@ private fun NavHostController.openQuickAction(action: QuickAction) {
         QuickAction.MARKET -> ServiceEntry.MARKETS
         QuickAction.EMERGENCY -> ServiceEntry.CONTACTS
         QuickAction.ANNOUNCEMENTS -> ServiceEntry.ANNOUNCEMENTS
+        QuickAction.NEIGHBORHOODS -> ServiceEntry.NEIGHBORHOODS
+        QuickAction.DIRECTORY -> ServiceEntry.DIRECTORY
         else -> null
     }
     when {

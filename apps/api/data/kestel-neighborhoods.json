@@ -1,0 +1,177 @@
+[
+  {
+    "name": "Ağlaşan Mahallesi",
+    "muhtarName": "Bünyamin ÖZBEY",
+    "muhtarPhone": "05423450344"
+  },
+  {
+    "name": "Ahmet Vefik Paşa Mahallesi",
+    "muhtarName": "Tuncay ÖZEL",
+    "muhtarPhone": "05336510384"
+  },
+  {
+    "name": "Aksu Mahallesi",
+    "muhtarName": "Kamil KOPARAN",
+    "muhtarPhone": "05353518541"
+  },
+  {
+    "name": "Alaçam Mahallesi",
+    "muhtarName": "Necati GÜLEÇ",
+    "muhtarPhone": "05322972221"
+  },
+  {
+    "name": "Babasultan Mahallesi",
+    "muhtarName": "Yener SAYIN",
+    "muhtarPhone": "05353682614"
+  },
+  {
+    "name": "Barakfakih Mahallesi",
+    "muhtarName": "Ahmet AKBULUT",
+    "muhtarPhone": "05333884652"
+  },
+  {
+    "name": "Burhaniye Mahallesi",
+    "muhtarName": "Necdet DİLER",
+    "muhtarPhone": "05324715173"
+  },
+  {
+    "name": "Çataltepe Mahallesi",
+    "muhtarName": "Mehmet ARSLAN",
+    "muhtarPhone": "05326833543"
+  },
+  {
+    "name": "Derekızık Mahallesi",
+    "muhtarName": "Burcu BAYYİĞİT",
+    "muhtarPhone": "05375091119"
+  },
+  {
+    "name": "Dudaklı Mahallesi",
+    "muhtarName": "Caner ASLAN",
+    "muhtarPhone": "05433597896"
+  },
+  {
+    "name": "Erdoğan Mahallesi",
+    "muhtarName": "Bülent İMREN",
+    "muhtarPhone": "05324821286"
+  },
+  {
+    "name": "Esentepe Mahallesi",
+    "muhtarName": "Ersin PEKER",
+    "muhtarPhone": "05353652760"
+  },
+  {
+    "name": "Gölbaşı Mahallesi",
+    "muhtarName": "Ahmet ATAÇ",
+    "muhtarPhone": "05359381635"
+  },
+  {
+    "name": "Gölcük Mahallesi",
+    "muhtarName": "Hüseyin ÇAĞLAYAN",
+    "muhtarPhone": "05342168692"
+  },
+  {
+    "name": "Gözede Mahallesi",
+    "muhtarName": "Halit KARATAŞ",
+    "muhtarPhone": "05325068985"
+  },
+  {
+    "name": "Kale Mahallesi",
+    "muhtarName": "Ozan KARATAŞ",
+    "muhtarPhone": "05442339316"
+  },
+  {
+    "name": "Kayacık Mahallesi",
+    "muhtarName": "Kemal ARI",
+    "muhtarPhone": "05352403744"
+  },
+  {
+    "name": "Kazancı Mahallesi",
+    "muhtarName": "Burhan TURAN",
+    "muhtarPhone": "05322558890"
+  },
+  {
+    "name": "Kozluören Mahallesi",
+    "muhtarName": "Mehmet ÇALIŞKAN",
+    "muhtarPhone": "05332829146"
+  },
+  {
+    "name": "Lütfiye Mahallesi",
+    "muhtarName": "Mehmet ALTIN",
+    "muhtarPhone": "05372573687"
+  },
+  {
+    "name": "Narlıdere Mahallesi",
+    "muhtarName": "Mehmet KAYNAK",
+    "muhtarPhone": "05354979506"
+  },
+  {
+    "name": "Nüzhetiye Mahallesi",
+    "muhtarName": "Alibey ÇİLDEM",
+    "muhtarPhone": "05323575615"
+  },
+  {
+    "name": "Orhaniye Mahallesi",
+    "muhtarName": "Osman YILDIZ",
+    "muhtarPhone": "05332970416"
+  },
+  {
+    "name": "Osmaniye Mahallesi",
+    "muhtarName": "İlyas YILMAZ",
+    "muhtarPhone": "05327866520"
+  },
+  {
+    "name": "Saitabat Mahallesi",
+    "muhtarName": "Ersin ERASLAN",
+    "muhtarPhone": "05322866096"
+  },
+  {
+    "name": "Sayfiye Mahallesi",
+    "muhtarName": "Mehmet GÜREŞÇİ",
+    "muhtarPhone": "05454347224"
+  },
+  {
+    "name": "Serme Mahallesi",
+    "muhtarName": "Ramazan KAYA",
+    "muhtarPhone": "05495010715"
+  },
+  {
+    "name": "Seymen Mahallesi",
+    "muhtarName": "Nazım TÜSÜS",
+    "muhtarPhone": "05309345917"
+  },
+  {
+    "name": "Soğuksu Mahallesi",
+    "muhtarName": "Hasan SOYDAN",
+    "muhtarPhone": "05334509411"
+  },
+  {
+    "name": "Şevketiye Mahallesi",
+    "muhtarName": "Süleyman KONEZ",
+    "muhtarPhone": "05367395483"
+  },
+  {
+    "name": "Turanköy Mahallesi",
+    "muhtarName": "Zahid ERKAN",
+    "muhtarPhone": "05323255416"
+  },
+  {
+    "name": "Ümitalan Mahallesi",
+    "muhtarName": "Şerafettin FINDIK",
+    "muhtarPhone": "05354999470"
+  },
+  {
+    "name": "Vani Mehmet Mahallesi",
+    "muhtarName": "Nuray SOYLU",
+    "muhtarPhone": "05055530131"
+  },
+  {
+    "name": "Yağmurlu Mahallesi",
+    "muhtarName": "Kenan DEMİR",
+    "muhtarPhone": "05323015181"
+  },
+  {
+    "name": "Yeni Mahallesi",
+    "muhtarName": "Zekeriya KILIÇ",
+    "muhtarPhone": "05336309234"
+  }
+]

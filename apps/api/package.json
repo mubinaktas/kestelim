@@ -20,6 +20,8 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "openapi:export": "node dist/scripts/export-openapi.js",
     "staff:create": "node dist/scripts/create-staff.js",
+    "seed:kestel": "node dist/scripts/seed-kestel.js",
+    "seed:announcements": "node dist/scripts/seed-announcements.js",
     "pharmacy:ingest": "node dist/scripts/ingest-pharmacies.js",
     "complaints:sweep": "node dist/scripts/complaints-sweep.js"
   },

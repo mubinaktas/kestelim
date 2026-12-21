@@ -1,13 +1,11 @@
-import { BrandMark, HillsBackdrop } from '@/components/BrandMark';
-import { Banner } from '@/components/ui/Banner';
-import { Button } from '@/components/ui/Button';
+import Image from 'next/image';
+import { HillsBackdrop } from '@/components/BrandMark';
+import { LoginForm } from '@/components/LoginForm';
 import { Icon } from '@/components/ui/Icon';
-import { TextField } from '@/components/ui/TextField';
 import { tr } from '@/messages/tr';
 
 /**
- * Staff login. Authentication (email + strong password + mandatory TOTP 2FA, CLAUDE.md §8.2)
- * is implemented in Faz 1 — until then the form is shown but disabled, with an honest notice.
+ * Staff login: e-mail + password, then mandatory TOTP 2FA (CLAUDE.md §8.2); see LoginForm.
  */
 export default function LoginPage() {
   const t = tr.login;
@@ -19,7 +17,7 @@ export default function LoginPage() {
         <HillsBackdrop className="absolute inset-x-0 bottom-0 -z-10 h-40 w-full text-on-hero lg:h-72" />
 
         <div className="flex items-center gap-3">
-          <BrandMark className="size-11" />
+          <Image src="/kestel-logo.png" alt={tr.logoAlt} width={64} height={64} priority className="size-16 rounded-full bg-white" />
           <div className="leading-tight">
             <p className="text-lg font-bold tracking-wide">{tr.brandName}</p>
             <p className="text-sm text-on-hero/85">{tr.brandSubtitle}</p>
@@ -58,54 +56,13 @@ export default function LoginPage() {
             <p className="mt-2 text-base text-on-surface-variant">{t.subtitle}</p>
           </header>
 
-          <div className="mt-6">
-            <Banner id="login-status" tone="info" title={t.notReadyTitle}>
-              {t.notReady}
-            </Banner>
-          </div>
-
-          <form className="mt-6 rounded-lg border border-outline-variant bg-surface-lowest p-6 shadow-sm sm:p-8" aria-describedby="login-status">
-            <fieldset disabled className="flex flex-col gap-5">
-              <TextField
-                id="email"
-                label={t.email}
-                type="email"
-                name="email"
-                autoComplete="username"
-                placeholder={t.emailPlaceholder}
-                required
-              />
-              <TextField
-                id="password"
-                label={t.password}
-                type="password"
-                name="password"
-                autoComplete="current-password"
-                required
-              />
-              <TextField
-                id="totp"
-                label={t.totp}
-                hint={t.totpHint}
-                name="totp"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="\d{6}"
-                maxLength={6}
-                className="tracking-[0.4em]"
-                required
-              />
-              <Button type="submit" fullWidth className="mt-1">
-                <Icon name="lock" className="size-5" />
-                {t.submit}
-              </Button>
-            </fieldset>
-          </form>
+          <LoginForm />
 
           <p className="mt-6 text-sm text-on-surface-variant">{t.help}</p>
           <p className="mt-4 border-t border-outline-variant pt-4 text-xs leading-relaxed text-on-surface-variant">
             {tr.independentNotice}
           </p>
+          <p className="mt-2 text-xs leading-relaxed text-on-surface-variant">{tr.logoDemoNotice}</p>
         </div>
       </main>
     </div>

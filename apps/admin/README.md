@@ -1,7 +1,9 @@
 # KESTELİM Yönetim Paneli (Next.js)
 
-Belediye personeli için randevu, şikayet ve içerik yönetimi (CLAUDE.md §8). Şu an yalnızca giriş ekranı var;
-giriş (e-posta + parola + zorunlu TOTP 2FA) ve panel ekranları Faz 1'de gelir.
+Belediye personeli için randevu, şikayet ve içerik yönetimi (CLAUDE.md §8). Şu an giriş (e-posta + parola + zorunlu TOTP 2FA,
+ilk girişte kurulum + kurtarma kodları) ve karşılama sayfası (`/panel`) var; diğer panel ekranları Faz 1'de gelir.
+API adresi `NEXT_PUBLIC_API_URL` (varsayılan `http://localhost:3000`). Jetonlar şimdilik `sessionStorage`'da;
+üretimden önce httpOnly çerezlere taşınacak (`TODO(GÜVENLİK)`).
 
 ```bash
 npm run dev -w apps/admin        # http://localhost:3001

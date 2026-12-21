@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
@@ -31,6 +32,8 @@ import androidx.compose.ui.semantics.semantics
 import app.kestelim.resources.Res
 import app.kestelim.resources.announcements_title
 import app.kestelim.resources.contacts_title
+import app.kestelim.resources.directory_title
+import app.kestelim.resources.service_directory_desc
 import app.kestelim.resources.market_title
 import app.kestelim.resources.neighborhoods_title
 import app.kestelim.resources.service_announcements_desc
@@ -53,6 +56,7 @@ enum class ServiceEntry(val title: StringResource, val description: StringResour
     ANNOUNCEMENTS(Res.string.announcements_title, Res.string.service_announcements_desc, Icons.Filled.Notifications),
     CONTACTS(Res.string.contacts_title, Res.string.service_contacts_desc, Icons.Filled.Phone),
     NEIGHBORHOODS(Res.string.neighborhoods_title, Res.string.service_neighborhoods_desc, Icons.Filled.Person),
+    DIRECTORY(Res.string.directory_title, Res.string.service_directory_desc, Icons.Filled.Info),
 }
 
 @Composable
