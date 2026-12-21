@@ -6,6 +6,9 @@ export const tr = {
   appDescription: 'Belediye personeli için randevu, şikayet ve içerik yönetimi',
   independentNotice:
     'KESTELİM bağımsız bir hemşehri uygulamasıdır; belediye ile sözleşme yapılana kadar resmî uygulama değildir.',
+  logoAlt: 'Kestel Belediyesi amblemi (demo)',
+  logoDemoNotice:
+    'Belediye amblemi, yazılı izin alınana kadar yalnızca demo ve pilot gösterim içindir; yayında kullanılmaz.',
   brandPanel: {
     headline: 'Vatandaş talepleri tek ekranda',
     lead: 'Kestel’de randevu, şikayet ve yerel duyuruları birim personeli için tek yerden yönetin.',

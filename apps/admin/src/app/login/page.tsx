@@ -1,4 +1,5 @@
-import { BrandMark, HillsBackdrop } from '@/components/BrandMark';
+import Image from 'next/image';
+import { HillsBackdrop } from '@/components/BrandMark';
 import { LoginForm } from '@/components/LoginForm';
 import { Icon } from '@/components/ui/Icon';
 import { tr } from '@/messages/tr';
@@ -16,7 +17,7 @@ export default function LoginPage() {
         <HillsBackdrop className="absolute inset-x-0 bottom-0 -z-10 h-40 w-full text-on-hero lg:h-72" />
 
         <div className="flex items-center gap-3">
-          <BrandMark className="size-11" />
+          <Image src="/kestel-logo.png" alt={tr.logoAlt} width={64} height={64} priority className="size-16 rounded-full bg-white" />
           <div className="leading-tight">
             <p className="text-lg font-bold tracking-wide">{tr.brandName}</p>
             <p className="text-sm text-on-hero/85">{tr.brandSubtitle}</p>
@@ -61,6 +62,7 @@ export default function LoginPage() {
           <p className="mt-4 border-t border-outline-variant pt-4 text-xs leading-relaxed text-on-surface-variant">
             {tr.independentNotice}
           </p>
+          <p className="mt-2 text-xs leading-relaxed text-on-surface-variant">{tr.logoDemoNotice}</p>
         </div>
       </main>
     </div>
