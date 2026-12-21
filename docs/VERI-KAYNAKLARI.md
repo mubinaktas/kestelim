@@ -155,6 +155,22 @@ resmî değildir ve kaynağı belirsizdir. Bu sitelerden veri alınmaz.
 | 17 | Botanik Park | Yeni Mahalle | 40.188214 | 29.214469 | — |
 | 18 | Yeni Mahalle Park Alanı | Yeni Mahalle | 40.191660 | 29.205293 | — |
 
+## 8. Kestel Belediyesi sitesinden otomatik okuma (2026-12-21)
+Proje sahibi kararıyla www.kestel.bel.tr, mahalle/muhtar, kurum telefonları ve duyurular için resmî kaynak
+olarak okunur (nöbetçi eczane **değil**: o kaynak §1.1, çünkü sayfa `eczaneler.gen.tr` afişine yönlendirir).
+- **Kontrol:** `robots.txt` her şeye izin veriyor (`User-agent: *`, `Allow: /`; gecikme/sitemap yok). Sitede
+  kullanım şartları veya telif sayfası bulunamadı (yalnızca `/sayfa/kvkk`); yazılı izin alınmadı (proje sahibi
+  kararı). Şartlar sonradan değişirse çekim durdurulur.
+- **Okunan sayfalar:** `/muhtarliklar` (kart: muhtar, mahalle, telefon), `/sayfa/telefon-rehberi` (tablo),
+  `/duyurular` (kart: başlık, bağlantı, tarih). Sunucuda üretilen düz HTML; RSS/JSON ucu yok.
+- **Kurallar:** günde en fazla birkaç istek, tanımlayıcı User-Agent, yalnızca başlık/kısa olgular (makale
+  metni kopyalanmaz, kaynak bağlantısı verilir), bozuk sayfada eski veri korunur ve alarm üretilir.
+- **Kod:** `apps/api/src/kestel-site/kestel-site.parsers.ts` (doğrulamalı ayrıştırıcılar; testte gerçek veri
+  yerine `[ÖRNEK]` işaretli, yapısı gerçek sayfayla aynı fixture). Henüz veritabanına yazan/zamanlanan iş yok.
+- `TODO(VERİ)`: Muhtar telefonları kişisel cep numarası olabilir; yayımlamadan önce KVKK değerlendirmesi.
+
+---
+
 ## Kaynak ekleme şablonu
 ```
 ### <Alan>
