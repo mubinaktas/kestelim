@@ -56,16 +56,20 @@ Başlıklar `SemiBold`. Font: sistem fontu (Android Roboto, iOS San Francisco). 
 
 | Bileşen | Ne için | Erişilebilirlik notu |
 |---|---|---|
-| `PrimaryButton` / `SecondaryButton` | Ekranın ana / ikincil eylemi | 56dp, ikon dekoratif, etiket satır kırar |
+| `PrimaryButton` / `SecondaryButton` | Ekranın ana / ikincil eylemi | 56dp, ikon dekoratif, etiket satır kırar; `PrimaryButton(loading = true)` çift gönderimi engeller, halka "Yükleniyor" okunur |
 | `StatusBadge` | Randevu/şikayet durumu, "Dolu" | İkon + metin, tek öğe olarak okunur |
 | `InfoBanner` | Eski veri uyarısı, pazar iptali, kesinti | Başlık + açıklama birlikte okunur, isteğe bağlı eylem düğmesi |
 | `EmergencyCallout` | "Acil durumda 112" kutusu (şikayet formu, hizmetler) | Başlık işaretli; düğme arama ekranını 112 yazılı açar (aramayı kullanıcı başlatır) |
-| `ErrorState` | Hata ekranı | "Tekrar dene" + isteğe bağlı "Telefonla ulaşın" |
+| `ErrorState` | Hata ekranı | "Tekrar dene" + isteğe bağlı "Telefonla ulaşın"; `fullScreen = true` kaydırılır (%200 yazıda kesilmez), başka listenin içindeyse kapalı kalır |
+| `OfflineSavedBanner` | Telefondaki kayıtlı kopya gösterilirken "İnternet bağlantısı yok" | Tüm liste ekranlarında aynı metin ve ikon |
 | `SectionHeader` | Bölüm başlığı | `heading()`: ekran okuyucuda başlıklar arası atlama |
 | `ComingSoonScreen` | Henüz gelmeyen sekmeler | Üstüne gerçek içerik (ör. 112 kutusu) eklenebilir |
 
 Kurallar:
 - Ekranlarda ham `dp` ve renk yerine `Spacing`, `Sizes`, `MaterialTheme.colorScheme` ve `KestelimTheme.statusColors` kullanılır.
+- Sekme ve ekran kenar boşluğu `Spacing.l` (16dp); kartlar arası `Spacing.m`.
+- Seçili/durum bilgisi yalnızca renkle verilmez: ikon (ör. seçili çip tiki) veya yazı (ör. "Seçilen puan: 3 / 5") eşlik eder.
+- Büyük yazıda (>%130) hızlı eylem ızgarası 3 yerine 2 sütun olur.
 - Kullanıcıya görünen her metin `composeResources/values/strings.xml`'de (CLAUDE.md §0.7).
 - Dekoratif ikonlarda `contentDescription = null`; tek başına anlam taşıyan ikonda (ör. yalnız ikonlu düğme) Türkçe açıklama zorunlu.
 

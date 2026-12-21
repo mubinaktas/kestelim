@@ -36,7 +36,7 @@ fun AppointmentsHomeScreen(
     mine: @Composable () -> Unit = {},
 ) {
     Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.xl),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
     ) {
         Text(

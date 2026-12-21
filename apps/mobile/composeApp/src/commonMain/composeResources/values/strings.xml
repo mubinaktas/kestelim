@@ -312,6 +312,7 @@
     <string name="cdetail_send">Gönder</string>
     <string name="cdetail_rate_title">Çözümden memnun kaldınız mı?</string>
     <string name="cdetail_star_cd">%1$d yıldız</string>
+    <string name="cdetail_score_chosen">Seçilen puan: %1$d / %2$d</string>
     <string name="cdetail_rate_note">Yorumunuz (isteğe bağlı)</string>
     <string name="cdetail_rate_send">Puanı gönder</string>
     <string name="cdetail_reopen_title">Sorun çözülmedi mi?</string>

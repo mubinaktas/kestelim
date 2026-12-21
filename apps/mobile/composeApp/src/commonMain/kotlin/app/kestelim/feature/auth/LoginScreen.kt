@@ -6,15 +6,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,7 +26,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -40,7 +36,6 @@ import app.kestelim.core.PhoneNumbers
 import app.kestelim.data.auth.AuthError
 import app.kestelim.resources.Res
 import app.kestelim.resources.cd_back
-import app.kestelim.resources.cd_loading
 import app.kestelim.resources.error_account_disabled
 import app.kestelim.resources.error_network
 import app.kestelim.resources.error_otp_expired
@@ -60,7 +55,11 @@ import app.kestelim.resources.login_resend
 import app.kestelim.resources.login_send_code
 import app.kestelim.resources.login_title
 import app.kestelim.resources.login_verify
+import app.kestelim.ui.components.InfoBanner
 import app.kestelim.ui.components.KestelLogo
+import app.kestelim.ui.components.PrimaryButton
+import app.kestelim.ui.components.StatusTone
+import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import androidx.compose.ui.Alignment
 import org.jetbrains.compose.resources.StringResource
@@ -116,11 +115,11 @@ fun LoginScreen(
             }
 
             state.error?.let { error ->
-                Text(
-                    text = stringResource(error.message()),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyLarge,
-                    // Screen readers (TalkBack / VoiceOver) announce errors as soon as they appear (CLAUDE.md §9).
+                // Icon + text, not red text alone (colour-blind users). Screen readers (TalkBack /
+                // VoiceOver) announce errors as soon as they appear (CLAUDE.md §9).
+                InfoBanner(
+                    title = stringResource(error.message()),
+                    tone = StatusTone.ERROR,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
@@ -147,6 +146,7 @@ private fun PhoneStep(state: LoginUiState, onPhoneChange: (String) -> Unit, onSu
         enabled = state.canSubmitPhone,
         loading = state.isLoading,
         onClick = onSubmit,
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 
@@ -176,35 +176,13 @@ private fun CodeStep(
         enabled = state.canSubmitCode,
         loading = state.isLoading,
         onClick = onSubmit,
+        modifier = Modifier.fillMaxWidth(),
     )
-    TextButton(onClick = onResend, enabled = !state.isLoading, modifier = Modifier.heightIn(min = 48.dp)) {
+    TextButton(onClick = onResend, enabled = !state.isLoading, modifier = Modifier.heightIn(min = Sizes.minTouchTarget)) {
         Text(stringResource(Res.string.login_resend))
     }
-    TextButton(onClick = onChangeNumber, enabled = !state.isLoading, modifier = Modifier.heightIn(min = 48.dp)) {
+    TextButton(onClick = onChangeNumber, enabled = !state.isLoading, modifier = Modifier.heightIn(min = Sizes.minTouchTarget)) {
         Text(stringResource(Res.string.login_change_number))
-    }
-}
-
-@Composable
-private fun PrimaryButton(text: String, enabled: Boolean, loading: Boolean, onClick: () -> Unit) {
-    val loadingDescription = stringResource(Res.string.cd_loading)
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp),
-    ) {
-        if (loading) {
-            CircularProgressIndicator(
-                strokeWidth = 2.dp,
-                modifier = Modifier
-                    .size(24.dp)
-                    .semantics { contentDescription = loadingDescription },
-            )
-        } else {
-            Text(text, style = MaterialTheme.typography.titleMedium)
-        }
     }
 }
 

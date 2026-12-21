@@ -7,17 +7,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -32,6 +35,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.core.ExternalLinks
 import app.kestelim.data.complaint.CategoryDto
@@ -97,7 +101,7 @@ fun ComplaintsHomeScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.xl),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
     ) {
         Text(
@@ -138,7 +142,7 @@ private fun PendingRow(item: PendingComplaint, onDiscard: () -> Unit) {
                 StatusBadge(stringResource(Res.string.complaint_pending_rejected), StatusTone.ERROR)
             }
             Text(item.body.title, style = MaterialTheme.typography.titleMedium)
-            Text(item.body.description, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
+            Text(item.body.description, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
             TextButton(onClick = onDiscard, modifier = Modifier.heightIn(min = Sizes.minTouchTarget)) {
                 Text(stringResource(Res.string.complaint_discard))
             }
@@ -204,6 +208,12 @@ private fun Form(state: ComplaintFormUiState, viewModel: ComplaintFormViewModel,
                 selected = state.kind == kind,
                 onClick = { viewModel.setKind(kind) },
                 label = { Text(label) },
+                // A tick as well as the filled colour: the chosen kind is not shown by colour alone.
+                leadingIcon = if (state.kind == kind) {
+                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(Sizes.iconSmall)) }
+                } else {
+                    null
+                },
                 modifier = Modifier.heightIn(min = Sizes.minTouchTarget),
             )
         }

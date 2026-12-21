@@ -34,4 +34,7 @@ object Sizes {
     /** Home hero and quick-action tile minimum heights. */
     val heroMinHeight = 220.dp
     val tileMinHeight = 96.dp
+
+    /** Appointment QR code: large enough for a desk scanner. */
+    val qrCode = 220.dp
 }

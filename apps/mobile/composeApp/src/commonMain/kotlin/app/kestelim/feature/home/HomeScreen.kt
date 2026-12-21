@@ -64,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -242,7 +243,7 @@ private fun HeroGallery() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 220.dp)
+            .heightIn(min = Sizes.heroMinHeight)
             .background(Brush.verticalGradient(listOf(HeroTop, HeroBottom))),
         contentAlignment = Alignment.BottomStart,
     ) {
@@ -278,15 +279,24 @@ private fun TodayCard(titleRes: StringResource, onClick: () -> Unit, content: @C
     }
 }
 
+/**
+ * Three tiles per row; two when the user enlarged the system font, so labels such as
+ * "Duyurular" wrap at word edges instead of breaking inside a word (CLAUDE.md §9, 200% text).
+ */
+internal fun quickActionColumns(fontScale: Float): Int = if (fontScale > LARGE_FONT_SCALE) 2 else 3
+
+private const val LARGE_FONT_SCALE = 1.3f
+
 @Composable
 private fun QuickActionGrid(onQuickAction: (QuickAction) -> Unit) {
+    val columns = quickActionColumns(LocalDensity.current.fontScale)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        QuickAction.entries.chunked(3).forEach { row ->
+        QuickAction.entries.chunked(columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 row.forEach { action ->
                     QuickActionTile(action, onClick = { onQuickAction(action) }, modifier = Modifier.weight(1f))
                 }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -296,7 +306,7 @@ private fun QuickActionGrid(onQuickAction: (QuickAction) -> Unit) {
 private fun QuickActionTile(action: QuickAction, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 96.dp),
+        modifier = modifier.heightIn(min = Sizes.tileMinHeight),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
         Column(

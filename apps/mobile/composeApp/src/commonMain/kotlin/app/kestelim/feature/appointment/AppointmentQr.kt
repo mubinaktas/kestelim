@@ -14,10 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import app.kestelim.resources.Res
 import app.kestelim.resources.appt_qr_cd
 import app.kestelim.resources.appt_qr_hint
+import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import org.jetbrains.compose.resources.stringResource
@@ -37,11 +37,9 @@ fun AppointmentQr(payload: String, modifier: Modifier = Modifier) {
             Image(
                 painter = rememberQrCodePainter(payload),
                 contentDescription = stringResource(Res.string.appt_qr_cd),
-                modifier = Modifier.size(QR_SIZE),
+                modifier = Modifier.size(Sizes.qrCode),
             )
         }
         Text(stringResource(Res.string.appt_qr_hint), style = MaterialTheme.typography.bodyMedium)
     }
 }
-
-private val QR_SIZE = 220.dp
