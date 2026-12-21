@@ -18,6 +18,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -75,6 +78,9 @@ import app.kestelim.resources.home_today_market
 import app.kestelim.resources.home_today_pharmacy
 import app.kestelim.resources.home_today_title
 import app.kestelim.resources.qa_announcements
+import app.kestelim.resources.qa_directory
+import app.kestelim.resources.qa_neighborhoods
+import app.kestelim.resources.qa_services
 import app.kestelim.resources.qa_appointment
 import app.kestelim.resources.qa_complaint
 import app.kestelim.resources.qa_emergency
@@ -96,6 +102,9 @@ enum class QuickAction(val label: StringResource, val icon: ImageVector) {
     MARKET(Res.string.qa_market, Icons.Filled.ShoppingCart),
     EMERGENCY(Res.string.qa_emergency, Icons.Filled.Phone),
     ANNOUNCEMENTS(Res.string.qa_announcements, Icons.AutoMirrored.Filled.List),
+    NEIGHBORHOODS(Res.string.qa_neighborhoods, Icons.Filled.Person),
+    DIRECTORY(Res.string.qa_directory, Icons.Filled.Info),
+    SERVICES(Res.string.qa_services, Icons.Filled.Menu),
 }
 
 /**

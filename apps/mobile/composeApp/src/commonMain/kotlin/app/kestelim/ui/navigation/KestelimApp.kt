@@ -295,6 +295,8 @@ private fun NavHostController.openQuickAction(action: QuickAction) {
         QuickAction.MARKET -> ServiceEntry.MARKETS
         QuickAction.EMERGENCY -> ServiceEntry.CONTACTS
         QuickAction.ANNOUNCEMENTS -> ServiceEntry.ANNOUNCEMENTS
+        QuickAction.NEIGHBORHOODS -> ServiceEntry.NEIGHBORHOODS
+        QuickAction.DIRECTORY -> ServiceEntry.DIRECTORY
         else -> null
     }
     when {

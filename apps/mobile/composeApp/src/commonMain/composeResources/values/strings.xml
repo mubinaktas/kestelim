@@ -6,6 +6,9 @@
     <string name="nav_home">Ana Sayfa</string>
     <string name="nav_appointments">Randevu</string>
     <string name="nav_complaints">Şikayet</string>
+    <string name="qa_neighborhoods">Muhtarlık</string>
+    <string name="qa_directory">Belediye</string>
+    <string name="qa_services">Tüm hizmetler</string>
     <string name="nav_services">Hizmetler</string>
     <string name="nav_profile">Profil</string>
 

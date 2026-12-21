@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { BrandMark } from '@/components/BrandMark';
+import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { api, type StaffMe } from '@/lib/api';
 import { clearTokens, loadTokens } from '@/lib/session';
@@ -42,18 +42,22 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
   const nav = [
     { href: '/panel', label: t.navHome },
     { href: '/panel/complaints', label: t.navComplaints },
+    { href: '/panel/units', label: t.navUnits },
+    { href: '/panel/neighborhoods', label: t.navNeighborhoods },
+    { href: '/panel/staff', label: t.navStaff },
+    { href: '/panel/audit', label: t.navAudit },
   ];
   return (
     <div className="min-h-screen md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="flex flex-col gap-6 border-b border-outline-variant bg-surface-low p-4 md:border-r md:border-b-0 md:p-6">
+      <aside className="flex flex-col gap-6 bg-gradient-to-b from-[var(--kt-hero-top)] to-[var(--kt-hero-bottom)] p-4 text-white md:p-6">
         <div className="flex items-center gap-3">
-          <BrandMark className="size-10" />
+          <Image src="/kestel-logo.png" alt={tr.logoAlt} width={44} height={44} className="rounded-full bg-white" />
           <div className="leading-tight">
             <p className="font-bold">{tr.brandName}</p>
-            <p className="text-sm text-on-surface-variant">{tr.brandSubtitle}</p>
+            <p className="text-sm text-white/85">{tr.brandSubtitle}</p>
           </div>
         </div>
-        <nav aria-label={t.navLabel} className="flex gap-2 md:flex-col">
+        <nav aria-label={t.navLabel} className="flex flex-wrap gap-2 md:flex-col">
           {nav.map((n) => {
             const active = n.href === '/panel' ? path === n.href : path.startsWith(n.href);
             return (
@@ -61,7 +65,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
                 key={n.href}
                 href={n.href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-12 items-center rounded-sm px-4 font-semibold ${active ? 'bg-primary text-on-primary' : 'text-on-surface hover:bg-surface-container'}`}
+                className={`flex min-h-12 items-center rounded-sm px-4 font-semibold ${active ? 'bg-white text-[var(--kt-hero-top)]' : 'text-white hover:bg-white/15'}`}
               >
                 {n.label}
               </Link>
@@ -70,8 +74,8 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
         </nav>
         <div className="mt-auto flex flex-col gap-2 text-sm">
           <p className="font-semibold">{me.fullName ?? me.email}</p>
-          <p className="text-on-surface-variant">{me.role}</p>
-          <Button variant="secondary" onClick={() => void logout()}>
+          <p className="text-white/85">{me.role}</p>
+          <Button variant="secondary" className="bg-white text-[var(--kt-hero-top)]" onClick={() => void logout()}>
             {t.logout}
           </Button>
         </div>
