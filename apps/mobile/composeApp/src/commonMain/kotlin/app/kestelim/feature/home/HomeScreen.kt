@@ -11,33 +11,55 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import app.kestelim.core.time.KestelTime
+import app.kestelim.feature.announcement.Announcement
 import app.kestelim.feature.market.MarketStatus
+import app.kestelim.resources.Res
 import app.kestelim.resources.cd_loading
 import app.kestelim.resources.home_details
+import app.kestelim.resources.home_hero_caption
+import app.kestelim.resources.home_hero_title
 import app.kestelim.resources.home_market_changed
+import app.kestelim.resources.home_news_title
+import app.kestelim.resources.home_quick_actions
 import app.kestelim.resources.home_section_unavailable
+import app.kestelim.resources.home_see_all
+import app.kestelim.resources.home_see_all_cd
+import app.kestelim.resources.home_today_market
+import app.kestelim.resources.home_today_pharmacy
+import app.kestelim.resources.home_today_title
 import app.kestelim.resources.market_hours
 import app.kestelim.resources.market_none_today
 import app.kestelim.resources.market_not_configured_title
@@ -48,45 +70,32 @@ import app.kestelim.resources.pharmacy_empty_short
 import app.kestelim.resources.pharmacy_on_duty_now
 import app.kestelim.resources.pharmacy_stale_title
 import app.kestelim.resources.pharmacy_starts_at
-import app.kestelim.ui.components.AboutCard
-import app.kestelim.ui.components.ErrorState
-import app.kestelim.ui.components.InfoBanner
-import app.kestelim.ui.components.OfflineSavedBanner
-import app.kestelim.ui.components.KestelLogo
-import app.kestelim.ui.components.StatusBadge
-import app.kestelim.ui.components.StatusTone
-import app.kestelim.ui.components.apiErrorMessage
-import app.kestelim.ui.components.relativeDateTime
-import kotlin.time.Instant
-import kotlinx.coroutines.delay
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import app.kestelim.resources.Res
-import app.kestelim.resources.home_hero_caption
-import app.kestelim.resources.home_hero_title
-import app.kestelim.resources.home_quick_actions
-import app.kestelim.resources.home_today_market
-import app.kestelim.resources.home_today_pharmacy
-import app.kestelim.resources.home_today_title
 import app.kestelim.resources.qa_announcements
 import app.kestelim.resources.qa_appointment
 import app.kestelim.resources.qa_complaint
 import app.kestelim.resources.qa_emergency
 import app.kestelim.resources.qa_market
 import app.kestelim.resources.qa_pharmacy
+import app.kestelim.ui.components.AboutCard
+import app.kestelim.ui.components.ActionGrid
+import app.kestelim.ui.components.ActionTile
+import app.kestelim.ui.components.ErrorState
+import app.kestelim.ui.components.InfoBanner
+import app.kestelim.ui.components.KestelLogo
+import app.kestelim.ui.components.OfflineSavedBanner
 import app.kestelim.ui.components.SectionHeader
+import app.kestelim.ui.components.StatusBadge
+import app.kestelim.ui.components.StatusTone
+import app.kestelim.ui.components.apiErrorMessage
+import app.kestelim.ui.components.dayLabel
+import app.kestelim.ui.components.relativeDateTime
 import app.kestelim.ui.theme.HeroBottom
 import app.kestelim.ui.theme.HeroTop
 import app.kestelim.ui.theme.OnHero
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
+import kotlin.time.Instant
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -123,7 +132,7 @@ fun HomeScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
     ) {
-        HeroGallery()
+        HeroGallery(state.now)
         Column(
             modifier = Modifier.padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.l),
@@ -137,8 +146,16 @@ fun HomeScreen(
                     onAction = { onOpenAnnouncement(a.id) },
                 )
             }
-            SectionHeader(stringResource(Res.string.home_today_title))
             val now = state.now
+            if (state.recent.isNotEmpty() && now != null) {
+                NewsCarousel(
+                    items = state.recent,
+                    now = now,
+                    onOpen = onOpenAnnouncement,
+                    onSeeAll = { onQuickAction(QuickAction.ANNOUNCEMENTS) },
+                )
+            }
+            SectionHeader(stringResource(Res.string.home_today_title))
             if (state.offlineSavedAt != null && now != null) {
                 OfflineSavedBanner(state.offlineSavedAt!!, now)
             }
@@ -234,20 +251,23 @@ private fun Muted(text: String) {
 }
 
 /**
- * Placeholder for the landscape gallery. Real photos come from `gallery_photos` with a named
- * photographer and licence (CLAUDE.md §7); 3–4 licensed fallback images will be bundled later.
+ * Gradient header with the date. Real landscape photos come from `gallery_photos` with a named
+ * photographer and licence (CLAUDE.md §7); until the media CDN exists the header stays a gradient.
  */
 @Composable
-private fun HeroGallery() {
+private fun HeroGallery(now: Instant?) {
     // Fixed dark colours in both themes: the text on the hero is always white (≥ 4.5:1).
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = Sizes.heroMinHeight)
-            .background(Brush.verticalGradient(listOf(HeroTop, HeroBottom))),
+            .background(
+                Brush.verticalGradient(listOf(HeroTop, HeroBottom)),
+                RoundedCornerShape(bottomStart = Spacing.xl, bottomEnd = Spacing.xl),
+            ),
         contentAlignment = Alignment.BottomStart,
     ) {
-        Column(modifier = Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Column(modifier = Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             KestelLogo(size = 72.dp)
             Spacer(Modifier.height(Spacing.s))
             Text(
@@ -257,10 +277,45 @@ private fun HeroGallery() {
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = stringResource(Res.string.home_hero_caption),
+                text = if (now != null) dayLabel(KestelTime.date(now)) else stringResource(Res.string.home_hero_caption),
                 style = MaterialTheme.typography.bodyMedium,
                 color = OnHero,
             )
+        }
+    }
+}
+
+/** Horizontal strip of the newest announcements; each card opens its detail. */
+@Composable
+private fun NewsCarousel(
+    items: List<Announcement>,
+    now: Instant,
+    onOpen: (String) -> Unit,
+    onSeeAll: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionHeader(stringResource(Res.string.home_news_title), modifier = Modifier.weight(1f))
+            val cd = stringResource(Res.string.home_see_all_cd)
+            TextButton(
+                onClick = onSeeAll,
+                modifier = Modifier.heightIn(min = Sizes.minTouchTarget).semantics { contentDescription = cd },
+            ) { Text(stringResource(Res.string.home_see_all), style = MaterialTheme.typography.labelLarge) }
+        }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            items(items, key = { it.id }) { a ->
+                ElevatedCard(onClick = { onOpen(a.id) }, modifier = Modifier.width(Sizes.carouselCardWidth)) {
+                    Column(modifier = Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        StatusBadge(stringResource(a.type.label), a.type.tone)
+                        Text(a.title, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            relativeDateTime(a.publishStartAt, now),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -279,50 +334,14 @@ private fun TodayCard(titleRes: StringResource, onClick: () -> Unit, content: @C
     }
 }
 
-/**
- * Three tiles per row; two when the user enlarged the system font, so labels such as
- * "Duyurular" wrap at word edges instead of breaking inside a word (CLAUDE.md §9, 200% text).
- */
-internal fun quickActionColumns(fontScale: Float): Int = if (fontScale > LARGE_FONT_SCALE) 2 else 3
-
-private const val LARGE_FONT_SCALE = 1.3f
-
 @Composable
 private fun QuickActionGrid(onQuickAction: (QuickAction) -> Unit) {
-    val columns = quickActionColumns(LocalDensity.current.fontScale)
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        QuickAction.entries.chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                row.forEach { action ->
-                    QuickActionTile(action, onClick = { onQuickAction(action) }, modifier = Modifier.weight(1f))
-                }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun QuickActionTile(action: QuickAction, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Card(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = Sizes.tileMinHeight),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Spacing.m),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.s),
-        ) {
-            // Label text describes the action; the icon is decorative for TalkBack / VoiceOver.
-            Icon(action.icon, contentDescription = null, modifier = Modifier.size(Sizes.iconLarge))
-            Text(
-                text = stringResource(action.label),
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center,
-            )
-        }
+    ActionGrid(items = QuickAction.entries, normalColumns = 3) { action, tileModifier ->
+        ActionTile(
+            title = stringResource(action.label),
+            icon = action.icon,
+            onClick = { onQuickAction(action) },
+            modifier = tileModifier,
+        )
     }
 }

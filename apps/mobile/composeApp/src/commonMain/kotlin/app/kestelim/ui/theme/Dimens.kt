@@ -35,6 +35,19 @@ object Sizes {
     val heroMinHeight = 220.dp
     val tileMinHeight = 96.dp
 
+    /** Round icon badge on action tiles. */
+    val iconCircle = 48.dp
+
+    /** Width of a card in a horizontal carousel. */
+    val carouselCardWidth = 280.dp
+
+    /** Page dot of the onboarding indicator. */
+    val pageDot = 8.dp
+
+    /** Onboarding: round backdrop and the icon inside it. */
+    val onboardingIllustration = 160.dp
+    val onboardingIcon = 80.dp
+
     /** Appointment QR code: large enough for a desk scanner. */
     val qrCode = 220.dp
 }
