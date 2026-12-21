@@ -176,3 +176,11 @@ resmî değildir ve kaynağı belirsizdir. Bu sitelerden veri alınmaz.
   Kale Mah. Cuma Cad. No:1 Kestel/Bursa, faks 0224 372 81 82.
 - **Nöbetçi eczane:** belediye sayfası 3. taraf (`eczaneler.gen.tr`) bileşeni gömüyor, kendi verisi yok (§1.3 ile uyumlu).
 - **robots.txt (2026-12-21):** `User-agent: * Allow: /`.
+
+## Faz 1 içe aktarma: duyurular (2026-12-21)
+
+- Komut: `npm run seed:announcements -w apps/api` (başlığa göre tekrar çalıştırılabilir; veri `apps/api/data/kestel-announcements.json`).
+- Kaynak: kestel.bel.tr haberleri ve ana sayfa duyurusu. Metinler kısa ve kendi cümlelerimizle yazıldı; her duyurunun sonunda kaynak satırı var. Haber metni kopyalanmadı (telif).
+  - Kış Spor Okulları (19 Ekim 2026 haberi), Dahi Çocuk Akademisi (21 Ekim 2026 haberi), Abonman desteği başvurusu 2026-2027 (ana sayfa duyurusu; koşullar ve son tarih belediye sitesinde yok → `TODO(VERİ)`).
+- Instagram: giriş duvarı nedeniyle okunmadı; belediyeden izinli içerik akışı gelene kadar kullanılmaz.
+- Geçmişte kalan etkinlikler (ör. 18–21 Kasım çocuk tatil şenliği) eklenmedi; etkinlik duyurusu için yayın bitiş tarihi panelden girilmeli.
