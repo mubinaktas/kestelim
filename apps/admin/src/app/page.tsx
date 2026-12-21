@@ -12,7 +12,7 @@ type Neighborhood = { id: string; name: string; muhtar: { name: string | null; p
 const CALL_CENTER = '0224 372 10 01';
 const EMAIL = 'belediye@kestel.bel.tr';
 const ADDRESS = 'Kale Mahallesi, Cuma Caddesi No:1, Kestel / Bursa';
-const HREFS: Record<string, string> = { 'Nöbetçi eczane': '/eczane', 'Semt pazarı': '/pazar', Duyurular: '/duyurular' };
+const HREFS: Record<string, string> = { 'Şikayet ve talep': '/sikayet', 'Nöbetçi eczane': '/eczane', 'Semt pazarı': '/pazar', Duyurular: '/duyurular' };
 const norm = (v: string) => v.toLocaleLowerCase('tr');
 
 /** Public home page of the citizen site: same content as the mobile app, readable on a phone. */

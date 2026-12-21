@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { tr } from '@/messages/tr';
 
 const LINKS = [
+  { href: '/sikayet', label: 'Şikayet' },
   { href: '/duyurular', label: 'Duyurular' },
   { href: '/pazar', label: 'Semt pazarı' },
   { href: '/eczane', label: 'Nöbetçi eczane' },
