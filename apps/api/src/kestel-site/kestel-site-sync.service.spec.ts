@@ -1,5 +1,4 @@
 import { AlertNotifier, OpsAlert } from '../common/alert-notifier';
-import { Clock } from '../common/clock';
 import { InMemoryDataSourceRunRepository } from '../pharmacy/testing/in-memory-pharmacy.repositories';
 import { DirectoryEntry, MuhtarRecord } from './kestel-site.parsers';
 import { KestelSiteRepository } from './kestel-site.repository';
