@@ -541,3 +541,12 @@ gereği belediyeden **yazılı izin yok**; bu yüzden:
   İzin gelirse marka rehberine göre renk (K-012) ve kullanım kuralları güncellenir.
 - **Renk paleti değişmedi:** mevcut orman yeşili (`#2E6B3F`) zaten amblemin yeşil ailesinde; amblemin parlak yeşiline yaklaşmak beyaz yazı kontrastını
   (WCAG AA) zorlardı, bu yüzden palet ve `ThemeContrastTest` aynı bırakıldı.
+
+---
+
+### K-070 — Proje açık kaynak (MIT); amblem ve marka lisans dışı 🟡
+Kullanıcı projenin açık kaynak olmasını istedi (GitHub hesabıyla CI/faturalama ilgilenilmiyor; açık depolarda Actions ücretsizdir).
+- Kod **MIT**. Seçim gerekçesi: en basit ve belediye/üçüncü taraf kullanımına en az engel. Daha güçlü koruma istenirse (AGPL-3.0) tüm katkıcılar toplanmadan değiştirmek zorlaşır: **ilk dış katkıdan önce** karar verilmeli.
+- Lisans dışı: belediye amblemi (K-065), "KESTELİM" adı, üçüncü taraf veri (`NOTICE.md`). Depo herkese açılırken amblem dosyaları da dağıtılmış olur: izin yoksa **yayından önce kaldırılması önerilir**.
+- Yayın öncesi kontrol: sır taraması temiz (kalıntı yok, yalnızca test fixture'ları `.gitleaksignore`'da); git geçmişinde yazar e-postası görünür (isteğe bağlı: GitHub noreply adresine geçiş); `docs/izin/` yalnızca boş taslak.
+- Depoyu herkese açmak (`Settings → Danger zone → Change visibility`) **kullanıcının işidir**; ajan yapmaz.
