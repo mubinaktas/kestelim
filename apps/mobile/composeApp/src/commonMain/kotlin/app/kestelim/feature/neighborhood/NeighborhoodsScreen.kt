@@ -38,18 +38,14 @@ import app.kestelim.resources.neighborhoods_empty
 import app.kestelim.resources.neighborhoods_no_match
 import app.kestelim.resources.neighborhoods_search
 import app.kestelim.resources.neighborhoods_title
-import app.kestelim.resources.offline_saved_body
-import app.kestelim.resources.offline_saved_title
 import app.kestelim.resources.pharmacy_call
 import app.kestelim.ui.components.EmptyState
 import app.kestelim.ui.components.ErrorState
-import app.kestelim.ui.components.InfoBanner
+import app.kestelim.ui.components.OfflineSavedBanner
 import app.kestelim.ui.components.LoadingState
 import app.kestelim.ui.components.ScreenScaffold
 import app.kestelim.ui.components.SecondaryButton
-import app.kestelim.ui.components.StatusTone
 import app.kestelim.ui.components.apiErrorMessage
-import app.kestelim.ui.components.relativeDateTime
 import app.kestelim.ui.state.CachedContentViewModel
 import app.kestelim.ui.theme.Spacing
 import kotlin.time.Clock
@@ -115,11 +111,7 @@ fun NeighborhoodsScreen(viewModel: NeighborhoodsViewModel, onBack: (() -> Unit)?
             ) {
                 state.offlineSavedAt?.let { savedAt ->
                     item {
-                        InfoBanner(
-                            title = stringResource(Res.string.offline_saved_title),
-                            body = stringResource(Res.string.offline_saved_body, relativeDateTime(savedAt, now)),
-                            tone = StatusTone.INFO,
-                        )
+                        OfflineSavedBanner(savedAt, now)
                     }
                 }
                 item {
@@ -149,6 +141,7 @@ fun NeighborhoodsScreen(viewModel: NeighborhoodsViewModel, onBack: (() -> Unit)?
                     onRetry = viewModel::refresh,
                     onCallAlternative = onCallAlternative,
                     modifier = Modifier.padding(padding),
+                    fullScreen = true,
                 )
             }
         }

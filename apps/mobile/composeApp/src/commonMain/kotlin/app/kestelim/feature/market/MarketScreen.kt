@@ -40,12 +40,11 @@ import app.kestelim.resources.market_time_changed
 import app.kestelim.resources.market_title
 import app.kestelim.resources.market_today_title
 import app.kestelim.resources.market_transport
-import app.kestelim.resources.offline_saved_body
-import app.kestelim.resources.offline_saved_title
 import app.kestelim.resources.pharmacy_directions
 import app.kestelim.ui.components.EmptyState
 import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.InfoBanner
+import app.kestelim.ui.components.OfflineSavedBanner
 import app.kestelim.ui.components.LoadingState
 import app.kestelim.ui.components.ScreenScaffold
 import app.kestelim.ui.components.SecondaryButton
@@ -53,7 +52,6 @@ import app.kestelim.ui.components.SectionHeader
 import app.kestelim.ui.components.StatusBadge
 import app.kestelim.ui.components.StatusTone
 import app.kestelim.ui.components.apiErrorMessage
-import app.kestelim.ui.components.relativeDateTime
 import app.kestelim.ui.components.weekdayName
 import app.kestelim.ui.theme.Spacing
 import kotlin.time.Instant
@@ -87,6 +85,7 @@ fun MarketScreen(
                     onRetry = viewModel::refresh,
                     onCallAlternative = onCallAlternative,
                     modifier = Modifier.padding(padding),
+                    fullScreen = true,
                 )
             }
         }
@@ -102,11 +101,7 @@ private fun MarketContent(state: MarketUiState, now: Instant, padding: PaddingVa
     ) {
         state.offlineSavedAt?.let { savedAt ->
             item {
-                InfoBanner(
-                    title = stringResource(Res.string.offline_saved_title),
-                    body = stringResource(Res.string.offline_saved_body, relativeDateTime(savedAt, now)),
-                    tone = StatusTone.INFO,
-                )
+                OfflineSavedBanner(savedAt, now)
             }
         }
         if (!state.configured) {

@@ -26,8 +26,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.core.ExternalLinks
 import app.kestelim.core.time.KestelTime
 import app.kestelim.resources.Res
-import app.kestelim.resources.offline_saved_body
-import app.kestelim.resources.offline_saved_title
 import app.kestelim.resources.pharmacy_call
 import app.kestelim.resources.pharmacy_call_cd
 import app.kestelim.resources.pharmacy_data_time
@@ -47,6 +45,7 @@ import app.kestelim.resources.pharmacy_title
 import app.kestelim.ui.components.EmptyState
 import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.InfoBanner
+import app.kestelim.ui.components.OfflineSavedBanner
 import app.kestelim.ui.components.LoadingState
 import app.kestelim.ui.components.PrimaryButton
 import app.kestelim.ui.components.ScreenScaffold
@@ -87,6 +86,7 @@ fun PharmacyScreen(
                     onRetry = viewModel::refresh,
                     onCallAlternative = onCallAlternative,
                     modifier = Modifier.padding(padding),
+                    fullScreen = true,
                 )
             }
         }
@@ -117,11 +117,7 @@ private fun PharmacyList(state: PharmacyUiState, listing: DutyListing, now: Inst
         }
         state.offlineSavedAt?.let { savedAt ->
             item {
-                InfoBanner(
-                    title = stringResource(Res.string.offline_saved_title),
-                    body = stringResource(Res.string.offline_saved_body, relativeDateTime(savedAt, now)),
-                    tone = StatusTone.INFO,
-                )
+                OfflineSavedBanner(savedAt, now)
             }
         }
         if (state.isStale) {

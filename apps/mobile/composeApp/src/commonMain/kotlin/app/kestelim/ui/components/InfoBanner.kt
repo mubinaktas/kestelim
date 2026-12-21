@@ -18,8 +18,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
+import app.kestelim.resources.Res
+import app.kestelim.resources.offline_saved_body
+import app.kestelim.resources.offline_saved_title
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
+import kotlin.time.Instant
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Full-width message, e.g. "Bu bilgi güncel olmayabilir" (stale pharmacy data, CLAUDE.md §6.5)
@@ -62,4 +67,15 @@ fun InfoBanner(
             }
         }
     }
+}
+
+/** "İnternet bağlantısı yok" notice shown above content that comes from the copy saved on the phone. */
+@Composable
+fun OfflineSavedBanner(savedAt: Instant, now: Instant, modifier: Modifier = Modifier) {
+    InfoBanner(
+        title = stringResource(Res.string.offline_saved_title),
+        body = stringResource(Res.string.offline_saved_body, relativeDateTime(savedAt, now)),
+        tone = StatusTone.INFO,
+        modifier = modifier,
+    )
 }

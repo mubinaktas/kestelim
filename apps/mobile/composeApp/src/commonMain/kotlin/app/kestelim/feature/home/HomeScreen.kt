@@ -44,8 +44,6 @@ import app.kestelim.resources.market_hours
 import app.kestelim.resources.market_none_today
 import app.kestelim.resources.market_not_configured_title
 import app.kestelim.resources.market_open_now
-import app.kestelim.resources.offline_saved_body
-import app.kestelim.resources.offline_saved_title
 import app.kestelim.resources.pharmacy_data_time
 import app.kestelim.resources.pharmacy_data_time_unknown
 import app.kestelim.resources.pharmacy_empty_short
@@ -54,6 +52,7 @@ import app.kestelim.resources.pharmacy_stale_title
 import app.kestelim.resources.pharmacy_starts_at
 import app.kestelim.ui.components.AboutCard
 import app.kestelim.ui.components.InfoBanner
+import app.kestelim.ui.components.OfflineSavedBanner
 import app.kestelim.ui.components.KestelLogo
 import app.kestelim.ui.components.SecondaryButton
 import app.kestelim.ui.components.StatusBadge
@@ -140,11 +139,7 @@ fun HomeScreen(
             SectionHeader(stringResource(Res.string.home_today_title))
             val now = state.now
             if (state.offlineSavedAt != null && now != null) {
-                InfoBanner(
-                    title = stringResource(Res.string.offline_saved_title),
-                    body = stringResource(Res.string.offline_saved_body, relativeDateTime(state.offlineSavedAt!!, now)),
-                    tone = StatusTone.INFO,
-                )
+                OfflineSavedBanner(state.offlineSavedAt!!, now)
             }
             TodayCard(Res.string.home_today_market, onClick = { onQuickAction(QuickAction.MARKET) }) {
                 MarketSection(state.markets, now)

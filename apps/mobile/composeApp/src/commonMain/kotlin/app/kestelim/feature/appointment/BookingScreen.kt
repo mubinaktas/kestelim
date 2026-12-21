@@ -101,6 +101,7 @@ fun BookingScreen(
                 onRetry = viewModel::retry,
                 onCallAlternative = onCallAlternative,
                 modifier = modifier,
+                fullScreen = true,
             )
             else -> LazyColumn(
                 modifier = modifier,

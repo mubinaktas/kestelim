@@ -25,11 +25,10 @@ import app.kestelim.resources.announcement_until
 import app.kestelim.resources.announcements_empty
 import app.kestelim.resources.announcements_load_more
 import app.kestelim.resources.announcements_title
-import app.kestelim.resources.offline_saved_body
-import app.kestelim.resources.offline_saved_title
 import app.kestelim.ui.components.EmptyState
 import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.InfoBanner
+import app.kestelim.ui.components.OfflineSavedBanner
 import app.kestelim.ui.components.LoadingState
 import app.kestelim.ui.components.ScreenScaffold
 import app.kestelim.ui.components.SecondaryButton
@@ -61,11 +60,7 @@ fun AnnouncementsScreen(
             ) {
                 state.offlineSavedAt?.let { savedAt ->
                     item {
-                        InfoBanner(
-                            title = stringResource(Res.string.offline_saved_title),
-                            body = stringResource(Res.string.offline_saved_body, relativeDateTime(savedAt, now)),
-                            tone = StatusTone.INFO,
-                        )
+                        OfflineSavedBanner(savedAt, now)
                     }
                 }
                 if (items.isEmpty()) item { EmptyState(stringResource(Res.string.announcements_empty)) }
@@ -91,6 +86,7 @@ fun AnnouncementsScreen(
                     onRetry = viewModel::refresh,
                     onCallAlternative = onCallAlternative,
                     modifier = Modifier.padding(padding),
+                    fullScreen = true,
                 )
             }
         }
@@ -129,11 +125,7 @@ fun AnnouncementDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
                 state.offlineSavedAt?.let { savedAt ->
-                    InfoBanner(
-                        title = stringResource(Res.string.offline_saved_title),
-                        body = stringResource(Res.string.offline_saved_body, relativeDateTime(savedAt, now)),
-                        tone = StatusTone.INFO,
-                    )
+                    OfflineSavedBanner(savedAt, now)
                 }
                 StatusBadge(stringResource(a.type.label), a.type.tone)
                 Text(a.title, style = MaterialTheme.typography.headlineSmall)
@@ -161,6 +153,7 @@ fun AnnouncementDetailScreen(
                     onRetry = viewModel::refresh,
                     onCallAlternative = onCallAlternative,
                     modifier = Modifier.padding(padding),
+                    fullScreen = true,
                 )
             }
         }

@@ -10,6 +10,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -78,7 +79,8 @@ fun LoadingState(modifier: Modifier = Modifier) {
 fun EmptyState(message: String, modifier: Modifier = Modifier) {
     Text(
         message,
-        style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.fillMaxWidth().padding(vertical = Spacing.l),
     )
 }

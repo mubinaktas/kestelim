@@ -21,4 +21,17 @@ object Sizes {
     val buttonHeight = 56.dp
     val icon = 24.dp
     val iconLarge = 32.dp
+
+    /** Icon inside a [app.kestelim.ui.components.StatusBadge]. */
+    val iconSmall = 18.dp
+
+    /** Stroke of a progress ring drawn inside a button. */
+    val progressStroke = 2.dp
+
+    /** Status pill: taller than the text so it stays readable, not a touch target. */
+    val badgeMinHeight = 32.dp
+
+    /** Home hero and quick-action tile minimum heights. */
+    val heroMinHeight = 220.dp
+    val tileMinHeight = 96.dp
 }
