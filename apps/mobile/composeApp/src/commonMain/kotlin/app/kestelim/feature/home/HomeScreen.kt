@@ -32,10 +32,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Refresh
 import app.kestelim.core.time.KestelTime
 import app.kestelim.feature.market.MarketStatus
-import app.kestelim.resources.action_retry
 import app.kestelim.resources.cd_loading
 import app.kestelim.resources.home_details
 import app.kestelim.resources.home_market_changed
@@ -51,12 +49,13 @@ import app.kestelim.resources.pharmacy_on_duty_now
 import app.kestelim.resources.pharmacy_stale_title
 import app.kestelim.resources.pharmacy_starts_at
 import app.kestelim.ui.components.AboutCard
+import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.InfoBanner
 import app.kestelim.ui.components.OfflineSavedBanner
 import app.kestelim.ui.components.KestelLogo
-import app.kestelim.ui.components.SecondaryButton
 import app.kestelim.ui.components.StatusBadge
 import app.kestelim.ui.components.StatusTone
+import app.kestelim.ui.components.apiErrorMessage
 import app.kestelim.ui.components.relativeDateTime
 import kotlin.time.Instant
 import kotlinx.coroutines.delay
@@ -110,6 +109,7 @@ fun HomeScreen(
     onQuickAction: (QuickAction) -> Unit,
     onOpenAnnouncement: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onCallAlternative: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
@@ -148,12 +148,12 @@ fun HomeScreen(
             TodayCard(Res.string.home_today_pharmacy, onClick = { onQuickAction(QuickAction.PHARMACY) }) {
                 PharmacySection(state.pharmacies, now)
             }
-            state.failed?.let {
-                SecondaryButton(
-                    text = stringResource(Res.string.action_retry),
-                    onClick = viewModel::refresh,
-                    icon = Icons.Filled.Refresh,
-                    modifier = Modifier.fillMaxWidth(),
+            // Same "try again" + phone alternative as every other error (CLAUDE.md §9).
+            state.failed?.let { error ->
+                ErrorState(
+                    message = apiErrorMessage(error),
+                    onRetry = viewModel::refresh,
+                    onCallAlternative = onCallAlternative,
                 )
             }
 

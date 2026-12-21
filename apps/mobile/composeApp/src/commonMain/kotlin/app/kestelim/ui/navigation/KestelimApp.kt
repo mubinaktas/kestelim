@@ -133,6 +133,7 @@ fun KestelimApp(navController: NavHostController = rememberNavController()) {
                     viewModel = viewModel { HomeViewModel(container.homeRepository, container.clock) },
                     onQuickAction = { action -> navController.openQuickAction(action) },
                     onOpenAnnouncement = { id -> navController.navigate("announcement/$id") },
+                    onCallAlternative = callAlternative,
                 )
             }
             composable(TopLevelDestination.APPOINTMENTS.route) {
