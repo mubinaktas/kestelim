@@ -165,3 +165,14 @@ resmî değildir ve kaynağı belirsizdir. Bu sitelerden veri alınmaz.
 - Yazılı izin: kim, ne zaman, belge yeri
 - Son doğrulama: YYYY-AA-GG, kim
 ```
+
+## Faz 1 içe aktarma: müdürlükler ve mahalleler (2026-12-21)
+- **Komut:** `npm run seed:kestel -w apps/api` (yinelenebilir; ada göre `upsert`). Veri `apps/api/data/` altında.
+- **Müdürlükler (23):** https://www.kestel.bel.tr/mudurlukler. Yalnızca ad alınır; adres/telefon/çalışma saati sayfada olmadığı için boş
+  bırakıldı (`TODO(VERİ)`: belediyeden).
+- **Mahalleler + muhtar (35):** https://www.kestel.bel.tr/sayfa/telefon-rehberi tablosu (ad, cep telefonu). Belediye bu bilgiyi
+  vatandaşlara yayımlıyor; kayıtlarda `source` ve `source_checked_at` dolu. Not: telefon rehberi tablosunda 35 muhtar var.
+- **Belediye iletişim (altbilgi):** Çağrı merkezi ve WhatsApp 0224 372 10 01, e-posta belediye@kestel.bel.tr,
+  Kale Mah. Cuma Cad. No:1 Kestel/Bursa, faks 0224 372 81 82.
+- **Nöbetçi eczane:** belediye sayfası 3. taraf (`eczaneler.gen.tr`) bileşeni gömüyor, kendi verisi yok (§1.3 ile uyumlu).
+- **robots.txt (2026-12-21):** `User-agent: * Allow: /`.
