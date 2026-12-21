@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { SiteShell } from '@/components/SiteShell';
 import units from '@/data/kestel-units.json';
 import { api } from '@/lib/api';
 import { tr } from '@/messages/tr';
@@ -12,6 +12,7 @@ type Neighborhood = { id: string; name: string; muhtar: { name: string | null; p
 const CALL_CENTER = '0224 372 10 01';
 const EMAIL = 'belediye@kestel.bel.tr';
 const ADDRESS = 'Kale Mahallesi, Cuma Caddesi No:1, Kestel / Bursa';
+const HREFS: Record<string, string> = { 'Nöbetçi eczane': '/eczane', 'Semt pazarı': '/pazar', Duyurular: '/duyurular' };
 const norm = (v: string) => v.toLocaleLowerCase('tr');
 
 /** Public home page of the citizen site: same content as the mobile app, readable on a phone. */
@@ -29,26 +30,7 @@ export default function PublicHome() {
   const empty = q && !svc.length && !un.length && !ne.length;
 
   return (
-    <div className="min-h-screen bg-surface">
-      <header className="sticky top-0 z-10 border-b border-outline-variant bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/" className="flex items-center gap-3">
-            <Image src="/kestel-logo.png" alt={tr.logoAlt} width={48} height={48} className="rounded-full bg-white" />
-            <span className="text-xl font-bold text-primary">{tr.brandName}</span>
-          </Link>
-          <nav aria-label="Ana menü" className="flex flex-wrap gap-1 font-semibold">
-            {t.nav.map((n, i) => (
-              <a key={n} href={`#s${i}`} className="flex min-h-11 items-center rounded-sm px-3 hover:bg-surface-container">
-                {n}
-              </a>
-            ))}
-          </nav>
-          <Link href="/login" className="ml-auto flex min-h-11 items-center rounded-sm bg-primary px-4 font-semibold text-on-primary">
-            {t.staffLogin}
-          </Link>
-        </div>
-      </header>
-
+    <SiteShell>
       <section className="bg-gradient-to-b from-[var(--kt-hero-top)] to-[var(--kt-hero-bottom)] text-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-14 md:py-20">
           <h1 className="text-4xl font-bold md:text-5xl">{t.heroTitle}</h1>
@@ -70,12 +52,21 @@ export default function PublicHome() {
           <section id="s0" aria-labelledby="h0" className="flex flex-col gap-4 scroll-mt-24">
             <h2 id="h0" className="text-2xl font-bold">{t.servicesTitle}</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {svc.map(([name, desc]) => (
-                <div key={name} className="rounded-md border border-outline-variant bg-surface-low p-5">
-                  <h3 className="text-lg font-bold text-primary">{name}</h3>
-                  <p className="mt-1 text-on-surface-variant">{desc}</p>
-                </div>
-              ))}
+              {svc.map(([name, desc]) => {
+                const href = HREFS[name];
+                const body = (
+                  <>
+                    <h3 className="text-lg font-bold text-primary">{name}</h3>
+                    <p className="mt-1 text-on-surface-variant">{desc}</p>
+                  </>
+                );
+                const cls = 'rounded-md border border-outline-variant bg-surface-low p-5';
+                return href ? (
+                  <Link key={name} href={href} className={`${cls} block hover:border-primary`}>{body}</Link>
+                ) : (
+                  <div key={name} className={cls}>{body}</div>
+                );
+              })}
             </div>
           </section>
         ) : null}
@@ -126,12 +117,6 @@ export default function PublicHome() {
         </section>
       </main>
 
-      <footer className="bg-[var(--kt-hero-bottom)] text-white">
-        <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-sm text-white/90">
-          <p>{t.demoNotice}</p>
-          <p>{t.source}</p>
-        </div>
-      </footer>
-    </div>
+    </SiteShell>
   );
 }
