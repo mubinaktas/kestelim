@@ -643,11 +643,11 @@
     <string name="web_contact_whatsapp">Our WhatsApp line</string>
     <string name="web_contact_source">Details are taken from the footer of the Kestel Municipality website.</string>
     <string name="web_request_emergency">In an emergency call 112, do not use this form.</string>
-    <string name="web_request_intro">You send requests and suggestions on the municipality\'s own application page. Tapping the button opens that page.</string>
+    <string name="web_request_intro">You send requests and suggestions on the municipality’s own application page. Tapping the button opens that page.</string>
     <string name="web_request_fields">Information the website form asks for</string>
     <string name="web_request_required">Required</string>
     <string name="web_request_optional">Optional</string>
-    <string name="web_request_privacy">This app does not collect, store or send anything from the form (ID number, birth date, phone, text). You fill in the form yourself, directly in the municipality\'s system.</string>
+    <string name="web_request_privacy">This app does not collect, store or send anything from the form (ID number, birth date, phone, text). You fill in the form yourself, directly in the municipality’s system.</string>
     <string name="web_request_open">Open the form on the Kestel Municipality page</string>
     <string name="web_field_national_id">ID number</string>
     <string name="web_field_birth_date">Date of birth</string>
@@ -659,7 +659,7 @@
     <string name="web_field_hide_info">Hide my personal information</string>
     <string name="web_field_image_check">Type what you see in the picture (security check)</string>
     <string name="web_independent_title">Not an official app</string>
-    <string name="web_independent_body">KESTELİM is an independent citizens\' app and is not the official app of Kestel Municipality. Information comes from the public www.kestel.bel.tr website; see the website for current and binding information.</string>
+    <string name="web_independent_body">KESTELİM is an independent citizens’ app and is not the official app of Kestel Municipality. Information comes from the public www.kestel.bel.tr website; see the website for current and binding information.</string>
     <string name="web_source_line">Source: kestel.bel.tr · Read: %1$s</string>
     <string name="web_open_original">Open on the website</string>
     <string name="web_offline_notice">Current information could not be loaded; showing the last saved information (%1$s).</string>

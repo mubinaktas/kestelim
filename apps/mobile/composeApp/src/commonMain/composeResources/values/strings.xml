@@ -699,8 +699,8 @@
     <string name="web_contact_fax">Faks</string>
     <string name="web_contact_whatsapp">WhatsApp Hattımız</string>
     <string name="web_contact_source">Bilgiler Kestel Belediyesi web sitesinin alt bölümünden alınmıştır.</string>
-    <string name="web_request_emergency">Acil durumlarda bu formu değil, 112\'yi arayın.</string>
-    <string name="web_request_intro">İstek ve önerilerinizi Kestel Belediyesi\'nin kendi başvuru sayfasından iletirsiniz. Düğmeye dokununca belediyenin sayfası açılır.</string>
+    <string name="web_request_emergency">Acil durumlarda bu formu değil, 112’yi arayın.</string>
+    <string name="web_request_intro">İstek ve önerilerinizi Kestel Belediyesi’nin kendi başvuru sayfasından iletirsiniz. Düğmeye dokununca belediyenin sayfası açılır.</string>
     <string name="web_request_fields">Sitedeki formda istenen bilgiler</string>
     <string name="web_request_required">Zorunlu</string>
     <string name="web_request_optional">İsteğe bağlı</string>
@@ -716,7 +716,7 @@
     <string name="web_field_hide_info">Kişi Bilgilerimi Gizle</string>
     <string name="web_field_image_check">Resimdekileri yazın (güvenlik doğrulaması)</string>
     <string name="web_independent_title">Resmî uygulama değildir</string>
-    <string name="web_independent_body">KESTELİM bağımsız bir hemşehri uygulamasıdır; Kestel Belediyesi\'nin resmî uygulaması değildir. Bilgiler herkese açık www.kestel.bel.tr sitesinden alınır; güncel ve bağlayıcı bilgi için sitenin kendisine bakın.</string>
+    <string name="web_independent_body">KESTELİM bağımsız bir hemşehri uygulamasıdır; Kestel Belediyesi’nin resmî uygulaması değildir. Bilgiler herkese açık www.kestel.bel.tr sitesinden alınır; güncel ve bağlayıcı bilgi için sitenin kendisine bakın.</string>
     <string name="web_source_line">Kaynak: kestel.bel.tr · Okundu: %1$s</string>
     <string name="web_open_original">Sitede aç</string>
     <string name="web_offline_notice">Güncel bilgi alınamadı; en son kaydedilen bilgi gösteriliyor (%1$s).</string>

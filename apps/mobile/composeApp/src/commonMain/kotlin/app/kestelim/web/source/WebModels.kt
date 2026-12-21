@@ -33,7 +33,7 @@ data class LinkItem(
 data class MukhtarItem(
     val name: String,
     val neighborhood: String,
-    /** As published on the site (e.g. "05423450344"). */
+    /** As published on the site (e.g. "02240000000"). */
     val phone: String?,
     val photoUrl: String?,
     val url: String,

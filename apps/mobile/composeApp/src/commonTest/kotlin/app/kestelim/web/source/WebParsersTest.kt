@@ -47,13 +47,13 @@ class WebParsersTest {
     }
 
     @Test
-    fun mukhtarsKeepPhoneExactlyAsPublished() {
+    fun mukhtarsKeepPhoneExactlyAsWritten() {
         val list = WebParsers.mukhtars(WebFixtures.MUH, src, at)
         assertEquals(2, list.size)
         with(list[0]) {
-            assertEquals("Bünyamin ÖZBEY", name)
+            assertEquals("[ÖRNEK] Muhtar Adı 1", name)
             assertEquals("Ağlaşan", neighborhood)
-            assertEquals("05423450344", phone)
+            assertEquals("02240000000", phone)
             assertTrue(photoUrl!!.endsWith("aglasan.webp"))
         }
     }

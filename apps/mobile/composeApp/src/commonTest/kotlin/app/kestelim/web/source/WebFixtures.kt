@@ -2,6 +2,7 @@ package app.kestelim.web.source
 
 /**
  * Trimmed excerpts of the real kestel.bel.tr pages (read 2026-12-21), kept only to test the parsers.
+ * Neighbourhood headmen's names and mobile numbers are replaced with obvious placeholders: the repository is public.
  * Not shipped in the app; the site's text belongs to the municipality (K-183).
  */
 internal object WebFixtures {
@@ -121,9 +122,9 @@ Devamını Oku
 <img class="imgMbl muhtarlikresim lazyload" data-src="https://www.kestel.bel.tr/upload/muhtarliklar/aglasan.webp" src="/assets/images/yukleniyor.svg" alt="Ağlaşan  ">
 </div>
 <div class="muhtarlikk">
-<p  style="font-size: 18px; font-weight: 800; color: black;">Bünyamin ÖZBEY</p>
+<p  style="font-size: 18px; font-weight: 800; color: black;">[ÖRNEK] Muhtar Adı 1</p>
 <p><b>Mahalle:</b> Ağlaşan  </p>
-<p><b>Telefon:</b> 05423450344  </p>
+<p><b>Telefon:</b> 02240000000  </p>
 </div>
 </div>
 </a></div></div><div class="col-md-4 muhtarlik-buyuk-kutu" >
@@ -134,9 +135,9 @@ Devamını Oku
 <img class="imgMbl muhtarlikresim lazyload" data-src="https://www.kestel.bel.tr/upload/muhtarliklar/2022_11_23-dtclkPUVTkEdpuXPym0N.jpg" src="/assets/images/yukleniyor.svg" alt="Ahmet Vefik Paşa">
 </div>
 <div class="muhtarlikk">
-<p  style="font-size: 18px; font-weight: 800; color: black;">Tuncay ÖZEL</p>
+<p  style="font-size: 18px; font-weight: 800; color: black;">[ÖRNEK] Muhtar Adı 2</p>
 <p><b>Mahalle:</b> Ahmet Vefik Paşa</p>
-<p><b>Telefon:</b> 05336510384</p>
+<p><b>Telefon:</b> 02240000000</p>
 </div>
 </div>
 </a></div></div></div>"""

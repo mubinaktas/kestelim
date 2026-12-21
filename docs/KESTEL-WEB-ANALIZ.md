@@ -99,7 +99,7 @@ Sayfalama yalnızca haberlerde görüldü (`?page=N`). Detay sayfaları ikinci d
 - **Nöbetçi Zabıta Listesi:** sayfa gövdesi boş bir görsel alanı; liste görüntü olarak yükleniyor olabilir. Metin ayrıştırılamaz → tarayıcıda açılır.
 - **Telefon rehberi:** satırlar iki hücre (kurum adı + bir/çok numara, `<br>` ile ayrık); bazı satırlarda numara hücresi `<th>`, bazılarında `<td>`: ayrıştırıcı ikisini de hücre sayar. İki hücreli olmayan ya da numarasız satırlar atlanır, tahmin edilmez.
   kısmi sayılır ve atlanır/işaretlenir, tahmin edilmez.
-- Muhtarlık kartlarında telefon numarası siteden olduğu gibi (ör. `05423450344`) gösterilir; biçim düzeltmesi yalnız çevirme bağlantısı içindir.
+- Muhtarlık kartlarında telefon numarası siteden olduğu gibi (sitedeki yazımıyla, boşluksuz 11 hane) gösterilir; biçim düzeltmesi yalnız çevirme bağlantısı içindir.
 
 ## 5. Görsel dil (gerçek CSS'ten)
 
@@ -160,3 +160,14 @@ Kural: yalnızca bu bilinen alan adları (izin listesi) uygulama içi tarayıcı
 - `TODO(İZİN)`: uygulamanın siteyi düzenli çekmesi ve içerik kullanımı için belediyeden yazılı onay; ulakBEL uç noktasının doğrudan kullanımı.
 - `TODO(VERİ)`: detay sayfalarının yapısı (haber, müdürlük, muhtarlık, ihale), "Nöbetçi Zabıta" içeriğinin biçimi, Bize Ulaşın harita/iframe.
 - Sitede arama (`SendQuery`) var; uygulamada aramanın nasıl çalışacağı sonraki adım.
+
+## 10. Mevcut paralel işler (2026-12-21, açık PR'lar)
+
+| PR | Dal | Kapsam | Bizimle ilişkisi |
+|---|---|---|---|
+| #82 | `feat/kestel-site-parsers` | kestel.bel.tr ayrıştırıcıları, **API tarafı** (TypeScript) | Aynı siteyi okur ama sunucuda; bu belge/mobil katman cihazda okur (K-184). Mükerrer değil, tamamlayıcı: sunucu ayrıştırıcısı olgunlaşırsa mobil adapter aynı sayfa türlerini ona taşıyabilir. API durdurulduğundan mobil şimdilik doğrudan okur. |
+| #76 | `claude/mobile-ui-polish-logo-63a50b` | Kestel amblemi (demo) + eski ekranlarda arayüz toparlama | **Çakışma:** amblem kullanımı K-183 ile ters (yazılı izin yok). Bu dal amblemi yalnız `BrandAssets` üzerinden kullanmalı; izin gelene kadar demo. Eski ekranlar (LEGACY) için geçerli, yeni ekran grubuna dokunmaz. |
+| #77, #78 | `claude/mobile-ui-scan-…`, `claude/mobile-ui-konak-layout` | Eski ekranlarda tutarsızlık taraması, kare/duyuru kartı düzen desenleri | Eski ekran grubu; `web/` altına dokunmaz. Düzen desenleri (kareler, duyuru kartı) yeni gruba sonra taşınabilir. |
+| #81, `feat/ios-unsigned-ipa` | iOS derleme düzeltmesi / imzasız IPA | Platform | Bağımsız; birleşince `integration` güncellenir. |
+
+Kural: bu dallara itilmez, zorla gönderim yok; çakışma birleşme sırasında çözülür (K-180: yeni ekran grubu `web/` paketinde ayrı).
