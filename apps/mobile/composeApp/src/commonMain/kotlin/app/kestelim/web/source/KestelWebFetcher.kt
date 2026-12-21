@@ -1,6 +1,8 @@
 package app.kestelim.web.source
 
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
@@ -54,5 +56,14 @@ class KestelWebFetcher(
         } catch (e: Exception) {
             false
         }
+    }
+}
+
+/** Plain client for the official pages: no base URL, no JSON, no tokens (nothing of the user's is ever sent). */
+fun createPageHttpClient(engine: HttpClientEngine): HttpClient = HttpClient(engine) {
+    install(HttpTimeout) {
+        connectTimeoutMillis = 10_000
+        requestTimeoutMillis = 20_000
+        socketTimeoutMillis = 20_000
     }
 }

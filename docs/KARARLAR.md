@@ -164,6 +164,9 @@
 | K-181 | 2026-12-21 | Site analizi bulguları: nöbetçi eczane üçüncü taraf iframe, istek formu ulakBEL iframe'i; ilk dalga kapsamı | 🟡 |
 | K-182 | 2026-12-21 | İstek ve Öneri: varsayılan gönderim uygulama içi tarayıcıda sitenin sayfası; canlı siteye otomatik POST yok; belediye izniyle adapter (`TODO(İZİN)`) | ✅ |
 | K-183 | 2026-12-21 | Marka varlıkları tek pakette (yer tutucu); "resmî uygulama değildir" ibaresi korunur; mağaza hazırlığı yapılmaz | ✅ |
+| K-184 | 2026-12-21 | Mobil içerik katmanı: siteden okuma adapter'ı (ayrıştırıcılar + nazik getirici + önbellek); eczane/zabıta ayrıştırılmaz | ✅ |
+| K-185 | 2026-12-21 | Mobil web teması ve ekran grubu: site CSS jetonları, 5 sekme, eski ekranlar yerinde; varsayılan giriş `AppEdition.WEB` | 🟡 |
+| K-186 | 2026-12-21 | Uygulama içi tarayıcı: izin listeli adresler; Custom Tabs / SFSafariViewController köprüsü kalan iş | 🟡 |
 
 ---
 
@@ -2013,3 +2016,22 @@ Sitedeki `/istekveoneri` sayfası, `ulakbel.kestel.bel.tr/WebBasvuru/istekoneri`
 - Belediye logosu/kurumsal kimliği için yazılı izin yok (Açık Sorular). Tüm logo/resmî görsel tek `BrandAssets` kaynak paketinde (şimdilik yer tutucu, "K" monogram); izin çıkınca yalnız bu paket değişir.
 - Uygulamada "Resmî uygulama değildir / bağımsız hemşehri uygulaması" ibaresi kalır (CLAUDE.md §12). **Mağaza hazırlığı yapılmaz.**
 - Site fotoğrafları ve haber metinleri uygulamaya gömülmez; URL'den yüklenir, kaynak (kestel.bel.tr) ve özgün bağlantı gösterilir.
+
+### K-184 — Mobil içerik katmanı: kestel.bel.tr'den okuma ✅
+`apps/mobile/.../web/source`. Dal `feat/mobile-web-content`.
+- **Ayrıştırıcılar** (`WebParsers`, bağımlılıksız küçük `HtmlScan`): haberler, duyurular + imar planları, müdürlükler + ihale kategorileri, muhtarlıklar, telefon rehberi, SSS, AFAD tablosu. Eksik zorunlu alan = kayıt atlanır; tanınmayan sayfa = boş liste. Telefon/ad yalnız sitedeki haliyle (AFAD koordinatları da sitenin yazdığı gibi, sayıya çevrilmez). Her kayıtta `sourceUrl` + `fetchedAtMs`.
+- **Getirici** (`KestelWebFetcher`): yalnız `https://www.kestel.bel.tr`, yalnız GET, uygulama genelinde saniyede en fazla 1 istek (sınır testli), tanımlayıcı User-Agent, kullanıcıya ait hiçbir veri/jeton gitmez (ayrı istemci).
+- **Depo** (`KestelWebContent`): 15 dk taze kopya varsa istek yok; ağ hatası ya da **sayfa tanınmazsa** (site değişti) son iyi kopya + hata birlikte döner, boş liste asla yerine geçmez; kopya cihazda (`JsonCache`), çevrimdışı çalışır.
+- **Testler:** gerçek sayfalardan kısaltılmış örnek HTML (`WebFixtures`, yalnız test), değişen sayfa, ağ hatası, hız sınırı, izin listesi. Haber/duyuru kopyaları test dışında depoya girmez.
+- **Kapsam dışı (K-181):** nöbetçi eczane (üçüncü taraf iframe) ve nöbetçi zabıta (görsel/boş) ayrıştırılmaz; uygulama içi tarayıcıda açılır. Haber/duyuru/ihale **ayrıntı** sayfaları ayrıştırılmaz, tarayıcıda açılır. "Kestel Hakkında" ve KVKK sayfaları standart içerik kutusu kullanmıyor: tarayıcıda açılır.
+
+### K-185 — Mobil web teması ve ekran grubu 🟡
+- **Jetonlar** siteden (`KestelWebColors`): `#1a3f6a` ana, `#10304a` lacivert, `#189dc0` vurgu (yalnız süs/simge: beyaz üstünde 3,3:1 olduğundan metin rengi olmaz), `#e41d2d` kırmızı, yüzey `#f5f5f5`, 15 px köşe. Koyu tema aynı tonların okunur karşılığı (sitede koyu tema yok). WCAG AA testi iki temada geçiyor (K-025 yöntemi).
+- **Menü:** Ana Sayfa · Haber & Duyuru (sekmeler: haberler, duyurular, ihaleler, imar planları) · Hizmetler · Belediyemiz · İletişim (docs/KESTEL-WEB-ANALIZ.md §7). Sitenin "Hızlı Menü" öğeleri ana sayfada.
+- **Eski ekranlar silinmedi:** `KestelimRoot(edition = AppEdition.WEB | LEGACY)`. **Varsayılan WEB.** Eski grup API'ye bağlı olduğundan API dönene kadar kapalı; LEGACY kodu ve testleri yerinde.
+- Yeni metinler `web_*` anahtarlarıyla `strings.xml` (TR + EN, tutarlılık testi geçiyor).
+- Belediye iletişim bilgileri (telefon, faks, e-posta, adres) sitenin alt bilgisindeki yazıldığı gibi sabit veri (`KestelContact`); kaynak notu ekranda.
+
+### K-186 — Uygulama içi tarayıcı 🟡
+- `InAppBrowser` arayüzü + `ExternalSites` **izin listesi**: yalnız https ve bilinen belediye alan adları (www.kestel.bel.tr, ulakbel, sahiplen, istihdam, kutuphane, keos, kesteledeger.com, eczaneler.gen.tr — yalnız sitenin kendi eczane sayfasının gösterdiği). Başka adres hiçbir yerde açılmaz.
+- **Kalan:** şimdilik `LocalUriHandler` ile sistem tarayıcısı; Android Custom Tabs (`androidx.browser`) ve iOS `SFSafariViewController` köprüleri yazılacak (cihazda denenmeli).

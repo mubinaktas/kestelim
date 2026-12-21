@@ -13,10 +13,17 @@ import app.kestelim.di.AppContainer
 import app.kestelim.di.LocalAppContainer
 import app.kestelim.ui.navigation.KestelimApp
 import app.kestelim.ui.theme.KestelimTheme
+import app.kestelim.web.ui.WebApp
+
+/**
+ * Which app the entry point shows (K-180). [WEB]: screens derived from the official kestel.bel.tr site (default).
+ * [LEGACY]: the earlier API-backed Phase 1–4 screens, kept in the code base and not deleted.
+ */
+enum class AppEdition { WEB, LEGACY }
 
 /** Single UI entry point for both platforms (Android MainActivity, iOS MainViewController). */
 @Composable
-fun KestelimRoot(container: AppContainer) {
+fun KestelimRoot(container: AppContainer, edition: AppEdition = AppEdition.WEB) {
     setSingletonImageLoaderFactory { context -> createImageLoader(context, container.imageHttpClient) }
     CompositionLocalProvider(LocalAppContainer provides container) {
         val display by container.displaySettings.state.collectAsState()
@@ -27,7 +34,10 @@ fun KestelimRoot(container: AppContainer) {
         CompositionLocalProvider(LocalAppLocale provides language.tag) {
             key(language) {
                 KestelimTheme(largeText = display.largeText) {
-                    KestelimApp(navController)
+                    when (edition) {
+                        AppEdition.WEB -> WebApp(container.webContent, container.clock)
+                        AppEdition.LEGACY -> KestelimApp(navController)
+                    }
                 }
             }
         }

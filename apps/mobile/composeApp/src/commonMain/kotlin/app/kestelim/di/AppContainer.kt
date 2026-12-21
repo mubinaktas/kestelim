@@ -23,6 +23,9 @@ import app.kestelim.data.auth.NetworkAuthRepository
 import app.kestelim.data.auth.SecureTokenStore
 import app.kestelim.data.auth.TokenStore
 import app.kestelim.data.network.AuthApi
+import app.kestelim.web.source.KestelWebContent
+import app.kestelim.web.source.KestelWebFetcher
+import app.kestelim.web.source.createPageHttpClient
 import app.kestelim.data.network.createHttpClient
 import app.kestelim.core.image.createImageHttpClient
 import app.kestelim.core.deeplink.PendingDeepLink
@@ -128,6 +131,9 @@ class AppContainer(
 
     /** Offline copies of public lists (pharmacies, markets, numbers); see docs/KARARLAR.md K-060. */
     private val cache = JsonCache(prefsStore, clock)
+
+    /** Content read from the official kestel.bel.tr pages, with offline copies (K-180, K-184). */
+    val webContent = KestelWebContent(KestelWebFetcher(createPageHttpClient(httpEngine), clock), cache, clock)
 
     val pharmacyRepository: PharmacyRepository = NetworkPharmacyRepository(PharmacyApi(httpClient), cache, clock)
 
