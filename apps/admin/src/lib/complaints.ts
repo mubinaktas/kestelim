@@ -25,7 +25,9 @@ export type Complaint = {
   description: string;
   status: Status;
   priority: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
+  unitId: string | null;
   unitName: string | null;
+  assigneeId: string | null;
   addressText: string | null;
   moderationStatus: 'CLEAN' | 'FLAGGED' | 'APPROVED' | 'HIDDEN';
   moderationReasons: string[];
@@ -52,3 +54,7 @@ export type Detail = {
 
 export const fmtDate = (iso: string) =>
   new Date(iso).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
+
+export type Unit = { id: string; name: string };
+export type StaffMember = { id: string; fullName: string | null; email: string | null; role: string; unitIds: string[]; status: string };
+export const PRIORITIES = ['LOW', 'NORMAL', 'HIGH', 'URGENT'] as const;

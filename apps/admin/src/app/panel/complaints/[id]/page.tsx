@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Banner } from '@/components/ui/Banner';
+import { ComplaintManage } from '@/components/ComplaintManage';
 import { Button } from '@/components/ui/Button';
 import { ApiRequestError } from '@/lib/api';
 import { fmtDate, NEXT, type Detail, type Status } from '@/lib/complaints';
@@ -30,14 +31,16 @@ export default function ComplaintDetailPage() {
   }, [id, t.loadError]);
   useEffect(load, [load]);
 
-  async function act(path: string, body: unknown, after?: () => void) {
+  async function act(path: string, body: unknown, after?: () => void): Promise<boolean> {
     setBusy(true);
     setError('');
     try {
       setD(await authedApi<Detail>(`/admin/complaints/${id}/${path}`, { body }));
       after?.();
+      return true;
     } catch (e) {
       setError(e instanceof ApiRequestError && e.message ? e.message : t.actionError);
+      return false;
     } finally {
       setBusy(false);
     }
@@ -110,6 +113,8 @@ export default function ComplaintDetailPage() {
           ) : null}
         </form>
       ) : null}
+
+      <ComplaintManage complaint={c} act={(path, body) => act(path, body)} busy={busy} />
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <form onSubmit={sendReply} className={`${box} flex flex-col gap-3`}>
