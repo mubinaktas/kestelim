@@ -57,6 +57,7 @@ import app.kestelim.resources.web_collapsed
 import app.kestelim.resources.web_empty
 import app.kestelim.resources.web_expanded
 import app.kestelim.resources.web_faq_hint
+import app.kestelim.resources.web_filter_assembly
 import app.kestelim.resources.web_filter_mukhtars
 import app.kestelim.resources.web_filter_phones
 import app.kestelim.resources.web_load_more
@@ -335,8 +336,12 @@ internal fun FoldCard(title: String, modifier: Modifier = Modifier, content: @Co
 @Composable
 fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: String, modifier: Modifier = Modifier) {
     val uri = LocalUriHandler.current
+    var query by rememberSaveable { mutableStateOf("") }
     WebContent(viewModel, "${WebSources.SITE}/sayfa/afad", modifier, title = title) { table ->
-        items(table.rows, key = { it.joinToString("|") }) { row ->
+        val rows = if (query.isBlank()) table.rows else table.rows.filter { row -> AssemblyPoint.of(table.headers, row).let { SearchText.matches("${it.name} ${it.place}", query) } }
+        padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_assembly)) }
+        if (rows.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
+        items(rows, key = { it.joinToString("|") }) { row ->
             val area = AssemblyPoint.of(table.headers, row)
             WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(14.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {

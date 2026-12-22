@@ -43,7 +43,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -51,6 +53,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_documents
+import app.kestelim.resources.web_listen
+import app.kestelim.resources.web_listen_no_voice
+import app.kestelim.resources.web_listen_stop
 import app.kestelim.resources.web_next_page
 import app.kestelim.resources.web_save
 import app.kestelim.resources.web_saved_empty
@@ -81,14 +86,17 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun SitePageScreen(viewModel: WebContentViewModel<SitePage>, url: String, title: String, modifier: Modifier = Modifier, article: Boolean = false, dateText: String? = null, after: LazyListScope.() -> Unit = {}) {
+    // Here, not in the list: scrolling the button away must not silence it.
+    val speaker = if (article) rememberSpeaker() else null
     WebContent(viewModel, url, modifier, title = title) { page ->
-        sitePageBody(page, heading = page.title.takeIf { article }, dateText = dateText, shareUrl = url.takeIf { article })
+        sitePageBody(page, heading = page.title.takeIf { article }, dateText = dateText, shareUrl = url.takeIf { article }, speaker = speaker)
         after()
     }
 }
 
-internal fun LazyListScope.sitePageBody(page: SitePage, heading: String? = null, dateText: String? = null, shareUrl: String? = null) {
+internal fun LazyListScope.sitePageBody(page: SitePage, heading: String? = null, dateText: String? = null, shareUrl: String? = null, speaker: Speaker? = null) {
     if (page.images.isNotEmpty()) { padded("image") { PageImage(page.images, 0) } }
+    if (speaker != null && page.blocks.isNotEmpty()) padded("listen") { ListenButton(speaker, heading, page.blocks) }
     if (heading != null || page.blocks.isNotEmpty()) {
         padded("text") { TextCard(heading, dateText, page.blocks) }
     }
@@ -168,6 +176,24 @@ private fun GalleryRow(images: List<String>, row: List<Int>) {
             }
         }
         repeat(GALLERY_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+/** Reads the page aloud, for those who find reading on a phone hard (K-202). */
+@Composable
+private fun ListenButton(speaker: Speaker, heading: String?, blocks: List<TextBlock>) {
+    val state by speaker.state.collectAsStateWithLifecycle()
+    val speaking = state == SpeechState.SPEAKING
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        ActionButton(
+            if (speaking) WebIcons.Stop else WebIcons.Listen,
+            stringResource(if (speaking) Res.string.web_listen_stop else Res.string.web_listen),
+            { if (speaking) speaker.stop() else speaker.speak(SpeechText.parts(heading, blocks.map { it.text })) },
+            Modifier.fillMaxWidth(),
+        )
+        if (state == SpeechState.NO_VOICE) {
+            Text(stringResource(Res.string.web_listen_no_voice), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
     }
 }
 

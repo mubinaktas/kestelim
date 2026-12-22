@@ -877,4 +877,8 @@
     <string name="web_about_forget_done">Silindi.</string>
     <string name="web_about_licences">Lisanslar</string>
     <string name="web_about_licences_body">Yazı tipi: PT Sans (SIL Open Font License 1.1). Simgeler: Google Material Icons (Apache License 2.0).</string>
+    <string name="web_listen">Sesli dinle</string>
+    <string name="web_listen_stop">Durdur</string>
+    <string name="web_listen_no_voice">Telefonunuzda Türkçe ses bulunamadı. Telefonun metin okuma ayarlarından Türkçe sesi yükleyip yeniden deneyin.</string>
+    <string name="web_filter_assembly">Park veya mahalle ara</string>
 </resources>

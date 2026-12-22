@@ -820,4 +820,8 @@
     <string name="web_about_forget_done">Deleted.</string>
     <string name="web_about_licences">Licences</string>
     <string name="web_about_licences_body">Font: PT Sans (SIL Open Font License 1.1). Icons: Google Material Icons (Apache License 2.0).</string>
+    <string name="web_listen">Listen</string>
+    <string name="web_listen_stop">Stop</string>
+    <string name="web_listen_no_voice">No Turkish voice was found on your phone. Install one in the phone’s text-to-speech settings and try again.</string>
+    <string name="web_filter_assembly">Search park or neighbourhood</string>
 </resources>

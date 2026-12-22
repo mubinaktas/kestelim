@@ -2160,3 +2160,8 @@ Kullanıcı isteği (23.12.2026): "sabaha kadar uygulamayı geliştir, yeni şey
 
 ### K-201 — Uygulama Hakkında ✅
 Yan menünün sonunda: sürüm, "resmî uygulama değildir" notu, bilgilerin kaynağı, gizlilik, lisanslar. "Bu telefondaki verileri sil" kaydedilenleri, internetsiz kopyaları ve "Yeni" işaretlerini siler (`KestelWebContent.forget`); yeni bir saklama anahtarı listeye eklenmezse test düşer. Görsel önbelleğini işletim sistemi yönetir, düğme onu silmez.
+
+### K-202 — Sesli dinleme, toplanma alanında arama ✅
+- Haber, duyuru, ihale ve imar planı sayfasında **"Sesli dinle"**: telefonun kendi Türkçe sesi okur (Android TextToSpeech, iOS AVSpeechSynthesizer), sayfadan çıkınca durur. Türkçe ses yoksa bunu söyler. Uygulama metni hiçbir yere göndermez; Android'de sesi üreten hizmet kullanıcının telefonunda seçili olandır.
+- AFAD toplanma alanları park ve mahalle adına göre süzülür.
+- iPhone deneme dosyası Release derlemesidir (Debug'da kaydırma yavaştı).

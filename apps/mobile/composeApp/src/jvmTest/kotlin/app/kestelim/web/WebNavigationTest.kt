@@ -193,6 +193,18 @@ class WebNavigationTest {
     }
 
     @Test
+    fun aNewsItemIsReadAloudUntilStopped() = app {
+        onAllNodesWithText("Bakan Ziyareti", substring = true).onFirst().tap()
+        waitForIdle()
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Sesli dinle"))
+        onNodeWithText("Sesli dinle").tap()
+        waitForIdle()
+        onNodeWithText("Durdur").tap()
+        waitForIdle()
+        onNodeWithText("Sesli dinle").assertExists()
+    }
+
+    @Test
     fun aNewsItemShowsTheOtherNewsUnderIt() = app {
         onAllNodesWithText("Bakan Ziyareti", substring = true).onFirst().tap()
         waitForIdle()

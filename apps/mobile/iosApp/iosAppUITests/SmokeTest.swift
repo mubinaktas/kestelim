@@ -60,6 +60,13 @@ final class SmokeTest: XCTestCase {
         _ = element("Görsel 1 / [0-9]+")
         sleep(4)
         shot("07-haber")
+        // Reads aloud, or says that the simulator has no Turkish voice; either way the app goes on.
+        app.swipeUp()
+        tap("Sesli dinle")
+        shot("16-sesli-dinle")
+        let stop = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Durdur")).firstMatch
+        if stop.exists { tap("Durdur") }
+        app.swipeDown()
 
         tap("Görsel 1 / [0-9]+")
         _ = element("Görseli kapat")

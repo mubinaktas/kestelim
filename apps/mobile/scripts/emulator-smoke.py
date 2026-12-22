@@ -116,6 +116,12 @@ adb("shell", "input", "tap", str(width // 2), str(height // 2))
 find(r"Görsel 1 / \d+")
 time.sleep(4)
 shot("07-haber")
+# Reads aloud, or says that the phone has no Turkish voice; either way the app goes on.
+tap("Sesli dinle")
+time.sleep(3)
+shot("17-sesli-dinle")
+if any(label == "Durdur" for label, _ in nodes()):
+    tap("Durdur")
 tap(r"Görsel 1 / \d+")
 find("Görseli kapat")
 time.sleep(4)
