@@ -90,29 +90,6 @@ jobs:
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
             build
 
-      # Only on manual runs: the app on a simulator against the live site, with pictures (K-195).
-      - name: Walk through the app on a simulator
-        if: github.event_name == 'workflow_dispatch'
-        working-directory: apps/mobile/iosApp
-        run: |
-          set -o pipefail
-          xcodebuild test -project iosApp.xcodeproj -scheme iosApp -configuration Debug \
-            -destination "id=$UDID" -derivedDataPath build/DerivedData \
-            -resultBundlePath build/smoke.xcresult \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO | tail -n 200
-
-      - name: Collect the pictures
-        if: always() && github.event_name == 'workflow_dispatch'
-        working-directory: apps/mobile/iosApp
-        run: xcrun xcresulttool export attachments --path build/smoke.xcresult --output-path smoke || true
-
-      - uses: actions/upload-artifact@v7
-        if: always() && github.event_name == 'workflow_dispatch'
-        with:
-          name: ios-smoke
-          path: apps/mobile/iosApp/smoke
-          if-no-files-found: ignore
-
       # Unsigned device IPA for trying the app on an iPhone without a paid Apple Developer account:
       # re-sign it on your computer with Sideloadly or AltStore using a free Apple ID (valid 7 days).
       # Only on manual runs ("Run workflow"), to save macOS minutes. Not for store distribution.
@@ -140,6 +117,29 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+
+      # Only on manual runs: the app on a simulator against the live site, with pictures (K-195).
+      - name: Walk through the app on a simulator
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: apps/mobile/iosApp
+        run: |
+          set -o pipefail
+          xcodebuild test -project iosApp.xcodeproj -scheme iosApp -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath build/DerivedData \
+            -resultBundlePath build/smoke.xcresult \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO | tail -n 200
+
+      - name: Collect the pictures
+        if: always() && github.event_name == 'workflow_dispatch'
+        working-directory: apps/mobile/iosApp
+        run: xcrun xcresulttool export attachments --path build/smoke.xcresult --output-path smoke || true
+
+      - uses: actions/upload-artifact@v7
+        if: always() && github.event_name == 'workflow_dispatch'
+        with:
+          name: ios-smoke
+          path: apps/mobile/iosApp/smoke
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v7
         if: always()

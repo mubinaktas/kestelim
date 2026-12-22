@@ -65,12 +65,11 @@ final class SmokeTest: XCTestCase {
         _ = element("Görseli kapat")
         sleep(4)
         shot("08-gorsel")
-        // Two fingers, then a double tap back, then the button.
+        // Two fingers, then the button. Not the double tap: XCTest's own does not reach Compose as one (K-195).
         app.pinch(withScale: 3, velocity: 3)
         _ = element("Uzaklaştır")
         shot("09-gorsel-iki-parmak")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).doubleTap()
-        _ = element("Yakınlaştır")
+        tap("Uzaklaştır")
         tap("Yakınlaştır")
         shot("10-gorsel-dugme")
         tap("Uzaklaştır")
