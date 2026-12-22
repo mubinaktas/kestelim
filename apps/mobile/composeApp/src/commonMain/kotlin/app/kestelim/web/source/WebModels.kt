@@ -74,7 +74,18 @@ data class TextBlock(val text: String, val heading: Boolean = false)
 @Serializable
 data class PageLink(val title: String, val url: String, val note: String? = null) {
     val isDocument: Boolean get() = DOCUMENT.containsMatchIn(url)
+
+    /** The title to show: where the site only has a file's name, that name as words (K-202). */
+    val label: String get() {
+        val name = title.trim()
+        if (!isDocument || ' ' in name || !FILE_NAME.containsMatchIn(name)) return name
+        // "i" and a separate dot, as some file names spell the Turkish i. A dash between years stays.
+        return name.replace("i\u0307", "i").replace(FILE_NAME, "").replace(FILE_DASH, " ").trim().replaceFirstChar { if (it == 'i') "İ" else it.uppercase() }
+    }
 }
+
+private val FILE_NAME = Regex("\\.(pdf|docx?|xlsx?|zip|rar)$", RegexOption.IGNORE_CASE)
+private val FILE_DASH = Regex("_+|-{2,}|(?<!\\d)-|-(?!\\d)")
 
 private val DOCUMENT = Regex("\\.(pdf|docx?|xlsx?|zip|rar)(\\?|$)", RegexOption.IGNORE_CASE)
 

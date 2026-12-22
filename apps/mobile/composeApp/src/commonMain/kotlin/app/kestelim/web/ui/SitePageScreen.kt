@@ -338,7 +338,7 @@ private fun PlaceCard(place: PagePlace) {
 private fun LinkRows(links: List<PageLink>, icon: androidx.compose.ui.graphics.vector.ImageVector) {
     val actions = LocalWebActions.current
     RowGroup(links) { link ->
-        MenuRow(link.title, icon, external = Routes.forUrl(link.url, link.title) == null, onClick = { actions.open(link.url, link.title, null) })
+        MenuRow(link.label, icon, external = Routes.forUrl(link.url, link.title) == null, onClick = { actions.open(link.url, link.title, null) })
     }
 }
 

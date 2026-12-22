@@ -2165,3 +2165,4 @@ Yan menünün sonunda: sürüm, "resmî uygulama değildir" notu, bilgilerin kay
 - Haber, duyuru, ihale ve imar planı sayfasında **"Sesli dinle"**: telefonun kendi Türkçe sesi okur (Android TextToSpeech, iOS AVSpeechSynthesizer), sayfadan çıkınca durur. Türkçe ses yoksa bunu söyler. Uygulama metni hiçbir yere göndermez; Android'de sesi üreten hizmet kullanıcının telefonunda seçili olandır.
 - AFAD toplanma alanları park ve mahalle adına göre süzülür.
 - iPhone deneme dosyası Release derlemesidir (Debug'da kaydırma yavaştı).
+- Sitenin yalnız dosya adıyla yayımladığı belgeler sözcük olarak görünür ("2025-2029 stratejik plani"); sitenin yazdığı başlıklara dokunulmaz.
