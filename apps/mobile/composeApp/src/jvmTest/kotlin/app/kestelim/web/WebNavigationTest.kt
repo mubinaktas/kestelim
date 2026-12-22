@@ -1,5 +1,8 @@
 package app.kestelim.web
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -9,18 +12,17 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
 import app.kestelim.a11y.A11yHost
+import app.kestelim.core.deeplink.DeepLinks
+import app.kestelim.core.deeplink.PendingDeepLink
 import app.kestelim.data.cache.JsonCache
 import app.kestelim.testing.FakeClock
 import app.kestelim.testing.InMemoryKeyValueStore
@@ -58,9 +60,9 @@ class WebNavigationTest {
     }
     private val tab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
-    private fun app(intro: app.kestelim.web.ui.IntroState? = null, body: ComposeUiTest.() -> Unit) = runComposeUiTest {
+    private fun app(intro: app.kestelim.web.ui.IntroState? = null, links: PendingDeepLink? = null, body: ComposeUiTest.() -> Unit) = runComposeUiTest {
         val content = KestelWebContent(fetcher, JsonCache(InMemoryKeyValueStore(), clock), clock)
-        setContent { A11yHost(1f) { WebApp(content, clock, showSplash = false, intro = intro) } }
+        setContent { A11yHost(1f) { WebApp(content, clock, showSplash = false, intro = intro, links = links) } }
         waitForIdle()
         body()
     }
@@ -168,6 +170,43 @@ class WebNavigationTest {
         onNodeWithText("Başkan’ın Özgeçmişi").tap()
         waitForIdle()
         onNodeWithText("Örnek Başkan").assertExists()
+    }
+
+    @Test
+    fun aHomeScreenShortcutOpensItsScreenOnce() {
+        val links = PendingDeepLink().apply { offer(DeepLinks.fromUri("kestelim://announcements")) }
+        app(links = links) {
+            onNode(tab and hasText("Duyurular")).assertIsSelected()
+            assertEquals(null, links.link.value)
+        }
+    }
+
+    @Test
+    fun theSearchBoxFindsMenuEntriesWithoutTurkishLetters() = app {
+        onNodeWithContentDescription("Ara").tap()
+        waitForIdle()
+        onNode(hasSetTextAction()).performTextInput("muhtarlik")
+        waitForIdle()
+        onAllNodesWithText("Muhtarlıklar").onFirst().tap() // the other one is in the closed side menu
+        waitForIdle()
+        assertEquals(true, asked.any { it.endsWith("/muhtarliklar") })
+    }
+
+    @Test
+    fun aNewsItemShowsTheOtherNewsUnderIt() = app {
+        onAllNodesWithText("Bakan Ziyareti", substring = true).onFirst().tap()
+        waitForIdle()
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Diğer Haberler"))
+        onNodeWithText("Diğer Haberler").assertExists()
+    }
+
+    @Test
+    fun theTabTheUserIsOnLeadsBackToTheTop() = app {
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Kestel Belediyesi’nin resmî uygulaması değildir", substring = true) or hasText("Belediye Adresi", substring = true))
+        onNodeWithText("Hızlı İşlemler").assertDoesNotExist()
+        onNode(tab and hasText("Ana Sayfa")).tap()
+        waitForIdle()
+        onNodeWithText("Hızlı İşlemler").assertExists()
     }
 
     @Test

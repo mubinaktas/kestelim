@@ -49,6 +49,40 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>kestelim://announcements</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Duyurular</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>megaphone</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>kestelim://complaints</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>İstek ve Öneri</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>square.and.pencil</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>kestelim://emergency</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Telefon Rehberi</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>phone</string>
+		</dict>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>

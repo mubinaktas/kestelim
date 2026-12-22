@@ -34,6 +34,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -54,6 +56,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,11 +86,13 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.resources.Res
 import app.kestelim.resources.cd_back
 import app.kestelim.resources.web_brand_line
 import app.kestelim.resources.web_cd_menu
 import app.kestelim.resources.web_cd_search
+import app.kestelim.resources.web_new
 import app.kestelim.resources.web_news_page
 import app.kestelim.resources.web_opens_site
 import app.kestelim.resources.web_read_more
@@ -100,6 +105,10 @@ import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.brand.BrandAssets
 import app.kestelim.web.source.NewsItem
 import app.kestelim.web.source.SavedPages
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.compose.resources.stringResource
 
 /*
@@ -134,6 +143,36 @@ class WebActions(
      */
     val open: (url: String, title: String, dateText: String?) -> Unit = { _, _, _ -> },
 )
+
+/** Addresses of the news and announcements that are new to the user (K-200). */
+val LocalNewItems = staticCompositionLocalOf<StateFlow<Set<String>>> { MutableStateFlow(emptySet()) }
+
+@Composable
+internal fun isNewItem(url: String): Boolean = url in LocalNewItems.current.collectAsStateWithLifecycle().value
+
+/** Emits when the user taps the bottom tab they are already on: the screen goes back to its top (K-200). */
+val LocalTopTaps = staticCompositionLocalOf<Flow<Unit>> { emptyFlow() }
+
+/** The list state of a screen that follows [LocalTopTaps]. */
+@Composable
+internal fun rememberScreenListState(): LazyListState {
+    val state = rememberLazyListState()
+    val taps = LocalTopTaps.current
+    LaunchedEffect(taps, state) { taps.collect { state.animateScrollToItem(0) } }
+    return state
+}
+
+/** The site's red for what has just been published. */
+@Composable
+internal fun NewBadge(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(Res.string.web_new),
+        style = MaterialTheme.typography.labelMedium,
+        color = Color.White,
+        maxLines = 1,
+        modifier = modifier.background(Color(0xFFB3261E), RoundedCornerShape(6.dp)).padding(horizontal = 9.dp, vertical = 4.dp),
+    )
+}
 
 /** The pages the user kept; null where a screen is drawn alone. */
 val LocalSavedPages = staticCompositionLocalOf<SavedPages?> { null }
@@ -493,6 +532,7 @@ fun HeroPager(news: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modifi
                     ),
                 )
                 Column(Modifier.pageSide().fillMaxWidth().heightIn(min = 306.dp).padding(top = 110.dp, bottom = 66.dp), verticalArrangement = Arrangement.Bottom) {
+                    if (isNewItem(item.url)) NewBadge(Modifier.padding(bottom = Spacing.s))
                     if (item.dateText.isNotBlank()) {
                         Text(item.dateText, style = MaterialTheme.typography.labelMedium, color = Color.White)
                         Spacer(Modifier.height(Spacing.xs))
@@ -524,17 +564,17 @@ fun NewsPhoto(url: String?, modifier: Modifier = Modifier) {
 
 /** News card as on the site: inset photo with the date at its top right, title, summary, "Devamını Oku". On a wide screen the photo stands at the left. */
 @Composable
-fun NewsCard(title: String, summary: String?, dateText: String, imageUrl: String?, onClick: () -> Unit, modifier: Modifier = Modifier, titleLines: Int = 3) {
+fun NewsCard(title: String, summary: String?, dateText: String, imageUrl: String?, onClick: () -> Unit, modifier: Modifier = Modifier, titleLines: Int = 3, isNew: Boolean = false) {
     WebCard(onClick = onClick, modifier = modifier, padding = PaddingValues(10.dp)) {
         BoxWithConstraints {
             if (maxWidth > 520.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    NewsCardPhoto(imageUrl, dateText, Modifier.weight(0.42f))
+                    NewsCardPhoto(imageUrl, dateText, isNew, Modifier.weight(0.42f))
                     NewsCardText(title, summary, titleLines, Modifier.weight(0.58f))
                 }
             } else {
                 Column {
-                    NewsCardPhoto(imageUrl, dateText, Modifier.fillMaxWidth())
+                    NewsCardPhoto(imageUrl, dateText, isNew, Modifier.fillMaxWidth())
                     NewsCardText(title, summary, titleLines, Modifier.padding(top = Spacing.m))
                 }
             }
@@ -543,9 +583,10 @@ fun NewsCard(title: String, summary: String?, dateText: String, imageUrl: String
 }
 
 @Composable
-private fun NewsCardPhoto(imageUrl: String?, dateText: String, modifier: Modifier) {
+private fun NewsCardPhoto(imageUrl: String?, dateText: String, isNew: Boolean, modifier: Modifier) {
     Box(modifier.aspectRatio(1.8f).clip(RoundedCornerShape(12.dp))) {
         NewsPhoto(imageUrl, Modifier.matchParentSize())
+        if (isNew) NewBadge(Modifier.align(Alignment.BottomStart).padding(10.dp))
         if (dateText.isNotBlank()) {
             Text(
                 dateText,
@@ -576,13 +617,14 @@ private fun ReadMore() {
 
 /** Announcement card as on the site: text on the left, navy block with a megaphone on the right. */
 @Composable
-fun AnnouncementCard(title: String, dateText: String?, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector = WebIcons.Campaign) {
+fun AnnouncementCard(title: String, dateText: String?, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector = WebIcons.Campaign, isNew: Boolean = false) {
     WebCard(onClick = onClick, modifier = modifier, padding = PaddingValues(Spacing.m)) {
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Column(Modifier.weight(1f).heightIn(min = 92.dp).padding(start = Spacing.xs), verticalArrangement = Arrangement.SpaceBetween) {
                 Text(title, style = MaterialTheme.typography.titleSmall, color = Navy, maxLines = 7, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(Spacing.s))
                 Column {
+                    if (isNew) NewBadge(Modifier.padding(bottom = Spacing.xs))
                     if (!dateText.isNullOrBlank()) Text(dateText, style = MaterialTheme.typography.labelMedium, color = Color(0xFF56616C))
                     ReadMore()
                 }
@@ -596,7 +638,7 @@ fun AnnouncementCard(title: String, dateText: String?, onClick: () -> Unit, modi
 
 /** Compact announcement line on the home page. */
 @Composable
-fun AnnouncementRow(title: String, dateText: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun AnnouncementRow(title: String, dateText: String?, onClick: () -> Unit, modifier: Modifier = Modifier, isNew: Boolean = false) {
     Row(
         modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
@@ -604,6 +646,7 @@ fun AnnouncementRow(title: String, dateText: String?, onClick: () -> Unit, modif
     ) {
         IconBadge(WebIcons.Campaign, container = Main, tint = Color.White)
         Column(Modifier.weight(1f)) {
+            if (isNew) NewBadge(Modifier.padding(bottom = Spacing.xs))
             Text(title, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (!dateText.isNullOrBlank()) Text(dateText, style = MaterialTheme.typography.labelMedium, color = Color(0xFF56616C))
         }

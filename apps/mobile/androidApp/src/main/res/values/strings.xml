@@ -7,4 +7,8 @@
     <!-- Widget picker texts; the widget's own lines come from the shared resources (K-096). -->
     <string name="widget_label">Bugün: eczane ve pazar</string>
     <string name="widget_description">Bugünkü nöbetçi eczaneler ve semt pazarı</string>
+    <!-- Long press on the icon (K-200) -->
+    <string name="shortcut_announcements">Duyurular</string>
+    <string name="shortcut_request">İstek ve Öneri</string>
+    <string name="shortcut_phones">Telefon Rehberi</string>
 </resources>

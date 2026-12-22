@@ -83,6 +83,7 @@ fun <T> WebContent(
     ) {
         LazyColumn(
             Modifier.fillMaxSize(),
+            state = rememberScreenListState(),
             contentPadding = PaddingValues(bottom = Spacing.l, top = if (title == null) Spacing.l else 0.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {

@@ -145,6 +145,14 @@ shot("15-kaydettiklerim")
 back()
 find("Hizmetler")
 
+# What a long press on the app's icon opens.
+adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "kestelim://emergency", package)
+find("Telefon Rehberi")
+time.sleep(4)
+shot("16-kisayol")
+back()
+find("Hizmetler")
+
 # Rotation and return from the background must keep the app alive.
 adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
 adb("shell", "settings", "put", "system", "user_rotation", "1")

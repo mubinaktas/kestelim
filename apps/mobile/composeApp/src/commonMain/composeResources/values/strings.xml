@@ -857,4 +857,9 @@
     <string name="web_saved_on">Kaydedildi</string>
     <string name="web_saved_title">Kaydettiklerim</string>
     <string name="web_saved_empty">Henüz kaydettiğiniz bir şey yok. Haber ve duyurulardaki “Kaydet” düğmesiyle eklersiniz; internet yokken de okunur.</string>
+    <string name="web_new">Yeni</string>
+    <string name="web_new_count">%1$s yeni haber ve duyuru</string>
+    <string name="web_other_news">Diğer Haberler</string>
+    <string name="web_search_menu">Menüde</string>
+    <string name="web_search_site">Belediyenin sitesinde</string>
 </resources>

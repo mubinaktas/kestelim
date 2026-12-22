@@ -28,12 +28,15 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -65,6 +68,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -85,10 +89,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.savedstate.read
 import app.kestelim.core.ExternalLinks
+import app.kestelim.core.deeplink.AppLink
+import app.kestelim.core.deeplink.LinkScreen
+import app.kestelim.core.deeplink.PendingDeepLink
 import app.kestelim.core.time.KestelTime
 import app.kestelim.resources.*
 import app.kestelim.resources.Res
 import app.kestelim.resources.action_retry
+import app.kestelim.resources.web_new_count
+import app.kestelim.resources.web_other_news
 import app.kestelim.resources.web_saved_title
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
@@ -102,6 +111,7 @@ import app.kestelim.web.source.LinkItem
 import app.kestelim.web.source.NewsItem
 import app.kestelim.web.source.PageLink
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -166,6 +176,18 @@ internal object Routes {
 
     private fun enc(text: String) = ExternalLinks.percentEncode(text)
 
+    /** The screen an address or home-screen shortcut opens (K-200); null opens the app as usual. */
+    fun forLink(link: AppLink): String? = when ((link as? AppLink.Screen)?.screen) {
+        LinkScreen.ANNOUNCEMENTS -> news(NewsTab.ANNOUNCEMENTS)
+        LinkScreen.MY_COMPLAINTS -> REQUEST
+        LinkScreen.CONTACTS -> PHONES
+        LinkScreen.NEIGHBORHOODS -> MUKHTARS
+        else -> null
+    }
+
+    /** Is [route] the first page of [tab]? */
+    fun isTabRoot(route: String, tab: WebTab) = route == if (tab == WebTab.NEWS) NEWS else tab.route
+
     /** The bottom tab a screen belongs to, so the user always sees where they are. */
     fun tabOf(route: String?, url: String = ""): WebTab? = when (route) {
         WebTab.HOME.route -> WebTab.HOME
@@ -204,6 +226,7 @@ fun WebApp(
     navController: NavHostController = rememberNavController(),
     showSplash: Boolean = true,
     intro: IntroState? = null,
+    links: PendingDeepLink? = null,
 ) {
     KestelWebTheme(darkTheme = false) {
         val browser = rememberSystemInAppBrowser()
@@ -217,7 +240,7 @@ fun WebApp(
         }
         CompositionLocalProvider(LocalInAppBrowser provides browser) {
             Box(modifier) {
-                WebNav(content, clock, InAppBrowserSubmitter(browser), navController, Modifier.fillMaxSize())
+                WebNav(content, clock, InAppBrowserSubmitter(browser), navController, links, Modifier.fillMaxSize())
                 val introOpen = intro?.open?.collectAsStateWithLifecycle()?.value == true
                 AnimatedVisibility(visible = introOpen, enter = fadeIn(), exit = fadeOut(tween(300))) { IntroScreen(onDone = { intro?.finish() }) }
                 AnimatedVisibility(visible = splash, enter = fadeIn(), exit = fadeOut(tween(400))) { WebSplash() }
@@ -232,6 +255,7 @@ private fun WebNav(
     clock: kotlin.time.Clock,
     submitter: RequestSubmitter,
     nav: NavHostController,
+    links: PendingDeepLink?,
     modifier: Modifier,
 ) {
     val entry by nav.currentBackStackEntryAsState()
@@ -243,6 +267,7 @@ private fun WebNav(
     val scope = rememberCoroutineScope()
     val browser = LocalInAppBrowser.current
     var paying by remember { mutableStateOf(false) }
+    val topTaps = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
 
     fun openTab(tab: WebTab, to: String = tab.route) = nav.navigate(to) {
         popUpTo(WebTab.HOME.route)
@@ -267,11 +292,17 @@ private fun WebNav(
     val actions = remember(nav, browser) {
         WebActions(
             back = { nav.popBackStack() },
-            open = { url, title, date -> Routes.forUrl(url, title, date)?.let(::go) ?: browser.open(url) },
+            open = { url, title, date -> content.marks.opened(url); Routes.forUrl(url, title, date)?.let(::go) ?: browser.open(url) },
         )
     }
 
-    CompositionLocalProvider(LocalWebActions provides actions, LocalSavedPages provides content.saved) {
+    // A long press on the app's icon, or a kestelim:// address (K-200). It waits until the first screen stands.
+    val link = links?.link?.collectAsStateWithLifecycle()?.value
+    LaunchedEffect(link, entry != null) {
+        if (link != null && entry != null) links.take()?.let(Routes::forLink)?.let(::go)
+    }
+
+    CompositionLocalProvider(LocalWebActions provides actions, LocalSavedPages provides content.saved, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
         ModalNavigationDrawer(
             modifier = modifier,
             drawerState = drawer,
@@ -286,7 +317,9 @@ private fun WebNav(
                 selected = Routes.tabOf(route, entry?.arguments?.let { a -> a.read { getStringOrNull("url") } }.orEmpty()),
                 onMenu = { scope.launch { drawer.open() } },
                 onSearch = { nav.navigate(Routes.SEARCH) { launchSingleTop = true } },
-                onTab = { openTab(it) },
+                // The tab the user is already on: back to the top of its page.
+                onTab = { if (route != null && Routes.isTabRoot(route, it)) topTaps.tryEmit(Unit) else openTab(it) },
+                newItems = content.marks.new.collectAsStateWithLifecycle().value.size,
             ) { padding ->
                 NavHost(
                     nav,
@@ -316,13 +349,15 @@ private fun WebNav(
                         val url = arg("url")
                         val page = viewModel(key = url) { WebContentViewModel(clock) { content.page(url) } }
                         val kind = articleTitle(url)
-                        SitePageScreen(page, url, kind?.let { stringResource(it) } ?: arg("title").ifBlank { stringResource(Res.string.web_tab_plans) }, article = kind != null, dateText = arg("date"))
+                        SitePageScreen(page, url, kind?.let { stringResource(it) } ?: arg("title").ifBlank { stringResource(Res.string.web_tab_plans) }, article = kind != null, dateText = arg("date")) {
+                            if ("/haberler/" in url) otherNews(news, url)
+                        }
                     }
                     composable(WebTab.SERVICES.route) { MenuPage(Res.string.web_nav_services, SERVICE_GROUPS, open) }
                     composable(WebTab.MUNICIPALITY.route) { MenuPage(Res.string.web_nav_municipality, MUNICIPALITY_GROUPS, open) }
                     composable(WebTab.CONTACT.route) { ContactContent(open) }
                     composable(Routes.SEARCH) {
-                        WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }) { MenuGroup(SEARCH_MENU, open) }
+                        WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open)) { MenuGroup(SEARCH_MENU, open) }
                     }
                     composable(Routes.REQUEST) { RequestScreen(submitter) }
                     composable(Routes.PHONES) {
@@ -385,6 +420,8 @@ fun WebFrame(
     onMenu: () -> Unit = {},
     onSearch: () -> Unit = {},
     onTab: (WebTab) -> Unit = {},
+    /** How many news items and announcements the user has not seen yet; a dot on their tab. */
+    newItems: Int = 0,
     body: @Composable (Modifier) -> Unit,
 ) {
     Scaffold(
@@ -393,16 +430,20 @@ fun WebFrame(
         contentColor = KestelWebColors.Text,
         contentWindowInsets = WindowInsets(0),
         topBar = { WebTopBar(onMenu, onSearch) },
-        bottomBar = { WebBottomBar(selected, onTab) },
+        bottomBar = { WebBottomBar(selected, onTab, newItems) },
     ) { padding ->
         // Pages reach both edges; their content keeps clear of a camera cut-out by itself (pageSide).
         body(Modifier.padding(padding))
     }
 }
 
+@Composable
+private fun pluralNew(count: Int) = stringResource(Res.string.web_new_count, count.toString())
+
 /** Bottom navigation of the five tabs. */
 @Composable
-fun WebBottomBar(selected: WebTab?, onSelect: (WebTab) -> Unit) {
+fun WebBottomBar(selected: WebTab?, onSelect: (WebTab) -> Unit, newItems: Int = 0) {
+    val news = pluralNew(newItems)
     Column {
         HorizontalDivider(color = Color(0xFFDDE4EB))
         NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
@@ -410,7 +451,13 @@ fun WebBottomBar(selected: WebTab?, onSelect: (WebTab) -> Unit) {
                 NavigationBarItem(
                     selected = selected == tab,
                     onClick = { onSelect(tab) },
-                    icon = { Icon(tab.icon, contentDescription = null) },
+                    icon = {
+                        if (tab == WebTab.NEWS && newItems > 0) {
+                            BadgedBox(badge = { Badge(Modifier.semantics { contentDescription = news }, containerColor = Color(0xFFB3261E)) }) { Icon(tab.icon, contentDescription = null) }
+                        } else {
+                            Icon(tab.icon, contentDescription = null)
+                        }
+                    },
                     label = {
                         CappedFontScale(1.15f) {
                             // "Belediyemiz" fills its fifth of a narrow phone: shrink a little rather than cut a letter.
@@ -571,6 +618,14 @@ private val MUNICIPALITY_GROUPS = listOf(
     Res.string.web_group_plans to PLANS_GROUP,
 )
 
+/** Every entry of the menus with its name, so the search box finds "Muhtarlıklar" or "Borç Ödeme" at once and offline (K-200). */
+@Composable
+internal fun menuEntries(open: (Target) -> Unit): List<MenuEntry> =
+    (QUICK + SITE_GROUPS.flatMap { it.second }).distinctBy { it.title }.map { item ->
+        val target = item.titled()
+        MenuEntry(stringResource(item.title), item.icon, item.external) { open(target) }
+    }
+
 /** Side menu with the site's whole menu; each group opens and closes like the site's own phone menu. */
 @Composable
 internal fun WebDrawer(onOpen: (Target) -> Unit) {
@@ -639,7 +694,7 @@ private val GROUP_TONES = listOf(Tone.NAVY, Tone.GREEN, Tone.AMBER, Tone.BLUE)
 
 @Composable
 private fun MenuPage(title: StringResource, groups: List<Pair<StringResource, List<MenuItem>>>, open: (Target) -> Unit, modifier: Modifier = Modifier) {
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+    LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         item { PageHeader(stringResource(title), showBack = false) }
         groups.forEachIndexed { g, (name, items) ->
             padded {
@@ -708,7 +763,7 @@ private fun HomeContent(
         onRefresh = { news.refresh(); announcements.refresh() },
         modifier = modifier.fillMaxSize(),
     ) {
-        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        LazyColumn(Modifier.fillMaxSize(), state = rememberScreenListState(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             item(key = "hero") {
                 // The search box sits half on the picture.
                 Box(Modifier.fillMaxWidth()) {
@@ -753,7 +808,7 @@ private fun HomeContent(
             padded {
                 val list = annState.content?.take(4).orEmpty()
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    if (list.isNotEmpty()) RowGroup(list) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.open(a.url, a.title, a.dateText) }) }
+                    if (list.isNotEmpty()) RowGroup(list) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.open(a.url, a.title, a.dateText) }, isNew = isNewItem(a.url)) }
                     else if (annState.isLoading) SkeletonCard()
                     NavyButton(stringResource(Res.string.web_home_all_ann), onClick = { open(newsTab(NewsTab.ANNOUNCEMENTS)) })
                 }
@@ -775,12 +830,25 @@ private fun HomeContent(
 
 private const val HERO = 4
 
+/** Under a news item: the latest others, already read for the home page. */
+private fun LazyListScope.otherNews(news: WebContentViewModel<List<NewsItem>>, url: String) {
+    item(key = "others") {
+        val others = news.state.collectAsStateWithLifecycle().value.content.orEmpty().filter { it.url != url }.take(6)
+        if (others.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                SectionHeader(stringResource(Res.string.web_other_news), Modifier.padding(top = Spacing.m))
+                NewsCarousel(others)
+            }
+        }
+    }
+}
+
 @Composable
 private fun NewsCarousel(news: List<NewsItem>) {
     val actions = LocalWebActions.current
     LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
         items(news, key = { it.url }) { n ->
-            NewsCard(n.title, null, n.dateText, n.imageUrl, onClick = { actions.open(n.url, n.title, n.dateText) }, modifier = Modifier.width(276.dp), titleLines = 2)
+            NewsCard(n.title, null, n.dateText, n.imageUrl, onClick = { actions.open(n.url, n.title, n.dateText) }, modifier = Modifier.width(276.dp), titleLines = 2, isNew = isNewItem(n.url))
         }
     }
 }
@@ -840,7 +908,7 @@ fun WebContactScreen(go: (String) -> Unit, modifier: Modifier = Modifier) = Cont
 private fun ContactContent(open: (Target) -> Unit, modifier: Modifier = Modifier) {
     val uri = LocalUriHandler.current
     val browser = LocalInAppBrowser.current
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+    LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item { PageHeader(stringResource(Res.string.web_nav_contact), showBack = false) }
         padded {
             RowGroup(

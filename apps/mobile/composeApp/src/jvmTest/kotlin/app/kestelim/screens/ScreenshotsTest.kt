@@ -28,6 +28,9 @@ import app.kestelim.web.ui.OrgChartScreen
 import app.kestelim.web.ui.VideosScreen
 import app.kestelim.web.ui.LocalInAppBrowser
 import app.kestelim.web.ui.MukhtarsScreen
+import app.kestelim.web.ui.LocalNewItems
+import app.kestelim.web.ui.menuEntries
+import kotlinx.coroutines.flow.MutableStateFlow
 import app.kestelim.web.ui.NewsAndAnnouncementsScreen
 import app.kestelim.web.ui.NewsTab
 import app.kestelim.web.ui.PhoneDirectoryScreen
@@ -47,6 +50,7 @@ import app.kestelim.web.ui.WebServicesScreen
 import app.kestelim.web.ui.WebSplash
 import app.kestelim.web.ui.WebTab
 import java.io.File
+import javax.swing.SwingUtilities
 import kotlin.test.Test
 import kotlinx.datetime.LocalDate
 import org.jetbrains.skia.EncodedImageFormat
@@ -91,6 +95,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
     val annDetail = vm(page(p.announcementDetail, "$SITE/duyurular/ornek"))
     val hits = WebParsers.searchHits(p.search).map { it.copy(imageUrl = p.image(it.imageUrl)) }
     val search = WebSearchViewModel(SearchState("park", hits = hits)) { ApiResult.Success(hits) }
+    val searchMenu = WebSearchViewModel(SearchState("ihale", hits = hits)) { ApiResult.Success(hits) }
     val searchStart = WebSearchViewModel { ApiResult.Success(hits) }
     val people = vm(page(p.people, SITE))
     val decisions = vm(page(p.decisions, SITE))
@@ -133,6 +138,13 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("28-salon-takvimi", "Salon Rezervasyon", "$SITE/rezervasyon", WebTab.SERVICES) { HallCalendarScreen(halls, LocalDate(2026, 12, 22), "Salon Rezervasyon", it) },
         shot("29-organizasyon-semasi", "Organizasyon Şeması", "$SITE/organizasyonsemasi", WebTab.MUNICIPALITY) { OrgChartScreen(orgChart, "Organizasyon Şeması", it) },
         shot("30-kamu-spotu", "Kamu Spotu", "$SITE/videolar/kamu-spotu/1", WebTab.MUNICIPALITY) { VideosScreen(videos, SITE, "Kamu Spotu", it) },
+        shot("31-arama-menude", "Menüde arama", "$SITE/ (arama)", null) { WebSearchScreen(searchMenu, it, menu = menuEntries {}) },
+        // The first two entries of the list as if published since the last visit.
+        Shot("32-yeni-isareti", "Yeni işareti", "$SITE/duyurular") {
+            CompositionLocalProvider(LocalNewItems provides MutableStateFlow(ann.state.value.content!!.take(2).map { it.url }.toSet())) {
+                WebFrame(WebTab.NEWS, newItems = 2) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.ANNOUNCEMENTS) }
+            }
+        },
         Shot("17-yan-menu", "Yan menü", "$SITE/ (ana menü)") { WebDrawer(onOpen = {}) },
         // Only with real pictures: without them the viewer has nothing to show.
         if (pictures.isEmpty()) null else Shot("25-gorsel-buyutme", "Görsel büyütme", "$SITE/haberler/…") { ImageViewer(pictures, 0, onClose = {}) },
@@ -141,22 +153,29 @@ internal fun webShots(p: ShotPages): List<Shot> {
 
 @OptIn(ExperimentalComposeUiApi::class)
 internal fun drawShot(shot: Shot, file: File, height: Int = 2340, fontScale: Float = 1f, waitMs: Long = 0, width: Int = 1080) {
-    val scene = ImageComposeScene(width = width, height = height, density = Density(2.75f)) {
+    // On the UI thread, like in the app: lifecycle observers are not safe to add from two threads.
+    val scene = onUi { ImageComposeScene(width = width, height = height, density = Density(2.75f)) {
         A11yHost(fontScale) {
             KestelWebTheme(darkTheme = false) {
                 CompositionLocalProvider(LocalInAppBrowser provides InAppBrowser { true }) { shot.content() }
             }
         }
-    }
+    } }
     try {
         repeat(4) {
-            scene.render(it * 100_000_000L)
+            onUi { scene.render(it * 100_000_000L) }
             if (waitMs > 0) Thread.sleep(waitMs / 4)
         }
-        file.writeBytes(scene.render(900_000_000L).encodeToData(EncodedImageFormat.PNG)!!.bytes)
+        file.writeBytes(onUi { scene.render(900_000_000L).encodeToData(EncodedImageFormat.PNG)!!.bytes })
     } finally {
-        scene.close()
+        onUi { scene.close() }
     }
+}
+
+private fun <T> onUi(block: () -> T): T {
+    var result: Result<T>? = null
+    SwingUtilities.invokeAndWait { result = runCatching(block) }
+    return result!!.getOrThrow()
 }
 
 /**

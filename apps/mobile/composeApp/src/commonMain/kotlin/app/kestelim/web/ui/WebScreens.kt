@@ -167,6 +167,7 @@ fun NewsList(
                 n.title, n.summary, n.dateText, n.imageUrl,
                 onClick = { actions.open(n.url, n.title, n.dateText) },
                 modifier = Modifier.pageSide(),
+                isNew = isNewItem(n.url),
             )
         }
         if (more != null && pages < WebSources.NEWS_PAGES) {
@@ -207,6 +208,7 @@ fun LinkList(
                     onClick = { actions.open(l.url, l.title, l.dateText) },
                     modifier = side,
                     icon = if (style == LinkStyle.PLAN) WebIcons.Map else WebIcons.Campaign,
+                    isNew = isNewItem(l.url),
                 )
             }
         }

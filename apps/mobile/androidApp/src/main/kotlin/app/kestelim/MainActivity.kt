@@ -8,6 +8,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
+import androidx.core.net.toUri
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -26,6 +30,7 @@ class MainActivity : ComponentActivity() {
         val container = (application as KestelimApplication).container
         // Not on a configuration change: the same intent would open the link again.
         if (savedInstanceState == null) container.deepLinks.offer(linkOf(intent))
+        offerShortcuts()
         setContent {
             // CLAUDE.md §10.2 / K-094: FLAG_SECURE only while a sensitive screen is shown
             // (blocks screenshots and blanks the recent-apps preview).
@@ -38,6 +43,26 @@ class MainActivity : ComponentActivity() {
                 }
             }
             KestelimRoot(container)
+        }
+    }
+
+    /** Long press on the icon (K-200). Set here, not in XML: the debug and staging builds have another package name. */
+    private fun offerShortcuts() {
+        fun shortcut(host: String, label: Int, icon: Int) = ShortcutInfoCompat.Builder(this, host)
+            .setShortLabel(getString(label))
+            .setIcon(IconCompat.createWithResource(this, icon))
+            .setIntent(Intent(Intent.ACTION_VIEW, "${DeepLinks.SCHEME}://$host".toUri(), this, MainActivity::class.java))
+            .build()
+        // Some launchers refuse; the app works the same without them.
+        runCatching {
+            ShortcutManagerCompat.setDynamicShortcuts(
+                this,
+                listOf(
+                    shortcut("announcements", R.string.shortcut_announcements, R.drawable.ic_shortcut_announcements),
+                    shortcut("complaints", R.string.shortcut_request, R.drawable.ic_shortcut_request),
+                    shortcut("emergency", R.string.shortcut_phones, R.drawable.ic_shortcut_phones),
+                ),
+            )
         }
     }
 

@@ -2148,3 +2148,12 @@ Kullanıcı isteği (22.12.2026): "uygulama çok iyi olana kadar sürekli devam 
 - Görselde çift dokunuş JVM testinde çalışıyor; iOS simülatör testinde XCTest'in çift dokunuşu Compose'a ulaşmadı, gerçek iPhone'da denenmeli.
 - Sayfa metinlerindeki telefon numaraları arar, e-posta adresleri posta uygulamasını açar (`ContactLinks`); web adresleri K-192'deki gibi metin kalır.
 - Bağlantı yokken açık duran ekran 5, 15 ve 45 saniye sonra kendiliğinden yeniden dener (emülatörde ilk istek düşünce ana sayfa hata kartında kalıyordu).
+
+### K-200 — Yeni işareti, menüde arama, diğer haberler, kısayollar, iPad ✅
+Kullanıcı isteği (23.12.2026): "sabaha kadar uygulamayı geliştir, yeni şeyler ekleyebilirsin". Numara aralığı K-200…K-219 olarak uzatıldı.
+- **"Yeni" işareti:** son ziyaretten sonra listenin başına eklenen haber ve duyurular; açılınca ya da 3 gün sonra kalkar. İlk okumada hiçbir şey yeni sayılmaz. Haberler sekmesinde kırmızı nokta. Yalnız cihazda tutulur. Bildirim değildir: uygulama kapalıyken site okunmaz.
+- **Arama:** yazılan sözcüğe uyan menü başlıkları, sitenin sonuçlarının üstünde hemen ve internetsiz çıkar (Türkçe harf farkı aranmaz).
+- Haberin altında "Diğer Haberler" (ana sayfa için zaten okunmuş liste; siteye ek istek yok).
+- Bulunulan sekmeye yeniden dokununca sayfa başa döner.
+- **Simgeye uzun basınca:** Duyurular, İstek ve Öneri, Telefon Rehberi. `kestelim://` adresleri web sürümünde de çalışır; yalnız ekran açar.
+- iOS hedefi iPad'i de kapsar (`TARGETED_DEVICE_FAMILY 1,2`); düzen K-199'daki geniş ekran düzenidir. Gerçek iPad'de denenmedi.

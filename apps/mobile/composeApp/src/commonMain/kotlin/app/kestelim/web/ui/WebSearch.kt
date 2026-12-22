@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -34,8 +35,10 @@ import app.kestelim.data.remote.ApiResult
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_search
 import app.kestelim.resources.web_search_hint
+import app.kestelim.resources.web_search_menu
 import app.kestelim.resources.web_search_none
 import app.kestelim.resources.web_search_quick_menu
+import app.kestelim.resources.web_search_site
 import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.apiErrorMessage
 import app.kestelim.ui.theme.Spacing
@@ -93,9 +96,12 @@ class WebSearchViewModel(initial: SearchState = SearchState(), private val searc
     }
 }
 
-/** Under the empty box stands [quickMenu], as in the site's own search panel. */
+/** An entry of the app's menus, for the search box. */
+internal class MenuEntry(val title: String, val icon: ImageVector, val external: Boolean, val onClick: () -> Unit)
+
+/** [menu] entries whose name matches stand above the site's own results. Under the empty box stands [quickMenu], as in the site's own search panel. */
 @Composable
-fun WebSearchScreen(viewModel: WebSearchViewModel, modifier: Modifier = Modifier, quickMenu: @Composable () -> Unit = {}) {
+internal fun WebSearchScreen(viewModel: WebSearchViewModel, modifier: Modifier = Modifier, menu: List<MenuEntry> = emptyList(), quickMenu: @Composable () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val actions = LocalWebActions.current
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -106,6 +112,12 @@ fun WebSearchScreen(viewModel: WebSearchViewModel, modifier: Modifier = Modifier
             }
         }
         padded("field") { SearchField(state.query, viewModel::type, stringResource(Res.string.web_search_hint)) }
+        val entries = if (state.query.trim().length < WebSearchViewModel.MIN_LENGTH) emptyList() else menu.filter { SearchText.matches(it.title, state.query) }.take(5)
+        if (entries.isNotEmpty()) {
+            padded("menuTitle") { SectionTitle(stringResource(Res.string.web_search_menu)) }
+            padded("menu") { RowGroup(entries) { MenuRow(it.title, it.icon, it.external, it.onClick) } }
+            padded("siteTitle") { SectionTitle(stringResource(Res.string.web_search_site)) }
+        }
         val hits = state.hits
         val error = state.error
         when {

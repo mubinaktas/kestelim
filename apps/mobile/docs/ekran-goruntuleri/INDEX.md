@@ -33,6 +33,8 @@ Bu PNG'ler Android emülatörü olmadan, Compose'un JVM'de Skia ile çizdiği 10
 | 28-salon-takvimi.png | Salon Rezervasyon | https://www.kestel.bel.tr/rezervasyon |
 | 29-organizasyon-semasi.png | Organizasyon Şeması | https://www.kestel.bel.tr/organizasyonsemasi |
 | 30-kamu-spotu.png | Kamu Spotu | https://www.kestel.bel.tr/videolar/kamu-spotu/1 |
+| 31-arama-menude.png | Menüde arama | https://www.kestel.bel.tr/ (arama) |
+| 32-yeni-isareti.png | Yeni işareti | https://www.kestel.bel.tr/duyurular |
 | 17-yan-menu.png | Yan menü | https://www.kestel.bel.tr/ (ana menü) |
 
 Nöbetçi eczaneler, nöbetçi zabıta listesi ve belediyenin formları uygulama içi tarayıcıda belediyenin kendi sayfasını açar (K-181), bu yüzden görüntüsü yoktur.

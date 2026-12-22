@@ -800,4 +800,9 @@
     <string name="web_saved_on">Saved</string>
     <string name="web_saved_title">Saved items</string>
     <string name="web_saved_empty">Nothing saved yet. Use “Save” on a news item or announcement; it can be read without internet too.</string>
+    <string name="web_new">New</string>
+    <string name="web_new_count">%1$s new news items and announcements</string>
+    <string name="web_other_news">Other News</string>
+    <string name="web_search_menu">In the menu</string>
+    <string name="web_search_site">On the municipality’s website</string>
 </resources>

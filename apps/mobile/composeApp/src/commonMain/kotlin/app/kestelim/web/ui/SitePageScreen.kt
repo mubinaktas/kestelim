@@ -77,12 +77,13 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * [title] is shown over the page while it loads. [article] pages (news, announcements, tenders) keep that short
- * title and show their own long one, with [dateText], above the text.
+ * title and show their own long one, with [dateText], above the text. [after] stands under the page once it is read.
  */
 @Composable
-fun SitePageScreen(viewModel: WebContentViewModel<SitePage>, url: String, title: String, modifier: Modifier = Modifier, article: Boolean = false, dateText: String? = null) {
+fun SitePageScreen(viewModel: WebContentViewModel<SitePage>, url: String, title: String, modifier: Modifier = Modifier, article: Boolean = false, dateText: String? = null, after: LazyListScope.() -> Unit = {}) {
     WebContent(viewModel, url, modifier, title = title) { page ->
         sitePageBody(page, heading = page.title.takeIf { article }, dateText = dateText, shareUrl = url.takeIf { article })
+        after()
     }
 }
 
@@ -210,7 +211,7 @@ private fun ActionButton(icon: ImageVector, label: String, onClick: () -> Unit, 
 fun SavedPagesScreen(saved: SavedPages, modifier: Modifier = Modifier) {
     val items by saved.items.collectAsStateWithLifecycle()
     val actions = LocalWebActions.current
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+    LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item { PageHeader(stringResource(Res.string.web_saved_title)) }
         if (items.isEmpty()) {
             padded {

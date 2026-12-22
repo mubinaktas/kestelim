@@ -30,8 +30,13 @@ class KestelWebContent(
     /** Pages the user kept (K-199). */
     val saved = SavedPages(cache)
 
+    /** What is new since the last visit (K-200). */
+    val marks = NewMarks(cache, clock)
+
     suspend fun news(page: Int = 1) = list("news.$page", "/haberler" + if (page > 1) "?page=$page" else "", NewsItem.serializer(), WebParsers::news)
+        .also { r -> if (page == 1) r.value?.let { l -> marks.observe(NewMarks.NEWS, l.map { it.url }) } }
     suspend fun announcements() = list("announcements", "/duyurular", LinkItem.serializer(), WebParsers::titledCards)
+        .also { r -> r.value?.let { l -> marks.observe(NewMarks.ANNOUNCEMENTS, l.map { it.url }) } }
     suspend fun zoningPlans() = list("plans", "/imarplanlari", LinkItem.serializer(), WebParsers::titledCards)
     suspend fun directorates() = list("directorates", "/mudurlukler", LinkItem.serializer(), WebParsers::linkList)
     suspend fun mukhtars() = list("mukhtars", "/muhtarliklar", MukhtarItem.serializer(), WebParsers::mukhtars)
