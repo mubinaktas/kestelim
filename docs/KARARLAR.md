@@ -2174,3 +2174,6 @@ Yan menünün sonunda: sürüm, "resmî uygulama değildir" notu, bilgilerin kay
 - Uygulamada zaten görülen haber bir daha bildirilmez; internet yoksa sonraki turda söylenir.
 - Dokununca haber uygulamada açılır: `kestelim://page/haberler/<ad>`. Bu adres yalnız haber ve duyuru sayfalarını kabul eder.
 - Bildirim başlığı "Yeni haber" / "Yeni duyuru"; belediye adına gönderilmiş gibi yazılmaz.
+
+### K-204 — Soldan kaydırınca geri ✅
+- İç sayfalarda ekranın sol kenarından kaydırmak bir önceki sayfaya döner; yan menüyü kaydırarak açmak yalnız beş ana sekmede çalışır. Menü düğmesi her sayfada durur.

@@ -153,10 +153,12 @@ if any(label == "Allow" for label, _ in nodes()):
 time.sleep(1)
 shot("19-bildirimler-acik")
 end = time.time() + 60
-while b"NewsAlertWorker" not in (log := adb("logcat", "-d", "-s", "WM-WorkerWrapper:I")) and time.time() < end:
+looked = b""
+while not looked and time.time() < end:
     time.sleep(2)
-if b"SUCCESS" not in log or b"FAILURE" in log:
-    sys.exit("the background look at the news did not succeed:\n" + log.decode(errors="replace"))
+    looked = b"\n".join(l for l in adb("logcat", "-d", "-s", "WM-WorkerWrapper:I").splitlines() if b"NewsAlertWorker" in l)
+if b"Worker result SUCCESS" not in looked:
+    sys.exit("the background look at the news did not succeed: " + looked.decode(errors="replace"))
 tap("Kaydettiklerim")
 find(r".*\b20\d{2}\b.*")
 shot("15-kaydettiklerim")

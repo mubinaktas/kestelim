@@ -316,6 +316,8 @@ private fun WebNav(
         ModalNavigationDrawer(
             modifier = modifier,
             drawerState = drawer,
+            // On an inner page a swipe from the edge means "back" (iPhone); there the menu opens with its button (K-204).
+            gesturesEnabled = drawer.isOpen || route == null || WebTab.entries.any { Routes.isTabRoot(route, it) },
             drawerContent = {
                 WebDrawer(alerts) { target ->
                     scope.launch { drawer.close() }

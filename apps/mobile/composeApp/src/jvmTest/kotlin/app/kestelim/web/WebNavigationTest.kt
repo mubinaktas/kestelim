@@ -22,7 +22,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.runComposeUiTest
 import app.kestelim.a11y.A11yHost
 import app.kestelim.core.deeplink.DeepLinks
@@ -90,6 +93,17 @@ class WebNavigationTest {
             waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Atla").fetchSemanticsNodes().isEmpty() }
         }
         assertEquals(false, app.kestelim.web.ui.IntroState(prefs).open.value)
+    }
+
+    @Test
+    fun aSwipeOpensTheMenuOnTheMainPagesOnly() {
+        fun ComposeUiTest.menuIsOpen(): Boolean {
+            onRoot().performTouchInput { swipeRight(startX = 2f, endX = width * 0.9f) }
+            waitForIdle()
+            return onAllNodesWithText("Kaydettiklerim").onFirst().fetchSemanticsNode().positionInRoot.x >= 0f
+        }
+        app { assertEquals(true, menuIsOpen()) }
+        app(links = PendingDeepLink().apply { offer(DeepLinks.fromUri("kestelim://emergency")) }) { assertEquals(false, menuIsOpen()) }
     }
 
     @Test

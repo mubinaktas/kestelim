@@ -115,6 +115,11 @@ final class SmokeTest: XCTestCase {
         tap("Kaydettiklerim")
         _ = element(".*20[0-9][0-9].*")
         shot("14-kaydettiklerim")
+        // A swipe from the left edge goes back, as in every iPhone app (K-204).
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        _ = element("Kaydedildi")
+        shot("17-geri-kaydirma")
 
         // The address a long press on the app's icon opens.
         if #available(iOS 16.4, *) {
