@@ -78,8 +78,49 @@ class WebThemeAndLinksTest {
         listOf(
             ExternalSites.PHARMACIES, ExternalSites.GUARD, ExternalSites.ABOUT, ExternalSites.KVKK, ExternalSites.INFO_ACCESS,
             ExternalSites.EVENTS, ExternalSites.HALL, ExternalSites.ADOPT, ExternalSites.ZONING_STATUS, ExternalSites.JOBS,
-            ExternalSites.LIBRARY,
+            ExternalSites.LIBRARY, ExternalSites.EVENTS_CALENDAR, ExternalSites.PROJECTS, ExternalSites.CITY_GUIDE,
+            ExternalSites.HALL_BOOKING, ExternalSites.REPORTS, ExternalSites.FACEBOOK, ExternalSites.INSTAGRAM,
+            ExternalSites.X, ExternalSites.YOUTUBE, "https://canli.belediye.gov.tr/vpos/debt-inquiry/ornek",
         ).forEach { assertTrue(ExternalSites.isAllowed(it), it) }
+    }
+
+    @Test
+    fun onlyTheMunicipalitysOwnSocialAccountsOpen() {
+        assertFalse(ExternalSites.isAllowed("https://www.facebook.com/baska-bir-hesap/"))
+        assertFalse(ExternalSites.isAllowed("https://www.youtube.com/watch?v=x"))
+    }
+
+    @Test
+    fun greenSubtitlesAndGreyNotesMeetWcagAa() {
+        listOf(Color.White, KestelWebColors.Page).forEach { background ->
+            listOf(KestelWebColors.Teal, KestelWebColors.Main, Color(0xFF56616C), Color(0xFF4A5560)).forEach {
+                assertTrue(contrastRatio(it, background) >= 4.5, "$it on $background")
+            }
+        }
+    }
+
+    // ---- search, assembly areas ----
+
+    @Test
+    fun searchWorksWithoutTurkishLetters() {
+        assertTrue(SearchText.matches("İhale İlanları", "ihale ilan"))
+        assertTrue(SearchText.matches("Muhtarlıklar", "MUHTARLIK"))
+        assertTrue(SearchText.matches("Şehitlerimiz", "sehit"))
+        assertFalse(SearchText.matches("Müdürlükler", "muhtar"))
+        assertFalse(SearchText.matches("Müdürlükler", "  "))
+    }
+
+    @Test
+    fun assemblyCoordinatesAreReadOnlyWhenTheyLieAroundKestel() {
+        val head = listOf("S.NU", "ADI", "İLÇE", "MAHALLE", "ENLEM", "BOYLAM", "SU")
+        val ok = AssemblyPoint.of(head, listOf("1", "ŞEHİTLER PARKI", "KESTEL", "AHMETVEFİKPAŞA", "40.193.357", "29.208.584", "VAR"))
+        assertEquals(40.193357, ok.lat)
+        assertEquals(29.208584, ok.lng)
+        assertEquals("ŞEHİTLER PARKI", ok.name)
+        assertEquals(listOf("SU" to "VAR"), ok.details)
+        val bad = AssemblyPoint.of(head, listOf("1", "PARK", "KESTEL", "KALE", "29.208.584", "40.193.357", "VAR"))
+        assertEquals(null, bad.lat)
+        assertEquals("29.208.584", bad.details.first().second, "an unreadable value is shown as published")
     }
 
     @Test

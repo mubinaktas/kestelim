@@ -1,108 +1,115 @@
 package app.kestelim.web.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.width
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Place
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.foundation.lazy.items
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.savedstate.read
 import app.kestelim.core.ExternalLinks
 import app.kestelim.resources.Res
 import app.kestelim.resources.*
-import app.kestelim.ui.components.PrimaryButton
-import app.kestelim.ui.components.ScreenScaffold
-import app.kestelim.ui.components.StatusTone
-import app.kestelim.ui.components.InfoBanner
+import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.brand.BrandAssets
 import app.kestelim.web.request.InAppBrowserSubmitter
 import app.kestelim.web.request.RequestField
 import app.kestelim.web.request.RequestSubmitter
 import app.kestelim.web.source.KestelWebContent
+import app.kestelim.web.source.KestelWebFetcher
+import app.kestelim.web.source.LinkItem
+import app.kestelim.web.source.NewsItem
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Bottom tabs, from docs/KESTEL-WEB-ANALIZ.md §7. */
 enum class WebTab(val route: String, val label: StringResource, val icon: ImageVector) {
-    HOME("w/home", Res.string.web_nav_home, Icons.Filled.Home),
-    NEWS("w/news", Res.string.web_nav_news, Icons.Filled.Notifications),
-    SERVICES("w/services", Res.string.web_nav_services, Icons.AutoMirrored.Filled.List),
-    MUNICIPALITY("w/municipality", Res.string.web_nav_municipality, Icons.Filled.AccountBox),
-    CONTACT("w/contact", Res.string.web_nav_contact, Icons.Filled.Call),
+    HOME("w/home", Res.string.web_nav_home, WebIcons.Home),
+    NEWS("w/news", Res.string.web_nav_news, WebIcons.Newspaper),
+    SERVICES("w/services", Res.string.web_nav_services, WebIcons.Apps),
+    MUNICIPALITY("w/municipality", Res.string.web_nav_municipality, WebIcons.Building),
+    CONTACT("w/contact", Res.string.web_nav_contact, WebIcons.Call),
 }
 
-private object Routes {
+internal object Routes {
     const val REQUEST = "w/request"
     const val PHONES = "w/phones"
     const val FAQ = "w/faq"
@@ -110,6 +117,23 @@ private object Routes {
     const val DIRECTORATES = "w/directorates"
     const val MUKHTARS = "w/mukhtars"
     const val SEARCH = "w/search"
+    const val NEWS = "w/news?tab={tab}"
+    const val ARTICLE = "w/article?url={url}&date={date}"
+
+    fun news(tab: NewsTab) = "w/news?tab=${tab.ordinal}"
+
+    fun article(url: String, date: String?) =
+        "w/article?url=${ExternalLinks.percentEncode(url)}&date=${ExternalLinks.percentEncode(date.orEmpty())}"
+
+    /** The bottom tab a screen belongs to, so the user always sees where they are. */
+    fun tabOf(route: String?): WebTab? = when (route) {
+        WebTab.HOME.route -> WebTab.HOME
+        NEWS, ARTICLE -> WebTab.NEWS
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ -> WebTab.SERVICES
+        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS -> WebTab.MUNICIPALITY
+        WebTab.CONTACT.route -> WebTab.CONTACT
+        else -> null
+    }
 }
 
 /** The official telephone and address, as published in the site's footer (docs/KESTEL-WEB-ANALIZ.md §1). */
@@ -132,10 +156,11 @@ fun WebApp(
 ) {
     KestelWebTheme(darkTheme = false) {
         val browser = rememberSystemInAppBrowser()
-        var splash by remember { mutableStateOf(showSplash) }
+        // Saveable: rotating the phone does not show the splash again.
+        var splash by rememberSaveable { mutableStateOf(showSplash) }
         LaunchedEffect(Unit) {
             if (splash) {
-                delay(1_200)
+                delay(900)
                 splash = false
             }
         }
@@ -148,7 +173,6 @@ fun WebApp(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WebNav(
     content: KestelWebContent,
@@ -162,230 +186,263 @@ private fun WebNav(
     // Only what the home page needs is read at start (polite to the site, K-180); other pages load when opened.
     val news = viewModel(key = "news") { WebContentViewModel(clock) { content.news() } }
     val announcements = viewModel(key = "ann") { WebContentViewModel(clock) { content.announcements() } }
-    val go: (String) -> Unit = { nav.navigate(it) }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val browser = LocalInAppBrowser.current
-    val openMenu: () -> Unit = { scope.launch { drawer.open() } }
-    val onTab = route in WebTab.entries.map { it.route }
+    var paying by remember { mutableStateOf(false) }
 
-    ModalNavigationDrawer(
-        modifier = modifier,
-        drawerState = drawer,
-        gesturesEnabled = onTab,
-        drawerContent = {
-            ModalDrawerSheet {
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = Spacing.l)) {
-                    Row(Modifier.padding(horizontal = Spacing.l), verticalAlignment = Alignment.CenterVertically) {
-                        BrandAssets.Logo(size = 40.dp)
-                        Spacer(Modifier.width(Spacing.m))
-                        Text("KESTELİM", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-                    }
-                    SITE_GROUPS.forEach { (title, items) ->
-                        Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s))
-                        items.forEach { item ->
-                            NavigationDrawerItem(
-                                label = { Text(stringResource(item.title)) },
-                                selected = false,
-                                onClick = {
-                                    scope.launch { drawer.close() }
-                                    when (val t = item.target) {
-                                        is Target.Screen -> nav.navigate(t.route)
-                                        is Target.Page -> browser.open(t.url)
-                                    }
-                                },
-                                modifier = Modifier.padding(horizontal = Spacing.s),
-                            )
-                        }
-                    }
-                }
-            }
-        },
-    ) {
-        Scaffold(
-            contentWindowInsets = WindowInsets(0),
-            topBar = { if (onTab) WebTopBar(onMenu = openMenu, onSearch = { nav.navigate(Routes.SEARCH) }) },
-            bottomBar = {
-                if (onTab) {
-                    WebBottomBar(selected = route) { tab ->
-                        nav.navigate(tab.route) {
-                            popUpTo(WebTab.HOME.route)
-                            launchSingleTop = true
-                        }
-                    }
-                }
-            },
-        ) { padding ->
-            NavHost(
-                nav,
-                startDestination = WebTab.HOME.route,
-                modifier = Modifier.padding(padding),
-                enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 12 } },
-                exitTransition = { fadeOut(tween(160)) },
-                popEnterTransition = { fadeIn(tween(220)) },
-                popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { it / 12 } },
-            ) {
-                composable(WebTab.HOME.route) { WebHomeScreen(news, announcements, onOpen = go) }
-                composable(WebTab.NEWS.route) {
-                    val tenders = viewModel(key = "ten") { WebContentViewModel(clock) { content.tenderCategories() } }
-                    val plans = viewModel(key = "plans") { WebContentViewModel(clock) { content.zoningPlans() } }
-                    NewsAndAnnouncementsScreen(news, announcements, tenders, plans)
-                }
-                composable(WebTab.SERVICES.route) { WebServicesScreen(go) }
-                composable(WebTab.MUNICIPALITY.route) { WebMunicipalityScreen(go) }
-                composable(WebTab.CONTACT.route) { WebContactScreen() }
-                composable(Routes.SEARCH) { WebSearchScreen(news, announcements, onBack = nav::popBackStack, onOpenRoute = go) }
-                composable(Routes.REQUEST) {
-                    WebScaffold(stringResource(Res.string.web_item_request), nav::popBackStack) { RequestScreen(submitter, Modifier.padding(it)) }
-                }
-                composable(Routes.PHONES) {
-                    val phones = viewModel(key = "tel") { WebContentViewModel(clock) { content.phoneDirectory() } }
-                    WebScaffold(stringResource(Res.string.web_item_phones), nav::popBackStack) { PhoneDirectoryScreen(phones, Modifier.padding(it)) }
-                }
-                composable(Routes.FAQ) {
-                    val faq = viewModel(key = "faq") { WebContentViewModel(clock) { content.faq() } }
-                    WebScaffold(stringResource(Res.string.web_item_faq), nav::popBackStack) { FaqScreen(faq, Modifier.padding(it)) }
-                }
-                composable(Routes.AFAD) {
-                    val afad = viewModel(key = "afad") { WebContentViewModel(clock) { content.assemblyAreas() } }
-                    WebScaffold(stringResource(Res.string.web_item_afad), nav::popBackStack) { AssemblyAreasScreen(afad, Modifier.padding(it)) }
-                }
-                composable(Routes.DIRECTORATES) {
-                    val directorates = viewModel(key = "dir") { WebContentViewModel(clock) { content.directorates() } }
-                    WebScaffold(stringResource(Res.string.web_item_directorates), nav::popBackStack) {
-                        LinkList(directorates, "${WebSources.SITE}/mudurlukler", Modifier.padding(it))
-                    }
-                }
-                composable(Routes.MUKHTARS) {
-                    val mukhtars = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }
-                    WebScaffold(stringResource(Res.string.web_item_mukhtars), nav::popBackStack) { MukhtarsScreen(mukhtars, Modifier.padding(it)) }
+    fun openTab(tab: WebTab, to: String = tab.route) = nav.navigate(to) {
+        popUpTo(WebTab.HOME.route)
+        launchSingleTop = true
+    }
+    val open: (Target) -> Unit = { target ->
+        when (target) {
+            is Target.Screen -> if (target.route.startsWith(WebTab.NEWS.route)) openTab(WebTab.NEWS, target.route) else nav.navigate(target.route) { launchSingleTop = true }
+            is Target.Page -> browser.open(target.url)
+            Target.Payment -> if (!paying) {
+                paying = true
+                scope.launch {
+                    // If the address cannot be read, the site's own home page has the same button.
+                    val opened = content.paymentUrl()?.let { browser.open(it) } ?: false
+                    if (!opened) browser.open(ExternalSites.SITE)
+                    paying = false
                 }
             }
         }
+    }
+    val actions = remember(nav, browser) {
+        WebActions(
+            back = { nav.popBackStack() },
+            // Only pages of the site itself can be read inside the app; anything else opens in the browser sheet.
+            article = { url, date -> if (KestelWebFetcher.isAllowed(url)) nav.navigate(Routes.article(url, date)) else browser.open(url) },
+        )
+    }
+
+    CompositionLocalProvider(LocalWebActions provides actions) {
+        ModalNavigationDrawer(
+            modifier = modifier,
+            drawerState = drawer,
+            drawerContent = {
+                WebDrawer { target ->
+                    scope.launch { drawer.close() }
+                    open(target)
+                }
+            },
+        ) {
+            WebFrame(
+                selected = Routes.tabOf(route),
+                onMenu = { scope.launch { drawer.open() } },
+                onSearch = { nav.navigate(Routes.SEARCH) { launchSingleTop = true } },
+                onTab = { openTab(it) },
+            ) { padding ->
+                NavHost(
+                    nav,
+                    startDestination = WebTab.HOME.route,
+                    modifier = padding,
+                    enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 12 } },
+                    exitTransition = { fadeOut(tween(160)) },
+                    popEnterTransition = { fadeIn(tween(220)) },
+                    popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { it / 12 } },
+                ) {
+                    composable(WebTab.HOME.route) { HomeContent(news, announcements, open, paying) }
+                    composable(Routes.NEWS, arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 })) { e ->
+                        val tenders = viewModel(key = "ten") { WebContentViewModel(clock) { content.tenderCategories() } }
+                        val plans = viewModel(key = "plans") { WebContentViewModel(clock) { content.zoningPlans() } }
+                        val tab = e.arguments?.let { a -> a.read { getInt("tab") } } ?: 0
+                        NewsAndAnnouncementsScreen(
+                            news, announcements, tenders, plans,
+                            initial = NewsTab.entries.getOrElse(tab) { NewsTab.NEWS },
+                            moreNews = { page -> viewModel(key = "news$page") { WebContentViewModel(clock) { content.news(page) } } },
+                        )
+                    }
+                    composable(
+                        Routes.ARTICLE,
+                        arguments = listOf(
+                            navArgument("url") { type = NavType.StringType; defaultValue = "" },
+                            navArgument("date") { type = NavType.StringType; defaultValue = "" },
+                        ),
+                    ) { e ->
+                        val args = e.arguments
+                        val url = args?.let { a -> a.read { getStringOrNull("url") } }.orEmpty()
+                        val date = args?.let { a -> a.read { getStringOrNull("date") } }.orEmpty()
+                        val article = viewModel(key = url) { WebContentViewModel(clock) { content.article(url) } }
+                        ArticleScreen(article, url, stringResource(articleTitle(url)), date)
+                    }
+                    composable(WebTab.SERVICES.route) { MenuPage(Res.string.web_nav_services, SERVICE_GROUPS, open) }
+                    composable(WebTab.MUNICIPALITY.route) { MenuPage(Res.string.web_municipality_title, MUNICIPALITY_GROUPS, open) }
+                    composable(WebTab.CONTACT.route) { WebContactScreen() }
+                    composable(Routes.SEARCH) { SearchContent(news, announcements, open) }
+                    composable(Routes.REQUEST) { RequestScreen(submitter) }
+                    composable(Routes.PHONES) {
+                        val phones = viewModel(key = "tel") { WebContentViewModel(clock) { content.phoneDirectory() } }
+                        PhoneDirectoryScreen(phones, stringResource(Res.string.web_item_phones))
+                    }
+                    composable(Routes.FAQ) {
+                        val faq = viewModel(key = "faq") { WebContentViewModel(clock) { content.faq() } }
+                        FaqScreen(faq, stringResource(Res.string.web_item_faq))
+                    }
+                    composable(Routes.AFAD) {
+                        val afad = viewModel(key = "afad") { WebContentViewModel(clock) { content.assemblyAreas() } }
+                        AssemblyAreasScreen(afad, stringResource(Res.string.web_item_afad))
+                    }
+                    composable(Routes.DIRECTORATES) {
+                        val directorates = viewModel(key = "dir") { WebContentViewModel(clock) { content.directorates() } }
+                        LinkList(directorates, "${WebSources.SITE}/mudurlukler", title = stringResource(Res.string.web_item_directorates))
+                    }
+                    composable(Routes.MUKHTARS) {
+                        val mukhtars = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }
+                        MukhtarsScreen(mukhtars, stringResource(Res.string.web_item_mukhtars))
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun articleTitle(url: String): StringResource = when {
+    "/duyurular/" in url -> Res.string.web_announcement
+    "/imarplani/" in url -> Res.string.web_tab_plans
+    else -> Res.string.web_article
+}
+
+/** Header and bottom tabs around every screen. [body] gets the modifier that keeps it between the two. */
+@Composable
+fun WebFrame(
+    selected: WebTab?,
+    modifier: Modifier = Modifier,
+    onMenu: () -> Unit = {},
+    onSearch: () -> Unit = {},
+    onTab: (WebTab) -> Unit = {},
+    body: @Composable (Modifier) -> Unit,
+) {
+    Scaffold(
+        modifier = modifier,
+        containerColor = KestelWebColors.Page,
+        contentColor = KestelWebColors.Text,
+        contentWindowInsets = WindowInsets(0),
+        topBar = { WebTopBar(onMenu, onSearch) },
+        bottomBar = { WebBottomBar(selected, onTab) },
+    ) { padding ->
+        // In landscape a camera cut-out can be on the side.
+        body(Modifier.padding(padding).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)))
     }
 }
 
 /** Bottom navigation of the five tabs. */
 @Composable
-fun WebBottomBar(selected: String?, onSelect: (WebTab) -> Unit) {
-    NavigationBar(containerColor = Color.White) {
-        WebTab.entries.forEach { tab ->
-            NavigationBarItem(
-                selected = selected == tab.route,
-                onClick = { onSelect(tab) },
-                icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(stringResource(tab.label), maxLines = 1, style = MaterialTheme.typography.labelSmall) },
-            )
+fun WebBottomBar(selected: WebTab?, onSelect: (WebTab) -> Unit) {
+    Column {
+        HorizontalDivider(color = Color(0xFFDDE4EB))
+        NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
+            WebTab.entries.forEach { tab ->
+                NavigationBarItem(
+                    selected = selected == tab,
+                    onClick = { onSelect(tab) },
+                    icon = { Icon(tab.icon, contentDescription = null) },
+                    label = { CappedFontScale(1.15f) { Text(stringResource(tab.label), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) } },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = Color.White,
+                        selectedTextColor = KestelWebColors.Main,
+                        indicatorColor = KestelWebColors.Main,
+                        unselectedIconColor = Color(0xFF56616C),
+                        unselectedTextColor = Color(0xFF56616C),
+                    ),
+                )
+            }
         }
     }
 }
 
-/** What a menu row does: show an in-app screen or open a page of the official site / a municipal service. */
-private sealed interface Target {
+/** What a menu row does: show an in-app screen, open a page of the official site / a municipal service, or pay online. */
+internal sealed interface Target {
     data class Screen(val route: String) : Target
     data class Page(val url: String) : Target
+
+    /** The online payment page; its address is read from the site when needed. */
+    data object Payment : Target
 }
 
-private data class MenuItem(val title: StringResource, val target: Target)
+private data class MenuItem(val title: StringResource, val icon: ImageVector, val target: Target)
 
 // Menu groups, in the order and with the names of the site's own footer menu (docs/KESTEL-WEB-ANALIZ.md §1).
-private val NEWS_TAB = Target.Screen(WebTab.NEWS.route)
+private fun newsTab(tab: NewsTab) = Target.Screen(Routes.news(tab))
 
 private val MUNICIPALITY = listOf(
-    MenuItem(Res.string.web_item_corporate, Target.Page("${ExternalSites.SITE}/sayfa/kurumsal-yapi")),
-    MenuItem(Res.string.web_item_vice_mayors, Target.Page("${ExternalSites.SITE}/baskanyardimcilari")),
-    MenuItem(Res.string.web_item_council_members, Target.Page("${ExternalSites.SITE}/meclisuyeleri")),
-    MenuItem(Res.string.web_item_council_decisions, Target.Page("${ExternalSites.SITE}/mecliskararlari")),
-    MenuItem(Res.string.web_item_encumen, Target.Page("${ExternalSites.SITE}/encumenler")),
-    MenuItem(Res.string.web_item_directorates, Target.Screen(Routes.DIRECTORATES)),
-    MenuItem(Res.string.web_item_former_mayors, Target.Page("${ExternalSites.SITE}/eskibaskanlar")),
-    MenuItem(Res.string.web_item_org_chart, Target.Page("${ExternalSites.SITE}/organizasyonsemasi")),
-    MenuItem(Res.string.web_item_mukhtars, Target.Screen(Routes.MUKHTARS)),
-    MenuItem(Res.string.web_item_regulations, Target.Page("${ExternalSites.SITE}/yonetmelikler")),
-    MenuItem(Res.string.web_item_kvkk, Target.Page(ExternalSites.KVKK)),
-    MenuItem(Res.string.web_item_public_spot, Target.Page("${ExternalSites.SITE}/videolar/kamu-spotu/1")),
+    MenuItem(Res.string.web_item_corporate, WebIcons.Building, Target.Page("${ExternalSites.SITE}/sayfa/kurumsal-yapi")),
+    MenuItem(Res.string.web_item_vice_mayors, WebIcons.Groups, Target.Page("${ExternalSites.SITE}/baskanyardimcilari")),
+    MenuItem(Res.string.web_item_council_members, WebIcons.Groups, Target.Page("${ExternalSites.SITE}/meclisuyeleri")),
+    MenuItem(Res.string.web_item_council_decisions, WebIcons.Gavel, Target.Page("${ExternalSites.SITE}/mecliskararlari")),
+    MenuItem(Res.string.web_item_encumen, WebIcons.Handshake, Target.Page("${ExternalSites.SITE}/encumenler")),
+    MenuItem(Res.string.web_item_directorates, WebIcons.Badge, Target.Screen(Routes.DIRECTORATES)),
+    MenuItem(Res.string.web_item_former_mayors, WebIcons.History, Target.Page("${ExternalSites.SITE}/eskibaskanlar")),
+    MenuItem(Res.string.web_item_org_chart, WebIcons.Tree, Target.Page("${ExternalSites.SITE}/organizasyonsemasi")),
+    MenuItem(Res.string.web_item_mukhtars, WebIcons.Person, Target.Screen(Routes.MUKHTARS)),
+    MenuItem(Res.string.web_item_regulations, WebIcons.Policy, Target.Page("${ExternalSites.SITE}/yonetmelikler")),
+    MenuItem(Res.string.web_item_kvkk, WebIcons.Shield, Target.Page(ExternalSites.KVKK)),
+    MenuItem(Res.string.web_item_public_spot, WebIcons.Video, Target.Page("${ExternalSites.SITE}/videolar/kamu-spotu/1")),
 )
 
 private val KESTEL_GROUP = listOf(
-    MenuItem(Res.string.web_item_about, Target.Page(ExternalSites.ABOUT)),
-    MenuItem(Res.string.web_item_mps, Target.Page("${ExternalSites.SITE}/milletvekillerimiz")),
-    MenuItem(Res.string.web_item_sister_cities, Target.Page("${ExternalSites.SITE}/kardes-sehirlerimiz")),
-    MenuItem(Res.string.web_item_martyrs, Target.Page("${ExternalSites.SITE}/sehitlerimiz")),
-    MenuItem(Res.string.web_item_tourism_map, Target.Page("${ExternalSites.SITE}/sayfa/kestel-tarih-ve-turizm-haritasi")),
-    MenuItem(Res.string.web_item_kestel_guide, Target.Page("${ExternalSites.SITE}/tarihi-merkezler/gezilecek-yerler/2")),
-    MenuItem(Res.string.web_item_gallery, Target.Page("${ExternalSites.SITE}/sayfa/galeri")),
+    MenuItem(Res.string.web_item_about, WebIcons.City, Target.Page(ExternalSites.ABOUT)),
+    MenuItem(Res.string.web_item_mps, WebIcons.Building, Target.Page("${ExternalSites.SITE}/milletvekillerimiz")),
+    MenuItem(Res.string.web_item_sister_cities, WebIcons.Handshake, Target.Page("${ExternalSites.SITE}/kardes-sehirlerimiz")),
+    MenuItem(Res.string.web_item_martyrs, WebIcons.Flag, Target.Page("${ExternalSites.SITE}/sehitlerimiz")),
+    MenuItem(Res.string.web_item_tourism_map, WebIcons.Map, Target.Page("${ExternalSites.SITE}/sayfa/kestel-tarih-ve-turizm-haritasi")),
+    MenuItem(Res.string.web_item_kestel_guide, WebIcons.Landscape, Target.Page("${ExternalSites.SITE}/tarihi-merkezler/gezilecek-yerler/2")),
+    MenuItem(Res.string.web_item_gallery, WebIcons.Photos, Target.Page("${ExternalSites.SITE}/sayfa/galeri")),
 )
 
 private val CURRENT = listOf(
-    MenuItem(Res.string.web_item_pharmacy, Target.Page(ExternalSites.PHARMACIES)),
-    MenuItem(Res.string.web_tab_news, NEWS_TAB),
-    MenuItem(Res.string.web_tab_announcements, NEWS_TAB),
-    MenuItem(Res.string.web_tab_tenders, NEWS_TAB),
-    MenuItem(Res.string.web_item_events, Target.Page(ExternalSites.EVENTS)),
-    MenuItem(Res.string.web_item_guard, Target.Page(ExternalSites.GUARD)),
-    MenuItem(Res.string.web_item_afad, Target.Screen(Routes.AFAD)),
+    MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Page(ExternalSites.PHARMACIES)),
+    MenuItem(Res.string.web_tab_news, WebIcons.Newspaper, newsTab(NewsTab.NEWS)),
+    MenuItem(Res.string.web_tab_announcements, WebIcons.Campaign, newsTab(NewsTab.ANNOUNCEMENTS)),
+    MenuItem(Res.string.web_tab_tenders, WebIcons.Tender, newsTab(NewsTab.TENDERS)),
+    MenuItem(Res.string.web_item_events, WebIcons.Event, Target.Page(ExternalSites.EVENTS)),
+    MenuItem(Res.string.web_item_guard, WebIcons.Police, Target.Page(ExternalSites.GUARD)),
+    MenuItem(Res.string.web_item_afad, WebIcons.Assembly, Target.Screen(Routes.AFAD)),
 )
 private val PLANS_GROUP = listOf(
-    MenuItem(Res.string.web_item_reports, Target.Page("${ExternalSites.SITE}/faaliyet-raporlari")),
-    MenuItem(Res.string.web_item_performance, Target.Page("${ExternalSites.SITE}/sayfa/performans-programi")),
-    MenuItem(Res.string.web_item_strategic, Target.Page("${ExternalSites.SITE}/sayfa/stratejik-planlar")),
-    MenuItem(Res.string.web_tab_plans, NEWS_TAB),
-    MenuItem(Res.string.web_item_internal_control, Target.Page("${ExternalSites.SITE}/sayfa/ic-kontrol-uyum-eylem-planlari")),
-    MenuItem(Res.string.web_item_quality, Target.Page("${ExternalSites.SITE}/sayfa/kalite")),
+    MenuItem(Res.string.web_item_reports, WebIcons.Report, Target.Page("${ExternalSites.SITE}/faaliyet-raporlari")),
+    MenuItem(Res.string.web_item_performance, WebIcons.Trend, Target.Page("${ExternalSites.SITE}/sayfa/performans-programi")),
+    MenuItem(Res.string.web_item_strategic, WebIcons.Checklist, Target.Page("${ExternalSites.SITE}/sayfa/stratejik-planlar")),
+    MenuItem(Res.string.web_tab_plans, WebIcons.Map, newsTab(NewsTab.PLANS)),
+    MenuItem(Res.string.web_item_internal_control, WebIcons.Verified, Target.Page("${ExternalSites.SITE}/sayfa/ic-kontrol-uyum-eylem-planlari")),
+    MenuItem(Res.string.web_item_quality, WebIcons.Verified, Target.Page("${ExternalSites.SITE}/sayfa/kalite")),
 )
 private val GUIDE = listOf(
-    MenuItem(Res.string.web_item_application_guides, Target.Page("${ExternalSites.SITE}/sayfa/basvuru-klavuzlari")),
-    MenuItem(Res.string.web_item_hall, Target.Page(ExternalSites.HALL)),
-    MenuItem(Res.string.web_item_bus_pass, Target.Page(ExternalSites.BUS_PASS)),
+    MenuItem(Res.string.web_home_projects, WebIcons.Construction, Target.Page(ExternalSites.PROJECTS)),
+    MenuItem(Res.string.web_item_application_guides, WebIcons.Guide, Target.Page("${ExternalSites.SITE}/sayfa/basvuru-klavuzlari")),
+    MenuItem(Res.string.web_item_hall, WebIcons.Ticket, Target.Page(ExternalSites.HALL)),
+    MenuItem(Res.string.web_item_bus_pass, WebIcons.Bus, Target.Page(ExternalSites.BUS_PASS)),
 )
 private val CONTACT_GROUP = listOf(
-    MenuItem(Res.string.web_item_contact_us, Target.Page("${ExternalSites.SITE}/iletisim")),
-    MenuItem(Res.string.web_item_info_access, Target.Page(ExternalSites.INFO_ACCESS)),
-    MenuItem(Res.string.web_item_request, Target.Screen(Routes.REQUEST)),
-    MenuItem(Res.string.web_item_phones, Target.Screen(Routes.PHONES)),
-    MenuItem(Res.string.web_item_useful_links, Target.Page("${ExternalSites.SITE}/yararli-linkler")),
-    MenuItem(Res.string.web_item_faq, Target.Screen(Routes.FAQ)),
+    MenuItem(Res.string.web_item_contact_us, WebIcons.Mail, Target.Page("${ExternalSites.SITE}/iletisim")),
+    MenuItem(Res.string.web_item_info_access, WebIcons.InfoAccess, Target.Page(ExternalSites.INFO_ACCESS)),
+    MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST)),
+    MenuItem(Res.string.web_item_phones, WebIcons.Phonebook, Target.Screen(Routes.PHONES)),
+    MenuItem(Res.string.web_item_useful_links, WebIcons.Link, Target.Page("${ExternalSites.SITE}/yararli-linkler")),
+    MenuItem(Res.string.web_item_faq, WebIcons.Quiz, Target.Screen(Routes.FAQ)),
 )
 /** Other municipal services linked from the site's header and home page. */
 private val ONLINE = listOf(
-    MenuItem(Res.string.web_item_adopt, Target.Page(ExternalSites.ADOPT)),
-    MenuItem(Res.string.web_item_jobs, Target.Page(ExternalSites.JOBS)),
-    MenuItem(Res.string.web_item_library, Target.Page(ExternalSites.LIBRARY)),
-    MenuItem(Res.string.web_item_zoning_status, Target.Page(ExternalSites.ZONING_STATUS)),
+    MenuItem(Res.string.web_item_adopt, WebIcons.Pets, Target.Page(ExternalSites.ADOPT)),
+    MenuItem(Res.string.web_item_jobs, WebIcons.Work, Target.Page(ExternalSites.JOBS)),
+    MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Page(ExternalSites.LIBRARY)),
+    MenuItem(Res.string.web_item_zoning_status, WebIcons.Place, Target.Page(ExternalSites.ZONING_STATUS)),
 )
 
-@Composable
-private fun MenuRows(items: List<MenuItem>, go: (String) -> Unit) {
-    val browser = LocalInAppBrowser.current
-    items.forEach { item ->
-        WebCard(onClick = {
-            when (val t = item.target) {
-                is Target.Screen -> go(t.route)
-                is Target.Page -> browser.open(t.url)
-            }
-        }) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                Text(stringResource(item.title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                if (item.target is Target.Page) Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
-            }
-        }
-    }
-}
-
-@Composable
-private fun Menu(groups: List<Pair<StringResource, List<MenuItem>>>, go: (String) -> Unit, modifier: Modifier) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(Spacing.l),
-        verticalArrangement = Arrangement.spacedBy(Spacing.m),
-    ) {
-        groups.forEach { (title, items) ->
-            item { SectionTitle(stringResource(title)) }
-            item { Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) { MenuRows(items, go) } }
-        }
-        item { IndependentNotice() }
-    }
-}
+/** The nine boxes of the site's "Hızlı İşlemler", with the same names, order and targets. */
+private val QUICK = listOf(
+    MenuItem(Res.string.web_quick_emunicipality, WebIcons.Document, Target.Payment),
+    MenuItem(Res.string.web_quick_zoning, WebIcons.Place, Target.Page(ExternalSites.ZONING_STATUS)),
+    MenuItem(Res.string.web_quick_city_guide, WebIcons.Signpost, Target.Page(ExternalSites.CITY_GUIDE)),
+    MenuItem(Res.string.web_tab_tenders, WebIcons.Tender, newsTab(NewsTab.TENDERS)),
+    MenuItem(Res.string.web_item_reports, WebIcons.Report, Target.Page(ExternalSites.REPORTS)),
+    MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST)),
+    MenuItem(Res.string.web_quick_payment, WebIcons.Payment, Target.Payment),
+    MenuItem(Res.string.web_item_events, WebIcons.Event, Target.Page(ExternalSites.EVENTS_CALENDAR)),
+    MenuItem(Res.string.web_quick_hall, WebIcons.Ticket, Target.Page(ExternalSites.HALL_BOOKING)),
+)
 
 private val SITE_GROUPS = listOf(
     Res.string.web_group_municipality to MUNICIPALITY,
@@ -396,209 +453,432 @@ private val SITE_GROUPS = listOf(
     Res.string.web_group_contact to CONTACT_GROUP,
     Res.string.web_group_online to ONLINE,
 )
-
-@Composable
-fun WebServicesScreen(go: (String) -> Unit, modifier: Modifier = Modifier) = Menu(
-    listOf(
-        Res.string.web_group_current to CURRENT,
-        Res.string.web_group_guide to GUIDE,
-        Res.string.web_group_contact to CONTACT_GROUP,
-        Res.string.web_group_online to ONLINE,
-    ),
-    go,
-    modifier,
+private val SERVICE_GROUPS = listOf(
+    Res.string.web_group_current to CURRENT,
+    Res.string.web_group_guide to GUIDE,
+    Res.string.web_group_contact to CONTACT_GROUP,
+    Res.string.web_group_online to ONLINE,
+)
+private val MUNICIPALITY_GROUPS = listOf(
+    Res.string.web_group_municipality to MUNICIPALITY,
+    Res.string.web_group_kestel to KESTEL_GROUP,
+    Res.string.web_group_plans to PLANS_GROUP,
 )
 
+/** Side menu with the site's whole menu; each group opens and closes like the site's own phone menu. */
 @Composable
-fun WebMunicipalityScreen(go: (String) -> Unit, modifier: Modifier = Modifier) = Menu(
-    listOf(
-        Res.string.web_group_municipality to MUNICIPALITY,
-        Res.string.web_group_kestel to KESTEL_GROUP,
-        Res.string.web_group_plans to PLANS_GROUP,
-    ),
-    go,
-    modifier,
-)
-
-private data class Tile(val label: StringResource, val icon: ImageVector, val target: Target)
-
-private val HOME_TILES = listOf(
-    Tile(Res.string.web_item_request, Icons.Filled.Edit, Target.Screen(Routes.REQUEST)),
-    Tile(Res.string.web_item_phones, Icons.Filled.Phone, Target.Screen(Routes.PHONES)),
-    Tile(Res.string.web_item_pharmacy, Icons.Filled.Add, Target.Page(ExternalSites.PHARMACIES)),
-    Tile(Res.string.web_item_afad_short, Icons.Filled.Warning, Target.Screen(Routes.AFAD)),
-    Tile(Res.string.web_item_events, Icons.Filled.DateRange, Target.Page(ExternalSites.EVENTS)),
-    Tile(Res.string.web_item_directorates, Icons.Filled.AccountBox, Target.Screen(Routes.DIRECTORATES)),
-    Tile(Res.string.web_item_mukhtars, Icons.Filled.Place, Target.Screen(Routes.MUKHTARS)),
-    Tile(Res.string.web_item_faq_short, Icons.Filled.Info, Target.Screen(Routes.FAQ)),
-    Tile(Res.string.web_item_guard_short, Icons.Filled.Person, Target.Page(ExternalSites.GUARD)),
-)
-
-/** Home: hero landscape, square quick-access tiles, latest news and announcements as swipeable cards. */
-@Composable
-fun WebHomeScreen(
-    news: WebContentViewModel<List<app.kestelim.web.source.NewsItem>>,
-    announcements: WebContentViewModel<List<app.kestelim.web.source.LinkItem>>,
-    onOpen: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val browser = LocalInAppBrowser.current
-    val newsState by news.state.collectAsStateWithLifecycle()
-    val annState by announcements.state.collectAsStateWithLifecycle()
-    LazyColumn(modifier.fillMaxSize().background(KestelWebColors.Surface), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        item { HeroBanner(stringResource(Res.string.web_hero_title), stringResource(Res.string.web_hero_subtitle)) }
-        item { SectionHeader(stringResource(Res.string.web_home_quick)) }
-        item {
-            TileGrid(HOME_TILES) { tile, m ->
-                QuickTile(stringResource(tile.label), tile.icon, modifier = m, onClick = {
-                    when (val t = tile.target) {
-                        is Target.Screen -> onOpen(t.route)
-                        is Target.Page -> browser.open(t.url)
-                    }
-                })
-            }
-        }
-        item { SectionHeader(stringResource(Res.string.web_home_latest), onSeeAll = { onOpen(WebTab.NEWS.route) }) }
-        item {
-            val latest = newsState.content?.take(6).orEmpty()
-            if (latest.isEmpty()) {
-                if (newsState.isLoading) SkeletonCard(Modifier.padding(horizontal = Spacing.l), 220.dp)
-                else Text(stringResource(Res.string.web_home_news_unavailable), Modifier.padding(horizontal = Spacing.l), style = MaterialTheme.typography.bodyMedium)
-            } else {
-                LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    items(latest, key = { it.url }) { n ->
-                        NewsCard(n.title, null, n.dateText, n.imageUrl, onClick = { browser.open(n.url) }, modifier = Modifier.width(290.dp))
-                    }
+internal fun WebDrawer(onOpen: (Target) -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(0) }
+    ModalDrawerSheet(drawerContainerColor = Color.White, windowInsets = WindowInsets(0)) {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            Row(
+                Modifier.fillMaxWidth().background(KestelWebColors.Main).windowInsetsPadding(WindowInsets.statusBars).padding(Spacing.l),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            ) {
+                BrandAssets.Logo(size = 52.dp)
+                Column {
+                    Text("KESTELİM", style = MaterialTheme.typography.titleLarge, color = Color.White)
+                    Text(stringResource(Res.string.web_brand_line), style = MaterialTheme.typography.bodySmall, color = Color.White)
                 }
             }
-        }
-        item { SectionHeader(stringResource(Res.string.web_home_announcements), onSeeAll = { onOpen(WebTab.NEWS.route) }) }
-        item {
-            val latest = annState.content?.take(5).orEmpty()
-            if (latest.isEmpty()) {
-                if (annState.isLoading) SkeletonCard(Modifier.padding(horizontal = Spacing.l))
-            } else {
-                LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    items(latest, key = { it.url }) { a ->
-                        AnnouncementCard(a.title, a.dateText, onClick = { browser.open(a.url) }, modifier = Modifier.width(300.dp))
+            SITE_GROUPS.forEachIndexed { i, (title, items) ->
+                val isOpen = expanded == i
+                ExpandRow(stringResource(title), isOpen) { expanded = if (isOpen) -1 else i }
+                AnimatedVisibility(isOpen) {
+                    Column(Modifier.background(KestelWebColors.Page).padding(vertical = Spacing.xs)) {
+                        items.forEach { item -> DrawerLine(stringResource(item.title), item.icon) { onOpen(item.target) } }
                     }
                 }
+                HorizontalDivider(color = Color(0xFFE6EBF0))
             }
+            Spacer(Modifier.height(Spacing.xxl))
         }
-        item { Column(Modifier.padding(Spacing.l)) { IndependentNotice() } }
     }
 }
+
+@Composable
+private fun ExpandRow(title: String, isOpen: Boolean, onClick: () -> Unit) {
+    val state = stringResource(if (isOpen) Res.string.web_expanded else Res.string.web_collapsed)
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).semantics { stateDescription = state }.heightIn(min = 56.dp).padding(horizontal = Spacing.l),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Main, modifier = Modifier.weight(1f))
+        Icon(WebIcons.ExpandMore, null, tint = KestelWebColors.Main, modifier = Modifier.rotate(if (isOpen) 180f else 0f))
+    }
+}
+
+@Composable
+private fun DrawerLine(title: String, icon: ImageVector, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 50.dp).padding(horizontal = Spacing.l, vertical = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(icon, null, tint = KestelWebColors.Main, modifier = Modifier.size(22.dp))
+        Text(title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun MenuPage(title: StringResource, groups: List<Pair<StringResource, List<MenuItem>>>, open: (Target) -> Unit, modifier: Modifier = Modifier) {
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        item { PageHeader(stringResource(title), showBack = false) }
+        groups.forEach { (name, items) ->
+            padded { SectionTitle(stringResource(name)) }
+            padded { MenuGroup(items, open) }
+        }
+        padded { IndependentNotice(Modifier.padding(top = Spacing.m)) }
+    }
+}
+
+@Composable
+private fun MenuGroup(items: List<MenuItem>, open: (Target) -> Unit) =
+    RowGroup(items) { item -> MenuRow(stringResource(item.title), item.icon, external = item.target !is Target.Screen, onClick = { open(item.target) }) }
+
+/** Turns menu targets into the plain callbacks that tests and previews pass in. */
+private fun opener(go: (String) -> Unit, browser: InAppBrowser): (Target) -> Unit = { t ->
+    when (t) {
+        is Target.Screen -> go(t.route)
+        is Target.Page -> browser.open(t.url)
+        Target.Payment -> browser.open(ExternalSites.SITE)
+    }
+}
+
+@Composable
+fun WebServicesScreen(go: (String) -> Unit, modifier: Modifier = Modifier) =
+    MenuPage(Res.string.web_nav_services, SERVICE_GROUPS, opener(go, LocalInAppBrowser.current), modifier)
+
+@Composable
+fun WebMunicipalityScreen(go: (String) -> Unit, modifier: Modifier = Modifier) =
+    MenuPage(Res.string.web_municipality_title, MUNICIPALITY_GROUPS, opener(go, LocalInAppBrowser.current), modifier)
+
+@Composable
+fun WebHomeScreen(
+    news: WebContentViewModel<List<NewsItem>>,
+    announcements: WebContentViewModel<List<LinkItem>>,
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) = HomeContent(news, announcements, opener(onOpen, LocalInAppBrowser.current), paying = false, modifier = modifier)
+
+/** Home in the order of the site's phone view: slider, Hızlı İşlemler, news, Duyurular, Etkinlikler, Projeler, footer. */
+@Composable
+private fun HomeContent(
+    news: WebContentViewModel<List<NewsItem>>,
+    announcements: WebContentViewModel<List<LinkItem>>,
+    open: (Target) -> Unit,
+    paying: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val actions = LocalWebActions.current
+    val newsState by news.state.collectAsStateWithLifecycle()
+    val annState by announcements.state.collectAsStateWithLifecycle()
+    val latest = newsState.content.orEmpty()
+    LazyColumn(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        item(key = "hero") {
+            if (latest.isEmpty()) KestelScene(Modifier.fillMaxWidth().height(220.dp))
+            else HeroPager(latest.take(HERO), onOpen = { actions.article(it.url, it.dateText) })
+        }
+        item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = Spacing.xs), stringResource(Res.string.web_home_quick_sub)) }
+        item {
+            TileGrid(QUICK) { q, m ->
+                QuickTile(stringResource(q.title), q.icon, onClick = { open(q.target) }, modifier = m, busy = paying && q.target == Target.Payment)
+            }
+        }
+        item {
+            SectionHeader(
+                stringResource(Res.string.web_home_latest),
+                Modifier.padding(top = Spacing.m),
+                stringResource(Res.string.web_home_news_sub),
+                onSeeAll = { open(newsTab(NewsTab.NEWS)) },
+            )
+        }
+        item {
+            when {
+                // The slider already shows the first ones.
+                latest.size > HERO -> NewsCarousel(latest.drop(HERO).take(8))
+                latest.isNotEmpty() -> NewsCarousel(latest)
+                newsState.isLoading -> SkeletonCard(Modifier.padding(horizontal = Spacing.l), 240.dp)
+                else -> Text(stringResource(Res.string.web_home_news_unavailable), Modifier.padding(horizontal = Spacing.l), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        item { SectionHeader(stringResource(Res.string.web_home_announcements), Modifier.padding(top = Spacing.m), stringResource(Res.string.web_home_ann_sub)) }
+        padded {
+            val list = annState.content?.take(4).orEmpty()
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                if (list.isNotEmpty()) RowGroup(list) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.article(a.url, a.dateText) }) }
+                else if (annState.isLoading) SkeletonCard()
+                NavyButton(stringResource(Res.string.web_home_all_ann), onClick = { open(newsTab(NewsTab.ANNOUNCEMENTS)) })
+            }
+        }
+        padded {
+            Column(Modifier.padding(top = Spacing.m, bottom = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                PromoCard(stringResource(Res.string.web_item_events), stringResource(Res.string.web_home_events_sub), WebIcons.Event, onClick = { open(Target.Page(ExternalSites.EVENTS)) })
+                PromoCard(
+                    stringResource(Res.string.web_home_projects), stringResource(Res.string.web_home_projects_sub), WebIcons.Construction,
+                    onClick = { open(Target.Page(ExternalSites.PROJECTS)) },
+                    colors = listOf(Color(0xFF0B6B5C), Color(0xFF1A3F6A)),
+                )
+            }
+        }
+        item { SiteFooter() }
+    }
+}
+
+private const val HERO = 4
+
+@Composable
+private fun NewsCarousel(news: List<NewsItem>) {
+    val actions = LocalWebActions.current
+    LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        items(news, key = { it.url }) { n ->
+            NewsCard(n.title, null, n.dateText, n.imageUrl, onClick = { actions.article(n.url, n.dateText) }, modifier = Modifier.width(276.dp), titleLines = 2)
+        }
+    }
+}
+
+/** The site's navy footer: contact centre, WhatsApp, e-mail, address, fax and social accounts, then the independence notice. */
+@Composable
+private fun SiteFooter(modifier: Modifier = Modifier) {
+    val uri = LocalUriHandler.current
+    Column(
+        modifier.fillMaxWidth().background(KestelWebColors.Main).padding(horizontal = Spacing.l, vertical = Spacing.xl),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        FooterAction(WebIcons.Support, stringResource(Res.string.web_contact_center), KestelContact.PHONE) { runCatching { uri.openUri(ExternalLinks.tel(KestelContact.PHONE)) } }
+        FooterAction(WebIcons.Chat, stringResource(Res.string.web_contact_whatsapp), KestelContact.PHONE) { runCatching { uri.openUri(KestelContact.WHATSAPP) } }
+        Spacer(Modifier.height(Spacing.xs))
+        FooterLine(stringResource(Res.string.web_contact_email), KestelContact.EMAIL)
+        FooterLine(stringResource(Res.string.web_contact_address), KestelContact.ADDRESS)
+        FooterLine(stringResource(Res.string.web_contact_fax), KestelContact.FAX)
+        HorizontalDivider(Modifier.padding(vertical = Spacing.s), color = Color.White.copy(alpha = 0.25f))
+        Text(stringResource(Res.string.web_independent_title), style = MaterialTheme.typography.titleSmall, color = Color.White)
+        Text(stringResource(Res.string.web_independent_body), style = MaterialTheme.typography.bodySmall, color = Color.White, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun FooterAction(icon: ImageVector, label: String, value: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = Color.White.copy(alpha = 0.10f), contentColor = Color.White, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.l)) {
+            Icon(icon, null, modifier = Modifier.size(32.dp))
+            Column {
+                Text(label, style = MaterialTheme.typography.bodySmall)
+                Text(value, style = MaterialTheme.typography.titleLarge)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FooterLine(label: String, value: String) {
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) { append("$label: ") }
+            append(value)
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        color = Color.White,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+fun WebSearchScreen(
+    news: WebContentViewModel<List<NewsItem>>,
+    announcements: WebContentViewModel<List<LinkItem>>,
+    onOpenRoute: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    initialQuery: String = "",
+) = SearchContent(news, announcements, opener(onOpenRoute, LocalInAppBrowser.current), modifier, initialQuery)
 
 /** Search over what is already loaded and over the menu: news, announcements and menu entries (no extra requests). */
 @Composable
-fun WebSearchScreen(
-    news: WebContentViewModel<List<app.kestelim.web.source.NewsItem>>,
-    announcements: WebContentViewModel<List<app.kestelim.web.source.LinkItem>>,
-    onBack: () -> Unit,
-    onOpenRoute: (String) -> Unit,
+private fun SearchContent(
+    news: WebContentViewModel<List<NewsItem>>,
+    announcements: WebContentViewModel<List<LinkItem>>,
+    open: (Target) -> Unit,
+    modifier: Modifier = Modifier,
+    initialQuery: String = "",
 ) {
-    val browser = LocalInAppBrowser.current
+    val actions = LocalWebActions.current
     val newsState by news.state.collectAsStateWithLifecycle()
     val annState by announcements.state.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf(initialQuery) }
     val q = query.trim()
-    val menu = (MUNICIPALITY + KESTEL_GROUP + CURRENT + PLANS_GROUP + GUIDE + CONTACT_GROUP + ONLINE).filter { q.length >= 2 && stringResource(it.title).contains(q, ignoreCase = true) }
-    val newsHits = newsState.content.orEmpty().filter { q.length >= 2 && it.title.contains(q, ignoreCase = true) }
-    val annHits = annState.content.orEmpty().filter { q.length >= 2 && it.title.contains(q, ignoreCase = true) }
-    WebScaffold(stringResource(Res.string.web_search), onBack) { padding ->
-        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            item {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = { Text(stringResource(Res.string.web_search_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+    val active = q.length >= 2
+    val pages = (QUICK + SITE_GROUPS.flatMap { it.second }).map { it to stringResource(it.title) }
+        .distinctBy { it.second }
+        .filter { active && SearchText.matches(it.second, q) }
+    val newsHits = newsState.content.orEmpty().filter { active && SearchText.matches("${it.title} ${it.summary}", q) }
+    val annHits = annState.content.orEmpty().filter { active && SearchText.matches(it.title, q) }
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        item {
+            Row(Modifier.padding(start = Spacing.l, end = Spacing.l, top = Spacing.l), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                Text(stringResource(Res.string.web_search), style = MaterialTheme.typography.headlineSmall, color = KestelWebColors.Main, modifier = Modifier.weight(1f).semantics { heading() })
+                BackSquare(actions.back)
             }
-            if (q.length >= 2 && menu.isEmpty() && newsHits.isEmpty() && annHits.isEmpty()) {
-                item { Text(stringResource(Res.string.web_search_none), style = MaterialTheme.typography.bodyLarge) }
+        }
+        padded("field") { SearchField(query, { query = it }, stringResource(Res.string.web_search_hint)) }
+        if (!active) {
+            padded { SectionTitle(stringResource(Res.string.web_search_popular)) }
+            padded { MenuGroup(QUICK, open) }
+        } else if (pages.isEmpty() && newsHits.isEmpty() && annHits.isEmpty()) {
+            padded { Text(stringResource(Res.string.web_search_none), style = MaterialTheme.typography.bodyLarge) }
+        }
+        if (pages.isNotEmpty()) {
+            padded { SectionTitle(stringResource(Res.string.web_search_pages)) }
+            padded { MenuGroup(pages.map { it.first }, open) }
+        }
+        if (annHits.isNotEmpty()) {
+            padded { SectionTitle(stringResource(Res.string.web_tab_announcements)) }
+            padded { RowGroup(annHits) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.article(a.url, a.dateText) }) } }
+        }
+        if (newsHits.isNotEmpty()) {
+            padded { SectionTitle(stringResource(Res.string.web_tab_news)) }
+            items(newsHits, key = { it.url }) { n ->
+                NewsCard(n.title, n.summary, n.dateText, n.imageUrl, onClick = { actions.article(n.url, n.dateText) }, modifier = Modifier.padding(horizontal = Spacing.l))
             }
-            items(menu, key = { "m" + it.target.hashCode() }) { m ->
-                WebCard(onClick = {
-                    when (val t = m.target) {
-                        is Target.Screen -> onOpenRoute(t.route)
-                        is Target.Page -> browser.open(t.url)
-                    }
-                }) { Text(stringResource(m.title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary) }
-            }
-            items(newsHits, key = { "n" + it.url }) { n -> AnnouncementCard(n.title, n.dateText, onClick = { browser.open(n.url) }) }
-            items(annHits, key = { "a" + it.url }) { a -> AnnouncementCard(a.title, a.dateText, onClick = { browser.open(a.url) }) }
         }
     }
 }
 
+/** "İletişim": one row per way to reach the municipality, then its social accounts. */
 @Composable
 fun WebContactScreen(modifier: Modifier = Modifier) {
     val uri = LocalUriHandler.current
     val browser = LocalInAppBrowser.current
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        SectionTitle(stringResource(Res.string.web_contact_center))
-        WebCard(onClick = null) {
-            Text(stringResource(Res.string.web_contact_phone), style = MaterialTheme.typography.labelMedium)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(KestelContact.PHONE, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                CallButton(KestelContact.PHONE)
-            }
-            Spacer(Modifier.height(Spacing.s))
-            Text(stringResource(Res.string.web_contact_email), style = MaterialTheme.typography.labelMedium)
-            Text(KestelContact.EMAIL, style = MaterialTheme.typography.bodyLarge)
-            Spacer(Modifier.height(Spacing.s))
-            Text(stringResource(Res.string.web_contact_address), style = MaterialTheme.typography.labelMedium)
-            Text(KestelContact.ADDRESS, style = MaterialTheme.typography.bodyLarge)
-            Spacer(Modifier.height(Spacing.s))
-            Text(stringResource(Res.string.web_contact_fax), style = MaterialTheme.typography.labelMedium)
-            Text(KestelContact.FAX, style = MaterialTheme.typography.bodyLarge)
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        item { PageHeader(stringResource(Res.string.web_nav_contact), showBack = false) }
+        padded {
+            RowGroup(
+                listOf<@Composable () -> Unit>(
+                    { ContactRow(WebIcons.Support, stringResource(Res.string.web_contact_center), KestelContact.PHONE) { runCatching { uri.openUri(ExternalLinks.tel(KestelContact.PHONE)) } } },
+                    { ContactRow(WebIcons.Chat, stringResource(Res.string.web_contact_whatsapp), KestelContact.PHONE) { runCatching { uri.openUri(KestelContact.WHATSAPP) } } },
+                    // The zero-width space lets a large font break the address after the @ sign, not in the middle of a word.
+                    { ContactRow(WebIcons.Mail, stringResource(Res.string.web_contact_email), KestelContact.EMAIL.replace("@", "@\u200B"), wrap = true) { runCatching { uri.openUri("mailto:" + KestelContact.EMAIL) } } },
+                    { ContactRow(WebIcons.Place, stringResource(Res.string.web_contact_address), KestelContact.ADDRESS, wrap = true) { browser.open("${ExternalSites.SITE}/iletisim") } },
+                    { ContactRow(WebIcons.Fax, stringResource(Res.string.web_contact_fax), KestelContact.FAX, onClick = null) },
+                ),
+                inset = 78.dp,
+            ) { it() }
         }
-        PrimaryButton(
-            text = stringResource(Res.string.web_contact_whatsapp),
-            onClick = { runCatching { uri.openUri(KestelContact.WHATSAPP) } },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(stringResource(Res.string.web_contact_source), style = MaterialTheme.typography.bodySmall)
-        IndependentNotice()
+        padded { SectionTitle(stringResource(Res.string.web_social)) }
+        padded {
+            RowGroup(listOf("Facebook" to ExternalSites.FACEBOOK, "Instagram" to ExternalSites.INSTAGRAM, "X (Twitter)" to ExternalSites.X, "YouTube" to ExternalSites.YOUTUBE)) { (name, url) ->
+                MenuRow(name, if (name == "YouTube") WebIcons.Video else WebIcons.Share, external = true, onClick = { browser.open(url) })
+            }
+        }
+        padded { Text(stringResource(Res.string.web_contact_source), style = MaterialTheme.typography.bodySmall) }
+        padded { IndependentNotice() }
+    }
+}
+
+@Composable
+private fun ContactRow(icon: ImageVector, label: String, value: String, wrap: Boolean = false, onClick: (() -> Unit)?) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .semantics(mergeDescendants = true) {}
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        IconBadge(icon, size = 50.dp, container = KestelWebColors.Main, tint = Color.White)
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodySmall, color = Color(0xFF56616C))
+            val style = MaterialTheme.typography.titleMedium
+            if (wrap) {
+                Text(value, style = style, color = KestelWebColors.Navy)
+            } else {
+                // A number broken over two lines is hard to read out: shrink it to fit instead.
+                Text(value, style = style, color = KestelWebColors.Navy, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize))
+            }
+        }
+        if (onClick != null) Icon(WebIcons.Chevron, null, tint = Color(0xFF8796A6))
     }
 }
 
 /** "İstek ve Öneri": shows what the site's form asks, then opens that form on the municipality's own page (K-182). */
 @Composable
 fun RequestScreen(submitter: RequestSubmitter, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        InfoBanner(
-            title = stringResource(Res.string.web_request_emergency),
-            tone = StatusTone.ERROR,
-        )
-        Text(stringResource(Res.string.web_request_intro), style = MaterialTheme.typography.bodyLarge)
-        SectionTitle(stringResource(Res.string.web_request_fields))
-        WebCard(onClick = null) {
-            RequestField.entries.forEach { f ->
-                Row(Modifier.fillMaxWidth().padding(vertical = Spacing.xs), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(f.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    Text(
-                        stringResource(if (f.required) Res.string.web_request_required else Res.string.web_request_optional),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+    val uri = LocalUriHandler.current
+    Column(modifier.fillMaxSize()) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            item { PageHeader(stringResource(Res.string.web_item_request)) }
+            padded { Text(stringResource(Res.string.web_request_intro), style = MaterialTheme.typography.bodyLarge) }
+            padded { EmergencyStrip { runCatching { uri.openUri(ExternalLinks.tel("112")) } } }
+            padded { SectionTitle(stringResource(Res.string.web_request_fields)) }
+            padded { FormOutline() }
+            padded {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    Icon(WebIcons.Shield, null, tint = KestelWebColors.Teal)
+                    Text(stringResource(Res.string.web_request_privacy), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 }
             }
+            padded { IndependentNotice() }
         }
-        Text(stringResource(Res.string.web_request_privacy), style = MaterialTheme.typography.bodyMedium)
-        PrimaryButton(
-            text = stringResource(Res.string.web_request_open),
-            onClick = { submitter.start() },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        IndependentNotice()
+        // Always in reach, however long the page is.
+        Surface(color = Color.White, shadowElevation = 10.dp) {
+            NavyButton(stringResource(Res.string.web_request_open), onClick = { submitter.start() }, icon = WebIcons.OpenInNew, modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m))
+        }
     }
 }
 
-/** "Resmî uygulama değildir" (CLAUDE.md §12): on every top-level screen's foot. */
+/** The form's fields in the site's order, framed like its form. A list, not inputs: nothing can be typed here (K-182). */
 @Composable
-fun IndependentNotice() {
-    InfoBanner(title = stringResource(Res.string.web_independent_title), tone = StatusTone.INFO, body = stringResource(Res.string.web_independent_body))
+private fun FormOutline() {
+    WebCard(onClick = null, padding = PaddingValues(0.dp)) {
+        Text(
+            stringResource(Res.string.web_form_title),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.fillMaxWidth().background(Color(0xFFEFF2F5)).padding(horizontal = Spacing.l, vertical = Spacing.m),
+        )
+        Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) {
+            RequestField.entries.forEach { f ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    Icon(WebIcons.Check, null, tint = KestelWebColors.Main, modifier = Modifier.size(20.dp))
+                    Text(
+                        buildAnnotatedString {
+                            append(stringResource(f.label))
+                            if (f.required) withStyle(SpanStyle(color = Color(0xFFC4121F))) { append(" *") }
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+            }
+            Text(stringResource(Res.string.web_form_legend), style = MaterialTheme.typography.bodySmall, color = Color(0xFF56616C), modifier = Modifier.padding(vertical = Spacing.s))
+        }
+    }
+}
+
+@Composable
+private fun EmergencyStrip(onCall: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(Color(0xFFFDECEC), RoundedCornerShape(15.dp)).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        Icon(WebIcons.Emergency, null, tint = Color(0xFFB3121E), modifier = Modifier.size(28.dp))
+        Text(stringResource(Res.string.web_request_emergency), style = MaterialTheme.typography.titleSmall, color = Color(0xFF7A0C15), modifier = Modifier.weight(1f))
+        RoundAction(WebIcons.Call, stringResource(Res.string.web_call_112), onCall, container = Color(0xFFB3121E))
+    }
+}
+
+/** "Resmî uygulama değildir" (CLAUDE.md §12): at the foot of the menu, contact and request screens. */
+@Composable
+fun IndependentNotice(modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().background(KestelWebColors.Tint, RoundedCornerShape(15.dp)).padding(Spacing.l),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        Icon(WebIcons.InfoAccess, null, tint = KestelWebColors.Main)
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(Res.string.web_independent_title), style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+            Text(stringResource(Res.string.web_independent_body), style = MaterialTheme.typography.bodySmall, color = KestelWebColors.Text)
+        }
+    }
 }

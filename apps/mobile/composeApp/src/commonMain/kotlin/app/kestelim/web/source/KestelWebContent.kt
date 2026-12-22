@@ -3,9 +3,11 @@ package app.kestelim.web.source
 import app.kestelim.data.cache.CachedResult
 import app.kestelim.data.cache.JsonCache
 import app.kestelim.data.cache.fetchOrCached
+import app.kestelim.data.remote.ApiResult
 import app.kestelim.data.remote.apiCall
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 
@@ -37,6 +39,37 @@ class KestelWebContent(
 
     suspend fun staticPage(slug: String): CachedResult<PageText> =
         single("page.$slug", "/sayfa/$slug", PageText.serializer(), WebParsers::pageText)
+
+    /**
+     * A news item, announcement or zoning plan by its address (K-190). The last [MAX_ARTICLES] opened ones are kept
+     * for reading offline; older ones are dropped so the phone's storage does not grow without limit.
+     */
+    suspend fun article(url: String): CachedResult<Article> {
+        val saved = cache.read(ARTICLES, ListSerializer(Article.serializer()))?.value.orEmpty()
+        val hit = saved.firstOrNull { it.sourceUrl == url }
+        val hitAt = hit?.let { Instant.fromEpochMilliseconds(it.fetchedAtMs) }
+        if (hitAt != null && clock.now() - hitAt < freshFor) return CachedResult(hit, hitAt, error = null)
+        val result = apiCall {
+            WebParsers.article(fetcher.get(url), url, clock.now().toEpochMilliseconds()) ?: throw UnrecognisedPageException(url)
+        }
+        return when (result) {
+            is ApiResult.Success -> {
+                val kept = (listOf(result.value) + saved.filter { it.sourceUrl != url }).take(MAX_ARTICLES)
+                cache.write(ARTICLES, ListSerializer(Article.serializer()), kept)
+                CachedResult(result.value, clock.now(), error = null)
+            }
+            is ApiResult.Failure -> CachedResult(hit, hitAt, result.error)
+        }
+    }
+
+    /** The online payment page as linked from the site's home page now, or null when it cannot be read. */
+    suspend fun paymentUrl(): String? {
+        payment?.let { return it }
+        val result = apiCall { WebParsers.paymentUrl(fetcher.get(WebParsers.BASE + "/")) }
+        return (result as? ApiResult.Success)?.value?.also { payment = it }
+    }
+
+    private var payment: String? = null
 
     private suspend fun <T> list(
         key: String,
@@ -70,5 +103,10 @@ class KestelWebContent(
         return cache.fetchOrCached(key, serializer, clock) {
             apiCall { parse(fetcher.get(url), url, clock.now().toEpochMilliseconds()) }
         }
+    }
+
+    private companion object {
+        const val ARTICLES = "web.articles"
+        const val MAX_ARTICLES = 12
     }
 }

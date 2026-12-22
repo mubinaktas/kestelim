@@ -242,6 +242,25 @@ Belediyemizde Cenaze İşlemleri Nasıl Yapılır?
 <td style="width: 62.5667px; height: 22.3958px; text-align: center;" width="64"><span style="font-size: 12pt;">VAR</span></td>
 </tr></tbody></table>"""
 
+    // Detail pages: the site's markup with invented text (K-190).
+    val NEWS_DETAIL = """<div class="icerik-sayfa-content"><div id="yazdirilacak"><div class="entry-image">
+<img src="https://www.kestel.bel.tr/upload/haberler/ornek.webp" alt=""></div>
+<div class="icsayfa-ic-baslik">Örnek haber: Park yenileme çalışması tamamlandı</div>
+<div class="entry-content"><p>Bu metin yalnızca ayrıştırıcı testi için yazılmış bir örnektir. Park alanındaki yürüyüş yolu ve oturma alanları yenilendi.</p>
+<p><strong>Çocuk oyun alanı büyüdü</strong></p>
+<p>Oyun alanına yeni gruplar eklendi &amp; zemin <strong>kauçuk</strong> kaplandı.</p><p>&nbsp;</p>
+<ul><li>Yeni aydınlatma</li><li>Engelli rampası</li></ul></div></div>
+<div class="share-wrap"><a href="https://social.example/share"><img src="/upload/x.png">Paylaş</a></div></div>"""
+
+    val ANN_DETAIL = """<div class="icerik-sayfa-content"><div class="icsayfa-ic-baslik">Örnek ilan (128 Ada, 15 Parsel)</div>
+<div class="post-detail"><p>Bu metin yalnızca test için yazılmış bir ilan örneğidir. İlanın eki aşağıdadır.</p>
+<p><a href="/upload/duyurular/ornek-ilan.pdf">İlan metni</a> <a href="https://www.kestel.bel.tr/iletisim">İletişim</a></p>
+<h4>DİĞER DUYURULAR</h4><p>Başka bir duyuru</p></div></div>"""
+
+    const val HOME = """<a href="/ihale-kategorileri">İhaleler</a>
+<a href="https://canli.belediye.gov.tr/vpos/debt-inquiry/ornek?token=TEST">E-Belediye</a>
+<a href="https://canli.belediye.gov.tr/vpos/debt-inquiry/ornek?token=TEST">Borç Ödeme</a>"""
+
     /** A page whose layout changed: parsers must report "nothing recognised" instead of guessing. */
     const val CHANGED = "<html><body><div class=\"new-layout\"><h1>Yeni tasarım</h1></div></body></html>"
 }

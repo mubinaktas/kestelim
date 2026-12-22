@@ -80,6 +80,8 @@ kotlin {
             // Location permission prompt and LocationManagerCompat (core/location).
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
+            // Official pages open in a Custom Tab over the app (K-191).
+            implementation(libs.androidx.browser)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

@@ -3,6 +3,7 @@ package app.kestelim.web.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import io.ktor.http.Url
 
@@ -20,12 +21,22 @@ object ExternalSites {
         "istihdam.kestel.bel.tr",
         "kutuphane.kestel.bel.tr",
         "keos.kestel.bel.tr",
+        "kentrehberi.kestel.bel.tr",
+        "etkinlik.kestel.bel.tr",
+        "canli.belediye.gov.tr", // E-Belediye / Borç Ödeme: the state's municipal payment system linked from the site
         "kesteledeger.com",
         "www.kesteledeger.com",
         "www.eczaneler.gen.tr", // the site's own "Nöbetçi Eczaneler" page links here (third party; shown in the browser only)
     )
 
-    fun isAllowed(url: String): Boolean = try {
+    // The municipality's own social accounts, linked from the site's footer: these exact addresses, not the hosts.
+    const val FACEBOOK = "https://www.facebook.com/kestelbelediye/"
+    const val INSTAGRAM = "https://www.instagram.com/kestelbelediyesi/"
+    const val X = "https://twitter.com/KestelBelediye"
+    const val YOUTUBE = "https://www.youtube.com/@kestelbelediyesi16"
+    private val social = setOf(FACEBOOK, INSTAGRAM, X, YOUTUBE)
+
+    fun isAllowed(url: String): Boolean = url in social || try {
         val u = Url(url)
         u.protocol.name == "https" && u.host in hosts
     } catch (e: Exception) {
@@ -41,6 +52,11 @@ object ExternalSites {
     const val KVKK = "$SITE/sayfa/kvkk"
     const val INFO_ACCESS = "$SITE/bilgiedinme"
     const val EVENTS = "https://kesteledeger.com/tr/etkinlikler/kultur-sanat"
+    const val EVENTS_CALENDAR = "https://etkinlik.kestel.bel.tr/"
+    const val PROJECTS = "https://www.kesteledeger.com/tr/projelerimiz"
+    const val CITY_GUIDE = "https://kentrehberi.kestel.bel.tr:81/KentrehberiApp/Index"
+    const val HALL_BOOKING = "$SITE/rezervasyon"
+    const val REPORTS = "$SITE/faaliyet-raporlari"
     const val HALL = "https://ulakbel.kestel.bel.tr/WebBasvuru/salontahsis#/"
     const val ADOPT = "https://sahiplen.kestel.bel.tr/tr"
     const val ZONING_STATUS = "https://keos.kestel.bel.tr:444/imardurumu/"
@@ -49,10 +65,7 @@ object ExternalSites {
     const val BUS_PASS = "https://ulakbel.kestel.bel.tr/WebBasvuru/liseveuniversiteabonman2026#/"
 }
 
-/**
- * Opens a page of the official site. Android uses Custom Tabs and iOS SFSafariViewController once the platform
- * bridges are wired (K-186, remaining); until then [SystemInAppBrowser] hands the https link to the system browser.
- */
+/** Opens a page of the official site in a browser sheet over the app (K-186, K-191). */
 fun interface InAppBrowser {
     /** Returns false (and opens nothing) when [url] is not an allowed address. */
     fun open(url: String): Boolean
@@ -60,16 +73,22 @@ fun interface InAppBrowser {
 
 val LocalInAppBrowser = compositionLocalOf<InAppBrowser> { InAppBrowser { false } }
 
+/**
+ * The platform's own in-app browser: Custom Tabs on Android, SFSafariViewController on iOS. Both show the real
+ * address and share nothing with the app, so what the user types on the municipality's forms stays there.
+ * Returns false when it could not be shown.
+ */
+@Composable
+internal expect fun rememberPageOpener(toolbarColor: Color): (url: String) -> Boolean
+
 @Composable
 fun rememberSystemInAppBrowser(): InAppBrowser {
     val handler = LocalUriHandler.current
-    return remember(handler) {
+    val opener = rememberPageOpener(KestelWebColors.Main)
+    return remember(handler, opener) {
         InAppBrowser { url ->
-            if (!ExternalSites.isAllowed(url)) {
-                false
-            } else {
-                runCatching { handler.openUri(url) }.isSuccess
-            }
+            // Without a browser that can show the sheet, the system browser opens the page instead.
+            ExternalSites.isAllowed(url) && (opener(url) || runCatching { handler.openUri(url) }.isSuccess)
         }
     }
 }

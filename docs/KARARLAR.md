@@ -166,7 +166,12 @@
 | K-183 | 2026-12-21 | Marka varlıkları tek pakette (yer tutucu); "resmî uygulama değildir" ibaresi korunur; mağaza hazırlığı yapılmaz | ✅ |
 | K-184 | 2026-12-21 | Mobil içerik katmanı: siteden okuma adapter'ı (ayrıştırıcılar + nazik getirici + önbellek); eczane/zabıta ayrıştırılmaz | ✅ |
 | K-185 | 2026-12-21 | Mobil web teması ve ekran grubu: site CSS jetonları, 5 sekme, eski ekranlar yerinde; varsayılan giriş `AppEdition.WEB` | 🟡 |
-| K-186 | 2026-12-21 | Uygulama içi tarayıcı: izin listeli adresler; Custom Tabs / SFSafariViewController köprüsü kalan iş | 🟡 |
+| K-186 | 2026-12-21 | Uygulama içi tarayıcı: izin listeli adresler; Custom Tabs / SFSafariViewController köprüsü kalan iş (K-191 ile yazıldı) | ✅ |
+| K-187 | 2026-12-21 | Web ekran grubu: site görünümüne yakın arayüz (K-189 ile yenilendi) | ✅ |
+| K-188 | 2026-12-21 | Siteye sadakat: menü adı ve sırası sitenin alt bilgi menüsünden | ✅ |
+| K-189 | 2026-12-22 | Mobil web arayüzü yeniden tasarlandı: sitenin telefon görünümüne göre düzen, PT Sans yazı tipi, kenar boşlukları | ✅ |
+| K-190 | 2026-12-22 | Haber, duyuru ve imar planı ayrıntısı uygulama içinde okunur; haberlerde sayfalama; ödeme adresi siteden okunur | ✅ |
+| K-191 | 2026-12-22 | Uygulama içi tarayıcı köprüleri: Android Custom Tabs, iOS SFSafariViewController | 🟡 |
 
 ---
 
@@ -2032,7 +2037,7 @@ Sitedeki `/istekveoneri` sayfası, `ulakbel.kestel.bel.tr/WebBasvuru/istekoneri`
 - Yeni metinler `web_*` anahtarlarıyla `strings.xml` (TR + EN, tutarlılık testi geçiyor).
 - Belediye iletişim bilgileri (telefon, faks, e-posta, adres) sitenin alt bilgisindeki yazıldığı gibi sabit veri (`KestelContact`); kaynak notu ekranda.
 
-### K-186 — Uygulama içi tarayıcı 🟡
+### K-186 — Uygulama içi tarayıcı ✅ (köprüler: K-191)
 - `InAppBrowser` arayüzü + `ExternalSites` **izin listesi**: yalnız https ve bilinen belediye alan adları (www.kestel.bel.tr, ulakbel, sahiplen, istihdam, kutuphane, keos, kesteledeger.com, eczaneler.gen.tr — yalnız sitenin kendi eczane sayfasının gösterdiği). Başka adres hiçbir yerde açılmaz.
 - **Kalan:** şimdilik `LocalUriHandler` ile sistem tarayıcısı; Android Custom Tabs (`androidx.browser`) ve iOS `SFSafariViewController` köprüleri yazılacak (cihazda denenmeli).
 
@@ -2049,3 +2054,24 @@ Kullanıcı notu: "şaşma" (içerik, menü ve akışlar kestel.bel.tr'den şaş
 - Menü grupları sitenin alt bilgisiyle aynı ad ve sırada: Belediyemiz, Kestel, Güncel, Planlar-Raporlar, Hizmet Rehberi, İletişim (+ sitenin üst bilgi/ana sayfasında bağlanan diğer siteler). Ayrıntı ayrıştırılmayan sayfalar sitenin kendi sayfasında açılır.
 - Uydurma metin kaldırıldı: ana sayfa başlığı artık "Kestel Belediyesi / kestel.bel.tr".
 - Bilinçli sapmalar (sitede karşılığı yok, kullanıcı kolaylığı): yerel arama (yalnız yüklü içerikte), çekmece menü, alt gezinmede "Belediye" (yazı tipi büyüyünce "Belediyemiz" kesiliyordu) ve ana sayfa kare menüsünün seçimi (sitenin Hızlı Menü + İstek/Telefon/SSS öğelerinden).
+
+### K-189 — Mobil web arayüzü: sitenin telefon görünümüne göre yeniden tasarım ✅
+Dal `feat/mobile-web-pro`. Kullanıcı geri bildirimi: arayüz profesyonel görünmüyordu, site gibi olmalı. Canlı sitenin telefon görünümü 22.12.2026'da ölçüldü.
+- **Çerçeve:** her ekranda aynı üst çubuk (menü, ortada marka, arama; renk `#1a3f6a`, önceki `#10304a` yanlıştı) ve alt gezinme. İç sayfalar sitedeki gibi başlar: bant, lacivert başlık, sağda kare geri düğmesi.
+- **Bant:** sitedeki kale suru fotoğrafı izinsiz kullanılamaz (K-183); `KestelScene` aynı havayı (tepeler, ağaçlar, sur) kodla çizer. Haber görseli yüklenemezse de bu görünür.
+- **Ana sayfa sırası siteyle aynı:** haber kaydırıcısı (kendiliğinden ilerlemez, WCAG 2.2.2), **Hızlı İşlemler** (sitedeki dokuz kutu, aynı ad/sıra/hedef; K-185 ve K-187'deki "Hızlı Menü" adı yanlıştı), haberler, duyurular, etkinlikler, projeler, alt bilgi. Başkan bloğu yok: resmî fotoğraf izni gerekiyor (`TODO(İZİN)`).
+- **Yazı tipi:** sitenin kullandığı PT Sans (SIL OFL, `apps/mobile/docs/lisanslar/PT-Sans-OFL.txt`). Web grubu için K-025'teki "sistem yazı tipi" kararının yerine geçer. Ayrılmış ad koşulu nedeniyle dosyalar değiştirilmeden, alt kümeye indirilmeden konur (~900 KB). Simgeler Material Icons (Apache-2.0), yalnız kullanılanlar kod olarak.
+- **Kenar boşlukları (hata):** uygulama kenardan kenara çizildiği halde ekranlar sistem çubuklarını hesaba katmıyordu; üst çubuk durum çubuğunun, alt gezinme gezinme çubuğunun altında kalıyordu. Düzeltildi; durum çubuğu simgeleri her zaman açık renk.
+- **%200 yazı:** marka ve alt sekme adları sırayla en çok 1,25 ve 1,15 kat büyür (genişlik sabit); aynı sözler başlıkta ve yan menüde tam büyür. Kutular iki sütuna iner.
+- Muhtar ve telefon rehberinde süzme alanı; arama Türkçe harf olmadan da bulur ("ihale", "muhtarlik"). AFAD kartında harita düğmesi yalnız koordinat Kestel çevresindeyse çıkar (sitedeki "40.193.357" yazımı 40,193357 okunur).
+
+### K-190 — Ayrıntı sayfaları, sayfalama, ödeme adresi ✅
+K-184'teki "ayrıntı sayfaları ayrıştırılmaz" kararını haber, duyuru ve imar planı için değiştirir.
+- `WebParsers.article`: başlık, görsel, paragraflar, ara başlıklar, ekli belgeler. Paylaşım düğmeleri ve "Diğer duyurular" alınmaz. Sayfa tanınmazsa tahmin yapılmaz: hata ve "Sitede aç" görünür. Metin siteden okunduğu gibi, kaynak satırıyla gösterilir.
+- Son açılan 12 yazı cihazda kalır, çevrimdışı okunur. İhale kategorileri ve müdürlükler hâlâ belediyenin sayfasında açılır.
+- Haberlerde "Daha fazla haber": sonraki sayfa yalnız istenince okunur, en çok 16 sayfa.
+- E-Belediye / Borç Ödeme adresi bir tanımlayıcı taşıdığından koda yazılmaz; sitenin ana sayfasından okunur, okunamazsa sitenin ana sayfası açılır. Uygulama ödeme bilgisi görmez.
+
+### K-191 — Uygulama içi tarayıcı köprüleri 🟡
+- Android: Custom Tabs (`androidx.browser`). iOS: `SFSafariViewController`. Açılamazsa sistem tarayıcısı. İzin listesi (K-186) aynı; eklenenler: `canli.belediye.gov.tr`, `etkinlik` ve `kentrehberi.kestel.bel.tr`, belediyenin dört sosyal medya hesabı (yalnız tam adres).
+- **Kalan:** gerçek cihazda denenmedi (derleme ve testler geçiyor).

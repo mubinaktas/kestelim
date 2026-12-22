@@ -1,9 +1,11 @@
 package app.kestelim
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
@@ -16,7 +18,11 @@ import app.kestelim.ui.security.SensitiveScreens
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // The app's header is navy in every theme, so the status bar icons are always light (K-189).
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK),
+        )
         val container = (application as KestelimApplication).container
         // Not on a configuration change: the same intent would open the link again.
         if (savedInstanceState == null) container.deepLinks.offer(linkOf(intent))

@@ -74,3 +74,22 @@ data class PageText(
     val sourceUrl: String,
     val fetchedAtMs: Long,
 )
+
+/** One paragraph of a news item or announcement; [heading] when the whole paragraph is bold on the site. */
+@Serializable
+data class ArticleBlock(val text: String, val heading: Boolean = false)
+
+/** A document (PDF, Word, Excel) linked from an announcement. */
+@Serializable
+data class ArticleLink(val title: String, val url: String)
+
+/** Detail page of a news item, announcement or zoning plan, read on demand and shown inside the app (K-190). */
+@Serializable
+data class Article(
+    val title: String,
+    val imageUrl: String?,
+    val blocks: List<ArticleBlock>,
+    val documents: List<ArticleLink>,
+    val sourceUrl: String,
+    val fetchedAtMs: Long,
+)

@@ -1,0 +1,115 @@
+package app.kestelim.web
+
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import app.kestelim.a11y.A11yHost
+import app.kestelim.data.cache.JsonCache
+import app.kestelim.testing.FakeClock
+import app.kestelim.testing.InMemoryKeyValueStore
+import app.kestelim.testing.instant
+import app.kestelim.web.source.KestelWebContent
+import app.kestelim.web.source.WebFixtures
+import app.kestelim.web.source.WebPageFetcher
+import app.kestelim.web.ui.WebApp
+import javax.swing.SwingUtilities
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** The whole website-derived app with sample pages: the ways a user moves between screens (K-189, K-190). */
+@OptIn(ExperimentalTestApi::class)
+class WebNavigationTest {
+    private val clock = FakeClock(instant("2026-12-21T09:00:00Z"))
+    private val asked = mutableListOf<String>()
+    private val fetcher = object : WebPageFetcher {
+        override suspend fun get(url: String): String {
+            asked += url
+            return when {
+                url.endsWith("/haberler") || "page=" in url -> WebFixtures.NEWS
+                "/haberler/" in url -> WebFixtures.NEWS_DETAIL
+                url.endsWith("/duyurular") -> WebFixtures.ANN
+                "/duyurular/" in url -> WebFixtures.ANN_DETAIL
+                url.endsWith("/imarplanlari") -> WebFixtures.PLANS
+                else -> WebFixtures.DIR
+            }
+        }
+    }
+    private val tab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+
+    private fun app(body: ComposeUiTest.() -> Unit) = runComposeUiTest {
+        val content = KestelWebContent(fetcher, JsonCache(InMemoryKeyValueStore(), clock), clock)
+        setContent { A11yHost(1f) { WebApp(content, clock, showSplash = false) } }
+        waitForIdle()
+        body()
+    }
+
+    /** Clicks on the UI thread, where a real tap arrives: navigation insists on it. */
+    private fun SemanticsNodeInteraction.tap() {
+        val click = fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        SwingUtilities.invokeAndWait { click() }
+    }
+
+    @Test
+    fun onlyTheHomePagesAreReadAtStart() = app {
+        assertEquals(setOf("https://www.kestel.bel.tr/haberler", "https://www.kestel.bel.tr/duyurular"), asked.toSet())
+    }
+
+    @Test
+    fun aNewsItemOpensInsideTheAppAndBackReturnsHome() = app {
+        onAllNodesWithText("Bakan Ziyareti", substring = true).onFirst().tap()
+        waitForIdle()
+        onNodeWithText("Örnek haber: Park yenileme çalışması tamamlandı").assertExists()
+        onNodeWithContentDescription("Geri").tap()
+        waitForIdle()
+        onNodeWithText("Hızlı İşlemler").assertExists()
+    }
+
+    @Test
+    fun theTendersTileOpensTheTendersTabAndTheHomeTabLeadsBack() = app {
+        // On the small test window the tile is below the fold.
+        onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(hasText("Hızlı İşlemler"))).onFirst().performScrollToNode(hasText("İhaleler"))
+        onNodeWithText("İhaleler").tap()
+        waitForIdle()
+        onNode(tab and hasText("İhaleler")).assertIsSelected()
+        onNode(tab and hasText("Ana Sayfa")).tap()
+        waitForIdle()
+        onNode(tab and hasText("Ana Sayfa")).assertIsSelected()
+        onNode(tab and hasText("İhaleler")).assertDoesNotExist()
+    }
+
+    @Test
+    fun theSideMenuOpensAPageOfTheApp() = app {
+        onNodeWithContentDescription("Menüyü aç").tap()
+        waitForIdle()
+        onNodeWithText("Müdürlükler").tap()
+        waitForIdle()
+        onNodeWithText("Bilgi İşlem Müdürlüğü").assertExists()
+    }
+
+    @Test
+    fun moreNewsReadsTheNextPageOnlyWhenAsked() = app {
+        onAllNodes(tab and hasText("Haberler")).onLast().tap()
+        waitForIdle()
+        assertEquals(0, asked.count { "page=" in it })
+        onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(hasText("Devamını Oku", substring = true))).onFirst()
+            .performScrollToNode(hasText("Daha fazla haber"))
+        onNodeWithText("Daha fazla haber").tap()
+        waitForIdle()
+        assertEquals(listOf("https://www.kestel.bel.tr/haberler?page=2"), asked.filter { "page=" in it })
+    }
+}

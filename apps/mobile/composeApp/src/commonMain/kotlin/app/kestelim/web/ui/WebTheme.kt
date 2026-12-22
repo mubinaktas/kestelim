@@ -4,11 +4,20 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.kestelim.resources.Res
+import app.kestelim.resources.pt_sans_bold
+import app.kestelim.resources.pt_sans_regular
+import org.jetbrains.compose.resources.Font
 
 /**
  * Theme tokens taken from the official site's own CSS (docs/KESTEL-WEB-ANALIZ.md §5, K-185):
@@ -25,6 +34,15 @@ object KestelWebColors {
     val Line = Color(0xFFDDDDDD)
     val Text = Color(0xFF333333)
     val White = Color(0xFFFFFFFF)
+
+    /** The green line under the site's section titles, darkened from its #1abc9c so small text passes WCAG AA. */
+    val Teal = Color(0xFF0B7A66)
+
+    /** Page background: a cooler tint of the site's #f5f5f5 so white cards stand out. */
+    val Page = Color(0xFFF4F7FA)
+
+    /** Pale navy behind menu icons and chips. */
+    val Tint = Color(0xFFE8EFF7)
 
     // Dark counterparts (the site has no dark mode; these keep the same hues readable at night).
     val MainLight = Color(0xFF9CC3F0)
@@ -105,12 +123,46 @@ internal val WebShapes = Shapes(
     extraLarge = RoundedCornerShape(24.dp),
 )
 
+/**
+ * PT Sans, the typeface the site itself uses (K-189): SIL Open Font License, shipped unmodified
+ * (docs/lisanslar/PT-Sans-OFL.txt). Sizes are in sp, so the system font size and "Büyük yazı" (K-092) still apply.
+ */
+@Composable
+private fun webTypography(): Typography {
+    val pt = FontFamily(
+        Font(Res.font.pt_sans_regular, FontWeight.Normal),
+        Font(Res.font.pt_sans_bold, FontWeight.Bold),
+    )
+    fun style(size: Int, line: Int, bold: Boolean = false) = TextStyle(
+        fontFamily = pt,
+        fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+        fontSize = size.sp,
+        lineHeight = line.sp,
+    )
+    return Typography(
+        displayLarge = style(44, 52, bold = true),
+        displayMedium = style(38, 46, bold = true),
+        displaySmall = style(34, 42, bold = true),
+        headlineLarge = style(30, 38, bold = true),
+        headlineMedium = style(26, 33, bold = true),
+        headlineSmall = style(23, 30, bold = true),
+        titleLarge = style(21, 27, bold = true),
+        titleMedium = style(18, 24, bold = true),
+        titleSmall = style(16, 22, bold = true),
+        bodyLarge = style(17, 26),
+        bodyMedium = style(16, 23),
+        bodySmall = style(14, 20),
+        labelLarge = style(16, 21, bold = true),
+        labelMedium = style(14, 19),
+        labelSmall = style(13, 17),
+    )
+}
+
 @Composable
 fun KestelWebTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (darkTheme) WebDarkColors else WebLightColors,
-        // Keep the app-wide typography (and the large-text scaling applied by the outer theme, K-092).
-        typography = MaterialTheme.typography,
+        typography = webTypography(),
         shapes = WebShapes,
         content = content,
     )

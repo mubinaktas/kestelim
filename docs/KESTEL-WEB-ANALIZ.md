@@ -143,7 +143,7 @@ Kural: yalnızca bu bilinen alan adları (izin listesi) uygulama içi tarayıcı
 
 ## 7. Önerilen mobil bilgi mimarisi (alt çubuk)
 
-1. **Ana Sayfa** — hızlı erişim ızgarası (sitedeki "Hızlı Menü"), son haberler/duyurular, İletişim Merkezi şeridi
+1. **Ana Sayfa** — hızlı erişim ızgarası (sitedeki "Hızlı İşlemler", dokuz kutu; 22.12.2026 düzeltmesi, K-189), son haberler/duyurular, İletişim Merkezi şeridi
 2. **Haberler & Duyurular** (sekmeli) — haberler, duyurular, ihaleler, imar planları
 3. **Hizmetler** — İstek ve Öneri, Telefon Rehberi, Nöbetçi Eczane/Zabıta, AFAD alanları, SSS, dış hizmet bağlantıları
 4. **Belediyemiz** — Müdürlükler, Muhtarlıklar, Kurumsal, Kestel Hakkında

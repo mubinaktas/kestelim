@@ -94,6 +94,42 @@ class KestelWebContentTest {
         KestelWebContent(fetcher, cache, clock).news(page = 2)
         assertEquals("https://www.kestel.bel.tr/haberler?page=2", fetcher.urls.single())
     }
+
+    @Test
+    fun openedArticleIsReadableOffline() = runTest {
+        val url = "https://www.kestel.bel.tr/haberler/ornek"
+        val fetcher = FakeFetcher { WebFixtures.NEWS_DETAIL }
+        val content = KestelWebContent(fetcher, cache, clock)
+        assertNull(content.article(url).error)
+        clock.advance(5.minutes)
+        content.article(url)
+        assertEquals(1, fetcher.calls, "a fresh copy is not fetched again")
+        clock.advance(1.minutes * 30)
+        fetcher.page = { throw IOException("offline") }
+        val saved = content.article(url)
+        assertTrue(saved.isFromCache)
+        assertEquals("Örnek haber: Park yenileme çalışması tamamlandı", saved.value!!.title)
+        assertNull(content.article("$url-2").value, "another article is not mixed up with it")
+    }
+
+    @Test
+    fun onlyTheLastOpenedArticlesAreKept() = runTest {
+        val fetcher = FakeFetcher { WebFixtures.NEWS_DETAIL }
+        val content = KestelWebContent(fetcher, cache, clock)
+        repeat(13) { content.article("https://www.kestel.bel.tr/haberler/$it") }
+        fetcher.page = { throw IOException("offline") }
+        assertNull(content.article("https://www.kestel.bel.tr/haberler/0").value)
+        assertNotNull(content.article("https://www.kestel.bel.tr/haberler/12").value)
+    }
+
+    @Test
+    fun paymentAddressIsNullWhenTheSiteCannotBeRead() = runTest {
+        val fetcher = FakeFetcher { throw IOException("offline") }
+        val content = KestelWebContent(fetcher, cache, clock)
+        assertNull(content.paymentUrl())
+        fetcher.page = { WebFixtures.HOME }
+        assertTrue(content.paymentUrl()!!.startsWith("https://canli.belediye.gov.tr/"))
+    }
 }
 
 class KestelWebFetcherTest {

@@ -103,6 +103,48 @@ internal object WebParsers {
         return PageText(title, body, sourceUrl, fetchedAtMs)
     }
 
+    /**
+     * Detail page of a news item (`div.entry-content`) or of an announcement / zoning plan (`div.post-detail`).
+     * Text keeps the site's paragraphs; "other announcements", share buttons and the print frame are left out.
+     * Null when neither container is there or it holds neither text, picture nor document.
+     */
+    fun article(html: String, sourceUrl: String, fetchedAtMs: Long): Article? {
+        val page = HtmlScan.first(html, "div", "icerik-sayfa-content")?.inner ?: return null
+        val body = (HtmlScan.first(page, "div", "entry-content") ?: HtmlScan.first(page, "div", "post-detail"))?.inner
+            ?.let(::beforeRelated) ?: return null
+        val title = HtmlScan.first(page, "div", "icsayfa-ic-baslik")?.let { HtmlScan.line(it.inner) }
+            ?.takeIf { it.isNotBlank() } ?: return null
+        val image = HtmlScan.elements(beforeRelated(page), "img").mapNotNull { it.attr("src") }
+            .firstOrNull { "/upload/" in it }?.let(::absolute)
+        val blocks = body.split(BLOCK_END).mapNotNull { chunk ->
+            val text = HtmlScan.line(chunk).takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val bold = (HtmlScan.elements(chunk, "strong") + HtmlScan.elements(chunk, "b")).joinToString(" ") { HtmlScan.line(it.inner) }
+            ArticleBlock(text, heading = text.length <= MAX_HEADING && bold.isNotBlank() && bold == text)
+        }
+        val documents = HtmlScan.elements(body, "a").mapNotNull { a ->
+            val url = a.attr("href")?.let(::absolute)?.takeIf { DOCUMENT.containsMatchIn(it) } ?: return@mapNotNull null
+            ArticleLink(HtmlScan.line(a.inner).ifBlank { url.substringAfterLast('/').substringBefore('?') }, url)
+        }.distinctBy { it.url }
+        if (blocks.isEmpty() && image == null && documents.isEmpty()) return null
+        return Article(title, image, blocks, documents, sourceUrl, fetchedAtMs)
+    }
+
+    /**
+     * Address of the municipality's online payment page, as linked from the home page. Read when needed instead of
+     * being written into the app: the link carries an identifier that the municipality may change.
+     */
+    fun paymentUrl(html: String): String? = HtmlScan.elements(html, "a").firstNotNullOfOrNull { a ->
+        a.attr("href")?.takeIf { it.startsWith("https://canli.belediye.gov.tr/") }
+    }
+
+    private fun beforeRelated(fragment: String): String =
+        RELATED.find(fragment)?.let { fragment.substring(0, it.range.first) } ?: fragment
+
+    private const val MAX_HEADING = 160
+    private val RELATED = Regex("<iframe|<div[^>]*class=\"[^\"]*share|DİĞER (HABER|DUYURU|İMAR)", RegexOption.IGNORE_CASE)
+    private val BLOCK_END = Regex("</(p|div|li|tr|h[1-6])>|(<br\\s*/?>\\s*){2,}", RegexOption.IGNORE_CASE)
+    private val DOCUMENT = Regex("\\.(pdf|docx?|xlsx?|zip|rar)(\\?|$)", RegexOption.IGNORE_CASE)
+
     // The site mixes <td> and <th> for data cells; treat both as cells.
     private fun cells(rowHtml: String): List<String> {
         val unified = rowHtml.replace(Regex("<th(\\s|>)", RegexOption.IGNORE_CASE), "<td$1")

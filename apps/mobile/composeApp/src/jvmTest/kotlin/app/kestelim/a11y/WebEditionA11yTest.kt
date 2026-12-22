@@ -11,6 +11,9 @@ import app.kestelim.web.request.InAppBrowserSubmitter
 import app.kestelim.web.source.FaqItem
 import app.kestelim.web.source.NewsItem
 import app.kestelim.web.source.PhoneEntry
+import app.kestelim.web.source.WebFixtures
+import app.kestelim.screens.ShotPages
+import app.kestelim.screens.webShots
 import app.kestelim.web.ui.FaqScreen
 import app.kestelim.web.ui.KestelWebTheme
 import app.kestelim.web.ui.LocalInAppBrowser
@@ -61,9 +64,23 @@ class WebEditionA11yTest {
 
     @Test
     fun phoneDirectory() = run {
-        PhoneDirectoryScreen(vm(listOf(PhoneEntry("Bursa Valiliği", listOf("0224 225 19 00", "0224 222 60 00"), src, at))))
+        PhoneDirectoryScreen(vm(listOf(PhoneEntry("Bursa Valiliği", listOf("0224 225 19 00", "0224 222 60 00"), src, at))), "Telefon Rehberi")
     }
 
     @Test
-    fun faq() = run { FaqScreen(vm(listOf(FaqItem("Nikah işlemleri?", "Belgeler: …", src, at)))) }
+    fun faq() = run { FaqScreen(vm(listOf(FaqItem("Nikah işlemleri?", "Belgeler: …", src, at))), "SSS") }
+
+    // Every screen of the screenshot set, inside the header and bottom tabs: about 30 checks, so one test per group.
+    private fun shots(vararg numbers: String) = webShots(
+        with(WebFixtures) { ShotPages(NEWS, ANN, PLANS, DIR, DIR, MUH, TEL, FAQ, AFAD, NEWS_DETAIL, ANN_DETAIL, image = { null }) },
+    ).filter { it.file.take(2) in numbers }.forEach { shot -> run { shot.content() } }
+
+    @Test
+    fun homeAndMenus() = shots("01", "02", "03", "12", "13")
+
+    @Test
+    fun lists() = shots("04", "05", "06", "07", "08", "16")
+
+    @Test
+    fun readingAndForms() = shots("09", "10", "11", "14", "15")
 }
