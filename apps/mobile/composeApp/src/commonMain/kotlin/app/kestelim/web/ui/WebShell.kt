@@ -83,6 +83,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.savedstate.read
 import app.kestelim.core.ExternalLinks
+import app.kestelim.core.time.KestelTime
 import app.kestelim.resources.Res
 import app.kestelim.resources.action_retry
 import app.kestelim.resources.*
@@ -118,6 +119,11 @@ internal object Routes {
     const val AFAD = "w/afad"
     const val DIRECTORATES = "w/directorates"
     const val MUKHTARS = "w/mukhtars"
+    const val MAYOR = "w/mayor"
+    const val MAYOR_PHOTOS = "w/mayor/photos"
+    const val ORG_CHART = "w/org"
+    const val PUBLIC_SPOTS = "w/spots"
+    const val HALLS = "w/halls"
     const val SEARCH = "w/search"
     const val NEWS = "w/news?tab={tab}"
     const val PAGE = "w/page?url={url}&title={title}&date={date}"
@@ -126,8 +132,8 @@ internal object Routes {
 
     /** Pages that are a form, an embedded service or a video list on the site: only its own page can show them. */
     private val SITE_ONLY = listOf(
-        "/iletisim", "/bilgiedinme", "/rezervasyon", "/sayfa/nobetci-eczaneler", "/sayfa/nobetci-zabita-listesi",
-        "/organizasyonsemasi", "/videolar", "/yararli-linkler/",
+        "/iletisim", "/bilgiedinme", "/sayfa/nobetci-eczaneler", "/sayfa/nobetci-zabita-listesi",
+        "/videolar", "/yararli-linkler/",
     )
 
     /** The app screen that shows [url], or null when only the browser can. */
@@ -136,6 +142,9 @@ internal object Routes {
         // "?page=2" of a list is a page of its own; only the first page has a screen made for it.
         val path = url.removePrefix(WebSources.SITE).trimEnd('/')
         return when {
+            path == "/organizasyonsemasi" -> ORG_CHART
+            path == "/rezervasyon" -> HALLS
+            path == "/videolar/kamu-spotu/1" -> PUBLIC_SPOTS
             path.isEmpty() || SITE_ONLY.any { path.startsWith(it) } || path.startsWith("/upload/") -> null
             path == "/haberler" -> news(NewsTab.NEWS)
             path == "/duyurular" -> news(NewsTab.ANNOUNCEMENTS)
@@ -158,8 +167,8 @@ internal object Routes {
         WebTab.HOME.route -> WebTab.HOME
         NEWS -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ -> WebTab.SERVICES
-        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS -> WebTab.MUNICIPALITY
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS -> WebTab.SERVICES
+        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
     }
@@ -326,6 +335,22 @@ private fun WebNav(
                         val directorates = viewModel(key = "dir") { WebContentViewModel(clock) { content.directorates() } }
                         LinkList(directorates, "${WebSources.SITE}/mudurlukler", title = stringResource(Res.string.web_item_directorates))
                     }
+                    composable(Routes.MAYOR) { MayorScreen(viewModel(key = "mayor") { WebContentViewModel(clock) { content.mayor() } }) }
+                    composable(Routes.MAYOR_PHOTOS) {
+                        MayorScreen(viewModel(key = "mayor") { WebContentViewModel(clock) { content.mayor() } }, photosOnly = true)
+                    }
+                    composable(Routes.ORG_CHART) {
+                        val chart = viewModel(key = "org") { WebContentViewModel(clock) { content.orgChart() } }
+                        OrgChartScreen(chart, stringResource(Res.string.web_item_org_chart))
+                    }
+                    composable(Routes.PUBLIC_SPOTS) {
+                        val spots = viewModel(key = "spots") { WebContentViewModel(clock) { content.publicSpots() } }
+                        VideosScreen(spots, ExternalSites.PUBLIC_SPOTS, stringResource(Res.string.web_item_public_spot))
+                    }
+                    composable(Routes.HALLS) {
+                        val halls = viewModel(key = "halls") { WebContentViewModel(clock) { content.halls() } }
+                        HallCalendarScreen(halls, KestelTime.date(clock.now()), stringResource(Res.string.web_quick_hall))
+                    }
                     composable(Routes.MUKHTARS) {
                         val mukhtars = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }
                         MukhtarsScreen(mukhtars, stringResource(Res.string.web_item_mukhtars))
@@ -419,6 +444,13 @@ private data class MenuItem(val title: StringResource, val icon: ImageVector, va
 // Menu groups, in the order and with the names of the site's own footer menu (docs/KESTEL-WEB-ANALIZ.md §1).
 private fun newsTab(tab: NewsTab) = Target.Screen(Routes.news(tab))
 
+/** The site's first menu group. It also lists "Başkan'ın Videoları", which is empty there: videos show on the mayor's page once it has any. */
+private val MAYOR = listOf(
+    MenuItem(Res.string.web_mayor_bio, WebIcons.Person, Target.Screen(Routes.MAYOR)),
+    MenuItem(Res.string.web_mayor_message, WebIcons.Mail, Target.Page(ExternalSites.MAYOR_MESSAGE)),
+    MenuItem(Res.string.web_mayor_photos, WebIcons.Photos, Target.Screen(Routes.MAYOR_PHOTOS)),
+)
+
 private val MUNICIPALITY = listOf(
     MenuItem(Res.string.web_item_corporate, WebIcons.Building, Target.Page("${ExternalSites.SITE}/sayfa/kurumsal-yapi")),
     MenuItem(Res.string.web_item_vice_mayors, WebIcons.Groups, Target.Page("${ExternalSites.SITE}/baskanyardimcilari")),
@@ -427,11 +459,11 @@ private val MUNICIPALITY = listOf(
     MenuItem(Res.string.web_item_encumen, WebIcons.Handshake, Target.Page("${ExternalSites.SITE}/encumenler")),
     MenuItem(Res.string.web_item_directorates, WebIcons.Badge, Target.Screen(Routes.DIRECTORATES)),
     MenuItem(Res.string.web_item_former_mayors, WebIcons.History, Target.Page("${ExternalSites.SITE}/eskibaskanlar")),
-    MenuItem(Res.string.web_item_org_chart, WebIcons.Tree, Target.Page("${ExternalSites.SITE}/organizasyonsemasi")),
+    MenuItem(Res.string.web_item_org_chart, WebIcons.Tree, Target.Page(ExternalSites.ORG_CHART)),
     MenuItem(Res.string.web_item_mukhtars, WebIcons.Person, Target.Screen(Routes.MUKHTARS)),
     MenuItem(Res.string.web_item_regulations, WebIcons.Policy, Target.Page("${ExternalSites.SITE}/yonetmelikler")),
     MenuItem(Res.string.web_item_kvkk, WebIcons.Shield, Target.Page(ExternalSites.KVKK)),
-    MenuItem(Res.string.web_item_public_spot, WebIcons.Video, Target.Page("${ExternalSites.SITE}/videolar/kamu-spotu/1")),
+    MenuItem(Res.string.web_item_public_spot, WebIcons.Video, Target.Page(ExternalSites.PUBLIC_SPOTS)),
 )
 
 private val KESTEL_GROUP = listOf(
@@ -465,6 +497,7 @@ private val GUIDE = listOf(
     MenuItem(Res.string.web_home_projects, WebIcons.Construction, Target.Page(ExternalSites.PROJECTS)),
     MenuItem(Res.string.web_item_application_guides, WebIcons.Guide, Target.Page("${ExternalSites.SITE}/sayfa/basvuru-klavuzlari")),
     MenuItem(Res.string.web_item_hall, WebIcons.Ticket, Target.Page(ExternalSites.HALL)),
+    MenuItem(Res.string.web_quick_hall, WebIcons.Calendar, Target.Page(ExternalSites.HALL_BOOKING)),
     MenuItem(Res.string.web_item_bus_pass, WebIcons.Bus, Target.Page(ExternalSites.BUS_PASS)),
 )
 private val CONTACT_GROUP = listOf(
@@ -500,7 +533,7 @@ private val QUICK = listOf(
 private val SEARCH_MENU = listOf(
     MenuItem(Res.string.web_tab_news, WebIcons.Newspaper, newsTab(NewsTab.NEWS)),
     MenuItem(Res.string.web_tab_announcements, WebIcons.Campaign, newsTab(NewsTab.ANNOUNCEMENTS)),
-    MenuItem(Res.string.web_item_org_chart, WebIcons.Tree, Target.Page("${ExternalSites.SITE}/organizasyonsemasi")),
+    MenuItem(Res.string.web_item_org_chart, WebIcons.Tree, Target.Page(ExternalSites.ORG_CHART)),
     MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Page(ExternalSites.PHARMACIES)),
 )
 
@@ -509,6 +542,7 @@ private val SEARCH_MENU = listOf(
 internal fun SearchQuickMenu() = MenuGroup(SEARCH_MENU) {}
 
 private val SITE_GROUPS = listOf(
+    Res.string.web_group_mayor to MAYOR,
     Res.string.web_group_municipality to MUNICIPALITY,
     Res.string.web_group_kestel to KESTEL_GROUP,
     Res.string.web_group_current to CURRENT,
@@ -524,6 +558,7 @@ private val SERVICE_GROUPS = listOf(
     Res.string.web_group_online to ONLINE,
 )
 private val MUNICIPALITY_GROUPS = listOf(
+    Res.string.web_group_mayor to MAYOR,
     Res.string.web_group_municipality to MUNICIPALITY,
     Res.string.web_group_kestel to KESTEL_GROUP,
     Res.string.web_group_plans to PLANS_GROUP,
@@ -532,7 +567,8 @@ private val MUNICIPALITY_GROUPS = listOf(
 /** Side menu with the site's whole menu; each group opens and closes like the site's own phone menu. */
 @Composable
 internal fun WebDrawer(onOpen: (Target) -> Unit) {
-    var expanded by rememberSaveable { mutableStateOf(0) }
+    // "Belediyemiz", the group used most, starts open.
+    var expanded by rememberSaveable { mutableStateOf(1) }
     ModalDrawerSheet(drawerContainerColor = Color.White, windowInsets = WindowInsets(0)) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Row(
@@ -597,8 +633,8 @@ private fun MenuPage(title: StringResource, groups: List<Pair<StringResource, Li
         item { PageHeader(stringResource(title), showBack = false) }
         groups.forEachIndexed { g, (name, items) ->
             padded {
-                // The first group of "Belediyemiz" has the page's own name; saying it twice helps nobody.
-                if (stringResource(name) != stringResource(title)) SectionTitle(stringResource(name), Modifier.padding(bottom = Spacing.s))
+                // Right under the page's title, a group of the same name would say it twice.
+                if (g > 0 || stringResource(name) != stringResource(title)) SectionTitle(stringResource(name), Modifier.padding(bottom = Spacing.s))
                 TileGrid(items, wide = 2, inset = 0.dp) { item, m ->
                     val target = item.titled()
                     ServiceTile(stringResource(item.title), item.icon, item.external, GROUP_TONES[g % GROUP_TONES.size], { open(target) }, m)

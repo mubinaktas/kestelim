@@ -4,6 +4,7 @@ import app.kestelim.data.cache.CachedResult
 import app.kestelim.data.cache.JsonCache
 import app.kestelim.data.cache.fetchOrCached
 import app.kestelim.core.ExternalLinks
+import app.kestelim.core.time.KestelTime
 import app.kestelim.data.remote.ApiResult
 import app.kestelim.data.remote.apiCall
 import kotlin.time.Clock
@@ -36,6 +37,19 @@ class KestelWebContent(
 
     suspend fun assemblyAreas(): CachedResult<TableContent> =
         single("afad", "/sayfa/afad", TableContent.serializer(), WebParsers::table)
+
+    /** The mayor's panel stands in the source of every page; the contact page is one of the smaller ones. */
+    suspend fun mayor(): CachedResult<MayorProfile> =
+        single("mayor", "/iletisim", MayorProfile.serializer()) { html, _, _ -> SpecialPages.mayor(html) }
+
+    suspend fun orgChart(): CachedResult<OrgUnit> =
+        single("org", "/organizasyonsemasi", OrgUnit.serializer()) { html, _, _ -> SpecialPages.orgChart(html) }
+
+    suspend fun publicSpots(): CachedResult<List<VideoItem>> =
+        list("spots", "/videolar/kamu-spotu/1", VideoItem.serializer()) { html, _, _ -> SpecialPages.videos(html) }
+
+    suspend fun halls(): CachedResult<HallCalendars> =
+        single("halls", "/rezervasyon", HallCalendars.serializer()) { html, _, _ -> SpecialPages.halls(html, KestelTime.date(clock.now())) }
 
     /** The site's own search, asked the way its search box asks (K-193). Nothing is kept on the device. */
     suspend fun search(keyword: String): ApiResult<List<SearchHit>> =

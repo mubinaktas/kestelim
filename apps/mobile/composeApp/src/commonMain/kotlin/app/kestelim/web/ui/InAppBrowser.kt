@@ -36,7 +36,10 @@ object ExternalSites {
     const val YOUTUBE = "https://www.youtube.com/@kestelbelediyesi16"
     private val social = setOf(FACEBOOK, INSTAGRAM, X, YOUTUBE)
 
-    fun isAllowed(url: String): Boolean = url in social || try {
+    /** One video, by its id: the site embeds its videos from YouTube (K-198). */
+    private val video = Regex("https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{11}")
+
+    fun isAllowed(url: String): Boolean = url in social || video.matches(url) || try {
         val u = Url(url)
         u.protocol.name == "https" && u.host in hosts
     } catch (e: Exception) {
@@ -56,6 +59,9 @@ object ExternalSites {
     const val PROJECTS = "https://www.kesteledeger.com/tr/projelerimiz"
     const val CITY_GUIDE = "https://kentrehberi.kestel.bel.tr:81/KentrehberiApp/Index"
     const val HALL_BOOKING = "$SITE/rezervasyon"
+    const val ORG_CHART = "$SITE/organizasyonsemasi"
+    const val PUBLIC_SPOTS = "$SITE/videolar/kamu-spotu/1"
+    const val MAYOR_MESSAGE = "https://ulakbel.kestel.bel.tr/WebBasvuru/baskana-mesaj"
     const val REPORTS = "$SITE/faaliyet-raporlari"
     const val HALL = "https://ulakbel.kestel.bel.tr/WebBasvuru/salontahsis#/"
     const val ADOPT = "https://sahiplen.kestel.bel.tr/tr"

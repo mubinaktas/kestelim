@@ -277,4 +277,45 @@ Belediyemizde Cenaze İşlemleri Nasıl Yapılır?
 
     /** A page whose layout changed: parsers must report "nothing recognised" instead of guessing. */
     const val CHANGED = "<html><body><div class=\"new-layout\"><h1>Yeni tasarım</h1></div></body></html>"
+
+    /** The mayor's panel with the site's markup and an invented person (K-198). */
+    const val MAYOR = """<div class="tab-mayor modal-mayor"><div class="modal-mayor__photo"> <img src="/upload/baskan/ornek.webp " alt="Örnek Başkan"></div>
+<div class="tab--content Tab_1"><h5 class="title">Örnek Başkan</h5><h4 class="rank">Kestel Belediye Başkanı</h4>
+<div class="text"> <p><p>Örnek özgeçmişin ilk paragrafı. Bu metin uydurmadır &amp; yalnız deneme içindir.</p> <p>İkinci paragraf.</p></p></div></div>
+<div class="tab--content Tab_4"><ul class="row"><div class="col-md-3 baskanfotomodal" style="float:left"><a href="https://www.kestel.bel.tr/upload/baskangaleri/a.webp"><img class="image_fade baskanfotomodal" data-src="https://kestel.bel.tr/storage/a.webp?crop=370x200&amp;s=p" src="/assets/images/yukleniyor.svg"></a></div>
+<div class="col-md-3 baskanfotomodal"><a href="https://www.kestel.bel.tr/upload/baskangaleri/b.webp"><img data-src="https://kestel.bel.tr/storage/b.webp" src="/assets/images/yukleniyor.svg"></a></div></ul></div>
+<div class="tab--content Tab_5"><div class="row col-md-12"> </div></div></div><div>sayfanın devamı</div>"""
+
+    const val VIDEOS = """<article id="baskan-video"><div class="d-flex kutuvideo"><iframe src="//www.youtube.com/embed/AAAAAAAAAA1" width="100%"></iframe><h5 class="event-link">Örnek kamu spotu</h5></div>
+<div class="d-flex kutuvideo"><iframe src="//www.youtube.com/embed/AAAA-AAAA_2"></iframe><h5 class="event-link">Su tasarrufu &#039;örnek&#039;</h5></div>
+<div class="d-flex kutuvideo"><iframe src="https://baska.example/embed/1"></iframe><h5>Tanınmayan video</h5></div></article>"""
+
+    const val ORG_CHART = """<div id="chart-container"></div><script>var parentData = { 'name': 'Örnek BAŞKAN', 'title': 'Belediye Başkanı',
+'children': [{"name":"Mali Hizmetler M\u00fcd\u00fcrl\u00fc\u011f\u00fc","title":"Örnek [MÜDÜR]","link":"","children":[]},
+{"name":"Özel Kalem Müdürlüğü","title":"İkinci MÜDÜR","link":"#!","children":[]},
+{"name":"Başkan Yardımcıları","title":"","link":"\/baskanyardimcilari\/","children":[{"name":"Birinci YARDIMCI","title":"Başkan Yardımcısı","link":"","children":[{"name":"Fen İşleri Müdürlüğü","title":"Üçüncü MÜDÜR","link":"#!","children":[]}]},
+{"name":"İkinci YARDIMCI","title":"Başkan Yardımcısı","link":"","children":[{"name":"Zabıta Müdürlüğü","title":"Dördüncü MÜDÜR","link":"#","children":[]}]}]}] };
+$('#chart-container').orgchart({ 'data': parentData, 'x': [1] });</script>"""
+
+    const val HALLS = """<ul class="row"><li class="col bilgicubugu"><span class="title">Belediye İletişim Bilgileri</span><a href="tel:02240000000" class="text">0224 000 00 00</a><a href="mailto:x@y" class="text">x@y</a></li>
+<li class="col bilgicubugu"><span class="title">Düğün Salonu Rezervasyonu İletişim Bilgileri</span><a href="#" class="text">Örnek Görevli</a><a href="tel:05000000000" class="text">0500 000 00 00</a></li></ul>
+<div class="accordion"><div class="accordion-item"><h2><button class="accordion-button"> Merkez Salon Takvimi </button></h2><div id="collapse-Merkez"><div id="merkezCalendar"></div></div></div>
+<div class="accordion-item"><h2><button class="accordion-button"> Konutlar Salon Takvimi </button></h2><div><div id="konutlarCalendar"></div></div></div>
+<div class="accordion-item"><h2><button class="accordion-button"> Verisiz Salon </button></h2><div><div id="bosCalendar"></div></div></div></div>
+<script>
+ var calendarEl = document.getElementById('merkezCalendar');
+ var calendar = new FullCalendar.Calendar(calendarEl, { events: [
+ { title: 'Düğün (19:00:00 - 23:00:00)', start: '2018-03-24T19:00:00', end: '2018-03-24T23:00:00' },
+ { title: 'Kına (19:00:00 - 23:00:00)', start: '2026-12-26T19:00:00', end: '2026-12-26T23:00:00' },
+ { title: 'Sünnet (11:00:00 - 16:00:00)', start: '2026-12-26T11:00:00', end: '2026-12-26T16:00:00' },
+ { title: 'Düğün (19:00:00 - 23:00:00)', start: '2026-12-05T19:00:00', end: '2026-12-05T23:00:00' },
+ { title: 'Düğün (19:00:00 - 23:00:00)', start: '2027-04-10T19:00:00', end: '2027-04-10T23:00:00' },
+ // { title: 'Düğün (19:00:00 - 23:00:00)', start: '2026-12-30T19:00:00', end: '2026-12-30T23:00:00' },
+ ] });
+ var calendarEl = document.getElementById('konutlarCalendar');
+ var calendar = new FullCalendar.Calendar(calendarEl, { events: [
+ { title: 'Nişan (12:00:00 - 16:00:00)', start: '2027-01-03T12:00:00', end: '2027-01-03T16:00:00' },
+ ] });
+ // var calendarEl = document.getElementById('dissalonCalendar');
+</script>"""
 }

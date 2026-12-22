@@ -819,4 +819,38 @@
     <string name="web_intro_services_body">Borç ödeme, nöbetçi eczaneler, kent rehberi ve öteki hizmetlere tek dokunuşla ulaşın.</string>
     <string name="web_intro_request_title">İstek ve önerinizi iletin</string>
     <string name="web_intro_request_body">Belediyenin başvuru sayfasına, telefonlarına ve sık sorulan sorulara buradan ulaşın.</string>
+    <string name="web_group_mayor">Başkan</string>
+    <string name="web_mayor_bio">Başkan’ın Özgeçmişi</string>
+    <string name="web_mayor_message">Başkan’a Mesaj</string>
+    <string name="web_mayor_photos">Başkan’ın Fotoğrafları</string>
+    <string name="web_mayor_videos">Başkan’ın Videoları</string>
+    <string name="web_video_opens">YouTube’da açılır</string>
+    <string name="web_hall_none">Takvimde kayıt yok.</string>
+    <string name="web_hall_note">Kayıtlar belediyenin sitesindeki takvimden okunur. Kaydı olmayan günün boş olduğu kesin değildir; tarihi salon görevlisine sorun.</string>
+    <string name="web_hall_previous">Önceki ay</string>
+    <string name="web_hall_next">Sonraki ay</string>
+    <string name="web_hall_day">%1$s, %2$s kayıt</string>
+    <string-array name="web_months">
+        <item>Ocak</item>
+        <item>Şubat</item>
+        <item>Mart</item>
+        <item>Nisan</item>
+        <item>Mayıs</item>
+        <item>Haziran</item>
+        <item>Temmuz</item>
+        <item>Ağustos</item>
+        <item>Eylül</item>
+        <item>Ekim</item>
+        <item>Kasım</item>
+        <item>Aralık</item>
+    </string-array>
+    <string-array name="web_weekdays_short">
+        <item>Pzt</item>
+        <item>Sal</item>
+        <item>Çar</item>
+        <item>Per</item>
+        <item>Cum</item>
+        <item>Cmt</item>
+        <item>Paz</item>
+    </string-array>
 </resources>

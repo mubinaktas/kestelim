@@ -762,4 +762,38 @@
     <string name="web_intro_services_body">Reach payments, duty pharmacies, the city guide and other services with one tap.</string>
     <string name="web_intro_request_title">Send your requests and suggestions</string>
     <string name="web_intro_request_body">Reach the municipality’s application page, phone numbers and frequently asked questions from here.</string>
+    <string name="web_group_mayor">Mayor</string>
+    <string name="web_mayor_bio">Mayor’s biography</string>
+    <string name="web_mayor_message">Message to the Mayor</string>
+    <string name="web_mayor_photos">Mayor’s photos</string>
+    <string name="web_mayor_videos">Mayor’s videos</string>
+    <string name="web_video_opens">Opens on YouTube</string>
+    <string name="web_hall_none">No entry in the calendar.</string>
+    <string name="web_hall_note">Entries are read from the calendar on the municipality’s site. A day without an entry is not certain to be free; ask the hall’s contact.</string>
+    <string name="web_hall_previous">Previous month</string>
+    <string name="web_hall_next">Next month</string>
+    <string name="web_hall_day">%1$s, %2$s entries</string>
+    <string-array name="web_months">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string-array name="web_weekdays_short">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
 </resources>

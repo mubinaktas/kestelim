@@ -86,8 +86,14 @@ class WebEditionA11yTest {
 
     // Every screen of the screenshot set, inside the header and bottom tabs: about 30 checks, so one test per group.
     private fun shots(vararg numbers: String) = webShots(
-        with(WebFixtures) { ShotPages(NEWS, ANN, PLANS, TENDERS, DIR, MUH, TEL, FAQ, AFAD, NEWS_DETAIL, ANN_DETAIL, PEOPLE, DECISIONS, PLACES, PLACE, DOCUMENTS, SEARCH, image = { null }) },
+        with(WebFixtures) { ShotPages(NEWS, ANN, PLANS, TENDERS, DIR, MUH, TEL, FAQ, AFAD, NEWS_DETAIL, ANN_DETAIL, PEOPLE, DECISIONS, PLACES, PLACE, DOCUMENTS, SEARCH, MAYOR, HALLS, ORG_CHART, VIDEOS, image = { null }) },
     ).filter { it.file.take(2) in numbers }.forEach { shot -> run { shot.content() } }
+
+    @Test
+    fun mayorAndHalls() = shots("27", "28")
+
+    @Test
+    fun orgChartAndVideos() = shots("29", "30")
 
     @Test
     fun homeAndMenus() = shots("01", "02", "03", "12", "13", "24")

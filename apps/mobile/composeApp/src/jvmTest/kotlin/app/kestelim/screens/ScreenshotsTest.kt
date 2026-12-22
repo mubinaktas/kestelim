@@ -12,6 +12,7 @@ import app.kestelim.testing.instant
 import app.kestelim.web.request.InAppBrowserSubmitter
 import app.kestelim.web.source.SitePage
 import app.kestelim.web.source.SitePageParser
+import app.kestelim.web.source.SpecialPages
 import app.kestelim.web.source.WebFixtures
 import app.kestelim.web.source.WebParsers
 import app.kestelim.web.ui.SitePageScreen
@@ -20,7 +21,11 @@ import app.kestelim.web.ui.FaqScreen
 import app.kestelim.web.ui.ImageViewer
 import app.kestelim.web.ui.InAppBrowser
 import app.kestelim.web.ui.KestelWebTheme
+import app.kestelim.web.ui.HallCalendarScreen
 import app.kestelim.web.ui.LinkList
+import app.kestelim.web.ui.MayorScreen
+import app.kestelim.web.ui.OrgChartScreen
+import app.kestelim.web.ui.VideosScreen
 import app.kestelim.web.ui.LocalInAppBrowser
 import app.kestelim.web.ui.MukhtarsScreen
 import app.kestelim.web.ui.NewsAndAnnouncementsScreen
@@ -43,6 +48,7 @@ import app.kestelim.web.ui.WebSplash
 import app.kestelim.web.ui.WebTab
 import java.io.File
 import kotlin.test.Test
+import kotlinx.datetime.LocalDate
 import org.jetbrains.skia.EncodedImageFormat
 
 /** The page sources a set of screenshots is drawn from. */
@@ -51,6 +57,7 @@ internal class ShotPages(
     val mukhtars: String, val phones: String, val faq: String, val assembly: String,
     val newsDetail: String, val announcementDetail: String,
     val people: String, val decisions: String, val places: String, val place: String, val documents: String, val search: String,
+    val mayor: String, val halls: String, val orgChart: String, val videos: String,
     /** Where a picture address is read from; null draws the placeholder. */
     val image: (String?) -> String?,
 )
@@ -90,6 +97,10 @@ internal fun webShots(p: ShotPages): List<Shot> {
     val places = vm(page(p.places, SITE))
     val place = vm(page(p.place, SITE))
     val documents = vm(page(p.documents, SITE))
+    val mayor = vm(SpecialPages.mayor(p.mayor)!!.let { m -> m.copy(photoUrl = p.image(m.photoUrl), photos = m.photos.map { it.copy(thumbUrl = p.image(it.thumbUrl) ?: "") }) })
+    val halls = vm(SpecialPages.halls(p.halls, LocalDate(2026, 12, 22))!!)
+    val orgChart = vm(SpecialPages.orgChart(p.orgChart)!!)
+    val videos = vm(SpecialPages.videos(p.videos))
     fun shot(file: String, title: String, page: String, tab: WebTab?, body: @Composable (androidx.compose.ui.Modifier) -> Unit) =
         Shot(file, title, page) { WebFrame(tab, body = body) }
     return listOf(
@@ -118,6 +129,10 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("22-stratejik-planlar", "Stratejik Planlar", "$SITE/sayfa/stratejik-planlar", WebTab.MUNICIPALITY) { SitePageScreen(documents, SITE, "Stratejik Planlar", it) },
         shot("23-ihaleler", "İhaleler", "$SITE/ihale-kategorileri", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.TENDERS) },
         Shot("26-tanitim", "İlk açılış tanıtımı", "$SITE/ (hizmet başlıkları)") { app.kestelim.web.ui.IntroScreen(onDone = {}) },
+        shot("27-baskan", "Başkan", "$SITE/ (Başkan)", WebTab.MUNICIPALITY) { MayorScreen(mayor, it) },
+        shot("28-salon-takvimi", "Salon Rezervasyon", "$SITE/rezervasyon", WebTab.SERVICES) { HallCalendarScreen(halls, LocalDate(2026, 12, 22), "Salon Rezervasyon", it) },
+        shot("29-organizasyon-semasi", "Organizasyon Şeması", "$SITE/organizasyonsemasi", WebTab.MUNICIPALITY) { OrgChartScreen(orgChart, "Organizasyon Şeması", it) },
+        shot("30-kamu-spotu", "Kamu Spotu", "$SITE/videolar/kamu-spotu/1", WebTab.MUNICIPALITY) { VideosScreen(videos, SITE, "Kamu Spotu", it) },
         Shot("17-yan-menu", "Yan menü", "$SITE/ (ana menü)") { WebDrawer(onOpen = {}) },
         // Only with real pictures: without them the viewer has nothing to show.
         if (pictures.isEmpty()) null else Shot("25-gorsel-buyutme", "Görsel büyütme", "$SITE/haberler/…") { ImageViewer(pictures, 0, onClose = {}) },
@@ -155,7 +170,7 @@ class ScreenshotsTest {
         if (System.getenv("KESTELIM_SCREENSHOTS") != "1") return
         // The municipality's photos are not ours to commit (K-183): pictures are the app's own drawn placeholder.
         val shots = webShots(
-            with(WebFixtures) { ShotPages(NEWS, ANN, PLANS, TENDERS, DIR, MUH, TEL, FAQ, AFAD, NEWS_DETAIL, ANN_DETAIL, PEOPLE, DECISIONS, PLACES, PLACE, DOCUMENTS, SEARCH, image = { null }) },
+            with(WebFixtures) { ShotPages(NEWS, ANN, PLANS, TENDERS, DIR, MUH, TEL, FAQ, AFAD, NEWS_DETAIL, ANN_DETAIL, PEOPLE, DECISIONS, PLACES, PLACE, DOCUMENTS, SEARCH, MAYOR, HALLS, ORG_CHART, VIDEOS, image = { null }) },
         )
         val out = File("../docs/ekran-goruntuleri").also { it.mkdirs() }
         val index = StringBuilder(
@@ -169,7 +184,7 @@ class ScreenshotsTest {
             drawShot(s, File(out, s.file + ".png"))
             index.append("| ${s.file}.png | ${s.title} | ${s.sitePage} |\n")
         }
-        index.append("\nNöbetçi eczaneler, nöbetçi zabıta ve belediyenin formları uygulama içi tarayıcıda belediyenin kendi sayfasını açar (K-181), bu yüzden görüntüsü yoktur.\n")
+        index.append("\nNöbetçi eczaneler, nöbetçi zabıta listesi ve belediyenin formları uygulama içi tarayıcıda belediyenin kendi sayfasını açar (K-181), bu yüzden görüntüsü yoktur.\n")
         File(out, "INDEX.md").writeText(index.toString())
     }
 }

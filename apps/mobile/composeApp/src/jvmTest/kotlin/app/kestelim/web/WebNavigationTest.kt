@@ -48,6 +48,9 @@ class WebNavigationTest {
                 "/duyurular/" in url -> WebFixtures.ANN_DETAIL
                 "/arama?" in url -> WebFixtures.SEARCH
                 url.endsWith("/meclisuyeleri") -> WebFixtures.PEOPLE
+                url.endsWith("/rezervasyon") -> WebFixtures.HALLS
+                url.endsWith("/organizasyonsemasi") -> WebFixtures.ORG_CHART
+                url.endsWith("/iletisim") -> WebFixtures.MAYOR
                 url.endsWith("/imarplanlari") -> WebFixtures.PLANS
                 else -> WebFixtures.DIR
             }
@@ -114,6 +117,35 @@ class WebNavigationTest {
         onNodeWithText("Müdürlükler").tap()
         waitForIdle()
         onNodeWithText("Bilgi İşlem Müdürlüğü").assertExists()
+    }
+
+    @Test
+    fun theHallTileOpensTheCalendarAndADayFiltersItsEntries() = app {
+        onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(hasText("Hızlı İşlemler"))).onFirst().performScrollToNode(hasText("Salon Rezervasyon"))
+        onNodeWithText("Salon Rezervasyon").tap()
+        waitForIdle()
+        onNodeWithText("Aralık 2026").assertExists()
+        onNodeWithContentDescription("26 Aralık, 2 kayıt").tap()
+        waitForIdle()
+        onNodeWithText("Kına · 19:00 – 23:00").assertExists()
+        onNodeWithText("5 Aralık 2026").assertDoesNotExist()
+        onNodeWithContentDescription("Sonraki ay").tap()
+        waitForIdle()
+        onNodeWithText("Takvimde kayıt yok.").assertExists()
+        onNodeWithText("Konutlar Salon").tap()
+        waitForIdle()
+        onNodeWithText("Nişan · 12:00 – 16:00").assertExists()
+    }
+
+    @Test
+    fun theMayorsPageOpensFromTheSideMenu() = app {
+        onNodeWithContentDescription("Menüyü aç").tap()
+        waitForIdle()
+        onNodeWithText("Başkan").tap()
+        waitForIdle()
+        onNodeWithText("Başkan’ın Özgeçmişi").tap()
+        waitForIdle()
+        onNodeWithText("Örnek Başkan").assertExists()
     }
 
     @Test

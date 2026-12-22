@@ -2086,7 +2086,7 @@ K-184'teki "ayrıntı sayfaları ayrıştırılmaz" kararını haber, duyuru ve 
 K-184 ve K-190'daki "ihale kategorileri, müdürlükler ve diğer menü sayfaları belediyenin sayfasında açılır" kararını değiştirir.
 - `SitePageParser`, sitenin tekrar eden parçalarını tanır: kişi kartları, yer kartları, bağlantı/belge listeleri, ihale kartları (durumuyla), tablolar, açılır bölümler, metin, görsel. `SitePageScreen` her parçayı her sayfada aynı biçimde çizer. K-190'daki `WebParsers.article` ve haber/duyuru ekranı da bunun içine alındı.
 - **Tahmin yok:** hiçbir parça tanınmazsa "Bu sayfa uygulama içinde gösterilemiyor" ve "Belediyenin sayfasında aç" çıkar. Tablo sütun adları yalnız bütün satırlar uyuyorsa yazılır; birleşik hücreli tabloda değerler adsız gösterilir (yanlış ad, yanlış bilgi olur).
-- **Belediyenin sayfasında açılmaya devam edenler:** formlar (iletişim, bilgi edinme, rezervasyon), nöbetçi eczane (üçüncü taraf çerçeve), nöbetçi zabıta ve organizasyon şeması (sayfa içeriği boş), videolar, yararlı linklerin alt sayfaları (dış siteler) ve bütün belgeler (PDF, Word). Liste: `Routes.SITE_ONLY`.
+- **Belediyenin sayfasında açılmaya devam edenler:** formlar (iletişim, bilgi edinme), nöbetçi eczane (üçüncü taraf çerçeve), nöbetçi zabıta (sayfa içeriği boş), videolar (organizasyon şeması, rezervasyon ve Kamu Spotu K-198 ile uygulamaya alındı), yararlı linklerin alt sayfaları (dış siteler) ve bütün belgeler (PDF, Word). Liste: `Routes.SITE_ONLY`.
 - Yalnız `*.kestel.bel.tr` bağlantıları tıklanabilir; sayfadaki dış adresler metin olarak kalır.
 - Sayfalı listelerde "Sonraki sayfa" yalnız istenince okunur. Son açılan 24 sayfa cihazda kalır.
 - Kişi adları ve fotoğraflar açılışta siteden okunur; depoda yoktur. Test örnekleri uydurmadır.
@@ -2129,3 +2129,12 @@ Kullanıcı isteği (22.12.2026): "web sitesi gibi olsun ve gelişmiş uygulama 
 - Ana sayfada fotoğrafın üstüne oturan arama kutusu; "Hızlı İşlemler" renkli simgelerle.
 - İlk açılışta üç sayfalık tanıtım (bir kez, her an "Atla").
 - Haber, duyuru, ihale ve imar planında "Paylaş": başlık ve sitedeki adres, telefonun kendi paylaşma ekranıyla.
+
+### K-198 — Betikle çizilen sayfalar uygulama içinde: Başkan, salon takvimi, organizasyon şeması, videolar ✅
+Kullanıcı isteği (22.12.2026): "daha da geliştir". Bu sayfalar sitede tarayıcı betiğiyle çizilir; veri sayfa kaynağında durur ve oradan okunur (`SpecialPages`). Ek istek ya da dış servis yok.
+- **Başkan:** sitenin menüsündeki ilk grup uygulamada yoktu. Özgeçmiş, fotoğraflar (küçük hâlleriyle, dokununca büyür) ve "Başkan'a Mesaj" (belediyenin kendi formu, tarayıcıda). Sitedeki "Başkan'ın Videoları" boş olduğu için menüde yok; site eklerse Başkan sayfasında görünür.
+- **Salon Rezervasyon:** iki salonun takvimi ay görünümünde; dolu güne dokununca o günün kayıtları. Kaydı olmayan gün için **"boş" denmez**, "Takvimde kayıt yok" yazar ve görevliye sorulması istenir. Sitenin kaynağında yorum satırı olarak kalmış eski salonlar okunmaz; verisi okunamayan salon hiç gösterilmez (her günü boş sanılmasın).
+- **Organizasyon Şeması:** Başkan'a bağlı müdürlükler, sonra her başkan yardımcısı açılır kartta.
+- **Kamu Spotu:** video adları; dokununca YouTube açılır. Ön izleme resmi yok: kullanıcı seçmeden YouTube'a istek gitmesin. İzinli adreslere yalnız `youtube.com/watch?v=<kimlik>` biçimi eklendi.
+- Android tek renkli simgede "K" yerine kale silueti.
+- Kişi adları ve fotoğraflar çalışırken siteden okunur; test örnekleri uydurmadır.
