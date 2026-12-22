@@ -7,29 +7,37 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import app.kestelim.a11y.A11yHost
 import app.kestelim.core.deeplink.DeepLinks
 import app.kestelim.core.deeplink.PendingDeepLink
+import app.kestelim.core.push.NotificationPermission
 import app.kestelim.data.cache.JsonCache
 import app.kestelim.testing.FakeClock
 import app.kestelim.testing.InMemoryKeyValueStore
 import app.kestelim.testing.instant
 import app.kestelim.web.source.KestelWebContent
+import app.kestelim.web.source.NewsAlerts
+import app.kestelim.web.source.NoAlertScheduler
 import app.kestelim.web.source.WebFixtures
 import app.kestelim.web.source.WebPageFetcher
+import app.kestelim.web.ui.AlertsLine
 import app.kestelim.web.ui.WebApp
 import javax.swing.SwingUtilities
 import kotlin.test.Test
@@ -82,6 +90,36 @@ class WebNavigationTest {
             waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Atla").fetchSemanticsNodes().isEmpty() }
         }
         assertEquals(false, app.kestelim.web.ui.IntroState(prefs).open.value)
+    }
+
+    @Test
+    fun aTappedNotificationOpensTheNewsItem() {
+        val links = PendingDeepLink().apply { offer(DeepLinks.fromUri("kestelim://page/haberler/ornek")) }
+        app(links = links) { onNodeWithText("Örnek haber: Park yenileme çalışması tamamlandı").assertExists() }
+        assertEquals(true, "https://www.kestel.bel.tr/haberler/ornek" in asked)
+    }
+
+    @Test
+    fun alertsAreTurnedOnOnlyWithThePhonesPermission() = runComposeUiTest {
+        var allow = false
+        var settings = 0
+        val permission = object : NotificationPermission {
+            override suspend fun isGranted() = allow
+            override suspend fun request() = allow
+            override fun openSystemSettings() { settings++ }
+        }
+        val content = KestelWebContent(fetcher, JsonCache(InMemoryKeyValueStore(), clock), clock)
+        val alerts = NewsAlerts(content, InMemoryKeyValueStore(), clock, NoAlertScheduler)
+        setContent { A11yHost(1f) { AlertsLine(alerts, permission) } }
+        onNode(isToggleable()).assertIsOff().performClick()
+        onNodeWithText("Ayarları aç").performClick()
+        assertEquals(1, settings)
+        assertEquals(false, alerts.on.value)
+        allow = true
+        onNode(isToggleable()).performClick().assertIsOn()
+        assertEquals(true, alerts.on.value)
+        onNode(isToggleable()).performClick().assertIsOff()
+        assertEquals(false, alerts.on.value)
     }
 
     @Test

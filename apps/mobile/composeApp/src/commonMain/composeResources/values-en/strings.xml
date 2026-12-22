@@ -811,7 +811,7 @@
     <string name="web_about_source_body">News, announcements, tenders, calendars and everything else are read directly from www.kestel.bel.tr as you open them. When the site changes, the app shows the change.</string>
     <string name="web_about_open_site">Open the municipality’s website</string>
     <string name="web_about_privacy">Privacy</string>
-    <string name="web_about_privacy_body">The app needs no account and does not collect your name, number or location. Saved items, recently read pages and “New” marks stay on this phone only. As with any page you open, the municipality’s website and the site hosting a picture or video can see your connection. Words you search for are sent to the municipality’s website.</string>
+    <string name="web_about_privacy_body">The app needs no account and does not collect your name, number or location. Saved items, recently read pages and “New” marks stay on this phone only. If you turn on notifications, your phone looks at the municipality’s news and announcements pages a few times a day. As with any page you open, the municipality’s website and the site hosting a picture or video can see your connection. Words you search for are sent to the municipality’s website.</string>
     <string name="web_about_forget">Delete the data on this phone</string>
     <string name="web_about_forget_question">Delete the data?</string>
     <string name="web_about_forget_body">Saved items and offline copies are deleted from this phone. This cannot be undone.</string>
@@ -824,4 +824,13 @@
     <string name="web_listen_stop">Stop</string>
     <string name="web_listen_no_voice">No Turkish voice was found on your phone. Install one in the phone’s text-to-speech settings and try again.</string>
     <string name="web_filter_assembly">Search park or neighbourhood</string>
+    <string name="web_alerts">Notifications</string>
+    <string name="web_alerts_body">Tell me about new news and announcements</string>
+    <string name="web_alerts_denied">Notifications are not allowed</string>
+    <string name="web_alerts_denied_body">To hear about new news and announcements, allow notifications for KESTELİM in the phone’s settings.</string>
+    <string name="web_alerts_settings">Open settings</string>
+    <string name="web_alerts_not_now">Not now</string>
+    <string name="web_alert_news">New news item</string>
+    <string name="web_alert_announcement">New announcement</string>
+    <string name="web_alert_many">%1$s new news items and announcements</string>
 </resources>

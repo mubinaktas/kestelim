@@ -106,6 +106,11 @@ final class SmokeTest: XCTestCase {
         tap("Kaydet")
         _ = element("Kaydedildi")
         tap("Menüyü aç")
+        // Alerts (K-203): the permission question belongs to the system, not to the app.
+        tap("Bildirimler.*")
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 1)
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
+        sleep(1)
         shot("13-yan-menu")
         tap("Kaydettiklerim")
         _ = element(".*20[0-9][0-9].*")

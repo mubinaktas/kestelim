@@ -44,23 +44,31 @@ object IosDeepLinks {
  * `MainViewControllerKt.MainViewController(apiBaseUrl:)`.
  */
 fun MainViewController(apiBaseUrl: String): UIViewController {
-    val container = AppContainer(
-        apiBaseUrl = apiBaseUrl,
-        httpEngine = Darwin.create(),
-        secureStore = IosKeychainStore(),
-        prefsStore = IosUserDefaultsStore(),
-        platformInfo = PlatformInfo(
-            platform = "IOS",
-            appVersion = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String,
-            model = UIDevice.currentDevice.let { "${it.model} iOS ${it.systemVersion}" },
-        ),
-        complaintPhotoStore = FileBlobStore(complaintPhotoDirectory()),
-        deepLinks = IosDeepLinks.pending,
-    )
+    val container = iosContainer(apiBaseUrl)
     val controller = ComposeUIViewController { KestelimRoot(container) }
     AppSwitcherPrivacy.install(controller)
     return controller
 }
+
+private var shared: AppContainer? = null
+
+/** One for the process: the background check (K-203) can run before, or without, any screen. */
+internal fun iosContainer(apiBaseUrl: String): AppContainer = shared ?: createContainer(apiBaseUrl).also { shared = it }
+
+private fun createContainer(apiBaseUrl: String) = AppContainer(
+    apiBaseUrl = apiBaseUrl,
+    httpEngine = Darwin.create(),
+    secureStore = IosKeychainStore(),
+    prefsStore = IosUserDefaultsStore(),
+    platformInfo = PlatformInfo(
+        platform = "IOS",
+        appVersion = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String,
+        model = UIDevice.currentDevice.let { "${it.model} iOS ${it.systemVersion}" },
+    ),
+    complaintPhotoStore = FileBlobStore(complaintPhotoDirectory()),
+    deepLinks = IosDeepLinks.pending,
+    alertScheduler = IosNewsAlerts,
+)
 
 /**
  * CLAUDE.md §10.2 / K-094: while a sensitive screen is shown, the iOS app-switcher snapshot must not

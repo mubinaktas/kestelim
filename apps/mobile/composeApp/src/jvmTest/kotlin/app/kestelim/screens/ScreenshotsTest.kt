@@ -7,14 +7,20 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import app.kestelim.a11y.A11yHost
 import app.kestelim.data.cache.CachedResult
+import app.kestelim.data.cache.JsonCache
 import app.kestelim.data.remote.ApiResult
 import app.kestelim.testing.FakeClock
+import app.kestelim.testing.InMemoryKeyValueStore
 import app.kestelim.testing.instant
 import app.kestelim.web.request.InAppBrowserSubmitter
+import app.kestelim.web.source.KestelWebContent
+import app.kestelim.web.source.NewsAlerts
+import app.kestelim.web.source.NoAlertScheduler
 import app.kestelim.web.source.SitePage
 import app.kestelim.web.source.SitePageParser
 import app.kestelim.web.source.SpecialPages
 import app.kestelim.web.source.WebFixtures
+import app.kestelim.web.source.WebPageFetcher
 import app.kestelim.web.source.WebParsers
 import app.kestelim.web.ui.AboutScreen
 import app.kestelim.web.ui.AssemblyAreasScreen
@@ -147,7 +153,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
                 WebFrame(WebTab.NEWS, newItems = 2) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.ANNOUNCEMENTS) }
             }
         },
-        Shot("17-yan-menu", "Yan menü", "$SITE/ (ana menü)") { WebDrawer(onOpen = {}) },
+        Shot("17-yan-menu", "Yan menü", "$SITE/ (ana menü)") { WebDrawer(previewAlerts, onOpen = {}) },
         // Only with real pictures: without them the viewer has nothing to show.
         if (pictures.isEmpty()) null else Shot("25-gorsel-buyutme", "Görsel büyütme", "$SITE/haberler/…") { ImageViewer(pictures, 0, onClose = {}) },
     ).filterNotNull()
@@ -208,4 +214,10 @@ class ScreenshotsTest {
         index.append("\nNöbetçi eczaneler, nöbetçi zabıta listesi ve belediyenin formları uygulama içi tarayıcıda belediyenin kendi sayfasını açar (K-181), bu yüzden görüntüsü yoktur.\n")
         File(out, "INDEX.md").writeText(index.toString())
     }
+}
+
+private val previewAlerts = InMemoryKeyValueStore().let { store ->
+    val clock = FakeClock(instant("2026-12-21T09:00:00Z"))
+    val nothing = object : WebPageFetcher { override suspend fun get(url: String) = "" }
+    NewsAlerts(KestelWebContent(nothing, JsonCache(store, clock), clock), store, clock, NoAlertScheduler)
 }

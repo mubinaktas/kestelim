@@ -2,77 +2,80 @@ package app.kestelim.di
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.kestelim.core.PlatformInfo
+import app.kestelim.core.deeplink.PendingDeepLink
+import app.kestelim.core.image.createImageHttpClient
+import app.kestelim.core.photo.BlobStore
+import app.kestelim.core.push.NoPushTokenSource
+import app.kestelim.core.push.PushTokenSource
 import app.kestelim.data.appointment.AppointmentApi
 import app.kestelim.data.appointment.AppointmentRepository
 import app.kestelim.data.appointment.NetworkAppointmentRepository
 import app.kestelim.data.auth.AuthRepository
-import app.kestelim.data.library.LibraryApi
-import app.kestelim.data.library.LibraryRepository
-import app.kestelim.data.library.NetworkLibraryRepository
-import app.kestelim.data.complaint.ComplaintApi
-import app.kestelim.core.photo.BlobStore
-import app.kestelim.data.complaint.ComplaintOutbox
-import app.kestelim.data.complaint.ComplaintRepository
-import app.kestelim.data.complaint.NetworkComplaintRepository
 import app.kestelim.data.auth.AuthorizedClient
-import app.kestelim.data.profile.NetworkProfileRepository
-import app.kestelim.data.profile.ProfileApi
-import app.kestelim.data.profile.ProfileRepository
 import app.kestelim.data.auth.InstallationIdProvider
 import app.kestelim.data.auth.NetworkAuthRepository
 import app.kestelim.data.auth.SecureTokenStore
 import app.kestelim.data.auth.TokenStore
-import app.kestelim.data.network.AuthApi
-import app.kestelim.web.source.KestelWebContent
-import app.kestelim.web.source.KestelWebFetcher
-import app.kestelim.web.source.createPageHttpClient
-import app.kestelim.data.network.createHttpClient
-import app.kestelim.core.image.createImageHttpClient
-import app.kestelim.core.deeplink.PendingDeepLink
 import app.kestelim.data.cache.JsonCache
-import app.kestelim.data.home.HomeApi
-import app.kestelim.data.home.HomeRepository
-import app.kestelim.data.home.NetworkHomeRepository
-import app.kestelim.data.localinfo.LocalInfoApi
-import app.kestelim.data.localinfo.LocalInfoRepository
-import app.kestelim.data.localinfo.NetworkLocalInfoRepository
-import app.kestelim.data.market.MarketApi
-import app.kestelim.data.market.MarketRepository
-import app.kestelim.data.market.NetworkMarketRepository
-import app.kestelim.data.pharmacy.NetworkPharmacyRepository
-import app.kestelim.data.pharmacy.PharmacyApi
-import app.kestelim.data.pharmacy.PharmacyRepository
+import app.kestelim.data.complaint.ComplaintApi
+import app.kestelim.data.complaint.ComplaintOutbox
+import app.kestelim.data.complaint.ComplaintRepository
+import app.kestelim.data.complaint.NetworkComplaintRepository
 import app.kestelim.data.event.EventApi
 import app.kestelim.data.event.EventRepository
 import app.kestelim.data.event.NetworkEventRepository
-import app.kestelim.data.outage.NetworkOutageRepository
-import app.kestelim.data.outage.OutageApi
-import app.kestelim.data.outage.OutageRepository
+import app.kestelim.data.home.HomeApi
+import app.kestelim.data.home.HomeRepository
+import app.kestelim.data.home.NetworkHomeRepository
+import app.kestelim.data.library.LibraryApi
+import app.kestelim.data.library.LibraryRepository
+import app.kestelim.data.library.NetworkLibraryRepository
+import app.kestelim.data.localinfo.LocalInfoApi
+import app.kestelim.data.localinfo.LocalInfoRepository
+import app.kestelim.data.localinfo.NetworkLocalInfoRepository
 import app.kestelim.data.lostfound.LostFoundApi
 import app.kestelim.data.lostfound.LostFoundRepository
 import app.kestelim.data.lostfound.NetworkLostFoundRepository
+import app.kestelim.data.market.MarketApi
+import app.kestelim.data.market.MarketRepository
+import app.kestelim.data.market.NetworkMarketRepository
+import app.kestelim.data.network.AuthApi
+import app.kestelim.data.network.createHttpClient
+import app.kestelim.data.outage.NetworkOutageRepository
+import app.kestelim.data.outage.OutageApi
+import app.kestelim.data.outage.OutageRepository
+import app.kestelim.data.pharmacy.NetworkPharmacyRepository
+import app.kestelim.data.pharmacy.PharmacyApi
+import app.kestelim.data.pharmacy.PharmacyRepository
 import app.kestelim.data.poi.NetworkPoiRepository
-import app.kestelim.data.survey.NetworkSurveyRepository
-import app.kestelim.data.survey.SurveyApi
-import app.kestelim.data.survey.SurveyRepository
+import app.kestelim.data.poi.PoiApi
+import app.kestelim.data.poi.PoiRepository
+import app.kestelim.data.profile.NetworkProfileRepository
+import app.kestelim.data.profile.ProfileApi
+import app.kestelim.data.profile.ProfileRepository
+import app.kestelim.data.push.DeviceApi
+import app.kestelim.data.push.DeviceRegistrar
 import app.kestelim.data.remote.ApiResult
+import app.kestelim.data.settings.DisplaySettings
 import app.kestelim.data.settings.LanguageSettings
 import app.kestelim.data.settings.MyNeighborhood
 import app.kestelim.data.settings.NeighborhoodRef
+import app.kestelim.data.storage.KeyValueStore
+import app.kestelim.data.survey.NetworkSurveyRepository
+import app.kestelim.data.survey.SurveyApi
+import app.kestelim.data.survey.SurveyRepository
 import app.kestelim.data.waste.NetworkWasteRepository
 import app.kestelim.data.waste.WasteApi
 import app.kestelim.data.waste.WasteRepository
-import app.kestelim.data.poi.PoiApi
-import app.kestelim.data.poi.PoiRepository
-import app.kestelim.data.storage.KeyValueStore
 import app.kestelim.feature.widget.TodayWidgetRefresher
 import app.kestelim.feature.widget.TodayWidgetStore
+import app.kestelim.web.source.AlertScheduler
+import app.kestelim.web.source.KestelWebContent
+import app.kestelim.web.source.KestelWebFetcher
+import app.kestelim.web.source.NewsAlerts
+import app.kestelim.web.source.NoAlertScheduler
+import app.kestelim.web.source.createPageHttpClient
 import io.ktor.client.engine.HttpClientEngine
-import app.kestelim.core.push.NoPushTokenSource
-import app.kestelim.core.push.PushTokenSource
-import app.kestelim.data.push.DeviceApi
-import app.kestelim.data.push.DeviceRegistrar
-import app.kestelim.data.settings.DisplaySettings
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -92,6 +95,8 @@ class AppContainer(
     complaintPhotoStore: BlobStore,
     /** FCM token source; [NoPushTokenSource] while no Firebase project is configured (K-091). */
     val pushTokens: PushTokenSource = NoPushTokenSource,
+    /** Looks for new announcements in the background when the user asked for it (K-203). */
+    alertScheduler: AlertScheduler = NoAlertScheduler,
     /** Notification taps and `kestelim://` links waiting for the navigation host (K-152). */
     val deepLinks: PendingDeepLink = PendingDeepLink(),
 ) {
@@ -140,6 +145,8 @@ class AppContainer(
 
     /** Content read from the official kestel.bel.tr pages, with offline copies (K-180, K-184). */
     val webContent = KestelWebContent(KestelWebFetcher(createPageHttpClient(httpEngine), clock), cache, clock)
+
+    val newsAlerts = NewsAlerts(webContent, prefsStore, clock, alertScheduler)
 
     val pharmacyRepository: PharmacyRepository = NetworkPharmacyRepository(PharmacyApi(httpClient), cache, clock)
 

@@ -27,6 +27,8 @@ androidxBrowser = "1.8.0"
 firebaseMessaging = "25.0.0"
 # Home-screen widget (K-096), Apache-2.0.
 glance = "1.1.1"
+# Background look for new announcements (K-203), Apache-2.0; Glance brings an older one along anyway.
+work = "2.10.3"
 # Image loading for the landscape gallery and lost-and-found photos (K-137), Apache-2.0.
 # 3.7.0 is built with Kotlin 2.5.0 and Compose 1.13.0, the same as ours.
 coil = "3.7.0"
@@ -62,6 +64,7 @@ androidx-activity-compose = { group = "androidx.activity", name = "activity-comp
 androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "androidxBrowser" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidxCoreKtx" }
+androidx-work = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
 ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging", version.ref = "firebaseMessaging" }

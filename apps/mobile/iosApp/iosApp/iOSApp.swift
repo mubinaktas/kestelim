@@ -19,6 +19,15 @@ struct iOSApp: App {
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        // News and announcement alerts (K-203): the background task and the tap on a notification.
+        IosNewsAlerts.shared.launch(apiBaseUrl: ApiConfig.baseUrl)
+        return true
+    }
+
+    func application(
+        _ application: UIApplication,
         configurationForConnecting connectingSceneSession: UISceneSession,
         options: UIScene.ConnectionOptions
     ) -> UISceneConfiguration {

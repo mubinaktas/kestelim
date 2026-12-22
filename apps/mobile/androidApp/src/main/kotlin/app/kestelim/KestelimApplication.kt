@@ -9,6 +9,7 @@ import app.kestelim.data.storage.AndroidSecureStore
 import app.kestelim.di.AppContainer
 import app.kestelim.push.FirebasePush
 import app.kestelim.push.FirebasePushTokenSource
+import app.kestelim.push.WorkAlertScheduler
 import io.ktor.client.engine.okhttp.OkHttp
 import java.io.File
 
@@ -28,6 +29,7 @@ class KestelimApplication : Application() {
             // noBackupFilesDir: never in cloud backups or device transfers (allowBackup=false too).
             complaintPhotoStore = FileBlobStore(File(noBackupFilesDir, "complaint_photos").path),
             pushTokens = FirebasePushTokenSource(this, pushConfigured),
+            alertScheduler = WorkAlertScheduler(this),
         )
     }
 

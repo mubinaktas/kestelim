@@ -2111,9 +2111,10 @@ Kullanıcı isteği (22.12.2026): "Görsel büyütmeyi ekle". Sitede de görsele
 - `ci.yml` ve `ios.yml` elle çalıştırılınca ("Run workflow") uygulama açılır, sekmeler, haber, görsel büyütme ve ekran döndürme denenir; ekran görüntüleri `android-smoke` / `ios-smoke` çıktısındadır. Betikler: `apps/mobile/scripts/emulator-smoke.py` (adb), `iosApp/iosAppUITests/SmokeTest.swift` (XCUITest).
 - **Bulunan hata:** küçültülmüş (R8) yayın sürümü açılışta çöküyordu; Room, WorkManager veritabanını yansımayla kurar ve kurucusu silinmişti. `proguard-rules.pro` kuralı eklendi. Debug derlemesinde görünmez.
 - `-Pkestelim.debugSignedRelease`: yayın derlemesini yerel debug anahtarıyla imzalar (yalnızca telefonda denemek için; mağaza için değil).
-- Site sürümü konum ve bildirim kullanmadığı için bu izinler istenmez; kendi API'mizi okuyan ana ekran widget'ı kapalı (`LEGACY` için kod duruyor).
+- Site sürümü konum kullanmadığı için o izin istenmez (bildirim izni K-203 ile, yalnız kullanıcı açınca); kendi API'mizi okuyan ana ekran widget'ı kapalı (`LEGACY` için kod duruyor).
 - Bağlantı hatasından sonra ekrana ya da uygulamaya dönünce kendiliğinden yeniden denenir.
 - iOS: uygulama simgesi, açılış ekranı, imzasız cihaz IPA'sı (elle çalıştırmada).
+- iOS simülatöründe gezinti ilk kez baştan sona geçti (22.12.2026, çalışma 51188325126). Gerçek iPhone denemesi bekliyor.
 
 ### K-196 — Belediye amblemi (deneme sürümü) 🟡
 Kullanıcı kararı (22.12.2026): "logo olarak K harfi değil de Kestel Belediyesi'nin logosunu kullan". K-183'ün yer tutucu "K" işaretinin yerini alır; kaynak, kullanıcının PR #76'da verdiği amblem görselidir.
@@ -2166,3 +2167,10 @@ Yan menünün sonunda: sürüm, "resmî uygulama değildir" notu, bilgilerin kay
 - AFAD toplanma alanları park ve mahalle adına göre süzülür.
 - iPhone deneme dosyası Release derlemesidir (Debug'da kaydırma yavaştı).
 - Sitenin yalnız dosya adıyla yayımladığı belgeler sözcük olarak görünür ("2025-2029 stratejik plani"); sitenin yazdığı başlıklara dokunulmaz.
+
+### K-203 — Yeni haber ve duyuru bildirimi, sunucusuz ✅ (iOS'ta gerçek telefonda denenmedi)
+- Yan menüde **"Bildirimler"** anahtarı. Kapalı gelir; telefonun izni yalnız kullanıcı açınca istenir, izin yoksa "Ayarları aç" gösterilir.
+- Telefon günde birkaç kez (en sık 6 saatte bir, 08.00–21.00) sitenin haber ve duyuru sayfasını okur, yeni olanı yerel bildirimle söyler. Sunucu, hesap, jeton yok. Android WorkManager, iOS BGAppRefreshTask; **iOS zamanı kendi seçer**, bildirim geç gelebilir.
+- Uygulamada zaten görülen haber bir daha bildirilmez; internet yoksa sonraki turda söylenir.
+- Dokununca haber uygulamada açılır: `kestelim://page/haberler/<ad>`. Bu adres yalnız haber ve duyuru sayfalarını kabul eder.
+- Bildirim başlığı "Yeni haber" / "Yeni duyuru"; belediye adına gönderilmiş gibi yazılmaz.

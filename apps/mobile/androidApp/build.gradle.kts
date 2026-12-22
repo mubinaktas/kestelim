@@ -95,6 +95,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.work)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.firebase.messaging)
     coreLibraryDesugaring(libs.android.desugar.jdk.libs)

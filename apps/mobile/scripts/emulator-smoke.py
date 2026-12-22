@@ -145,6 +145,18 @@ tap("Kaydet")
 find("Kaydedildi")
 back()
 tap("Menüyü aç")
+# Alerts: the phone asks for the permission, then the first look at the site runs in the background at once (K-203).
+tap("Bildirimler.*")
+if any(label == "Allow" for label, _ in nodes()):
+    shot("18-bildirim-izni")
+    tap("Allow")
+time.sleep(1)
+shot("19-bildirimler-acik")
+end = time.time() + 60
+while b"NewsAlertWorker" not in (log := adb("logcat", "-d", "-s", "WM-WorkerWrapper:I")) and time.time() < end:
+    time.sleep(2)
+if b"SUCCESS" not in log or b"FAILURE" in log:
+    sys.exit("the background look at the news did not succeed:\n" + log.decode(errors="replace"))
 tap("Kaydettiklerim")
 find(r".*\b20\d{2}\b.*")
 shot("15-kaydettiklerim")

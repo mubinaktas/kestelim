@@ -868,7 +868,7 @@
     <string name="web_about_source_body">Haber, duyuru, ihale, takvim ve diğer bilgiler, siz açtıkça doğrudan www.kestel.bel.tr sitesinden okunur. Site değişirse uygulamada görünen de değişir.</string>
     <string name="web_about_open_site">Belediyenin sitesini aç</string>
     <string name="web_about_privacy">Gizlilik</string>
-    <string name="web_about_privacy_body">Uygulama hesap istemez; adınızı, numaranızı ya da konumunuzu toplamaz. Kaydettikleriniz, son okuduğunuz sayfalar ve “Yeni” işaretleri yalnız bu telefonda durur. Açtığınız her sayfada olduğu gibi, belediyenin sitesi ve görselin ya da videonun yayımlandığı site bağlantınızı görür. Aramaya yazdığınız sözcük belediyenin sitesine gider.</string>
+    <string name="web_about_privacy_body">Uygulama hesap istemez; adınızı, numaranızı ya da konumunuzu toplamaz. Kaydettikleriniz, son okuduğunuz sayfalar ve “Yeni” işaretleri yalnız bu telefonda durur. Bildirimleri açarsanız telefonunuz günde birkaç kez belediyenin haber ve duyuru sayfasına bakar. Açtığınız her sayfada olduğu gibi, belediyenin sitesi ve görselin ya da videonun yayımlandığı site bağlantınızı görür. Aramaya yazdığınız sözcük belediyenin sitesine gider.</string>
     <string name="web_about_forget">Bu telefondaki verileri sil</string>
     <string name="web_about_forget_question">Veriler silinsin mi?</string>
     <string name="web_about_forget_body">Kaydettikleriniz ve internetsiz okunan metinler bu telefondan silinir. Geri alınamaz.</string>
@@ -881,4 +881,13 @@
     <string name="web_listen_stop">Durdur</string>
     <string name="web_listen_no_voice">Telefonunuzda Türkçe ses bulunamadı. Telefonun metin okuma ayarlarından Türkçe sesi yükleyip yeniden deneyin.</string>
     <string name="web_filter_assembly">Park veya mahalle ara</string>
+    <string name="web_alerts">Bildirimler</string>
+    <string name="web_alerts_body">Yeni haber ve duyuruları bildir</string>
+    <string name="web_alerts_denied">Bildirim izni kapalı</string>
+    <string name="web_alerts_denied_body">Yeni haber ve duyuruları bildirebilmek için telefonun ayarlarından KESTELİM bildirimlerine izin verin.</string>
+    <string name="web_alerts_settings">Ayarları aç</string>
+    <string name="web_alerts_not_now">Şimdi değil</string>
+    <string name="web_alert_news">Yeni haber</string>
+    <string name="web_alert_announcement">Yeni duyuru</string>
+    <string name="web_alert_many">%1$s yeni haber ve duyuru</string>
 </resources>

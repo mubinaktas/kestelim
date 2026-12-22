@@ -549,6 +549,7 @@ internal fun NavHostController.openLink(link: AppLink) {
         is AppLink.Announcement -> { service(ServiceEntry.ANNOUNCEMENTS); detail("announcement/${link.id}") }
         is AppLink.Survey -> { service(ServiceEntry.SURVEYS); detail("survey/${link.id}") }
         is AppLink.LostFound -> { service(ServiceEntry.LOST_FOUND); detail("lost-found/item/${link.id}") }
+        is AppLink.SitePage -> service(ServiceEntry.ANNOUNCEMENTS)
         is AppLink.Place -> { service(ServiceEntry.PLACES); detail("place/${link.id}") }
         is AppLink.Screen -> when (link.screen) {
             LinkScreen.HOME -> navigateToTab(TopLevelDestination.HOME)

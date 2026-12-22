@@ -19,6 +19,9 @@ sealed interface AppLink {
     data class LostFound(val id: String) : AppLink
     data class Place(val id: String) : AppLink
 
+    /** A news item or announcement of the municipality's site, or their lists (K-203); [path] starts with '/'. */
+    data class SitePage(val path: String) : AppLink
+
     /** A list screen without an id. */
     data class Screen(val screen: LinkScreen) : AppLink
 }
@@ -53,6 +56,7 @@ object DeepLinks {
 
     /** UUIDs and other server ids: letters, digits, '-' and '_' only, so an id can never add a route segment. */
     private val ID = Regex("^[A-Za-z0-9_-]{1,64}$")
+    private val SITE_PATH = Regex("^(haberler|duyurular)(/[A-Za-z0-9_-]{1,200}){0,2}$")
     private val TRACKING_NO = Regex("^KST-\\d{4}-\\d{6}$")
 
     /**
@@ -95,6 +99,7 @@ object DeepLinks {
         if (rest.isEmpty()) return AppLink.Screen(LinkScreen.HOME)
         val parts = rest.split('/')
         val type = parts[0].lowercase()
+        if (type == "page") return rest.substringAfter('/', "").takeIf { SITE_PATH.matches(it) }?.let { AppLink.SitePage("/$it") }
         val id = parts.getOrNull(1)?.takeIf { it.isNotEmpty() }
         if (id == null) return LinkScreen.from(type)?.let(AppLink::Screen)
         return when (type) {

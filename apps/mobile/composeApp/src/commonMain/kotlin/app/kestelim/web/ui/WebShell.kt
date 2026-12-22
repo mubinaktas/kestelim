@@ -109,6 +109,7 @@ import app.kestelim.web.request.RequestSubmitter
 import app.kestelim.web.source.KestelWebContent
 import app.kestelim.web.source.KestelWebFetcher
 import app.kestelim.web.source.LinkItem
+import app.kestelim.web.source.NewsAlerts
 import app.kestelim.web.source.NewsItem
 import app.kestelim.web.source.PageLink
 import kotlinx.coroutines.delay
@@ -179,7 +180,7 @@ internal object Routes {
     private fun enc(text: String) = ExternalLinks.percentEncode(text)
 
     /** The screen an address or home-screen shortcut opens (K-200); null opens the app as usual. */
-    fun forLink(link: AppLink): String? = when ((link as? AppLink.Screen)?.screen) {
+    fun forLink(link: AppLink): String? = if (link is AppLink.SitePage) forUrl(WebSources.SITE + link.path) else when ((link as? AppLink.Screen)?.screen) {
         LinkScreen.ANNOUNCEMENTS -> news(NewsTab.ANNOUNCEMENTS)
         LinkScreen.MY_COMPLAINTS -> REQUEST
         LinkScreen.CONTACTS -> PHONES
@@ -230,6 +231,7 @@ fun WebApp(
     intro: IntroState? = null,
     links: PendingDeepLink? = null,
     version: String? = null,
+    alerts: NewsAlerts? = null,
 ) {
     KestelWebTheme(darkTheme = false) {
         val browser = rememberSystemInAppBrowser()
@@ -243,7 +245,7 @@ fun WebApp(
         }
         CompositionLocalProvider(LocalInAppBrowser provides browser) {
             Box(modifier) {
-                WebNav(content, clock, InAppBrowserSubmitter(browser), navController, links, version, Modifier.fillMaxSize())
+                WebNav(content, clock, InAppBrowserSubmitter(browser), navController, links, version, alerts, Modifier.fillMaxSize())
                 val introOpen = intro?.open?.collectAsStateWithLifecycle()?.value == true
                 AnimatedVisibility(visible = introOpen, enter = fadeIn(), exit = fadeOut(tween(300))) { IntroScreen(onDone = { intro?.finish() }) }
                 AnimatedVisibility(visible = splash, enter = fadeIn(), exit = fadeOut(tween(400))) { WebSplash() }
@@ -260,6 +262,7 @@ private fun WebNav(
     nav: NavHostController,
     links: PendingDeepLink?,
     version: String?,
+    alerts: NewsAlerts?,
     modifier: Modifier,
 ) {
     val entry by nav.currentBackStackEntryAsState()
@@ -303,7 +306,10 @@ private fun WebNav(
     // A long press on the app's icon, or a kestelim:// address (K-200). It waits until the first screen stands.
     val link = links?.link?.collectAsStateWithLifecycle()?.value
     LaunchedEffect(link, entry != null) {
-        if (link != null && entry != null) links.take()?.let(Routes::forLink)?.let(::go)
+        if (link != null && entry != null) {
+            if (link is AppLink.SitePage) content.marks.opened(WebSources.SITE + link.path)
+            links.take()?.let(Routes::forLink)?.let(::go)
+        }
     }
 
     CompositionLocalProvider(LocalWebActions provides actions, LocalSavedPages provides content.saved, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
@@ -311,7 +317,7 @@ private fun WebNav(
             modifier = modifier,
             drawerState = drawer,
             drawerContent = {
-                WebDrawer { target ->
+                WebDrawer(alerts) { target ->
                     scope.launch { drawer.close() }
                     open(target)
                 }
@@ -633,7 +639,7 @@ internal fun menuEntries(open: (Target) -> Unit): List<MenuEntry> =
 
 /** Side menu with the site's whole menu; each group opens and closes like the site's own phone menu. */
 @Composable
-internal fun WebDrawer(onOpen: (Target) -> Unit) {
+internal fun WebDrawer(alerts: NewsAlerts? = null, onOpen: (Target) -> Unit) {
     // "Belediyemiz", the group used most, starts open.
     var expanded by rememberSaveable { mutableStateOf(1) }
     ModalDrawerSheet(drawerContainerColor = Color.White, windowInsets = WindowInsets(0)) {
@@ -651,6 +657,7 @@ internal fun WebDrawer(onOpen: (Target) -> Unit) {
             }
             val saved = Target.Screen(Routes.SAVED)
             DrawerLine(stringResource(Res.string.web_saved_title), WebIcons.Bookmark) { onOpen(saved) }
+            if (alerts != null) AlertsLine(alerts)
             HorizontalDivider(color = Color(0xFFE6EBF0))
             SITE_GROUPS.forEachIndexed { i, (title, items) ->
                 val isOpen = expanded == i
