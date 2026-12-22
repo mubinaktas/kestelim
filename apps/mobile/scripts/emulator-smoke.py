@@ -130,6 +130,18 @@ shot("10-gorsel-buyuk")
 tap("Uzaklaştır")
 find("Yakınlaştır")
 back()
+# Keep the news item, then find it under "Kaydettiklerim".
+for _ in range(25):
+    if any(label == "Kaydet" for label, _ in nodes()):
+        break
+    swipe(0.5, 0.75, 0.5, 0.35)
+tap("Kaydet")
+find("Kaydedildi")
+back()
+tap("Menüyü aç")
+tap("Kaydettiklerim")
+find(r".*\b20\d{2}\b.*")
+shot("15-kaydettiklerim")
 back()
 find("Hizmetler")
 

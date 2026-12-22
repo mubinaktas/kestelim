@@ -19,7 +19,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,7 +32,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.core.ExternalLinks
 import app.kestelim.core.time.KestelTime
@@ -46,6 +52,8 @@ import app.kestelim.ui.state.ContentState
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import kotlin.time.Instant
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -110,7 +118,8 @@ fun <T> WebContent(
 
 /**
  * Reads again when the screen is shown or the app comes back to the front and the last try failed: the
- * connection has often returned by then (K-195). Pages the app cannot lay out are not asked for again.
+ * connection has often returned by then (K-195). While the screen stays open it tries a few more times by itself,
+ * ever more slowly (K-199). Pages the app cannot lay out are not asked for again.
  */
 @Composable
 internal fun RetryOnReturn(viewModel: WebContentViewModel<*>) {
@@ -120,7 +129,25 @@ internal fun RetryOnReturn(viewModel: WebContentViewModel<*>) {
         if (!now.isLoading && (failed || now.offlineSavedAt != null)) viewModel.refresh()
         onPauseOrDispose {}
     }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var tries by remember(viewModel) { mutableIntStateOf(0) }
+    val unreachable = state.error?.kind == ApiError.Kind.NETWORK || state.offlineSavedAt != null
+    // [tries] is a key because a try that fails at once may never be seen as "loading".
+    LaunchedEffect(viewModel, state.isLoading, unreachable, tries) {
+        if (state.isLoading) return@LaunchedEffect
+        if (!unreachable) {
+            tries = 0
+        } else if (tries < RetryAfterMs.size) {
+            delay(RetryAfterMs[tries])
+            lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
+            tries++
+            if (!viewModel.state.value.isLoading) viewModel.refresh()
+        }
+    }
 }
+
+private val RetryAfterMs = listOf(5_000L, 15_000L, 45_000L)
 
 /** Says that the copy saved on the phone is shown, and from when. */
 @Composable

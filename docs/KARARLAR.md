@@ -2147,3 +2147,4 @@ Kullanıcı isteği (22.12.2026): "uygulama çok iyi olana kadar sürekli devam 
 - İletişim'de adres, telefonun harita uygulamasında aranır. Site koordinat yayımlamadığı için nokta tahmin edilmez.
 - Görselde çift dokunuş JVM testinde çalışıyor; iOS simülatör testinde XCTest'in çift dokunuşu Compose'a ulaşmadı, gerçek iPhone'da denenmeli.
 - Sayfa metinlerindeki telefon numaraları arar, e-posta adresleri posta uygulamasını açar (`ContactLinks`); web adresleri K-192'deki gibi metin kalır.
+- Bağlantı yokken açık duran ekran 5, 15 ve 45 saniye sonra kendiliğinden yeniden dener (emülatörde ilk istek düşünce ana sayfa hata kartında kalıyordu).
