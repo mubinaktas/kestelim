@@ -853,4 +853,8 @@
         <item>Cmt</item>
         <item>Paz</item>
     </string-array>
+    <string name="web_save">Kaydet</string>
+    <string name="web_saved_on">Kaydedildi</string>
+    <string name="web_saved_title">Kaydettiklerim</string>
+    <string name="web_saved_empty">Henüz kaydettiğiniz bir şey yok. Haber ve duyurulardaki “Kaydet” düğmesiyle eklersiniz; internet yokken de okunur.</string>
 </resources>

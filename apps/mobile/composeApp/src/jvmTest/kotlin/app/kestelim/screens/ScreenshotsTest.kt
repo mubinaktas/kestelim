@@ -140,8 +140,8 @@ internal fun webShots(p: ShotPages): List<Shot> {
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
-internal fun drawShot(shot: Shot, file: File, height: Int = 2340, fontScale: Float = 1f, waitMs: Long = 0) {
-    val scene = ImageComposeScene(width = 1080, height = height, density = Density(2.75f)) {
+internal fun drawShot(shot: Shot, file: File, height: Int = 2340, fontScale: Float = 1f, waitMs: Long = 0, width: Int = 1080) {
+    val scene = ImageComposeScene(width = width, height = height, density = Density(2.75f)) {
         A11yHost(fontScale) {
             KestelWebTheme(darkTheme = false) {
                 CompositionLocalProvider(LocalInAppBrowser provides InAppBrowser { true }) { shot.content() }

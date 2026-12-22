@@ -45,6 +45,22 @@ class KestelWebContentTest {
     }
 
     @Test
+    fun aKeptPageOpensOfflineLongAfterTheRecentOnesAreGoneAndAfterARestart() = runTest {
+        var online = true
+        val content = KestelWebContent(FakeFetcher { if (online) WebFixtures.NEWS_DETAIL else throw IOException("offline") }, cache, clock)
+        val url = "https://www.kestel.bel.tr/haberler/saklanan"
+        content.saved.toggle(SavedPage("Başlık", "20 Aralık 2026", content.page(url).value!!))
+        repeat(30) { content.page("https://www.kestel.bel.tr/haberler/$it") }
+        clock.advance(20.minutes)
+        online = false
+        val later = KestelWebContent(FakeFetcher { throw IOException("offline") }, cache, clock)
+        assertEquals("Başlık", later.saved.items.value.single().title)
+        assertNotNull(later.page(url).value)
+        later.saved.toggle(later.saved.items.value.single())
+        assertNull(later.page(url).value)
+    }
+
+    @Test
     fun staleCopyIsRefreshed() = runTest {
         val fetcher = FakeFetcher { WebFixtures.NEWS }
         val content = KestelWebContent(fetcher, cache, clock)

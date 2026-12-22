@@ -2138,3 +2138,11 @@ Kullanıcı isteği (22.12.2026): "daha da geliştir". Bu sayfalar sitede taray�
 - **Kamu Spotu:** video adları; dokununca YouTube açılır. Ön izleme resmi yok: kullanıcı seçmeden YouTube'a istek gitmesin. İzinli adreslere yalnız `youtube.com/watch?v=<kimlik>` biçimi eklendi.
 - Android tek renkli simgede "K" yerine kale silueti.
 - Kişi adları ve fotoğraflar çalışırken siteden okunur; test örnekleri uydurmadır.
+
+### K-199 — Kaydettiklerim, geniş ekran, yenileme ✅
+Kullanıcı isteği (22.12.2026): "uygulama çok iyi olana kadar sürekli devam et".
+- **Kaydettiklerim:** haber, duyuru, ihale ve imar planında "Kaydet". Metniyle birlikte yalnız cihazda saklanır (en çok 100), internet yokken de açılır; sayfa yeniden okununca saklanan metin de yenilenir. Yan menünün en üstünde. Hesap ve sunucu yok.
+- **Yatay telefon ve tablet:** içerik en çok 720 dp genişlikte ortalanır, şerit ve sekmeler kenardan kenara uzanır (kamera çentiğinin yanındaki açık renkli boşluk kalktı). Haber kartında fotoğraf solda. Alçak ekranda banner kısalır.
+- Ana sayfa da aşağı çekilince yenilenir; internet yokken gösterilen kopyanın tarihi yazar.
+- İletişim'de adres, telefonun harita uygulamasında aranır. Site koordinat yayımlamadığı için nokta tahmin edilmez.
+- Görselde çift dokunuş JVM testinde çalışıyor; iOS simülatör testinde XCTest'in çift dokunuşu Compose'a ulaşmadı, gerçek iPhone'da denenmeli.

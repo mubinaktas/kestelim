@@ -796,4 +796,8 @@
         <item>Sat</item>
         <item>Sun</item>
     </string-array>
+    <string name="web_save">Save</string>
+    <string name="web_saved_on">Saved</string>
+    <string name="web_saved_title">Saved items</string>
+    <string name="web_saved_empty">Nothing saved yet. Use “Save” on a news item or announcement; it can be read without internet too.</string>
 </resources>

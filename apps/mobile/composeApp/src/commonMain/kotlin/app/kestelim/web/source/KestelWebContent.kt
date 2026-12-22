@@ -27,6 +27,9 @@ class KestelWebContent(
     private val clock: Clock = Clock.System,
     private val freshFor: kotlin.time.Duration = 15.minutes,
 ) {
+    /** Pages the user kept (K-199). */
+    val saved = SavedPages(cache)
+
     suspend fun news(page: Int = 1) = list("news.$page", "/haberler" + if (page > 1) "?page=$page" else "", NewsItem.serializer(), WebParsers::news)
     suspend fun announcements() = list("announcements", "/duyurular", LinkItem.serializer(), WebParsers::titledCards)
     suspend fun zoningPlans() = list("plans", "/imarplanlari", LinkItem.serializer(), WebParsers::titledCards)
@@ -60,8 +63,8 @@ class KestelWebContent(
      * for reading offline; older ones are dropped so the phone's storage does not grow without limit.
      */
     suspend fun page(url: String): CachedResult<SitePage> {
-        val saved = cache.read(PAGES, ListSerializer(SitePage.serializer()))?.value.orEmpty()
-        val hit = saved.firstOrNull { it.sourceUrl == url }
+        val recent = cache.read(PAGES, ListSerializer(SitePage.serializer()))?.value.orEmpty()
+        val hit = recent.firstOrNull { it.sourceUrl == url } ?: saved.find(url)
         val hitAt = hit?.let { Instant.fromEpochMilliseconds(it.fetchedAtMs) }
         if (hitAt != null && clock.now() - hitAt < freshFor) return CachedResult(hit, hitAt, error = null)
         val result = apiCall {
@@ -69,8 +72,9 @@ class KestelWebContent(
         }
         return when (result) {
             is ApiResult.Success -> {
-                val kept = (listOf(result.value) + saved.filter { it.sourceUrl != url }).take(MAX_PAGES)
+                val kept = (listOf(result.value) + recent.filter { it.sourceUrl != url }).take(MAX_PAGES)
                 cache.write(PAGES, ListSerializer(SitePage.serializer()), kept)
+                saved.refresh(result.value)
                 CachedResult(result.value, clock.now(), error = null)
             }
             is ApiResult.Failure -> CachedResult(hit, hitAt, result.error)

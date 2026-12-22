@@ -11,6 +11,9 @@ object ExternalLinks {
     /** Directions to a point: Google/Yandex Maps chooser on Android, Apple Maps on iOS (CLAUDE.md §3.1). */
     fun directions(lat: Double, lng: Double, label: String): String = platformDirectionsUri(lat, lng, percentEncode(label))
 
+    /** Looks an address up in the phone's map app, for places whose coordinates are not published. */
+    fun mapSearch(address: String): String = platformMapSearchUri(percentEncode(address))
+
     /** RFC 3986 percent-encoding of UTF-8 bytes; unreserved characters stay as they are. */
     fun percentEncode(text: String): String = buildString {
         text.encodeToByteArray().forEach { byte ->
@@ -30,3 +33,5 @@ object ExternalLinks {
 
 /** [encodedLabel] is already percent-encoded. */
 internal expect fun platformDirectionsUri(lat: Double, lng: Double, encodedLabel: String): String
+
+internal expect fun platformMapSearchUri(encodedQuery: String): String

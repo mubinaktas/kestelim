@@ -6,3 +6,5 @@ package app.kestelim.core
  */
 internal actual fun platformDirectionsUri(lat: Double, lng: Double, encodedLabel: String): String =
     "https://www.openstreetmap.org/?mlat=$lat&mlon=$lng#map=17/$lat/$lng"
+
+internal actual fun platformMapSearchUri(encodedQuery: String): String = "geo:0,0?q=$encodedQuery"

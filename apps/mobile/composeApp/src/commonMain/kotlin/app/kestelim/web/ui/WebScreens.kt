@@ -22,11 +22,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
@@ -115,6 +115,7 @@ fun NewsAndAnnouncementsScreen(
     Column(modifier.fillMaxSize()) {
         PrimaryScrollableTabRow(
             selectedTabIndex = tab,
+            modifier = Modifier.background(KestelWebColors.Main).sideInsets(),
             edgePadding = Spacing.s,
             containerColor = KestelWebColors.Main,
             contentColor = Color.White,
@@ -165,7 +166,7 @@ fun NewsList(
             NewsCard(
                 n.title, n.summary, n.dateText, n.imageUrl,
                 onClick = { actions.open(n.url, n.title, n.dateText) },
-                modifier = Modifier.padding(horizontal = Spacing.l),
+                modifier = Modifier.pageSide(),
             )
         }
         if (more != null && pages < WebSources.NEWS_PAGES) {
@@ -191,7 +192,7 @@ fun LinkList(
     WebContent(viewModel, sourceUrl, modifier, title = title) { items ->
         if (items.isEmpty()) item { EmptyState(stringResource(Res.string.web_empty)) }
         items(items, key = { it.url }) { l ->
-            val side = Modifier.padding(horizontal = Spacing.l)
+            val side = Modifier.pageSide()
             if (style == LinkStyle.ROW) {
                 WebCard(onClick = { actions.open(l.url, l.title, null) }, modifier = side, padding = PaddingValues(horizontal = Spacing.l, vertical = 18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -225,7 +226,7 @@ fun MukhtarsScreen(viewModel: WebContentViewModel<List<MukhtarItem>>, title: Str
         padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_mukhtars)) }
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
         items(shown, key = { it.url }) { m ->
-            WebCard(onClick = null, modifier = Modifier.padding(horizontal = Spacing.l), padding = PaddingValues(14.dp)) {
+            WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Portrait(m.name, m.photoUrl)
                     Column(Modifier.weight(1f)) {
@@ -261,7 +262,7 @@ fun PhoneDirectoryScreen(viewModel: WebContentViewModel<List<PhoneEntry>>, title
         padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_phones)) }
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
         items(shown, key = { it.name }) { e ->
-            WebCard(onClick = null, modifier = Modifier.padding(horizontal = Spacing.l), padding = PaddingValues(start = 14.dp, end = 14.dp, top = 14.dp, bottom = Spacing.s)) {
+            WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(start = 14.dp, end = 14.dp, top = 14.dp, bottom = Spacing.s)) {
                 Text(e.name, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
                 Spacer(Modifier.height(Spacing.xs))
                 e.phones.forEachIndexed { i, p ->
@@ -288,7 +289,7 @@ fun FaqScreen(viewModel: WebContentViewModel<List<FaqItem>>, title: String, modi
     WebContent(viewModel, "${WebSources.SITE}/sss", modifier, title = title) { items ->
         padded("hint") { Text(stringResource(Res.string.web_faq_hint), style = MaterialTheme.typography.bodyMedium, color = KestelWebColors.Teal) }
         items(items, key = { it.question }) { f ->
-            FoldCard(f.question, Modifier.padding(horizontal = Spacing.l)) {
+            FoldCard(f.question, Modifier.pageSide()) {
                 SelectionContainer { Text(f.answer, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(Spacing.l)) }
             }
         }
@@ -335,7 +336,7 @@ fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: Str
     WebContent(viewModel, "${WebSources.SITE}/sayfa/afad", modifier, title = title) { table ->
         items(table.rows, key = { it.joinToString("|") }) { row ->
             val area = AssemblyPoint.of(table.headers, row)
-            WebCard(onClick = null, modifier = Modifier.padding(horizontal = Spacing.l), padding = PaddingValues(14.dp)) {
+            WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(14.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconBadge(WebIcons.Assembly, size = 48.dp, container = Color(0xFFE2F2EE), tint = KestelWebColors.Teal)
                     Column(Modifier.weight(1f)) {

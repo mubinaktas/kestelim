@@ -80,7 +80,7 @@ fun <T> WebContent(
         ) {
             if (title != null) item(key = "header") { PageHeader(title, showBack = showBack) }
             when {
-                content == null && state.isLoading -> items(4) { SkeletonCard(Modifier.padding(horizontal = Spacing.l)) }
+                content == null && state.isLoading -> items(4) { SkeletonCard(Modifier.pageSide()) }
                 content == null -> item {
                     Column {
                         val message = when (state.error?.kind) {
@@ -93,19 +93,13 @@ fun <T> WebContent(
                             stringResource(Res.string.web_open_on_site),
                             onClick = { browser.open(sourceUrl) },
                             icon = WebIcons.OpenInNew,
-                            modifier = Modifier.padding(horizontal = Spacing.l),
+                            modifier = Modifier.pageSide(),
                         )
                     }
                 }
                 else -> {
                     state.offlineSavedAt?.let { saved ->
-                        item {
-                            InfoBanner(
-                                title = stringResource(Res.string.web_offline_notice, savedAtText(saved)),
-                                tone = StatusTone.WARNING,
-                                modifier = Modifier.padding(horizontal = Spacing.l),
-                            )
-                        }
+                        padded { OfflineNotice(saved) }
                     }
                     body(content)
                 }
@@ -128,9 +122,13 @@ internal fun RetryOnReturn(viewModel: WebContentViewModel<*>) {
     }
 }
 
+/** Says that the copy saved on the phone is shown, and from when. */
+@Composable
+internal fun OfflineNotice(savedAt: Instant) = InfoBanner(title = stringResource(Res.string.web_offline_notice, savedAtText(savedAt)), tone = StatusTone.WARNING)
+
 /** A list entry with the page's side margins. */
 fun LazyListScope.padded(key: Any? = null, content: @Composable LazyItemScope.() -> Unit) = item(key = key) {
-    Column(Modifier.padding(horizontal = Spacing.l)) { content() }
+    Column(Modifier.pageSide()) { content() }
 }
 
 private fun savedAtText(at: Instant): String = KestelTime.ddmmyyyy(KestelTime.date(at)) + " " + KestelTime.hhmm(at)

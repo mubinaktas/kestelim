@@ -138,6 +138,28 @@ class WebNavigationTest {
     }
 
     @Test
+    fun aKeptNewsItemIsListedAndCanBeLetGo() = app {
+        onAllNodesWithText("Bakan Ziyareti", substring = true).onFirst().tap()
+        waitForIdle()
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Kaydet"))
+        onNodeWithText("Kaydet").tap()
+        waitForIdle()
+        onNodeWithText("Kaydedildi").assertExists()
+        onNodeWithContentDescription("Menüyü aç").tap()
+        waitForIdle()
+        onNodeWithText("Kaydettiklerim").tap()
+        waitForIdle()
+        onNodeWithText("Örnek haber: Park yenileme çalışması tamamlandı").tap()
+        waitForIdle()
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Kaydedildi"))
+        onNodeWithText("Kaydedildi").tap()
+        waitForIdle()
+        onNodeWithContentDescription("Geri").tap()
+        waitForIdle()
+        onNodeWithText("Henüz kaydettiğiniz", substring = true).assertExists()
+    }
+
+    @Test
     fun theMayorsPageOpensFromTheSideMenu() = app {
         onNodeWithContentDescription("Menüyü aç").tap()
         waitForIdle()

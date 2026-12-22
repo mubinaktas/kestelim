@@ -100,7 +100,7 @@ fun WebSearchScreen(viewModel: WebSearchViewModel, modifier: Modifier = Modifier
     val actions = LocalWebActions.current
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item {
-            Row(Modifier.padding(start = Spacing.l, end = Spacing.l, top = Spacing.l), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Row(Modifier.pageSide().padding(top = Spacing.l), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 Text(stringResource(Res.string.web_search), style = MaterialTheme.typography.headlineSmall, color = KestelWebColors.Main, modifier = Modifier.weight(1f).semantics { heading() })
                 BackSquare(actions.back)
             }
@@ -109,7 +109,7 @@ fun WebSearchScreen(viewModel: WebSearchViewModel, modifier: Modifier = Modifier
         val hits = state.hits
         val error = state.error
         when {
-            state.loading -> items(3) { SkeletonCard(Modifier.padding(horizontal = Spacing.l)) }
+            state.loading -> items(3) { SkeletonCard(Modifier.pageSide()) }
             error != null -> item { ErrorState(message = apiErrorMessage(error), onRetry = viewModel::retry) }
             hits == null -> {
                 padded { SectionTitle(stringResource(Res.string.web_search_quick_menu)) }
@@ -119,7 +119,7 @@ fun WebSearchScreen(viewModel: WebSearchViewModel, modifier: Modifier = Modifier
                 Text(stringResource(Res.string.web_search_none), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
             else -> items(hits, key = { it.url }) { hit ->
-                HitCard(hit, onClick = { actions.open(hit.url, hit.title, null) }, modifier = Modifier.padding(horizontal = Spacing.l))
+                HitCard(hit, onClick = { actions.open(hit.url, hit.title, null) }, modifier = Modifier.pageSide())
             }
         }
     }

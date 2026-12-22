@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,17 +18,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -64,9 +70,10 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -78,9 +85,9 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.kestelim.resources.Res
 import app.kestelim.resources.cd_back
+import app.kestelim.resources.web_brand_line
 import app.kestelim.resources.web_cd_menu
 import app.kestelim.resources.web_cd_search
-import app.kestelim.resources.web_brand_line
 import app.kestelim.resources.web_news_page
 import app.kestelim.resources.web_opens_site
 import app.kestelim.resources.web_read_more
@@ -92,6 +99,7 @@ import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.brand.BrandAssets
 import app.kestelim.web.source.NewsItem
+import app.kestelim.web.source.SavedPages
 import org.jetbrains.compose.resources.stringResource
 
 /*
@@ -105,6 +113,18 @@ private val Main = KestelWebColors.Main
 private val CardShape = RoundedCornerShape(15.dp)
 private val TileShape = RoundedCornerShape(10.dp)
 
+/** Widest a page's content gets: on a tablet or a phone held sideways, longer lines are hard to read. */
+private val PageWidth = 720.dp
+
+/** The sides of the screen a camera cut-out can cover when the phone is held sideways. */
+@Composable
+internal fun Modifier.sideInsets(): Modifier = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+
+/** The page's side margins; content is centred when the screen is wider than [PageWidth]. */
+@Composable
+fun Modifier.pageSide(end: Dp = Spacing.l): Modifier =
+    fillMaxWidth().sideInsets().wrapContentWidth().widthIn(max = PageWidth).padding(start = Spacing.l, end = end)
+
 /** What inner pages can ask of the shell. Defaults do nothing, so a screen can be drawn alone in tests. */
 class WebActions(
     val back: () -> Unit = {},
@@ -115,6 +135,9 @@ class WebActions(
     val open: (url: String, title: String, dateText: String?) -> Unit = { _, _, _ -> },
 )
 
+/** The pages the user kept; null where a screen is drawn alone. */
+val LocalSavedPages = staticCompositionLocalOf<SavedPages?> { null }
+
 val LocalWebActions = staticCompositionLocalOf { WebActions() }
 
 // ---------- Header, page title ----------
@@ -124,7 +147,7 @@ val LocalWebActions = staticCompositionLocalOf { WebActions() }
 fun WebTopBar(onMenu: () -> Unit, onSearch: () -> Unit, modifier: Modifier = Modifier) {
     Surface(color = Main, contentColor = Color.White, modifier = modifier.fillMaxWidth()) {
         Row(
-            Modifier.windowInsetsPadding(WindowInsets.statusBars).heightIn(min = 64.dp).padding(horizontal = Spacing.xs),
+            Modifier.windowInsetsPadding(WindowInsets.statusBars).sideInsets().heightIn(min = 64.dp).padding(horizontal = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onMenu, modifier = Modifier.size(Sizes.minTouchTarget)) {
@@ -184,9 +207,11 @@ internal fun SiteBanner(modifier: Modifier = Modifier) {
 fun PageHeader(title: String, modifier: Modifier = Modifier, showBack: Boolean = true) {
     val back = LocalWebActions.current.back
     Column(modifier.fillMaxWidth()) {
-        SiteBanner(Modifier.fillMaxWidth().height(124.dp))
+        // A phone held sideways has little height: the content comes first.
+        val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } in 1.dp..480.dp
+        SiteBanner(Modifier.fillMaxWidth().height(if (low) 40.dp else 124.dp))
         Row(
-            Modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.l, top = 18.dp, bottom = Spacing.xs),
+            Modifier.pageSide().fillMaxWidth().padding(top = 18.dp, bottom = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
@@ -206,7 +231,7 @@ fun BackSquare(onBack: () -> Unit, modifier: Modifier = Modifier) {
 /** Section title of the home page: navy title, green explanation under it, optional "Tümünü gör". */
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, subtitle: String? = null, onSeeAll: (() -> Unit)? = null) {
-    Row(modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.pageSide(end = Spacing.s).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleLarge, color = Main, modifier = Modifier.semantics { heading() })
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = KestelWebColors.Teal)
@@ -433,7 +458,7 @@ fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: M
 @Composable
 fun <T> TileGrid(items: List<T>, modifier: Modifier = Modifier, wide: Int = 3, inset: Dp = Spacing.l, tile: @Composable (T, Modifier) -> Unit) {
     val columns = if (LocalDensity.current.fontScale > 1.3f) wide - 1 else wide
-    Column(modifier.fillMaxWidth().padding(horizontal = inset), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(if (inset > 0.dp) modifier.pageSide() else modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { tile(it, Modifier.weight(1f).fillMaxHeight()) }
@@ -467,7 +492,7 @@ fun HeroPager(news: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modifi
                         Brush.verticalGradient(0f to Color.Transparent, 0.35f to Navy.copy(alpha = 0.25f), 1f to Navy.copy(alpha = 0.95f)),
                     ),
                 )
-                Column(Modifier.fillMaxWidth().heightIn(min = 306.dp).padding(start = Spacing.l, end = Spacing.l, top = 110.dp, bottom = 66.dp), verticalArrangement = Arrangement.Bottom) {
+                Column(Modifier.pageSide().fillMaxWidth().heightIn(min = 306.dp).padding(top = 110.dp, bottom = 66.dp), verticalArrangement = Arrangement.Bottom) {
                     if (item.dateText.isNotBlank()) {
                         Text(item.dateText, style = MaterialTheme.typography.labelMedium, color = Color.White)
                         Spacer(Modifier.height(Spacing.xs))
@@ -497,26 +522,47 @@ fun NewsPhoto(url: String?, modifier: Modifier = Modifier) {
     }
 }
 
-/** News card as on the site: inset photo with the date at its top right, title, summary, "Devamını Oku". */
+/** News card as on the site: inset photo with the date at its top right, title, summary, "Devamını Oku". On a wide screen the photo stands at the left. */
 @Composable
 fun NewsCard(title: String, summary: String?, dateText: String, imageUrl: String?, onClick: () -> Unit, modifier: Modifier = Modifier, titleLines: Int = 3) {
     WebCard(onClick = onClick, modifier = modifier, padding = PaddingValues(10.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1.8f).clip(RoundedCornerShape(12.dp))) {
-            NewsPhoto(imageUrl, Modifier.matchParentSize())
-            if (dateText.isNotBlank()) {
-                Text(
-                    dateText,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).background(Main, RoundedCornerShape(6.dp)).padding(horizontal = 9.dp, vertical = 4.dp),
-                )
+        BoxWithConstraints {
+            if (maxWidth > 520.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    NewsCardPhoto(imageUrl, dateText, Modifier.weight(0.42f))
+                    NewsCardText(title, summary, titleLines, Modifier.weight(0.58f))
+                }
+            } else {
+                Column {
+                    NewsCardPhoto(imageUrl, dateText, Modifier.fillMaxWidth())
+                    NewsCardText(title, summary, titleLines, Modifier.padding(top = Spacing.m))
+                }
             }
         }
-        Column(Modifier.padding(start = 6.dp, end = 6.dp, top = Spacing.m, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = Navy, minLines = if (summary == null) titleLines else 1, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
-            if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A5560), maxLines = 3, overflow = TextOverflow.Ellipsis)
-            if (summary != null) ReadMore()
+    }
+}
+
+@Composable
+private fun NewsCardPhoto(imageUrl: String?, dateText: String, modifier: Modifier) {
+    Box(modifier.aspectRatio(1.8f).clip(RoundedCornerShape(12.dp))) {
+        NewsPhoto(imageUrl, Modifier.matchParentSize())
+        if (dateText.isNotBlank()) {
+            Text(
+                dateText,
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).background(Main, RoundedCornerShape(6.dp)).padding(horizontal = 9.dp, vertical = 4.dp),
+            )
         }
+    }
+}
+
+@Composable
+private fun NewsCardText(title: String, summary: String?, titleLines: Int, modifier: Modifier) {
+    Column(modifier.padding(start = 6.dp, end = 6.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = Navy, minLines = if (summary == null) titleLines else 1, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
+        if (!summary.isNullOrBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A5560), maxLines = 3, overflow = TextOverflow.Ellipsis)
+        if (summary != null) ReadMore()
     }
 }
 

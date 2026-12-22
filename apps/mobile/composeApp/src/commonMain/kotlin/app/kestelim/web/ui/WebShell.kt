@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +47,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -84,9 +86,10 @@ import androidx.navigation.navArgument
 import androidx.savedstate.read
 import app.kestelim.core.ExternalLinks
 import app.kestelim.core.time.KestelTime
+import app.kestelim.resources.*
 import app.kestelim.resources.Res
 import app.kestelim.resources.action_retry
-import app.kestelim.resources.*
+import app.kestelim.resources.web_saved_title
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.brand.BrandAssets
@@ -124,6 +127,7 @@ internal object Routes {
     const val ORG_CHART = "w/org"
     const val PUBLIC_SPOTS = "w/spots"
     const val HALLS = "w/halls"
+    const val SAVED = "w/saved"
     const val SEARCH = "w/search"
     const val NEWS = "w/news?tab={tab}"
     const val PAGE = "w/page?url={url}&title={title}&date={date}"
@@ -165,7 +169,7 @@ internal object Routes {
     /** The bottom tab a screen belongs to, so the user always sees where they are. */
     fun tabOf(route: String?, url: String = ""): WebTab? = when (route) {
         WebTab.HOME.route -> WebTab.HOME
-        NEWS -> WebTab.NEWS
+        NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
         WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS -> WebTab.MUNICIPALITY
@@ -186,6 +190,8 @@ object KestelContact {
     const val FAX = "0224 372 81 82"
     const val EMAIL = "belediye@kestel.bel.tr"
     const val ADDRESS = "Kale Mah. Cuma Cad. No:1 Kestel \\ BURSA"
+    /** What the map app is asked for: the site publishes the address, not the coordinates. */
+    const val MAP_QUERY = "Kestel Belediyesi, Kale Mah. Cuma Cad. No:1 Kestel Bursa"
     const val WHATSAPP = "https://wa.me/+902243721001"
 }
 
@@ -265,7 +271,7 @@ private fun WebNav(
         )
     }
 
-    CompositionLocalProvider(LocalWebActions provides actions) {
+    CompositionLocalProvider(LocalWebActions provides actions, LocalSavedPages provides content.saved) {
         ModalNavigationDrawer(
             modifier = modifier,
             drawerState = drawer,
@@ -335,6 +341,7 @@ private fun WebNav(
                         val directorates = viewModel(key = "dir") { WebContentViewModel(clock) { content.directorates() } }
                         LinkList(directorates, "${WebSources.SITE}/mudurlukler", title = stringResource(Res.string.web_item_directorates))
                     }
+                    composable(Routes.SAVED) { SavedPagesScreen(content.saved) }
                     composable(Routes.MAYOR) { MayorScreen(viewModel(key = "mayor") { WebContentViewModel(clock) { content.mayor() } }) }
                     composable(Routes.MAYOR_PHOTOS) {
                         MayorScreen(viewModel(key = "mayor") { WebContentViewModel(clock) { content.mayor() } }, photosOnly = true)
@@ -388,8 +395,8 @@ fun WebFrame(
         topBar = { WebTopBar(onMenu, onSearch) },
         bottomBar = { WebBottomBar(selected, onTab) },
     ) { padding ->
-        // In landscape a camera cut-out can be on the side.
-        body(Modifier.padding(padding).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)))
+        // Pages reach both edges; their content keeps clear of a camera cut-out by itself (pageSide).
+        body(Modifier.padding(padding))
     }
 }
 
@@ -582,6 +589,9 @@ internal fun WebDrawer(onOpen: (Target) -> Unit) {
                     Text(stringResource(Res.string.web_brand_line), style = MaterialTheme.typography.bodySmall, color = Color.White)
                 }
             }
+            val saved = Target.Screen(Routes.SAVED)
+            DrawerLine(stringResource(Res.string.web_saved_title), WebIcons.Bookmark) { onOpen(saved) }
+            HorizontalDivider(color = Color(0xFFE6EBF0))
             SITE_GROUPS.forEachIndexed { i, (title, items) ->
                 val isOpen = expanded == i
                 ExpandRow(stringResource(title), isOpen) { expanded = if (isOpen) -1 else i }
@@ -678,6 +688,7 @@ fun WebHomeScreen(
 ) = HomeContent(news, announcements, opener(onOpen, LocalInAppBrowser.current), paying = false, modifier = modifier)
 
 /** Home in the order of the site's phone view: slider, Hızlı İşlemler, news, Duyurular, Etkinlikler, Projeler, footer. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeContent(
     news: WebContentViewModel<List<NewsItem>>,
@@ -692,66 +703,73 @@ private fun HomeContent(
     RetryOnReturn(news)
     RetryOnReturn(announcements)
     val latest = newsState.content.orEmpty()
-    LazyColumn(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        item(key = "hero") {
-            // The search box sits half on the picture.
-            Box(Modifier.fillMaxWidth()) {
-                Column {
-                    if (latest.isEmpty()) KestelScene(Modifier.fillMaxWidth().height(250.dp))
-                    else HeroPager(latest.take(HERO), onOpen = { actions.open(it.url, it.title, it.dateText) })
-                    Spacer(Modifier.height(28.dp))
-                }
-                SearchPill({ open(Target.Screen(Routes.SEARCH)) }, Modifier.align(Alignment.BottomCenter).padding(horizontal = Spacing.l))
-            }
-        }
-        item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = Spacing.xs), stringResource(Res.string.web_home_quick_sub)) }
-        item {
-            TileGrid(QUICK) { q, m ->
-                val target = q.titled()
-                QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
-            }
-        }
-        item {
-            SectionHeader(
-                stringResource(Res.string.web_home_latest),
-                Modifier.padding(top = Spacing.m),
-                stringResource(Res.string.web_home_news_sub),
-                onSeeAll = { open(newsTab(NewsTab.NEWS)) },
-            )
-        }
-        item {
-            when {
-                // The slider already shows the first ones.
-                latest.size > HERO -> NewsCarousel(latest.drop(HERO).take(8))
-                latest.isNotEmpty() -> NewsCarousel(latest)
-                newsState.isLoading -> SkeletonCard(Modifier.padding(horizontal = Spacing.l), 240.dp)
-                else -> WebCard(onClick = null, modifier = Modifier.padding(horizontal = Spacing.l)) {
-                    Text(stringResource(Res.string.web_home_news_unavailable), style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(Spacing.m))
-                    NavyButton(stringResource(Res.string.action_retry), onClick = { news.refresh(); announcements.refresh() })
+    PullToRefreshBox(
+        isRefreshing = newsState.isLoading && newsState.content != null,
+        onRefresh = { news.refresh(); announcements.refresh() },
+        modifier = modifier.fillMaxSize(),
+    ) {
+        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            item(key = "hero") {
+                // The search box sits half on the picture.
+                Box(Modifier.fillMaxWidth()) {
+                    Column {
+                        if (latest.isEmpty()) KestelScene(Modifier.fillMaxWidth().height(250.dp))
+                        else HeroPager(latest.take(HERO), onOpen = { actions.open(it.url, it.title, it.dateText) })
+                        Spacer(Modifier.height(28.dp))
+                    }
+                    SearchPill({ open(Target.Screen(Routes.SEARCH)) }, Modifier.align(Alignment.BottomCenter).pageSide())
                 }
             }
-        }
-        item { SectionHeader(stringResource(Res.string.web_home_announcements), Modifier.padding(top = Spacing.m), stringResource(Res.string.web_home_ann_sub)) }
-        padded {
-            val list = annState.content?.take(4).orEmpty()
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                if (list.isNotEmpty()) RowGroup(list) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.open(a.url, a.title, a.dateText) }) }
-                else if (annState.isLoading) SkeletonCard()
-                NavyButton(stringResource(Res.string.web_home_all_ann), onClick = { open(newsTab(NewsTab.ANNOUNCEMENTS)) })
+            newsState.offlineSavedAt?.let { at -> padded("offline") { OfflineNotice(at) } }
+            item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = Spacing.xs), stringResource(Res.string.web_home_quick_sub)) }
+            item {
+                TileGrid(QUICK) { q, m ->
+                    val target = q.titled()
+                    QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
+                }
             }
-        }
-        padded {
-            Column(Modifier.padding(top = Spacing.m, bottom = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                PromoCard(stringResource(Res.string.web_item_events), stringResource(Res.string.web_home_events_sub), WebIcons.Event, onClick = { open(Target.Page(ExternalSites.EVENTS)) })
-                PromoCard(
-                    stringResource(Res.string.web_home_projects), stringResource(Res.string.web_home_projects_sub), WebIcons.Construction,
-                    onClick = { open(Target.Page(ExternalSites.PROJECTS)) },
-                    colors = listOf(Color(0xFF0B6B5C), Color(0xFF1A3F6A)),
+            item {
+                SectionHeader(
+                    stringResource(Res.string.web_home_latest),
+                    Modifier.padding(top = Spacing.m),
+                    stringResource(Res.string.web_home_news_sub),
+                    onSeeAll = { open(newsTab(NewsTab.NEWS)) },
                 )
             }
+            item {
+                when {
+                    // The slider already shows the first ones.
+                    latest.size > HERO -> NewsCarousel(latest.drop(HERO).take(8))
+                    latest.isNotEmpty() -> NewsCarousel(latest)
+                    newsState.isLoading -> SkeletonCard(Modifier.pageSide(), 240.dp)
+                    else -> WebCard(onClick = null, modifier = Modifier.pageSide()) {
+                        Text(stringResource(Res.string.web_home_news_unavailable), style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(Spacing.m))
+                        NavyButton(stringResource(Res.string.action_retry), onClick = { news.refresh(); announcements.refresh() })
+                    }
+                }
+            }
+            item { SectionHeader(stringResource(Res.string.web_home_announcements), Modifier.padding(top = Spacing.m), stringResource(Res.string.web_home_ann_sub)) }
+            padded {
+                val list = annState.content?.take(4).orEmpty()
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    if (list.isNotEmpty()) RowGroup(list) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.open(a.url, a.title, a.dateText) }) }
+                    else if (annState.isLoading) SkeletonCard()
+                    NavyButton(stringResource(Res.string.web_home_all_ann), onClick = { open(newsTab(NewsTab.ANNOUNCEMENTS)) })
+                }
+            }
+            padded {
+                Column(Modifier.padding(top = Spacing.m, bottom = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    PromoCard(stringResource(Res.string.web_item_events), stringResource(Res.string.web_home_events_sub), WebIcons.Event, onClick = { open(Target.Page(ExternalSites.EVENTS)) })
+                    PromoCard(
+                        stringResource(Res.string.web_home_projects), stringResource(Res.string.web_home_projects_sub), WebIcons.Construction,
+                        onClick = { open(Target.Page(ExternalSites.PROJECTS)) },
+                        colors = listOf(Color(0xFF0B6B5C), Color(0xFF1A3F6A)),
+                    )
+                }
+            }
+            item { SiteFooter() }
         }
-        item { SiteFooter() }
     }
 }
 
@@ -772,7 +790,7 @@ private fun NewsCarousel(news: List<NewsItem>) {
 private fun SiteFooter(modifier: Modifier = Modifier) {
     val uri = LocalUriHandler.current
     Column(
-        modifier.fillMaxWidth().background(KestelWebColors.Main).padding(horizontal = Spacing.l, vertical = Spacing.xl),
+        modifier.fillMaxWidth().background(KestelWebColors.Main).pageSide().padding(vertical = Spacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
@@ -831,7 +849,7 @@ private fun ContactContent(open: (Target) -> Unit, modifier: Modifier = Modifier
                     { ContactRow(WebIcons.Chat, stringResource(Res.string.web_contact_whatsapp), KestelContact.PHONE) { runCatching { uri.openUri(KestelContact.WHATSAPP) } } },
                     // The zero-width space lets a large font break the address after the @ sign, not in the middle of a word.
                     { ContactRow(WebIcons.Mail, stringResource(Res.string.web_contact_email), KestelContact.EMAIL.replace("@", "@\u200B"), wrap = true) { runCatching { uri.openUri("mailto:" + KestelContact.EMAIL) } } },
-                    { ContactRow(WebIcons.Place, stringResource(Res.string.web_contact_address), KestelContact.ADDRESS, wrap = true) { browser.open("${ExternalSites.SITE}/iletisim") } },
+                    { ContactRow(WebIcons.Place, stringResource(Res.string.web_contact_address), KestelContact.ADDRESS, wrap = true) { runCatching { uri.openUri(ExternalLinks.mapSearch(KestelContact.MAP_QUERY)) } } },
                     { ContactRow(WebIcons.Fax, stringResource(Res.string.web_contact_fax), KestelContact.FAX, onClick = null) },
                 ),
                 inset = 78.dp,
@@ -896,7 +914,7 @@ fun RequestScreen(submitter: RequestSubmitter, modifier: Modifier = Modifier) {
         }
         // Always in reach, however long the page is.
         Surface(color = Color.White, shadowElevation = 10.dp) {
-            NavyButton(stringResource(Res.string.web_request_open), onClick = { submitter.start() }, icon = WebIcons.OpenInNew, modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m))
+            NavyButton(stringResource(Res.string.web_request_open), onClick = { submitter.start() }, icon = WebIcons.OpenInNew, modifier = Modifier.pageSide().padding(vertical = Spacing.m))
         }
     }
 }

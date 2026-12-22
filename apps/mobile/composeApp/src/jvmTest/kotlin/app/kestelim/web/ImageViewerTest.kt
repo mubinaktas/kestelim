@@ -4,11 +4,14 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import app.kestelim.a11y.A11yHost
 import app.kestelim.data.cache.CachedResult
@@ -16,6 +19,7 @@ import app.kestelim.testing.FakeClock
 import app.kestelim.testing.instant
 import app.kestelim.web.source.SitePageParser
 import app.kestelim.web.source.WebFixtures
+import app.kestelim.web.ui.ImageViewer
 import app.kestelim.web.ui.SitePageScreen
 import app.kestelim.web.ui.WebContentViewModel
 import kotlin.test.Test
@@ -49,5 +53,17 @@ class ImageViewerTest {
         onNodeWithContentDescription("Uzaklaştır").tap(this)
         onNodeWithContentDescription("Görseli kapat").tap(this)
         onNodeWithText("3 / 5").assertDoesNotExist()
+    }
+
+    @Test
+    fun aDoubleTapEnlargesAndASecondOneShowsTheWholePictureAgain() = runComposeUiTest {
+        setContent { A11yHost(1f) { ImageViewer(listOf("https://www.kestel.bel.tr/upload/1.webp", "https://www.kestel.bel.tr/upload/2.webp"), 0, onClose = {}) } }
+        waitForIdle()
+        onRoot().performTouchInput { doubleClick(center) }
+        waitForIdle()
+        onNodeWithContentDescription("Uzaklaştır").assertExists()
+        onRoot().performTouchInput { doubleClick(center) }
+        waitForIdle()
+        onNodeWithContentDescription("Yakınlaştır").assertExists()
     }
 }

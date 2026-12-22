@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,7 +20,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
@@ -36,15 +40,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_documents
 import app.kestelim.resources.web_next_page
+import app.kestelim.resources.web_save
+import app.kestelim.resources.web_saved_empty
+import app.kestelim.resources.web_saved_on
+import app.kestelim.resources.web_saved_title
 import app.kestelim.resources.web_share
 import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.theme.Sizes
@@ -53,6 +64,8 @@ import app.kestelim.web.source.PageLink
 import app.kestelim.web.source.PagePerson
 import app.kestelim.web.source.PagePlace
 import app.kestelim.web.source.PageTable
+import app.kestelim.web.source.SavedPage
+import app.kestelim.web.source.SavedPages
 import app.kestelim.web.source.SitePage
 import app.kestelim.web.source.TextBlock
 import org.jetbrains.compose.resources.stringResource
@@ -78,7 +91,7 @@ internal fun LazyListScope.sitePageBody(page: SitePage, heading: String? = null,
     if (heading != null || page.blocks.isNotEmpty()) {
         padded("text") { TextCard(heading, dateText, page.blocks) }
     }
-    if (shareUrl != null) padded("share") { ShareButton(heading.orEmpty(), shareUrl) }
+    if (shareUrl != null) padded("share") { ArticleActions(SavedPage(heading.orEmpty(), dateText?.takeIf { it.isNotBlank() }, page), shareUrl) }
     if (page.people.isNotEmpty()) people(page.people)
     page.places.forEachIndexed { i, place -> padded("place$i") { PlaceCard(place) } }
 
@@ -157,20 +170,59 @@ private fun GalleryRow(images: List<String>, row: List<Int>) {
     }
 }
 
-/** Hands the page's title and official address to the phone's own share sheet. */
+/** Keep the page on this phone, or hand its title and official address to the phone's own share sheet. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ShareButton(title: String, url: String) {
+private fun ArticleActions(item: SavedPage, url: String) {
     val share = rememberSharer()
+    val saved = LocalSavedPages.current
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s), maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.3f) 1 else 2) {
+        if (saved != null) {
+            val items by saved.items.collectAsStateWithLifecycle()
+            val kept = items.any { it.url == item.url }
+            ActionButton(
+                if (kept) WebIcons.BookmarkOn else WebIcons.Bookmark,
+                stringResource(if (kept) Res.string.web_saved_on else Res.string.web_save),
+                { saved.toggle(item) }, Modifier.weight(1f).semantics { selected = kept },
+            )
+        }
+        ActionButton(WebIcons.Share, stringResource(Res.string.web_share), { share(item.title, url) }, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ActionButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier) {
     OutlinedButton(
-        onClick = { share(title, url) },
+        onClick = onClick,
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.5.dp, KestelWebColors.Main),
         colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = KestelWebColors.Main),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        modifier = modifier.heightIn(min = 52.dp),
     ) {
-        Icon(WebIcons.Share, null, modifier = Modifier.size(22.dp))
+        Icon(icon, null, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(Res.string.web_share), style = MaterialTheme.typography.labelLarge)
+        Text(label, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** "Kaydettiklerim": what the user kept, read from the phone. */
+@Composable
+fun SavedPagesScreen(saved: SavedPages, modifier: Modifier = Modifier) {
+    val items by saved.items.collectAsStateWithLifecycle()
+    val actions = LocalWebActions.current
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        item { PageHeader(stringResource(Res.string.web_saved_title)) }
+        if (items.isEmpty()) {
+            padded {
+                WebCard(onClick = null) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.l)) {
+                        IconBadge(WebIcons.Bookmark, size = 52.dp)
+                        Text(stringResource(Res.string.web_saved_empty), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        items(items, key = { it.url }) { AnnouncementCard(it.title, it.dateText, onClick = { actions.open(it.url, it.title, it.dateText) }, modifier = Modifier.pageSide(), icon = WebIcons.BookmarkOn) }
     }
 }
 
