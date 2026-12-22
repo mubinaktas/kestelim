@@ -44,6 +44,7 @@ class WebNavigationTest {
                 "/haberler/" in url -> WebFixtures.NEWS_DETAIL
                 url.endsWith("/duyurular") -> WebFixtures.ANN
                 "/duyurular/" in url -> WebFixtures.ANN_DETAIL
+                url.endsWith("/meclisuyeleri") -> WebFixtures.PEOPLE
                 url.endsWith("/imarplanlari") -> WebFixtures.PLANS
                 else -> WebFixtures.DIR
             }
@@ -99,6 +100,26 @@ class WebNavigationTest {
         onNodeWithText("Müdürlükler").tap()
         waitForIdle()
         onNodeWithText("Bilgi İşlem Müdürlüğü").assertExists()
+    }
+
+    @Test
+    fun aMenuPageOfTheSiteIsShownInsideTheApp() = app {
+        onNodeWithContentDescription("Menüyü aç").tap()
+        waitForIdle()
+        onNodeWithText("Meclis Üyeleri").tap()
+        waitForIdle()
+        onNodeWithText("[ÖRNEK] Üye 1").assertExists()
+        onNode(tab and hasText("Belediye")).assertIsSelected()
+    }
+
+    @Test
+    fun aPageTheAppCannotReadOffersTheMunicipalitysOwnPage() = app {
+        onNodeWithContentDescription("Menüyü aç").tap()
+        waitForIdle()
+        onNodeWithText("Yönetmelikler").tap()
+        waitForIdle()
+        onNodeWithText("Bu sayfa uygulama içinde gösterilemiyor.").assertExists()
+        onNodeWithText("Belediyenin sayfasında aç").assertExists()
     }
 
     @Test

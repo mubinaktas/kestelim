@@ -1,6 +1,7 @@
 package app.kestelim.ui.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
@@ -20,6 +21,7 @@ fun RemoteImage(
     description: String?,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
+    alignment: Alignment = Alignment.Center,
     diskCache: Boolean = true,
     onError: () -> Unit = {},
     onSuccess: () -> Unit = {},
@@ -34,6 +36,7 @@ fun RemoteImage(
         contentDescription = description,
         modifier = modifier,
         contentScale = contentScale,
+        alignment = alignment,
         onError = { onError() },
         onSuccess = { onSuccess() },
     )

@@ -172,6 +172,7 @@
 | K-189 | 2026-12-22 | Mobil web arayüzü yeniden tasarlandı: sitenin telefon görünümüne göre düzen, PT Sans yazı tipi, kenar boşlukları | ✅ |
 | K-190 | 2026-12-22 | Haber, duyuru ve imar planı ayrıntısı uygulama içinde okunur; haberlerde sayfalama; ödeme adresi siteden okunur | ✅ |
 | K-191 | 2026-12-22 | Uygulama içi tarayıcı köprüleri: Android Custom Tabs, iOS SFSafariViewController | 🟡 |
+| K-192 | 2026-12-22 | Menüdeki site sayfaları uygulama içinde: tek genel sayfa okuyucu | ✅ |
 
 ---
 
@@ -2075,3 +2076,13 @@ K-184'teki "ayrıntı sayfaları ayrıştırılmaz" kararını haber, duyuru ve 
 ### K-191 — Uygulama içi tarayıcı köprüleri 🟡
 - Android: Custom Tabs (`androidx.browser`). iOS: `SFSafariViewController`. Açılamazsa sistem tarayıcısı. İzin listesi (K-186) aynı; eklenenler: `canli.belediye.gov.tr`, `etkinlik` ve `kentrehberi.kestel.bel.tr`, belediyenin dört sosyal medya hesabı (yalnız tam adres).
 - **Kalan:** gerçek cihazda denenmedi (derleme ve testler geçiyor).
+
+### K-192 — Site sayfaları uygulama içinde ✅
+K-184 ve K-190'daki "ihale kategorileri, müdürlükler ve diğer menü sayfaları belediyenin sayfasında açılır" kararını değiştirir.
+- `SitePageParser`, sitenin tekrar eden parçalarını tanır: kişi kartları, yer kartları, bağlantı/belge listeleri, ihale kartları (durumuyla), tablolar, açılır bölümler, metin, görsel. `SitePageScreen` her parçayı her sayfada aynı biçimde çizer. K-190'daki `WebParsers.article` ve haber/duyuru ekranı da bunun içine alındı.
+- **Tahmin yok:** hiçbir parça tanınmazsa "Bu sayfa uygulama içinde gösterilemiyor" ve "Belediyenin sayfasında aç" çıkar. Tablo sütun adları yalnız bütün satırlar uyuyorsa yazılır; birleşik hücreli tabloda değerler adsız gösterilir (yanlış ad, yanlış bilgi olur).
+- **Belediyenin sayfasında açılmaya devam edenler:** formlar (iletişim, bilgi edinme, rezervasyon), nöbetçi eczane (üçüncü taraf çerçeve), nöbetçi zabıta ve organizasyon şeması (sayfa içeriği boş), videolar, yararlı linklerin alt sayfaları (dış siteler) ve bütün belgeler (PDF, Word). Liste: `Routes.SITE_ONLY`.
+- Yalnız `*.kestel.bel.tr` bağlantıları tıklanabilir; sayfadaki dış adresler metin olarak kalır.
+- Sayfalı listelerde "Sonraki sayfa" yalnız istenince okunur. Son açılan 24 sayfa cihazda kalır.
+- Kişi adları ve fotoğraflar açılışta siteden okunur; depoda yoktur. Test örnekleri uydurmadır.
+- **Kalan:** gerçek cihazda denenmedi.

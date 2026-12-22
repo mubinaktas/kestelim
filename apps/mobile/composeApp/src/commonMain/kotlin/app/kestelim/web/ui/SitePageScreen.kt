@@ -1,0 +1,238 @@
+package app.kestelim.web.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.kestelim.resources.Res
+import app.kestelim.resources.web_documents
+import app.kestelim.resources.web_next_page
+import app.kestelim.ui.components.RemoteImage
+import app.kestelim.ui.theme.Spacing
+import app.kestelim.web.source.PageLink
+import app.kestelim.web.source.PagePerson
+import app.kestelim.web.source.PagePlace
+import app.kestelim.web.source.PageTable
+import app.kestelim.web.source.SitePage
+import app.kestelim.web.source.TextBlock
+import org.jetbrains.compose.resources.stringResource
+
+/*
+ * Any content page of the site, drawn from its building blocks (K-192): the same parts look the same everywhere,
+ * so a council page, a regulation and a news item all belong together.
+ */
+
+/**
+ * [title] is shown over the page while it loads. [article] pages (news, announcements, tenders) keep that short
+ * title and show their own long one, with [dateText], above the text.
+ */
+@Composable
+fun SitePageScreen(viewModel: WebContentViewModel<SitePage>, url: String, title: String, modifier: Modifier = Modifier, article: Boolean = false, dateText: String? = null) {
+    WebContent(viewModel, url, { it.fetchedAtMs }, modifier, title = title) { page ->
+        sitePageBody(page, heading = page.title.takeIf { article }, dateText = dateText)
+    }
+}
+
+internal fun LazyListScope.sitePageBody(page: SitePage, heading: String? = null, dateText: String? = null) {
+    page.images.firstOrNull()?.let { padded("image") { PageImage(it) } }
+    if (heading != null || page.blocks.isNotEmpty()) {
+        padded("text") { TextCard(heading, dateText, page.blocks) }
+    }
+    if (page.people.isNotEmpty()) people(page.people)
+    page.places.forEachIndexed { i, place -> padded("place$i") { PlaceCard(place) } }
+
+    val (documents, others) = page.links.partition { it.isDocument }
+    val (cards, rows) = others.partition { it.note != null }
+    if (rows.isNotEmpty()) padded("links") { LinkRows(rows, WebIcons.SubArrow) }
+    cards.forEachIndexed { i, link ->
+        padded("card$i") {
+            val actions = LocalWebActions.current
+            AnnouncementCard(link.title, link.note, onClick = { actions.open(link.url, link.title, null) }, icon = WebIcons.Tender)
+        }
+    }
+    page.tables.forEachIndexed { t, table ->
+        table.rows.forEachIndexed { r, row -> padded("table$t-$r") { WebCard(onClick = null) { SelectionContainer { TableRow(table.headers, row) } } } }
+    }
+    page.folds.forEachIndexed { i, fold ->
+        padded("fold$i") {
+            FoldCard(fold.title) {
+                Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    fold.blocks.forEach { BlockText(it) }
+                    fold.tables.forEach { TableRows(it) }
+                }
+            }
+        }
+    }
+    if (documents.isNotEmpty()) {
+        padded("documents") {
+            // A page that is only a list of documents needs no "Documents" title under its own.
+            if (page.blocks.isNotEmpty() || heading != null) SectionTitle(stringResource(Res.string.web_documents), Modifier.padding(bottom = Spacing.s))
+            LinkRows(documents, WebIcons.Document)
+        }
+    }
+    page.nextUrl?.let { next ->
+        padded("next") {
+            val actions = LocalWebActions.current
+            NavyButton(stringResource(Res.string.web_next_page), onClick = { actions.open(next, page.title, null) }, icon = WebIcons.Chevron)
+        }
+    }
+    page.images.drop(1).forEachIndexed { i, url -> padded("image${i + 1}") { PageImage(url) } }
+}
+
+/** Pictures here are often posters or charts with text: shown whole, never cropped. */
+@Composable
+private fun PageImage(url: String) {
+    var failed by remember(url) { mutableStateOf(false) }
+    if (!failed) {
+        RemoteImage(
+            url,
+            description = null,
+            contentScale = ContentScale.FillWidth,
+            onError = { failed = true },
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)),
+        )
+    }
+}
+
+@Composable
+private fun TextCard(heading: String?, dateText: String?, blocks: List<TextBlock>) {
+    WebCard(onClick = null) {
+        SelectionContainer {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                if (!dateText.isNullOrBlank()) Chip(dateText, icon = WebIcons.Calendar)
+                if (heading != null) {
+                    Text(heading, style = MaterialTheme.typography.headlineSmall, color = KestelWebColors.Main, modifier = Modifier.semantics { heading() })
+                }
+                blocks.forEach { BlockText(it) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BlockText(block: TextBlock) = Text(
+    block.text,
+    style = if (block.heading) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+    color = if (block.heading) KestelWebColors.Main else KestelWebColors.Text,
+    modifier = if (block.heading) Modifier.semantics { heading() } else Modifier,
+)
+
+/** Two cards side by side, as on the site; one per row when large text would break the names. */
+private fun LazyListScope.people(people: List<PagePerson>) {
+    if (people.size == 1) {
+        padded("person") { PersonCard(people.single()) }
+        return
+    }
+    people.chunked(2).forEachIndexed { i, pair ->
+        padded("people$i") {
+            if (LocalDensity.current.fontScale > 1.3f) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) { pair.forEach { PersonCard(it) } }
+            } else {
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    pair.forEach { PersonCard(it, Modifier.weight(1f).fillMaxHeight()) }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PersonCard(person: PagePerson, modifier: Modifier = Modifier) {
+    var failed by remember(person.photoUrl) { mutableStateOf(false) }
+    WebCard(onClick = null, modifier = modifier, padding = PaddingValues(Spacing.m)) {
+        Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Box(Modifier.size(132.dp).clip(RoundedCornerShape(12.dp)).background(KestelWebColors.Tint), contentAlignment = Alignment.Center) {
+                Icon(WebIcons.Person, null, tint = Color(0xFF8AA3BD), modifier = Modifier.size(64.dp))
+                if (person.photoUrl != null && !failed) {
+                    RemoteImage(
+                        person.photoUrl,
+                        description = null,
+                        contentScale = ContentScale.Crop,
+                        // Portraits: keep the head when the picture is taller than the frame.
+                        alignment = Alignment.TopCenter,
+                        onError = { failed = true },
+                        modifier = Modifier.matchParentSize().background(Color.White),
+                    )
+                }
+            }
+            Spacer(Modifier.height(Spacing.xs))
+            Text(person.name, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Main, textAlign = TextAlign.Center)
+            person.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560), textAlign = TextAlign.Center) }
+        }
+    }
+}
+
+@Composable
+private fun PlaceCard(place: PagePlace) {
+    val actions = LocalWebActions.current
+    WebCard(onClick = { actions.open(place.url, place.title, null) }, padding = PaddingValues(10.dp)) {
+        NewsPhoto(place.imageUrl, Modifier.fillMaxWidth().aspectRatio(1.8f).clip(RoundedCornerShape(12.dp)))
+        Row(Modifier.padding(start = 6.dp, end = 6.dp, top = Spacing.m, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(place.title, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, modifier = Modifier.weight(1f))
+            Icon(WebIcons.Chevron, null, tint = KestelWebColors.Main)
+        }
+    }
+}
+
+@Composable
+private fun LinkRows(links: List<PageLink>, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    val actions = LocalWebActions.current
+    RowGroup(links) { link ->
+        MenuRow(link.title, icon, external = Routes.forUrl(link.url, link.title) == null, onClick = { actions.open(link.url, link.title, null) })
+    }
+}
+
+@Composable
+private fun TableRows(table: PageTable) {
+    table.rows.forEachIndexed { i, row ->
+        if (i > 0) HorizontalDivider(color = Color(0xFFE6EBF0))
+        TableRow(table.headers, row)
+    }
+}
+
+/** A wide table does not fit a phone: every row becomes "column: value" lines. */
+@Composable
+private fun TableRow(headers: List<String>, row: List<String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        row.forEachIndexed { i, value ->
+            if (value.isBlank()) return@forEachIndexed
+            Column {
+                headers.getOrNull(i)?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = Color(0xFF56616C)) }
+                Text(value, style = MaterialTheme.typography.bodyLarge, color = KestelWebColors.Text)
+            }
+        }
+    }
+}

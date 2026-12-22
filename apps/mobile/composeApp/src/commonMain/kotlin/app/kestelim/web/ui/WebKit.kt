@@ -106,8 +106,11 @@ private val TileShape = RoundedCornerShape(10.dp)
 /** What inner pages can ask of the shell. Defaults do nothing, so a screen can be drawn alone in tests. */
 class WebActions(
     val back: () -> Unit = {},
-    /** Opens a news item, announcement or plan inside the app. [dateText] is the date shown in the list. */
-    val article: (url: String, dateText: String?) -> Unit = { _, _ -> },
+    /**
+     * Opens an address: inside the app when it is a page of the site the app can read, otherwise in the browser
+     * sheet. [title] and [dateText] are what the list showed; the site's detail pages do not repeat the date.
+     */
+    val open: (url: String, title: String, dateText: String?) -> Unit = { _, _, _ -> },
 )
 
 val LocalWebActions = staticCompositionLocalOf { WebActions() }

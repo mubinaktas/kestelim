@@ -21,6 +21,12 @@ Bu PNG'ler Android emülatörü olmadan, Compose'un JVM'de Skia ile çizdiği 10
 | 14-haber-ayrinti.png | Haber ayrıntısı | https://www.kestel.bel.tr/haberler/… |
 | 15-duyuru-ayrinti.png | Duyuru ayrıntısı | https://www.kestel.bel.tr/duyurular/… |
 | 16-imar-planlari.png | İmar planları | https://www.kestel.bel.tr/imarplanlari |
+| 18-meclis-uyeleri.png | Meclis Üyeleri | https://www.kestel.bel.tr/meclisuyeleri |
+| 19-meclis-kararlari.png | Meclis Kararları | https://www.kestel.bel.tr/mecliskararlari |
+| 20-kestel-rehberi.png | Kestel Rehberi | https://www.kestel.bel.tr/tarihi-merkezler/… |
+| 21-gezilecek-yer.png | Gezilecek yer | https://www.kestel.bel.tr/tarihi-merkez/… |
+| 22-stratejik-planlar.png | Stratejik Planlar | https://www.kestel.bel.tr/sayfa/stratejik-planlar |
+| 23-ihaleler.png | İhaleler | https://www.kestel.bel.tr/ihale-kategorileri |
 | 17-yan-menu.png | Yan menü | https://www.kestel.bel.tr/ (ana menü) |
 
-Nöbetçi eczaneler, nöbetçi zabıta ve müdürlük/ihale ayrıntıları uygulama içi tarayıcıda belediyenin kendi sayfasını açar (K-181), bu yüzden görüntüsü yoktur.
+Nöbetçi eczaneler, nöbetçi zabıta ve belediyenin formları uygulama içi tarayıcıda belediyenin kendi sayfasını açar (K-181), bu yüzden görüntüsü yoktur.

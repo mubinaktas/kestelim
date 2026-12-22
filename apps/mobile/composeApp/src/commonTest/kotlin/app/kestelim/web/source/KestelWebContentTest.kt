@@ -96,30 +96,30 @@ class KestelWebContentTest {
     }
 
     @Test
-    fun openedArticleIsReadableOffline() = runTest {
+    fun openedPageIsReadableOffline() = runTest {
         val url = "https://www.kestel.bel.tr/haberler/ornek"
         val fetcher = FakeFetcher { WebFixtures.NEWS_DETAIL }
         val content = KestelWebContent(fetcher, cache, clock)
-        assertNull(content.article(url).error)
+        assertNull(content.page(url).error)
         clock.advance(5.minutes)
-        content.article(url)
+        content.page(url)
         assertEquals(1, fetcher.calls, "a fresh copy is not fetched again")
         clock.advance(1.minutes * 30)
         fetcher.page = { throw IOException("offline") }
-        val saved = content.article(url)
+        val saved = content.page(url)
         assertTrue(saved.isFromCache)
         assertEquals("Örnek haber: Park yenileme çalışması tamamlandı", saved.value!!.title)
-        assertNull(content.article("$url-2").value, "another article is not mixed up with it")
+        assertNull(content.page("$url-2").value, "another article is not mixed up with it")
     }
 
     @Test
-    fun onlyTheLastOpenedArticlesAreKept() = runTest {
+    fun onlyTheLastOpenedPagesAreKept() = runTest {
         val fetcher = FakeFetcher { WebFixtures.NEWS_DETAIL }
         val content = KestelWebContent(fetcher, cache, clock)
-        repeat(13) { content.article("https://www.kestel.bel.tr/haberler/$it") }
+        repeat(25) { content.page("https://www.kestel.bel.tr/haberler/$it") }
         fetcher.page = { throw IOException("offline") }
-        assertNull(content.article("https://www.kestel.bel.tr/haberler/0").value)
-        assertNotNull(content.article("https://www.kestel.bel.tr/haberler/12").value)
+        assertNull(content.page("https://www.kestel.bel.tr/haberler/0").value)
+        assertNotNull(content.page("https://www.kestel.bel.tr/haberler/24").value)
     }
 
     @Test

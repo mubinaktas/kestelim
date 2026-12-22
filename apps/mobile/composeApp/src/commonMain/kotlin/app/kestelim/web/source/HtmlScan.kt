@@ -47,7 +47,8 @@ internal object HtmlScan {
     fun first(html: String, tag: String, cls: String? = null): HtmlElement? = elements(html, tag, cls).firstOrNull()
 
     fun attr(openTag: String, name: String): String? =
-        Regex("\\s$name\\s*=\\s*(\"([^\"]*)\"|'([^']*)')", RegexOption.IGNORE_CASE).find(openTag)
+        // The site sometimes forgets the space between two attributes: style="…"href="…".
+        Regex("[\\s\"']$name\\s*=\\s*(\"([^\"]*)\"|'([^']*)')", RegexOption.IGNORE_CASE).find(openTag)
             ?.let { (it.groups[2]?.value ?: it.groups[3]?.value)?.let(::decode) }
 
     private fun hasClass(openTag: String, cls: String): Boolean =
@@ -93,7 +94,10 @@ internal object HtmlScan {
         val named = mapOf(
             "&nbsp;" to " ", "&quot;" to "\"", "&apos;" to "'", "&lt;" to "<", "&gt;" to ">",
             "&rsquo;" to "’", "&lsquo;" to "‘", "&rdquo;" to "”", "&ldquo;" to "“", "&ndash;" to "–", "&mdash;" to "—",
-            "&hellip;" to "…",
+            "&hellip;" to "…", "&bull;" to "•", "&middot;" to "·", "&deg;" to "°", "&sup2;" to "²", "&shy;" to "",
+            "&laquo;" to "«", "&raquo;" to "»", "&euro;" to "€", "&copy;" to "©", "&reg;" to "®", "&times;" to "×",
+            "&ccedil;" to "ç", "&Ccedil;" to "Ç", "&ouml;" to "ö", "&Ouml;" to "Ö", "&uuml;" to "ü", "&Uuml;" to "Ü",
+            "&acirc;" to "â", "&Acirc;" to "Â", "&icirc;" to "î", "&Icirc;" to "Î", "&ucirc;" to "û", "&Ucirc;" to "Û",
         )
         for ((k, v) in named) out = out.replace(k, v)
         return out.replace("&amp;", "&")

@@ -54,7 +54,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.core.ExternalLinks
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_collapsed
-import app.kestelim.resources.web_documents
 import app.kestelim.resources.web_empty
 import app.kestelim.resources.web_expanded
 import app.kestelim.resources.web_faq_hint
@@ -62,6 +61,7 @@ import app.kestelim.resources.web_filter_mukhtars
 import app.kestelim.resources.web_filter_phones
 import app.kestelim.resources.web_load_more
 import app.kestelim.resources.web_mukhtar_hood
+import app.kestelim.resources.web_next_page
 import app.kestelim.resources.web_search_none
 import app.kestelim.resources.web_show_on_map
 import app.kestelim.resources.web_tab_announcements
@@ -71,17 +71,19 @@ import app.kestelim.resources.web_tab_tenders
 import app.kestelim.ui.components.EmptyState
 import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.theme.Spacing
-import app.kestelim.web.source.Article
 import app.kestelim.web.source.FaqItem
 import app.kestelim.web.source.LinkItem
 import app.kestelim.web.source.MukhtarItem
 import app.kestelim.web.source.NewsItem
 import app.kestelim.web.source.PhoneEntry
+import app.kestelim.web.source.SitePage
 import app.kestelim.web.source.TableContent
 import org.jetbrains.compose.resources.stringResource
 
 object WebSources {
     const val SITE = "https://www.kestel.bel.tr"
+
+    const val TENDERS = "$SITE/ihale-kategorileri"
 
     /** The news list has at least this many pages (docs/KESTEL-WEB-ANALIZ.md §2). */
     const val NEWS_PAGES = 16
@@ -97,7 +99,7 @@ enum class NewsTab { NEWS, ANNOUNCEMENTS, TENDERS, PLANS }
 fun NewsAndAnnouncementsScreen(
     news: WebContentViewModel<List<NewsItem>>,
     announcements: WebContentViewModel<List<LinkItem>>,
-    tenders: WebContentViewModel<List<LinkItem>>,
+    tenders: WebContentViewModel<SitePage>,
     plans: WebContentViewModel<List<LinkItem>>,
     modifier: Modifier = Modifier,
     initial: NewsTab = NewsTab.NEWS,
@@ -138,8 +140,8 @@ fun NewsAndAnnouncementsScreen(
         when (NewsTab.entries[tab]) {
             NewsTab.NEWS -> NewsList(news, more = moreNews)
             NewsTab.ANNOUNCEMENTS -> LinkList(announcements, "${WebSources.SITE}/duyurular", style = LinkStyle.ANNOUNCEMENT)
-            NewsTab.TENDERS -> LinkList(tenders, "${WebSources.SITE}/ihale-kategorileri")
-            NewsTab.PLANS -> LinkList(plans, "${WebSources.SITE}/imarplanlari", style = LinkStyle.PLAN)
+            NewsTab.TENDERS -> WebContent(tenders, WebSources.TENDERS, { it.fetchedAtMs }) { sitePageBody(it) }
+            NewsTab.PLANS -> LinkList(plans, "${WebSources.SITE}/imarplanlari", style = LinkStyle.PLAN, nextUrl = "${WebSources.SITE}/imarplanlari?page=2")
         }
     }
 }
@@ -162,7 +164,7 @@ fun NewsList(
         items(shown, key = { it.url }) { n ->
             NewsCard(
                 n.title, n.summary, n.dateText, n.imageUrl,
-                onClick = { actions.article(n.url, n.dateText) },
+                onClick = { actions.open(n.url, n.title, n.dateText) },
                 modifier = Modifier.padding(horizontal = Spacing.l),
             )
         }
@@ -174,7 +176,7 @@ fun NewsList(
 
 enum class LinkStyle { ROW, ANNOUNCEMENT, PLAN }
 
-/** Announcements and zoning plans open inside the app; tender categories and directorates open the site's page. */
+/** Announcements, zoning plans and directorates; each entry opens its own page inside the app. */
 @Composable
 fun LinkList(
     viewModel: WebContentViewModel<List<LinkItem>>,
@@ -182,74 +184,33 @@ fun LinkList(
     modifier: Modifier = Modifier,
     title: String? = null,
     style: LinkStyle = LinkStyle.ROW,
+    /** The list's second page, for a list the site splits into pages. */
+    nextUrl: String? = null,
 ) {
-    val open = LocalInAppBrowser.current
     val actions = LocalWebActions.current
     WebContent(viewModel, sourceUrl, { it.firstOrNull()?.fetchedAtMs }, modifier, title = title) { items ->
         if (items.isEmpty()) item { EmptyState(stringResource(Res.string.web_empty)) }
         items(items, key = { it.url }) { l ->
             val side = Modifier.padding(horizontal = Spacing.l)
             if (style == LinkStyle.ROW) {
-                WebCard(onClick = { open.open(l.url) }, modifier = side, padding = PaddingValues(horizontal = Spacing.l, vertical = 18.dp)) {
+                WebCard(onClick = { actions.open(l.url, l.title, null) }, modifier = side, padding = PaddingValues(horizontal = Spacing.l, vertical = 18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                         Icon(WebIcons.SubArrow, null, tint = KestelWebColors.Main, modifier = Modifier.size(22.dp))
                         Text(l.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        Icon(WebIcons.OpenInNew, null, tint = Color(0xFF8796A6), modifier = Modifier.size(18.dp))
+                        Icon(WebIcons.Chevron, null, tint = Color(0xFF8796A6))
                     }
                 }
             } else {
                 AnnouncementCard(
                     l.title, l.dateText,
-                    onClick = { actions.article(l.url, l.dateText) },
+                    onClick = { actions.open(l.url, l.title, l.dateText) },
                     modifier = side,
                     icon = if (style == LinkStyle.PLAN) WebIcons.Map else WebIcons.Campaign,
                 )
             }
         }
-    }
-}
-
-// ---------- Haber / duyuru ayrıntısı ----------
-
-/** A news item or announcement read inside the app, with the site's own text (K-190). */
-@Composable
-fun ArticleScreen(viewModel: WebContentViewModel<Article>, url: String, pageTitle: String, dateText: String?, modifier: Modifier = Modifier) {
-    val browser = LocalInAppBrowser.current
-    WebContent(viewModel, url, { it.fetchedAtMs }, modifier, title = pageTitle) { a ->
-        if (a.imageUrl != null) {
-            padded("image") {
-                // Announcement pictures are often posters with text: shown whole, never cropped.
-                RemoteImage(
-                    a.imageUrl,
-                    description = null,
-                    contentScale = ContentScale.FillWidth,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)),
-                )
-            }
-        }
-        padded("text") {
-            WebCard(onClick = null) {
-                SelectionContainer {
-                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                        if (!dateText.isNullOrBlank()) Chip(dateText, icon = WebIcons.Calendar)
-                        Text(a.title, style = MaterialTheme.typography.headlineSmall, color = KestelWebColors.Main, modifier = Modifier.semantics { heading() })
-                        a.blocks.forEach { b ->
-                            Text(
-                                b.text,
-                                style = if (b.heading) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                                color = if (b.heading) KestelWebColors.Main else KestelWebColors.Text,
-                                modifier = if (b.heading) Modifier.semantics { heading() } else Modifier,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        if (a.documents.isNotEmpty()) {
-            padded("documents") {
-                SectionTitle(stringResource(Res.string.web_documents), Modifier.padding(bottom = Spacing.s))
-                RowGroup(a.documents) { d -> MenuRow(d.title, WebIcons.Document, external = true, onClick = { browser.open(d.url) }) }
-            }
+        if (nextUrl != null && items.isNotEmpty()) {
+            padded("next") { NavyButton(stringResource(Res.string.web_next_page), onClick = { actions.open(nextUrl, "", null) }, icon = WebIcons.Chevron) }
         }
     }
 }
@@ -327,29 +288,37 @@ fun FaqScreen(viewModel: WebContentViewModel<List<FaqItem>>, title: String, modi
     WebContent(viewModel, "${WebSources.SITE}/sss", { it.firstOrNull()?.fetchedAtMs }, modifier, title = title) { items ->
         padded("hint") { Text(stringResource(Res.string.web_faq_hint), style = MaterialTheme.typography.bodyMedium, color = KestelWebColors.Teal) }
         items(items, key = { it.question }) { f ->
-            var open by rememberSaveable(f.question) { mutableStateOf(false) }
-            val turn by animateFloatAsState(if (open) 180f else 0f)
-            val state = stringResource(if (open) Res.string.web_expanded else Res.string.web_collapsed)
-            WebCard(onClick = null, modifier = Modifier.padding(horizontal = Spacing.l), padding = PaddingValues(0.dp)) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable(role = Role.Button) { open = !open }
-                        .semantics { stateDescription = state }
-                        .heightIn(min = 60.dp)
-                        .padding(horizontal = Spacing.l, vertical = Spacing.m),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-                ) {
-                    Text(f.question, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Main, modifier = Modifier.weight(1f))
-                    Icon(WebIcons.ExpandMore, null, tint = KestelWebColors.Main, modifier = Modifier.rotate(turn))
-                }
-                AnimatedVisibility(open) {
-                    Column {
-                        HorizontalDivider(color = Color(0xFFE6EBF0))
-                        SelectionContainer { Text(f.answer, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(Spacing.l)) }
-                    }
-                }
+            FoldCard(f.question, Modifier.padding(horizontal = Spacing.l)) {
+                SelectionContainer { Text(f.answer, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(Spacing.l)) }
+            }
+        }
+    }
+}
+
+/** A card that opens and closes, like the site's accordions. [content] is only built while open. */
+@Composable
+internal fun FoldCard(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    var open by rememberSaveable(title) { mutableStateOf(false) }
+    val turn by animateFloatAsState(if (open) 180f else 0f)
+    val state = stringResource(if (open) Res.string.web_expanded else Res.string.web_collapsed)
+    WebCard(onClick = null, modifier = modifier, padding = PaddingValues(0.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button) { open = !open }
+                .semantics { stateDescription = state }
+                .heightIn(min = 60.dp)
+                .padding(horizontal = Spacing.l, vertical = Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Main, modifier = Modifier.weight(1f))
+            Icon(WebIcons.ExpandMore, null, tint = KestelWebColors.Main, modifier = Modifier.rotate(turn))
+        }
+        AnimatedVisibility(open) {
+            Column {
+                HorizontalDivider(color = Color(0xFFE6EBF0))
+                content()
             }
         }
     }

@@ -95,6 +95,7 @@ import app.kestelim.web.source.KestelWebContent
 import app.kestelim.web.source.KestelWebFetcher
 import app.kestelim.web.source.LinkItem
 import app.kestelim.web.source.NewsItem
+import app.kestelim.web.source.PageLink
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -118,22 +119,55 @@ internal object Routes {
     const val MUKHTARS = "w/mukhtars"
     const val SEARCH = "w/search"
     const val NEWS = "w/news?tab={tab}"
-    const val ARTICLE = "w/article?url={url}&date={date}"
+    const val PAGE = "w/page?url={url}&title={title}&date={date}"
 
     fun news(tab: NewsTab) = "w/news?tab=${tab.ordinal}"
 
-    fun article(url: String, date: String?) =
-        "w/article?url=${ExternalLinks.percentEncode(url)}&date=${ExternalLinks.percentEncode(date.orEmpty())}"
+    /** Pages that are a form, an embedded service or a video list on the site: only its own page can show them. */
+    private val SITE_ONLY = listOf(
+        "/iletisim", "/bilgiedinme", "/rezervasyon", "/sayfa/nobetci-eczaneler", "/sayfa/nobetci-zabita-listesi",
+        "/organizasyonsemasi", "/videolar", "/yararli-linkler/",
+    )
+
+    /** The app screen that shows [url], or null when only the browser can. */
+    fun forUrl(url: String, title: String = "", date: String? = null): String? {
+        if (!KestelWebFetcher.isAllowed(url) || PageLink(title, url).isDocument) return null
+        // "?page=2" of a list is a page of its own; only the first page has a screen made for it.
+        val path = url.removePrefix(WebSources.SITE).trimEnd('/')
+        return when {
+            path.isEmpty() || SITE_ONLY.any { path.startsWith(it) } || path.startsWith("/upload/") -> null
+            path == "/haberler" -> news(NewsTab.NEWS)
+            path == "/duyurular" -> news(NewsTab.ANNOUNCEMENTS)
+            path == "/ihale-kategorileri" -> news(NewsTab.TENDERS)
+            path == "/imarplanlari" -> news(NewsTab.PLANS)
+            path == "/mudurlukler" -> DIRECTORATES
+            path == "/muhtarliklar" -> MUKHTARS
+            path == "/sss" -> FAQ
+            path == "/istekveoneri" -> REQUEST
+            path == "/sayfa/telefon-rehberi" -> PHONES
+            path == "/sayfa/afad" -> AFAD
+            else -> "w/page?url=${enc(url)}&title=${enc(title)}&date=${enc(date.orEmpty())}"
+        }
+    }
+
+    private fun enc(text: String) = ExternalLinks.percentEncode(text)
 
     /** The bottom tab a screen belongs to, so the user always sees where they are. */
-    fun tabOf(route: String?): WebTab? = when (route) {
+    fun tabOf(route: String?, url: String = ""): WebTab? = when (route) {
         WebTab.HOME.route -> WebTab.HOME
-        NEWS, ARTICLE -> WebTab.NEWS
+        NEWS -> WebTab.NEWS
+        PAGE -> pageTab(url)
         WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
     }
+}
+
+private fun pageTab(url: String): WebTab = when {
+    listOf("/haberler/", "/duyurular/", "/ihale", "/imarplani/").any { it in url } -> WebTab.NEWS
+    listOf("/faaliyet", "/yararli", "basvuru", "islemleri", "asker").any { it in url } -> WebTab.SERVICES
+    else -> WebTab.MUNICIPALITY
 }
 
 /** The official telephone and address, as published in the site's footer (docs/KESTEL-WEB-ANALIZ.md §1). */
@@ -195,10 +229,11 @@ private fun WebNav(
         popUpTo(WebTab.HOME.route)
         launchSingleTop = true
     }
+    fun go(to: String) = if (to.startsWith(WebTab.NEWS.route)) openTab(WebTab.NEWS, to) else nav.navigate(to) { launchSingleTop = true }
     val open: (Target) -> Unit = { target ->
         when (target) {
-            is Target.Screen -> if (target.route.startsWith(WebTab.NEWS.route)) openTab(WebTab.NEWS, target.route) else nav.navigate(target.route) { launchSingleTop = true }
-            is Target.Page -> browser.open(target.url)
+            is Target.Screen -> go(target.route)
+            is Target.Page -> Routes.forUrl(target.url, target.title)?.let(::go) ?: browser.open(target.url)
             Target.Payment -> if (!paying) {
                 paying = true
                 scope.launch {
@@ -213,8 +248,7 @@ private fun WebNav(
     val actions = remember(nav, browser) {
         WebActions(
             back = { nav.popBackStack() },
-            // Only pages of the site itself can be read inside the app; anything else opens in the browser sheet.
-            article = { url, date -> if (KestelWebFetcher.isAllowed(url)) nav.navigate(Routes.article(url, date)) else browser.open(url) },
+            open = { url, title, date -> Routes.forUrl(url, title, date)?.let(::go) ?: browser.open(url) },
         )
     }
 
@@ -230,7 +264,7 @@ private fun WebNav(
             },
         ) {
             WebFrame(
-                selected = Routes.tabOf(route),
+                selected = Routes.tabOf(route, entry?.arguments?.let { a -> a.read { getStringOrNull("url") } }.orEmpty()),
                 onMenu = { scope.launch { drawer.open() } },
                 onSearch = { nav.navigate(Routes.SEARCH) { launchSingleTop = true } },
                 onTab = { openTab(it) },
@@ -246,7 +280,7 @@ private fun WebNav(
                 ) {
                     composable(WebTab.HOME.route) { HomeContent(news, announcements, open, paying) }
                     composable(Routes.NEWS, arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 })) { e ->
-                        val tenders = viewModel(key = "ten") { WebContentViewModel(clock) { content.tenderCategories() } }
+                        val tenders = viewModel(key = "ten") { WebContentViewModel(clock) { content.page(WebSources.TENDERS) } }
                         val plans = viewModel(key = "plans") { WebContentViewModel(clock) { content.zoningPlans() } }
                         val tab = e.arguments?.let { a -> a.read { getInt("tab") } } ?: 0
                         NewsAndAnnouncementsScreen(
@@ -256,17 +290,14 @@ private fun WebNav(
                         )
                     }
                     composable(
-                        Routes.ARTICLE,
-                        arguments = listOf(
-                            navArgument("url") { type = NavType.StringType; defaultValue = "" },
-                            navArgument("date") { type = NavType.StringType; defaultValue = "" },
-                        ),
+                        Routes.PAGE,
+                        arguments = listOf("url", "title", "date").map { navArgument(it) { type = NavType.StringType; defaultValue = "" } },
                     ) { e ->
-                        val args = e.arguments
-                        val url = args?.let { a -> a.read { getStringOrNull("url") } }.orEmpty()
-                        val date = args?.let { a -> a.read { getStringOrNull("date") } }.orEmpty()
-                        val article = viewModel(key = url) { WebContentViewModel(clock) { content.article(url) } }
-                        ArticleScreen(article, url, stringResource(articleTitle(url)), date)
+                        fun arg(name: String) = e.arguments?.let { a -> a.read { getStringOrNull(name) } }.orEmpty()
+                        val url = arg("url")
+                        val page = viewModel(key = url) { WebContentViewModel(clock) { content.page(url) } }
+                        val kind = articleTitle(url)
+                        SitePageScreen(page, url, kind?.let { stringResource(it) } ?: arg("title").ifBlank { stringResource(Res.string.web_tab_plans) }, article = kind != null, dateText = arg("date"))
                     }
                     composable(WebTab.SERVICES.route) { MenuPage(Res.string.web_nav_services, SERVICE_GROUPS, open) }
                     composable(WebTab.MUNICIPALITY.route) { MenuPage(Res.string.web_municipality_title, MUNICIPALITY_GROUPS, open) }
@@ -299,10 +330,13 @@ private fun WebNav(
     }
 }
 
-private fun articleTitle(url: String): StringResource = when {
+/** The short page title of a news item, announcement, tender or plan; null for every other page. */
+private fun articleTitle(url: String): StringResource? = when {
     "/duyurular/" in url -> Res.string.web_announcement
     "/imarplani/" in url -> Res.string.web_tab_plans
-    else -> Res.string.web_article
+    "/ihale/" in url -> Res.string.web_tender
+    "/haberler/" in url -> Res.string.web_article
+    else -> null
 }
 
 /** Header and bottom tabs around every screen. [body] gets the modifier that keeps it between the two. */
@@ -356,13 +390,19 @@ fun WebBottomBar(selected: WebTab?, onSelect: (WebTab) -> Unit) {
 /** What a menu row does: show an in-app screen, open a page of the official site / a municipal service, or pay online. */
 internal sealed interface Target {
     data class Screen(val route: String) : Target
-    data class Page(val url: String) : Target
+    data class Page(val url: String, val title: String = "") : Target
 
     /** The online payment page; its address is read from the site when needed. */
     data object Payment : Target
 }
 
-private data class MenuItem(val title: StringResource, val icon: ImageVector, val target: Target)
+private data class MenuItem(val title: StringResource, val icon: ImageVector, val target: Target) {
+    /** The target with the menu's words, which head the page while it loads. */
+    @Composable
+    fun titled(): Target = if (target is Target.Page) target.copy(title = stringResource(title)) else target
+
+    val external: Boolean get() = target == Target.Payment || (target is Target.Page && Routes.forUrl(target.url) == null)
+}
 
 // Menu groups, in the order and with the names of the site's own footer menu (docs/KESTEL-WEB-ANALIZ.md §1).
 private fun newsTab(tab: NewsTab) = Target.Screen(Routes.news(tab))
@@ -487,7 +527,10 @@ internal fun WebDrawer(onOpen: (Target) -> Unit) {
                 ExpandRow(stringResource(title), isOpen) { expanded = if (isOpen) -1 else i }
                 AnimatedVisibility(isOpen) {
                     Column(Modifier.background(KestelWebColors.Page).padding(vertical = Spacing.xs)) {
-                        items.forEach { item -> DrawerLine(stringResource(item.title), item.icon) { onOpen(item.target) } }
+                        items.forEach { item ->
+                            val target = item.titled()
+                            DrawerLine(stringResource(item.title), item.icon) { onOpen(target) }
+                        }
                     }
                 }
                 HorizontalDivider(color = Color(0xFFE6EBF0))
@@ -535,7 +578,10 @@ private fun MenuPage(title: StringResource, groups: List<Pair<StringResource, Li
 
 @Composable
 private fun MenuGroup(items: List<MenuItem>, open: (Target) -> Unit) =
-    RowGroup(items) { item -> MenuRow(stringResource(item.title), item.icon, external = item.target !is Target.Screen, onClick = { open(item.target) }) }
+    RowGroup(items) { item ->
+        val target = item.titled()
+        MenuRow(stringResource(item.title), item.icon, external = item.external, onClick = { open(target) })
+    }
 
 /** Turns menu targets into the plain callbacks that tests and previews pass in. */
 private fun opener(go: (String) -> Unit, browser: InAppBrowser): (Target) -> Unit = { t ->
@@ -578,12 +624,13 @@ private fun HomeContent(
     LazyColumn(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item(key = "hero") {
             if (latest.isEmpty()) KestelScene(Modifier.fillMaxWidth().height(220.dp))
-            else HeroPager(latest.take(HERO), onOpen = { actions.article(it.url, it.dateText) })
+            else HeroPager(latest.take(HERO), onOpen = { actions.open(it.url, it.title, it.dateText) })
         }
         item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = Spacing.xs), stringResource(Res.string.web_home_quick_sub)) }
         item {
             TileGrid(QUICK) { q, m ->
-                QuickTile(stringResource(q.title), q.icon, onClick = { open(q.target) }, modifier = m, busy = paying && q.target == Target.Payment)
+                val target = q.titled()
+                QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment)
             }
         }
         item {
@@ -607,7 +654,7 @@ private fun HomeContent(
         padded {
             val list = annState.content?.take(4).orEmpty()
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                if (list.isNotEmpty()) RowGroup(list) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.article(a.url, a.dateText) }) }
+                if (list.isNotEmpty()) RowGroup(list) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.open(a.url, a.title, a.dateText) }) }
                 else if (annState.isLoading) SkeletonCard()
                 NavyButton(stringResource(Res.string.web_home_all_ann), onClick = { open(newsTab(NewsTab.ANNOUNCEMENTS)) })
             }
@@ -633,7 +680,7 @@ private fun NewsCarousel(news: List<NewsItem>) {
     val actions = LocalWebActions.current
     LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
         items(news, key = { it.url }) { n ->
-            NewsCard(n.title, null, n.dateText, n.imageUrl, onClick = { actions.article(n.url, n.dateText) }, modifier = Modifier.width(276.dp), titleLines = 2)
+            NewsCard(n.title, null, n.dateText, n.imageUrl, onClick = { actions.open(n.url, n.title, n.dateText) }, modifier = Modifier.width(276.dp), titleLines = 2)
         }
     }
 }
@@ -734,12 +781,12 @@ private fun SearchContent(
         }
         if (annHits.isNotEmpty()) {
             padded { SectionTitle(stringResource(Res.string.web_tab_announcements)) }
-            padded { RowGroup(annHits) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.article(a.url, a.dateText) }) } }
+            padded { RowGroup(annHits) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.open(a.url, a.title, a.dateText) }) } }
         }
         if (newsHits.isNotEmpty()) {
             padded { SectionTitle(stringResource(Res.string.web_tab_news)) }
             items(newsHits, key = { it.url }) { n ->
-                NewsCard(n.title, n.summary, n.dateText, n.imageUrl, onClick = { actions.article(n.url, n.dateText) }, modifier = Modifier.padding(horizontal = Spacing.l))
+                NewsCard(n.title, n.summary, n.dateText, n.imageUrl, onClick = { actions.open(n.url, n.title, n.dateText) }, modifier = Modifier.padding(horizontal = Spacing.l))
             }
         }
     }

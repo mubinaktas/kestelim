@@ -124,6 +124,17 @@ class WebThemeAndLinksTest {
     }
 
     @Test
+    fun sitePagesOpenInTheAppAndFormsAndDocumentsDoNot() {
+        val site = "https://www.kestel.bel.tr"
+        assertEquals(Routes.DIRECTORATES, Routes.forUrl("$site/mudurlukler"))
+        assertEquals(Routes.AFAD, Routes.forUrl("$site/sayfa/afad"))
+        assertEquals(Routes.news(NewsTab.TENDERS), Routes.forUrl("$site/ihale-kategorileri"))
+        assertTrue(Routes.forUrl("$site/meclisuyeleri", "Meclis Üyeleri")!!.startsWith("w/page?url=https%3A%2F%2Fwww.kestel.bel.tr%2Fmeclisuyeleri&title=Meclis"))
+        listOf("$site/", "$site/iletisim", "$site/bilgiedinme", ExternalSites.PHARMACIES, ExternalSites.GUARD, "$site/upload/x.pdf", ExternalSites.LIBRARY)
+            .forEach { assertEquals(null, Routes.forUrl(it), it) }
+    }
+
+    @Test
     fun noOfficialLogoIsUsedWithoutPermission() {
         // K-183: flips to true only after the municipality's written permission; the placeholder monogram is used.
         assertFalse(BrandAssets.OFFICIAL_LOGO_ALLOWED)

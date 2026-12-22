@@ -29,7 +29,6 @@ class KestelWebContent(
     suspend fun announcements() = list("announcements", "/duyurular", LinkItem.serializer(), WebParsers::titledCards)
     suspend fun zoningPlans() = list("plans", "/imarplanlari", LinkItem.serializer(), WebParsers::titledCards)
     suspend fun directorates() = list("directorates", "/mudurlukler", LinkItem.serializer(), WebParsers::linkList)
-    suspend fun tenderCategories() = list("tenders", "/ihale-kategorileri", LinkItem.serializer(), WebParsers::linkList)
     suspend fun mukhtars() = list("mukhtars", "/muhtarliklar", MukhtarItem.serializer(), WebParsers::mukhtars)
     suspend fun phoneDirectory() = list("phones", "/sayfa/telefon-rehberi", PhoneEntry.serializer(), WebParsers::phoneDirectory)
     suspend fun faq() = list("faq", "/sss", FaqItem.serializer(), WebParsers::faq)
@@ -37,25 +36,22 @@ class KestelWebContent(
     suspend fun assemblyAreas(): CachedResult<TableContent> =
         single("afad", "/sayfa/afad", TableContent.serializer(), WebParsers::table)
 
-    suspend fun staticPage(slug: String): CachedResult<PageText> =
-        single("page.$slug", "/sayfa/$slug", PageText.serializer(), WebParsers::pageText)
-
     /**
-     * A news item, announcement or zoning plan by its address (K-190). The last [MAX_ARTICLES] opened ones are kept
+     * Any content page of the site by its address (K-190, K-192). The last [MAX_PAGES] opened ones are kept
      * for reading offline; older ones are dropped so the phone's storage does not grow without limit.
      */
-    suspend fun article(url: String): CachedResult<Article> {
-        val saved = cache.read(ARTICLES, ListSerializer(Article.serializer()))?.value.orEmpty()
+    suspend fun page(url: String): CachedResult<SitePage> {
+        val saved = cache.read(PAGES, ListSerializer(SitePage.serializer()))?.value.orEmpty()
         val hit = saved.firstOrNull { it.sourceUrl == url }
         val hitAt = hit?.let { Instant.fromEpochMilliseconds(it.fetchedAtMs) }
         if (hitAt != null && clock.now() - hitAt < freshFor) return CachedResult(hit, hitAt, error = null)
         val result = apiCall {
-            WebParsers.article(fetcher.get(url), url, clock.now().toEpochMilliseconds()) ?: throw UnrecognisedPageException(url)
+            SitePageParser.parse(fetcher.get(url), url, clock.now().toEpochMilliseconds()) ?: throw UnrecognisedPageException(url)
         }
         return when (result) {
             is ApiResult.Success -> {
-                val kept = (listOf(result.value) + saved.filter { it.sourceUrl != url }).take(MAX_ARTICLES)
-                cache.write(ARTICLES, ListSerializer(Article.serializer()), kept)
+                val kept = (listOf(result.value) + saved.filter { it.sourceUrl != url }).take(MAX_PAGES)
+                cache.write(PAGES, ListSerializer(SitePage.serializer()), kept)
                 CachedResult(result.value, clock.now(), error = null)
             }
             is ApiResult.Failure -> CachedResult(hit, hitAt, result.error)
@@ -106,7 +102,7 @@ class KestelWebContent(
     }
 
     private companion object {
-        const val ARTICLES = "web.articles"
-        const val MAX_ARTICLES = 12
+        const val PAGES = "web.pages"
+        const val MAX_PAGES = 24
     }
 }

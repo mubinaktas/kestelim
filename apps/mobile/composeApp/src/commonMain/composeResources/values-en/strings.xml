@@ -743,4 +743,8 @@
     <string name="web_municipality_title">Municipality</string>
     <string name="web_news_page">News %1$s of %2$s</string>
     <string name="web_refreshing">Refreshing</string>
+    <string name="web_tender">Tender</string>
+    <string name="web_page_unreadable">This page cannot be shown inside the app.</string>
+    <string name="web_open_on_site">Open on the municipality’s page</string>
+    <string name="web_next_page">Next page</string>
 </resources>

@@ -31,10 +31,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.core.ExternalLinks
 import app.kestelim.core.time.KestelTime
+import app.kestelim.data.remote.ApiError
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_cd_call
 import app.kestelim.resources.web_offline_notice
+import app.kestelim.resources.web_open_on_site
 import app.kestelim.resources.web_open_original
+import app.kestelim.resources.web_page_unreadable
 import app.kestelim.resources.web_source_line
 import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.InfoBanner
@@ -64,6 +67,7 @@ fun <T> WebContent(
 ) {
     val state: ContentState<T> by viewModel.state.collectAsStateWithLifecycle()
     val content = state.content
+    val browser = LocalInAppBrowser.current
     PullToRefreshBox(
         isRefreshing = state.isLoading && content != null,
         onRefresh = viewModel::refresh,
@@ -79,8 +83,18 @@ fun <T> WebContent(
                 content == null && state.isLoading -> items(4) { SkeletonCard(Modifier.padding(horizontal = Spacing.l)) }
                 content == null -> item {
                     Column {
-                        ErrorState(message = state.error?.let { apiErrorMessage(it) }.orEmpty(), onRetry = viewModel::refresh)
-                        SourceLine(sourceUrl, null)
+                        val message = when (state.error?.kind) {
+                            // The page loaded but is not one the app can lay out: the municipality's own page has it.
+                            ApiError.Kind.UNKNOWN -> stringResource(Res.string.web_page_unreadable)
+                            else -> state.error?.let { apiErrorMessage(it) }.orEmpty()
+                        }
+                        ErrorState(message = message, onRetry = viewModel::refresh)
+                        NavyButton(
+                            stringResource(Res.string.web_open_on_site),
+                            onClick = { browser.open(sourceUrl) },
+                            icon = WebIcons.OpenInNew,
+                            modifier = Modifier.padding(horizontal = Spacing.l),
+                        )
                     }
                 }
                 else -> {

@@ -94,37 +94,12 @@ class WebParsersTest {
         assertTrue(WebParsers.phoneDirectory(WebFixtures.CHANGED, src, at).isEmpty())
         assertTrue(WebParsers.faq(WebFixtures.CHANGED, src, at).isEmpty())
         assertNull(WebParsers.table(WebFixtures.CHANGED, src, at))
-        assertNull(WebParsers.pageText(WebFixtures.CHANGED, src, at))
     }
 
     @Test
     fun textHelperDecodesEntitiesAndBreaks() {
         assertEquals("A & B\nC", HtmlScan.text("A &amp; B<br />C"))
         assertEquals("Kestel’in", HtmlScan.line("Kestel&rsquo;in"))
-    }
-
-    @Test
-    fun newsDetailKeepsParagraphsAndLeavesShareButtonsOut() {
-        val a = WebParsers.article(WebFixtures.NEWS_DETAIL, "https://www.kestel.bel.tr/haberler/ornek", 1)!!
-        assertEquals("Örnek haber: Park yenileme çalışması tamamlandı", a.title)
-        assertEquals("https://www.kestel.bel.tr/upload/haberler/ornek.webp", a.imageUrl)
-        assertEquals(listOf(false, true, false, false, false), a.blocks.map { it.heading })
-        assertEquals("Oyun alanına yeni gruplar eklendi & zemin kauçuk kaplandı.", a.blocks[2].text)
-        assertTrue(a.blocks.none { "Paylaş" in it.text })
-        assertTrue(a.documents.isEmpty())
-    }
-
-    @Test
-    fun announcementDetailListsDocumentsAndStopsBeforeOtherAnnouncements() {
-        val a = WebParsers.article(WebFixtures.ANN_DETAIL, "https://www.kestel.bel.tr/duyurular/ornek", 1)!!
-        assertEquals(listOf(ArticleLink("İlan metni", "https://www.kestel.bel.tr/upload/duyurular/ornek-ilan.pdf")), a.documents)
-        assertTrue(a.blocks.none { "Başka bir duyuru" in it.text || "DİĞER" in it.text })
-        assertEquals(null, a.imageUrl)
-    }
-
-    @Test
-    fun unknownDetailPageIsNotGuessed() {
-        assertEquals(null, WebParsers.article(WebFixtures.CHANGED, "https://www.kestel.bel.tr/haberler/x", 1))
     }
 
     @Test

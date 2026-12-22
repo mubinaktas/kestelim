@@ -10,6 +10,8 @@
 
 ## 1. Site haritası (üst/alt menü + alt bilgi)
 
+> Güncelleme (22.12.2026, K-192): aşağıdaki tabloda "tarayıcı" yazan sayfaların çoğu artık uygulama içinde okunuyor. Tarayıcıda kalanların güncel listesi K-192'dedir.
+
 | Grup | Sayfa | Adres | Tür | Mobil karşılığı |
 |---|---|---|---|---|
 | **Belediyemiz** | Kurumsal Yapı | `/sayfa/kurumsal-yapi` | statik | Kurumsal |

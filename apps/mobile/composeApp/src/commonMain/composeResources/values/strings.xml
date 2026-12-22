@@ -800,4 +800,8 @@
     <string name="web_municipality_title">Belediye</string>
     <string name="web_news_page">Haber %1$s / %2$s</string>
     <string name="web_refreshing">Yenileniyor</string>
+    <string name="web_tender">İhale</string>
+    <string name="web_page_unreadable">Bu sayfa uygulama içinde gösterilemiyor.</string>
+    <string name="web_open_on_site">Belediyenin sayfasında aç</string>
+    <string name="web_next_page">Sonraki sayfa</string>
 </resources>

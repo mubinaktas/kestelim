@@ -10,10 +10,11 @@ import app.kestelim.data.cache.CachedResult
 import app.kestelim.testing.FakeClock
 import app.kestelim.testing.instant
 import app.kestelim.web.request.InAppBrowserSubmitter
-import app.kestelim.web.source.Article
+import app.kestelim.web.source.SitePage
+import app.kestelim.web.source.SitePageParser
 import app.kestelim.web.source.WebFixtures
 import app.kestelim.web.source.WebParsers
-import app.kestelim.web.ui.ArticleScreen
+import app.kestelim.web.ui.SitePageScreen
 import app.kestelim.web.ui.AssemblyAreasScreen
 import app.kestelim.web.ui.FaqScreen
 import app.kestelim.web.ui.InAppBrowser
@@ -44,6 +45,7 @@ internal class ShotPages(
     val news: String, val announcements: String, val plans: String, val tenders: String, val directorates: String,
     val mukhtars: String, val phones: String, val faq: String, val assembly: String,
     val newsDetail: String, val announcementDetail: String,
+    val people: String, val decisions: String, val places: String, val place: String, val documents: String,
     /** Where a picture address is read from; null draws the placeholder. */
     val image: (String?) -> String?,
 )
@@ -56,18 +58,29 @@ internal fun webShots(p: ShotPages): List<Shot> {
     val clock = FakeClock(instant("2026-12-21T09:00:00Z"))
     val at = clock.now().toEpochMilliseconds()
     fun <T> vm(value: T) = WebContentViewModel(clock) { CachedResult(value, clock.now(), null) }
-    fun article(html: String, url: String): Article = WebParsers.article(html, url, at)!!.let { it.copy(imageUrl = p.image(it.imageUrl)) }
+    fun page(html: String, url: String): SitePage = SitePageParser.parse(html, url, at)!!.let { s ->
+        s.copy(
+            images = s.images.mapNotNull(p.image),
+            people = s.people.map { it.copy(photoUrl = p.image(it.photoUrl)) },
+            places = s.places.map { it.copy(imageUrl = p.image(it.imageUrl)) },
+        )
+    }
     val news = vm(WebParsers.news(p.news, "$SITE/haberler", at).map { it.copy(imageUrl = p.image(it.imageUrl)) })
     val ann = vm(WebParsers.titledCards(p.announcements, "$SITE/duyurular", at))
     val plans = vm(WebParsers.titledCards(p.plans, "$SITE/imarplanlari", at))
-    val tenders = vm(WebParsers.linkList(p.tenders, "$SITE/ihale-kategorileri", at))
+    val tenders = vm(page(p.tenders, "$SITE/ihale-kategorileri"))
     val dirs = vm(WebParsers.linkList(p.directorates, "$SITE/mudurlukler", at))
     val muh = vm(WebParsers.mukhtars(p.mukhtars, "$SITE/muhtarliklar", at).map { it.copy(photoUrl = p.image(it.photoUrl)) })
     val tel = vm(WebParsers.phoneDirectory(p.phones, "$SITE/sayfa/telefon-rehberi", at))
     val faq = vm(WebParsers.faq(p.faq, "$SITE/sss", at))
     val afad = vm(WebParsers.table(p.assembly, "$SITE/sayfa/afad", at)!!)
-    val newsDetail = vm(article(p.newsDetail, "$SITE/haberler/ornek"))
-    val annDetail = vm(article(p.announcementDetail, "$SITE/duyurular/ornek"))
+    val newsDetail = vm(page(p.newsDetail, "$SITE/haberler/ornek"))
+    val annDetail = vm(page(p.announcementDetail, "$SITE/duyurular/ornek"))
+    val people = vm(page(p.people, SITE))
+    val decisions = vm(page(p.decisions, SITE))
+    val places = vm(page(p.places, SITE))
+    val place = vm(page(p.place, SITE))
+    val documents = vm(page(p.documents, SITE))
     fun shot(file: String, title: String, page: String, tab: WebTab?, body: @Composable (androidx.compose.ui.Modifier) -> Unit) =
         Shot(file, title, page) { WebFrame(tab, body = body) }
     return listOf(
@@ -85,9 +98,15 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("11-afad-toplanma-alanlari", "AFAD Toplanma Alanları", "$SITE/sayfa/afad", WebTab.SERVICES) { AssemblyAreasScreen(afad, "AFAD Acil Toplanma Alanları", it) },
         shot("12-iletisim", "İletişim", "$SITE/iletisim", WebTab.CONTACT) { WebContactScreen(it) },
         shot("13-arama", "Arama", "$SITE/ (site içi arama)", null) { WebSearchScreen(news, ann, onOpenRoute = {}, modifier = it, initialQuery = "imar") },
-        shot("14-haber-ayrinti", "Haber ayrıntısı", "$SITE/haberler/…", WebTab.NEWS) { ArticleScreen(newsDetail, "$SITE/haberler/ornek", "Haber", "20 Aralık 2026", it) },
-        shot("15-duyuru-ayrinti", "Duyuru ayrıntısı", "$SITE/duyurular/…", WebTab.NEWS) { ArticleScreen(annDetail, "$SITE/duyurular/ornek", "Duyuru", "24 Kasım 2026", it) },
+        shot("14-haber-ayrinti", "Haber ayrıntısı", "$SITE/haberler/…", WebTab.NEWS) { SitePageScreen(newsDetail, "$SITE/haberler/ornek", "Haber", it, article = true, dateText = "20 Aralık 2026") },
+        shot("15-duyuru-ayrinti", "Duyuru ayrıntısı", "$SITE/duyurular/…", WebTab.NEWS) { SitePageScreen(annDetail, "$SITE/duyurular/ornek", "Duyuru", it, article = true, dateText = "24 Kasım 2026") },
         shot("16-imar-planlari", "İmar planları", "$SITE/imarplanlari", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.PLANS) },
+        shot("18-meclis-uyeleri", "Meclis Üyeleri", "$SITE/meclisuyeleri", WebTab.MUNICIPALITY) { SitePageScreen(people, SITE, "Meclis Üyeleri", it) },
+        shot("19-meclis-kararlari", "Meclis Kararları", "$SITE/mecliskararlari", WebTab.MUNICIPALITY) { SitePageScreen(decisions, SITE, "Meclis Kararları", it) },
+        shot("20-kestel-rehberi", "Kestel Rehberi", "$SITE/tarihi-merkezler/…", WebTab.MUNICIPALITY) { SitePageScreen(places, SITE, "Kestel Rehberi", it) },
+        shot("21-gezilecek-yer", "Gezilecek yer", "$SITE/tarihi-merkez/…", WebTab.MUNICIPALITY) { SitePageScreen(place, SITE, "Kestel Kalesi", it) },
+        shot("22-stratejik-planlar", "Stratejik Planlar", "$SITE/sayfa/stratejik-planlar", WebTab.MUNICIPALITY) { SitePageScreen(documents, SITE, "Stratejik Planlar", it) },
+        shot("23-ihaleler", "İhaleler", "$SITE/ihale-kategorileri", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.TENDERS) },
         Shot("17-yan-menu", "Yan menü", "$SITE/ (ana menü)") { WebDrawer(onOpen = {}) },
     )
 }
@@ -123,7 +142,7 @@ class ScreenshotsTest {
         if (System.getenv("KESTELIM_SCREENSHOTS") != "1") return
         // The municipality's photos are not ours to commit (K-183): pictures are the app's own drawn placeholder.
         val shots = webShots(
-            with(WebFixtures) { ShotPages(NEWS, ANN, PLANS, DIR, DIR, MUH, TEL, FAQ, AFAD, NEWS_DETAIL, ANN_DETAIL, image = { null }) },
+            with(WebFixtures) { ShotPages(NEWS, ANN, PLANS, TENDERS, DIR, MUH, TEL, FAQ, AFAD, NEWS_DETAIL, ANN_DETAIL, PEOPLE, DECISIONS, PLACES, PLACE, DOCUMENTS, image = { null }) },
         )
         val out = File("../docs/ekran-goruntuleri").also { it.mkdirs() }
         val index = StringBuilder(
@@ -137,7 +156,7 @@ class ScreenshotsTest {
             drawShot(s, File(out, s.file + ".png"))
             index.append("| ${s.file}.png | ${s.title} | ${s.sitePage} |\n")
         }
-        index.append("\nNöbetçi eczaneler, nöbetçi zabıta ve müdürlük/ihale ayrıntıları uygulama içi tarayıcıda belediyenin kendi sayfasını açar (K-181), bu yüzden görüntüsü yoktur.\n")
+        index.append("\nNöbetçi eczaneler, nöbetçi zabıta ve belediyenin formları uygulama içi tarayıcıda belediyenin kendi sayfasını açar (K-181), bu yüzden görüntüsü yoktur.\n")
         File(out, "INDEX.md").writeText(index.toString())
     }
 }
