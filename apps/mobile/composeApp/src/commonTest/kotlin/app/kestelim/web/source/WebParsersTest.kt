@@ -97,6 +97,52 @@ class WebParsersTest {
     }
 
     @Test
+    fun newsPageKeepsTitleParagraphsPictureAndOwnGallery() {
+        val a = assertNotNull(WebParsers.article(WebFixtures.NEWS_PAGE, src, at))
+        assertEquals("[ÖRNEK] Haber başlığı", a.title)
+        assertEquals(
+            listOf(
+                "[ÖRNEK] Birinci paragraf, haber metninin yerine geçer.",
+                "[ÖRNEK] ARA BAŞLIK",
+                "[ÖRNEK] İkinci paragraf & devamı. Kaynak dosyada satır sonu paragraf bölmez.",
+            ),
+            a.paragraphs,
+        )
+        assertEquals("https://www.kestel.bel.tr/upload/haberler/ornek.webp", a.imageUrl)
+        // Pictures from other hosts are not loaded.
+        assertEquals(listOf("https://www.kestel.bel.tr/upload/habergaleri/bir.webp"), a.gallery)
+        assertEquals(src, a.sourceUrl)
+    }
+
+    @Test
+    fun announcementPageStopsBeforeOtherAnnouncementsAndKeepsAttachments() {
+        val a = assertNotNull(WebParsers.article(WebFixtures.ANN_PAGE, src, at))
+        assertEquals("[ÖRNEK] Duyuru başlığı", a.title)
+        assertEquals(listOf("[ÖRNEK] Duyuru metni. Devam cümlesi."), a.paragraphs)
+        assertEquals("https://www.kestel.bel.tr/upload/duyurular/ornek.webp", a.imageUrl)
+        assertEquals(listOf(Attachment("[ÖRNEK] Ek belge", "https://www.kestel.bel.tr/upload/duyurular/ornek-ek.pdf")), a.attachments)
+        assertTrue(a.gallery.isEmpty())
+        assertNull(WebParsers.article(WebFixtures.CHANGED, src, at))
+    }
+
+    @Test
+    fun onlyExactNewsAndAnnouncementAddressesBecomeArticles() {
+        val ref = assertNotNull(ArticleRef.from("https://www.kestel.bel.tr/haberler/ornek-haber-1"))
+        assertEquals(ArticleKind.NEWS, ref.kind)
+        assertEquals("/haberler/ornek-haber-1", ref.path)
+        assertEquals(ArticleKind.ANNOUNCEMENT, ArticleRef.from("https://www.kestel.bel.tr/duyurular/a_b")?.kind)
+        listOf(
+            "https://www.kestel.bel.tr/haberler",
+            "https://www.kestel.bel.tr/haberler?page=2",
+            "https://www.kestel.bel.tr/imarplani/x/1",
+            "https://www.kestel.bel.tr/haberler/../sss",
+            "http://www.kestel.bel.tr/haberler/x",
+            "https://evil.example/haberler/x",
+            "https://www.kestel.bel.tr.evil.example/haberler/x",
+        ).forEach { assertNull(ArticleRef.from(it), it) }
+    }
+
+    @Test
     fun changedLayoutYieldsNothingInsteadOfGuessing() {
         assertTrue(WebParsers.news(WebFixtures.CHANGED, src, at).isEmpty())
         assertTrue(WebParsers.titledCards(WebFixtures.CHANGED, src, at).isEmpty())

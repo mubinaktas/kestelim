@@ -66,6 +66,54 @@ internal object WebParsers {
             )
         }
 
+    /**
+     * A news or announcement page. News keep the text in `.entry-content` with the lead picture and a gallery;
+     * announcements keep picture and text in `.post-detail`. Returns null when the page is not recognised.
+     */
+    fun article(html: String, sourceUrl: String, fetchedAtMs: Long): Article? {
+        val title = HtmlScan.first(html, "div", "icsayfa-ic-baslik")?.let { HtmlScan.line(it.inner) }
+            ?.takeIf { it.isNotBlank() } ?: return null
+        val newsBody = HtmlScan.first(html, "div", "entry-content")
+        val body: String
+        val image: String?
+        if (newsBody != null) {
+            body = newsBody.inner
+            val lead = HtmlScan.first(html, "div", "entry-image")?.inner.orEmpty()
+            image = HtmlScan.first(lead, "img")?.attr("src")
+        } else {
+            val detail = HtmlScan.first(html, "div", "post-detail")?.inner ?: return null
+            // What follows the text on announcement pages (share buttons, other announcements) is not the article.
+            body = detail.substringBefore("<iframe name=\"print_frame\"").substringBefore("class=\"share-wrap")
+            image = HtmlScan.first(body, "a", "fancy")?.attr("href")
+        }
+        val documents = HtmlScan.elements(body, "a").mapNotNull { a ->
+            val url = a.attr("href")?.let(::absolute)?.takeIf { isSiteFile(it) && DOCUMENT.containsMatchIn(it) }
+                ?: return@mapNotNull null
+            a to Attachment(HtmlScan.line(a.inner).ifBlank { url.substringAfterLast('/') }, url)
+        }
+        // A document link is listed once, as an attachment, not repeated in the text.
+        val prose = documents.fold(body) { text, (a, _) -> text.replace(a.openTag + a.inner + "</a>", "") }
+        // Line breaks of the HTML source are not paragraph breaks.
+        val paragraphs = HtmlScan.text(prose.replace(Regex("\\s*\n\\s*"), " ")).lines().filter { it.isNotBlank() }
+        val imageUrl = image?.let(::absolute)?.takeIf(::isSiteFile)
+        if (paragraphs.isEmpty() && imageUrl == null) return null
+        return Article(
+            title = title,
+            paragraphs = paragraphs,
+            imageUrl = imageUrl,
+            gallery = HtmlScan.elements(html, "a", "galleryitem").mapNotNull { it.attr("href")?.let(::absolute) }
+                .filter(::isSiteFile).distinct(),
+            attachments = documents.map { it.second },
+            sourceUrl = sourceUrl,
+            fetchedAtMs = fetchedAtMs,
+        )
+    }
+
+    private val DOCUMENT = Regex("\\.(pdf|docx?|xlsx?)$", RegexOption.IGNORE_CASE)
+
+    private fun isSiteFile(url: String): Boolean =
+        url.startsWith("$BASE/") || url.startsWith("https://kestel.bel.tr/")
+
     /** The site's search answer: a list of `<li>` rows. An empty list is a valid answer ("nothing found"). */
     fun searchHits(html: String, sourceUrl: String, fetchedAtMs: Long): List<SearchHit> =
         HtmlScan.elements(html, "li").mapNotNull { li ->

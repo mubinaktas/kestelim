@@ -100,6 +100,29 @@ class KestelWebContentTest {
     }
 
     @Test
+    fun articleIsReadFromItsOwnPageAndStaysAvailableOffline() = runTest {
+        val fetcher = FakeFetcher { WebFixtures.NEWS_PAGE }
+        val content = KestelWebContent(fetcher, cache, clock)
+        val ref = ArticleRef(ArticleKind.NEWS, "ornek")
+        assertEquals("[ÖRNEK] Haber başlığı", content.article(ref).value!!.title)
+        assertEquals("https://www.kestel.bel.tr/haberler/ornek", fetcher.urls.single())
+        clock.advance(30.minutes)
+        fetcher.page = { throw IOException("offline") }
+        val offline = content.article(ref)
+        assertTrue(offline.isFromCache)
+        assertEquals("[ÖRNEK] Haber başlığı", offline.value!!.title)
+    }
+
+    @Test
+    fun onlyTheLastOpenedArticlesAreKept() = runTest {
+        val content = KestelWebContent(FakeFetcher { WebFixtures.NEWS_PAGE }, cache, clock)
+        repeat(KestelWebContent.MAX_SAVED_ARTICLES + 2) { content.article(ArticleRef(ArticleKind.NEWS, "h$it")) }
+        assertNull(cache.read("web.article.haberler.h0", Article.serializer()))
+        assertNull(cache.read("web.article.haberler.h1", Article.serializer()))
+        assertNotNull(cache.read("web.article.haberler.h2", Article.serializer()))
+    }
+
+    @Test
     fun secondNewsPageUsesPageParameter() = runTest {
         val fetcher = FakeFetcher { WebFixtures.NEWS }
         KestelWebContent(fetcher, cache, clock).news(page = 2)

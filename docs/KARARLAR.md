@@ -167,6 +167,7 @@
 | K-184 | 2026-12-21 | Mobil içerik katmanı: siteden okuma adapter'ı (ayrıştırıcılar + nazik getirici + önbellek); eczane/zabıta ayrıştırılmaz | ✅ |
 | K-185 | 2026-12-21 | Mobil web teması ve ekran grubu: site CSS jetonları, 5 sekme, eski ekranlar yerinde; varsayılan giriş `AppEdition.WEB` | 🟡 |
 | K-186 | 2026-12-21 | Uygulama içi tarayıcı: izin listeli adresler; Custom Tabs / SFSafariViewController köprüsü kalan iş | 🟡 |
+| K-189 | 2026-12-22 | Haber ve duyuru ayrıntıları uygulama içinde; yalnız sitenin `/haberler/…` ve `/duyurular/…` adresleri okunur | ✅ |
 
 ---
 
@@ -2051,3 +2052,10 @@ Kullanıcı notu: "şaşma" ve "web sitesinin aynısı olsun". Dal `feat/mobile-
 - **Arama sitenin kendi araması:** `GET /arama?keyword=` (sitenin `SendQuery` betiğiyle aynı uç), yer tutucu "Haber veya daha fazlasını ara...", sonuçta sitenin bölüm adı + başlık; yazmayı bırakınca tek istek (600 ms), 2 harften kısa aranmaz, önbellek yok.
 - **"Kaynak / Sitede aç" satırı kaldırıldı** (site de göstermiyor). Kaynak bilgisi tek yerde: "Resmî uygulama değildir… bilgiler www.kestel.bel.tr sitesinden alınır" notu (hukuki ibare kalır).
 - Kalan bilinçli sapmalar: çekmece menü (sitenin mobil hamburger menüsünün karşılığı), alt gezinme çubuğu (site mobilinde yok; uygulama gezinmesi için) ve onun etiketleri sitedeki adlarla. Hero manzara çizimi sitede yok (lisanslı fotoğraf yok, `TODO(VERİ)`).
+
+### K-189 — Haber ve duyuru ayrıntı sayfaları uygulama içinde ✅
+Dal `feat/mobile-web-details`.
+- Listeden, ana sayfadan ya da site aramasından dokunulan haber/duyuru adresi uygulama ekranında açılır; diğer her adres izin listeli tarayıcıya gider. Yalnız birebir `https://www.kestel.bel.tr/(haberler|duyurular)/<slug>` eşleşir (`ArticleRef`).
+- Gösterilen: başlık, metin paragrafları, ana görsel, haber galerisi, ek belgeler (PDF/Office bağlantısı). Başka sunucudaki görsel yüklenmez. Görsele dokununca tam boy açılır (duyurular çoğunlukla taranmış belge). Sayfada tarih olmadığı için tarih uydurulmaz. Metindeki tablo/biçim düz paragrafa iner.
+- Son 30 açılan sayfa cihazda kalır (çevrimdışı okuma). Sayfa tanınmazsa hata + "Sitede aç".
+- İmar planı, müdürlük, muhtarlık ve ihale ayrıntıları hâlâ tarayıcıda açılır.

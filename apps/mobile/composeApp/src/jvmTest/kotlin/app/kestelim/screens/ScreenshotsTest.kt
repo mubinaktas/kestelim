@@ -21,6 +21,7 @@ import app.kestelim.web.ui.WebTopBar
 import app.kestelim.web.request.InAppBrowserSubmitter
 import app.kestelim.web.source.WebFixtures
 import app.kestelim.web.source.WebParsers
+import app.kestelim.web.ui.ArticleScreen
 import app.kestelim.web.ui.AssemblyAreasScreen
 import app.kestelim.web.ui.FaqScreen
 import app.kestelim.web.ui.InAppBrowser
@@ -92,6 +93,8 @@ class ScreenshotsTest {
             Shot("10-sss", "Sıkça Sorulan Sorular", "$site/sss", { WebScaffold("Sıkça Sorulan Sorular", {}) { FaqScreen(faq, m.padding(it)) } }),
             Shot("11-afad-toplanma-alanlari", "AFAD Toplanma Alanları", "$site/sayfa/afad", { WebScaffold("AFAD Acil Toplanma Alanları", {}) { AssemblyAreasScreen(afad, m.padding(it)) } }),
             Shot("12-iletisim", "İletişim", "$site/iletisim", { Tab(WebTab.CONTACT) { WebContactScreen({}, m.padding(it)) } }),
+            Shot("14-haber-ayrinti", "Haber ayrıntısı", "$site/haberler/<haber>", { WebScaffold("Haberler", {}) { ArticleScreen(vm(WebParsers.article(WebFixtures.NEWS_PAGE, site, at)!!.copy(imageUrl = null, gallery = emptyList())), site, m.padding(it)) } }),
+            Shot("15-duyuru-ayrinti", "Duyuru ayrıntısı", "$site/duyurular/<duyuru>", { WebScaffold("Duyurular", {}) { ArticleScreen(vm(WebParsers.article(WebFixtures.ANN_PAGE, site, at)!!.copy(imageUrl = null)), site, m.padding(it)) } }),
             Shot("13-arama", "Arama (sitenin kendi araması)", "$site/arama?keyword=… (üst çubuktaki arama)", { WebSearchScreen({ ApiResult.Success(WebParsers.searchHits(WebFixtures.SEARCH, "$site/arama", at)) }, onBack = {}, initialQuery = "kestel", debounceMs = 0) }),
         )
         val out = File("../docs/ekran-goruntuleri").also { it.mkdirs() }
@@ -119,7 +122,7 @@ class ScreenshotsTest {
             }
             index.append("| ${s.file}.png | ${s.title} | ${s.sitePage} |\n")
         }
-        index.append("\nNöbetçi eczaneler, nöbetçi zabıta ve haber/duyuru ayrıntıları uygulamada kendi ekranı olmayan sayfalardır; uygulama içi tarayıcıda sitenin kendi sayfasını açar (K-181), bu yüzden görüntüsü yoktur.\n")
+        index.append("\nNöbetçi eczaneler, nöbetçi zabıta ve imar planı ayrıntıları uygulamada kendi ekranı olmayan sayfalardır; uygulama içi tarayıcıda sitenin kendi sayfasını açar (K-181), bu yüzden görüntüsü yoktur.\n")
         File(out, "INDEX.md").writeText(index.toString())
     }
 }

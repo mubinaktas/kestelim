@@ -8,6 +8,9 @@ import app.kestelim.data.cache.CachedResult
 import app.kestelim.testing.FakeClock
 import app.kestelim.testing.instant
 import app.kestelim.web.request.InAppBrowserSubmitter
+import app.kestelim.web.source.Article
+import app.kestelim.web.source.Attachment
+import app.kestelim.web.ui.ArticleScreen
 import app.kestelim.web.source.FaqItem
 import app.kestelim.web.source.NewsItem
 import app.kestelim.web.source.PhoneEntry
@@ -62,6 +65,14 @@ class WebEditionA11yTest {
     @Test
     fun phoneDirectory() = run {
         PhoneDirectoryScreen(vm(listOf(PhoneEntry("Bursa Valiliği", listOf("0224 225 19 00", "0224 222 60 00"), src, at))))
+    }
+
+    @Test
+    fun articlePage() = run {
+        ArticleScreen(
+            vm(Article("Örnek başlık", listOf("Örnek paragraf."), null, emptyList(), listOf(Attachment("Ek belge", src)), src, at)),
+            src,
+        )
     }
 
     @Test

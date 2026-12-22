@@ -53,6 +53,7 @@ import org.jetbrains.compose.resources.stringResource
 fun <T> WebContent(
     viewModel: WebContentViewModel<T>,
     modifier: Modifier = Modifier,
+    errorExtra: (@Composable () -> Unit)? = null,
     body: LazyListScope.(T) -> Unit,
 ) {
     val state: ContentState<T> by viewModel.state.collectAsStateWithLifecycle()
@@ -62,11 +63,10 @@ fun <T> WebContent(
             modifier.padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) { repeat(4) { SkeletonCard() } }
-        content == null -> ErrorState(
-            message = state.error?.let { apiErrorMessage(it) }.orEmpty(),
-            onRetry = viewModel::refresh,
-            modifier = modifier,
-        )
+        content == null -> Column(modifier) {
+            ErrorState(message = state.error?.let { apiErrorMessage(it) }.orEmpty(), onRetry = viewModel::refresh)
+            errorExtra?.invoke()
+        }
         else -> LazyColumn(
             modifier = modifier,
             contentPadding = PaddingValues(Spacing.l),

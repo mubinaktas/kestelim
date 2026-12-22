@@ -274,6 +274,43 @@ alt="Bir Hafta Sonu, Dört Ayrı Buluşma: Kestel Belediyesi’nde Kültür Sana
 </a>
 </li></ul>"""
 
+    /** Structure of a real news page; the text is a placeholder. */
+    val NEWS_PAGE = """<div class="sayfaicerigi"><div class="single-post" id="yazdirilacak">
+<div class="entry clearfix">
+<div class="entry-image imgMbl">
+<a href="https://www.kestel.bel.tr/upload/haberler/ornek.webp" class="fancy">
+<img src="https://www.kestel.bel.tr/upload/haberler/ornek.webp" alt="[ÖRNEK] Haber başlığı">
+</a></div>
+<div class="hero-medium icsayfa-ic-baslik">
+[ÖRNEK] Haber başlığı
+</div>
+<div class="entry-content notopmargin">
+<p style="font-size:20px"> <p>[ÖRNEK] Birinci paragraf, haber metninin yerine geçer.</p>
+<p> </p>
+<p><strong>[ÖRNEK] ARA BAŞLIK</strong></p>
+<p>[ÖRNEK] İkinci paragraf &amp; devamı.
+Kaynak dosyada satır sonu paragraf bölmez.</p></p>
+</div>
+<div class="row clearfix portfolio-single-image col-md-12">
+<div class="col-md-2 habergaleria"><a href="https://www.kestel.bel.tr/upload/habergaleri/bir.webp" class="galleryitem fancy" data-fancybox="group">
+<img class="lazyload" data-src="https://www.kestel.bel.tr/upload/habergaleri/bir.webp" src="/assets/images/yukleniyor.svg"></a></div>
+<div class="col-md-2 habergaleria"><a href="https://kotu.example/iki.webp" class="galleryitem fancy" data-fancybox="group">x</a></div>
+</div></div></div></div>"""
+
+    /** Structure of a real announcement page; the text is a placeholder. */
+    val ANN_PAGE = """<div class="hero-medium icsayfa-ic-baslik">
+[ÖRNEK] Duyuru başlığı                        </div>
+<div class="sayfaicerigi"><div id="content"><div class="post-detail">
+<a href="https://www.kestel.bel.tr/upload/duyurular/ornek.webp" class="d-flex fancy" data-fancybox>
+<img style="max-width: 300px" src="https://www.kestel.bel.tr/upload/duyurular/ornek.webp" alt="[ÖRNEK] Duyuru başlığı"></a>
+<p><p style="text-align: justify;"> <span>[ÖRNEK] Duyuru metni. </span><span>Devam cümlesi.</span></p>
+<p><a href="/upload/duyurular/ornek-ek.pdf">[ÖRNEK] Ek belge</a></p></p>
+<iframe name="print_frame" width="0" height="0" src="about:blank"></iframe>
+<div class="share-wrap style-2"></div>
+<div class="hero-bold">DİĞER DUYURULAR</div>
+<a href="https://www.kestel.bel.tr/duyurular/baska" class="mlink">[ÖRNEK] Başka duyuru</a>
+</div></div></div>"""
+
     /** A page whose layout changed: parsers must report "nothing recognised" instead of guessing. */
     const val CHANGED = "<html><body><div class=\"new-layout\"><h1>Yeni tasarım</h1></div></body></html>"
 }

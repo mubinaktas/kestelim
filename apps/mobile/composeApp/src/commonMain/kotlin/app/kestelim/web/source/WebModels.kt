@@ -86,3 +86,19 @@ data class SearchHit(
     val sourceUrl: String,
     val fetchedAtMs: Long,
 )
+
+/** A news or announcement page as the site shows it: title, picture, text, photo gallery and attached documents. */
+@Serializable
+data class Article(
+    val title: String,
+    /** Paragraphs of the text, in order. May be empty when the page is only a picture. */
+    val paragraphs: List<String>,
+    val imageUrl: String?,
+    val gallery: List<String>,
+    val attachments: List<Attachment>,
+    val sourceUrl: String,
+    val fetchedAtMs: Long,
+)
+
+@Serializable
+data class Attachment(val title: String, val url: String)

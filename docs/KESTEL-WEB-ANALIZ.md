@@ -65,6 +65,8 @@ Tüm iç sayfalar aynı iskeleti kullanır: `div.icerik-sayfa-content` içinde b
 | **Statik sayfa** | `div.entry-content` | zengin metin (HTML) |
 | **Form** | `/istekveoneri` | iframe (bkz. §3) |
 
+**Ayrıntı sayfaları (K-189):** haberde başlık `div.icsayfa-ic-baslik`, ana görsel `div.entry-image`, metin `div.entry-content`, galeri `a.galleryitem`; duyuruda başlık aynı, görsel `a.fancy` ve metin `div.post-detail` içinde (`iframe print_frame` öncesi). Sayfada yayın tarihi yok (yalnız listede).
+
 Sayfalama yalnızca haberlerde görüldü (`?page=N`). Detay sayfaları ikinci dalgada incelenecek (her biri için tek istek, önbellekli).
 
 ## 3. İstek ve Öneri sayfası

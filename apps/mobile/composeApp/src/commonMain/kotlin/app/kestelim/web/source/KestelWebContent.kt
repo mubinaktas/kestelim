@@ -10,6 +10,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 
 /** Thrown when a page loads but no longer looks like the page we know (the site changed). */
 class UnrecognisedPageException(url: String) : Exception("Page layout not recognised: $url")
@@ -43,6 +44,26 @@ class KestelWebContent(
         if (q.length < 2) return ApiResult.Success(emptyList())
         val url = WebParsers.BASE + "/arama?keyword=" + ExternalLinks.percentEncode(q)
         return apiCall { WebParsers.searchHits(fetcher.get(url), url, clock.now().toEpochMilliseconds()) }
+    }
+
+    /**
+     * One news or announcement page. The last [MAX_SAVED_ARTICLES] opened pages stay on the phone for offline
+     * reading; older ones are dropped so the storage does not grow without limit.
+     */
+    suspend fun article(ref: ArticleRef): CachedResult<Article> {
+        val key = "article.${ref.kind.segment}.${ref.slug}"
+        val result = load("web.$key", Article.serializer(), ref.path) { html, url, at ->
+            WebParsers.article(html, url, at) ?: throw UnrecognisedPageException(url)
+        }
+        if (result.value != null) remember("web.$key")
+        return result
+    }
+
+    private fun remember(key: String) {
+        val saved = cache.read(ARTICLE_INDEX, ListSerializer(String.serializer()))?.value.orEmpty()
+        val next = saved - key + key
+        next.dropLast(MAX_SAVED_ARTICLES).forEach(cache::remove)
+        cache.write(ARTICLE_INDEX, ListSerializer(String.serializer()), next.takeLast(MAX_SAVED_ARTICLES))
     }
 
     suspend fun assemblyAreas(): CachedResult<TableContent> =
@@ -83,5 +104,10 @@ class KestelWebContent(
         return cache.fetchOrCached(key, serializer, clock) {
             apiCall { parse(fetcher.get(url), url, clock.now().toEpochMilliseconds()) }
         }
+    }
+
+    companion object {
+        const val MAX_SAVED_ARTICLES = 30
+        private const val ARTICLE_INDEX = "web.article.index"
     }
 }

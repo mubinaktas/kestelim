@@ -60,6 +60,12 @@ fun interface InAppBrowser {
 
 val LocalInAppBrowser = compositionLocalOf<InAppBrowser> { InAppBrowser { false } }
 
+/**
+ * The browser itself, for "open on the site" actions. [LocalInAppBrowser] may be wrapped to show news and
+ * announcement pages in the app; this one always leaves the app's own screens.
+ */
+val LocalPageBrowser = compositionLocalOf<InAppBrowser> { InAppBrowser { false } }
+
 @Composable
 fun rememberSystemInAppBrowser(): InAppBrowser {
     val handler = LocalUriHandler.current
