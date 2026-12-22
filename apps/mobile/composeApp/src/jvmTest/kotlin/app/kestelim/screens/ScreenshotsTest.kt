@@ -7,6 +7,7 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import app.kestelim.a11y.A11yHost
 import app.kestelim.data.cache.CachedResult
+import app.kestelim.data.remote.ApiResult
 import app.kestelim.testing.FakeClock
 import app.kestelim.testing.instant
 import app.kestelim.web.request.InAppBrowserSubmitter
@@ -15,43 +16,43 @@ import app.kestelim.web.source.SitePageParser
 import app.kestelim.web.source.SpecialPages
 import app.kestelim.web.source.WebFixtures
 import app.kestelim.web.source.WebParsers
-import app.kestelim.web.ui.SitePageScreen
+import app.kestelim.web.ui.AboutScreen
 import app.kestelim.web.ui.AssemblyAreasScreen
 import app.kestelim.web.ui.FaqScreen
+import app.kestelim.web.ui.HallCalendarScreen
 import app.kestelim.web.ui.ImageViewer
 import app.kestelim.web.ui.InAppBrowser
 import app.kestelim.web.ui.KestelWebTheme
-import app.kestelim.web.ui.HallCalendarScreen
 import app.kestelim.web.ui.LinkList
-import app.kestelim.web.ui.MayorScreen
-import app.kestelim.web.ui.OrgChartScreen
-import app.kestelim.web.ui.VideosScreen
 import app.kestelim.web.ui.LocalInAppBrowser
-import app.kestelim.web.ui.MukhtarsScreen
 import app.kestelim.web.ui.LocalNewItems
-import app.kestelim.web.ui.menuEntries
-import kotlinx.coroutines.flow.MutableStateFlow
+import app.kestelim.web.ui.MayorScreen
+import app.kestelim.web.ui.MukhtarsScreen
 import app.kestelim.web.ui.NewsAndAnnouncementsScreen
 import app.kestelim.web.ui.NewsTab
+import app.kestelim.web.ui.OrgChartScreen
 import app.kestelim.web.ui.PhoneDirectoryScreen
 import app.kestelim.web.ui.RequestScreen
+import app.kestelim.web.ui.SearchQuickMenu
+import app.kestelim.web.ui.SearchState
+import app.kestelim.web.ui.SitePageScreen
+import app.kestelim.web.ui.VideosScreen
 import app.kestelim.web.ui.WebContactScreen
 import app.kestelim.web.ui.WebContentViewModel
 import app.kestelim.web.ui.WebDrawer
 import app.kestelim.web.ui.WebFrame
 import app.kestelim.web.ui.WebHomeScreen
 import app.kestelim.web.ui.WebMunicipalityScreen
-import app.kestelim.data.remote.ApiResult
-import app.kestelim.web.ui.SearchQuickMenu
-import app.kestelim.web.ui.SearchState
 import app.kestelim.web.ui.WebSearchScreen
 import app.kestelim.web.ui.WebSearchViewModel
 import app.kestelim.web.ui.WebServicesScreen
 import app.kestelim.web.ui.WebSplash
 import app.kestelim.web.ui.WebTab
+import app.kestelim.web.ui.menuEntries
 import java.io.File
 import javax.swing.SwingUtilities
 import kotlin.test.Test
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.LocalDate
 import org.jetbrains.skia.EncodedImageFormat
 
@@ -139,6 +140,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("29-organizasyon-semasi", "Organizasyon Şeması", "$SITE/organizasyonsemasi", WebTab.MUNICIPALITY) { OrgChartScreen(orgChart, "Organizasyon Şeması", it) },
         shot("30-kamu-spotu", "Kamu Spotu", "$SITE/videolar/kamu-spotu/1", WebTab.MUNICIPALITY) { VideosScreen(videos, SITE, "Kamu Spotu", it) },
         shot("31-arama-menude", "Menüde arama", "$SITE/ (arama)", null) { WebSearchScreen(searchMenu, it, menu = menuEntries {}) },
+        shot("33-hakkinda", "Uygulama Hakkında", "(uygulama)", null) { AboutScreen("0.1.0", onForget = {}, modifier = it) },
         // The first two entries of the list as if published since the last visit.
         Shot("32-yeni-isareti", "Yeni işareti", "$SITE/duyurular") {
             CompositionLocalProvider(LocalNewItems provides MutableStateFlow(ann.state.value.content!!.take(2).map { it.url }.toSet())) {

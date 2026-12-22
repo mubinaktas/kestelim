@@ -96,6 +96,7 @@ import app.kestelim.core.time.KestelTime
 import app.kestelim.resources.*
 import app.kestelim.resources.Res
 import app.kestelim.resources.action_retry
+import app.kestelim.resources.web_about_title
 import app.kestelim.resources.web_new_count
 import app.kestelim.resources.web_other_news
 import app.kestelim.resources.web_saved_title
@@ -138,6 +139,7 @@ internal object Routes {
     const val PUBLIC_SPOTS = "w/spots"
     const val HALLS = "w/halls"
     const val SAVED = "w/saved"
+    const val ABOUT = "w/about"
     const val SEARCH = "w/search"
     const val NEWS = "w/news?tab={tab}"
     const val PAGE = "w/page?url={url}&title={title}&date={date}"
@@ -227,6 +229,7 @@ fun WebApp(
     showSplash: Boolean = true,
     intro: IntroState? = null,
     links: PendingDeepLink? = null,
+    version: String? = null,
 ) {
     KestelWebTheme(darkTheme = false) {
         val browser = rememberSystemInAppBrowser()
@@ -240,7 +243,7 @@ fun WebApp(
         }
         CompositionLocalProvider(LocalInAppBrowser provides browser) {
             Box(modifier) {
-                WebNav(content, clock, InAppBrowserSubmitter(browser), navController, links, Modifier.fillMaxSize())
+                WebNav(content, clock, InAppBrowserSubmitter(browser), navController, links, version, Modifier.fillMaxSize())
                 val introOpen = intro?.open?.collectAsStateWithLifecycle()?.value == true
                 AnimatedVisibility(visible = introOpen, enter = fadeIn(), exit = fadeOut(tween(300))) { IntroScreen(onDone = { intro?.finish() }) }
                 AnimatedVisibility(visible = splash, enter = fadeIn(), exit = fadeOut(tween(400))) { WebSplash() }
@@ -256,6 +259,7 @@ private fun WebNav(
     submitter: RequestSubmitter,
     nav: NavHostController,
     links: PendingDeepLink?,
+    version: String?,
     modifier: Modifier,
 ) {
     val entry by nav.currentBackStackEntryAsState()
@@ -376,6 +380,7 @@ private fun WebNav(
                         val directorates = viewModel(key = "dir") { WebContentViewModel(clock) { content.directorates() } }
                         LinkList(directorates, "${WebSources.SITE}/mudurlukler", title = stringResource(Res.string.web_item_directorates))
                     }
+                    composable(Routes.ABOUT) { AboutScreen(version, onForget = content::forget) }
                     composable(Routes.SAVED) { SavedPagesScreen(content.saved) }
                     composable(Routes.MAYOR) { MayorScreen(viewModel(key = "mayor") { WebContentViewModel(clock) { content.mayor() } }) }
                     composable(Routes.MAYOR_PHOTOS) {
@@ -660,6 +665,8 @@ internal fun WebDrawer(onOpen: (Target) -> Unit) {
                 }
                 HorizontalDivider(color = Color(0xFFE6EBF0))
             }
+            val about = Target.Screen(Routes.ABOUT)
+            DrawerLine(stringResource(Res.string.web_about_title), WebIcons.InfoAccess) { onOpen(about) }
             Spacer(Modifier.height(Spacing.xxl))
         }
     }

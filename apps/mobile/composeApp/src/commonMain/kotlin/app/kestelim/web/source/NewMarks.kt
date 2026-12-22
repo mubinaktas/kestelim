@@ -38,6 +38,11 @@ class NewMarks(private val cache: JsonCache, private val clock: Clock) {
         KINDS.forEach { kind -> read(kind)?.takeIf { l -> l.any { it.url == url } }?.let { l -> write(kind, l.map { if (it.url == url) Known(url, 0) else it }) } }
     }
 
+    internal fun clear() {
+        KINDS.forEach { cache.remove("web.known.$it") }
+        _new.value = emptySet()
+    }
+
     private fun read(kind: String) = cache.read("web.known.$kind", serializer)?.value
 
     private fun write(kind: String, items: List<Known>) {

@@ -862,4 +862,19 @@
     <string name="web_other_news">Diğer Haberler</string>
     <string name="web_search_menu">Menüde</string>
     <string name="web_search_site">Belediyenin sitesinde</string>
+    <string name="web_about_title">Uygulama Hakkında</string>
+    <string name="web_about_version">Sürüm %1$s</string>
+    <string name="web_about_source">Bilgiler nereden geliyor?</string>
+    <string name="web_about_source_body">Haber, duyuru, ihale, takvim ve diğer bilgiler, siz açtıkça doğrudan www.kestel.bel.tr sitesinden okunur. Site değişirse uygulamada görünen de değişir.</string>
+    <string name="web_about_open_site">Belediyenin sitesini aç</string>
+    <string name="web_about_privacy">Gizlilik</string>
+    <string name="web_about_privacy_body">Uygulama hesap istemez; adınızı, numaranızı ya da konumunuzu toplamaz. Kaydettikleriniz, son okuduğunuz sayfalar ve “Yeni” işaretleri yalnız bu telefonda durur. Açtığınız her sayfada olduğu gibi, belediyenin sitesi ve görselin ya da videonun yayımlandığı site bağlantınızı görür. Aramaya yazdığınız sözcük belediyenin sitesine gider.</string>
+    <string name="web_about_forget">Bu telefondaki verileri sil</string>
+    <string name="web_about_forget_question">Veriler silinsin mi?</string>
+    <string name="web_about_forget_body">Kaydettikleriniz ve internetsiz okunan metinler bu telefondan silinir. Geri alınamaz.</string>
+    <string name="web_about_forget_yes">Sil</string>
+    <string name="web_about_forget_no">Vazgeç</string>
+    <string name="web_about_forget_done">Silindi.</string>
+    <string name="web_about_licences">Lisanslar</string>
+    <string name="web_about_licences_body">Yazı tipi: PT Sans (SIL Open Font License 1.1). Simgeler: Google Material Icons (Apache License 2.0).</string>
 </resources>

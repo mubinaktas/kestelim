@@ -2157,3 +2157,6 @@ Kullanıcı isteği (23.12.2026): "sabaha kadar uygulamayı geliştir, yeni şey
 - Bulunulan sekmeye yeniden dokununca sayfa başa döner.
 - **Simgeye uzun basınca:** Duyurular, İstek ve Öneri, Telefon Rehberi. `kestelim://` adresleri web sürümünde de çalışır; yalnız ekran açar.
 - iOS hedefi iPad'i de kapsar (`TARGETED_DEVICE_FAMILY 1,2`); düzen K-199'daki geniş ekran düzenidir. Gerçek iPad'de denenmedi.
+
+### K-201 — Uygulama Hakkında ✅
+Yan menünün sonunda: sürüm, "resmî uygulama değildir" notu, bilgilerin kaynağı, gizlilik, lisanslar. "Bu telefondaki verileri sil" kaydedilenleri, internetsiz kopyaları ve "Yeni" işaretlerini siler (`KestelWebContent.forget`); yeni bir saklama anahtarı listeye eklenmezse test düşer. Görsel önbelleğini işletim sistemi yönetir, düğme onu silmez.

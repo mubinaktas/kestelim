@@ -95,6 +95,14 @@ class KestelWebContent(
 
     private var payment: String? = null
 
+    /** Deletes everything this class keeps on the phone: saved items, offline copies, new marks (K-201). */
+    fun forget() {
+        saved.clear()
+        marks.clear()
+        (KEYS + (1..MAX_NEWS_PAGES).map { "news.$it" }).forEach { cache.remove("web.$it") }
+        cache.remove(PAGES)
+    }
+
     private suspend fun <T> list(
         key: String,
         path: String,
@@ -132,5 +140,9 @@ class KestelWebContent(
     private companion object {
         const val PAGES = "web.pages"
         const val MAX_PAGES = 24
+        const val MAX_NEWS_PAGES = 50
+
+        /** Every key given to [list] and [single]; the test of [forget] fails when one is missing. */
+        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls")
     }
 }

@@ -34,6 +34,7 @@ Bu PNG'ler Android emülatörü olmadan, Compose'un JVM'de Skia ile çizdiği 10
 | 29-organizasyon-semasi.png | Organizasyon Şeması | https://www.kestel.bel.tr/organizasyonsemasi |
 | 30-kamu-spotu.png | Kamu Spotu | https://www.kestel.bel.tr/videolar/kamu-spotu/1 |
 | 31-arama-menude.png | Menüde arama | https://www.kestel.bel.tr/ (arama) |
+| 33-hakkinda.png | Uygulama Hakkında | (uygulama) |
 | 32-yeni-isareti.png | Yeni işareti | https://www.kestel.bel.tr/duyurular |
 | 17-yan-menu.png | Yan menü | https://www.kestel.bel.tr/ (ana menü) |
 

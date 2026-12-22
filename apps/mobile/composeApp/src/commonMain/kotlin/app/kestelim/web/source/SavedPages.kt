@@ -25,6 +25,8 @@ class SavedPages(private val cache: JsonCache) {
         set(if (now.any { it.url == item.url }) now.filter { it.url != item.url } else (listOf(item) + now).take(MAX))
     }
 
+    internal fun clear() = set(emptyList())
+
     fun find(url: String): SitePage? = _items.value.firstOrNull { it.url == url }?.page
 
     /** A kept page follows the site: when it is read again, the kept text is the new one. */

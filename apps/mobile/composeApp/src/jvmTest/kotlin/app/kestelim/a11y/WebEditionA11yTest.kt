@@ -96,6 +96,9 @@ class WebEditionA11yTest {
     fun orgChartAndVideos() = shots("29", "30")
 
     @Test
+    fun menuSearchAndNewMarks() = shots("31", "32", "33")
+
+    @Test
     fun homeAndMenus() = shots("01", "02", "03", "12", "13", "24")
 
     @Test

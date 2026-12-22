@@ -1,6 +1,7 @@
 package app.kestelim.web.source
 
 import app.kestelim.data.cache.JsonCache
+import app.kestelim.data.storage.KeyValueStore
 import app.kestelim.testing.FakeClock
 import app.kestelim.testing.InMemoryKeyValueStore
 import app.kestelim.testing.instant
@@ -58,6 +59,35 @@ class KestelWebContentTest {
         assertNotNull(later.page(url).value)
         later.saved.toggle(later.saved.items.value.single())
         assertNull(later.page(url).value)
+    }
+
+    @Test
+    fun forgettingLeavesNothingOnThePhone() = runTest {
+        val kept = mutableMapOf<String, String>()
+        val store = object : KeyValueStore {
+            override fun getString(key: String) = kept[key]
+            override fun putString(key: String, value: String) { kept[key] = value }
+            override fun remove(key: String) { kept -= key }
+        }
+        var page = WebFixtures.NEWS
+        val content = KestelWebContent(FakeFetcher { page }, JsonCache(store, clock), clock)
+        content.news(); content.news(2)
+        for ((html, read) in listOf<Pair<String, suspend () -> Any>>(
+            WebFixtures.ANN to { content.announcements() }, WebFixtures.PLANS to { content.zoningPlans() }, WebFixtures.DIR to { content.directorates() },
+            WebFixtures.MUH to { content.mukhtars() }, WebFixtures.TEL to { content.phoneDirectory() }, WebFixtures.FAQ to { content.faq() },
+            WebFixtures.AFAD to { content.assemblyAreas() }, WebFixtures.MAYOR to { content.mayor() }, WebFixtures.ORG_CHART to { content.orgChart() },
+            WebFixtures.VIDEOS to { content.publicSpots() }, WebFixtures.HALLS to { content.halls() },
+        )) {
+            page = html
+            val before = kept.size
+            read()
+            assertTrue(kept.size > before, "nothing was stored")
+        }
+        page = WebFixtures.NEWS_DETAIL
+        content.saved.toggle(SavedPage("Başlık", null, content.page("https://www.kestel.bel.tr/haberler/x").value!!))
+        content.forget()
+        assertEquals("[]", kept.values.joinToString { it.substringAfter("\"payload\":").removeSuffix("}") })
+        assertEquals(emptyList(), content.saved.items.value)
     }
 
     @Test

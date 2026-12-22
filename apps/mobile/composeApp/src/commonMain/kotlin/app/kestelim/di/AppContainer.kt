@@ -95,6 +95,9 @@ class AppContainer(
     /** Notification taps and `kestelim://` links waiting for the navigation host (K-152). */
     val deepLinks: PendingDeepLink = PendingDeepLink(),
 ) {
+    /** Shown on "Uygulama Hakkında" (K-201). */
+    val appVersion: String? = platformInfo.appVersion
+
     private val installation = InstallationIdProvider(prefsStore)
 
     /** Complaints that could not be sent yet; secure store, cleared on logout (K-064). */
