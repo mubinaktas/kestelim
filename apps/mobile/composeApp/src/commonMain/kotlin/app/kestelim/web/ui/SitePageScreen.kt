@@ -242,7 +242,7 @@ private fun TextCard(heading: String?, dateText: String?, blocks: List<TextBlock
 }
 
 @Composable
-private fun BlockText(block: TextBlock) = Text(
+private fun BlockText(block: TextBlock) = LinkedText(
     block.text,
     style = if (block.heading) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
     color = if (block.heading) KestelWebColors.Main else KestelWebColors.Text,

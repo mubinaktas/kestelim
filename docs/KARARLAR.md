@@ -2146,3 +2146,4 @@ Kullanıcı isteği (22.12.2026): "uygulama çok iyi olana kadar sürekli devam 
 - Ana sayfa da aşağı çekilince yenilenir; internet yokken gösterilen kopyanın tarihi yazar.
 - İletişim'de adres, telefonun harita uygulamasında aranır. Site koordinat yayımlamadığı için nokta tahmin edilmez.
 - Görselde çift dokunuş JVM testinde çalışıyor; iOS simülatör testinde XCTest'in çift dokunuşu Compose'a ulaşmadı, gerçek iPhone'da denenmeli.
+- Sayfa metinlerindeki telefon numaraları arar, e-posta adresleri posta uygulamasını açar (`ContactLinks`); web adresleri K-192'deki gibi metin kalır.

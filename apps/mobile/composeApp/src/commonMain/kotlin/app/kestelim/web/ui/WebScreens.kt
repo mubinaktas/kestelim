@@ -290,7 +290,7 @@ fun FaqScreen(viewModel: WebContentViewModel<List<FaqItem>>, title: String, modi
         padded("hint") { Text(stringResource(Res.string.web_faq_hint), style = MaterialTheme.typography.bodyMedium, color = KestelWebColors.Teal) }
         items(items, key = { it.question }) { f ->
             FoldCard(f.question, Modifier.pageSide()) {
-                SelectionContainer { Text(f.answer, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(Spacing.l)) }
+                SelectionContainer { LinkedText(f.answer, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(Spacing.l)) }
             }
         }
     }
