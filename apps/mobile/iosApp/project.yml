@@ -18,13 +18,15 @@ targets:
     platform: iOS
     sources:
       - path: iosApp
-    scheme: {}
+    scheme:
+      testTargets: [iosAppUITests]
     settings:
       base:
         # TODO(KARAR): final bundle id must be settled before the first App Store upload (K-011).
         PRODUCT_BUNDLE_IDENTIFIER: app.kestelim
         PRODUCT_NAME: Kestelim
         INFOPLIST_FILE: iosApp/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
@@ -45,3 +47,16 @@ targets:
           cd "$SRCROOT/.."
           if [ -x ./gradlew ]; then GRADLE=./gradlew; else GRADLE=gradle; fi
           "$GRADLE" :composeApp:embedAndSignAppleFrameworkForXcode
+  # Walks through the app on a simulator (K-195); run by "Run workflow" in .github/workflows/ios.yml.
+  iosAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: iosAppUITests
+    dependencies:
+      - target: iosApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.kestelim.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"

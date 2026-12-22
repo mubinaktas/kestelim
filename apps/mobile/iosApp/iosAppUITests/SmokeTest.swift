@@ -1,0 +1,85 @@
+import XCTest
+
+/// Walks through the app on the simulator and keeps pictures in the test result (K-195); the iOS twin of
+/// ../../scripts/emulator-smoke.py. Reads the live site through the app like one person would.
+final class SmokeTest: XCTestCase {
+    private let app = XCUIApplication()
+
+    override func setUp() {
+        continueAfterFailure = false
+        app.launch()
+    }
+
+    private func element(_ label: String, last: Bool = false, timeout: TimeInterval = 60) -> XCUIElement {
+        let query = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", label))
+        if !query.firstMatch.waitForExistence(timeout: timeout) {
+            shot("failed")
+            XCTFail("not on screen: \(label)\n\(app.debugDescription)")
+        }
+        return last ? query.element(boundBy: query.count - 1) : query.firstMatch
+    }
+
+    /// By coordinate: Compose elements are not always "hittable" for XCTest.
+    private func tap(_ label: String, last: Bool = false) {
+        element(label, last: last).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(2)
+    }
+
+    private func shot(_ name: String) {
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+
+    func testWalkThrough() {
+        _ = element("Hızlı İşlemler")
+        sleep(4) // pictures
+        shot("01-ana-sayfa")
+        app.swipeUp()
+        sleep(1)
+        shot("02-ana-sayfa-alt")
+
+        tap("Hizmetler", last: true)
+        shot("03-hizmetler")
+        tap("Belediyemiz", last: true)
+        shot("04-belediyemiz")
+        tap("İletişim", last: true)
+        shot("05-iletisim")
+
+        tap("Haberler", last: true)
+        _ = element(".*20[0-9][0-9].*")
+        sleep(4)
+        shot("06-haberler")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        _ = element("Görsel 1 / [0-9]+")
+        sleep(4)
+        shot("07-haber")
+
+        tap("Görsel 1 / [0-9]+")
+        _ = element("Görseli kapat")
+        sleep(4)
+        shot("08-gorsel")
+        // Two fingers, then a double tap back, then the button.
+        app.pinch(withScale: 3, velocity: 3)
+        _ = element("Uzaklaştır")
+        shot("09-gorsel-iki-parmak")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).doubleTap()
+        _ = element("Yakınlaştır")
+        tap("Yakınlaştır")
+        shot("10-gorsel-dugme")
+        tap("Uzaklaştır")
+        tap("Görseli kapat")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        shot("11-yatay")
+        XCUIDevice.shared.orientation = .portrait
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        shot("12-ana-ekran")
+        app.activate()
+        _ = element("Görsel 1 / [0-9]+")
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+}

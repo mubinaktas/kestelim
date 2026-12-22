@@ -49,6 +49,9 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            // -Pkestelim.debugSignedRelease: the shrunk build signed with the local debug key, to try it on a phone or
+            // emulator (K-195). Never for a store; without it the release APK stays unsigned.
+            if (providers.gradleProperty("kestelim.debugSignedRelease").isPresent) signingConfig = signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // TODO(KARAR): production host is chosen with the hosting provider (K-009).
             buildConfigField("String", "API_BASE_URL", "\"https://api.kestelim.invalid/\"")

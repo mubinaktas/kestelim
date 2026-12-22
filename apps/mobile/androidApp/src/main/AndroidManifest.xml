@@ -3,11 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Only when the user taps "Konumumu ekle"; no background location (CLAUDE.md §10.1, K-065) -->
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <!-- Android 13+: asked only when the user taps "Bildirimlere izin ver" (CLAUDE.md §10.1, K-091) -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The website-derived app (AppEdition.WEB, K-180) uses neither location nor notifications, so it does not
+         declare them (K-195). AppEdition.LEGACY would need ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION and
+         POST_NOTIFICATIONS back; the last one also comes from Firebase, hence the removal. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
 
     <!-- allowBackup=false: tokens and personal data never leave the device via backups (CLAUDE.md §10.2) -->
     <application
@@ -69,9 +68,11 @@
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="general" />
 
-        <!-- Home-screen widget: today's duty pharmacies and market (CLAUDE.md §6.5, K-096) -->
+        <!-- Home-screen widget: today's duty pharmacies and market (CLAUDE.md §6.5, K-096). Off: it reads our API,
+             which the website-derived app does not have, so it could only ever show an error (K-195). -->
         <receiver
             android:name=".widget.TodayWidgetReceiver"
+            android:enabled="false"
             android:exported="true"
             android:label="@string/widget_label">
             <intent-filter>

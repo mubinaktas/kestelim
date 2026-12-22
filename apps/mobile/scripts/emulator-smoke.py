@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Walks through the installed Android app on an emulator or phone and takes pictures (K-195). Needs only adb.
+
+  python3 scripts/emulator-smoke.py <package> <output folder>
+
+Reads the live site through the app like one person would; fails if a screen does not open or the app crashes.
+"""
+import pathlib
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+package, out = sys.argv[1], pathlib.Path(sys.argv[2])
+out.mkdir(parents=True, exist_ok=True)
+
+
+def adb(*args, check=True):
+    return subprocess.run(["adb", *args], check=check, capture_output=True, timeout=60).stdout
+
+
+def shot(name):
+    (out / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
+
+
+def nodes():
+    """(label, bounds) of everything the accessibility services see."""
+    adb("shell", "rm", "-f", "/sdcard/ui.xml")
+    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
+    try:
+        tree = ET.fromstring(adb("exec-out", "cat", "/sdcard/ui.xml"))
+    except ET.ParseError:
+        return []
+    return [
+        (label, tuple(map(int, re.findall(r"-?\d+", n.get("bounds")))))
+        for n in tree.iter("node")
+        for label in {n.get("text"), n.get("content-desc")} - {"", None}
+    ]
+
+
+def find(pattern, last=False, timeout=60):
+    end = time.time() + timeout
+    seen = []
+    while time.time() < end:
+        seen = nodes()
+        hits = [b for label, b in seen if re.fullmatch(pattern, label, re.S)]
+        if hits:
+            return hits[-1 if last else 0]
+        time.sleep(1)
+    shot("failed")
+    sys.exit(f"not on screen: {pattern}\nseen: {[label for label, _ in seen]}")
+
+
+def tap(pattern, last=False):
+    x0, y0, x1, y1 = find(pattern, last)
+    adb("shell", "input", "tap", str((x0 + x1) // 2), str((y0 + y1) // 2))
+    time.sleep(1.5)
+
+
+def back():
+    adb("shell", "input", "keyevent", "BACK")
+    time.sleep(1.5)
+
+
+width, height = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size").decode())[-1])
+
+
+def swipe(x0, y0, x1, y1):
+    points = [str(int(v)) for v in (x0 * width, y0 * height, x1 * width, y1 * height)]
+    adb("shell", "input", "swipe", *points, "300")
+    time.sleep(1.5)
+
+
+adb("logcat", "-c", check=False)
+print(adb("shell", "am", "start", "-W", "-n", f"{package}/app.kestelim.MainActivity").decode())
+find("Hızlı İşlemler")
+time.sleep(4)  # pictures
+shot("01-ana-sayfa")
+swipe(0.5, 0.8, 0.5, 0.3)
+shot("02-ana-sayfa-alt")
+
+tap("Hizmetler", last=True)
+time.sleep(2)
+shot("03-hizmetler")
+tap("Belediyemiz", last=True)
+time.sleep(2)
+shot("04-belediyemiz")
+tap("İletişim", last=True)
+time.sleep(2)
+shot("05-iletisim")
+
+tap("Haberler", last=True)
+find(r".*\d{2}[./]\d{2}[./]\d{4}.*|.*\b20\d{2}\b.*")
+time.sleep(4)
+shot("06-haberler")
+adb("shell", "input", "tap", str(width // 2), str(height // 2))
+find(r"Görsel 1 / \d+")
+time.sleep(4)
+shot("07-haber")
+tap(r"Görsel 1 / \d+")
+find("Görseli kapat")
+time.sleep(4)
+shot("08-gorsel")
+if any(re.fullmatch(r"1 / \d+", label) for label, _ in nodes()):
+    swipe(0.85, 0.5, 0.15, 0.5)
+    find(r"2 / \d+")
+    shot("09-gorsel-kaydirildi")
+tap("Yakınlaştır")
+find("Uzaklaştır")
+shot("10-gorsel-buyuk")
+tap("Uzaklaştır")
+find("Yakınlaştır")
+back()
+back()
+find("Hizmetler")
+
+# Rotation and return from the background must keep the app alive.
+adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
+adb("shell", "settings", "put", "system", "user_rotation", "1")
+time.sleep(4)
+shot("11-yatay")
+adb("shell", "settings", "put", "system", "user_rotation", "0")
+time.sleep(2)
+adb("shell", "input", "keyevent", "HOME")
+time.sleep(1)
+shot("12-ana-ekran")
+adb("shell", "am", "start", "-n", f"{package}/app.kestelim.MainActivity")
+find("Hizmetler")
+
+crashes = adb("logcat", "-d", "-b", "crash").decode(errors="replace")
+if package in crashes:
+    sys.exit(crashes)
+print("ok")
