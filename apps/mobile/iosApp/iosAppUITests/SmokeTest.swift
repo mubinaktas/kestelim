@@ -25,6 +25,13 @@ final class SmokeTest: XCTestCase {
         sleep(2)
     }
 
+    /// Scrolls by a part of the screen, without the speed of a swipe.
+    private func drag(from: CGFloat, to: CGFloat) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to)))
+        sleep(1)
+    }
+
     private func shot(_ name: String) {
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         picture.name = name
@@ -61,12 +68,12 @@ final class SmokeTest: XCTestCase {
         sleep(4)
         shot("07-haber")
         // Reads aloud, or says that the simulator has no Turkish voice; either way the app goes on.
-        app.swipeUp()
+        drag(from: 0.7, to: 0.45)
         tap("Sesli dinle")
         shot("16-sesli-dinle")
         let stop = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Durdur")).firstMatch
         if stop.exists { tap("Durdur") }
-        app.swipeDown()
+        drag(from: 0.45, to: 0.7)
 
         tap("Görsel 1 / [0-9]+")
         _ = element("Görseli kapat")
