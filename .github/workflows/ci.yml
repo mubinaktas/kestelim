@@ -148,6 +148,8 @@ jobs:
       - name: Start an emulator
         run: |
           sudo chmod a+rw /dev/kvm
+          # avdmanager and the emulator look in different places on the runner unless told.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           IMAGE='system-images;android-35;google_apis;x86_64'
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
           (yes || true) | "$SDK/sdkmanager" --licenses > /dev/null
@@ -156,14 +158,14 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device
-          timeout 300 bash -c 'until [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          "$ANDROID_HOME/platform-tools/adb" start-server
+          timeout 240 bash -c 'until [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2> /dev/null | tr -d "\r")" = 1 ]; do sleep 2; done'
       - name: Walk through the app
         run: |
           adb install androidApp/build/outputs/apk/release/androidApp-release.apk
           python3 scripts/emulator-smoke.py app.kestelim smoke
       - if: failure()
-        run: adb logcat -d | tail -n 400; tail -n 30 emulator.log
+        run: tail -n 40 emulator.log; timeout 30 adb logcat -d | tail -n 400
       - uses: actions/upload-artifact@v7
         if: always()
         with:
