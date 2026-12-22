@@ -6,6 +6,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import platform.BackgroundTasks.BGAppRefreshTaskRequest
 import platform.BackgroundTasks.BGTask
@@ -68,6 +69,8 @@ object IosNewsAlerts : AlertScheduler {
             // One request brings one wake-up: ask for the next before anything can go wrong.
             if (alerts.on.value) submit()
             val alert = runCatching { alerts.check() }.getOrNull()
+            // Out of time: the expiration handler has already said so.
+            ensureActive()
             if (alert != null) show(alert)
             task.setTaskCompletedWithSuccess(true)
         }
