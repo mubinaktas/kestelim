@@ -261,6 +261,12 @@ Belediyemizde Cenaze İşlemleri Nasıl Yapılır?
 <a href="https://canli.belediye.gov.tr/vpos/debt-inquiry/ornek?token=TEST">E-Belediye</a>
 <a href="https://canli.belediye.gov.tr/vpos/debt-inquiry/ornek?token=TEST">Borç Ödeme</a>"""
 
+    /** The search answer: one result with a picture, one plain page (K-193). */
+    const val SEARCH = """<li><a href="https://www.kestel.bel.tr/haberler/ornek-park"><div class="search-list__photo"><img src="https://kestel.bel.tr/storage/thumbnails/ornek.webp?crop=370x200&amp;s=p" alt="Örnek Park&#039;ındaki Çalışmalar Sürüyor"></div>
+<div class="search-list__right"><h3 class="title">Örnek Park&#039;ındaki Çalı...</h3><div class="text">Haberler</div></div></a></li>
+<li><a href="https://www.kestel.bel.tr/mudurlukler/ornek/24"><div class="search-list__photo"><i class="bi"></i></div>
+<div class="search-list__right"><h3 class="title">Park ve Bahçeler Müdürlüğü</h3><div class="text">Müdürlüklerimiz</div></div></a></li>"""
+
     // The site's other page parts with invented content (K-192).
     const val PEOPLE = """<div class="icerik-sayfa-content"><div class="icsayfa-ic-baslik">Meclis Üyeleri</div><div class="sayfaicerigi"><div class="mb-2 baskan-yardimcisi"><div class="text-center fs18 bold">[ÖRNEK] Üye 1</div><div><div class="text-center fs12">Örnek Parti</div></div></div><div class="mb-2 baskan-yardimcisi"><div class="text-center fs18 bold">[ÖRNEK] Üye 2</div><div><div class="text-center fs12">Örnek Parti</div></div></div><div class="mb-2 baskan-yardimcisi"><div class="text-center fs18 bold">[ÖRNEK] Üye 3</div><div><div class="text-center fs12">Örnek Parti</div></div></div><div class="mb-2 baskan-yardimcisi"><div class="text-center fs18 bold">[ÖRNEK] Üye 4</div><div><div class="text-center fs12">Örnek Parti</div></div></div><div class="mb-2 baskan-yardimcisi"><div class="text-center fs18 bold">[ÖRNEK] Üye 5</div><div><div class="text-center fs12">Örnek Parti</div></div></div></div></div>"""
     const val DECISIONS = """<div class="icerik-sayfa-content"><div class="icsayfa-ic-baslik">Meclis Kararları</div><div class="sayfaicerigi"><div class="accordion-item"><button class="accordion-button">02.12.2026 toplantısı karar özetleri</button><div class="accordion-body"><table><tr><td>KARAR NO</td><td>KARARIN ÖZETİ</td></tr><tr><td>1</td><td>Örnek karar özeti.</td></tr></table></div></div><div class="accordion-item"><button class="accordion-button">04.11.2026 toplantısı karar özetleri</button><div class="accordion-body"><p>Örnek metin</p></div></div></div></div>"""

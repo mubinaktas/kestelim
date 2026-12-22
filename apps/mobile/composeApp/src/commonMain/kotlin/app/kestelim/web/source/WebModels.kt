@@ -94,6 +94,9 @@ data class PageTable(val headers: List<String>, val rows: List<List<String>>)
 @Serializable
 data class PageFold(val title: String, val blocks: List<TextBlock>, val tables: List<PageTable>)
 
+/** One result of the site's own search (K-193): its full title, the section the site names under it, and its page. */
+data class SearchHit(val title: String, val section: String, val url: String, val imageUrl: String?)
+
 /** Any content page of the site, split into the few building blocks its pages are made of (K-190, K-192). */
 @Serializable
 data class SitePage(

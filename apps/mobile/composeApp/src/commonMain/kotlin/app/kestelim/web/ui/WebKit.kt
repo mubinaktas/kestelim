@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -317,7 +318,7 @@ fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifie
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text(hint) },
+        placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         singleLine = true,
         shape = RoundedCornerShape(14.dp),
         leadingIcon = { Icon(WebIcons.Search, null) },
@@ -337,7 +338,8 @@ fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifie
             unfocusedLeadingIconColor = Main,
             focusedLeadingIconColor = Main,
         ),
-        modifier = modifier.fillMaxWidth(),
+        // The hint disappears while typing; its words stay as the field's name for screen readers.
+        modifier = modifier.fillMaxWidth().semantics { contentDescription = hint },
     )
 }
 

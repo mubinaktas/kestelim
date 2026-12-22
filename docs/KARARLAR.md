@@ -173,6 +173,7 @@
 | K-190 | 2026-12-22 | Haber, duyuru ve imar planı ayrıntısı uygulama içinde okunur; haberlerde sayfalama; ödeme adresi siteden okunur | ✅ |
 | K-191 | 2026-12-22 | Uygulama içi tarayıcı köprüleri: Android Custom Tabs, iOS SFSafariViewController | 🟡 |
 | K-192 | 2026-12-22 | Menüdeki site sayfaları uygulama içinde: tek genel sayfa okuyucu | ✅ |
+| K-193 | 2026-12-22 | Sitenin kendi araması, arama panelinde "Hızlı Menü", kaynak satırı kalktı; iki dal birleşti | ✅ |
 
 ---
 
@@ -2086,3 +2087,11 @@ K-184 ve K-190'daki "ihale kategorileri, müdürlükler ve diğer menü sayfalar
 - Sayfalı listelerde "Sonraki sayfa" yalnız istenince okunur. Son açılan 24 sayfa cihazda kalır.
 - Kişi adları ve fotoğraflar açılışta siteden okunur; depoda yoktur. Test örnekleri uydurmadır.
 - **Kalan:** gerçek cihazda denenmedi.
+
+### K-193 — Siteye sadakat: arama, İletişim grubu, kaynak satırı ✅
+Kullanıcı isteği (22.12.2026): "web sitesinin aynısı olsun", "sapmaları da sitedeki haline çek". `feat/mobile-web-site-fidelity` dalındaki değişiklikler yeni tasarıma (K-189) taşındı; dal birleştirildi, orada geliştirme bitti.
+- **Arama sitenin kendi araması:** `GET /arama?keyword=`. K-188'deki yerel arama ve "Hizmetler ve Sayfalar" sonuçları kalktı. Site her tuşta sorar; uygulama yazma 600 ms durunca bir kez sorar, 2 harften kısa sözü göndermez. Aranan söz ve sonuçlar cihazda saklanmaz. Sonuçlar uygulama içinde açılır (K-192).
+- **"Hızlı Menü" ile "Hızlı İşlemler" ayrı şeylerdir:** canlı sitede ana sayfada dokuz kutuluk "Hızlı İşlemler", arama panelinde dört öğelik "Hızlı Menü" (Haberler, Duyurular, Organizasyon Şeması, Nöbetçi Eczaneler) var. Uygulamada da böyle. Diğer daldaki 11 öğelik ana sayfa listesi bu yüzden alınmadı.
+- **"Kaynak / Sitede aç" satırı kalktı** (site göstermiyor). Kaynak, "Resmî uygulama değildir" notunda yazar; okunamayan sayfada "Belediyenin sayfasında aç" düğmesi kalır.
+- İletişim sekmesinde sitenin İletişim grubu var. Alt gezinmede sitenin adı "Belediyemiz"; dar ekranda sığmazsa harf kesilmez, yazı biraz küçülür.
+- Kalan bilinçli sapmalar: alt gezinme çubuğu ve çizilmiş kale bandı (fotoğraf izni yok).

@@ -32,7 +32,11 @@ import app.kestelim.web.ui.WebDrawer
 import app.kestelim.web.ui.WebFrame
 import app.kestelim.web.ui.WebHomeScreen
 import app.kestelim.web.ui.WebMunicipalityScreen
+import app.kestelim.data.remote.ApiResult
+import app.kestelim.web.ui.SearchQuickMenu
+import app.kestelim.web.ui.SearchState
 import app.kestelim.web.ui.WebSearchScreen
+import app.kestelim.web.ui.WebSearchViewModel
 import app.kestelim.web.ui.WebServicesScreen
 import app.kestelim.web.ui.WebSplash
 import app.kestelim.web.ui.WebTab
@@ -45,7 +49,7 @@ internal class ShotPages(
     val news: String, val announcements: String, val plans: String, val tenders: String, val directorates: String,
     val mukhtars: String, val phones: String, val faq: String, val assembly: String,
     val newsDetail: String, val announcementDetail: String,
-    val people: String, val decisions: String, val places: String, val place: String, val documents: String,
+    val people: String, val decisions: String, val places: String, val place: String, val documents: String, val search: String,
     /** Where a picture address is read from; null draws the placeholder. */
     val image: (String?) -> String?,
 )
@@ -76,6 +80,9 @@ internal fun webShots(p: ShotPages): List<Shot> {
     val afad = vm(WebParsers.table(p.assembly, "$SITE/sayfa/afad", at)!!)
     val newsDetail = vm(page(p.newsDetail, "$SITE/haberler/ornek"))
     val annDetail = vm(page(p.announcementDetail, "$SITE/duyurular/ornek"))
+    val hits = WebParsers.searchHits(p.search).map { it.copy(imageUrl = p.image(it.imageUrl)) }
+    val search = WebSearchViewModel(SearchState("park", hits = hits)) { ApiResult.Success(hits) }
+    val searchStart = WebSearchViewModel { ApiResult.Success(hits) }
     val people = vm(page(p.people, SITE))
     val decisions = vm(page(p.decisions, SITE))
     val places = vm(page(p.places, SITE))
@@ -96,8 +103,9 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("09-istek-oneri", "İstek ve Öneri", "$SITE/istekveoneri", WebTab.SERVICES) { RequestScreen(InAppBrowserSubmitter { true }, it) },
         shot("10-sss", "Sıkça Sorulan Sorular", "$SITE/sss", WebTab.SERVICES) { FaqScreen(faq, "Sıkça Sorulan Sorular", it) },
         shot("11-afad-toplanma-alanlari", "AFAD Toplanma Alanları", "$SITE/sayfa/afad", WebTab.SERVICES) { AssemblyAreasScreen(afad, "AFAD Acil Toplanma Alanları", it) },
-        shot("12-iletisim", "İletişim", "$SITE/iletisim", WebTab.CONTACT) { WebContactScreen(it) },
-        shot("13-arama", "Arama", "$SITE/ (site içi arama)", null) { WebSearchScreen(news, ann, onOpenRoute = {}, modifier = it, initialQuery = "imar") },
+        shot("12-iletisim", "İletişim", "$SITE/iletisim", WebTab.CONTACT) { WebContactScreen({}, it) },
+        shot("13-arama", "Arama", "$SITE/arama?keyword=park", null) { WebSearchScreen(search, it) },
+        shot("24-arama-hizli-menu", "Arama paneli", "$SITE/ (arama)", null) { WebSearchScreen(searchStart, it) { SearchQuickMenu() } },
         shot("14-haber-ayrinti", "Haber ayrıntısı", "$SITE/haberler/…", WebTab.NEWS) { SitePageScreen(newsDetail, "$SITE/haberler/ornek", "Haber", it, article = true, dateText = "20 Aralık 2026") },
         shot("15-duyuru-ayrinti", "Duyuru ayrıntısı", "$SITE/duyurular/…", WebTab.NEWS) { SitePageScreen(annDetail, "$SITE/duyurular/ornek", "Duyuru", it, article = true, dateText = "24 Kasım 2026") },
         shot("16-imar-planlari", "İmar planları", "$SITE/imarplanlari", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.PLANS) },
@@ -142,7 +150,7 @@ class ScreenshotsTest {
         if (System.getenv("KESTELIM_SCREENSHOTS") != "1") return
         // The municipality's photos are not ours to commit (K-183): pictures are the app's own drawn placeholder.
         val shots = webShots(
-            with(WebFixtures) { ShotPages(NEWS, ANN, PLANS, TENDERS, DIR, MUH, TEL, FAQ, AFAD, NEWS_DETAIL, ANN_DETAIL, PEOPLE, DECISIONS, PLACES, PLACE, DOCUMENTS, image = { null }) },
+            with(WebFixtures) { ShotPages(NEWS, ANN, PLANS, TENDERS, DIR, MUH, TEL, FAQ, AFAD, NEWS_DETAIL, ANN_DETAIL, PEOPLE, DECISIONS, PLACES, PLACE, DOCUMENTS, SEARCH, image = { null }) },
         )
         val out = File("../docs/ekran-goruntuleri").also { it.mkdirs() }
         val index = StringBuilder(

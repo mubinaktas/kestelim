@@ -300,9 +300,11 @@ private fun WebNav(
                         SitePageScreen(page, url, kind?.let { stringResource(it) } ?: arg("title").ifBlank { stringResource(Res.string.web_tab_plans) }, article = kind != null, dateText = arg("date"))
                     }
                     composable(WebTab.SERVICES.route) { MenuPage(Res.string.web_nav_services, SERVICE_GROUPS, open) }
-                    composable(WebTab.MUNICIPALITY.route) { MenuPage(Res.string.web_municipality_title, MUNICIPALITY_GROUPS, open) }
-                    composable(WebTab.CONTACT.route) { WebContactScreen() }
-                    composable(Routes.SEARCH) { SearchContent(news, announcements, open) }
+                    composable(WebTab.MUNICIPALITY.route) { MenuPage(Res.string.web_nav_municipality, MUNICIPALITY_GROUPS, open) }
+                    composable(WebTab.CONTACT.route) { ContactContent(open) }
+                    composable(Routes.SEARCH) {
+                        WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }) { MenuGroup(SEARCH_MENU, open) }
+                    }
                     composable(Routes.REQUEST) { RequestScreen(submitter) }
                     composable(Routes.PHONES) {
                         val phones = viewModel(key = "tel") { WebContentViewModel(clock) { content.phoneDirectory() } }
@@ -373,7 +375,13 @@ fun WebBottomBar(selected: WebTab?, onSelect: (WebTab) -> Unit) {
                     selected = selected == tab,
                     onClick = { onSelect(tab) },
                     icon = { Icon(tab.icon, contentDescription = null) },
-                    label = { CappedFontScale(1.15f) { Text(stringResource(tab.label), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) } },
+                    label = {
+                        CappedFontScale(1.15f) {
+                            // "Belediyemiz" fills its fifth of a narrow phone: shrink a little rather than cut a letter.
+                            val style = MaterialTheme.typography.labelSmall
+                            Text(stringResource(tab.label), maxLines = 1, softWrap = false, style = style, autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize))
+                        }
+                    },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = Color.White,
                         selectedTextColor = KestelWebColors.Main,
@@ -484,6 +492,18 @@ private val QUICK = listOf(
     MenuItem(Res.string.web_quick_hall, WebIcons.Ticket, Target.Page(ExternalSites.HALL_BOOKING)),
 )
 
+/** "Hızlı Menü" of the site's search panel. Not the home page's "Hızlı İşlemler". */
+private val SEARCH_MENU = listOf(
+    MenuItem(Res.string.web_tab_news, WebIcons.Newspaper, newsTab(NewsTab.NEWS)),
+    MenuItem(Res.string.web_tab_announcements, WebIcons.Campaign, newsTab(NewsTab.ANNOUNCEMENTS)),
+    MenuItem(Res.string.web_item_org_chart, WebIcons.Tree, Target.Page("${ExternalSites.SITE}/organizasyonsemasi")),
+    MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Page(ExternalSites.PHARMACIES)),
+)
+
+/** The quick menu alone, for tests and previews. */
+@Composable
+internal fun SearchQuickMenu() = MenuGroup(SEARCH_MENU) {}
+
 private val SITE_GROUPS = listOf(
     Res.string.web_group_municipality to MUNICIPALITY,
     Res.string.web_group_kestel to KESTEL_GROUP,
@@ -569,8 +589,11 @@ private fun MenuPage(title: StringResource, groups: List<Pair<StringResource, Li
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         item { PageHeader(stringResource(title), showBack = false) }
         groups.forEach { (name, items) ->
-            padded { SectionTitle(stringResource(name)) }
-            padded { MenuGroup(items, open) }
+            padded {
+                // The first group of "Belediyemiz" has the page's own name; saying it twice helps nobody.
+                if (stringResource(name) != stringResource(title)) SectionTitle(stringResource(name), Modifier.padding(bottom = Spacing.s))
+                MenuGroup(items, open)
+            }
         }
         padded { IndependentNotice(Modifier.padding(top = Spacing.m)) }
     }
@@ -598,7 +621,7 @@ fun WebServicesScreen(go: (String) -> Unit, modifier: Modifier = Modifier) =
 
 @Composable
 fun WebMunicipalityScreen(go: (String) -> Unit, modifier: Modifier = Modifier) =
-    MenuPage(Res.string.web_municipality_title, MUNICIPALITY_GROUPS, opener(go, LocalInAppBrowser.current), modifier)
+    MenuPage(Res.string.web_nav_municipality, MUNICIPALITY_GROUPS, opener(go, LocalInAppBrowser.current), modifier)
 
 @Composable
 fun WebHomeScreen(
@@ -732,69 +755,12 @@ private fun FooterLine(label: String, value: String) {
     )
 }
 
+/** "İletişim": one row per way to reach the municipality, the site's own contact menu, then its social accounts. */
 @Composable
-fun WebSearchScreen(
-    news: WebContentViewModel<List<NewsItem>>,
-    announcements: WebContentViewModel<List<LinkItem>>,
-    onOpenRoute: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    initialQuery: String = "",
-) = SearchContent(news, announcements, opener(onOpenRoute, LocalInAppBrowser.current), modifier, initialQuery)
+fun WebContactScreen(go: (String) -> Unit, modifier: Modifier = Modifier) = ContactContent(opener(go, LocalInAppBrowser.current), modifier)
 
-/** Search over what is already loaded and over the menu: news, announcements and menu entries (no extra requests). */
 @Composable
-private fun SearchContent(
-    news: WebContentViewModel<List<NewsItem>>,
-    announcements: WebContentViewModel<List<LinkItem>>,
-    open: (Target) -> Unit,
-    modifier: Modifier = Modifier,
-    initialQuery: String = "",
-) {
-    val actions = LocalWebActions.current
-    val newsState by news.state.collectAsStateWithLifecycle()
-    val annState by announcements.state.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf(initialQuery) }
-    val q = query.trim()
-    val active = q.length >= 2
-    val pages = (QUICK + SITE_GROUPS.flatMap { it.second }).map { it to stringResource(it.title) }
-        .distinctBy { it.second }
-        .filter { active && SearchText.matches(it.second, q) }
-    val newsHits = newsState.content.orEmpty().filter { active && SearchText.matches("${it.title} ${it.summary}", q) }
-    val annHits = annState.content.orEmpty().filter { active && SearchText.matches(it.title, q) }
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        item {
-            Row(Modifier.padding(start = Spacing.l, end = Spacing.l, top = Spacing.l), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                Text(stringResource(Res.string.web_search), style = MaterialTheme.typography.headlineSmall, color = KestelWebColors.Main, modifier = Modifier.weight(1f).semantics { heading() })
-                BackSquare(actions.back)
-            }
-        }
-        padded("field") { SearchField(query, { query = it }, stringResource(Res.string.web_search_hint)) }
-        if (!active) {
-            padded { SectionTitle(stringResource(Res.string.web_search_popular)) }
-            padded { MenuGroup(QUICK, open) }
-        } else if (pages.isEmpty() && newsHits.isEmpty() && annHits.isEmpty()) {
-            padded { Text(stringResource(Res.string.web_search_none), style = MaterialTheme.typography.bodyLarge) }
-        }
-        if (pages.isNotEmpty()) {
-            padded { SectionTitle(stringResource(Res.string.web_search_pages)) }
-            padded { MenuGroup(pages.map { it.first }, open) }
-        }
-        if (annHits.isNotEmpty()) {
-            padded { SectionTitle(stringResource(Res.string.web_tab_announcements)) }
-            padded { RowGroup(annHits) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.open(a.url, a.title, a.dateText) }) } }
-        }
-        if (newsHits.isNotEmpty()) {
-            padded { SectionTitle(stringResource(Res.string.web_tab_news)) }
-            items(newsHits, key = { it.url }) { n ->
-                NewsCard(n.title, n.summary, n.dateText, n.imageUrl, onClick = { actions.open(n.url, n.title, n.dateText) }, modifier = Modifier.padding(horizontal = Spacing.l))
-            }
-        }
-    }
-}
-
-/** "İletişim": one row per way to reach the municipality, then its social accounts. */
-@Composable
-fun WebContactScreen(modifier: Modifier = Modifier) {
+private fun ContactContent(open: (Target) -> Unit, modifier: Modifier = Modifier) {
     val uri = LocalUriHandler.current
     val browser = LocalInAppBrowser.current
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -812,6 +778,7 @@ fun WebContactScreen(modifier: Modifier = Modifier) {
                 inset = 78.dp,
             ) { it() }
         }
+        padded { MenuGroup(CONTACT_GROUP, open) }
         padded { SectionTitle(stringResource(Res.string.web_social)) }
         padded {
             RowGroup(listOf("Facebook" to ExternalSites.FACEBOOK, "Instagram" to ExternalSites.INSTAGRAM, "X (Twitter)" to ExternalSites.X, "YouTube" to ExternalSites.YOUTUBE)) { (name, url) ->

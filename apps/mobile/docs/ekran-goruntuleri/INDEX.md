@@ -17,7 +17,8 @@ Bu PNG'ler Android emülatörü olmadan, Compose'un JVM'de Skia ile çizdiği 10
 | 10-sss.png | Sıkça Sorulan Sorular | https://www.kestel.bel.tr/sss |
 | 11-afad-toplanma-alanlari.png | AFAD Toplanma Alanları | https://www.kestel.bel.tr/sayfa/afad |
 | 12-iletisim.png | İletişim | https://www.kestel.bel.tr/iletisim |
-| 13-arama.png | Arama | https://www.kestel.bel.tr/ (site içi arama) |
+| 13-arama.png | Arama | https://www.kestel.bel.tr/arama?keyword=park |
+| 24-arama-hizli-menu.png | Arama paneli | https://www.kestel.bel.tr/ (arama) |
 | 14-haber-ayrinti.png | Haber ayrıntısı | https://www.kestel.bel.tr/haberler/… |
 | 15-duyuru-ayrinti.png | Duyuru ayrıntısı | https://www.kestel.bel.tr/duyurular/… |
 | 16-imar-planlari.png | İmar planları | https://www.kestel.bel.tr/imarplanlari |

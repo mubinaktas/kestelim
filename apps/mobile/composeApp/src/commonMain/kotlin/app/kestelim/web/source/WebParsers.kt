@@ -97,6 +97,16 @@ internal object WebParsers {
         return TableContent(headers = rows.first(), rows = rows.drop(1), sourceUrl = sourceUrl, fetchedAtMs = fetchedAtMs)
     }
 
+    /** The search answer is a bare run of `<li>` rows; no rows is a valid answer ("nothing found"). */
+    fun searchHits(html: String): List<SearchHit> = HtmlScan.elements(html, "li").mapNotNull { li ->
+        val url = HtmlScan.first(li.inner, "a")?.attr("href")?.let(::absolute) ?: return@mapNotNull null
+        val image = HtmlScan.first(li.inner, "img")
+        // The heading is cut off with "..."; the picture's text has the whole title.
+        val title = image?.attr("alt")?.let(HtmlScan::line)?.takeIf { it.isNotBlank() }
+            ?: HtmlScan.first(li.inner, "h3")?.let { HtmlScan.line(it.inner) }?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        SearchHit(title, HtmlScan.first(li.inner, "div", "text")?.let { HtmlScan.line(it.inner) }.orEmpty(), url, image?.attr("src")?.takeIf { it.isNotBlank() }?.let(::absolute))
+    }.distinctBy { it.url }
+
     /**
      * Address of the municipality's online payment page, as linked from the home page. Read when needed instead of
      * being written into the app: the link carries an identifier that the municipality may change.

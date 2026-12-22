@@ -103,6 +103,16 @@ class WebParsersTest {
     }
 
     @Test
+    fun searchResultsKeepTheFullTitleTheSectionAndTheLink() {
+        val hits = WebParsers.searchHits(WebFixtures.SEARCH)
+        assertEquals(listOf("Örnek Park'ındaki Çalışmalar Sürüyor", "Park ve Bahçeler Müdürlüğü"), hits.map { it.title })
+        assertEquals(listOf("Haberler", "Müdürlüklerimiz"), hits.map { it.section })
+        assertEquals("https://kestel.bel.tr/storage/thumbnails/ornek.webp?crop=370x200&s=p", hits[0].imageUrl)
+        assertEquals(null, hits[1].imageUrl)
+        assertTrue(WebParsers.searchHits("").isEmpty())
+    }
+
+    @Test
     fun paymentAddressIsReadFromTheHomePage() {
         assertEquals("https://canli.belediye.gov.tr/vpos/debt-inquiry/ornek?token=TEST", WebParsers.paymentUrl(WebFixtures.HOME))
         assertEquals(null, WebParsers.paymentUrl("""<a href="https://canli.belediye.gov.tr.evil.example/">x</a>"""))

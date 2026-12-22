@@ -60,7 +60,7 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun SitePageScreen(viewModel: WebContentViewModel<SitePage>, url: String, title: String, modifier: Modifier = Modifier, article: Boolean = false, dateText: String? = null) {
-    WebContent(viewModel, url, { it.fetchedAtMs }, modifier, title = title) { page ->
+    WebContent(viewModel, url, modifier, title = title) { page ->
         sitePageBody(page, heading = page.title.takeIf { article }, dateText = dateText)
     }
 }

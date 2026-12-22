@@ -36,9 +36,7 @@ import app.kestelim.resources.Res
 import app.kestelim.resources.web_cd_call
 import app.kestelim.resources.web_offline_notice
 import app.kestelim.resources.web_open_on_site
-import app.kestelim.resources.web_open_original
 import app.kestelim.resources.web_page_unreadable
-import app.kestelim.resources.web_source_line
 import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.InfoBanner
 import app.kestelim.ui.components.StatusTone
@@ -51,7 +49,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Standard body for a page read from the official site: page title, loading, error with retry, the offline notice
- * when the saved copy is shown, the list, and always a source line with the original address (K-184, K-183).
+ * when the saved copy is shown, the list (K-184). Like the site, it shows no source line; [sourceUrl] is offered
+ * when a page cannot be shown (K-193).
  * The title scrolls with the list, so the content has the whole screen. Pull down to refresh.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,7 +58,6 @@ import org.jetbrains.compose.resources.stringResource
 fun <T> WebContent(
     viewModel: WebContentViewModel<T>,
     sourceUrl: String,
-    fetchedAtMs: (T) -> Long?,
     modifier: Modifier = Modifier,
     title: String? = null,
     showBack: Boolean = true,
@@ -108,7 +106,6 @@ fun <T> WebContent(
                         }
                     }
                     body(content)
-                    item { SourceLine(sourceUrl, fetchedAtMs(content)) }
                 }
             }
         }
@@ -121,31 +118,6 @@ fun LazyListScope.padded(key: Any? = null, content: @Composable LazyItemScope.()
 }
 
 private fun savedAtText(at: Instant): String = KestelTime.ddmmyyyy(KestelTime.date(at)) + " " + KestelTime.hhmm(at)
-
-/** "Kaynak: kestel.bel.tr" with the time it was read; opens the original page. */
-@Composable
-fun SourceLine(url: String, fetchedAtMs: Long?) {
-    val browser = LocalInAppBrowser.current
-    val time = fetchedAtMs?.let { savedAtText(Instant.fromEpochMilliseconds(it)) }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.s)
-            .clickable(role = Role.Button) { browser.open(url) }
-            .heightIn(min = Sizes.minTouchTarget)
-            .padding(horizontal = Spacing.s, vertical = Spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-    ) {
-        Icon(WebIcons.Link, null, tint = KestelWebColors.Main, modifier = Modifier.size(20.dp))
-        Column(Modifier.weight(1f)) {
-            if (time != null) {
-                Text(stringResource(Res.string.web_source_line, time), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text(stringResource(Res.string.web_open_original), style = MaterialTheme.typography.labelLarge, color = KestelWebColors.Main)
-        }
-    }
-}
 
 /** Title above a group of rows. */
 @Composable

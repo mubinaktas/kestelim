@@ -140,7 +140,7 @@ fun NewsAndAnnouncementsScreen(
         when (NewsTab.entries[tab]) {
             NewsTab.NEWS -> NewsList(news, more = moreNews)
             NewsTab.ANNOUNCEMENTS -> LinkList(announcements, "${WebSources.SITE}/duyurular", style = LinkStyle.ANNOUNCEMENT)
-            NewsTab.TENDERS -> WebContent(tenders, WebSources.TENDERS, { it.fetchedAtMs }) { sitePageBody(it) }
+            NewsTab.TENDERS -> WebContent(tenders, WebSources.TENDERS) { sitePageBody(it) }
             NewsTab.PLANS -> LinkList(plans, "${WebSources.SITE}/imarplanlari", style = LinkStyle.PLAN, nextUrl = "${WebSources.SITE}/imarplanlari?page=2")
         }
     }
@@ -157,7 +157,7 @@ fun NewsList(
     var pages by rememberSaveable { mutableIntStateOf(1) }
     val extra = if (more == null) emptyList() else (2..pages).map { more(it).state.collectAsStateWithLifecycle().value }
     val loading = extra.any { it.isLoading }
-    WebContent(viewModel, "${WebSources.SITE}/haberler", { it.firstOrNull()?.fetchedAtMs }, modifier) { first ->
+    WebContent(viewModel, "${WebSources.SITE}/haberler", modifier) { first ->
         // A new item moves the others to the next page, so the same item can be on two pages.
         val shown = (first + extra.flatMap { it.content.orEmpty() }).distinctBy { it.url }
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_empty)) }
@@ -188,7 +188,7 @@ fun LinkList(
     nextUrl: String? = null,
 ) {
     val actions = LocalWebActions.current
-    WebContent(viewModel, sourceUrl, { it.firstOrNull()?.fetchedAtMs }, modifier, title = title) { items ->
+    WebContent(viewModel, sourceUrl, modifier, title = title) { items ->
         if (items.isEmpty()) item { EmptyState(stringResource(Res.string.web_empty)) }
         items(items, key = { it.url }) { l ->
             val side = Modifier.padding(horizontal = Spacing.l)
@@ -220,7 +220,7 @@ fun LinkList(
 @Composable
 fun MukhtarsScreen(viewModel: WebContentViewModel<List<MukhtarItem>>, title: String, modifier: Modifier = Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
-    WebContent(viewModel, "${WebSources.SITE}/muhtarliklar", { it.firstOrNull()?.fetchedAtMs }, modifier, title = title) { all ->
+    WebContent(viewModel, "${WebSources.SITE}/muhtarliklar", modifier, title = title) { all ->
         val shown = if (query.isBlank()) all else all.filter { SearchText.matches("${it.name} ${it.neighborhood}", query) }
         padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_mukhtars)) }
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
@@ -256,7 +256,7 @@ private fun Portrait(name: String, photoUrl: String?) {
 fun PhoneDirectoryScreen(viewModel: WebContentViewModel<List<PhoneEntry>>, title: String, modifier: Modifier = Modifier) {
     val uri = LocalUriHandler.current
     var query by rememberSaveable { mutableStateOf("") }
-    WebContent(viewModel, "${WebSources.SITE}/sayfa/telefon-rehberi", { it.firstOrNull()?.fetchedAtMs }, modifier, title = title) { all ->
+    WebContent(viewModel, "${WebSources.SITE}/sayfa/telefon-rehberi", modifier, title = title) { all ->
         val shown = if (query.isBlank()) all else all.filter { SearchText.matches(it.name, query) }
         padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_phones)) }
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
@@ -285,7 +285,7 @@ fun PhoneDirectoryScreen(viewModel: WebContentViewModel<List<PhoneEntry>>, title
 
 @Composable
 fun FaqScreen(viewModel: WebContentViewModel<List<FaqItem>>, title: String, modifier: Modifier = Modifier) {
-    WebContent(viewModel, "${WebSources.SITE}/sss", { it.firstOrNull()?.fetchedAtMs }, modifier, title = title) { items ->
+    WebContent(viewModel, "${WebSources.SITE}/sss", modifier, title = title) { items ->
         padded("hint") { Text(stringResource(Res.string.web_faq_hint), style = MaterialTheme.typography.bodyMedium, color = KestelWebColors.Teal) }
         items(items, key = { it.question }) { f ->
             FoldCard(f.question, Modifier.padding(horizontal = Spacing.l)) {
@@ -332,7 +332,7 @@ internal fun FoldCard(title: String, modifier: Modifier = Modifier, content: @Co
 @Composable
 fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: String, modifier: Modifier = Modifier) {
     val uri = LocalUriHandler.current
-    WebContent(viewModel, "${WebSources.SITE}/sayfa/afad", { it.fetchedAtMs }, modifier, title = title) { table ->
+    WebContent(viewModel, "${WebSources.SITE}/sayfa/afad", modifier, title = title) { table ->
         items(table.rows, key = { it.joinToString("|") }) { row ->
             val area = AssemblyPoint.of(table.headers, row)
             WebCard(onClick = null, modifier = Modifier.padding(horizontal = Spacing.l), padding = PaddingValues(14.dp)) {

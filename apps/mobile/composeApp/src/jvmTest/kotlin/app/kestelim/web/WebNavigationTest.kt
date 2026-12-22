@@ -7,7 +7,9 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -44,6 +46,7 @@ class WebNavigationTest {
                 "/haberler/" in url -> WebFixtures.NEWS_DETAIL
                 url.endsWith("/duyurular") -> WebFixtures.ANN
                 "/duyurular/" in url -> WebFixtures.ANN_DETAIL
+                "/arama?" in url -> WebFixtures.SEARCH
                 url.endsWith("/meclisuyeleri") -> WebFixtures.PEOPLE
                 url.endsWith("/imarplanlari") -> WebFixtures.PLANS
                 else -> WebFixtures.DIR
@@ -103,13 +106,25 @@ class WebNavigationTest {
     }
 
     @Test
+    fun searchAsksTheSiteOnceWhenTypingPauses() = app {
+        onNodeWithContentDescription("Ara").tap()
+        waitForIdle()
+        onNodeWithText("Hızlı Menü").assertExists()
+        onNode(hasSetTextAction()).performTextInput("p")
+        onNode(hasSetTextAction()).performTextInput("ark ye")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Park ve Bahçeler Müdürlüğü").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(listOf("https://www.kestel.bel.tr/arama?keyword=park%20ye"), asked.filter { "/arama" in it })
+        onNodeWithText("Müdürlüklerimiz").assertExists()
+    }
+
+    @Test
     fun aMenuPageOfTheSiteIsShownInsideTheApp() = app {
         onNodeWithContentDescription("Menüyü aç").tap()
         waitForIdle()
         onNodeWithText("Meclis Üyeleri").tap()
         waitForIdle()
         onNodeWithText("[ÖRNEK] Üye 1").assertExists()
-        onNode(tab and hasText("Belediye")).assertIsSelected()
+        onNode(tab and hasText("Belediyemiz")).assertIsSelected()
     }
 
     @Test

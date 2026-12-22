@@ -3,6 +3,7 @@ package app.kestelim.web.source
 import app.kestelim.data.cache.CachedResult
 import app.kestelim.data.cache.JsonCache
 import app.kestelim.data.cache.fetchOrCached
+import app.kestelim.core.ExternalLinks
 import app.kestelim.data.remote.ApiResult
 import app.kestelim.data.remote.apiCall
 import kotlin.time.Clock
@@ -35,6 +36,10 @@ class KestelWebContent(
 
     suspend fun assemblyAreas(): CachedResult<TableContent> =
         single("afad", "/sayfa/afad", TableContent.serializer(), WebParsers::table)
+
+    /** The site's own search, asked the way its search box asks (K-193). Nothing is kept on the device. */
+    suspend fun search(keyword: String): ApiResult<List<SearchHit>> =
+        apiCall { WebParsers.searchHits(fetcher.get("${WebParsers.BASE}/arama?keyword=" + ExternalLinks.percentEncode(keyword.trim()))) }
 
     /**
      * Any content page of the site by its address (K-190, K-192). The last [MAX_PAGES] opened ones are kept
