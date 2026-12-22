@@ -25,7 +25,7 @@ jobs:
   ios:
     name: iOS (shared tests on simulator · Xcode build)
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: apps/mobile
@@ -92,18 +92,19 @@ jobs:
 
       # Unsigned device IPA for trying the app on an iPhone without a paid Apple Developer account:
       # re-sign it on your computer with Sideloadly or AltStore using a free Apple ID (valid 7 days).
+      # Release: a debug build of the shared code scrolls visibly slower on a phone.
       # Only on manual runs ("Run workflow"), to save macOS minutes. Not for store distribution.
       - name: Build unsigned device IPA
         if: github.event_name == 'workflow_dispatch'
         working-directory: apps/mobile/iosApp
         run: |
           set -o pipefail
-          xcodebuild -project iosApp.xcodeproj -scheme iosApp -configuration Debug \
+          xcodebuild -project iosApp.xcodeproj -scheme iosApp -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedDataDevice \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
             build
-          APP=$(ls -d build/DerivedDataDevice/Build/Products/Debug-iphoneos/*.app | head -n 1)
+          APP=$(ls -d build/DerivedDataDevice/Build/Products/Release-iphoneos/*.app | head -n 1)
           mkdir -p ipa/Payload
           cp -R "$APP" ipa/Payload/
           (cd ipa && zip -qry ../Kestelim-unsigned.ipa Payload)

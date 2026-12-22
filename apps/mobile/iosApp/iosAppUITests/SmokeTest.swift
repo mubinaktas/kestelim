@@ -85,5 +85,24 @@ final class SmokeTest: XCTestCase {
         app.activate()
         _ = element("Görsel 1 / [0-9]+")
         XCTAssertEqual(app.state, .runningForeground)
+
+        // Keep the news item, then find it under "Kaydettiklerim".
+        let keep = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Kaydet")).firstMatch
+        for _ in 0..<25 where !keep.exists { app.swipeUp() }
+        tap("Kaydet")
+        _ = element("Kaydedildi")
+        tap("Menüyü aç")
+        shot("13-yan-menu")
+        tap("Kaydettiklerim")
+        _ = element(".*20[0-9][0-9].*")
+        shot("14-kaydettiklerim")
+
+        // The address a long press on the app's icon opens.
+        if #available(iOS 16.4, *) {
+            app.open(URL(string: "kestelim://emergency")!)
+            _ = element("Telefon Rehberi")
+            sleep(4)
+            shot("15-kisayol")
+        }
     }
 }
