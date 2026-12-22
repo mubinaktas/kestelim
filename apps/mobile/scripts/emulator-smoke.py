@@ -44,11 +44,14 @@ def find(pattern, last=False, timeout=60):
     seen = []
     while time.time() < end:
         seen = nodes()
+        if not adb("shell", "pidof", package, check=False).strip():
+            break  # crashed: no need to wait
         hits = [b for label, b in seen if re.fullmatch(pattern, label, re.S)]
         if hits:
             return hits[-1 if last else 0]
         time.sleep(1)
     shot("failed")
+    print(adb("logcat", "-d", "-b", "crash").decode(errors="replace"))
     sys.exit(f"not on screen: {pattern}\nseen: {[label for label, _ in seen]}")
 
 
