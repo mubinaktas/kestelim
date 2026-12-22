@@ -75,9 +75,9 @@ fun NewsAndAnnouncementsScreen(
         }
         when (tab) {
             0 -> NewsList(news)
-            1 -> LinkList(announcements, "${WebSources.SITE}/duyurular", announcementStyle = true)
-            2 -> LinkList(tenders, "${WebSources.SITE}/ihale-kategorileri")
-            else -> LinkList(plans, "${WebSources.SITE}/imarplanlari", announcementStyle = true)
+            1 -> LinkList(announcements, announcementStyle = true)
+            2 -> LinkList(tenders)
+            else -> LinkList(plans, announcementStyle = true)
         }
     }
 }
@@ -89,7 +89,7 @@ object WebSources {
 @Composable
 fun NewsList(viewModel: WebContentViewModel<List<NewsItem>>, modifier: Modifier = Modifier, limit: Int? = null) {
     val open = LocalInAppBrowser.current
-    WebContent(viewModel, "${WebSources.SITE}/haberler", { it.firstOrNull()?.fetchedAtMs }, modifier) { items ->
+    WebContent(viewModel, modifier) { items ->
         val shown = if (limit != null) items.take(limit) else items
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_empty)) }
         items(shown, key = { it.url }) { n ->
@@ -102,12 +102,11 @@ fun NewsList(viewModel: WebContentViewModel<List<NewsItem>>, modifier: Modifier 
 @Composable
 fun LinkList(
     viewModel: WebContentViewModel<List<LinkItem>>,
-    sourceUrl: String,
     modifier: Modifier = Modifier,
     announcementStyle: Boolean = false,
 ) {
     val open = LocalInAppBrowser.current
-    WebContent(viewModel, sourceUrl, { it.firstOrNull()?.fetchedAtMs }, modifier) { items ->
+    WebContent(viewModel, modifier) { items ->
         if (items.isEmpty()) item { EmptyState(stringResource(Res.string.web_empty)) }
         items(items, key = { it.url }) { l ->
             if (announcementStyle) {
@@ -129,7 +128,7 @@ fun LinkList(
 @Composable
 fun MukhtarsScreen(viewModel: WebContentViewModel<List<MukhtarItem>>, modifier: Modifier = Modifier) {
     val open = LocalInAppBrowser.current
-    WebContent(viewModel, "${WebSources.SITE}/muhtarliklar", { it.firstOrNull()?.fetchedAtMs }, modifier) { items ->
+    WebContent(viewModel, modifier) { items ->
         items(items, key = { it.url }) { m ->
             WebCard(onClick = { open.open(m.url) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -147,7 +146,7 @@ fun MukhtarsScreen(viewModel: WebContentViewModel<List<MukhtarItem>>, modifier: 
 
 @Composable
 fun PhoneDirectoryScreen(viewModel: WebContentViewModel<List<PhoneEntry>>, modifier: Modifier = Modifier) {
-    WebContent(viewModel, "${WebSources.SITE}/sayfa/telefon-rehberi", { it.firstOrNull()?.fetchedAtMs }, modifier) { items ->
+    WebContent(viewModel, modifier) { items ->
         items(items, key = { it.name }) { e ->
             WebCard(onClick = null) {
                 Text(e.name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
@@ -164,7 +163,7 @@ fun PhoneDirectoryScreen(viewModel: WebContentViewModel<List<PhoneEntry>>, modif
 
 @Composable
 fun FaqScreen(viewModel: WebContentViewModel<List<FaqItem>>, modifier: Modifier = Modifier) {
-    WebContent(viewModel, "${WebSources.SITE}/sss", { it.firstOrNull()?.fetchedAtMs }, modifier) { items ->
+    WebContent(viewModel, modifier) { items ->
         item { Text(stringResource(Res.string.web_faq_hint), style = MaterialTheme.typography.bodyMedium) }
         items(items, key = { it.question }) { f ->
             var open by rememberSaveable(f.question) { mutableStateOf(false) }
@@ -182,7 +181,7 @@ fun FaqScreen(viewModel: WebContentViewModel<List<FaqItem>>, modifier: Modifier 
 /** AFAD assembly areas exactly as published: each row a card, each column "heading: value". */
 @Composable
 fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, modifier: Modifier = Modifier) {
-    WebContent(viewModel, "${WebSources.SITE}/sayfa/afad", { it.fetchedAtMs }, modifier) { table ->
+    WebContent(viewModel, modifier) { table ->
         items(table.rows, key = { it.joinToString("|") }) { row ->
             WebCard(onClick = null) {
                 row.forEachIndexed { i, cell ->

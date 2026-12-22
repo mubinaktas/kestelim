@@ -86,6 +86,17 @@ class WebParsersTest {
     }
 
     @Test
+    fun searchHitsKeepTitleSectionAndLink() {
+        val hits = WebParsers.searchHits(WebFixtures.SEARCH, src, at)
+        assertEquals(3, hits.size)
+        assertEquals("Haberler", hits[0].category)
+        assertTrue(hits[0].url.startsWith("https://www.kestel.bel.tr/"))
+        // The full title comes from the picture's alt text, not from the shortened heading.
+        assertTrue(!hits[0].title.endsWith("..."))
+        assertTrue(WebParsers.searchHits("", src, at).isEmpty())
+    }
+
+    @Test
     fun changedLayoutYieldsNothingInsteadOfGuessing() {
         assertTrue(WebParsers.news(WebFixtures.CHANGED, src, at).isEmpty())
         assertTrue(WebParsers.titledCards(WebFixtures.CHANGED, src, at).isEmpty())

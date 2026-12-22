@@ -242,6 +242,38 @@ Belediyemizde Cenaze İşlemleri Nasıl Yapılır?
 <td style="width: 62.5667px; height: 22.3958px; text-align: center;" width="64"><span style="font-size: 12pt;">VAR</span></td>
 </tr></tbody></table>"""
 
+    val SEARCH = """<ul><li>
+<a href="https://www.kestel.bel.tr/haberler/kestel-belediyesinden-hizmet-atagi-kageme-bakan-ziyareti-ilceye-yeni-saglik-yatirimi">
+<div class="search-list__photo"><img
+src="https://kestel.bel.tr/storage/thumbnails/default/2f/ti/qx26ajvok8sks8o880gso.webp?crop=370x200&amp;p=%2Fupload%2Fhaberler%2Fkestel-belediyesinden-hizmet-atagi-kageme-bakan-ziyareti-ilceye-yeni-saglik-yatirimi.webp&amp;s=p"
+alt="Kestel Belediyesi’nden Hizmet Atağı: Kagem’e Bakan Ziyareti, İlçeye Yeni Sağlık Yatırımı"></div>
+<div class="search-list__right">
+<h3 class="title">Kestel Belediyesi’nden Hizmet Atağı: Kagem’e Bakan...</h3>
+<div class="text">Haberler</div>
+</div>
+</a>
+</li><li>
+<a href="https://www.kestel.bel.tr/haberler/kestel-belediyesinden-2026ya-hizmet-damgasi-her-mahallede-yatirim-her-alanda-hizmet">
+<div class="search-list__photo"><img
+src="https://kestel.bel.tr/storage/thumbnails/default/c1/kf/dnhwzw8w4k4sc8k0g48.webp?crop=370x200&amp;p=%2Fupload%2Fhaberler%2Fkestel-belediyesinden-2026ya-hizmet-damgasi-her-mahallede-yatirim-her-alanda-hizmet.webp&amp;s=p"
+alt="Kestel Belediyesi’nden 2026’ya Hizmet Damgası: Her Mahallede Yatırım, Her Alanda Hizmet"></div>
+<div class="search-list__right">
+<h3 class="title">Kestel Belediyesi’nden 2026’ya Hizmet Damgası: Her...</h3>
+<div class="text">Haberler</div>
+</div>
+</a>
+</li><li>
+<a href="https://www.kestel.bel.tr/haberler/bir-hafta-sonu-dort-ayri-bulusma-kestel-belediyesinde-kultur-sanat-soleni">
+<div class="search-list__photo"><img
+src="https://kestel.bel.tr/storage/thumbnails/default/8q/pc/4qp7ke0wgscww4kkcwskc.webp?crop=370x200&amp;p=%2Fupload%2Fhaberler%2Fbir-hafta-sonu-dort-ayri-bulusma-kestel-belediyesinde-kultur-sanat-soleni.webp&amp;s=p"
+alt="Bir Hafta Sonu, Dört Ayrı Buluşma: Kestel Belediyesi’nde Kültür Sanat Şöleni"></div>
+<div class="search-list__right">
+<h3 class="title">Bir Hafta Sonu, Dört Ayrı Buluşma: Kestel Belediye...</h3>
+<div class="text">Haberler</div>
+</div>
+</a>
+</li></ul>"""
+
     /** A page whose layout changed: parsers must report "nothing recognised" instead of guessing. */
     const val CHANGED = "<html><body><div class=\"new-layout\"><h1>Yeni tasarım</h1></div></body></html>"
 }

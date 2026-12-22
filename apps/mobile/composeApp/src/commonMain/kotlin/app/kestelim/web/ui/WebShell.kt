@@ -21,6 +21,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
@@ -36,6 +38,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.LaunchedEffect
+import app.kestelim.data.remote.ApiResult
+import app.kestelim.web.source.SearchHit
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -69,6 +73,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.lazy.items
@@ -110,6 +115,8 @@ private object Routes {
     const val DIRECTORATES = "w/directorates"
     const val MUKHTARS = "w/mukhtars"
     const val SEARCH = "w/search"
+    const val ANNOUNCEMENTS = "w/announcements"
+    const val TENDERS = "w/tenders"
 }
 
 /** The official telephone and address, as published in the site's footer (docs/KESTEL-WEB-ANALIZ.md §1). */
@@ -233,8 +240,17 @@ private fun WebNav(
                 }
                 composable(WebTab.SERVICES.route) { WebServicesScreen(go) }
                 composable(WebTab.MUNICIPALITY.route) { WebMunicipalityScreen(go) }
-                composable(WebTab.CONTACT.route) { WebContactScreen() }
-                composable(Routes.SEARCH) { WebSearchScreen(news, announcements, onBack = nav::popBackStack, onOpenRoute = go) }
+                composable(WebTab.CONTACT.route) { WebContactScreen(go) }
+                composable(Routes.SEARCH) { WebSearchScreen(content::search, onBack = nav::popBackStack) }
+                composable(Routes.ANNOUNCEMENTS) {
+                    WebScaffold(stringResource(Res.string.web_tab_announcements), nav::popBackStack) {
+                        LinkList(announcements, Modifier.padding(it), announcementStyle = true)
+                    }
+                }
+                composable(Routes.TENDERS) {
+                    val tenders = viewModel(key = "ten") { WebContentViewModel(clock) { content.tenderCategories() } }
+                    WebScaffold(stringResource(Res.string.web_tab_tenders), nav::popBackStack) { LinkList(tenders, Modifier.padding(it)) }
+                }
                 composable(Routes.REQUEST) {
                     WebScaffold(stringResource(Res.string.web_item_request), nav::popBackStack) { RequestScreen(submitter, Modifier.padding(it)) }
                 }
@@ -253,7 +269,7 @@ private fun WebNav(
                 composable(Routes.DIRECTORATES) {
                     val directorates = viewModel(key = "dir") { WebContentViewModel(clock) { content.directorates() } }
                     WebScaffold(stringResource(Res.string.web_item_directorates), nav::popBackStack) {
-                        LinkList(directorates, "${WebSources.SITE}/mudurlukler", Modifier.padding(it))
+                        LinkList(directorates, Modifier.padding(it))
                     }
                 }
                 composable(Routes.MUKHTARS) {
@@ -274,7 +290,7 @@ fun WebBottomBar(selected: String?, onSelect: (WebTab) -> Unit) {
                 selected = selected == tab.route,
                 onClick = { onSelect(tab) },
                 icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(stringResource(tab.label), maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+                label = { Text(stringResource(tab.label), maxLines = 1, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)) },
             )
         }
     }
@@ -319,8 +335,8 @@ private val KESTEL_GROUP = listOf(
 private val CURRENT = listOf(
     MenuItem(Res.string.web_item_pharmacy, Target.Page(ExternalSites.PHARMACIES)),
     MenuItem(Res.string.web_tab_news, NEWS_TAB),
-    MenuItem(Res.string.web_tab_announcements, NEWS_TAB),
-    MenuItem(Res.string.web_tab_tenders, NEWS_TAB),
+    MenuItem(Res.string.web_tab_announcements, Target.Screen(Routes.ANNOUNCEMENTS)),
+    MenuItem(Res.string.web_tab_tenders, Target.Screen(Routes.TENDERS)),
     MenuItem(Res.string.web_item_events, Target.Page(ExternalSites.EVENTS)),
     MenuItem(Res.string.web_item_guard, Target.Page(ExternalSites.GUARD)),
     MenuItem(Res.string.web_item_afad, Target.Screen(Routes.AFAD)),
@@ -422,16 +438,19 @@ fun WebMunicipalityScreen(go: (String) -> Unit, modifier: Modifier = Modifier) =
 
 private data class Tile(val label: StringResource, val icon: ImageVector, val target: Target)
 
+/** The site's "HIZLI MENÜ", same entries in the same order (docs/KESTEL-WEB-ANALIZ.md §1). */
 private val HOME_TILES = listOf(
-    Tile(Res.string.web_item_request, Icons.Filled.Edit, Target.Screen(Routes.REQUEST)),
-    Tile(Res.string.web_item_phones, Icons.Filled.Phone, Target.Screen(Routes.PHONES)),
+    Tile(Res.string.web_item_council_members, Icons.Filled.AccountBox, Target.Page("${ExternalSites.SITE}/meclisuyeleri")),
+    Tile(Res.string.web_item_council_decisions, Icons.AutoMirrored.Filled.List, Target.Page("${ExternalSites.SITE}/mecliskararlari")),
+    Tile(Res.string.web_item_about, Icons.Filled.Info, Target.Page(ExternalSites.ABOUT)),
     Tile(Res.string.web_item_pharmacy, Icons.Filled.Add, Target.Page(ExternalSites.PHARMACIES)),
-    Tile(Res.string.web_item_afad_short, Icons.Filled.Warning, Target.Screen(Routes.AFAD)),
+    Tile(Res.string.web_tab_news, Icons.Filled.Email, Target.Screen(WebTab.NEWS.route)),
+    Tile(Res.string.web_tab_announcements, Icons.Filled.Notifications, Target.Screen(Routes.ANNOUNCEMENTS)),
     Tile(Res.string.web_item_events, Icons.Filled.DateRange, Target.Page(ExternalSites.EVENTS)),
-    Tile(Res.string.web_item_directorates, Icons.Filled.AccountBox, Target.Screen(Routes.DIRECTORATES)),
-    Tile(Res.string.web_item_mukhtars, Icons.Filled.Place, Target.Screen(Routes.MUKHTARS)),
-    Tile(Res.string.web_item_faq_short, Icons.Filled.Info, Target.Screen(Routes.FAQ)),
-    Tile(Res.string.web_item_guard_short, Icons.Filled.Person, Target.Page(ExternalSites.GUARD)),
+    Tile(Res.string.web_item_guard, Icons.Filled.Person, Target.Page(ExternalSites.GUARD)),
+    Tile(Res.string.web_item_afad, Icons.Filled.Warning, Target.Screen(Routes.AFAD)),
+    Tile(Res.string.web_item_hall, Icons.Filled.Place, Target.Page(ExternalSites.HALL)),
+    Tile(Res.string.web_item_bus_pass, Icons.Filled.ShoppingCart, Target.Page(ExternalSites.BUS_PASS)),
 )
 
 /** Home: hero landscape, square quick-access tiles, latest news and announcements as swipeable cards. */
@@ -489,22 +508,30 @@ fun WebHomeScreen(
     }
 }
 
-/** Search over what is already loaded and over the menu: news, announcements and menu entries (no extra requests). */
+/** The site's own search box ("Haber veya daha fazlasını ara…"): results come from kestel.bel.tr/arama. */
 @Composable
 fun WebSearchScreen(
-    news: WebContentViewModel<List<app.kestelim.web.source.NewsItem>>,
-    announcements: WebContentViewModel<List<app.kestelim.web.source.LinkItem>>,
+    search: suspend (String) -> ApiResult<List<SearchHit>>,
     onBack: () -> Unit,
-    onOpenRoute: (String) -> Unit,
+    initialQuery: String = "",
+    debounceMs: Long = 600,
 ) {
     val browser = LocalInAppBrowser.current
-    val newsState by news.state.collectAsStateWithLifecycle()
-    val annState by announcements.state.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf("") }
-    val q = query.trim()
-    val menu = (MUNICIPALITY + KESTEL_GROUP + CURRENT + PLANS_GROUP + GUIDE + CONTACT_GROUP + ONLINE).filter { q.length >= 2 && stringResource(it.title).contains(q, ignoreCase = true) }
-    val newsHits = newsState.content.orEmpty().filter { q.length >= 2 && it.title.contains(q, ignoreCase = true) }
-    val annHits = annState.content.orEmpty().filter { q.length >= 2 && it.title.contains(q, ignoreCase = true) }
+    var query by rememberSaveable { mutableStateOf(initialQuery) }
+    var state by remember { mutableStateOf<SearchState>(SearchState.Idle) }
+    LaunchedEffect(query) {
+        val q = query.trim()
+        if (q.length < 2) {
+            state = SearchState.Idle
+            return@LaunchedEffect
+        }
+        state = SearchState.Loading
+        delay(debounceMs) // wait for the user to stop typing: one polite request per pause
+        state = when (val r = search(q)) {
+            is ApiResult.Success -> if (r.value.isEmpty()) SearchState.Empty else SearchState.Hits(r.value)
+            is ApiResult.Failure -> SearchState.Failed
+        }
+    }
     WebScaffold(stringResource(Res.string.web_search), onBack) { padding ->
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             item {
@@ -516,25 +543,34 @@ fun WebSearchScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            if (q.length >= 2 && menu.isEmpty() && newsHits.isEmpty() && annHits.isEmpty()) {
-                item { Text(stringResource(Res.string.web_search_none), style = MaterialTheme.typography.bodyLarge) }
-            }
-            items(menu, key = { "m" + it.target.hashCode() }) { m ->
-                WebCard(onClick = {
-                    when (val t = m.target) {
-                        is Target.Screen -> onOpenRoute(t.route)
-                        is Target.Page -> browser.open(t.url)
+            when (val st = state) {
+                SearchState.Idle -> {}
+                SearchState.Loading -> item { SkeletonCard() }
+                SearchState.Empty -> item { Text(stringResource(Res.string.web_search_none), style = MaterialTheme.typography.bodyLarge) }
+                SearchState.Failed -> item { Text(stringResource(Res.string.web_search_failed), style = MaterialTheme.typography.bodyLarge) }
+                is SearchState.Hits -> items(st.hits, key = { it.url }) { h ->
+                    WebCard(onClick = { browser.open(h.url) }) {
+                        if (h.category.isNotBlank()) {
+                            Text(h.category, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(h.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                     }
-                }) { Text(stringResource(m.title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary) }
+                }
             }
-            items(newsHits, key = { "n" + it.url }) { n -> AnnouncementCard(n.title, n.dateText, onClick = { browser.open(n.url) }) }
-            items(annHits, key = { "a" + it.url }) { a -> AnnouncementCard(a.title, a.dateText, onClick = { browser.open(a.url) }) }
         }
     }
 }
 
+private sealed interface SearchState {
+    data object Idle : SearchState
+    data object Loading : SearchState
+    data object Empty : SearchState
+    data object Failed : SearchState
+    data class Hits(val hits: List<SearchHit>) : SearchState
+}
+
 @Composable
-fun WebContactScreen(modifier: Modifier = Modifier) {
+fun WebContactScreen(go: (String) -> Unit, modifier: Modifier = Modifier) {
     val uri = LocalUriHandler.current
     val browser = LocalInAppBrowser.current
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -560,7 +596,8 @@ fun WebContactScreen(modifier: Modifier = Modifier) {
             onClick = { runCatching { uri.openUri(KestelContact.WHATSAPP) } },
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(stringResource(Res.string.web_contact_source), style = MaterialTheme.typography.bodySmall)
+        SectionTitle(stringResource(Res.string.web_group_contact))
+        MenuRows(CONTACT_GROUP, go)
         IndependentNotice()
     }
 }

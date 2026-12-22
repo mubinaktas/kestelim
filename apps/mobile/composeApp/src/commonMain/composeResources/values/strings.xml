@@ -659,7 +659,7 @@
     <string name="web_nav_home">Ana Sayfa</string>
     <string name="web_nav_news">Haberler</string>
     <string name="web_nav_services">Hizmetler</string>
-    <string name="web_nav_municipality">Belediye</string>
+    <string name="web_nav_municipality">Belediyemiz</string>
     <string name="web_nav_contact">İletişim</string>
     <string name="web_home_title">KESTELİM</string>
     <string name="web_home_subtitle">Kestel Belediyesi web sitesindeki bilgilerle</string>
@@ -725,7 +725,7 @@
     <string name="web_faq_hint">Bir soruya dokunarak cevabını açın.</string>
     <string name="web_cd_call">%1$s numarasını ara</string>
     <string name="web_search">Ara</string>
-    <string name="web_search_hint">Haber, duyuru veya hizmet ara</string>
+    <string name="web_search_hint">Haber veya daha fazlasını ara...</string>
     <string name="web_search_none">Sonuç bulunamadı.</string>
     <string name="web_cd_menu">Menüyü aç</string>
     <string name="web_cd_search">Ara</string>
@@ -764,4 +764,5 @@
     <string name="web_group_kestel">Kestel</string>
     <string name="web_group_plans">Planlar-Raporlar</string>
     <string name="web_group_contact">İletişim</string>
+    <string name="web_search_failed">Arama şu an yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
 </resources>

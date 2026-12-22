@@ -668,7 +668,7 @@
     <string name="web_faq_hint">Tap a question to open its answer.</string>
     <string name="web_cd_call">Call %1$s</string>
     <string name="web_search">Search</string>
-    <string name="web_search_hint">Search news, announcements or services</string>
+    <string name="web_search_hint">Search news and more...</string>
     <string name="web_search_none">No results.</string>
     <string name="web_cd_menu">Open menu</string>
     <string name="web_cd_search">Search</string>
@@ -707,4 +707,5 @@
     <string name="web_group_kestel">Kestel</string>
     <string name="web_group_plans">Plans and reports</string>
     <string name="web_group_contact">Contact</string>
+    <string name="web_search_failed">Search is not available right now. Check your connection and try again.</string>
 </resources>

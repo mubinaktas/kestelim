@@ -74,3 +74,15 @@ data class PageText(
     val sourceUrl: String,
     val fetchedAtMs: Long,
 )
+
+/** One result of the site's own search (`/arama?keyword=`): title, the section it belongs to and the page link. */
+@Serializable
+data class SearchHit(
+    val title: String,
+    /** Section name as the site prints it, e.g. "Haberler". */
+    val category: String,
+    val url: String,
+    val imageUrl: String?,
+    val sourceUrl: String,
+    val fetchedAtMs: Long,
+)

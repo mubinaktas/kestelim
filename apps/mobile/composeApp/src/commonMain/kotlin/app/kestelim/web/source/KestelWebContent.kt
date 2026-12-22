@@ -3,6 +3,8 @@ package app.kestelim.web.source
 import app.kestelim.data.cache.CachedResult
 import app.kestelim.data.cache.JsonCache
 import app.kestelim.data.cache.fetchOrCached
+import app.kestelim.core.ExternalLinks
+import app.kestelim.data.remote.ApiResult
 import app.kestelim.data.remote.apiCall
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
@@ -31,6 +33,17 @@ class KestelWebContent(
     suspend fun mukhtars() = list("mukhtars", "/muhtarliklar", MukhtarItem.serializer(), WebParsers::mukhtars)
     suspend fun phoneDirectory() = list("phones", "/sayfa/telefon-rehberi", PhoneEntry.serializer(), WebParsers::phoneDirectory)
     suspend fun faq() = list("faq", "/sss", FaqItem.serializer(), WebParsers::faq)
+
+    /**
+     * The site's own search (`/arama?keyword=`), as the site's search box does. Not cached: each call is one polite
+     * request (the fetcher spaces them). Keywords shorter than 2 characters are not sent.
+     */
+    suspend fun search(keyword: String): ApiResult<List<SearchHit>> {
+        val q = keyword.trim()
+        if (q.length < 2) return ApiResult.Success(emptyList())
+        val url = WebParsers.BASE + "/arama?keyword=" + ExternalLinks.percentEncode(q)
+        return apiCall { WebParsers.searchHits(fetcher.get(url), url, clock.now().toEpochMilliseconds()) }
+    }
 
     suspend fun assemblyAreas(): CachedResult<TableContent> =
         single("afad", "/sayfa/afad", TableContent.serializer(), WebParsers::table)

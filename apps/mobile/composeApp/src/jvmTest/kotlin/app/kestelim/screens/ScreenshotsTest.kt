@@ -8,6 +8,7 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import app.kestelim.a11y.A11yHost
 import app.kestelim.data.cache.CachedResult
+import app.kestelim.data.remote.ApiResult
 import app.kestelim.testing.FakeClock
 import app.kestelim.testing.instant
 import androidx.compose.material3.Scaffold
@@ -83,15 +84,15 @@ class ScreenshotsTest {
             Shot("02-hizmetler-menu", "Hizmetler (menü)", "$site/ (Hızlı Menü, alt menü)", { Tab(WebTab.SERVICES) { WebServicesScreen({}, m.padding(it)) } }),
             Shot("03-belediyemiz-menu", "Belediyemiz (menü)", "$site/sayfa/kurumsal-yapi", { Tab(WebTab.MUNICIPALITY) { WebMunicipalityScreen({}, m.padding(it)) } }),
             Shot("04-haberler", "Haberler listesi", "$site/haberler", { Tab(WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, m.padding(it)) } }),
-            Shot("05-duyurular", "Duyurular listesi", "$site/duyurular", { WebScaffold("Duyurular", {}) { LinkList(ann, "$site/duyurular", m.padding(it), announcementStyle = true) } }),
-            Shot("06-mudurlukler", "Müdürlükler", "$site/mudurlukler", { WebScaffold("Müdürlükler", {}) { LinkList(dirs, "$site/mudurlukler", m.padding(it)) } }),
+            Shot("05-duyurular", "Duyurular listesi", "$site/duyurular", { WebScaffold("Duyurular", {}) { LinkList(ann, m.padding(it), announcementStyle = true) } }),
+            Shot("06-mudurlukler", "Müdürlükler", "$site/mudurlukler", { WebScaffold("Müdürlükler", {}) { LinkList(dirs, m.padding(it)) } }),
             Shot("07-muhtarliklar", "Muhtarlıklar", "$site/muhtarliklar", { WebScaffold("Muhtarlıklar", {}) { MukhtarsScreen(muh, m.padding(it)) } }),
             Shot("08-telefon-rehberi", "Telefon Rehberi", "$site/sayfa/telefon-rehberi", { WebScaffold("Telefon Rehberi", {}) { PhoneDirectoryScreen(tel, m.padding(it)) } }),
             Shot("09-istek-oneri", "İstek ve Öneri", "$site/istekveoneri", { WebScaffold("İstek ve Öneri", {}) { RequestScreen(submitter, m.padding(it)) } }),
             Shot("10-sss", "Sıkça Sorulan Sorular", "$site/sss", { WebScaffold("Sıkça Sorulan Sorular", {}) { FaqScreen(faq, m.padding(it)) } }),
             Shot("11-afad-toplanma-alanlari", "AFAD Toplanma Alanları", "$site/sayfa/afad", { WebScaffold("AFAD Acil Toplanma Alanları", {}) { AssemblyAreasScreen(afad, m.padding(it)) } }),
-            Shot("12-iletisim", "İletişim", "$site/iletisim", { Tab(WebTab.CONTACT) { WebContactScreen(m.padding(it)) } }),
-            Shot("13-arama", "Arama", "$site/ (site içi arama)", { WebSearchScreen(news, ann, onBack = {}, onOpenRoute = {}) }),
+            Shot("12-iletisim", "İletişim", "$site/iletisim", { Tab(WebTab.CONTACT) { WebContactScreen({}, m.padding(it)) } }),
+            Shot("13-arama", "Arama (sitenin kendi araması)", "$site/arama?keyword=… (üst çubuktaki arama)", { WebSearchScreen({ ApiResult.Success(WebParsers.searchHits(WebFixtures.SEARCH, "$site/arama", at)) }, onBack = {}, initialQuery = "kestel", debounceMs = 0) }),
         )
         val out = File("../docs/ekran-goruntuleri").also { it.mkdirs() }
         val index = StringBuilder(

@@ -17,6 +17,6 @@ Bu PNG'ler Android emülatörü olmadan, Compose'un JVM'de Skia ile çizdiği 10
 | 10-sss.png | Sıkça Sorulan Sorular | https://www.kestel.bel.tr/sss |
 | 11-afad-toplanma-alanlari.png | AFAD Toplanma Alanları | https://www.kestel.bel.tr/sayfa/afad |
 | 12-iletisim.png | İletişim | https://www.kestel.bel.tr/iletisim |
-| 13-arama.png | Arama | https://www.kestel.bel.tr/ (site içi arama) |
+| 13-arama.png | Arama (sitenin kendi araması) | https://www.kestel.bel.tr/arama?keyword=… (üst çubuktaki arama) |
 
 Nöbetçi eczaneler, nöbetçi zabıta ve haber/duyuru ayrıntıları uygulamada kendi ekranı olmayan sayfalardır; uygulama içi tarayıcıda sitenin kendi sayfasını açar (K-181), bu yüzden görüntüsü yoktur.

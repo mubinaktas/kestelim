@@ -159,7 +159,7 @@ Kural: yalnızca bu bilinen alan adları (izin listesi) uygulama içi tarayıcı
 
 - `TODO(İZİN)`: uygulamanın siteyi düzenli çekmesi ve içerik kullanımı için belediyeden yazılı onay; ulakBEL uç noktasının doğrudan kullanımı.
 - `TODO(VERİ)`: detay sayfalarının yapısı (haber, müdürlük, muhtarlık, ihale), "Nöbetçi Zabıta" içeriğinin biçimi, Bize Ulaşın harita/iframe.
-- Sitede arama (`SendQuery`) var; uygulamada aramanın nasıl çalışacağı sonraki adım.
+- Site araması: `GET https://www.kestel.bel.tr/arama?keyword=<metin>`; yanıt `<li><a href><div.search-list__photo><img src alt></div><div.search-list__right><h3.title/><div.text>Bölüm</div></div></a></li>` listesi (eşleşme yoksa boş gövde). Uygulama aramayı bu uç noktaya bağlar (K-188).
 
 ## 10. Mevcut paralel işler (2026-12-21, açık PR'lar)
 

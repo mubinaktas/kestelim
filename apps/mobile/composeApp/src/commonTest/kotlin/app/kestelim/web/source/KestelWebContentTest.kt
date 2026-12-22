@@ -89,6 +89,17 @@ class KestelWebContentTest {
     }
 
     @Test
+    fun searchUsesTheSitesOwnEndpointAndSkipsShortKeywords() = runTest {
+        val fetcher = FakeFetcher { WebFixtures.SEARCH }
+        val content = KestelWebContent(fetcher, cache, clock)
+        assertEquals(0, (content.search(" k ") as app.kestelim.data.remote.ApiResult.Success).value.size)
+        assertEquals(0, fetcher.calls)
+        val hits = (content.search("kestel bahçe") as app.kestelim.data.remote.ApiResult.Success).value
+        assertEquals(3, hits.size)
+        assertEquals("https://www.kestel.bel.tr/arama?keyword=kestel%20bah%C3%A7e", fetcher.urls.single())
+    }
+
+    @Test
     fun secondNewsPageUsesPageParameter() = runTest {
         val fetcher = FakeFetcher { WebFixtures.NEWS }
         KestelWebContent(fetcher, cache, clock).news(page = 2)

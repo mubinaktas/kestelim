@@ -52,7 +52,7 @@ class WebEditionA11yTest {
     fun servicesMenu() = run { WebServicesScreen(go = {}) }
 
     @Test
-    fun contact() = run { WebContactScreen() }
+    fun contact() = run { WebContactScreen(go = {}) }
 
     @Test
     fun newsList() = run {

@@ -2044,8 +2044,10 @@ Dal `feat/mobile-web-polish`. Kullanıcı geri bildirimi: ekranlar sade ve tekd�
 - Düzen desenleri (kare ızgara, duyuru kartı) PR #77/#78'deki yaklaşımdan esinlenildi, kodları kopyalanmadı; eski ekran grubuna dokunulmadı.
 - Koyu tema web grubunda kullanılmıyor (kullanıcı isteği). Erişilebilirlik denetimi (%100/%200 yazı) geçiyor.
 
-### K-188 — Siteye sadakat: menü adı ve sırası alt bilgi menüsünden ✅
-Kullanıcı notu: "şaşma" (içerik, menü ve akışlar kestel.bel.tr'den şaşmasın; sitede olmayan özellik/içerik uydurma).
-- Menü grupları sitenin alt bilgisiyle aynı ad ve sırada: Belediyemiz, Kestel, Güncel, Planlar-Raporlar, Hizmet Rehberi, İletişim (+ sitenin üst bilgi/ana sayfasında bağlanan diğer siteler). Ayrıntı ayrıştırılmayan sayfalar sitenin kendi sayfasında açılır.
-- Uydurma metin kaldırıldı: ana sayfa başlığı artık "Kestel Belediyesi / kestel.bel.tr".
-- Bilinçli sapmalar (sitede karşılığı yok, kullanıcı kolaylığı): yerel arama (yalnız yüklü içerikte), çekmece menü, alt gezinmede "Belediye" (yazı tipi büyüyünce "Belediyemiz" kesiliyordu) ve ana sayfa kare menüsünün seçimi (sitenin Hızlı Menü + İstek/Telefon/SSS öğelerinden).
+### K-188 — Siteye sadakat: menü adı/sırası, Hızlı Menü ve arama sitedeki gibi ✅
+Kullanıcı notu: "şaşma" ve "web sitesinin aynısı olsun". Dal `feat/mobile-web-site-fidelity`.
+- Menü grupları sitenin alt bilgisiyle aynı ad ve sırada: Belediyemiz, Kestel, Güncel, Planlar-Raporlar, Hizmet Rehberi, İletişim (+ sitenin başlık/ana sayfasında bağlanan diğer siteler). Ayrıştırılmayan sayfalar sitenin kendi sayfasında açılır.
+- **Ana sayfa karesi = sitenin "Hızlı Menü"sü**, aynı 11 öğe aynı sırada (Meclis Üyeleri … Ulaşım Bizden Başarı Sizden). İstek ve Öneri / Telefon Rehberi / SSS sitedeki gibi İletişim grubunda (Hizmetler ve İletişim sekmesi).
+- **Arama sitenin kendi araması:** `GET /arama?keyword=` (sitenin `SendQuery` betiğiyle aynı uç), yer tutucu "Haber veya daha fazlasını ara...", sonuçta sitenin bölüm adı + başlık; yazmayı bırakınca tek istek (600 ms), 2 harften kısa aranmaz, önbellek yok.
+- **"Kaynak / Sitede aç" satırı kaldırıldı** (site de göstermiyor). Kaynak bilgisi tek yerde: "Resmî uygulama değildir… bilgiler www.kestel.bel.tr sitesinden alınır" notu (hukuki ibare kalır).
+- Kalan bilinçli sapmalar: çekmece menü (sitenin mobil hamburger menüsünün karşılığı), alt gezinme çubuğu (site mobilinde yok; uygulama gezinmesi için) ve onun etiketleri sitedeki adlarla. Hero manzara çizimi sitede yok (lisanslı fotoğraf yok, `TODO(VERİ)`).

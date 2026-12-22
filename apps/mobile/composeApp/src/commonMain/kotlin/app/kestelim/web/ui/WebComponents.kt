@@ -33,8 +33,6 @@ import app.kestelim.core.time.KestelTime
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_cd_call
 import app.kestelim.resources.web_offline_notice
-import app.kestelim.resources.web_open_original
-import app.kestelim.resources.web_source_line
 import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.InfoBanner
 import app.kestelim.ui.components.LoadingState
@@ -48,13 +46,12 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Standard body for a page read from the official site: loading, error with retry, the offline notice when the
- * saved copy is shown, the list, and always a source line with the original address (K-184, K-183).
+ * saved copy is shown, and the list (K-184). Like the site itself it shows no "source" line; the app-wide notice
+ * (IndependentNotice) names the site.
  */
 @Composable
 fun <T> WebContent(
     viewModel: WebContentViewModel<T>,
-    sourceUrl: String,
-    fetchedAtMs: (T) -> Long?,
     modifier: Modifier = Modifier,
     body: LazyListScope.(T) -> Unit,
 ) {
@@ -84,33 +81,11 @@ fun <T> WebContent(
                 }
             }
             body(content)
-            item { SourceLine(sourceUrl, fetchedAtMs(content)) }
         }
     }
 }
 
 private fun savedAtText(at: Instant): String = KestelTime.ddmmyyyy(KestelTime.date(at)) + " " + KestelTime.hhmm(at)
-
-@Composable
-fun SourceLine(url: String, fetchedAtMs: Long?) {
-    val browser = LocalInAppBrowser.current
-    val time = fetchedAtMs?.let { savedAtText(Instant.fromEpochMilliseconds(it)) }.orEmpty()
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            stringResource(Res.string.web_source_line, time),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = { browser.open(url) }, modifier = Modifier.size(Sizes.minTouchTarget)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = stringResource(Res.string.web_open_original))
-        }
-    }
-}
 
 /** A tappable card in the site's style: 15 px corners, soft shadow, main-colour title. */
 @Composable

@@ -66,6 +66,23 @@ internal object WebParsers {
             )
         }
 
+    /** The site's search answer: a list of `<li>` rows. An empty list is a valid answer ("nothing found"). */
+    fun searchHits(html: String, sourceUrl: String, fetchedAtMs: Long): List<SearchHit> =
+        HtmlScan.elements(html, "li").mapNotNull { li ->
+            val url = HtmlScan.first(li.inner, "a")?.attr("href")?.let(::absolute) ?: return@mapNotNull null
+            val img = HtmlScan.first(li.inner, "img")
+            val title = (img?.attr("alt")?.takeIf { it.isNotBlank() } ?: HtmlScan.first(li.inner, "h3")?.text)
+                ?.let { HtmlScan.line(it) }?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            SearchHit(
+                title = title,
+                category = HtmlScan.first(li.inner, "div", "text")?.let { HtmlScan.line(it.inner) }.orEmpty(),
+                url = url,
+                imageUrl = img?.attr("src")?.takeIf { it.isNotBlank() }?.let(::absolute),
+                sourceUrl = sourceUrl,
+                fetchedAtMs = fetchedAtMs,
+            )
+        }
+
     fun phoneDirectory(html: String, sourceUrl: String, fetchedAtMs: Long): List<PhoneEntry> {
         val table = HtmlScan.first(html, "table") ?: return emptyList()
         return HtmlScan.elements(table.inner, "tr").mapNotNull { row ->
