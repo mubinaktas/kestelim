@@ -64,7 +64,12 @@ cd apps/mobile/iosApp && xcodegen generate && open iosApp.xcodeproj
 Xcode derleme sırasında Kotlin kodunu Gradle ile derler (`embedAndSignAppleFrameworkForXcode`).
 `Debug` yapılandırması simülatörde `http://localhost:3000/` adresine bağlanır; `Release` adresi K-009 ile dolacak.
 Cihazda çalıştırma ve TestFlight için Apple Developer hesabı ve imzalama gerekir (K-022).
-**Mac yoksa:** her push'ta `.github/workflows/ios.yml` ortak testleri simülatörde koşar ve uygulamayı imzasız derler.
+**Kendi iPhone'unuzda denemek (Mac ile, ücretsiz Apple ID yeter, 7 gün geçerli):** yukarıdaki komutlardan sonra Xcode'da
+`iosApp` → *Signing & Capabilities* → *Team* olarak kendi Apple ID'nizi seçin, telefonu kabloyla bağlayıp ▶ basın. JDK 17 kurulu olmalı
+(`brew install --cask temurin@17`). "Bundle identifier" başkasında derse sonuna bir ek yazın (ör. `app.kestelim.deneme`).
+**Mac yoksa:** mobil uygulamayı değiştiren PR'larda `.github/workflows/ios.yml` ortak testleri simülatörde koşar ve uygulamayı derler. Elle
+çalıştırılınca (**Run workflow**) uygulama simülatörde gezilir (`ios-smoke` görüntüleri) ve imzasız cihaz IPA'sı çıkar
+(`kestelim-ios-unsigned-ipa`; Sideloadly ya da AltStore ile ücretsiz Apple ID'yle imzalanıp kurulur).
 
 ## Ana ekran widget'ı
 "Bugün Kestel’de" widget'ı (Android, Glance): bugünkü nöbetçi eczaneler ve semt pazarı, internetsiz son bilgiyle (K-096).

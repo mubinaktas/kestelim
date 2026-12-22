@@ -399,7 +399,8 @@ fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(onClick = onClick, shape = RoundedCornerShape(16.dp), color = Color.White, contentColor = Color(0xFF56616C), modifier = modifier.fillMaxWidth().softShadow(14.dp, RoundedCornerShape(16.dp))) {
         Row(Modifier.heightIn(min = 56.dp).padding(horizontal = Spacing.l, vertical = Spacing.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Icon(WebIcons.Search, null, tint = Main)
-            Text(stringResource(Res.string.web_search_hint), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            // One line: a taller box would cover the title on the picture.
+            Text(stringResource(Res.string.web_search_hint), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         }
     }
 }
