@@ -160,6 +160,10 @@ jobs:
             -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
           "$ANDROID_HOME/platform-tools/adb" start-server
           timeout 240 bash -c 'until [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2> /dev/null | tr -d "\r")" = 1 ]; do sleep 2; done'
+      - name: Can this machine read the site?
+        run: |
+          curl -sS -m 25 -o /dev/null -w 'HTTP %{http_code} from %{remote_ip} in %{time_total}s\n' https://www.kestel.bel.tr/haberler || true
+          echo | timeout 25 openssl s_client -connect www.kestel.bel.tr:443 -servername www.kestel.bel.tr 2>&1 | grep -E '^ *[0-9]+ s:|^ *i:|Verif' || true
       - name: Walk through the app
         run: |
           adb install androidApp/build/outputs/apk/release/androidApp-release.apk

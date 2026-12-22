@@ -33,6 +33,11 @@ final class SmokeTest: XCTestCase {
     }
 
     func testWalkThrough() {
+        _ = element("Atla")
+        sleep(2)
+        shot("00-tanitim")
+        tap("İleri")
+        tap("Atla")
         _ = element("Hızlı İşlemler")
         sleep(4) // pictures
         shot("01-ana-sayfa")

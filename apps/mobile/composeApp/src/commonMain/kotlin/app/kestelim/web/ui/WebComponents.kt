@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.core.ExternalLinks
 import app.kestelim.core.time.KestelTime
@@ -65,6 +66,7 @@ fun <T> WebContent(
 ) {
     val state: ContentState<T> by viewModel.state.collectAsStateWithLifecycle()
     val content = state.content
+    RetryOnReturn(viewModel)
     val browser = LocalInAppBrowser.current
     PullToRefreshBox(
         isRefreshing = state.isLoading && content != null,
@@ -109,6 +111,20 @@ fun <T> WebContent(
                 }
             }
         }
+    }
+}
+
+/**
+ * Reads again when the screen is shown or the app comes back to the front and the last try failed: the
+ * connection has often returned by then (K-195). Pages the app cannot lay out are not asked for again.
+ */
+@Composable
+internal fun RetryOnReturn(viewModel: WebContentViewModel<*>) {
+    LifecycleResumeEffect(viewModel) {
+        val now = viewModel.state.value
+        val failed = now.error != null && now.error.kind != ApiError.Kind.UNKNOWN
+        if (!now.isLoading && (failed || now.offlineSavedAt != null)) viewModel.refresh()
+        onPauseOrDispose {}
     }
 }
 

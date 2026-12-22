@@ -55,9 +55,9 @@ class WebNavigationTest {
     }
     private val tab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
-    private fun app(body: ComposeUiTest.() -> Unit) = runComposeUiTest {
+    private fun app(intro: app.kestelim.web.ui.IntroState? = null, body: ComposeUiTest.() -> Unit) = runComposeUiTest {
         val content = KestelWebContent(fetcher, JsonCache(InMemoryKeyValueStore(), clock), clock)
-        setContent { A11yHost(1f) { WebApp(content, clock, showSplash = false) } }
+        setContent { A11yHost(1f) { WebApp(content, clock, showSplash = false, intro = intro) } }
         waitForIdle()
         body()
     }
@@ -66,6 +66,17 @@ class WebNavigationTest {
     private fun SemanticsNodeInteraction.tap() {
         val click = fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
         SwingUtilities.invokeAndWait { click() }
+    }
+
+    @Test
+    fun theIntroductionIsShownOnce() {
+        val prefs = InMemoryKeyValueStore()
+        app(app.kestelim.web.ui.IntroState(prefs)) {
+            onNodeWithText("Kestel’de ne oluyor?").assertExists()
+            onNodeWithText("Atla").tap()
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Atla").fetchSemanticsNodes().isEmpty() }
+        }
+        assertEquals(false, app.kestelim.web.ui.IntroState(prefs).open.value)
     }
 
     @Test

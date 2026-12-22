@@ -77,6 +77,11 @@ def swipe(x0, y0, x1, y1):
 
 adb("logcat", "-c", check=False)
 print(adb("shell", "am", "start", "-W", "-n", f"{package}/app.kestelim.MainActivity").decode())
+find("Atla")
+time.sleep(2)
+shot("00-tanitim")
+tap("İleri")
+tap("Atla")
 find("Hızlı İşlemler")
 time.sleep(4)  # pictures
 shot("01-ana-sayfa")

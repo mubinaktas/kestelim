@@ -609,7 +609,7 @@
     <string name="web_home_quick">Quick services</string>
     <string name="web_home_latest">Latest news</string>
     <string name="web_home_loading">Loading news…</string>
-    <string name="web_home_news_unavailable">News could not be loaded right now. You can retry from the News tab.</string>
+    <string name="web_home_news_unavailable">News could not be loaded. Check your internet connection.</string>
     <string name="web_tab_news">News</string>
     <string name="web_tab_announcements">Announcements</string>
     <string name="web_tab_tenders">Tenders</string>
@@ -751,4 +751,15 @@
     <string name="web_image_previous">Previous picture</string>
     <string name="web_image_next">Next picture</string>
     <string name="web_image_failed">The picture could not be loaded. Check your connection and open it again.</string>
+    <!-- K-197: sharing and first-start introduction -->
+    <string name="web_share">Share</string>
+    <string name="web_intro_skip">Skip</string>
+    <string name="web_intro_next">Next</string>
+    <string name="web_intro_start">Start</string>
+    <string name="web_intro_news_title">What’s happening in Kestel?</string>
+    <string name="web_intro_news_body">News, announcements, tenders and zoning plans in one place. What you read last also opens without internet.</string>
+    <string name="web_intro_services_title">Municipal services at hand</string>
+    <string name="web_intro_services_body">Reach payments, duty pharmacies, the city guide and other services with one tap.</string>
+    <string name="web_intro_request_title">Send your requests and suggestions</string>
+    <string name="web_intro_request_body">Reach the municipality’s application page, phone numbers and frequently asked questions from here.</string>
 </resources>

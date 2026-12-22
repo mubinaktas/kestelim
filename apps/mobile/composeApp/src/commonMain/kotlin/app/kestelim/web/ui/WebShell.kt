@@ -84,6 +84,7 @@ import androidx.navigation.navArgument
 import androidx.savedstate.read
 import app.kestelim.core.ExternalLinks
 import app.kestelim.resources.Res
+import app.kestelim.resources.action_retry
 import app.kestelim.resources.*
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
@@ -187,6 +188,7 @@ fun WebApp(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     showSplash: Boolean = true,
+    intro: IntroState? = null,
 ) {
     KestelWebTheme(darkTheme = false) {
         val browser = rememberSystemInAppBrowser()
@@ -201,6 +203,8 @@ fun WebApp(
         CompositionLocalProvider(LocalInAppBrowser provides browser) {
             Box(modifier) {
                 WebNav(content, clock, InAppBrowserSubmitter(browser), navController, Modifier.fillMaxSize())
+                val introOpen = intro?.open?.collectAsStateWithLifecycle()?.value == true
+                AnimatedVisibility(visible = introOpen, enter = fadeIn(), exit = fadeOut(tween(300))) { IntroScreen(onDone = { intro?.finish() }) }
                 AnimatedVisibility(visible = splash, enter = fadeIn(), exit = fadeOut(tween(400))) { WebSplash() }
             }
         }
@@ -404,7 +408,7 @@ internal sealed interface Target {
     data object Payment : Target
 }
 
-private data class MenuItem(val title: StringResource, val icon: ImageVector, val target: Target) {
+private data class MenuItem(val title: StringResource, val icon: ImageVector, val target: Target, val tone: Tone = Tone.NAVY) {
     /** The target with the menu's words, which head the page while it loads. */
     @Composable
     fun titled(): Target = if (target is Target.Page) target.copy(title = stringResource(title)) else target
@@ -481,15 +485,15 @@ private val ONLINE = listOf(
 
 /** The nine boxes of the site's "Hızlı İşlemler", with the same names, order and targets. */
 private val QUICK = listOf(
-    MenuItem(Res.string.web_quick_emunicipality, WebIcons.Document, Target.Payment),
-    MenuItem(Res.string.web_quick_zoning, WebIcons.Place, Target.Page(ExternalSites.ZONING_STATUS)),
-    MenuItem(Res.string.web_quick_city_guide, WebIcons.Signpost, Target.Page(ExternalSites.CITY_GUIDE)),
-    MenuItem(Res.string.web_tab_tenders, WebIcons.Tender, newsTab(NewsTab.TENDERS)),
-    MenuItem(Res.string.web_item_reports, WebIcons.Report, Target.Page(ExternalSites.REPORTS)),
-    MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST)),
-    MenuItem(Res.string.web_quick_payment, WebIcons.Payment, Target.Payment),
-    MenuItem(Res.string.web_item_events, WebIcons.Event, Target.Page(ExternalSites.EVENTS_CALENDAR)),
-    MenuItem(Res.string.web_quick_hall, WebIcons.Ticket, Target.Page(ExternalSites.HALL_BOOKING)),
+    MenuItem(Res.string.web_quick_emunicipality, WebIcons.Document, Target.Payment, Tone.NAVY),
+    MenuItem(Res.string.web_quick_zoning, WebIcons.Place, Target.Page(ExternalSites.ZONING_STATUS), Tone.GREEN),
+    MenuItem(Res.string.web_quick_city_guide, WebIcons.Signpost, Target.Page(ExternalSites.CITY_GUIDE), Tone.BLUE),
+    MenuItem(Res.string.web_tab_tenders, WebIcons.Tender, newsTab(NewsTab.TENDERS), Tone.AMBER),
+    MenuItem(Res.string.web_item_reports, WebIcons.Report, Target.Page(ExternalSites.REPORTS), Tone.BLUE),
+    MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST), Tone.RED),
+    MenuItem(Res.string.web_quick_payment, WebIcons.Payment, Target.Payment, Tone.AMBER),
+    MenuItem(Res.string.web_item_events, WebIcons.Event, Target.Page(ExternalSites.EVENTS_CALENDAR), Tone.GREEN),
+    MenuItem(Res.string.web_quick_hall, WebIcons.Ticket, Target.Page(ExternalSites.HALL_BOOKING), Tone.RED),
 )
 
 /** "Hızlı Menü" of the site's search panel. Not the home page's "Hızlı İşlemler". */
@@ -584,15 +588,21 @@ private fun DrawerLine(title: String, icon: ImageVector, onClick: () -> Unit) {
     }
 }
 
+/** One accent per group, so a long page can be told apart while scrolling. */
+private val GROUP_TONES = listOf(Tone.NAVY, Tone.GREEN, Tone.AMBER, Tone.BLUE)
+
 @Composable
 private fun MenuPage(title: StringResource, groups: List<Pair<StringResource, List<MenuItem>>>, open: (Target) -> Unit, modifier: Modifier = Modifier) {
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         item { PageHeader(stringResource(title), showBack = false) }
-        groups.forEach { (name, items) ->
+        groups.forEachIndexed { g, (name, items) ->
             padded {
                 // The first group of "Belediyemiz" has the page's own name; saying it twice helps nobody.
                 if (stringResource(name) != stringResource(title)) SectionTitle(stringResource(name), Modifier.padding(bottom = Spacing.s))
-                MenuGroup(items, open)
+                TileGrid(items, wide = 2, inset = 0.dp) { item, m ->
+                    val target = item.titled()
+                    ServiceTile(stringResource(item.title), item.icon, item.external, GROUP_TONES[g % GROUP_TONES.size], { open(target) }, m)
+                }
             }
         }
         padded { IndependentNotice(Modifier.padding(top = Spacing.m)) }
@@ -643,17 +653,26 @@ private fun HomeContent(
     val actions = LocalWebActions.current
     val newsState by news.state.collectAsStateWithLifecycle()
     val annState by announcements.state.collectAsStateWithLifecycle()
+    RetryOnReturn(news)
+    RetryOnReturn(announcements)
     val latest = newsState.content.orEmpty()
     LazyColumn(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item(key = "hero") {
-            if (latest.isEmpty()) KestelScene(Modifier.fillMaxWidth().height(220.dp))
-            else HeroPager(latest.take(HERO), onOpen = { actions.open(it.url, it.title, it.dateText) })
+            // The search box sits half on the picture.
+            Box(Modifier.fillMaxWidth()) {
+                Column {
+                    if (latest.isEmpty()) KestelScene(Modifier.fillMaxWidth().height(250.dp))
+                    else HeroPager(latest.take(HERO), onOpen = { actions.open(it.url, it.title, it.dateText) })
+                    Spacer(Modifier.height(28.dp))
+                }
+                SearchPill({ open(Target.Screen(Routes.SEARCH)) }, Modifier.align(Alignment.BottomCenter).padding(horizontal = Spacing.l))
+            }
         }
         item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = Spacing.xs), stringResource(Res.string.web_home_quick_sub)) }
         item {
             TileGrid(QUICK) { q, m ->
                 val target = q.titled()
-                QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment)
+                QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
             }
         }
         item {
@@ -670,7 +689,11 @@ private fun HomeContent(
                 latest.size > HERO -> NewsCarousel(latest.drop(HERO).take(8))
                 latest.isNotEmpty() -> NewsCarousel(latest)
                 newsState.isLoading -> SkeletonCard(Modifier.padding(horizontal = Spacing.l), 240.dp)
-                else -> Text(stringResource(Res.string.web_home_news_unavailable), Modifier.padding(horizontal = Spacing.l), style = MaterialTheme.typography.bodyMedium)
+                else -> WebCard(onClick = null, modifier = Modifier.padding(horizontal = Spacing.l)) {
+                    Text(stringResource(Res.string.web_home_news_unavailable), style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(Spacing.m))
+                    NavyButton(stringResource(Res.string.action_retry), onClick = { news.refresh(); announcements.refresh() })
+                }
             }
         }
         item { SectionHeader(stringResource(Res.string.web_home_announcements), Modifier.padding(top = Spacing.m), stringResource(Res.string.web_home_ann_sub)) }

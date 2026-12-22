@@ -126,6 +126,9 @@ class AppContainer(
     /** "Büyük yazı" and "Yaşlı modu" (K-092); work without login. */
     val displaySettings = DisplaySettings(prefsStore)
 
+    /** First-start introduction of the website-derived app (K-197). */
+    val webIntro = app.kestelim.web.ui.IntroState(prefsStore)
+
     /** App language (K-135); Turkish unless the user picks another in Profil > Dil. */
     val languageSettings = LanguageSettings(prefsStore)
 

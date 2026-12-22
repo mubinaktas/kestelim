@@ -35,7 +35,7 @@ fun KestelimRoot(container: AppContainer, edition: AppEdition = AppEdition.WEB) 
             key(language) {
                 KestelimTheme(largeText = display.largeText) {
                     when (edition) {
-                        AppEdition.WEB -> WebApp(container.webContent, container.clock)
+                        AppEdition.WEB -> WebApp(container.webContent, container.clock, intro = container.webIntro)
                         AppEdition.LEGACY -> KestelimApp(navController)
                     }
                 }

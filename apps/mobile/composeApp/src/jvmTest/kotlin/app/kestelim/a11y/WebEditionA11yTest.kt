@@ -52,6 +52,9 @@ class WebEditionA11yTest {
     fun requestScreen() = run { RequestScreen(InAppBrowserSubmitter { true }) }
 
     @Test
+    fun introduction() = shots("26")
+
+    @Test
     fun servicesMenu() = run { WebServicesScreen(go = {}) }
 
     @Test

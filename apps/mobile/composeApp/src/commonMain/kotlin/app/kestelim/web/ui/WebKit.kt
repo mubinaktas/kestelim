@@ -85,6 +85,7 @@ import app.kestelim.resources.web_news_page
 import app.kestelim.resources.web_opens_site
 import app.kestelim.resources.web_read_more
 import app.kestelim.resources.web_search_clear
+import app.kestelim.resources.web_search_hint
 import app.kestelim.resources.web_see_all
 import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.theme.Sizes
@@ -166,12 +167,24 @@ private fun BrandName() {
     }
 }
 
+/** The banner photo of the site's inner pages. Loaded at run time, never shipped (K-197). */
+internal val LocalSiteBanner = staticCompositionLocalOf { "https://www.kestel.bel.tr/assets/images/header.jpg" }
+
+/** The site's banner: its photo under a turquoise-to-blue veil. The drawn scene stands in while offline. */
+@Composable
+internal fun SiteBanner(modifier: Modifier = Modifier) {
+    Box(modifier) {
+        NewsPhoto(LocalSiteBanner.current, Modifier.matchParentSize())
+        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(Color(0x904DA7A0), Color(0xB33370B6)))))
+    }
+}
+
 /** Top of an inner page as on the site: banner, then the title with a square back button on the right. */
 @Composable
 fun PageHeader(title: String, modifier: Modifier = Modifier, showBack: Boolean = true) {
     val back = LocalWebActions.current.back
     Column(modifier.fillMaxWidth()) {
-        KestelScene(Modifier.fillMaxWidth().height(116.dp))
+        SiteBanner(Modifier.fillMaxWidth().height(124.dp))
         Row(
             Modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.l, top = 18.dp, bottom = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
@@ -343,15 +356,61 @@ fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifie
     )
 }
 
+/**
+ * Accents that tell groups of services apart; icons only, the words next to them say the same (WCAG 1.4.1).
+ * Navy and green are the site's; amber and red come from the emblem.
+ */
+enum class Tone(val container: Color, val tint: Color) {
+    NAVY(Color(0xFFE3ECF7), Color(0xFF1A3F6A)),
+    GREEN(Color(0xFFDDF1EC), Color(0xFF0B7A66)),
+    BLUE(Color(0xFFDDF1F7), Color(0xFF0F6F89)),
+    AMBER(Color(0xFFFCEBD9), Color(0xFFA34E07)),
+    RED(Color(0xFFFBE3E5), Color(0xFFB4182A)),
+}
+
+/** Box of the Hizmetler and Belediyemiz pages: name at the bottom left, icon in a circle at the top right. */
+@Composable
+fun ServiceTile(title: String, icon: ImageVector, external: Boolean, tone: Tone, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val opens = stringResource(Res.string.web_opens_site)
+    Card(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 118.dp).softShadow().semantics { if (external) stateDescription = opens },
+        shape = CardShape,
+        colors = CardDefaults.cardColors(containerColor = Color.White, contentColor = KestelWebColors.Text),
+    ) {
+        Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                if (external) Icon(WebIcons.OpenInNew, null, tint = Color(0xFF8796A6), modifier = Modifier.size(17.dp))
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.size(50.dp).background(tone.container, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = tone.tint, modifier = Modifier.size(27.dp))
+                }
+            }
+            Text(title, style = MaterialTheme.typography.titleSmall, color = Navy, modifier = Modifier.padding(top = Spacing.s))
+        }
+    }
+}
+
 // ---------- Home ----------
+
+/** Looks like the site's search box and opens the search page. */
+@Composable
+fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(16.dp), color = Color.White, contentColor = Color(0xFF56616C), modifier = modifier.fillMaxWidth().softShadow(14.dp, RoundedCornerShape(16.dp))) {
+        Row(Modifier.heightIn(min = 56.dp).padding(horizontal = Spacing.l, vertical = Spacing.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Icon(WebIcons.Search, null, tint = Main)
+            Text(stringResource(Res.string.web_search_hint), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        }
+    }
+}
 
 /** Quick service tile as on the site: navy icon over a short label on a thin-bordered white square. */
 @Composable
-fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false) {
+fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, tone: Tone = Tone.NAVY) {
     Card(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 104.dp).softShadow(7.dp, TileShape),
-        shape = TileShape,
+        modifier = modifier.heightIn(min = 116.dp).softShadow(7.dp, CardShape),
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, Color(0xFFE9EEF3)),
     ) {
@@ -360,7 +419,9 @@ fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: M
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            if (busy) CircularProgressIndicator(Modifier.size(34.dp), strokeWidth = 3.dp) else Icon(icon, null, tint = Main, modifier = Modifier.size(34.dp))
+            Box(Modifier.size(54.dp).background(tone.container, CircleShape), contentAlignment = Alignment.Center) {
+                if (busy) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp) else Icon(icon, null, tint = tone.tint, modifier = Modifier.size(29.dp))
+            }
             Spacer(Modifier.height(10.dp))
             Text(label, style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
@@ -369,13 +430,14 @@ fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: M
 
 /** Tiles in equal-width rows; fewer columns at large font sizes so labels do not break mid-word (CLAUDE.md §9). */
 @Composable
-fun <T> TileGrid(items: List<T>, modifier: Modifier = Modifier, tile: @Composable (T, Modifier) -> Unit) {
-    val columns = if (LocalDensity.current.fontScale > 1.3f) 2 else 3
-    Column(modifier.fillMaxWidth().padding(horizontal = Spacing.l), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+fun <T> TileGrid(items: List<T>, modifier: Modifier = Modifier, wide: Int = 3, inset: Dp = Spacing.l, tile: @Composable (T, Modifier) -> Unit) {
+    val columns = if (LocalDensity.current.fontScale > 1.3f) wide - 1 else wide
+    Column(modifier.fillMaxWidth().padding(horizontal = inset), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { tile(it, Modifier.weight(1f).fillMaxHeight()) }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                // One box left over in a two-column page fills its row; in the home grid it keeps its size.
+                if (columns > 2) repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -404,7 +466,7 @@ fun HeroPager(news: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modifi
                         Brush.verticalGradient(0f to Color.Transparent, 0.35f to Navy.copy(alpha = 0.25f), 1f to Navy.copy(alpha = 0.95f)),
                     ),
                 )
-                Column(Modifier.fillMaxWidth().heightIn(min = 268.dp).padding(start = Spacing.l, end = Spacing.l, top = 110.dp, bottom = 40.dp), verticalArrangement = Arrangement.Bottom) {
+                Column(Modifier.fillMaxWidth().heightIn(min = 306.dp).padding(start = Spacing.l, end = Spacing.l, top = 110.dp, bottom = 66.dp), verticalArrangement = Arrangement.Bottom) {
                     if (item.dateText.isNotBlank()) {
                         Text(item.dateText, style = MaterialTheme.typography.labelMedium, color = Color.White)
                         Spacer(Modifier.height(Spacing.xs))
@@ -413,7 +475,7 @@ fun HeroPager(news: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modifi
                 }
             }
         }
-        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.l).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 42.dp).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(news.size) { i ->
                 val on = i == pager.currentPage
                 Box(Modifier.height(7.dp).width(if (on) 24.dp else 7.dp).background(Color.White.copy(alpha = if (on) 1f else 0.55f), CircleShape))

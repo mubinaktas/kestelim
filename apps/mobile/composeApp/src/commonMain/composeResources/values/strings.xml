@@ -666,7 +666,7 @@
     <string name="web_home_quick">Hızlı İşlemler</string>
     <string name="web_home_latest">Son Haberler</string>
     <string name="web_home_loading">Haberler yükleniyor…</string>
-    <string name="web_home_news_unavailable">Haberler şu an alınamadı. Haber &amp; Duyuru sekmesinden tekrar deneyebilirsiniz.</string>
+    <string name="web_home_news_unavailable">Haberler şu an alınamadı. İnternet bağlantınızı kontrol edin.</string>
     <string name="web_tab_news">Haberler</string>
     <string name="web_tab_announcements">Duyurular</string>
     <string name="web_tab_tenders">İhaleler</string>
@@ -808,4 +808,15 @@
     <string name="web_image_previous">Önceki görsel</string>
     <string name="web_image_next">Sonraki görsel</string>
     <string name="web_image_failed">Görsel yüklenemedi. Bağlantınızı kontrol edip yeniden açın.</string>
+    <!-- K-197: sharing and first-start introduction -->
+    <string name="web_share">Paylaş</string>
+    <string name="web_intro_skip">Atla</string>
+    <string name="web_intro_next">İleri</string>
+    <string name="web_intro_start">Başla</string>
+    <string name="web_intro_news_title">Kestel’de ne oluyor?</string>
+    <string name="web_intro_news_body">Haberler, duyurular, ihaleler ve imar planları tek yerde. Son okuduklarınız internet yokken de açılır.</string>
+    <string name="web_intro_services_title">Belediye hizmetleri elinizin altında</string>
+    <string name="web_intro_services_body">Borç ödeme, nöbetçi eczaneler, kent rehberi ve öteki hizmetlere tek dokunuşla ulaşın.</string>
+    <string name="web_intro_request_title">İstek ve önerinizi iletin</string>
+    <string name="web_intro_request_body">Belediyenin başvuru sayfasına, telefonlarına ve sık sorulan sorulara buradan ulaşın.</string>
 </resources>

@@ -175,6 +175,9 @@
 | K-192 | 2026-12-22 | Menüdeki site sayfaları uygulama içinde: tek genel sayfa okuyucu | ✅ |
 | K-193 | 2026-12-22 | Sitenin kendi araması, arama panelinde "Hızlı Menü", kaynak satırı kalktı; iki dal birleşti | ✅ |
 | K-194 | 2026-12-22 | Görseller tam ekran açılır, yakınlaştırılır; haber galerisi küçük kareler | ✅ |
+| K-195 | 2026-12-22 | Gerçek cihaz denemesi: yayın derlemesi emülatörde, iOS simülatörde gezilir; gereksiz izinler kalktı | 🟡 |
+| K-196 | 2026-12-22 | Belediye amblemi deneme sürümünde kullanılır; yazılı izin gelmeden mağazaya çıkmaz | 🟡 |
+| K-197 | 2026-12-22 | Site banner fotoğrafı, kutulu menüler, arama kutusu, ilk açılış tanıtımı, paylaşma | ✅ |
 
 ---
 
@@ -2103,3 +2106,26 @@ Kullanıcı isteği (22.12.2026): "Görsel büyütmeyi ekle". Sitede de görsele
 - Haberin öteki fotoğrafları sitedeki gibi küçük kareler halinde; dokununca kendi sırasında açılır.
 - Paralel oturumun `feat/mobile-web-details` dalı birleştirilmedi: haber/duyuru ayrıntısı K-190/K-192 ile zaten var. O daldaki görsel büyütme fikri buraya alındı (orada tarayıcıda açılıyordu).
 - **Kalan:** parmak hareketleri gerçek cihazda denenmedi.
+
+### K-195 — Gerçek cihaz denemesi ve platform temizliği 🟡
+- `ci.yml` ve `ios.yml` elle çalıştırılınca ("Run workflow") uygulama açılır, sekmeler, haber, görsel büyütme ve ekran döndürme denenir; ekran görüntüleri `android-smoke` / `ios-smoke` çıktısındadır. Betikler: `apps/mobile/scripts/emulator-smoke.py` (adb), `iosApp/iosAppUITests/SmokeTest.swift` (XCUITest).
+- **Bulunan hata:** küçültülmüş (R8) yayın sürümü açılışta çöküyordu; Room, WorkManager veritabanını yansımayla kurar ve kurucusu silinmişti. `proguard-rules.pro` kuralı eklendi. Debug derlemesinde görünmez.
+- `-Pkestelim.debugSignedRelease`: yayın derlemesini yerel debug anahtarıyla imzalar (yalnızca telefonda denemek için; mağaza için değil).
+- Site sürümü konum ve bildirim kullanmadığı için bu izinler istenmez; kendi API'mizi okuyan ana ekran widget'ı kapalı (`LEGACY` için kod duruyor).
+- Bağlantı hatasından sonra ekrana ya da uygulamaya dönünce kendiliğinden yeniden denenir.
+- iOS: uygulama simgesi, açılış ekranı, imzasız cihaz IPA'sı (elle çalıştırmada).
+
+### K-196 — Belediye amblemi (deneme sürümü) 🟡
+Kullanıcı kararı (22.12.2026): "logo olarak K harfi değil de Kestel Belediyesi'nin logosunu kullan". K-183'ün yer tutucu "K" işaretinin yerini alır; kaynak, kullanıcının PR #76'da verdiği amblem görselidir.
+- **Yayın kapısı:** belediyeden yazılı izin yok (`BrandAssets.OFFICIAL_LOGO_ALLOWED = false`). İzin gelmeden Play Store / App Store'a **gönderilmez**.
+- "Resmî uygulama değildir" yazısı ilk açılış tanıtımında, ana sayfanın altında ve menü sayfalarında amblemle birlikte görünür.
+- **Kaldırmak için:** `BrandAssets.SHOW_EMBLEM = false`; ayrıca `composeResources/drawable/kestel_logo.png`, Android `drawable-nodpi/ic_launcher_foreground.png`, iOS `AppIcon.appiconset` ve `LaunchLogo.imageset` değiştirilir.
+- `TODO(VERİ)`: kaynak ~240 px, kenarlar yumuşak; belediyeden vektör dosya istenmeli.
+
+### K-197 — Siteye daha yakın, daha gelişmiş arayüz ✅
+Kullanıcı isteği (22.12.2026): "web sitesi gibi olsun ve gelişmiş uygulama olsun, Konak Belediyesi'nin uygulaması gibi". İçerik ve adlar yalnızca siteden; örnek uygulamadan yalnızca düzen alındı.
+- İç sayfaların üstünde sitenin kendi banner fotoğrafı ve turkuaz-mavi geçişi. Fotoğraf çalışırken siteden yüklenir, uygulamaya gömülmez; internet yoksa çizim görünür.
+- Hizmetler ve Belediyemiz iki sütun kutu (ad solda altta, simge sağ üstte dairede); her grubun rengi ayrı. Büyük yazıda tek sütun.
+- Ana sayfada fotoğrafın üstüne oturan arama kutusu; "Hızlı İşlemler" renkli simgelerle.
+- İlk açılışta üç sayfalık tanıtım (bir kez, her an "Atla").
+- Haber, duyuru, ihale ve imar planında "Paylaş": başlık ve sitedeki adres, telefonun kendi paylaşma ekranıyla.

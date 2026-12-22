@@ -1,5 +1,6 @@
 package app.kestelim.web.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,12 +17,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_documents
 import app.kestelim.resources.web_next_page
+import app.kestelim.resources.web_share
 import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
@@ -64,15 +69,16 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SitePageScreen(viewModel: WebContentViewModel<SitePage>, url: String, title: String, modifier: Modifier = Modifier, article: Boolean = false, dateText: String? = null) {
     WebContent(viewModel, url, modifier, title = title) { page ->
-        sitePageBody(page, heading = page.title.takeIf { article }, dateText = dateText)
+        sitePageBody(page, heading = page.title.takeIf { article }, dateText = dateText, shareUrl = url.takeIf { article })
     }
 }
 
-internal fun LazyListScope.sitePageBody(page: SitePage, heading: String? = null, dateText: String? = null) {
+internal fun LazyListScope.sitePageBody(page: SitePage, heading: String? = null, dateText: String? = null, shareUrl: String? = null) {
     if (page.images.isNotEmpty()) { padded("image") { PageImage(page.images, 0) } }
     if (heading != null || page.blocks.isNotEmpty()) {
         padded("text") { TextCard(heading, dateText, page.blocks) }
     }
+    if (shareUrl != null) padded("share") { ShareButton(heading.orEmpty(), shareUrl) }
     if (page.people.isNotEmpty()) people(page.people)
     page.places.forEachIndexed { i, place -> padded("place$i") { PlaceCard(place) } }
 
@@ -148,6 +154,23 @@ private fun GalleryRow(images: List<String>, row: List<Int>) {
             }
         }
         repeat(GALLERY_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+/** Hands the page's title and official address to the phone's own share sheet. */
+@Composable
+private fun ShareButton(title: String, url: String) {
+    val share = rememberSharer()
+    OutlinedButton(
+        onClick = { share(title, url) },
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.5.dp, KestelWebColors.Main),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = KestelWebColors.Main),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+    ) {
+        Icon(WebIcons.Share, null, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(Res.string.web_share), style = MaterialTheme.typography.labelLarge)
     }
 }
 

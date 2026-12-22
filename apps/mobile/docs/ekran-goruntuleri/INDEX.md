@@ -28,6 +28,7 @@ Bu PNG'ler Android emülatörü olmadan, Compose'un JVM'de Skia ile çizdiği 10
 | 21-gezilecek-yer.png | Gezilecek yer | https://www.kestel.bel.tr/tarihi-merkez/… |
 | 22-stratejik-planlar.png | Stratejik Planlar | https://www.kestel.bel.tr/sayfa/stratejik-planlar |
 | 23-ihaleler.png | İhaleler | https://www.kestel.bel.tr/ihale-kategorileri |
+| 26-tanitim.png | İlk açılış tanıtımı | https://www.kestel.bel.tr/ (hizmet başlıkları) |
 | 17-yan-menu.png | Yan menü | https://www.kestel.bel.tr/ (ana menü) |
 
 Nöbetçi eczaneler, nöbetçi zabıta ve belediyenin formları uygulama içi tarayıcıda belediyenin kendi sayfasını açar (K-181), bu yüzden görüntüsü yoktur.

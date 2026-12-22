@@ -117,6 +117,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("21-gezilecek-yer", "Gezilecek yer", "$SITE/tarihi-merkez/…", WebTab.MUNICIPALITY) { SitePageScreen(place, SITE, "Kestel Kalesi", it) },
         shot("22-stratejik-planlar", "Stratejik Planlar", "$SITE/sayfa/stratejik-planlar", WebTab.MUNICIPALITY) { SitePageScreen(documents, SITE, "Stratejik Planlar", it) },
         shot("23-ihaleler", "İhaleler", "$SITE/ihale-kategorileri", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.TENDERS) },
+        Shot("26-tanitim", "İlk açılış tanıtımı", "$SITE/ (hizmet başlıkları)") { app.kestelim.web.ui.IntroScreen(onDone = {}) },
         Shot("17-yan-menu", "Yan menü", "$SITE/ (ana menü)") { WebDrawer(onOpen = {}) },
         // Only with real pictures: without them the viewer has nothing to show.
         if (pictures.isEmpty()) null else Shot("25-gorsel-buyutme", "Görsel büyütme", "$SITE/haberler/…") { ImageViewer(pictures, 0, onClose = {}) },
