@@ -8,11 +8,13 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import coil3.size.Size
 
 /**
  * A photo from the network (K-137). [description] is read by TalkBack / VoiceOver; pass null only for a
  * decorative image whose meaning is already in nearby text. [diskCache] = false for personal photos
  * (lost-and-found, short-lived signed URLs): kept in memory while the screen is open, never written to disk.
+ * [fullSize] keeps every pixel of the file for a picture the user enlarges; otherwise it is read at the drawn size.
  * Whatever is drawn behind it (placeholder colour, icon) shows while loading and when loading fails.
  */
 @Composable
@@ -23,6 +25,7 @@ fun RemoteImage(
     contentScale: ContentScale = ContentScale.Crop,
     alignment: Alignment = Alignment.Center,
     diskCache: Boolean = true,
+    fullSize: Boolean = false,
     onError: () -> Unit = {},
     onSuccess: () -> Unit = {},
 ) {
@@ -32,6 +35,7 @@ fun RemoteImage(
         model = ImageRequest.Builder(context)
             .data(url)
             .diskCachePolicy(policy)
+            .apply { if (fullSize) size(Size.ORIGINAL) }
             .build(),
         contentDescription = description,
         modifier = modifier,

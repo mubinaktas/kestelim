@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -40,6 +42,7 @@ import app.kestelim.resources.Res
 import app.kestelim.resources.web_documents
 import app.kestelim.resources.web_next_page
 import app.kestelim.ui.components.RemoteImage
+import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.source.PageLink
 import app.kestelim.web.source.PagePerson
@@ -66,7 +69,7 @@ fun SitePageScreen(viewModel: WebContentViewModel<SitePage>, url: String, title:
 }
 
 internal fun LazyListScope.sitePageBody(page: SitePage, heading: String? = null, dateText: String? = null) {
-    page.images.firstOrNull()?.let { padded("image") { PageImage(it) } }
+    if (page.images.isNotEmpty()) { padded("image") { PageImage(page.images, 0) } }
     if (heading != null || page.blocks.isNotEmpty()) {
         padded("text") { TextCard(heading, dateText, page.blocks) }
     }
@@ -108,21 +111,43 @@ internal fun LazyListScope.sitePageBody(page: SitePage, heading: String? = null,
             NavyButton(stringResource(Res.string.web_next_page), onClick = { actions.open(next, page.title, null) }, icon = WebIcons.Chevron)
         }
     }
-    page.images.drop(1).forEachIndexed { i, url -> padded("image${i + 1}") { PageImage(url) } }
+    // The site shows a news item's other pictures as a row of small squares. A second picture alone stays large.
+    if (page.images.size == 2) padded("image1") { PageImage(page.images, 1) }
+    if (page.images.size > 2) {
+        page.images.indices.drop(1).chunked(GALLERY_COLUMNS).forEachIndexed { r, row ->
+            padded("gallery$r") { GalleryRow(page.images, row) }
+        }
+    }
 }
 
-/** Pictures here are often posters or charts with text: shown whole, never cropped. */
+/** Pictures here are often posters or charts with text: shown whole, never cropped, and enlarged by a tap (K-194). */
 @Composable
-private fun PageImage(url: String) {
-    var failed by remember(url) { mutableStateOf(false) }
+private fun PageImage(images: List<String>, index: Int) {
+    var failed by remember(images[index]) { mutableStateOf(false) }
     if (!failed) {
-        RemoteImage(
-            url,
-            description = null,
-            contentScale = ContentScale.FillWidth,
-            onError = { failed = true },
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)),
-        )
+        EnlargeableImage(images, index, Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))) {
+            RemoteImage(
+                images[index],
+                description = null,
+                contentScale = ContentScale.FillWidth,
+                onError = { failed = true },
+                modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.minTouchTarget),
+            )
+        }
+    }
+}
+
+private const val GALLERY_COLUMNS = 3
+
+@Composable
+private fun GalleryRow(images: List<String>, row: List<Int>) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        row.forEach { i ->
+            EnlargeableImage(images, i, Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp))) {
+                NewsPhoto(images[i], Modifier.fillMaxSize())
+            }
+        }
+        repeat(GALLERY_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 

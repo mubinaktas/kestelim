@@ -70,6 +70,17 @@ class WebEditionA11yTest {
     @Test
     fun faq() = run { FaqScreen(vm(listOf(FaqItem("Nikah işlemleri?", "Belgeler: …", src, at))), "SSS") }
 
+    private val pictures = (1..5).map { "https://www.kestel.bel.tr/upload/$it.webp" }
+
+    @Test
+    fun pictureViewer() = run { app.kestelim.web.ui.ImageViewer(pictures, start = 2, onClose = {}) }
+
+    @Test
+    fun galleryOfANewsItem() = run {
+        val page = app.kestelim.web.source.SitePageParser.parse(WebFixtures.NEWS_DETAIL, src, at)!!.copy(images = pictures)
+        app.kestelim.web.ui.SitePageScreen(vm(page), src, "Haber", article = true)
+    }
+
     // Every screen of the screenshot set, inside the header and bottom tabs: about 30 checks, so one test per group.
     private fun shots(vararg numbers: String) = webShots(
         with(WebFixtures) { ShotPages(NEWS, ANN, PLANS, TENDERS, DIR, MUH, TEL, FAQ, AFAD, NEWS_DETAIL, ANN_DETAIL, PEOPLE, DECISIONS, PLACES, PLACE, DOCUMENTS, SEARCH, image = { null }) },

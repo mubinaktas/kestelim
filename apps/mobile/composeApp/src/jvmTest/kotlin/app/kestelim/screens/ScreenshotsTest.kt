@@ -17,6 +17,7 @@ import app.kestelim.web.source.WebParsers
 import app.kestelim.web.ui.SitePageScreen
 import app.kestelim.web.ui.AssemblyAreasScreen
 import app.kestelim.web.ui.FaqScreen
+import app.kestelim.web.ui.ImageViewer
 import app.kestelim.web.ui.InAppBrowser
 import app.kestelim.web.ui.KestelWebTheme
 import app.kestelim.web.ui.LinkList
@@ -79,6 +80,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
     val faq = vm(WebParsers.faq(p.faq, "$SITE/sss", at))
     val afad = vm(WebParsers.table(p.assembly, "$SITE/sayfa/afad", at)!!)
     val newsDetail = vm(page(p.newsDetail, "$SITE/haberler/ornek"))
+    val pictures = page(p.newsDetail, "$SITE/haberler/ornek").images
     val annDetail = vm(page(p.announcementDetail, "$SITE/duyurular/ornek"))
     val hits = WebParsers.searchHits(p.search).map { it.copy(imageUrl = p.image(it.imageUrl)) }
     val search = WebSearchViewModel(SearchState("park", hits = hits)) { ApiResult.Success(hits) }
@@ -116,7 +118,9 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("22-stratejik-planlar", "Stratejik Planlar", "$SITE/sayfa/stratejik-planlar", WebTab.MUNICIPALITY) { SitePageScreen(documents, SITE, "Stratejik Planlar", it) },
         shot("23-ihaleler", "İhaleler", "$SITE/ihale-kategorileri", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.TENDERS) },
         Shot("17-yan-menu", "Yan menü", "$SITE/ (ana menü)") { WebDrawer(onOpen = {}) },
-    )
+        // Only with real pictures: without them the viewer has nothing to show.
+        if (pictures.isEmpty()) null else Shot("25-gorsel-buyutme", "Görsel büyütme", "$SITE/haberler/…") { ImageViewer(pictures, 0, onClose = {}) },
+    ).filterNotNull()
 }
 
 @OptIn(ExperimentalComposeUiApi::class)

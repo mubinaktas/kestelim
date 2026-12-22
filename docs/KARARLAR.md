@@ -174,6 +174,7 @@
 | K-191 | 2026-12-22 | Uygulama içi tarayıcı köprüleri: Android Custom Tabs, iOS SFSafariViewController | 🟡 |
 | K-192 | 2026-12-22 | Menüdeki site sayfaları uygulama içinde: tek genel sayfa okuyucu | ✅ |
 | K-193 | 2026-12-22 | Sitenin kendi araması, arama panelinde "Hızlı Menü", kaynak satırı kalktı; iki dal birleşti | ✅ |
+| K-194 | 2026-12-22 | Görseller tam ekran açılır, yakınlaştırılır; haber galerisi küçük kareler | ✅ |
 
 ---
 
@@ -2095,3 +2096,10 @@ Kullanıcı isteği (22.12.2026): "web sitesinin aynısı olsun", "sapmaları da
 - **"Kaynak / Sitede aç" satırı kalktı** (site göstermiyor). Kaynak, "Resmî uygulama değildir" notunda yazar; okunamayan sayfada "Belediyenin sayfasında aç" düğmesi kalır.
 - İletişim sekmesinde sitenin İletişim grubu var. Alt gezinmede sitenin adı "Belediyemiz"; dar ekranda sığmazsa harf kesilmez, yazı biraz küçülür.
 - Kalan bilinçli sapmalar: alt gezinme çubuğu ve çizilmiş kale bandı (fotoğraf izni yok).
+
+### K-194 — Görsel büyütme ve haber galerisi ✅
+Kullanıcı isteği (22.12.2026): "Görsel büyütmeyi ekle". Sitede de görsele dokununca tam ekran açılır, galeride sağa sola geçilir; duyuruların çoğu ancak büyütünce okunan taranmış belgedir.
+- `ImageViewer`: iki parmakla ya da çift dokunuşla yakınlaştırma (en çok 5 kat), sürükleme, sayfa sayfa geçiş. Her hareketin düğmesi de var (yakınlaştır, önceki, sonraki, kapat; WCAG 2.5.1). Görsel dosyanın kendi çözünürlüğünde açılır (`RemoteImage(fullSize)`), yoksa büyütünce bulanıklaşır.
+- Haberin öteki fotoğrafları sitedeki gibi küçük kareler halinde; dokununca kendi sırasında açılır.
+- Paralel oturumun `feat/mobile-web-details` dalı birleştirilmedi: haber/duyuru ayrıntısı K-190/K-192 ile zaten var. O daldaki görsel büyütme fikri buraya alındı (orada tarayıcıda açılıyordu).
+- **Kalan:** parmak hareketleri gerçek cihazda denenmedi.

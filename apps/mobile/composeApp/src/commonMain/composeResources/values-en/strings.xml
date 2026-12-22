@@ -743,4 +743,12 @@
     <string name="web_page_unreadable">This page cannot be shown inside the app.</string>
     <string name="web_open_on_site">Open on the municipality’s page</string>
     <string name="web_next_page">Next page</string>
+    <string name="web_image_enlarge">Enlarge picture</string>
+    <string name="web_image_number">Picture %1$s / %2$s</string>
+    <string name="web_image_close">Close picture</string>
+    <string name="web_image_zoom_in">Zoom in</string>
+    <string name="web_image_zoom_out">Zoom out</string>
+    <string name="web_image_previous">Previous picture</string>
+    <string name="web_image_next">Next picture</string>
+    <string name="web_image_failed">The picture could not be loaded. Check your connection and open it again.</string>
 </resources>

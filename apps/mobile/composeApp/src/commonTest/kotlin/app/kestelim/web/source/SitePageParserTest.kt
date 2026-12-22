@@ -126,4 +126,12 @@ class SitePageParserTest {
         assertEquals(listOf("Başvuru ve diğer ihaleler için arayın."), p.blocks.map { it.text })
         assertTrue(p.links.isEmpty())
     }
+
+    @Test
+    fun galleryPicturesOfANewsItemAreKeptInOrderAndOtherNewsAreNot() {
+        fun photo(n: Int) = """<div class="col-md-2 habergaleria"><a href="https://www.kestel.bel.tr/upload/habergaleri/$n.webp" class="galleryitem fancy" data-fancybox="group"><img data-src="https://www.kestel.bel.tr/upload/habergaleri/$n.webp" src="/assets/images/yukleniyor.svg"></a></div>"""
+        val p = parse(page("""<div class="entry-content"><p>Metin</p>${photo(1)}${photo(2)}</div><div>DİĞER HABERLER</div>${photo(9)}"""))!!
+        assertEquals(listOf(1, 2).map { "https://www.kestel.bel.tr/upload/habergaleri/$it.webp" }, p.images)
+        assertTrue(p.links.isEmpty())
+    }
 }

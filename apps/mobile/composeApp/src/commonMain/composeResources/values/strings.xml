@@ -800,4 +800,12 @@
     <string name="web_page_unreadable">Bu sayfa uygulama içinde gösterilemiyor.</string>
     <string name="web_open_on_site">Belediyenin sayfasında aç</string>
     <string name="web_next_page">Sonraki sayfa</string>
+    <string name="web_image_enlarge">Görseli büyüt</string>
+    <string name="web_image_number">Görsel %1$s / %2$s</string>
+    <string name="web_image_close">Görseli kapat</string>
+    <string name="web_image_zoom_in">Yakınlaştır</string>
+    <string name="web_image_zoom_out">Uzaklaştır</string>
+    <string name="web_image_previous">Önceki görsel</string>
+    <string name="web_image_next">Sonraki görsel</string>
+    <string name="web_image_failed">Görsel yüklenemedi. Bağlantınızı kontrol edip yeniden açın.</string>
 </resources>
