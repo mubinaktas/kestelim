@@ -1,15 +1,22 @@
 package app.kestelim.web.source
 
 import app.kestelim.data.cache.CachedResult
+import app.kestelim.data.cache.EarlyCopy
 import app.kestelim.data.cache.JsonCache
 import app.kestelim.data.cache.fetchOrCached
 import app.kestelim.core.ExternalLinks
 import app.kestelim.core.time.KestelTime
 import app.kestelim.data.remote.ApiResult
 import app.kestelim.data.remote.apiCall
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 
@@ -26,7 +33,12 @@ class KestelWebContent(
     private val cache: JsonCache,
     private val clock: Clock = Clock.System,
     private val freshFor: kotlin.time.Duration = 15.minutes,
+    /** Where pages are laid out and copies are read: not the thread that draws the screen (K-209). */
+    private val work: CoroutineContext = EmptyCoroutineContext,
 ) {
+    /** The last opened pages are one entry in the store: one change at a time. */
+    private val pagesLock = Mutex()
+
     /** Pages the user kept (K-199). */
     val saved = SavedPages(cache)
 
@@ -79,35 +91,44 @@ class KestelWebContent(
         list(key, "${ServicePages.ANIMALS}/tr/kategoriler/$category", AnimalItem.serializer()) { html, _, _ -> ServicePages.animals(html) }
 
     /** The municipal library's catalogue. Neither the words nor the answer is kept on the device. */
-    suspend fun books(words: String): ApiResult<List<BookItem>> = apiCall {
+    suspend fun books(words: String): ApiResult<List<BookItem>> = call {
         val url = "${ServicePages.LIBRARY}/cgi-bin/koha/opac-search.pl?count=${ServicePages.MAX_BOOKS}&sort_by=relevance&format=rss&q=" + ExternalLinks.percentEncode(words.trim())
         ServicePages.books(fetcher.get(url)) ?: throw UnrecognisedPageException(url)
     }
 
     suspend fun copies(book: BookItem): ApiResult<List<BookCopy>> =
-        apiCall { ServicePages.copies(fetcher.get(book.url)) ?: throw UnrecognisedPageException(book.url) }
+        call { ServicePages.copies(fetcher.get(book.url)) ?: throw UnrecognisedPageException(book.url) }
 
     /** The site's own search, asked the way its search box asks (K-193). Nothing is kept on the device. */
     suspend fun search(keyword: String): ApiResult<List<SearchHit>> =
-        apiCall { WebParsers.searchHits(fetcher.get("${WebParsers.BASE}/arama?keyword=" + ExternalLinks.percentEncode(keyword.trim()))) }
+        call { WebParsers.searchHits(fetcher.get("${WebParsers.BASE}/arama?keyword=" + ExternalLinks.percentEncode(keyword.trim()))) }
 
     /**
      * Any content page of the site by its address (K-190, K-192). The last [MAX_PAGES] opened ones are kept
      * for reading offline; older ones are dropped so the phone's storage does not grow without limit.
      */
     suspend fun page(url: String): CachedResult<SitePage> {
-        val recent = cache.read(PAGES, ListSerializer(SitePage.serializer()))?.value.orEmpty()
-        val hit = recent.firstOrNull { it.sourceUrl == url } ?: saved.find(url)
+        val result = withContext(work) { readPage(url) }
+        if (result.error == null) result.value?.let(saved::refresh)
+        return result
+    }
+
+    private fun recentPages() = cache.read(PAGES, ListSerializer(SitePage.serializer()))?.value.orEmpty()
+
+    private suspend fun readPage(url: String): CachedResult<SitePage> {
+        val hit = pagesLock.withLock { recentPages() }.firstOrNull { it.sourceUrl == url } ?: saved.find(url)
         val hitAt = hit?.let { Instant.fromEpochMilliseconds(it.fetchedAtMs) }
         if (hitAt != null && clock.now() - hitAt < freshFor) return CachedResult(hit, hitAt, error = null)
+        if (hit != null) currentCoroutineContext()[EarlyCopy]?.show?.invoke(hit)
         val result = apiCall {
             SitePageParser.parse(fetcher.get(url), url, clock.now().toEpochMilliseconds()) ?: throw UnrecognisedPageException(url)
         }
         return when (result) {
             is ApiResult.Success -> {
-                val kept = (listOf(result.value) + recent.filter { it.sourceUrl != url }).take(MAX_PAGES)
-                cache.write(PAGES, ListSerializer(SitePage.serializer()), kept)
-                saved.refresh(result.value)
+                pagesLock.withLock {
+                    val kept = (listOf(result.value) + recentPages().filter { it.sourceUrl != url }).take(MAX_PAGES)
+                    cache.write(PAGES, ListSerializer(SitePage.serializer()), kept)
+                }
                 CachedResult(result.value, clock.now(), error = null)
             }
             is ApiResult.Failure -> CachedResult(hit, hitAt, result.error)
@@ -117,7 +138,7 @@ class KestelWebContent(
     /** The online payment page as linked from the site's home page now, or null when it cannot be read. */
     suspend fun paymentUrl(): String? {
         payment?.let { return it }
-        val result = apiCall { WebParsers.paymentUrl(fetcher.get(WebParsers.BASE + "/")) }
+        val result = call { WebParsers.paymentUrl(fetcher.get(WebParsers.BASE + "/")) }
         return (result as? ApiResult.Success)?.value?.also { payment = it }
     }
 
@@ -132,6 +153,8 @@ class KestelWebContent(
         (KEYS + (1..MAX_NEWS_PAGES).map { "news.$it" }).forEach { cache.remove("web.$it") }
         cache.remove(PAGES)
     }
+
+    private suspend fun <T> call(block: suspend () -> T): ApiResult<T> = withContext(work) { apiCall(block) }
 
     private suspend fun <T> list(
         key: String,
@@ -156,13 +179,14 @@ class KestelWebContent(
         serializer: KSerializer<R>,
         path: String,
         parse: (String, String, Long) -> R,
-    ): CachedResult<R> {
+    ): CachedResult<R> = withContext(work) {
         val saved = cache.read(key, serializer)
         if (saved != null && clock.now() - saved.savedAt < freshFor) {
-            return CachedResult(saved.value, saved.savedAt, error = null)
+            return@withContext CachedResult(saved.value, saved.savedAt, error = null)
         }
+        if (saved != null) currentCoroutineContext()[EarlyCopy]?.show?.invoke(saved.value as Any)
         val url = if (path.startsWith("https://")) path else WebParsers.BASE + path
-        return cache.fetchOrCached(key, serializer, clock) {
+        cache.fetchOrCached(key, serializer, clock) {
             apiCall { parse(fetcher.get(url), url, clock.now().toEpochMilliseconds()) }
         }
     }

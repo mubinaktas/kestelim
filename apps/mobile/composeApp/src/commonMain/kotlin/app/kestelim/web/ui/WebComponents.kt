@@ -159,6 +159,24 @@ fun LazyListScope.padded(key: Any? = null, content: @Composable LazyItemScope.()
     Column(Modifier.pageSide()) { content() }
 }
 
+/**
+ * One item per entry. Two items with the same key close the app, and what the site lists twice is not in our hands:
+ * the second one gets a key of its own (K-209).
+ */
+fun <T> LazyListScope.rows(entries: List<T>, key: (T) -> String, content: @Composable LazyItemScope.(T) -> Unit) {
+    val keys = distinctKeys(entries.map(key))
+    items(entries.size, key = { keys[it] }) { content(entries[it]) }
+}
+
+internal fun distinctKeys(keys: List<String>): List<String> {
+    val seen = HashSet<String>()
+    return keys.mapIndexed { i, k -> 
+        var own = k
+        while (!seen.add(own)) own += "#$i"
+        own
+    }
+}
+
 private fun savedAtText(at: Instant): String = KestelTime.ddmmyyyy(KestelTime.date(at)) + " " + KestelTime.hhmm(at)
 
 /** Title above a group of rows. */

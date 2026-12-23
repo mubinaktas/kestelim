@@ -117,4 +117,10 @@ class WebParsersTest {
         assertEquals("https://canli.belediye.gov.tr/vpos/debt-inquiry/ornek?token=TEST", WebParsers.paymentUrl(WebFixtures.HOME))
         assertEquals(null, WebParsers.paymentUrl("""<a href="https://canli.belediye.gov.tr.evil.example/">x</a>"""))
     }
+
+    @Test
+    fun oddCharacterNumbersNeverStopAPage() {
+        assertEquals("a\uD83D\uDE00b", HtmlScan.decode("a&#128512;b"))
+        assertEquals("ab", HtmlScan.decode("a&#99999999999999;&#xFFFFFFFFF;b"))
+    }
 }

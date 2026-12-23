@@ -127,7 +127,7 @@ fun LibraryScreen(search: WebSearchViewModel<BookItem>, copies: suspend (BookIte
                 Text(stringResource(Res.string.web_library_none), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
             else -> {
-                items(books, key = { it.url }) { BookCard(it, copies, Modifier.pageSide()) }
+                rows(books, key = { it.url }) { BookCard(it, copies, Modifier.pageSide()) }
                 if (books.size >= ServicePages.MAX_BOOKS) padded("first") {
                     Text(stringResource(Res.string.web_library_first, books.size), style = MaterialTheme.typography.bodyMedium, color = Muted)
                 }
@@ -203,7 +203,7 @@ private fun Copies(book: BookItem, load: suspend (BookItem) -> ApiResult<List<Bo
 fun EventsScreen(viewModel: WebContentViewModel<List<EventItem>>, modifier: Modifier = Modifier) {
     val actions = LocalWebActions.current
     WebContent(viewModel, ExternalSites.EVENTS, modifier, title = stringResource(Res.string.web_item_events)) { events ->
-        items(events, key = { it.url }) { e -> EventCard(e, onClick = { actions.open(e.url, e.title, e.date) }, modifier = Modifier.pageSide()) }
+        rows(events, key = { it.url }) { e -> EventCard(e, onClick = { actions.open(e.url, e.title, e.date) }, modifier = Modifier.pageSide()) }
     }
 }
 
@@ -243,7 +243,7 @@ fun ProjectsScreen(viewModel: WebContentViewModel<List<ProjectItem>>, modifier: 
         val shown = if (query.isBlank()) all else all.filter { SearchText.matches(it.title, query) }
         padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_projects)) }
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
-        items(shown, key = { it.url }) { p -> NewsCard(p.title, "", "", p.imageUrl, onClick = { actions.open(p.url, p.title, null) }, modifier = Modifier.pageSide()) }
+        rows(shown, key = { it.url }) { p -> NewsCard(p.title, "", "", p.imageUrl, onClick = { actions.open(p.url, p.title, null) }, modifier = Modifier.pageSide()) }
     }
 }
 
@@ -264,7 +264,7 @@ fun AnimalsScreen(
         WebTabs(listOf(stringResource(Res.string.web_animals_cats), stringResource(Res.string.web_animals_dogs), stringResource(Res.string.web_animals_care)), tab, onSelect = { tab = it })
         if (tab == 2) {
             WebContent(care, "${ServicePages.ANIMALS}/tr/bilgilendirmeler", title = stringResource(Res.string.web_animals_care)) { articles ->
-                items(articles, key = { it.url }) { a -> NewsCard(a.title, a.summary, "", a.imageUrl, onClick = { actions.open(a.url, a.title, null) }, modifier = Modifier.pageSide()) }
+                rows(articles, key = { it.url }) { a -> NewsCard(a.title, a.summary, "", a.imageUrl, onClick = { actions.open(a.url, a.title, null) }, modifier = Modifier.pageSide()) }
             }
         } else WebContent(if (tab == 0) cats else dogs, ExternalSites.ADOPT, title = title) { animals ->
             animals.chunked(2).forEach { pair ->

@@ -3,6 +3,7 @@ package app.kestelim.ui.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.kestelim.data.cache.CachedResult
+import app.kestelim.data.cache.EarlyCopy
 import app.kestelim.data.remote.ApiError
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Screen state for a read-only list that may come from the offline copy. */
 data class ContentState<T>(
@@ -43,7 +45,7 @@ open class CachedContentViewModel<D, T>(
     fun refresh() {
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
-            val result = load()
+            val result = withContext(EarlyCopy(::showEarly)) { load() }
             val content = result.value?.let { runCatching { map(it) }.getOrNull() }
             _state.update {
                 if (content == null) {
@@ -59,5 +61,12 @@ open class CachedContentViewModel<D, T>(
                 }
             }
         }
+    }
+
+    /** The copy on the phone, until the answer comes; never in the place of something already shown. */
+    @Suppress("UNCHECKED_CAST")
+    private fun showEarly(saved: Any) {
+        val content = runCatching { map(saved as D) }.getOrNull() ?: return
+        _state.update { if (it.content == null && it.isLoading) it.copy(content = content, now = clock.now()) else it }
     }
 }

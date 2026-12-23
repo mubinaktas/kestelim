@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -169,7 +168,7 @@ fun NewsList(
         // A new item moves the others to the next page, so the same item can be on two pages.
         val shown = (first + extra.flatMap { it.content.orEmpty() }).distinctBy { it.url }
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_empty)) }
-        items(shown, key = { it.url }) { n ->
+        rows(shown, key = { it.url }) { n ->
             NewsCard(
                 n.title, n.summary, n.dateText, n.imageUrl,
                 onClick = { actions.open(n.url, n.title, n.dateText) },
@@ -199,7 +198,7 @@ fun LinkList(
     val actions = LocalWebActions.current
     WebContent(viewModel, sourceUrl, modifier, title = title) { items ->
         if (items.isEmpty()) item { EmptyState(stringResource(Res.string.web_empty)) }
-        items(items, key = { it.url }) { l ->
+        rows(items, key = { it.url }) { l ->
             val side = Modifier.pageSide()
             if (style == LinkStyle.ROW) {
                 WebCard(onClick = { actions.open(l.url, l.title, null) }, modifier = side, padding = PaddingValues(horizontal = Spacing.l, vertical = 18.dp)) {
@@ -234,7 +233,7 @@ fun MukhtarsScreen(viewModel: WebContentViewModel<List<MukhtarItem>>, title: Str
         val shown = if (query.isBlank()) all else all.filter { SearchText.matches("${it.name} ${it.neighborhood}", query) }
         padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_mukhtars)) }
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
-        items(shown, key = { it.url }) { m ->
+        rows(shown, key = { it.url }) { m ->
             WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Portrait(m.name, m.photoUrl)
@@ -270,7 +269,7 @@ fun PhoneDirectoryScreen(viewModel: WebContentViewModel<List<PhoneEntry>>, title
         val shown = if (query.isBlank()) all else all.filter { SearchText.matches(it.name, query) }
         padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_phones)) }
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
-        items(shown, key = { it.name }) { e ->
+        rows(shown, key = { it.name }) { e ->
             WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(start = 14.dp, end = 14.dp, top = 14.dp, bottom = Spacing.s)) {
                 Text(e.name, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
                 Spacer(Modifier.height(Spacing.xs))
@@ -297,7 +296,7 @@ fun PhoneDirectoryScreen(viewModel: WebContentViewModel<List<PhoneEntry>>, title
 fun FaqScreen(viewModel: WebContentViewModel<List<FaqItem>>, title: String, modifier: Modifier = Modifier) {
     WebContent(viewModel, "${WebSources.SITE}/sss", modifier, title = title) { items ->
         padded("hint") { Text(stringResource(Res.string.web_faq_hint), style = MaterialTheme.typography.bodyMedium, color = KestelWebColors.Teal) }
-        items(items, key = { it.question }) { f ->
+        rows(items, key = { it.question }) { f ->
             FoldCard(f.question, Modifier.pageSide()) {
                 SelectionContainer { LinkedText(f.answer, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(Spacing.l)) }
             }
@@ -347,7 +346,7 @@ fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: Str
         val rows = if (query.isBlank()) table.rows else table.rows.filter { row -> AssemblyPoint.of(table.headers, row).let { SearchText.matches("${it.name} ${it.place}", query) } }
         padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_assembly)) }
         if (rows.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
-        items(rows, key = { it.joinToString("|") }) { row ->
+        rows(rows, key = { it.joinToString("|") }) { row ->
             val area = AssemblyPoint.of(table.headers, row)
             WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(14.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {

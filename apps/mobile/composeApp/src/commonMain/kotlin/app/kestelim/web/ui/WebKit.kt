@@ -529,7 +529,8 @@ fun <T> TileGrid(items: List<T>, modifier: Modifier = Modifier, wide: Int = 3, i
  * changes by itself is hard to follow for many people (WCAG 2.2.2).
  */
 @Composable
-fun HeroPager(news: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modifier = Modifier) {
+fun HeroPager(items: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modifier = Modifier) {
+    val news = remember(items) { items.distinctBy { it.url } }
     val pager = rememberPagerState { news.size }
     Box(modifier.fillMaxWidth()) {
         HorizontalPager(pager, key = { news[it].url }) { page ->

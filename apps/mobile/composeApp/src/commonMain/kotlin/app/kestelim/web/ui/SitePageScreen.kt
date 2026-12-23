@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
@@ -297,7 +296,7 @@ fun SavedPagesScreen(saved: SavedPages, modifier: Modifier = Modifier) {
                 }
             }
         }
-        items(items, key = { it.url }) { AnnouncementCard(it.title, it.dateText, onClick = { actions.open(it.url, it.title, it.dateText) }, modifier = Modifier.pageSide(), icon = WebIcons.BookmarkOn) }
+        rows(items, key = { it.url }) { AnnouncementCard(it.title, it.dateText, onClick = { actions.open(it.url, it.title, it.dateText) }, modifier = Modifier.pageSide(), icon = WebIcons.BookmarkOn) }
     }
 }
 

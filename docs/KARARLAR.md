@@ -2200,3 +2200,11 @@ Kullanıcı isteği (23.12.2026): uygulama bir web sitesiyle de açılabilsin.
 - Aynı ekranlar Kotlin/Wasm ile tarayıcıda çalışır; ayrı bir arayüz yazılmaz. Yalnız istenince derlenir: `./gradlew :composeApp:wasmJsBrowserDistribution -Pkestelim.web=true` (Android ve iOS derlemesi etkilenmez). iPhone'da iOS 18.2 ve üstü gerekir.
 - Belediyenin siteleri başka bir sitenin kendilerini tarayıcıdan okumasına izin vermez (CORS). Önizleme, sayfanın yanındaki `site/` klasöründeki kopyayı okur; bu kopya depoya konmaz.
 - Herkese açık yayın için gerekenler: bir sunucu, siteyi okuyup aktaran küçük bir ara servis ve amblem için belediyenin yazılı izni. Bunlar olmadan herkese açık adrese konmaz. `TODO(İZİN)`
+
+### K-209 — Takılmadan ve kapanmadan çalışma ✅
+Kullanıcı isteği (23.12.2026): "uygulama kullanırken kasmasın, aksamasın, uygulamadan atmasın".
+- Sayfaların okunması ve telefondaki kopyaların açılması ekranı çizen iş parçacığının dışında yapılır.
+- Telefonda kopyası olan sayfa hemen gösterilir, yenisi arkadan gelir; internet yoksa kopyanın tarihi yazılır.
+- Sitede iki kez geçen bir satır uygulamayı kapatamaz; her satırın anahtarı ayrıdır.
+- Duyuru görselleri sıraya tek tek girer; kullanıcının açtığı sayfa onların arkasında beklemez.
+- CI'daki emülatör denemesi, internet kapalıyken 6.000 rastgele dokunuş yapar; uygulama kapanır ya da donarsa deneme başarısız olur.

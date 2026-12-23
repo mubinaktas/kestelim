@@ -16,7 +16,11 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.io.IOException
 
 private class FakeFetcher(var page: () -> String) : WebPageFetcher {
@@ -100,6 +104,41 @@ class KestelWebContentTest {
         clock.advance(20.minutes)
         content.news()
         assertEquals(2, fetcher.calls)
+    }
+
+    @Test
+    fun theOldCopyIsHandedOverBeforeTheNetworkAnswers() = runTest {
+        val shown = mutableListOf<Any>()
+        val fetcher = FakeFetcher { WebFixtures.NEWS }
+        val content = KestelWebContent(fetcher, cache, clock)
+        val early = app.kestelim.data.cache.EarlyCopy { shown += it }
+        withContext(early) { content.news() }
+        assertEquals(0, shown.size, "nothing was on the phone yet")
+        clock.advance(20.minutes)
+        fetcher.page = { assertEquals(1, shown.size, "shown before the site is asked"); WebFixtures.NEWS }
+        assertEquals(withContext(early) { content.news() }.value!!.map { it.url }, (shown.single() as List<*>).map { (it as NewsItem).url })
+        assertEquals(2, fetcher.calls)
+        fetcher.page = { WebFixtures.NEWS_DETAIL }
+        content.page("https://www.kestel.bel.tr/haberler/x")
+        clock.advance(20.minutes)
+        withContext(early) { content.page("https://www.kestel.bel.tr/haberler/x") }
+        assertTrue(shown.last() is SitePage)
+    }
+
+    /** As in the app: many pages at once, away from the main thread; none of the kept pages may be lost. Also a page far larger than any on the site. */
+    @Test
+    fun manyLargePagesAtOnceOnTheBackgroundThreads() = runTest {
+        val large = WebFixtures.NEWS_DETAIL + "<div class=\"x\"><p>Örnek &amp; <b>metin</b></p></div>".repeat(8_000)
+        var online = true
+        val fetcher = object : WebPageFetcher {
+            override suspend fun get(url: String) = if (online) large else throw IOException("offline")
+        }
+        val content = KestelWebContent(fetcher, cache, clock, work = Dispatchers.Default)
+        val urls = (1..8).map { "https://www.kestel.bel.tr/haberler/ornek-$it" }
+        urls.map { async { content.page(it) } }.awaitAll().forEach { assertNotNull(it.value) }
+        online = false
+        clock.advance(20.minutes)
+        urls.forEach { assertNotNull(content.page(it).value, it) }
     }
 
     @Test

@@ -15,11 +15,14 @@ internal object HtmlScan {
     private val voidTags = setOf("br", "img", "input", "hr", "meta", "link")
 
     /** All elements named [tag] whose `class` contains the token [cls] (or all when [cls] is null), in document order. */
-    fun elements(html: String, tag: String, cls: String? = null): List<HtmlElement> {
+    fun elements(html: String, tag: String, cls: String? = null): List<HtmlElement> = find(html, tag, cls, Int.MAX_VALUE)
+
+    private fun find(html: String, tag: String, cls: String?, limit: Int): List<HtmlElement> {
         val result = mutableListOf<HtmlElement>()
         val open = Regex("<$tag(\\s[^>]*)?>", RegexOption.IGNORE_CASE)
         var from = 0
-        while (true) {
+        val token by lazy(LazyThreadSafetyMode.NONE) { Regex("<(/?)$tag(\\s[^>]*)?>", RegexOption.IGNORE_CASE) }
+        while (result.size < limit) {
             val m = open.find(html, from) ?: break
             val openTag = m.value
             if (cls != null && !hasClass(openTag, cls)) {
@@ -32,7 +35,7 @@ internal object HtmlScan {
                 from = innerStart
                 continue
             }
-            val end = matchingClose(html, tag, innerStart)
+            val end = matchingClose(html, tag, token, innerStart)
             if (end < 0) {
                 from = innerStart
                 continue
@@ -44,19 +47,18 @@ internal object HtmlScan {
         return result
     }
 
-    fun first(html: String, tag: String, cls: String? = null): HtmlElement? = elements(html, tag, cls).firstOrNull()
+    fun first(html: String, tag: String, cls: String? = null): HtmlElement? = find(html, tag, cls, 1).firstOrNull()
 
     fun attr(openTag: String, name: String): String? =
         // The site sometimes forgets the space between two attributes: style="…"href="…".
-        Regex("[\\s\"']$name\\s*=\\s*(\"([^\"]*)\"|'([^']*)')", RegexOption.IGNORE_CASE).find(openTag)
+        (ATTRIBUTES[name] ?: attribute(name)).find(openTag)
             ?.let { (it.groups[2]?.value ?: it.groups[3]?.value)?.let(::decode) }
 
     private fun hasClass(openTag: String, cls: String): Boolean =
-        attr(openTag, "class")?.split(Regex("\\s+"))?.contains(cls) == true
+        attr(openTag, "class")?.split(SPACES)?.contains(cls) == true
 
     /** Index of the `</tag>` that closes an element whose content starts at [from], or -1. */
-    private fun matchingClose(html: String, tag: String, from: Int): Int {
-        val token = Regex("<(/?)$tag(\\s[^>]*)?>", RegexOption.IGNORE_CASE)
+    private fun matchingClose(html: String, tag: String, token: Regex, from: Int): Int {
         var depth = 1
         var pos = from
         while (true) {
@@ -74,35 +76,54 @@ internal object HtmlScan {
     /** Plain text of a fragment: tags removed, `<br>`/block ends become line breaks, entities decoded, spaces collapsed. */
     fun text(fragment: String): String {
         var s = fragment
-        s = Regex("<(script|style)[\\s\\S]*?</\\1>", RegexOption.IGNORE_CASE).replace(s, "")
-        s = Regex("<br\\s*/?>|</(p|div|li|tr|h[1-6])>", RegexOption.IGNORE_CASE).replace(s, "\n")
-        s = Regex("<li[^>]*>", RegexOption.IGNORE_CASE).replace(s, "• ")
-        s = Regex("<[^>]+>").replace(s, "")
+        s = CODE.replace(s, "")
+        s = LINE_ENDS.replace(s, "\n")
+        s = BULLETS.replace(s, "• ")
+        s = TAGS.replace(s, "")
         s = decode(s)
-        return s.lines().map { it.replace('\u00A0', ' ').replace(Regex("[ \\t]+"), " ").trim() }
-            .joinToString("\n").replace(Regex("\n{3,}"), "\n\n").trim()
+        return s.lines().map { it.replace('\u00A0', ' ').replace(BLANKS, " ").trim() }
+            .joinToString("\n").replace(EMPTY_LINES, "\n\n").trim()
     }
 
     /** Single-line variant for titles and labels. */
-    fun line(fragment: String): String = text(fragment).replace(Regex("\\s+"), " ").trim()
+    fun line(fragment: String): String = text(fragment).replace(SPACES, " ").trim()
 
     fun decode(s: String): String {
         if ('&' !in s) return s
         var out = s
-        out = Regex("&#x([0-9a-fA-F]+);").replace(out) { codePoint(it.groupValues[1].toInt(16)) }
-        out = Regex("&#([0-9]+);").replace(out) { codePoint(it.groupValues[1].toInt()) }
-        val named = mapOf(
-            "&nbsp;" to " ", "&quot;" to "\"", "&apos;" to "'", "&lt;" to "<", "&gt;" to ">",
+        out = HEX_ENTITY.replace(out) { codePoint(it.groupValues[1].toIntOrNull(16)) }
+        out = NUMBER_ENTITY.replace(out) { codePoint(it.groupValues[1].toIntOrNull()) }
+        if ('&' !in out) return out
+        for ((k, v) in NAMED) if (k in out) out = out.replace(k, v)
+        return out.replace("&amp;", "&")
+    }
+
+    /** A number that is no character (a mistake on the page) yields nothing. Emoji stand above 0xFFFF, as two halves. */
+    private fun codePoint(cp: Int?): String = when (cp) {
+        null -> ""
+        in 0..0xFFFF -> cp.toChar().toString()
+        in 0x10000..0x10FFFF -> charArrayOf(((cp - 0x10000) shr 10 or 0xD800).toChar(), ((cp - 0x10000) and 0x3FF or 0xDC00).toChar()).concatToString()
+        else -> ""
+    }
+
+    // Built once: a page has thousands of tags, and building a pattern costs more than using it.
+    private fun attribute(name: String) = Regex("[\\s\"']$name\\s*=\\s*(\"([^\"]*)\"|'([^']*)')", RegexOption.IGNORE_CASE)
+    private val ATTRIBUTES = listOf("class", "href", "src", "data-src", "alt", "style", "title", "id").associateWith(::attribute)
+    private val SPACES = Regex("\\s+")
+    private val BLANKS = Regex("[ \\t]+")
+    private val EMPTY_LINES = Regex("\n{3,}")
+    private val CODE = Regex("<(script|style)[\\s\\S]*?</\\1>", RegexOption.IGNORE_CASE)
+    private val LINE_ENDS = Regex("<br\\s*/?>|</(p|div|li|tr|h[1-6])>", RegexOption.IGNORE_CASE)
+    private val BULLETS = Regex("<li[^>]*>", RegexOption.IGNORE_CASE)
+    private val TAGS = Regex("<[^>]+>")
+    private val HEX_ENTITY = Regex("&#x([0-9a-fA-F]+);")
+    private val NUMBER_ENTITY = Regex("&#([0-9]+);")
+    private val NAMED = mapOf(
+        "&nbsp;" to " ", "&quot;" to "\"", "&apos;" to "'", "&lt;" to "<", "&gt;" to ">",
             "&rsquo;" to "’", "&lsquo;" to "‘", "&rdquo;" to "”", "&ldquo;" to "“", "&ndash;" to "–", "&mdash;" to "—",
             "&hellip;" to "…", "&bull;" to "•", "&middot;" to "·", "&deg;" to "°", "&sup2;" to "²", "&shy;" to "",
             "&laquo;" to "«", "&raquo;" to "»", "&euro;" to "€", "&copy;" to "©", "&reg;" to "®", "&times;" to "×",
             "&ccedil;" to "ç", "&Ccedil;" to "Ç", "&ouml;" to "ö", "&Ouml;" to "Ö", "&uuml;" to "ü", "&Uuml;" to "Ü",
             "&acirc;" to "â", "&Acirc;" to "Â", "&icirc;" to "î", "&Icirc;" to "Î", "&ucirc;" to "û", "&Ucirc;" to "Û",
         )
-        for ((k, v) in named) out = out.replace(k, v)
-        return out.replace("&amp;", "&")
-    }
-
-    private fun codePoint(cp: Int): String =
-        if (cp in 0..0xFFFF) cp.toChar().toString() else ""
 }

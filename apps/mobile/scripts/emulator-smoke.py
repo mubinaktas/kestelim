@@ -198,6 +198,29 @@ shot("12-ana-ekran")
 adb("shell", "am", "start", "-n", f"{package}/app.kestelim.MainActivity")
 find("Hizmetler")
 
+# Thousands of random touches (K-209): the app must neither close nor stand still. Without internet, so that nothing
+# reaches the municipality; Android's own "monkey" stays inside this app.
+adb("shell", "svc", "wifi", "disable")
+adb("shell", "svc", "data", "disable")
+# The touches must not be able to pull down the quick settings and switch it on again.
+adb("shell", "cmd", "statusbar", "disable-for-setup", "true")
+time.sleep(5)
+if b"1 received" in adb("shell", "ping", "-c", "1", "-W", "3", "8.8.8.8", check=False):
+    sys.exit("the emulator is still online; no random touches")
+for seed in ("7", "21", "42"):
+    r = subprocess.run(
+        ["adb", "shell", "monkey", "-p", package, "-s", seed, "--throttle", "40", "--pct-syskeys", "0", "--pct-appswitch", "5", "2000"],
+        capture_output=True, text=True, timeout=400)
+    print(f"monkey {seed}:", r.stdout.strip().splitlines()[-1:])
+    if "Monkey finished" not in r.stdout or "CRASH" in r.stdout or "NOT RESPONDING" in r.stdout:
+        shot(f"failed-monkey-{seed}")
+        sys.exit(r.stdout[-6000:] + r.stderr[-2000:])
+shot("23-rastgele-dokunus")
+# How the frames were drawn since the app started; a number to compare runs with, the emulator has no graphics card.
+print("\n".join(l for l in adb("shell", "dumpsys", "gfxinfo", package).decode(errors="replace").splitlines() if re.search(r"Total frames|Janky frames|percentile", l)))
+# The network stays off: whatever the touches typed goes nowhere.
+adb("shell", "am", "force-stop", package)
+
 crashes = adb("logcat", "-d", "-b", "crash").decode(errors="replace")
 if package in crashes:
     sys.exit(crashes)

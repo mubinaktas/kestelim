@@ -144,7 +144,7 @@ class AppContainer(
     private val cache = JsonCache(prefsStore, clock)
 
     /** Content read from the official kestel.bel.tr pages, with offline copies (K-180, K-184). */
-    val webContent = KestelWebContent(KestelWebFetcher(createPageHttpClient(httpEngine), clock), cache, clock)
+    val webContent = KestelWebContent(KestelWebFetcher(createPageHttpClient(httpEngine), clock), cache, clock, work = Dispatchers.Default)
 
     val newsAlerts = NewsAlerts(webContent, prefsStore, clock, alertScheduler)
 

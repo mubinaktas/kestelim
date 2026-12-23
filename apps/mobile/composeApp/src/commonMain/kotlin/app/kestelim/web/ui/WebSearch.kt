@@ -130,7 +130,7 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
             hits.isEmpty() -> padded {
                 Text(stringResource(Res.string.web_search_none), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
-            else -> items(hits, key = { it.url }) { hit ->
+            else -> rows(hits, key = { it.url }) { hit ->
                 HitCard(hit, onClick = { actions.open(hit.url, hit.title, null) }, modifier = Modifier.pageSide())
             }
         }

@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -910,7 +909,7 @@ private fun LazyListScope.otherNews(news: WebContentViewModel<List<NewsItem>>, u
 private fun NewsCarousel(news: List<NewsItem>) {
     val actions = LocalWebActions.current
     LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        items(news, key = { it.url }) { n ->
+        rows(news, key = { it.url }) { n ->
             NewsCard(n.title, null, n.dateText, n.imageUrl, onClick = { actions.open(n.url, n.title, n.dateText) }, modifier = Modifier.width(276.dp), titleLines = 2, isNew = isNewItem(n.url))
         }
     }
