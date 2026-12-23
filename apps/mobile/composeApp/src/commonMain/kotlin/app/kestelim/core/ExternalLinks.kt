@@ -14,6 +14,9 @@ object ExternalLinks {
     /** Looks an address up in the phone's map app, for places whose coordinates are not published. */
     fun mapSearch(address: String): String = platformMapSearchUri(percentEncode(address))
 
+    /** The way from where the phone is to a place known by its name. */
+    fun directionsTo(address: String): String = platformDirectionsToUri(percentEncode(address))
+
     /** RFC 3986 percent-encoding of UTF-8 bytes; unreserved characters stay as they are. */
     fun percentEncode(text: String): String = buildString {
         text.encodeToByteArray().forEach { byte ->
@@ -35,3 +38,5 @@ object ExternalLinks {
 internal expect fun platformDirectionsUri(lat: Double, lng: Double, encodedLabel: String): String
 
 internal expect fun platformMapSearchUri(encodedQuery: String): String
+
+internal expect fun platformDirectionsToUri(encodedQuery: String): String

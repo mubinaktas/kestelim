@@ -693,7 +693,7 @@ private val ONLINE = listOf(
 private val QUICK = listOf(
     MenuItem(Res.string.web_quick_payment, WebIcons.Payment, Target.Payment, Tone.AMBER),
     MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES), Tone.RED),
-    MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Screen(Routes.LIBRARY), Tone.NAVY, ExternalSites.LIBRARY_OUTSIDE),
+    MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Screen(Routes.LIBRARY)),
     MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST), Tone.BLUE),
     MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS), Tone.GREEN),
     MenuItem(Res.string.web_item_events, WebIcons.Event, Target.Page(ExternalSites.EVENTS), Tone.AMBER),

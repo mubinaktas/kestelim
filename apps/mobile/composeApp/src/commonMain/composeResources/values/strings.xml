@@ -950,17 +950,16 @@
     <string name="web_tennis">Tenis kortu</string>
     <string name="web_tennis_note">Belediyenin sitelerinde tenis kortu ya da çevrim içi kort randevusu yer almıyor. Güncel bilgi için çağrı merkezini arayabilirsiniz.</string>
     <string name="web_tennis_call">Çağrı merkezini ara</string>
-    <string name="web_map_hint">Bir yere dokunun. Yakınlaştırmak için iki parmağınızı açın ya da + düğmesine basın.</string>
+    <string name="web_map_hint">Bir köye dokunun; tarihi, görülecek yerleri ve yolu altta açılır. Yakınlaştırmak için iki parmağınızı açın ya da + düğmesine basın.</string>
     <string name="web_map_description">Kestel’in köylerini, yollarını ve göllerini gösteren çizim harita. Yerlerin listesi aşağıdadır.</string>
     <string name="web_map_zoom_in">Yakınlaştır</string>
     <string name="web_map_zoom_out">Uzaklaştır</string>
     <string name="web_map_sights">Gezilecek yeri olan yerler</string>
     <string name="web_map_villages">Diğer köyler</string>
-    <string name="web_map_no_sights">Belediyenin haritasında bu köy için ayrıca bir yer işaretlenmemiş.</string>
     <string name="web_map_more">Haritada olmayan yerler</string>
     <string name="web_map_more_note">Belediyenin sitesinde tanıtılan, 2012 haritasında bulunmayan yerler.</string>
     <string name="web_map_original">Belediyenin haritası (2012)</string>
-    <string name="web_map_note">Belediyenin 2012 tarihli haritasından yeniden çizilmiştir; ölçekli değildir. Yol tarifi için telefonunuzun haritası açılır.</string>
+    <string name="web_map_note">Belediyenin 2012 tarihli haritasından yeniden çizilmiştir; ölçekli değildir. Bilgiler belediye, kaymakamlık, köy dernekleri ve yerel basın yayınlarından derlenmiştir; yola çıkmadan yolun durumunu öğrenin. Yol tarifi için telefonunuzun haritası açılır.</string>
     <string name="web_map_nature">Doğa</string>
     <string name="web_map_history">Tarih</string>
     <string name="web_map_faith">Cami ve türbe</string>
@@ -1074,4 +1073,9 @@
     <string name="web_mosque_aglasan">Ağlaşan Camisi</string>
     <string name="web_library_use">Şu anki doluluk</string>
     <string name="web_library_percent">%%1$s</string>
+    <string name="web_map_formerly">Eski adı: %1$s</string>
+    <string name="web_map_see">Görülecek yerler</string>
+    <string name="web_map_way">Nasıl gidilir?</string>
+    <string name="web_map_go_sight">Buraya yol tarifi al</string>
+    <string name="web_map_only_marked">Belediyenin tarih ve turizm haritasında işaretli bir yerdir. Hakkında yayımlanmış bilgi bulamadık.</string>
 </resources>

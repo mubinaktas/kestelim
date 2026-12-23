@@ -893,17 +893,16 @@
     <string name="web_tennis">Tennis court</string>
     <string name="web_tennis_note">The municipality’s sites list no tennis court and no online court booking. You can call the contact centre for current information.</string>
     <string name="web_tennis_call">Call the contact centre</string>
-    <string name="web_map_hint">Tap a place. Pinch or press + to zoom in.</string>
+    <string name="web_map_hint">Tap a village to read its history, sights and directions below. Pinch or press + to zoom in.</string>
     <string name="web_map_description">Drawn map of Kestel’s villages, roads and lakes. The list of places is below.</string>
     <string name="web_map_zoom_in">Zoom in</string>
     <string name="web_map_zoom_out">Zoom out</string>
     <string name="web_map_sights">Places with sights</string>
     <string name="web_map_villages">Other villages</string>
-    <string name="web_map_no_sights">The municipality’s map marks no sight for this village.</string>
     <string name="web_map_more">Places not on the map</string>
     <string name="web_map_more_note">Places the municipality’s site presents that its 2012 map does not have.</string>
     <string name="web_map_original">The municipality’s map (2012)</string>
-    <string name="web_map_note">Redrawn from the municipality’s 2012 map; not to scale. Directions open in your phone’s map.</string>
+    <string name="web_map_note">Redrawn from the municipality’s 2012 map; not to scale. The texts are put together from the municipality, the governorship, village associations and the local press (in Turkish); check the road before you set out. Directions open in your phone’s map.</string>
     <string name="web_map_nature">Nature</string>
     <string name="web_map_history">History</string>
     <string name="web_map_faith">Mosques and tombs</string>
@@ -1017,4 +1016,9 @@
     <string name="web_mosque_aglasan">Ağlaşan Mosque</string>
     <string name="web_library_use">How full it is now</string>
     <string name="web_library_percent">%1$s%</string>
+    <string name="web_map_formerly">Formerly: %1$s</string>
+    <string name="web_map_see">What to see</string>
+    <string name="web_map_way">How to get there</string>
+    <string name="web_map_go_sight">Directions to this place</string>
+    <string name="web_map_only_marked">A place marked on the municipality’s history and tourism map. We found nothing published about it.</string>
 </resources>

@@ -2281,5 +2281,13 @@ Kullanıcı isteği (23.12.2026).
 
 ### K-220 — Millet Kütüphanesi'nin kendi fotoğrafları ve anlık doluluk ✅
 Kullanıcı gösterdi (23.12.2026): kütüphanenin rezervasyon sayfasında (`kutuphane.kestel.bel.tr/rezervasyon/`) binanın kendi fotoğrafları var.
-- Kutuda ve Kütüphane sayfasının başında dış cephe, sayfada beş fotoğraf durur. Hepsi adresle okunur, depoya konmaz.
+- Ana sayfa kutusunda fotoğraf yoktur, kütüphane simgesi vardır (kullanıcı isteği, 23.12.2026). Kütüphane sayfasının başında dış cephe, sayfada beş fotoğraf durur. Hepsi adresle okunur, depoya konmaz.
 - Aynı sayfadaki anlık doluluk oranı Kütüphane ekranında görünür. Saklanmaz; okunamazsa satır çıkmaz. Masa ayırma belediyenin sayfasında kalır.
+
+### K-221 — Haritada her köyün tanıtımı, görülecek yerleri ve yolu ✅
+Kullanıcı isteği (23.12.2026): haritada dokunulan yerin tarihi ve doğal güzellikleri, bilgisi ve yol tarifi altta açılsın.
+- 30 yerin hepsinde kısa tanıtım, eski ad ve "Nasıl gidilir?" yazısı vardır. Görülecek yere dokununca bilgisi ve kendi yol tarifi açılır. Metinler `MapGuide.kt` içindedir ve internetsiz okunur.
+- Metinler kendi cümlelerimizle derlendi. Kaynaklar: belediyenin Gezilecek Yerler ve proje sayfaları ile 2025-2029 Stratejik Planı, Kestel Kaymakamlığı tarih sayfası, Büyükşehir'in rota sayfası, Kestel Yöre gazetesinin "Köylerimiz" yazıları, Kestel Online, Doksanüç Muhacirleri Derneği, Bursada Bugün, Bursa Hakimiyet, KÜRE Ansiklopedi, Dergi Bursa, Vikipedi (Barakfakih).
+- Rivayetler rivayet diye yazılır. Kaynakların çeliştiği tarihler (ör. Dimboz 1302/1303/1306, Aksu çeşmesi) kesin verilmez. Bilgisi bulunmayan yerde yalnız haritada işaretli olduğu söylenir.
+- Koordinat tahmin edilmez; yol tarifi, telefonun haritasında yer adıyla açılır. Yönler belediyenin çizimindeki yollara dayanır. `TODO(VERİ)`: belediyeden doğrulanmış koordinatlar ve metin onayı.
+- 2012 haritasındaki "Nüşhetiye", belediyenin muhtarlık listesindeki yazımla "Nüzhetiye" oldu.

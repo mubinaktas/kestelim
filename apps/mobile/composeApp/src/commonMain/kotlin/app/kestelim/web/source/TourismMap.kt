@@ -52,7 +52,7 @@ object TourismMap {
         MapPlace("Ağlaşan", 505f, 782f, links = listOf(project("Ağlaşan Camii Yenileme", "aglasan-camii-yenileme"))),
         MapPlace("Kozluören", 631f, 1169f, links = listOf(project("Geleneksel Kozluören Yağlı Güreşleri", "geleneksel-kozluoren-yagli-guresleri"))),
         MapPlace("Burhaniye", 419f, 1066f), MapPlace("Çataltepe", 452f, 996f), MapPlace("Gölbaşı", 623f, 927f), MapPlace("Gölcük", 676f, 800f),
-        MapPlace("Gözede", 502f, 1102f), MapPlace("Lütfiye", 559f, 1137f), MapPlace("Nüşhetiye", 615f, 806f), MapPlace("Orhaniye", 456f, 1125f),
+        MapPlace("Gözede", 502f, 1102f), MapPlace("Lütfiye", 559f, 1137f), MapPlace("Nüzhetiye", 615f, 806f), MapPlace("Orhaniye", 456f, 1125f),
         MapPlace("Sayfiye", 599f, 1199f), MapPlace("Seymen", 711f, 945f), MapPlace("Soğuksu", 768f, 982f), MapPlace("Şevketiye", 594f, 1148f),
         MapPlace("Şükraniye", 627f, 1104f), MapPlace("Turan", 622f, 980f), MapPlace("Ümitalan", 645f, 1072f), MapPlace("Yağmurlu", 733f, 1018f),
     )

@@ -86,6 +86,14 @@ class DailyPagesTest {
         (TourismMap.PLACES.flatMap { it.links } + TourismMap.ADDED).forEach { assertTrue(Routes.forUrl(it.url)!!.startsWith("w/page?"), it.url) }
     }
 
+    @Test
+    fun everyPlaceOnTheMapHasItsGuideAndEveryGuideItsPlace() {
+        assertEquals(TourismMap.PLACES.map { it.name }.toSet(), MapGuide.PLACES.keys)
+        val sights = TourismMap.PLACES.flatMap { p -> p.sights.map { p.name to it.name } }
+        assertEquals(emptySet(), MapGuide.SIGHTS.keys - sights.toSet())
+        assertTrue(MapGuide.PLACES.values.all { it.about.isNotBlank() && it.way.isNotBlank() })
+    }
+
     /** The site's cut-outs are too small for a phone's width. */
     @Test
     fun aCutOutLeadsToItsWholePicture() {

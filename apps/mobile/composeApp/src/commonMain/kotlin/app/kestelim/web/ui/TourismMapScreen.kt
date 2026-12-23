@@ -1,9 +1,26 @@
 package app.kestelim.web.ui
 
+import androidx.compose.ui.draw.rotate
+import app.kestelim.web.source.SightGuide
+import app.kestelim.web.source.Sight
+import app.kestelim.web.source.MapGuide
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.key
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -75,6 +92,8 @@ private val MainRoad = Color(0xFFF0B72F)
 private val Road = Color(0xFFB4B4B4)
 private val WithSights = Color(0xFF12873A)
 private val Plain = Color(0xFFE08A00)
+private val Way = Color(0xFF0B6B5C)
+private const val HISTORY = "https://www.kestel.bel.tr/upload/tarihimerkezler"
 
 /** The published picture this map was drawn from (K-212). Loaded at run time. */
 private const val ORIGINAL = "https://www.kestel.bel.tr/upload/icerikler/1669199104.jpg"
@@ -86,14 +105,14 @@ fun TourismMapScreen(modifier: Modifier = Modifier, start: Int = 0) {
     val list = rememberScreenListState()
     val scope = rememberCoroutineScope()
     val actions = LocalWebActions.current
-    // From a row further down, back up to the map with the place on it.
+    // The map goes to the top of the window, so that what is said of the place shows under it.
     fun choose(place: MapPlace) {
         chosen = TourismMap.PLACES.indexOf(place)
         scope.launch { list.animateScrollToItem(1) }
     }
     LazyColumn(modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item { PageHeader(stringResource(Res.string.web_item_tourism_map)) }
-        padded("map") { MapCard(chosen, onChoose = { chosen = it }) }
+        padded("map") { MapCard(chosen, onChoose = { choose(TourismMap.PLACES[it]) }) }
         padded("place") { PlaceCard(TourismMap.PLACES[chosen]) }
         val (sights, villages) = TourismMap.PLACES.partition { it.sights.isNotEmpty() }
         padded("t1") { SectionTitle(stringResource(Res.string.web_map_sights)) }
@@ -143,7 +162,10 @@ private fun MapCard(chosen: Int, onChoose: (Int) -> Unit) {
     val name = MaterialTheme.typography.labelMedium.copy(color = KestelWebColors.Navy)
     val description = stringResource(Res.string.web_map_description)
     WebCard(onClick = null, padding = PaddingValues(0.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(TourismMap.WIDTH / TourismMap.HEIGHT).background(Ground)) {
+        // On a wide window the map stays low enough for the place's card to show under it.
+        val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+        val widest = if (window > 0.dp) maxOf(window * 0.48f, 260.dp) * (TourismMap.WIDTH / TourismMap.HEIGHT) else Dp.Infinity
+        Box(Modifier.fillMaxWidth().background(Ground)) { Box(Modifier.align(Alignment.Center).widthIn(max = widest).fillMaxWidth().aspectRatio(TourismMap.WIDTH / TourismMap.HEIGHT)) {
             Canvas(
                 Modifier.fillMaxSize().onSizeChanged { canvas = it.toSize() }.clipToBounds().semantics { contentDescription = description }
                     .pointerInput(Unit) {
@@ -224,32 +246,81 @@ private fun MapCard(chosen: Int, onChoose: (Int) -> Unit) {
                     },
                 )
             }
-        }
+        } }
         Text(stringResource(Res.string.web_map_hint), style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560), modifier = Modifier.padding(Spacing.m))
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Photos of the municipality for the places it has one of. */
+private val PHOTOS = mapOf(
+    "Kestel Merkez" to "$HISTORY/34lw5ZkgEz8lr3K.webp",
+    "Saitabat" to "$HISTORY/4VCCzc4fgiv7Txj.webp",
+    "Babasultan" to ExternalSites.BABA_SULTAN_MOSQUE_PHOTO,
+    "Derekızık" to "$HISTORY/SIdf2eBe5sjnhen.webp",
+    "Alaçam" to "$HISTORY/CvL79t6X0x352SL.webp",
+    "Ağlaşan" to ExternalSites.AGLASAN_MOSQUE_PHOTO,
+)
+
+private fun MapPlace.address() = if (name.startsWith("Kestel")) "Kestel, Bursa" else "$name, Kestel, Bursa"
+
+/** What there is to know about the chosen place, what to see there and how to go (K-221). */
 @Composable
 private fun PlaceCard(place: MapPlace) {
     val actions = LocalWebActions.current
     val uri = LocalUriHandler.current
-    WebCard(onClick = null) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            Text(place.name, style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy)
-            if (place.sights.isEmpty()) Text(stringResource(Res.string.web_map_no_sights), style = MaterialTheme.typography.bodyMedium)
-            place.sights.groupBy { it.kind }.forEach { (kind, sights) ->
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(kind.label), style = MaterialTheme.typography.labelLarge, color = kind.color)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { sights.forEach { Chip(it.name, container = kind.color.copy(alpha = 0.10f), content = kind.color) } }
+    val guide = MapGuide.of(place)
+    fun go(address: String) { runCatching { uri.openUri(ExternalLinks.directionsTo(address)) } }
+    WebCard(onClick = null, padding = PaddingValues(0.dp)) {
+        PHOTOS[place.name]?.let { NewsPhoto(it, Modifier.fillMaxWidth().aspectRatio(1.9f), alignment = if (place.name == "Babasultan") Alignment.TopCenter else Alignment.Center) }
+        Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(place.name, style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })
+                guide?.formerly?.let { Chip(stringResource(Res.string.web_map_formerly, it), icon = WebIcons.Landscape) }
+            }
+            guide?.let { Text(it.about, style = MaterialTheme.typography.bodyLarge) }
+            if (place.sights.isNotEmpty()) {
+                Text(stringResource(Res.string.web_map_see), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+                // Those with something to tell come first.
+                key(place.name) { place.sights.sortedBy { MapGuide.of(place, it) == null }.forEach { SightRow(it, MapGuide.of(place, it), onDirections = { go("${it.name}, ${place.address()}") }) } }
+            }
+            guide?.let {
+                Row(Modifier.fillMaxWidth().background(Color(0xFFE8F3F0), RoundedCornerShape(12.dp)).padding(Spacing.m), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    Icon(WebIcons.Directions, null, tint = Way, modifier = Modifier.size(24.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(Res.string.web_map_way), style = MaterialTheme.typography.titleSmall, color = Way)
+                        Text(it.way, style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
+            NavyButton(stringResource(Res.string.web_directions), onClick = { go(place.address()) }, icon = WebIcons.Directions, container = Way)
             place.links.forEach { l -> NavyButton(l.title, onClick = { actions.open(l.url, l.title, null) }, icon = WebIcons.Guide) }
-            NavyButton(
-                stringResource(Res.string.web_directions),
-                onClick = { runCatching { uri.openUri(ExternalLinks.mapSearch(if (place.name.startsWith("Kestel")) "Kestel, Bursa" else "${place.name}, Kestel, Bursa")) } },
-                icon = WebIcons.Directions, container = Color(0xFF0B6B5C),
-            )
+        }
+    }
+}
+
+/** A sight; a tap opens what it is and how to reach it. */
+@Composable
+private fun SightRow(sight: Sight, guide: SightGuide?, onDirections: () -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val color = sight.kind.color
+    val state = stringResource(if (open) Res.string.web_expanded else Res.string.web_collapsed)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.07f))) {
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.semantics(mergeDescendants = true) { stateDescription = state }.heightIn(min = 56.dp).padding(horizontal = Spacing.m, vertical = Spacing.s),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(sight.name, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+                Text(stringResource(sight.kind.label), style = MaterialTheme.typography.bodySmall, color = color)
+            }
+            Icon(WebIcons.ExpandMore, null, tint = color, modifier = Modifier.rotate(if (open) 180f else 0f))
+        }
+        AnimatedVisibility(open) {
+            Column(Modifier.padding(start = Spacing.m, end = Spacing.m, bottom = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Text(guide?.about ?: stringResource(Res.string.web_map_only_marked), style = MaterialTheme.typography.bodyMedium)
+                guide?.way?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Way) }
+                NavyButton(stringResource(Res.string.web_map_go_sight), onClick = onDirections, icon = WebIcons.Directions, container = Way)
+            }
         }
     }
 }
