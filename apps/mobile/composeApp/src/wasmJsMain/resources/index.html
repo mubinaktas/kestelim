@@ -7,7 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 "PT Sans",system-ui,sans-serif}
-#app{position:fixed;inset:0;background:#f3f6f9}
+#strip{position:fixed;inset:0 0 auto;height:26px;line-height:26px;background:#0f2a4a;color:#fff;font-size:13px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+#app{position:fixed;inset:26px 0 0;background:#f3f6f9}
 #wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;background:#1b3f6b;color:#fff;text-align:center}
 #wait b{font-size:34px;letter-spacing:.02em}
 #bar{width:220px;height:6px;border-radius:3px;background:#ffffff40;overflow:hidden}
@@ -17,6 +18,7 @@ html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 
 </style>
 </head>
 <body>
+<div id="strip">Bağımsız önizleme · resmî uygulama değildir</div>
 <div id="app"></div>
 <div id="wait"><b>KESTELİM</b><span id="say">Uygulama yükleniyor…</span><div id="bar"><i></i></div></div>
 <div id="note" role="status" hidden></div>
@@ -30,18 +32,24 @@ html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 
   window.kestelimReady = () => { $('wait').remove(); window.removeEventListener('error', failed); window.removeEventListener('unhandledrejection', failed); };
 
   // Where the municipality's pages come from: files kept beside this page (site/index.json: address -> file).
-  const list = real('site/index.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  // Pages stand together in site/pages.json (address -> text).
+  const json = f => real('site/' + f).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const list = json('index.json'), pages = json('pages.json');
   const sites = /^https:\/\/((www|kutuphane|sahiplen)\.kestel\.bel\.tr|kestel\.bel\.tr|kesteledeger\.com)\//;
-  const loaded = {};
+  const loaded = {}, packs = {};
   window.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input.url || String(input);
     if (sites.test(url)) {
+      const text = (await pages)[url];
+      if (text !== undefined) return new Response(text, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       const file = (await list)[url];
       if (!file) {
         window.kestelimNote(url.includes('opac-search') ? 'Bu önizlemede yalnız şu aramalar var: nutuk, roman, tarih, çocuk, atatürk, bursa' : 'Bu sayfa önizlemede yok');
         throw new TypeError('Not kept: ' + url);
       }
-      return real('site/' + file);
+      // Pictures stand in packs of a dozen: address -> base64.
+      const pack = await (packs[file] ||= json(file));
+      return new Response(Uint8Array.from(atob(pack[url]), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'image/jpeg' } });
     }
     const r = await real(input, init);
     if (!/\.wasm(\?|$)/.test(url) || !r.ok || !r.body) return r;
