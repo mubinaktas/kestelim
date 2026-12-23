@@ -27,14 +27,12 @@ import app.kestelim.resources.*
 import app.kestelim.resources.Res
 import app.kestelim.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.runtime.produceState
 import app.kestelim.web.source.DutyList
 import app.kestelim.web.source.DutyPharmacy
 import app.kestelim.web.source.SportsCentre
 import app.kestelim.web.source.SportsPages
 import kotlin.time.Clock
 import kotlin.time.Instant
-import kotlinx.coroutines.delay
 
 private val Grey = Color(0xFF4A5560)
 
@@ -45,12 +43,7 @@ private val Grey = Color(0xFF4A5560)
 fun PharmaciesScreen(viewModel: WebContentViewModel<DutyList>, clock: Clock, modifier: Modifier = Modifier) {
     val browser = LocalInAppBrowser.current
     // The screen may stay open past the start or the end of a duty.
-    val now by produceState(clock.now().toEpochMilliseconds()) {
-        while (true) {
-            delay(30_000)
-            value = clock.now().toEpochMilliseconds()
-        }
-    }
+    val now by rememberNow(clock)
     WebContent(viewModel, ExternalSites.PHARMACIES, modifier, title = stringResource(Res.string.web_item_pharmacy)) { list ->
         val open = list.pharmacies.filter { it.isOnDuty(now) }
         val later = list.pharmacies.filter { !it.isOnDuty(now) && !it.isOver(now) && (it.endMs != null || isRecent(list, now)) }.sortedBy { it.startMs }

@@ -11,6 +11,7 @@ import app.kestelim.data.remote.apiCall
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.currentCoroutineContext
@@ -19,6 +20,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 
 /** Thrown when a page loads but no longer looks like the page we know (the site changed). */
 class UnrecognisedPageException(url: String) : Exception("Page layout not recognised: $url")
@@ -62,7 +64,7 @@ class KestelWebContent(
     suspend fun faq() = list("faq", "/sss", FaqItem.serializer(), WebParsers::faq)
 
     suspend fun assemblyAreas(): CachedResult<TableContent> =
-        single("afad", "/sayfa/afad", TableContent.serializer(), WebParsers::table)
+        single("afad", "/sayfa/afad", TableContent.serializer(), parse = WebParsers::table)
 
     /** The mayor's panel stands in the source of every page; the contact page is one of the smaller ones. */
     suspend fun mayor(): CachedResult<MayorProfile> =
@@ -95,6 +97,12 @@ class KestelWebContent(
         single("duty", DutyPharmacies.URL, DutyList.serializer()) { json, _, now ->
             DutyPharmacies.parse(json)?.let { DutyPharmacies.merge(it, cache.read("web.duty", DutyList.serializer())?.value, now) }
         }
+
+    /** The weather (K-216). The service asks not to be read more often than its forecast changes. */
+    suspend fun weather(): CachedResult<Weather> = single("weather", WeatherSource.URL, Weather.serializer(), 60.minutes) { json, _, _ -> WeatherSource.parse(json) }
+
+    /** Photos of Kestel in full size, from the slider of the site's home page (K-216). */
+    suspend fun photos(): CachedResult<List<String>> = list("photos", "/", String.serializer()) { html, _, _ -> SpecialPages.slides(html) }
 
     /** Sports halls of the municipality's club (K-211). */
     suspend fun sportsCentres() = list("sports", "${SportsPages.SITE}/", SportsCentre.serializer()) { html, _, _ -> SportsPages.centres(html) }
@@ -178,8 +186,9 @@ class KestelWebContent(
         key: String,
         path: String,
         serializer: KSerializer<T>,
+        maxAge: Duration = freshFor,
         parse: (String, String, Long) -> T?,
-    ): CachedResult<T> = load("web.$key", serializer, path) { html, url, at ->
+    ): CachedResult<T> = load("web.$key", serializer, path, maxAge) { html, url, at ->
         parse(html, url, at) ?: throw UnrecognisedPageException(url)
     }
 
@@ -187,10 +196,11 @@ class KestelWebContent(
         key: String,
         serializer: KSerializer<R>,
         path: String,
+        maxAge: Duration = freshFor,
         parse: (String, String, Long) -> R,
     ): CachedResult<R> = withContext(work) {
         val saved = cache.read(key, serializer)
-        if (saved != null && clock.now() - saved.savedAt < freshFor) {
+        if (saved != null && clock.now() - saved.savedAt < maxAge) {
             return@withContext CachedResult(saved.value, saved.savedAt, error = null)
         }
         if (saved != null) currentCoroutineContext()[EarlyCopy]?.show?.invoke(saved.value as Any)
@@ -206,6 +216,6 @@ class KestelWebContent(
         const val MAX_NEWS_PAGES = 50
 
         /** Every key given to [list] and [single]; the test of [forget] fails when one is missing. */
-        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty", "sports")
+        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty", "sports", "weather", "photos")
     }
 }

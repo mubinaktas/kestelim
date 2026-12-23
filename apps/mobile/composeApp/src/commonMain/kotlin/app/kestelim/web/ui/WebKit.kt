@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -82,6 +83,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -246,33 +248,44 @@ private fun BrandName() {
     }
 }
 
-/** The banner photo of the site's inner pages. Loaded at run time, never shipped (K-197). */
-internal val LocalSiteBanner = staticCompositionLocalOf { "https://www.kestel.bel.tr/assets/images/header.jpg" }
+/** The photo at the top of a page, and the part of it that must stay in sight. */
+internal class Banner(val url: String, val alignment: Alignment = Alignment.Center, val tall: Boolean = false)
 
-/** The site's banner: its photo under a turquoise-to-blue veil. The drawn scene stands in while offline. */
+/** The banner photo of the site's inner pages. Loaded at run time, never shipped (K-197). */
+internal val LocalSiteBanner = staticCompositionLocalOf { Banner("https://www.kestel.bel.tr/assets/images/header.jpg") }
+
+/** The banner photo under a turquoise-to-blue veil, as on the site. The drawn scene stands in while offline. */
 @Composable
 internal fun SiteBanner(modifier: Modifier = Modifier) {
+    val banner = LocalSiteBanner.current
     Box(modifier) {
-        NewsPhoto(LocalSiteBanner.current, Modifier.matchParentSize())
-        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(Color(0x904DA7A0), Color(0xB33370B6)))))
+        NewsPhoto(banner.url, Modifier.matchParentSize(), banner.alignment)
+        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(Color(0x384DA7A0), Color(0x4D3370B6)))))
+        // Dark enough at the bottom for white words over any photo.
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color(0x000F2A47), 0.35f to Color(0x4D0F2A47), 1f to Color(0xF00F2A47))))
     }
 }
 
-/** Top of an inner page as on the site: banner, then the title with a square back button on the right. */
+/** Top of a page: the photo with the title on it and, on an inner page, the way back at its left (K-216). */
 @Composable
 fun PageHeader(title: String, modifier: Modifier = Modifier, showBack: Boolean = true) {
     val back = LocalWebActions.current.back
-    Column(modifier.fillMaxWidth()) {
-        // A phone held sideways has little height: the content comes first.
-        val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } in 1.dp..480.dp
-        SiteBanner(Modifier.fillMaxWidth().height(if (low) 40.dp else 124.dp))
+    // A phone held sideways has little height: the content comes first.
+    val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } in 1.dp..480.dp
+    Box(modifier.fillMaxWidth().padding(bottom = Spacing.xs), contentAlignment = Alignment.BottomStart) {
+        SiteBanner(Modifier.matchParentSize())
         Row(
-            Modifier.pageSide().fillMaxWidth().padding(top = 18.dp, bottom = Spacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
+            Modifier.heightIn(min = if (low) 64.dp else if (LocalSiteBanner.current.tall) 224.dp else if (showBack) 122.dp else 164.dp).pageSide().fillMaxWidth().padding(bottom = 14.dp, top = if (low) 8.dp else 44.dp),
+            verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, color = Main, modifier = Modifier.weight(1f).semantics { heading() })
-            if (showBack) BackSquare(back)
+            if (showBack) Surface(onClick = back, color = Color.White, contentColor = Main, shape = TileShape, modifier = Modifier.size(Sizes.minTouchTarget)) {
+                Box(contentAlignment = Alignment.Center) { Icon(WebIcons.Back, stringResource(Res.string.cd_back)) }
+            }
+            Text(
+                title, style = if (showBack) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f).heightIn(min = if (showBack) Sizes.minTouchTarget else 0.dp).wrapContentHeight().semantics { heading() },
+            )
         }
     }
 }
@@ -579,12 +592,12 @@ fun HeroPager(items: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modif
 
 /** A news photo over the drawn scene, so a slow or failed picture never leaves an empty box. */
 @Composable
-fun NewsPhoto(url: String?, modifier: Modifier = Modifier) {
+fun NewsPhoto(url: String?, modifier: Modifier = Modifier, alignment: Alignment = Alignment.Center) {
     var failed by remember(url) { mutableStateOf(false) }
     Box(modifier) {
         KestelScene(Modifier.matchParentSize())
         if (url != null && !failed) {
-            RemoteImage(url = url, description = null, contentScale = ContentScale.Crop, onError = { failed = true }, modifier = Modifier.matchParentSize())
+            RemoteImage(url = url, description = null, contentScale = ContentScale.Crop, alignment = alignment, onError = { failed = true }, modifier = Modifier.matchParentSize())
         }
     }
 }

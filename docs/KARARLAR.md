@@ -2247,3 +2247,13 @@ Kullanıcı isteği (23.12.2026).
 - Galeri: belediyenin Kestel albümü tam boy, altında belediyenin YouTube kanalından elle seçilmiş dokuz video. K-198'deki "video resmi gösterilmez" kararı değişti: resim YouTube'un çerezsiz resim sunucusundan gelir, video YouTube'da oynar.
 - Site, müdürlüklerin kendi telefon ve e-postasını yayımlamıyor. Müdürün altında bu açıkça yazılır ve İletişim Merkezi ile belediyenin e-postası sunulur; site bilgi eklerse adın altında kendiliğinden çıkar.
 - Sitenin küçük kesitleri (370×200) yerine asıl fotoğraflar okunur.
+
+### K-216 — Ana sayfada "bugün", hava durumu, acil hatlar, fotoğraflı başlıklar ✅
+Kullanıcı isteği (23.12.2026): diğer belediye uygulamalarını inceleyip arayüzü geliştir; Belediyemiz ve Hizmetler kendi fotoğrafıyla açılsın.
+- Ana sayfada aramanın altında hava, o an nöbetçi eczane ve yedi gün içindeki ilk etkinlik durur. Okunamayan bölüm boş gösterilmez, hiç gösterilmez.
+- Hava durumu MET Norway'in açık servisindendir (CC BY 4.0, ekranda adı yazar). Yalnız Kestel'in sabit noktası sorulur; bir saatten sık okunmaz. Eskimiş kopya "şu an" diye gösterilmez.
+- Etkinlik listesi yıl yazmaz; yıl, listenin yeniden eskiye sırasından bulunur. Yaklaşan etkinlikler üstte, geçmiştekiler altta.
+- Acil ve Arıza Hatları internetsiz de çalışır. BUSKİ ve UEDAŞ'ın kesinti listeleri okunmaz (siteleri geliştirme ortamından açılmadı), yalnız bağlantı verilir.
+- Sayfa başlığı artık fotoğrafın üstünde, geri düğmesi solda: aynı başlık yaklaşık 60 dp daha az yer kaplar.
+- Belediyenin sitelerinde belediye binasının dış fotoğrafı bulunamadı. Belediyemiz'de "Meydan Kestel", Hizmetler'de belediyenin araç filosu fotoğrafı kullanılır; ikisi de belediyenin sitelerinden açılışta okunur.
+- Saniyede bir istek sınırı artık site başınadır; böylece yavaş bir site ötekileri bekletmez. 20 dakikadan uzun arka planda kalan uygulama öne gelince sayfasını yeniler.

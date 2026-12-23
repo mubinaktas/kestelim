@@ -21,7 +21,7 @@ interface WebPageFetcher {
 }
 
 /**
- * Polite fetcher (K-180): only the municipality's own sites, its sports club's (K-211) and the duty pharmacy service (K-210), see [HOSTS], at most one request per second across the whole app, an
+ * Polite fetcher (K-180): only the municipality's own sites, its sports club's (K-211) and the duty pharmacy service (K-210) and the weather service (K-216), see [HOSTS], at most one request per second to each of them, an
  * identifying User-Agent. Caching lives one level up ([KestelWebContent]) so a page is not read again within the
  * freshness window.
  */
@@ -31,15 +31,17 @@ class KestelWebFetcher(
     private val minIntervalMs: Long = 1_000,
     private val sleep: suspend (Long) -> Unit = { delay(it) },
 ) : WebPageFetcher {
-    private val gate = Mutex()
-    private var lastRequestAtMs = Long.MIN_VALUE / 2
+    private class Turn(val gate: Mutex = Mutex(), var lastAtMs: Long = Long.MIN_VALUE / 2)
+    /** One queue per site, so a slow site does not hold up the others. */
+    private val turns = HOSTS.associateWith { Turn() }
 
     override suspend fun get(url: String): String {
         require(isAllowed(url)) { "Only pages of $HOSTS are read" }
-        gate.withLock {
-            val wait = lastRequestAtMs + minIntervalMs - clock.now().toEpochMilliseconds()
+        val turn = turns.getValue(Url(url).host)
+        turn.gate.withLock {
+            val wait = turn.lastAtMs + minIntervalMs - clock.now().toEpochMilliseconds()
             if (wait > 0) sleep(wait)
-            lastRequestAtMs = clock.now().toEpochMilliseconds()
+            turn.lastAtMs = clock.now().toEpochMilliseconds()
         }
         val response = client.get(url) { header(HttpHeaders.UserAgent, USER_AGENT) }
         if (!response.status.isSuccess()) throw HttpStatusException(response.status.value)
@@ -47,7 +49,7 @@ class KestelWebFetcher(
     }
 
     companion object {
-        private val HOSTS = setOf("www.kestel.bel.tr", "kutuphane.kestel.bel.tr", "sahiplen.kestel.bel.tr", "kesteledeger.com", "www.kestelbelediyespor.com", "eczaneadresi.com")
+        private val HOSTS = setOf("www.kestel.bel.tr", "kutuphane.kestel.bel.tr", "sahiplen.kestel.bel.tr", "kesteledeger.com", "www.kestelbelediyespor.com", "eczaneadresi.com", "api.met.no")
         const val USER_AGENT = "KestelimApp/1.0 (independent citizen app; reads public pages, max 1 request/s)"
 
         fun isAllowed(url: String): Boolean = try {

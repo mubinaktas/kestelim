@@ -709,7 +709,6 @@
     <string name="web_group_kestel">Kestel</string>
     <string name="web_group_plans">Plans and reports</string>
     <string name="web_group_contact">Contact</string>
-    <string name="web_home_quick_sub">Reach the most used services here.</string>
     <string name="web_home_news_sub">The latest news from the municipality’s website.</string>
     <string name="web_home_ann_sub">Follow current announcements here.</string>
     <string name="web_home_all_ann">All announcements</string>
@@ -812,10 +811,10 @@
     <string name="web_about_title">About the App</string>
     <string name="web_about_version">Version %1$s</string>
     <string name="web_about_source">Where does the information come from?</string>
-    <string name="web_about_source_body">News, announcements, tenders, calendars and everything else are read directly from www.kestel.bel.tr as you open them. When the site changes, the app shows the change.</string>
+    <string name="web_about_source_body">News, announcements, tenders, calendars and everything else are read directly from www.kestel.bel.tr and the municipality’s other sites as you open them. Pharmacies on duty come from Eczane Adresi and the weather from MET Norway. When the site changes, the app shows the change.</string>
     <string name="web_about_open_site">Open the municipality’s website</string>
     <string name="web_about_privacy">Privacy</string>
-    <string name="web_about_privacy_body">The app needs no account and does not collect your name, number or location. Saved items, recently read pages and “New” marks stay on this phone only. If you turn on notifications, your phone looks at the municipality’s news and announcements pages a few times a day. As with any page you open, the municipality’s website and the site hosting a picture or video can see your connection. Words you search for are sent to the municipality’s website.</string>
+    <string name="web_about_privacy_body">The app needs no account and does not collect your name, number or location. Saved items, recently read pages and “New” marks stay on this phone only. If you turn on notifications, your phone looks at the municipality’s news and announcements pages a few times a day. As with any page you open, the municipality’s website and the site hosting a picture or video can see your connection. The weather and pharmacy services are asked for “Kestel” only. Words you search for are sent to the municipality’s website.</string>
     <string name="web_about_forget">Delete the data on this phone</string>
     <string name="web_about_forget_question">Delete the data?</string>
     <string name="web_about_forget_body">Saved items and offline copies are deleted from this phone. This cannot be undone.</string>
@@ -926,4 +925,55 @@
     <string name="web_martyrs_line">We remember the martyrs of Kestel with respect.</string>
     <string name="web_director_contact">Reach the directorate</string>
     <string name="web_director_none">The municipality publishes no number or e-mail of the directorate’s own. Call the contact centre and name the directorate.</string>
+    <string name="web_today_duty">Pharmacy on duty</string>
+    <string name="web_today_more">and %1$s more</string>
+    <string name="web_today_until">On duty until %1$s</string>
+    <string name="web_today">Today</string>
+    <string name="web_tomorrow">Tomorrow</string>
+    <string name="web_today_event">Event · %1$s</string>
+    <string name="web_weather">Weather</string>
+    <string name="web_weather_place">Kestel</string>
+    <string name="web_weather_hours">By the hour</string>
+    <string name="web_weather_days">The coming days</string>
+    <string name="web_weather_wind">Wind: %1$s km/h</string>
+    <string name="web_weather_old">The current weather could not be read. Check your connection and pull down to refresh.</string>
+    <string name="web_weather_source">Data: MET Norway (CC BY 4.0)</string>
+    <string name="web_sky_sun">Clear</string>
+    <string name="web_sky_part">Partly cloudy</string>
+    <string name="web_sky_cloud">Cloudy</string>
+    <string name="web_sky_fog">Fog</string>
+    <string name="web_sky_rain">Rain</string>
+    <string name="web_sky_sleet">Sleet</string>
+    <string name="web_sky_snow">Snow</string>
+    <string name="web_sky_storm">Thunderstorm</string>
+    <string name="web_events_coming">Coming Events</string>
+    <string name="web_events_past">Past Events</string>
+    <string name="web_events_none">The municipality’s site lists no coming event now.</string>
+    <string name="web_emergency">Emergency and Fault Lines</string>
+    <string name="web_line_112">Emergency</string>
+    <string name="web_line_112_note">Ambulance, fire, police</string>
+    <string name="web_line_186">Power Fault</string>
+    <string name="web_line_186_note">Report a cut or a fault</string>
+    <string name="web_line_185">Water Fault</string>
+    <string name="web_line_185_note">BUSKİ: water cuts, sewer faults</string>
+    <string name="web_line_187">Gas Emergency</string>
+    <string name="web_line_187_note">Smell of gas or a leak</string>
+    <string name="web_line_182">Hospital Appointment</string>
+    <string name="web_line_182_note">The state’s appointment line</string>
+    <string name="web_line_183">Social Support</string>
+    <string name="web_line_183_note">Family, women, children, elderly, disabled</string>
+    <string name="web_line_hall">Kestel Municipality: %1$s</string>
+    <string name="web_cuts">Notices of cuts</string>
+    <string name="web_cuts_water">Water cuts (BUSKİ)</string>
+    <string name="web_cuts_power">Power cuts (UEDAŞ)</string>
+    <string-array name="web_weekdays">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+    <string name="web_today_from">On duty from %1$s</string>
 </resources>

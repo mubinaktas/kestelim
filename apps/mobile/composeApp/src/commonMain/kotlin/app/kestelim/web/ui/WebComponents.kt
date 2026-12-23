@@ -19,6 +19,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Clock
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -125,10 +128,14 @@ fun <T> WebContent(
  */
 @Composable
 internal fun RetryOnReturn(viewModel: WebContentViewModel<*>) {
+    // An app left open since the morning reads its page again in the evening (K-216).
+    val readAt = remember(viewModel) { mutableStateOf(Clock.System.now()) }
+    LaunchedEffect(viewModel) { viewModel.state.collect { if (it.isLoading) readAt.value = Clock.System.now() } }
     LifecycleResumeEffect(viewModel) {
         val now = viewModel.state.value
+        val old = Clock.System.now() - readAt.value > 20.minutes
         val failed = now.error != null && now.error.kind != ApiError.Kind.UNKNOWN
-        if (!now.isLoading && (failed || now.offlineSavedAt != null)) viewModel.refresh()
+        if (!now.isLoading && (failed || old || now.offlineSavedAt != null)) viewModel.refresh()
         onPauseOrDispose {}
     }
     val state by viewModel.state.collectAsStateWithLifecycle()

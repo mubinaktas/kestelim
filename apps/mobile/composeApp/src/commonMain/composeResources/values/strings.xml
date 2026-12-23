@@ -766,7 +766,6 @@
     <string name="web_group_kestel">Kestel</string>
     <string name="web_group_plans">Planlar-Raporlar</string>
     <string name="web_group_contact">İletişim</string>
-    <string name="web_home_quick_sub">En çok kullanılan işlemlere buradan ulaşabilirsiniz.</string>
     <string name="web_home_news_sub">Kestel Belediyesi’nin sitesindeki son haberler.</string>
     <string name="web_home_ann_sub">Güncel duyuruları buradan takip edebilirsiniz.</string>
     <string name="web_home_all_ann">Tüm Duyurular</string>
@@ -869,10 +868,10 @@
     <string name="web_about_title">Uygulama Hakkında</string>
     <string name="web_about_version">Sürüm %1$s</string>
     <string name="web_about_source">Bilgiler nereden geliyor?</string>
-    <string name="web_about_source_body">Haber, duyuru, ihale, takvim ve diğer bilgiler, siz açtıkça doğrudan www.kestel.bel.tr sitesinden okunur. Site değişirse uygulamada görünen de değişir.</string>
+    <string name="web_about_source_body">Haber, duyuru, ihale, takvim ve diğer bilgiler, siz açtıkça doğrudan www.kestel.bel.tr sitesinden ve belediyenin diğer sitelerinden okunur. Nöbetçi eczaneler Eczane Adresi’nden, hava durumu MET Norway’den gelir. Site değişirse uygulamada görünen de değişir.</string>
     <string name="web_about_open_site">Belediyenin sitesini aç</string>
     <string name="web_about_privacy">Gizlilik</string>
-    <string name="web_about_privacy_body">Uygulama hesap istemez; adınızı, numaranızı ya da konumunuzu toplamaz. Kaydettikleriniz, son okuduğunuz sayfalar ve “Yeni” işaretleri yalnız bu telefonda durur. Bildirimleri açarsanız telefonunuz günde birkaç kez belediyenin haber ve duyuru sayfasına bakar. Açtığınız her sayfada olduğu gibi, belediyenin sitesi ve görselin ya da videonun yayımlandığı site bağlantınızı görür. Aramaya yazdığınız sözcük belediyenin sitesine gider.</string>
+    <string name="web_about_privacy_body">Uygulama hesap istemez; adınızı, numaranızı ya da konumunuzu toplamaz. Kaydettikleriniz, son okuduğunuz sayfalar ve “Yeni” işaretleri yalnız bu telefonda durur. Bildirimleri açarsanız telefonunuz günde birkaç kez belediyenin haber ve duyuru sayfasına bakar. Açtığınız her sayfada olduğu gibi, belediyenin sitesi ve görselin ya da videonun yayımlandığı site bağlantınızı görür. Hava durumu ve eczane servislerine yalnız “Kestel” sorulur. Aramaya yazdığınız sözcük belediyenin sitesine gider.</string>
     <string name="web_about_forget">Bu telefondaki verileri sil</string>
     <string name="web_about_forget_question">Veriler silinsin mi?</string>
     <string name="web_about_forget_body">Kaydettikleriniz ve internetsiz okunan metinler bu telefondan silinir. Geri alınamaz.</string>
@@ -983,4 +982,55 @@
     <string name="web_martyrs_line">Kestel’in aziz şehitlerini rahmet ve saygıyla anıyoruz.</string>
     <string name="web_director_contact">Müdürlüğe ulaşın</string>
     <string name="web_director_none">Belediye, müdürlüğün kendi numarasını ve e-postasını yayımlamıyor. İletişim Merkezi’ni arayıp müdürlüğün adını söyleyin.</string>
+    <string name="web_today_duty">Nöbetçi eczane</string>
+    <string name="web_today_more">ve %1$s eczane daha</string>
+    <string name="web_today_until">Nöbet bitişi: %1$s</string>
+    <string name="web_today">Bugün</string>
+    <string name="web_tomorrow">Yarın</string>
+    <string name="web_today_event">Etkinlik · %1$s</string>
+    <string name="web_weather">Hava Durumu</string>
+    <string name="web_weather_place">Kestel</string>
+    <string name="web_weather_hours">Saat saat</string>
+    <string name="web_weather_days">Önümüzdeki günler</string>
+    <string name="web_weather_wind">Rüzgâr: %1$s km/sa</string>
+    <string name="web_weather_old">Güncel hava durumu alınamadı. İnternet bağlantınızı denetleyip sayfayı aşağı çekerek yenileyin.</string>
+    <string name="web_weather_source">Veri: MET Norway (CC BY 4.0)</string>
+    <string name="web_sky_sun">Açık</string>
+    <string name="web_sky_part">Parçalı bulutlu</string>
+    <string name="web_sky_cloud">Bulutlu</string>
+    <string name="web_sky_fog">Sisli</string>
+    <string name="web_sky_rain">Yağmurlu</string>
+    <string name="web_sky_sleet">Karla karışık yağmur</string>
+    <string name="web_sky_snow">Karlı</string>
+    <string name="web_sky_storm">Gök gürültülü</string>
+    <string name="web_events_coming">Yaklaşan Etkinlikler</string>
+    <string name="web_events_past">Geçmiş Etkinlikler</string>
+    <string name="web_events_none">Belediyenin sitesinde şu an yaklaşan etkinlik yok.</string>
+    <string name="web_emergency">Acil ve Arıza Hatları</string>
+    <string name="web_line_112">Acil Çağrı</string>
+    <string name="web_line_112_note">Ambulans, itfaiye, polis, jandarma</string>
+    <string name="web_line_186">Elektrik Arıza</string>
+    <string name="web_line_186_note">Kesinti ve arıza bildirimi</string>
+    <string name="web_line_185">Su Arıza</string>
+    <string name="web_line_185_note">BUSKİ: su kesintisi, kanal arızası</string>
+    <string name="web_line_187">Doğal Gaz Acil</string>
+    <string name="web_line_187_note">Gaz kokusu ve kaçak</string>
+    <string name="web_line_182">Hastane Randevusu</string>
+    <string name="web_line_182_note">MHRS randevu hattı</string>
+    <string name="web_line_183">Sosyal Destek</string>
+    <string name="web_line_183_note">Aile, kadın, çocuk, yaşlı ve engelli</string>
+    <string name="web_line_hall">Kestel Belediyesi: %1$s</string>
+    <string name="web_cuts">Kesinti duyuruları</string>
+    <string name="web_cuts_water">Su kesintileri (BUSKİ)</string>
+    <string name="web_cuts_power">Elektrik kesintileri (UEDAŞ)</string>
+    <string-array name="web_weekdays">
+        <item>Pazartesi</item>
+        <item>Salı</item>
+        <item>Çarşamba</item>
+        <item>Perşembe</item>
+        <item>Cuma</item>
+        <item>Cumartesi</item>
+        <item>Pazar</item>
+    </string-array>
+    <string name="web_today_from">Nöbet başlangıcı: %1$s</string>
 </resources>

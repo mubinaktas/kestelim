@@ -51,6 +51,10 @@ data class HallContact(val title: String, val name: String?, val phone: String?)
 data class HallCalendars(val halls: List<Hall>, val contacts: List<HallContact>)
 
 internal object SpecialPages {
+    /** The big pictures at the top of the home page. */
+    fun slides(html: String): List<String> = SLIDE.findAll(html).map { it.value }.distinct().toList()
+    private val SLIDE = Regex("https://www\\.kestel\\.bel\\.tr/upload/slaytlar/[A-Za-z0-9_-]+\\.(webp|jpe?g|png)")
+
     private val json = Json { ignoreUnknownKeys = true }
 
     /** The panel is part of every page of the site. */

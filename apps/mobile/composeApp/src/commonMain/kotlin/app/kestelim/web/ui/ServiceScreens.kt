@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -64,6 +65,9 @@ import app.kestelim.resources.web_item_library
 import app.kestelim.resources.web_library_account
 import app.kestelim.resources.web_library_call
 import app.kestelim.resources.web_library_copies
+import app.kestelim.resources.web_events_coming
+import app.kestelim.resources.web_events_none
+import app.kestelim.resources.web_events_past
 import app.kestelim.resources.web_library_desk
 import app.kestelim.resources.web_library_desk_sub
 import app.kestelim.resources.web_library_first
@@ -83,7 +87,9 @@ import app.kestelim.web.source.AnimalItem
 import app.kestelim.web.source.BookCopy
 import app.kestelim.web.source.BookItem
 import app.kestelim.web.source.CareItem
+import app.kestelim.web.source.EventDates
 import app.kestelim.web.source.EventItem
+import kotlinx.datetime.LocalDate
 import app.kestelim.web.source.ProjectItem
 import app.kestelim.web.source.ServicePages
 import org.jetbrains.compose.resources.stringResource
@@ -102,11 +108,7 @@ fun LibraryScreen(search: WebSearchViewModel<BookItem>, copies: suspend (BookIte
     val actions = LocalWebActions.current
     val rules = stringResource(Res.string.web_library_rules)
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        item { PageHeader(stringResource(Res.string.web_item_library)) }
-        padded("photo") {
-            var failed by remember { mutableStateOf(false) }
-            if (!failed) RemoteImage(ExternalSites.LIBRARY_PHOTO, null, Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(15.dp)).background(KestelWebColors.Tint), onError = { failed = true })
-        }
+        item { CompositionLocalProvider(LocalSiteBanner provides Banner(ExternalSites.LIBRARY_PHOTO, tall = true)) { PageHeader(stringResource(Res.string.web_item_library)) } }
         padded("desk") {
             PromoCard(
                 stringResource(Res.string.web_library_desk), stringResource(Res.string.web_library_desk_sub), WebIcons.Calendar,
@@ -204,10 +206,17 @@ private fun Copies(book: BookItem, load: suspend (BookItem) -> ApiResult<List<Bo
 // ---------- Etkinlikler ----------
 
 @Composable
-fun EventsScreen(viewModel: WebContentViewModel<List<EventItem>>, modifier: Modifier = Modifier) {
+fun EventsScreen(viewModel: WebContentViewModel<List<EventItem>>, today: LocalDate, modifier: Modifier = Modifier) {
     val actions = LocalWebActions.current
     WebContent(viewModel, ExternalSites.EVENTS, modifier, title = stringResource(Res.string.web_item_events)) { events ->
-        rows(events, key = { it.url }) { e -> EventCard(e, onClick = { actions.open(e.url, e.title, e.date) }, modifier = Modifier.pageSide()) }
+        // What is still to come first, the nearest on top (K-216).
+        val coming = EventDates.coming(events, today).map { it.first }
+        val past = events - coming.toSet()
+        padded("comingTitle") { SectionTitle(stringResource(Res.string.web_events_coming)) }
+        if (coming.isEmpty()) padded("none") { Text(stringResource(Res.string.web_events_none), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A5560)) }
+        rows(coming, key = { it.url }) { e -> EventCard(e, onClick = { actions.open(e.url, e.title, e.date) }, modifier = Modifier.pageSide()) }
+        if (past.isNotEmpty()) padded("pastTitle") { SectionTitle(stringResource(Res.string.web_events_past)) }
+        rows(past, key = { it.url }) { e -> EventCard(e, onClick = { actions.open(e.url, e.title, e.date) }, modifier = Modifier.pageSide()) }
     }
 }
 

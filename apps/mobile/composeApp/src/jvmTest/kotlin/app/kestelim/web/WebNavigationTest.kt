@@ -65,7 +65,7 @@ class WebNavigationTest {
                 url.endsWith("/duyurular") -> WebFixtures.ANN
                 "/duyurular/" in url -> WebFixtures.ANN_DETAIL
                 "/arama?" in url -> WebFixtures.SEARCH
-                "/fotograflar/" in url -> """<div class="icerik-sayfa-content"><div class="icsayfa-ic-baslik">Kestel</div><div class="sayfaicerigi"><a href="https://www.kestel.bel.tr/upload/fotograflar/a.webp"><img data-src="https://www.kestel.bel.tr/upload/fotograflar/a.webp"></a></div></div>"""
+                url == "https://www.kestel.bel.tr/" -> "<img src=\"https://www.kestel.bel.tr/upload/slaytlar/a.webp\">"
                 url.endsWith("/meclisuyeleri") -> WebFixtures.PEOPLE
                 url.endsWith("/rezervasyon") -> WebFixtures.HALLS
                 url.endsWith("/organizasyonsemasi") -> WebFixtures.ORG_CHART
@@ -144,7 +144,15 @@ class WebNavigationTest {
 
     @Test
     fun onlyTheHomePagesAreReadAtStart() = app {
-        assertEquals(setOf("https://www.kestel.bel.tr/haberler", "https://www.kestel.bel.tr/duyurular"), asked.toSet())
+        assertEquals(
+            setOf(
+                "https://www.kestel.bel.tr/haberler", "https://www.kestel.bel.tr/duyurular",
+                // The strip with today's weather, pharmacy and event (K-216).
+                app.kestelim.web.ui.ExternalSites.EVENTS, "https://eczaneadresi.com/api/public/v1/duty-pharmacies?city=bursa&district=kestel",
+                "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=40.198&lon=29.212",
+            ),
+            asked.toSet(),
+        )
     }
 
     @Test

@@ -126,11 +126,15 @@ internal fun webShots(p: ShotPages): List<Shot> {
     val animals = vm(ServicePages.animals(p.animals).map { it.copy(imageUrl = p.image(it.imageUrl)) })
     val books = ServicePages.books(p.books)!!
     val bookSearch = WebSearchViewModel(SearchState("örnek", hits = books)) { ApiResult.Success(books) }
+    val evening = FakeClock(instant("2026-12-21T19:00:00Z"))
+    // Every kind of sky, to see each drawn.
+    val skies = listOf("partlycloudy_night", "clearsky_night", "cloudy", "fog", "rain", "snow", "sleet", "rainandthunder", "partlycloudy_day", "clearsky_day")
+    val weather = app.kestelim.web.source.Weather((0..90).map { h -> app.kestelim.web.source.WeatherHour(instant("2026-12-21T19:00:00Z").toEpochMilliseconds() + h * 3_600_000L, 6.0 + (h * 7 % 9), skies[(h + h / 24) % skies.size], 0.0, 3.0) })
     fun shot(file: String, title: String, page: String, tab: WebTab?, body: @Composable (androidx.compose.ui.Modifier) -> Unit) =
         Shot(file, title, page) { WebFrame(tab, body = body) }
     return listOf(
         Shot("00-acilis", "Açılış (splash)", "$SITE/ (renk ve marka alanı)") { WebSplash() },
-        shot("01-ana-sayfa", "Ana Sayfa", "$SITE/", WebTab.HOME) { WebHomeScreen(news, ann, onOpen = {}, modifier = it) },
+        shot("01-ana-sayfa", "Ana Sayfa", "$SITE/", WebTab.HOME) { WebHomeScreen(news, ann, onOpen = {}, modifier = it) { app.kestelim.web.ui.TodayStrip(vm(weather), vm(app.kestelim.web.source.DutyPharmacies.parse(WebFixtures.DUTY)!!), events, evening, {}, {}) } },
         shot("02-hizmetler-menu", "Hizmetler (menü)", "$SITE/ (alt menü)", WebTab.SERVICES) { WebServicesScreen({}, it) },
         shot("03-belediyemiz-menu", "Belediyemiz (menü)", "$SITE/sayfa/kurumsal-yapi", WebTab.MUNICIPALITY) { WebMunicipalityScreen({}, it) },
         shot("04-haberler", "Haberler listesi", "$SITE/haberler", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it) },
@@ -161,7 +165,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("31-arama-menude", "Menüde arama", "$SITE/ (arama)", null) { WebSearchScreen(searchMenu, it, menu = menuEntries {}) },
         shot("34-kutuphane", "Kütüphane", "kutuphane.kestel.bel.tr", WebTab.SERVICES) { LibraryScreen(bookSearch, { ApiResult.Success(ServicePages.copies(p.book)!!) }, it) },
         shot("35-kitap-rafta", "Kitap rafta mı?", "kutuphane.kestel.bel.tr", WebTab.SERVICES) { m -> androidx.compose.foundation.layout.Column(m) { BookCard(books.first(), { ApiResult.Success(ServicePages.copies(p.book)!!) }, startOpen = true) } },
-        shot("36-etkinlikler", "Etkinlikler", "kesteledeger.com/tr/etkinlikler", WebTab.SERVICES) { EventsScreen(events, it) },
+        shot("36-etkinlikler", "Etkinlikler", "kesteledeger.com/tr/etkinlikler", WebTab.SERVICES) { EventsScreen(events, kotlinx.datetime.LocalDate(2026, 12, 21), it) },
         shot("37-sahiplen", "Sahiplen", "sahiplen.kestel.bel.tr", WebTab.SERVICES) { AnimalsScreen(animals, animals, care, it) },
         shot("38-bakim-yazilari", "Sahiplen", "sahiplen.kestel.bel.tr", WebTab.SERVICES) { AnimalsScreen(animals, animals, care, it, firstTab = 2) },
         shot("39-projeler", "Projeler", "kesteledeger.com/tr/projelerimiz", WebTab.SERVICES) { ProjectsScreen(projects, it) },
@@ -170,7 +174,9 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("42-spor-tesisleri", "Spor Tesisleri", "www.kestelbelediyespor.com", WebTab.SERVICES) { app.kestelim.web.ui.SportsScreen(vm(app.kestelim.web.source.SportsPages.centres(WebFixtures.SPORTS)), it) },
         shot("43-turizm-haritasi", "Tarih ve Turizm Haritası", "$SITE/sayfa/kestel-tarih-ve-turizm-haritasi", WebTab.MUNICIPALITY) { app.kestelim.web.ui.TourismMapScreen(it) },
         shot("44-sehitlerimiz", "Şehitlerimiz", "$SITE/sehitlerimiz", WebTab.MUNICIPALITY) { app.kestelim.web.ui.MartyrsScreen(vm(WebFixtures.MARTYRS), it) },
-        shot("45-galeri", "Galeri", "$SITE/fotograflar/kestel/58", WebTab.MUNICIPALITY) { app.kestelim.web.ui.GalleryScreen(vm(WebFixtures.ALBUM), it) },
+        shot("45-galeri", "Galeri", "$SITE/fotograflar/kestel/58", WebTab.MUNICIPALITY) { app.kestelim.web.ui.GalleryScreen(vm(WebFixtures.PHOTOS), it) },
+        shot("46-hava-durumu", "Hava Durumu", "api.met.no (MET Norway)", WebTab.HOME) { app.kestelim.web.ui.WeatherScreen(vm(weather), evening, it) },
+        shot("47-acil-hatlar", "Acil ve Arıza Hatları", "uygulamanın kendi ekranı", WebTab.SERVICES) { app.kestelim.web.ui.EmergencyScreen(it) },
         shot("33-hakkinda", "Uygulama Hakkında", "(uygulama)", null) { AboutScreen("0.1.0", onForget = {}, modifier = it) },
         // The first two entries of the list as if published since the last visit.
         Shot("32-yeni-isareti", "Yeni işareti", "$SITE/duyurular") {

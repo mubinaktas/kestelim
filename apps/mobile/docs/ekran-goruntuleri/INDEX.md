@@ -46,6 +46,8 @@ Bu PNG'ler Android emülatörü olmadan, Compose'un JVM'de Skia ile çizdiği 10
 | 43-turizm-haritasi.png | Tarih ve Turizm Haritası | https://www.kestel.bel.tr/sayfa/kestel-tarih-ve-turizm-haritasi |
 | 44-sehitlerimiz.png | Şehitlerimiz | https://www.kestel.bel.tr/sehitlerimiz |
 | 45-galeri.png | Galeri | https://www.kestel.bel.tr/fotograflar/kestel/58 |
+| 46-hava-durumu.png | Hava Durumu | api.met.no (MET Norway) |
+| 47-acil-hatlar.png | Acil ve Arıza Hatları | uygulamanın kendi ekranı |
 | 33-hakkinda.png | Uygulama Hakkında | (uygulama) |
 | 32-yeni-isareti.png | Yeni işareti | https://www.kestel.bel.tr/duyurular |
 | 17-yan-menu.png | Yan menü | https://www.kestel.bel.tr/ (ana menü) |

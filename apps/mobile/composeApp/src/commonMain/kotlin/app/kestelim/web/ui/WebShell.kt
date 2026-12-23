@@ -61,6 +61,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
@@ -154,6 +155,8 @@ internal object Routes {
     const val SPORTS = "w/sports"
     const val TOURISM_MAP = "w/map"
     const val MARTYRS = "w/martyrs"
+    const val WEATHER = "w/weather"
+    const val EMERGENCY = "w/emergency"
     const val GALLERY = "w/gallery"
     const val SAVED = "w/saved"
     const val ABOUT = "w/about"
@@ -225,10 +228,10 @@ internal object Routes {
 
     /** The bottom tab a screen belongs to, so the user always sees where they are. */
     fun tabOf(route: String?, url: String = ""): WebTab? = when (route) {
-        WebTab.HOME.route -> WebTab.HOME
+        WebTab.HOME.route, WEATHER -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS -> WebTab.SERVICES
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, EMERGENCY -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
@@ -376,7 +379,16 @@ private fun WebNav(
                     popEnterTransition = { fadeIn(tween(220)) },
                     popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { it / 12 } },
                 ) {
-                    composable(WebTab.HOME.route) { HomeContent(news, announcements, open, paying) }
+                    composable(WebTab.HOME.route) {
+                        val weather = viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }
+                        val duty = viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } }
+                        val events = viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }
+                        HomeContent(news, announcements, open, paying, onRefresh = { weather.refresh(); duty.refresh(); events.refresh() }) {
+                            TodayStrip(weather, duty, events, clock, openWeather = { open(Target.Screen(Routes.WEATHER)) }, openPharmacies = { open(Target.Screen(Routes.PHARMACIES)) })
+                        }
+                    }
+                    composable(Routes.WEATHER) { WeatherScreen(viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }, clock) }
+                    composable(Routes.EMERGENCY) { EmergencyScreen() }
                     composable(Routes.NEWS, arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 })) { e ->
                         val tenders = viewModel(key = "ten") { WebContentViewModel(clock) { content.page(WebSources.TENDERS) } }
                         val plans = viewModel(key = "plans") { WebContentViewModel(clock) { content.zoningPlans() } }
@@ -453,8 +465,8 @@ private fun WebNav(
                     composable(Routes.SPORTS) { SportsScreen(viewModel(key = "sports") { WebContentViewModel(clock) { content.sportsCentres() } }) }
                     composable(Routes.TOURISM_MAP) { TourismMapScreen() }
                     composable(Routes.MARTYRS) { MartyrsScreen(viewModel(key = "martyrs") { WebContentViewModel(clock) { content.page(ExternalSites.MARTYRS) } }) }
-                    composable(Routes.GALLERY) { GalleryScreen(viewModel(key = "album") { WebContentViewModel(clock) { content.page(ExternalSites.ALBUM) } }) }
-                    composable(Routes.EVENTS) { EventsScreen(viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }) }
+                    composable(Routes.GALLERY) { GalleryScreen(viewModel(key = "photos") { WebContentViewModel(clock) { content.photos() } }) }
+                    composable(Routes.EVENTS) { EventsScreen(viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }, KestelTime.date(clock.now())) }
                     composable(Routes.PROJECTS) { ProjectsScreen(viewModel(key = "projects") { WebContentViewModel(clock) { content.projects() } }) }
                     composable(Routes.ANIMALS) {
                         AnimalsScreen(
@@ -698,6 +710,8 @@ private val SITE_GROUPS = listOf(
 private fun item(title: StringResource) = (QUICK + SITE_GROUPS.flatMap { it.second }).first { it.title == title }
 private fun items(vararg titles: StringResource) = titles.map(::item)
 
+private val EMERGENCY = MenuItem(Res.string.web_emergency, WebIcons.Emergency, Target.Screen(Routes.EMERGENCY), Tone.RED)
+
 /** The Services tab, by what people come for (K-214). News and announcements have a tab of their own. The first group is shown as boxes. */
 private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
     null to items(
@@ -714,7 +728,7 @@ private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
         MenuItem(Res.string.web_library_account, WebIcons.Person, Target.Page(ExternalSites.LIBRARY_ACCOUNT)),
         MenuItem(Res.string.web_library_rules, WebIcons.Checklist, Target.Page(ExternalSites.LIBRARY_RULES)),
     ),
-    Res.string.web_group_safety to items(Res.string.web_item_phones, Res.string.web_item_afad, Res.string.web_item_guard),
+    Res.string.web_group_safety to listOf(EMERGENCY) + items(Res.string.web_item_phones, Res.string.web_item_afad, Res.string.web_item_guard),
     Res.string.web_group_zoning to items(
         Res.string.web_form_house_number, Res.string.web_form_business, Res.string.web_item_building_permit, Res.string.web_form_appraisal,
         Res.string.web_form_inspector, Res.string.web_form_completion, Res.string.web_item_drilling, Res.string.web_item_soil_report,
@@ -748,7 +762,7 @@ private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
 /** Every entry of the menus with its name, so the search box finds "Muhtarlıklar" or "Borç Ödeme" at once and offline (K-200). */
 @Composable
 internal fun menuEntries(open: (Target) -> Unit): List<MenuEntry> =
-    (QUICK + SITE_GROUPS.flatMap { it.second }).distinctBy { it.title }.map { item ->
+    (QUICK + SITE_GROUPS.flatMap { it.second } + EMERGENCY + MenuItem(Res.string.web_weather, WebIcons.Landscape, Target.Screen(Routes.WEATHER))).distinctBy { it.title }.map { item ->
         val target = item.titled()
         MenuEntry(stringResource(item.title), item.icon, item.external) { open(target) }
     }
@@ -825,7 +839,10 @@ private val GROUP_TONES = listOf(Tone.NAVY, Tone.GREEN, Tone.AMBER, Tone.BLUE)
 @Composable
 private fun MenuPage(title: StringResource, groups: List<Pair<StringResource?, List<MenuItem>>>, open: (Target) -> Unit, modifier: Modifier = Modifier, mayorPhoto: String? = null) {
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        item { PageHeader(stringResource(title), showBack = false) }
+        item {
+            val banner = if (groups === SERVICE_GROUPS) Banner(ExternalSites.FLEET_PHOTO) else Banner(ExternalSites.SQUARE_PHOTO, BiasAlignment(0f, 0.7f))
+            CompositionLocalProvider(LocalSiteBanner provides banner) { PageHeader(stringResource(title), showBack = false) }
+        }
         groups.forEachIndexed { g, (name, items) ->
             padded {
                 // The boxes stand right under the page's title and need none of their own (K-215).
@@ -872,7 +889,8 @@ fun WebHomeScreen(
     announcements: WebContentViewModel<List<LinkItem>>,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
-) = HomeContent(news, announcements, opener(onOpen, LocalInAppBrowser.current), paying = false, modifier = modifier)
+    today: @Composable () -> Unit = {},
+) = HomeContent(news, announcements, opener(onOpen, LocalInAppBrowser.current), paying = false, modifier = modifier, today = today)
 
 /** Home in the order of the site's phone view: slider, Hızlı İşlemler, news, Duyurular, Etkinlikler, Projeler, footer. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -883,6 +901,8 @@ private fun HomeContent(
     open: (Target) -> Unit,
     paying: Boolean,
     modifier: Modifier = Modifier,
+    onRefresh: () -> Unit = {},
+    today: @Composable () -> Unit = {},
 ) {
     val actions = LocalWebActions.current
     val newsState by news.state.collectAsStateWithLifecycle()
@@ -892,7 +912,7 @@ private fun HomeContent(
     val latest = newsState.content.orEmpty()
     PullToRefreshBox(
         isRefreshing = newsState.isLoading && newsState.content != null,
-        onRefresh = { news.refresh(); announcements.refresh() },
+        onRefresh = { news.refresh(); announcements.refresh(); onRefresh() },
         modifier = modifier.fillMaxSize(),
     ) {
         LazyColumn(Modifier.fillMaxSize(), state = rememberScreenListState(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -908,7 +928,8 @@ private fun HomeContent(
                 }
             }
             newsState.offlineSavedAt?.let { at -> padded("offline") { OfflineNotice(at) } }
-            item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = Spacing.xs), stringResource(Res.string.web_home_quick_sub)) }
+            padded("today") { today() }
+            item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = Spacing.xs)) }
             item {
                 TileGrid(QUICK) { q, m ->
                     val target = q.titled()

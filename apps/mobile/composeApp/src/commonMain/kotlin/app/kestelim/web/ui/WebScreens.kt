@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.core.ExternalLinks
@@ -184,6 +185,19 @@ fun NewsList(
 
 enum class LinkStyle { ROW, ANNOUNCEMENT, PLAN }
 
+/** What a directorate does, as a picture; the plain building when its name says nothing we know. */
+private fun directorateIcon(title: String): ImageVector = DIRECTORATE_ICONS.firstOrNull { (words, _) -> words.any { SearchText.matches(title, it) } }?.second ?: WebIcons.Building
+
+private val DIRECTORATE_ICONS = listOf(
+    listOf("afet") to WebIcons.Emergency, listOf("bilgi işlem") to WebIcons.Apps, listOf("destek") to WebIcons.Handshake,
+    listOf("emlak", "gecekondu", "kentsel") to WebIcons.City, listOf("fen işleri", "yapı kontrol") to WebIcons.Construction, listOf("gelirler", "mali", "strateji") to WebIcons.Payment,
+    listOf("hukuk") to WebIcons.Gavel, listOf("imar", "plan") to WebIcons.Map, listOf("insan kaynak") to WebIcons.Badge, listOf("kültür", "sosyal") to WebIcons.Event,
+    listOf("park", "iklim", "çevre", "kırsal", "tarım") to WebIcons.Landscape, listOf("ruhsat") to WebIcons.Verified, listOf("temizlik") to WebIcons.Water,
+    listOf("veteriner") to WebIcons.Pets, listOf("yazı") to WebIcons.Document, listOf("zabıta") to WebIcons.Police, listOf("ulaşım") to WebIcons.Bus,
+    listOf("özel kalem") to WebIcons.Person, listOf("basın", "halkla") to WebIcons.Newspaper, listOf("teftiş", "denetim") to WebIcons.Checklist, listOf("spor", "gençlik") to WebIcons.Ticket,
+    listOf("kadın", "aile") to WebIcons.Groups, listOf("muhtar") to WebIcons.Place, listOf("kütüphane") to WebIcons.Library,
+)
+
 /** Announcements, zoning plans and directorates; each entry opens its own page inside the app. */
 @Composable
 fun LinkList(
@@ -201,9 +215,9 @@ fun LinkList(
         rows(items, key = { it.url }) { l ->
             val side = Modifier.pageSide()
             if (style == LinkStyle.ROW) {
-                WebCard(onClick = { actions.open(l.url, l.title, null) }, modifier = side, padding = PaddingValues(horizontal = Spacing.l, vertical = 18.dp)) {
+                WebCard(onClick = { actions.open(l.url, l.title, null) }, modifier = side, padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                        Icon(WebIcons.SubArrow, null, tint = KestelWebColors.Main, modifier = Modifier.size(22.dp))
+                        IconBadge(directorateIcon(l.title))
                         Text(l.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         Icon(WebIcons.Chevron, null, tint = Color(0xFF8796A6))
                     }

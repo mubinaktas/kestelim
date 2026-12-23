@@ -174,18 +174,18 @@ internal fun publishedDate(text: String): String {
 // ---------- Galeri ----------
 
 @Composable
-fun GalleryScreen(album: WebContentViewModel<SitePage>, modifier: Modifier = Modifier) {
+fun GalleryScreen(photos: WebContentViewModel<List<String>>, modifier: Modifier = Modifier) {
     val browser = LocalInAppBrowser.current
     val actions = LocalWebActions.current
     val places = stringResource(Res.string.web_item_kestel_guide)
-    WebContent(album, ExternalSites.ALBUM, modifier, title = stringResource(Res.string.web_item_gallery)) { page ->
-        if (page.images.isNotEmpty()) {
+    WebContent(photos, ExternalSites.ALBUM, modifier, title = stringResource(Res.string.web_item_gallery)) { images ->
+        if (images.isNotEmpty()) {
             padded("photosTitle") { SectionTitle(stringResource(Res.string.web_gallery_photos)) }
-            padded("photo0") { GalleryPhoto(page.images, 0, Modifier.fillMaxWidth().aspectRatio(1.6f)) }
-            page.images.indices.drop(1).chunked(2).forEach { row ->
+            padded("photo0") { GalleryPhoto(images, 0, Modifier.fillMaxWidth().aspectRatio(1.6f)) }
+            images.indices.drop(1).chunked(2).forEach { row ->
                 padded("photo${row.first()}") {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                        row.forEach { GalleryPhoto(page.images, it, Modifier.weight(1f).aspectRatio(if (row.size == 1) 1.6f else 1.2f)) }
+                        row.forEach { GalleryPhoto(images, it, Modifier.weight(1f).aspectRatio(if (row.size == 1) 1.6f else 1.2f)) }
                     }
                 }
             }

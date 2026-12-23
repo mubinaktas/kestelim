@@ -29,6 +29,8 @@ object ExternalSites {
         "www.kestelbelediyespor.com", // the municipality's sports club
         "eczaneadresi.com", // named as the source on the duty pharmacy screen (K-210)
         "www.turkiye.gov.tr", // e-Devlet: the state's own list of pharmacies on duty
+        "www.buski.gov.tr", // water cuts (K-216)
+        "www.uedas.com.tr", // power cuts
         "www.eczaneler.gen.tr", // the site's own "Nöbetçi Eczaneler" page links here (third party; shown in the browser only)
     )
 
@@ -66,6 +68,12 @@ object ExternalSites {
     const val PUBLIC_SPOTS = "$SITE/videolar/kamu-spotu/1"
     const val MARTYRS = "$SITE/sehitlerimiz"
     const val ALBUM = "$SITE/fotograflar/kestel/58"
+    const val WATER = "https://www.buski.gov.tr/"
+    const val POWER = "https://www.uedas.com.tr/"
+    /** The town square, from the site's own slider: the municipality's sites have no photo of the town hall. */
+    const val SQUARE_PHOTO = "$SITE/upload/slaytlar/7ICXJxAea2.webp"
+    /** The municipality's vehicles and their drivers. */
+    const val FLEET_PHOTO = "https://kesteledeger.com/storage//images/projects/guclu-arac-filosu-guclu-kestel-6ac791fcc4b63.jpg"
     const val PLACES = "$SITE/tarihi-merkezler/gezilecek-yerler/2"
     /** The entrance of Kestel's library, from the municipality's own project page. */
     const val LIBRARY_PHOTO = "https://kesteledeger.com/storage//images/projects/kestel-kitap-kafe-6ac79204a6dd8.jpg"

@@ -375,5 +375,5 @@ $('#chart-container').orgchart({ 'data': parentData, 'x': [1] });</script>"""
 
     /** Invented names; the site's own are not repeated here. */
     val MARTYRS = SitePage("Şehitlerimiz", emptyList(), emptyList(), listOf(PagePerson("Örnek Bir", "1974-01-01", null), PagePerson("Örnek İki", "2017-11-02", null), PagePerson("Örnek Üç", null, null)), emptyList(), emptyList(), emptyList(), emptyList(), null, "https://www.kestel.bel.tr/sehitlerimiz", 0)
-    val ALBUM = MARTYRS.copy(title = "Kestel", people = emptyList(), images = (1..5).map { "https://www.kestel.bel.tr/upload/fotograflar/$it.webp" })
+    val PHOTOS = (1..5).map { "https://www.kestel.bel.tr/upload/slaytlar/$it.webp" }
 }
