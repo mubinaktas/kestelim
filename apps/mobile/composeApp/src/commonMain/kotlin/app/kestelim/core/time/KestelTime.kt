@@ -1,9 +1,12 @@
 package app.kestelim.core.time
 
 import kotlin.time.Instant
+import kotlinx.datetime.IllegalTimeZoneException
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.asTimeZone
 import kotlinx.datetime.toLocalDateTime
 
 /**
@@ -11,7 +14,14 @@ import kotlinx.datetime.toLocalDateTime
  * not hard-coded as UTC+3, so a future rule change is picked up from the platform's tz data.
  */
 object KestelTime {
-    val zone: TimeZone = TimeZone.of("Europe/Istanbul")
+    /** Browsers have no list of time zones (the web version closed on every page with a clock); Turkey is UTC+3 all year. */
+    val zone: TimeZone = zoneOr("Europe/Istanbul")
+
+    internal fun zoneOr(id: String): TimeZone = try {
+        TimeZone.of(id)
+    } catch (e: IllegalTimeZoneException) {
+        UtcOffset(hours = 3).asTimeZone()
+    }
 
     fun local(instant: Instant): LocalDateTime = instant.toLocalDateTime(zone)
 

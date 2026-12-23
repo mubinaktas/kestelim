@@ -141,11 +141,15 @@ final class SmokeTest: XCTestCase {
         }
     }
 
-    /// The same with the app closed: `open` starts it anew with the address.
+    /// The same with the app closed.
     @available(iOS 16.4, *)
     func testZAddressStartsTheApp() {
         passIntro()
-        app.open(URL(string: "kestelim://emergency")!)
+        app.terminate()
+        // As another app would: XCUIApplication.open starts the app without handing it the address.
+        XCUIDevice.shared.system.open(URL(string: "kestelim://emergency")!)
+        let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(NSPredicate(format: "label IN {'Open', 'Aç'}")).firstMatch
+        if ask.waitForExistence(timeout: 4) { ask.tap() }
         _ = element("Telefon Rehberi", timeout: 30)
         shot("20-adresle-acilis")
     }

@@ -157,7 +157,7 @@ internal fun OfflineNotice(savedAt: Instant) = InfoBanner(title = stringResource
 
 /** A list entry with the page's side margins. */
 fun LazyListScope.padded(key: Any? = null, content: @Composable LazyItemScope.() -> Unit) = item(key = key) {
-    Column(Modifier.pageSide()) { content() }
+    Column(Modifier.pageSide().fillMaxWidth()) { content() }
 }
 
 /**

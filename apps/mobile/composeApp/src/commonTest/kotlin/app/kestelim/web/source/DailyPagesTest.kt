@@ -13,6 +13,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toLocalDateTime
 
 class DailyPagesTest {
     private fun ms(t: String) = Instant.parse(t).toEpochMilliseconds()
@@ -59,6 +60,14 @@ class DailyPagesTest {
         assertEquals("0224 000 00 00", c.phone)
         assertEquals(listOf("Fitness", "Yüzme"), c.services)
         assertEquals("0224 372 10 01", readable("+902243721001"))
+    }
+
+    /** A browser knows no time zones. */
+    @Test
+    fun turkishTimeIsKnownWithoutAListOfTimeZones() {
+        val t = Instant.parse("2026-07-01T21:30:00Z")
+        val zone = app.kestelim.core.time.KestelTime.zoneOr("No/Where")
+        assertEquals("2026-07-02T00:30", t.toLocalDateTime(zone).toString())
     }
 
     /** An answer with an error is not "no internet connection". */
