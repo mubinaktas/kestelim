@@ -3,6 +3,8 @@ package app.kestelim.web.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import platform.AVFAudio.AVAudioSession
@@ -26,11 +28,15 @@ internal actual fun rememberSpeaker(): Speaker {
 private class IosSpeaker : Speaker {
     override val state = MutableStateFlow(SpeechState.IDLE)
     private var last: AVSpeechUtterance? = null
+    private var begun = TimeSource.Monotonic.markNow()
 
     // Kept here: the synthesizer does not hold on to its delegate.
     private val ends = object : NSObject(), AVSpeechSynthesizerDelegateProtocol {
         override fun speechSynthesizer(synthesizer: AVSpeechSynthesizer, didFinishSpeechUtterance: AVSpeechUtterance) {
-            if (didFinishSpeechUtterance == last) finish()
+            if (didFinishSpeechUtterance != last) return
+            finish()
+            // iOS names a voice whose sound is not on the phone, and then "finishes" at once without a word.
+            if (begun.elapsedNow() < 1.seconds) state.value = SpeechState.NO_VOICE
         }
     }
     private val synthesizer by lazy { AVSpeechSynthesizer().also { it.delegate = ends } }
@@ -45,6 +51,7 @@ private class IosSpeaker : Speaker {
         // Heard also when the phone's side switch is on silent: the user asked for it.
         AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryPlayback, null)
         state.value = SpeechState.SPEAKING
+        begun = TimeSource.Monotonic.markNow()
         parts.forEach { text ->
             val utterance = AVSpeechUtterance.speechUtteranceWithString(text)
             utterance.voice = voice

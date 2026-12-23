@@ -103,6 +103,9 @@ final class SmokeTest: XCTestCase {
         // Keep the news item, then find it under "Kaydettiklerim".
         let keep = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Kaydet")).firstMatch
         for _ in 0..<25 where !keep.exists { app.swipeUp() }
+        // The swipe may have carried it under the header, where a tap would hit the header.
+        sleep(1)
+        for _ in 0..<5 where keep.exists && keep.frame.minY < 100 { drag(from: 0.4, to: 0.6) }
         tap("Kaydet")
         _ = element("Kaydedildi")
         tap("Menüyü aç")
