@@ -475,7 +475,7 @@ private fun WebNav(
                         val halls = viewModel(key = "halls") { WebContentViewModel(clock) { content.halls() } }
                         HallCalendarScreen(halls, KestelTime.date(clock.now()), stringResource(Res.string.web_quick_hall))
                     }
-                    composable(Routes.LIBRARY) { LibraryScreen(viewModel(key = "books") { WebSearchViewModel(search = content::books) }, content::copies) }
+                    composable(Routes.LIBRARY) { LibraryScreen(viewModel(key = "books") { WebSearchViewModel(search = content::books) }, content::copies, use = content::libraryUse) }
                     composable(Routes.PHARMACIES) {
                         PharmaciesScreen(viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } }, clock)
                     }

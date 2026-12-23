@@ -1,5 +1,6 @@
 package app.kestelim.web.source
 
+import kotlin.math.roundToInt
 import kotlinx.serialization.Serializable
 
 /** A municipal event. The list gives the day and the month's short name, but no year. */
@@ -29,6 +30,7 @@ internal object ServicePages {
     const val EVENTS = "https://kesteledeger.com"
     const val ANIMALS = "https://sahiplen.kestel.bel.tr"
     const val LIBRARY = "https://kutuphane.kestel.bel.tr"
+    const val LIBRARY_DESKS = "$LIBRARY/rezervasyon/"
     const val LIBRARY_RULES = "$LIBRARY/cgi-bin/koha/opac-page.pl?page_id=23"
 
     /** Most books one search brings; more stand in the catalogue itself. */
@@ -65,6 +67,10 @@ internal object ServicePages {
         val summary = HtmlScan.line(box.inner.substringAfter("class=\"category\"", "").substringAfter("</a>", ""))
         CareItem(title, summary, url, HtmlScan.first(box.inner, "img")?.attr("src")?.let { on(ANIMALS, it) })
     }.distinctBy { it.url }
+
+    /** How full the library is now, in per cent, as its booking page says. */
+    fun libraryUse(html: String): Int? =
+        Regex("""class="barrate"\s+style="width:\s*(\d+(?:\.\d+)?)%""").find(html)?.groupValues?.get(1)?.toDoubleOrNull()?.takeIf { it in 0.0..100.0 }?.roundToInt()
 
     /** The catalogue's search answer (RSS). No books is a valid answer; anything but a channel is not. */
     fun books(xml: String): List<BookItem>? {

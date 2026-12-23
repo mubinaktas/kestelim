@@ -163,7 +163,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("29-organizasyon-semasi", "Organizasyon Şeması", "$SITE/organizasyonsemasi", WebTab.MUNICIPALITY) { OrgChartScreen(orgChart, "Organizasyon Şeması", it) },
         shot("30-kamu-spotu", "Kamu Spotu", "$SITE/videolar/kamu-spotu/1", WebTab.MUNICIPALITY) { VideosScreen(videos, SITE, "Kamu Spotu", it) },
         shot("31-arama-menude", "Menüde arama", "$SITE/ (arama)", null) { WebSearchScreen(searchMenu, it, menu = menuEntries {}) },
-        shot("34-kutuphane", "Kütüphane", "kutuphane.kestel.bel.tr", WebTab.SERVICES) { LibraryScreen(bookSearch, { ApiResult.Success(ServicePages.copies(p.book)!!) }, it) },
+        shot("34-kutuphane", "Kütüphane", "kutuphane.kestel.bel.tr", WebTab.SERVICES) { LibraryScreen(bookSearch, { ApiResult.Success(ServicePages.copies(p.book)!!) }, it, use = { 73 }) },
         shot("35-kitap-rafta", "Kitap rafta mı?", "kutuphane.kestel.bel.tr", WebTab.SERVICES) { m -> androidx.compose.foundation.layout.Column(m) { BookCard(books.first(), { ApiResult.Success(ServicePages.copies(p.book)!!) }, startOpen = true) } },
         shot("36-etkinlikler", "Etkinlikler", "kesteledeger.com/tr/etkinlikler", WebTab.SERVICES) { EventsScreen(events, kotlinx.datetime.LocalDate(2026, 12, 21), it) },
         shot("37-sahiplen", "Sahiplen", "sahiplen.kestel.bel.tr", WebTab.SERVICES) { AnimalsScreen(animals, animals, care, it) },

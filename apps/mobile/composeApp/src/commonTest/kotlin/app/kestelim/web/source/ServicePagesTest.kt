@@ -83,4 +83,12 @@ class ServicePagesTest {
         assertEquals(null, SitePhotos.original("https://kestel.bel.tr/upload/haberler/ornek-haber.webp"))
         assertEquals(null, SitePhotos.original("https://kestel.bel.tr/storage/thumbnails/a.webp?p=%2Fupload%2F..%2Fx"))
     }
+
+    @Test
+    fun theLibrarySaysHowFullItIs() {
+        assertEquals(73, ServicePages.libraryUse("""<div class="barrate" style="width: 72.55%;">"""))
+        assertEquals(0, ServicePages.libraryUse("""<div class="barrate" style="width: 0%;">"""))
+        assertEquals(null, ServicePages.libraryUse("""<div class="barrate" style="width: 140%;">"""))
+        assertEquals(null, ServicePages.libraryUse("<html></html>"))
+    }
 }

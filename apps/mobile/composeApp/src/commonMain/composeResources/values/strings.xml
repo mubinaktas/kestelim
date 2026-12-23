@@ -1072,4 +1072,6 @@
     <string name="web_mosque_vani">Vani Mehmet Efendi Camisi</string>
     <string name="web_mosque_baba_sultan">Baba Sultan Camisi</string>
     <string name="web_mosque_aglasan">Ağlaşan Camisi</string>
+    <string name="web_library_use">Şu anki doluluk</string>
+    <string name="web_library_percent">%%1$s</string>
 </resources>

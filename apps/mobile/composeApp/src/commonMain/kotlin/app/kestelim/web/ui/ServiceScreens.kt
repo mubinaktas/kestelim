@@ -1,5 +1,10 @@
 package app.kestelim.web.ui
 
+import app.kestelim.resources.web_library_percent
+import app.kestelim.resources.web_library_use
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -103,18 +108,32 @@ private val Muted = Color(0xFF56616C)
 
 /** Desk booking and membership open the municipality's page; the catalogue is searched here. */
 @Composable
-fun LibraryScreen(search: WebSearchViewModel<BookItem>, copies: suspend (BookItem) -> ApiResult<List<BookCopy>>, modifier: Modifier = Modifier) {
+fun LibraryScreen(search: WebSearchViewModel<BookItem>, copies: suspend (BookItem) -> ApiResult<List<BookCopy>>, modifier: Modifier = Modifier, use: suspend () -> Int? = { null }) {
     val state by search.state.collectAsStateWithLifecycle()
     val browser = LocalInAppBrowser.current
     val actions = LocalWebActions.current
     val rules = stringResource(Res.string.web_library_rules)
+    var full by remember { mutableStateOf<Int?>(null) }
+    // Read again at every return to the screen: people come and go.
+    LifecycleResumeEffect(Unit) {
+        val reading = lifecycleScope.launch { full = use() }
+        onPauseOrDispose { reading.cancel() }
+    }
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        item { CompositionLocalProvider(LocalSiteBanner provides Banner(ExternalSites.LIBRARY_PHOTO, tall = true)) { PageHeader(stringResource(Res.string.web_item_library)) } }
+        item { CompositionLocalProvider(LocalSiteBanner provides Banner(ExternalSites.LIBRARY_BANNER, tall = true)) { PageHeader(stringResource(Res.string.web_item_library)) } }
         padded("desk") {
             PromoCard(
                 stringResource(Res.string.web_library_desk), stringResource(Res.string.web_library_desk_sub), WebIcons.Calendar,
                 onClick = { browser.open(ExternalSites.LIBRARY_BOOKING) },
             )
+        }
+        full?.let { padded("use") { LibraryUse(it) } }
+        item(key = "photos") {
+            LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                items(ExternalSites.LIBRARY_PHOTOS.size) { i ->
+                    EnlargeableImage(ExternalSites.LIBRARY_PHOTOS, i, Modifier.width(186.dp).aspectRatio(650f / 440f).clip(RoundedCornerShape(12.dp))) { NewsPhoto(ExternalSites.LIBRARY_PHOTOS[i], Modifier.fillMaxSize()) }
+                }
+            }
         }
         padded("more") {
             RowGroup(listOf(true, false)) { account ->
@@ -138,6 +157,23 @@ fun LibraryScreen(search: WebSearchViewModel<BookItem>, copies: suspend (BookIte
                 if (books.size >= ServicePages.MAX_BOOKS) padded("first") {
                     Text(stringResource(Res.string.web_library_first, books.size), style = MaterialTheme.typography.bodyMedium, color = Muted)
                 }
+            }
+        }
+    }
+}
+
+/** How full the library is at this moment. */
+@Composable
+private fun LibraryUse(percent: Int) {
+    val color = when { percent >= 90 -> Color(0xFFB3261E); percent >= 70 -> Color(0xFFB45F06); else -> Color(0xFF0B6B5C) }
+    WebCard(onClick = null) {
+        Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(Res.string.web_library_use), style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy, modifier = Modifier.weight(1f))
+                Text(stringResource(Res.string.web_library_percent, percent.toString()), style = MaterialTheme.typography.titleLarge, color = color)
+            }
+            Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFFE3E9EF))) {
+                Box(Modifier.fillMaxWidth(percent / 100f).height(10.dp).background(color, RoundedCornerShape(5.dp)))
             }
         }
     }

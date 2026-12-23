@@ -1015,4 +1015,6 @@
     <string name="web_mosque_vani">Vani Mehmet Efendi Mosque</string>
     <string name="web_mosque_baba_sultan">Baba Sultan Mosque</string>
     <string name="web_mosque_aglasan">Ağlaşan Mosque</string>
+    <string name="web_library_use">How full it is now</string>
+    <string name="web_library_percent">%1$s%</string>
 </resources>

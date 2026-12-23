@@ -122,6 +122,9 @@ class KestelWebContent(
         ServicePages.books(fetcher.get(url)) ?: throw UnrecognisedPageException(url)
     }
 
+    /** Only the live figure is worth showing: it is never kept. */
+    suspend fun libraryUse(): Int? = when (val r = call { ServicePages.libraryUse(fetcher.get(ServicePages.LIBRARY_DESKS)) }) { is ApiResult.Success -> r.value; else -> null }
+
     suspend fun copies(book: BookItem): ApiResult<List<BookCopy>> =
         call { ServicePages.copies(fetcher.get(book.url)) ?: throw UnrecognisedPageException(book.url) }
 

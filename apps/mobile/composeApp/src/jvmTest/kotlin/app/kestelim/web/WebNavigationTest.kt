@@ -386,9 +386,11 @@ class WebNavigationTest {
 
     @Test
     fun aBookIsFoundAndItsShelfIsAskedOnlyWhenOpened() = app(links = PendingDeepLink().apply { offer(DeepLinks.fromUri("kestelim://library")) }) {
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasSetTextAction())
         onNode(hasSetTextAction()).performTextInput("örnek roman")
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Yazar, Örnek").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(0, asked.count { "opac-detail" in it })
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Örnek Roman bir deneme"))
         onNodeWithText("Örnek Roman bir deneme").tap()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kullanılabilir").fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("Raf: 800 - Raf 5").assertExists()

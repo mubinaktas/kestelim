@@ -2273,8 +2273,13 @@ Kullanıcı isteği (23.12.2026): simgeler özgün olsun, başkanın düğmesind
 Kullanıcı isteği (23.12.2026).
 - Site listeleri fotoğrafların 370x200 kopyasını verir. Ana sayfa slaytı ve haber kartları artık asıl fotoğrafı okur, okunamazsa küçük kopyaya döner. Slaytta fotoğraf kendi oranında durur, yazı altındadır.
 - Etkinlikler ana sayfada Hızlı İşlemler'in hemen altında, Haberler'de ikinci sekmededir. Etkinlikler kutusu en yakın etkinliğin görselini gösterir. Yaklaşan yoksa son etkinlikler görünür.
-- Kütüphane kutusunda binanın dış görünüşü vardır: belediyenin proje görseli, yerel haber sitesinden adresle okunur, depoya konmaz. `TODO(İZİN)`: bitmiş binanın kullanılabilir bir fotoğrafı bulununca değişecek.
+- Kütüphane kutusundaki görsel K-220 ile değişti.
 - Etkinlikler sayfasının ve sekmesinin başında genel bir etkinlik fotoğrafı (Kestel korosu), Namaz Vakitleri'nde Vani Mehmet Efendi Camisi ve altta Kestel'in üç camisinin fotoğrafı durur; hepsi belediyenin sayfalarından adresle okunur.
 - Eczane fotoğrafı veren, kullanılabilir bir kaynak yok: nöbetçi eczanenin kartında tabelasında kendi adı yazan bir vitrin çizimi vardır.
 - Belediyemiz'de başkanın altındaki sıra: Başkan Yardımcıları, Müdürlükler, Muhtarlıklar, Meclis Üyeleri.
 - Nöbetçi eczane ekranından e-Devlet düğmesi, liste saati ve veri kaynağı satırı kalktı. e-Devlet düğmesi yalnız gösterilecek eczane yoksa çıkar; kaynağın adı (CC BY 4.0) Uygulama Hakkında sayfasındadır.
+
+### K-220 — Millet Kütüphanesi'nin kendi fotoğrafları ve anlık doluluk ✅
+Kullanıcı gösterdi (23.12.2026): kütüphanenin rezervasyon sayfasında (`kutuphane.kestel.bel.tr/rezervasyon/`) binanın kendi fotoğrafları var.
+- Kutuda ve Kütüphane sayfasının başında dış cephe, sayfada beş fotoğraf durur. Hepsi adresle okunur, depoya konmaz.
+- Aynı sayfadaki anlık doluluk oranı Kütüphane ekranında görünür. Saklanmaz; okunamazsa satır çıkmaz. Masa ayırma belediyenin sayfasında kalır.

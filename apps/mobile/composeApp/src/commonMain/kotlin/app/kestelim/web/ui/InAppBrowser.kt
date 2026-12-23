@@ -75,13 +75,11 @@ object ExternalSites {
     /** The municipality's vehicles and their drivers. */
     const val FLEET_PHOTO = "https://kesteledeger.com/storage//images/projects/guclu-arac-filosu-guclu-kestel-6ac791fcc4b63.jpg"
     const val PLACES = "$SITE/tarihi-merkezler/gezilecek-yerler/2"
-    /** The entrance of Kestel's library, from the municipality's own project page. */
-    const val LIBRARY_PHOTO = "https://kesteledeger.com/storage//images/projects/kestel-kitap-kafe-6ac79204a6dd8.jpg"
-    /**
-     * The library from the street: the municipality's drawing of the restored mill, as Kestel's news site shows it.
-     * TODO(İZİN): replace with a photo of the finished building once there is one we may use.
-     */
-    const val LIBRARY_OUTSIDE = "https://kestelonline.com/wp-content/uploads/2021/07/212250152_771831680161792_3872514065509379910_n.jpg"
+    /** Kestel's library (Millet Kütüphanesi) from the street and inside, from its own booking page (K-220). */
+    private const val LIBRARY_MEDIA = "https://kutuphane.kestel.bel.tr/rezervasyon/content-media"
+    const val LIBRARY_OUTSIDE = "$LIBRARY_MEDIA/650/440/1698319306.jpg"
+    const val LIBRARY_BANNER = "$LIBRARY_MEDIA/1000/677/1698319306.jpg"
+    val LIBRARY_PHOTOS = listOf("1698319354", "1698319280", "1698319331", "1698319366", "1698319272").map { "$LIBRARY_MEDIA/650/440/$it.jpg" }
     /** Kestel's folk music choir on the stage of its culture centre: the picture behind the events. */
     const val EVENTS_PHOTO = "https://kestel.bel.tr/upload/haberler/kestel-belediyesi-turk-halk-muzigi-korosunda-yeni-donem-basliyor.webp"
     /** Mosques of Kestel, from the municipality's own pages. */
