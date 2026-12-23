@@ -6,6 +6,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class EventItem(val title: String, val day: String, val month: String, val summary: String, val url: String, val imageUrl: String?)
 
+/** A municipal project: the list has only its name and picture. */
+@Serializable
+data class ProjectItem(val title: String, val url: String, val imageUrl: String?)
+
 /** An animal waiting for a home. */
 @Serializable
 data class AnimalItem(val name: String, val url: String, val imageUrl: String?)
@@ -35,6 +39,12 @@ internal object ServicePages {
         val url = a.attr("href")?.let { on(EVENTS, it) }?.takeIf { it.startsWith("$EVENTS/") } ?: return@mapNotNull null
         val title = part("h3", "event-list-title").ifBlank { return@mapNotNull null }
         EventItem(title, part("span", "event-list-date-day"), part("span", "event-list-date-month"), part("p", "event-list-desc"), url, HtmlScan.first(a.inner, "img")?.attr("src")?.let { on(EVENTS, it) })
+    }.distinctBy { it.url }
+
+    fun projects(html: String): List<ProjectItem> = HtmlScan.elements(html, "a", "proje-karti").mapNotNull { a ->
+        val url = a.attr("href")?.let { on(EVENTS, it) }?.takeIf(::isProject) ?: return@mapNotNull null
+        val title = HtmlScan.first(a.inner, "h3", "proje-baslik")?.let { HtmlScan.line(it.inner) }?.ifBlank { null } ?: return@mapNotNull null
+        ProjectItem(title, url, HtmlScan.first(a.inner, "img")?.attr("src")?.let { on(EVENTS, it) })
     }.distinctBy { it.url }
 
     /** The category pages list only animals without a home; the adopted ones have a page of their own. */
@@ -82,7 +92,7 @@ internal object ServicePages {
         }
     }
 
-    /** An event, an animal or the library's rules as a page like those of the main site; null for any other address. */
+    /** An event, a project, an animal, a care article or the library's rules as a page like those of the main site; null for any other address. */
     fun page(html: String, url: String, at: Long): SitePage? {
         fun page(title: String?, images: List<String>, text: String?): SitePage? {
             val blocks = SitePageParser.blocks(text.orEmpty())
@@ -90,7 +100,7 @@ internal object ServicePages {
             return SitePage(title, images, blocks, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), null, url, at)
         }
         return when {
-            isEvent(url) -> {
+            isEvent(url) || isProject(url) -> {
                 val image = HtmlScan.first(html, "figure", "mb-6")?.let { HtmlScan.first(it.inner, "img") }?.attr("src")?.let { on(EVENTS, it) }
                 page(HtmlScan.first(html, "h1")?.let { HtmlScan.line(it.inner) }, listOfNotNull(image), HtmlScan.first(html, "div", "post-content")?.inner)
             }
@@ -114,6 +124,7 @@ internal object ServicePages {
     }
 
     fun isEvent(url: String) = url.startsWith("$EVENTS/tr/etkinlik/")
+    fun isProject(url: String) = url.startsWith("$EVENTS/tr/proje/")
     fun isAnimal(url: String) = url.startsWith("$ANIMALS/tr/urun-detay/")
 
     fun isCare(url: String) = url.startsWith("$ANIMALS/tr/bilgilendirmeler/")

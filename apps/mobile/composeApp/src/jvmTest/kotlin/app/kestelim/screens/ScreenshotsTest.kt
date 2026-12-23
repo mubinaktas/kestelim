@@ -25,6 +25,7 @@ import app.kestelim.web.source.WebPageFetcher
 import app.kestelim.web.source.WebParsers
 import app.kestelim.web.ui.AboutScreen
 import app.kestelim.web.ui.AnimalsScreen
+import app.kestelim.web.ui.ProjectsScreen
 import app.kestelim.web.ui.AssemblyAreasScreen
 import app.kestelim.web.ui.BookCard
 import app.kestelim.web.ui.EventsScreen
@@ -120,6 +121,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
     val orgChart = vm(SpecialPages.orgChart(p.orgChart)!!)
     val videos = vm(SpecialPages.videos(p.videos))
     val events = vm(ServicePages.events(p.events).map { it.copy(imageUrl = p.image(it.imageUrl)) })
+    val projects = vm(ServicePages.projects(WebFixtures.PROJECTS).map { it.copy(imageUrl = p.image(it.imageUrl)) })
     val care = vm(ServicePages.care(WebFixtures.CARE).map { it.copy(imageUrl = p.image(it.imageUrl)) })
     val animals = vm(ServicePages.animals(p.animals).map { it.copy(imageUrl = p.image(it.imageUrl)) })
     val books = ServicePages.books(p.books)!!
@@ -162,6 +164,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("36-etkinlikler", "Etkinlikler", "kesteledeger.com/tr/etkinlikler", WebTab.SERVICES) { EventsScreen(events, it) },
         shot("37-sahiplen", "Sahiplen", "sahiplen.kestel.bel.tr", WebTab.SERVICES) { AnimalsScreen(animals, animals, care, it) },
         shot("38-bakim-yazilari", "Sahiplen", "sahiplen.kestel.bel.tr", WebTab.SERVICES) { AnimalsScreen(animals, animals, care, it, firstTab = 2) },
+        shot("39-projeler", "Projeler", "kesteledeger.com/tr/projelerimiz", WebTab.SERVICES) { ProjectsScreen(projects, it) },
         shot("33-hakkinda", "Uygulama Hakkında", "(uygulama)", null) { AboutScreen("0.1.0", onForget = {}, modifier = it) },
         // The first two entries of the list as if published since the last visit.
         Shot("32-yeni-isareti", "Yeni işareti", "$SITE/duyurular") {

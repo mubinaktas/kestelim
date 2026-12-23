@@ -69,6 +69,8 @@ class KestelWebContent(
     suspend fun events(): CachedResult<List<EventItem>> =
         list("events", "${ServicePages.EVENTS}/tr/etkinlikler/kultur-sanat", EventItem.serializer()) { html, _, _ -> ServicePages.events(html) }
 
+    suspend fun projects() = list("projects", "${ServicePages.EVENTS}/tr/projelerimiz", ProjectItem.serializer()) { html, _, _ -> ServicePages.projects(html) }
+
     /** Cats or dogs waiting for a home. */
     suspend fun cats() = animals("cats", "kedi")
     suspend fun dogs() = animals("dogs", "kopek")
@@ -171,6 +173,6 @@ class KestelWebContent(
         const val MAX_NEWS_PAGES = 50
 
         /** Every key given to [list] and [single]; the test of [forget] fails when one is missing. */
-        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "cats", "dogs")
+        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care")
     }
 }

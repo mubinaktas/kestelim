@@ -23,6 +23,15 @@ class ServicePagesTest {
     }
 
     @Test
+    fun projectsAndTheirPages() {
+        val list = ServicePages.projects(WebFixtures.PROJECTS)
+        assertEquals(listOf("Örnek Park Projesi 1", "Örnek Park Projesi 2", "Örnek Park Projesi 3"), list.map { it.title })
+        assertEquals("https://kesteledeger.com/storage//images/projects/ornek1.jpg", list.first().imageUrl)
+        // A project's page is built like an event's.
+        assertEquals(listOf("Birinci bölüm.", "İkinci bölüm."), page(WebFixtures.EVENT_PAGE, list.first().url)!!.blocks.map { it.text })
+    }
+
+    @Test
     fun anAnimalsFactsStandOnLinesOfTheirOwn() {
         assertEquals(listOf("Örnek Dost 1", "Örnek Dost 2", "Örnek Dost 3"), ServicePages.animals(WebFixtures.ANIMALS).map { it.name })
         val p = page(WebFixtures.ANIMAL_PAGE, "https://sahiplen.kestel.bel.tr/tr/urun-detay/ornek-1")!!

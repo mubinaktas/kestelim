@@ -914,6 +914,8 @@
     <string name="web_library_reserve">Katalogda aç ve ayırt</string>
     <string name="web_animals_cats">Kediler</string>
     <string name="web_animals_care">Bakım Yazıları</string>
+    <string name="web_project">Proje</string>
+    <string name="web_filter_projects">Proje ara</string>
     <string name="web_animals_dogs">Köpekler</string>
     <string name="web_animals_contact">Sahiplenmek İçin İletişime Geç</string>
 </resources>

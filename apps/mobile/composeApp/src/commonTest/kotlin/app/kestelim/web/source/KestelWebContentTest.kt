@@ -78,6 +78,7 @@ class KestelWebContentTest {
             WebFixtures.AFAD to { content.assemblyAreas() }, WebFixtures.MAYOR to { content.mayor() }, WebFixtures.ORG_CHART to { content.orgChart() },
             WebFixtures.VIDEOS to { content.publicSpots() }, WebFixtures.HALLS to { content.halls() },
             WebFixtures.EVENTS to { content.events() }, WebFixtures.ANIMALS to { content.cats() }, WebFixtures.ANIMALS to { content.dogs() },
+            WebFixtures.PROJECTS to { content.projects() }, WebFixtures.CARE to { content.care() },
         )) {
             page = html
             val before = kept.size

@@ -99,7 +99,7 @@ class WebEditionA11yTest {
     fun menuSearchAndNewMarks() = shots("31", "32", "33")
 
     @Test
-    fun libraryEventsAndAnimals() = shots("34", "35", "36", "37", "38")
+    fun libraryEventsAndAnimals() = shots("34", "35", "36", "37", "38", "39")
 
     @Test
     fun homeAndMenus() = shots("01", "02", "03", "12", "13", "24")

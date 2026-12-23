@@ -98,6 +98,7 @@ import app.kestelim.resources.Res
 import app.kestelim.resources.action_retry
 import app.kestelim.resources.web_about_title
 import app.kestelim.resources.web_event
+import app.kestelim.resources.web_project
 import app.kestelim.resources.web_home_adopt_sub
 import app.kestelim.resources.web_home_library_sub
 import app.kestelim.resources.web_item_adopt
@@ -147,6 +148,7 @@ internal object Routes {
     const val HALLS = "w/halls"
     const val LIBRARY = "w/library"
     const val EVENTS = "w/events"
+    const val PROJECTS = "w/projects"
     const val ANIMALS = "w/animals"
     const val SAVED = "w/saved"
     const val ABOUT = "w/about"
@@ -167,12 +169,14 @@ internal object Routes {
         when (url) {
             ExternalSites.LIBRARY -> return LIBRARY
             ExternalSites.EVENTS, ExternalSites.EVENTS_CALENDAR -> return EVENTS
+            ExternalSites.PROJECTS -> return PROJECTS
             ExternalSites.ADOPT -> return ANIMALS
         }
         if (!KestelWebFetcher.isAllowed(url) || PageLink(title, url).isDocument) return null
         // "?page=2" of a list is a page of its own; only the first page has a screen made for it.
         val path = url.removePrefix(WebSources.SITE).trimEnd('/')
-        val own = url.startsWith(WebSources.SITE) || ServicePages.isEvent(url) || ServicePages.isAnimal(url) || ServicePages.isCare(url) || url == ServicePages.LIBRARY_RULES
+        val own = url.startsWith(WebSources.SITE) || ServicePages.isEvent(url) || ServicePages.isProject(url) ||
+            ServicePages.isAnimal(url) || ServicePages.isCare(url) || url == ServicePages.LIBRARY_RULES
         return when {
             !own -> null
             path == "/organizasyonsemasi" -> ORG_CHART
@@ -214,7 +218,7 @@ internal object Routes {
         WebTab.HOME.route -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, ANIMALS -> WebTab.SERVICES
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
@@ -429,6 +433,7 @@ private fun WebNav(
                     }
                     composable(Routes.LIBRARY) { LibraryScreen(viewModel(key = "books") { WebSearchViewModel(search = content::books) }, content::copies) }
                     composable(Routes.EVENTS) { EventsScreen(viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }) }
+                    composable(Routes.PROJECTS) { ProjectsScreen(viewModel(key = "projects") { WebContentViewModel(clock) { content.projects() } }) }
                     composable(Routes.ANIMALS) {
                         AnimalsScreen(
                             cats = viewModel(key = "cats") { WebContentViewModel(clock) { content.cats() } },
@@ -453,6 +458,7 @@ private fun articleTitle(url: String): StringResource? = when {
     "/ihale/" in url -> Res.string.web_tender
     "/haberler/" in url -> Res.string.web_article
     ServicePages.isEvent(url) -> Res.string.web_event
+    ServicePages.isProject(url) -> Res.string.web_project
     ServicePages.isAnimal(url) || ServicePages.isCare(url) -> Res.string.web_item_adopt
     url == ServicePages.LIBRARY_RULES -> Res.string.web_library_rules
     else -> null
@@ -876,7 +882,7 @@ private fun HomeContent(
                     PromoCard(
                         stringResource(Res.string.web_home_projects), stringResource(Res.string.web_home_projects_sub), WebIcons.Construction,
                         onClick = { open(Target.Page(ExternalSites.PROJECTS)) },
-                        colors = listOf(Color(0xFF0B6B5C), Color(0xFF1A3F6A)),
+                        colors = listOf(Color(0xFF0B6B5C), Color(0xFF1A3F6A)), external = false,
                     )
                 }
             }

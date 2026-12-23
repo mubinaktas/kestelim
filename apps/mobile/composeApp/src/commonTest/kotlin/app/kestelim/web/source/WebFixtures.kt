@@ -326,6 +326,9 @@ $('#chart-container').orgchart({ 'data': parentData, 'x': [1] });</script>"""
  class="event-list-date-day">2$n</span><span class="event-list-date-month">Ara</span></div><div class="d-none d-sm-block"><img src="/storage/images/events/ornek$n.jpg" class="event-list-image" alt="Örnek"></div>
 <div class="event-list-content"><span class="event-list-category">Kültür &amp; Sanat</span><h3 class="event-list-title">Örnek Söyleşi&#039;nin $n. Buluşması</h3><p class="event-list-desc">Bu metin yalnızca test için yazılmış bir etkinlik örneğidir...</p></div></a>""" }
 
+    val PROJECTS = (1..3).joinToString("") { n -> """<div class="proje-wrapper searchable"><a class="proje-karti" href="https://kesteledeger.com/tr/proje/ornek-$n">
+<img src="https://kesteledeger.com/storage//images/projects/ornek$n.jpg" class="proje-resim"><h3 class="proje-baslik">Örnek Park Projesi $n</h3></a></div>""" }
+
     const val EVENT_PAGE = """<div class="custom-breadcrumb"></div><h1 class="text-dark fw-bold m-0">
  Örnek Söyleşi</h1><figure class="hover-scale rounded-3 mb-6"><img src="/storage/images/events/ornek1.jpg" alt="Örnek"></figure>
 <div class="post-content mb-5 mt-3"><p>Birinci bölüm.<br><br>İkinci bölüm.</p></div><h2>Diğer Etkinlikler</h2><p>Başka</p>"""

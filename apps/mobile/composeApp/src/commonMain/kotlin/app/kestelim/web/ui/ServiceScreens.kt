@@ -47,8 +47,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.data.remote.ApiResult
+import app.kestelim.ui.components.EmptyState
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_animals_care
+import app.kestelim.resources.web_search_none
+import app.kestelim.resources.web_filter_projects
+import app.kestelim.resources.web_home_projects
 import app.kestelim.resources.web_animals_cats
 import app.kestelim.resources.web_animals_contact
 import app.kestelim.resources.web_animals_dogs
@@ -80,6 +84,7 @@ import app.kestelim.web.source.BookCopy
 import app.kestelim.web.source.BookItem
 import app.kestelim.web.source.CareItem
 import app.kestelim.web.source.EventItem
+import app.kestelim.web.source.ProjectItem
 import app.kestelim.web.source.ServicePages
 import org.jetbrains.compose.resources.stringResource
 
@@ -225,6 +230,20 @@ private fun EventCard(event: EventItem, onClick: () -> Unit, modifier: Modifier 
             // Many summaries only repeat the title.
             if (event.summary.isNotBlank() && event.summary != event.title) Text(event.summary, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A5560), maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
+    }
+}
+
+// ---------- Projeler ----------
+
+@Composable
+fun ProjectsScreen(viewModel: WebContentViewModel<List<ProjectItem>>, modifier: Modifier = Modifier) {
+    val actions = LocalWebActions.current
+    var query by rememberSaveable { mutableStateOf("") }
+    WebContent(viewModel, ExternalSites.PROJECTS, modifier, title = stringResource(Res.string.web_home_projects)) { all ->
+        val shown = if (query.isBlank()) all else all.filter { SearchText.matches(it.title, query) }
+        padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_projects)) }
+        if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
+        items(shown, key = { it.url }) { p -> NewsCard(p.title, null, "", p.imageUrl, onClick = { actions.open(p.url, p.title, null) }, modifier = Modifier.pageSide(), titleLines = 2) }
     }
 }
 
