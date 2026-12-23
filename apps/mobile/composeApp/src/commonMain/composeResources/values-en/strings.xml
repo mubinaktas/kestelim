@@ -699,6 +699,10 @@
     <string name="web_item_internal_control">Internal control action plans</string>
     <string name="web_item_quality">Quality management system</string>
     <string name="web_item_application_guides">Application guides</string>
+    <string name="web_item_bank_accounts">Bank account numbers</string>
+    <string name="web_item_building_permit">Building permit application</string>
+    <string name="web_item_drilling">Drilling application form</string>
+    <string name="web_item_soil_report">Soil survey report application</string>
     <string name="web_item_bus_pass">Transport pass for students</string>
     <string name="web_item_contact_us">Contact us</string>
     <string name="web_item_useful_links">Useful links</string>

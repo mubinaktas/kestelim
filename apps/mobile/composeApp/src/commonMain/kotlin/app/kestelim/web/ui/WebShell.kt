@@ -619,6 +619,10 @@ private val ONLINE = listOf(
     MenuItem(Res.string.web_item_jobs, WebIcons.Work, Target.Page(ExternalSites.JOBS)),
     MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Page(ExternalSites.LIBRARY)),
     MenuItem(Res.string.web_item_zoning_status, WebIcons.Place, Target.Page(ExternalSites.ZONING_STATUS)),
+    MenuItem(Res.string.web_item_building_permit, WebIcons.Construction, Target.Page(ExternalSites.BUILDING_PERMIT)),
+    MenuItem(Res.string.web_item_drilling, WebIcons.Document, Target.Page(ExternalSites.DRILLING)),
+    MenuItem(Res.string.web_item_soil_report, WebIcons.Landscape, Target.Page(ExternalSites.SOIL_REPORT)),
+    MenuItem(Res.string.web_item_bank_accounts, WebIcons.Payment, Target.Page(ExternalSites.BANK_ACCOUNTS)),
 )
 
 /** The nine boxes of the site's "Hızlı İşlemler", with the same names, order and targets. */

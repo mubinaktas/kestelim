@@ -756,6 +756,10 @@
     <string name="web_item_internal_control">İç Kontrol Uyum Eylem Planları</string>
     <string name="web_item_quality">Kalite Yönetim Sistemi</string>
     <string name="web_item_application_guides">Başvuru Kılavuzu</string>
+    <string name="web_item_bank_accounts">Banka Hesap Numaralarımız</string>
+    <string name="web_item_building_permit">İmar Ruhsat Başvurusu</string>
+    <string name="web_item_drilling">Sondaj Başvuru Formu</string>
+    <string name="web_item_soil_report">Zemin Etüt Rapor Başvurusu</string>
     <string name="web_item_bus_pass">Ulaşım Bizden Başarı Sizden</string>
     <string name="web_item_contact_us">Bize Ulaşın</string>
     <string name="web_item_useful_links">Yararlı Linkler</string>

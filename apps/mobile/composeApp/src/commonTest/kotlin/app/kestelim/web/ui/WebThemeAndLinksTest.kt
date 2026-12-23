@@ -79,7 +79,7 @@ class WebThemeAndLinksTest {
             ExternalSites.PHARMACIES, ExternalSites.GUARD, ExternalSites.ABOUT, ExternalSites.KVKK, ExternalSites.INFO_ACCESS,
             ExternalSites.EVENTS, ExternalSites.HALL, ExternalSites.ADOPT, ExternalSites.ZONING_STATUS, ExternalSites.JOBS,
             ExternalSites.LIBRARY, ExternalSites.EVENTS_CALENDAR, ExternalSites.PROJECTS, ExternalSites.CITY_GUIDE,
-            ExternalSites.HALL_BOOKING, ExternalSites.REPORTS, ExternalSites.FACEBOOK, ExternalSites.INSTAGRAM,
+            ExternalSites.HALL_BOOKING, ExternalSites.REPORTS, ExternalSites.BUILDING_PERMIT, ExternalSites.DRILLING, ExternalSites.SOIL_REPORT, ExternalSites.BANK_ACCOUNTS, ExternalSites.FACEBOOK, ExternalSites.INSTAGRAM,
             ExternalSites.X, ExternalSites.YOUTUBE, "https://canli.belediye.gov.tr/vpos/debt-inquiry/ornek",
         ).forEach { assertTrue(ExternalSites.isAllowed(it), it) }
     }
