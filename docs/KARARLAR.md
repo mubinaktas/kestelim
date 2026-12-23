@@ -2180,3 +2180,8 @@ Yan menünün sonunda: sürüm, "resmî uygulama değildir" notu, bilgilerin kay
 
 ### K-205 — Haberde yazı boyutu düğmesi ✅
 - "Sesli dinle"nin yanındaki düğme haber metnini iki adımda büyütür, üçüncü dokunuşta normale döner. Telefonun kendi yazı boyutunun üstüne eklenir (toplam en çok 2,2 kat) ve telefonda hatırlanır.
+
+### K-206 — Duyurularda görsel ✅
+Kullanıcı isteği (23.12.2026): "Duyurular kısmında duyuruyla alakalı görsel olabilir". Sitenin duyuru listesinde yalnız megafon simgesi vardır; görsel duyurunun kendi sayfasındadır.
+- Duyurular listesinde duyurunun görseli haber kartı gibi büyük, ana sayfada satırın başında küçük görünür. Görseli olmayan duyuruda megafon kalır.
+- Her duyurunun sayfası bunun için bir kez okunur, görselin adresi telefonda hatırlanır; görsel uygulamaya gömülmez.

@@ -59,6 +59,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -103,6 +104,7 @@ import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.brand.BrandAssets
+import app.kestelim.web.source.Covers
 import app.kestelim.web.source.NewsItem
 import app.kestelim.web.source.ReadingSize
 import app.kestelim.web.source.SavedPages
@@ -175,9 +177,20 @@ internal fun NewBadge(modifier: Modifier = Modifier) {
     )
 }
 
-/** The pages the user kept; null where a screen is drawn alone. */
+/** Pictures of the announcements (K-206); null where a screen is drawn alone. */
+val LocalCovers = staticCompositionLocalOf<Covers?> { null }
+
+/** The announcement's picture; null while its page is being read, "" when there is none to show. */
+@Composable
+internal fun rememberCover(url: String): String? {
+    val covers = LocalCovers.current ?: return ""
+    return produceState(remember(covers, url) { covers.known(url) }, covers, url) { if (value == null) value = covers.find(url).orEmpty() }.value
+}
+
 /** The text size the user chose for articles (K-205). */
 val LocalReadingSize = staticCompositionLocalOf { ReadingSize(null) }
+
+/** The pages the user kept; null where a screen is drawn alone. */
 val LocalSavedPages = staticCompositionLocalOf<SavedPages?> { null }
 
 val LocalWebActions = staticCompositionLocalOf { WebActions() }
@@ -641,13 +654,18 @@ fun AnnouncementCard(title: String, dateText: String?, onClick: () -> Unit, modi
 
 /** Compact announcement line on the home page. */
 @Composable
-fun AnnouncementRow(title: String, dateText: String?, onClick: () -> Unit, modifier: Modifier = Modifier, isNew: Boolean = false) {
+fun AnnouncementRow(title: String, dateText: String?, onClick: () -> Unit, modifier: Modifier = Modifier, isNew: Boolean = false, cover: String? = null) {
     Row(
         modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        IconBadge(WebIcons.Campaign, container = Main, tint = Color.White)
+        // The megaphone stays underneath: it shows until the picture is there, and when it cannot be loaded.
+        Box(Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(Main), contentAlignment = Alignment.Center) {
+            Icon(WebIcons.Campaign, null, tint = Color.White, modifier = Modifier.size(30.dp))
+            var failed by remember(cover) { mutableStateOf(false) }
+            if (!cover.isNullOrEmpty() && !failed) RemoteImage(cover, description = null, contentScale = ContentScale.Crop, onError = { failed = true }, modifier = Modifier.matchParentSize())
+        }
         Column(Modifier.weight(1f)) {
             if (isNew) NewBadge(Modifier.padding(bottom = Spacing.xs))
             Text(title, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)

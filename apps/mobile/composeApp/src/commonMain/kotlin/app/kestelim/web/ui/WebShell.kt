@@ -312,7 +312,7 @@ private fun WebNav(
         }
     }
 
-    CompositionLocalProvider(LocalWebActions provides actions, LocalSavedPages provides content.saved, LocalReadingSize provides content.readingSize, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
+    CompositionLocalProvider(LocalWebActions provides actions, LocalSavedPages provides content.saved, LocalCovers provides content.covers, LocalReadingSize provides content.readingSize, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
         ModalNavigationDrawer(
             modifier = modifier,
             drawerState = drawer,
@@ -824,7 +824,7 @@ private fun HomeContent(
             padded {
                 val list = annState.content?.take(4).orEmpty()
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    if (list.isNotEmpty()) RowGroup(list) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.open(a.url, a.title, a.dateText) }, isNew = isNewItem(a.url)) }
+                    if (list.isNotEmpty()) RowGroup(list) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.open(a.url, a.title, a.dateText) }, isNew = isNewItem(a.url), cover = rememberCover(a.url)) }
                     else if (annState.isLoading) SkeletonCard()
                     NavyButton(stringResource(Res.string.web_home_all_ann), onClick = { open(newsTab(NewsTab.ANNOUNCEMENTS)) })
                 }

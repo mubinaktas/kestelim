@@ -204,13 +204,13 @@ fun LinkList(
                     }
                 }
             } else {
-                AnnouncementCard(
-                    l.title, l.dateText,
-                    onClick = { actions.open(l.url, l.title, l.dateText) },
-                    modifier = side,
-                    icon = if (style == LinkStyle.PLAN) WebIcons.Map else WebIcons.Campaign,
-                    isNew = isNewItem(l.url),
-                )
+                val cover = if (style == LinkStyle.ANNOUNCEMENT) rememberCover(l.url) else ""
+                val open = { actions.open(l.url, l.title, l.dateText) }
+                if (cover != "") {
+                    NewsCard(l.title, summary = "", dateText = l.dateText.orEmpty(), imageUrl = cover, onClick = open, modifier = side, isNew = isNewItem(l.url))
+                } else {
+                    AnnouncementCard(l.title, l.dateText, onClick = open, modifier = side, icon = if (style == LinkStyle.PLAN) WebIcons.Map else WebIcons.Campaign, isNew = isNewItem(l.url))
+                }
             }
         }
         if (nextUrl != null && items.isNotEmpty()) {
