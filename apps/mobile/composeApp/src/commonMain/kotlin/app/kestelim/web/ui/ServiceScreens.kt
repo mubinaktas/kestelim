@@ -243,7 +243,7 @@ fun ProjectsScreen(viewModel: WebContentViewModel<List<ProjectItem>>, modifier: 
         val shown = if (query.isBlank()) all else all.filter { SearchText.matches(it.title, query) }
         padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_projects)) }
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
-        items(shown, key = { it.url }) { p -> NewsCard(p.title, null, "", p.imageUrl, onClick = { actions.open(p.url, p.title, null) }, modifier = Modifier.pageSide(), titleLines = 2) }
+        items(shown, key = { it.url }) { p -> NewsCard(p.title, "", "", p.imageUrl, onClick = { actions.open(p.url, p.title, null) }, modifier = Modifier.pageSide()) }
     }
 }
 
