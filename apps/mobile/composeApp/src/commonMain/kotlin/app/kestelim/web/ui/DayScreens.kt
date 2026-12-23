@@ -141,7 +141,8 @@ private fun Mosques() {
     LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
         items(all) { (name, photo, url) ->
             WebCard(onClick = { actions.open(url, name, null) }, modifier = Modifier.width(232.dp), padding = PaddingValues(Spacing.s)) {
-                NewsPhoto(photo, Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(11.dp)))
+                // The minarets stand at the top of the photos.
+                NewsPhoto(photo, Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(11.dp)), Alignment.TopCenter)
                 Text(name, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy, modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.s))
             }
         }
