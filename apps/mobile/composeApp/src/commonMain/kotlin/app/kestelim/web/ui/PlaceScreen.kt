@@ -58,14 +58,6 @@ import app.kestelim.web.source.Sight
 import app.kestelim.web.source.TourismMap
 import org.jetbrains.compose.resources.stringResource
 
-/** Bundled photos from Wikimedia Commons, with the credit their licences ask for. */
-private val COMMONS = mapOf(
-    "${BUNDLED_IMAGES}gozede-uludag.jpg" to "Sezenkerem, Wikimedia Commons, CC BY-SA 3.0",
-    "${BUNDLED_IMAGES}turan-foto.jpg" to "Haluk Comertel, Wikimedia Commons, CC BY 3.0",
-    "${BUNDLED_IMAGES}sayfiye-foto.jpg" to "İsmail Gültekin, Wikimedia Commons, CC BY 3.0",
-    "${BUNDLED_IMAGES}lutfiye-foto.jpg" to "Ersel.gunes, Wikimedia Commons, kamu malı",
-)
-
 /** A photo taken at a place, and what it shows; [sight]: the sight it stands for. [top]: its upper part must stay in sight when it is cut. */
 internal class PlacePhoto(val url: String, val shows: String, val top: Boolean = false, val sight: String = shows) {
     /** Named under the photo, as the metropolitan municipality and the licences of the bundled pictures ask. */
@@ -78,6 +70,16 @@ internal class PlacePhoto(val url: String, val shows: String, val top: Boolean =
 
     /** A satellite picture of the village itself, for places nobody has shared a photo of (K-229). */
     val isFromAbove: Boolean get() = url.startsWith(BUNDLED_IMAGES) && url !in COMMONS
+
+    private companion object {
+        /** Bundled photos from Wikimedia Commons, with the credit their licences ask for. */
+        val COMMONS = mapOf(
+            "${BUNDLED_IMAGES}gozede-uludag.jpg" to "Sezenkerem, Wikimedia Commons, CC BY-SA 3.0",
+            "${BUNDLED_IMAGES}turan-foto.jpg" to "Haluk Comertel, Wikimedia Commons, CC BY 3.0",
+            "${BUNDLED_IMAGES}sayfiye-foto.jpg" to "İsmail Gültekin, Wikimedia Commons, CC BY 3.0",
+            "${BUNDLED_IMAGES}lutfiye-foto.jpg" to "Ersel.gunes, Wikimedia Commons, kamu malı",
+        )
+    }
 }
 
 /**
@@ -346,11 +348,13 @@ private fun SightCard(place: MapPlace, sight: Sight, onDirections: () -> Unit) {
 }
 
 /** The sight on the card and its place; the photo is the place's own of it. */
-private val HIGHLIGHTS = listOf("Saitabat" to "Saitabat Şelalesi", "Dudaklı" to "Çınarlı Yol", "Gölbaşı" to "Gölbaşı Göleti", "Derekızık" to "Küreklidere Şelalesi", "Aksu" to "Çınar", "Babasultan" to "Çınar")
+private val HIGHLIGHTS by lazy {
+    listOf("Saitabat" to "Saitabat Şelalesi", "Dudaklı" to "Çınarlı Yol", "Gölbaşı" to "Gölbaşı Göleti", "Derekızık" to "Küreklidere Şelalesi", "Aksu" to "Çınar", "Babasultan" to "Çınar")
     .map { (name, sight) ->
         val place = TourismMap.PLACES.first { it.name == name }
         Triple(place, if (sight == "Çınar") "$name Çınarı" else sight, PlacePhotos.of(place).first { it.sight == sight })
     }
+}
 
 /** The best known sights in photos, all in sight at once within the page; each opens the page of its village (K-225). */
 @Composable

@@ -44,6 +44,15 @@ class PlacePagesTest {
         assertEquals("Fotoğraf: Bursa Büyükşehir Belediyesi", PlacePhotos.of(golbasi).first().credit)
     }
 
+    /** The search opens these before the home page has reached its photos: each must load first in a fresh app (K-229). */
+    @Test
+    fun thePhotosLoadInAnyOrder() {
+        val path = System.getProperty("java.class.path").split(java.io.File.pathSeparator).map { java.io.File(it).toURI().toURL() }.toTypedArray()
+        listOf("PlacePhotos", "PlaceScreenKt", "PlacePhoto").forEach { first ->
+            java.net.URLClassLoader(path, ClassLoader.getPlatformClassLoader()).use { Class.forName("app.kestelim.web.ui.$first", true, it) }
+        }
+    }
+
     /** Kept over a restart; a name that is no longer known counts as none (K-226). */
     @Test
     fun myPlaceIsKept() {
