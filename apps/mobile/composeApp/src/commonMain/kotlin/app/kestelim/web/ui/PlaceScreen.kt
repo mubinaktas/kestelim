@@ -50,12 +50,15 @@ import app.kestelim.core.ExternalLinks
 import app.kestelim.resources.*
 import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.theme.Spacing
+import app.kestelim.web.source.Market
+import app.kestelim.web.source.OpenArea
 import app.kestelim.web.source.MapGuide
 import app.kestelim.web.source.MapPlace
 import app.kestelim.web.source.MukhtarItem
 import app.kestelim.web.source.MyPlace
 import app.kestelim.web.source.Sight
 import app.kestelim.web.source.TourismMap
+import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 /** A photo taken at a place, and what it shows; [sight]: the sight it stands for. [top]: its upper part must stay in sight when it is cut. */
@@ -234,7 +237,7 @@ private enum class PlaceTab { ABOUT, SIGHTS, WAY, MUKHTAR }
 
 /** Everything on one village or neighbourhood, in tabs: what it is, what to see, how to go, whom to call (K-223). */
 @Composable
-internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<MukhtarItem>>, modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {}, onMukhtars: () -> Unit = {}, mine: MyPlace? = null) {
+internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<MukhtarItem>>, modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {}, onMukhtars: () -> Unit = {}, mine: MyPlace? = null, markets: WebContentViewModel<List<Market>>? = null, areas: WebContentViewModel<List<OpenArea>>? = null, onMarkets: () -> Unit = {}, onAreas: () -> Unit = {}) {
     val guide = MapGuide.of(place)
     val photos = PlacePhotos.of(place)
     val actions = LocalWebActions.current
@@ -243,6 +246,9 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
     val tabs = PlaceTab.entries.filter { it != PlaceTab.SIGHTS || sights.isNotEmpty() }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val state by mukhtars.state.collectAsStateWithLifecycle()
+    val marketsHere = markets?.state?.collectAsStateWithLifecycle()?.value?.content.orEmpty().filter { it.address.startsWith(place.name) }
+    val areasHere = areas?.state?.collectAsStateWithLifecycle()?.value?.content.orEmpty().filter { it.district == place.name }
+    val weekdays = stringArrayResource(Res.array.web_weekdays)
     fun go(address: String) { runCatching { uri.openUri(ExternalLinks.directionsTo(address)) } }
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item(key = "header") {
@@ -269,6 +275,19 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
                     WebCard(onClick = null) {
                         Text(guide?.about.orEmpty(), style = MaterialTheme.typography.bodyLarge)
                     }
+                }
+                // What is there every day: the street market and where to gather after an earthquake (K-231).
+                if (marketsHere.isNotEmpty()) padded("markets") {
+                    RowGroup(marketsHere) { m -> MenuRow(m.name + " · " + weekdays.getOrElse(m.day - 1) { "" }, WebIcons.Market, external = false, onClick = onMarkets) }
+                }
+                if (areasHere.isNotEmpty()) {
+                    padded("areasTitle") { SectionTitle(stringResource(Res.string.web_place_areas)) }
+                    padded("areas") {
+                        RowGroup(areasHere.take(AREAS)) { a ->
+                            MenuRow(a.name, WebIcons.Directions, external = true, onClick = { runCatching { uri.openUri(ExternalLinks.directions(a.lat, a.lng, a.name)) } })
+                        }
+                    }
+                    padded("areasAll") { NavyButton(stringResource(Res.string.web_place_areas_all), onClick = onAreas, icon = WebIcons.Assembly) }
                 }
                 if (photos.isNotEmpty()) {
                     padded("photosTitle") { SectionTitle(stringResource(Res.string.web_place_photos)) }
@@ -328,6 +347,8 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
 private fun PhotoCredit(photo: PlacePhoto) {
     photo.credit?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Color(0xFF5F6B76)) }
 }
+
+private const val AREAS = 5
 
 /** A sight with its photo, if there is one that shows it, what it is and how to reach it. */
 @Composable

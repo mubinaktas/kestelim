@@ -1063,4 +1063,6 @@
     <string name="web_iban_copy">Copy the IBAN</string>
     <string name="web_iban_copied">Copied</string>
     <string name="web_iban_note">Before paying, check on your bank’s screen that the recipient is Kestel Belediye Başkanlığı. Write what the payment is for in the description.</string>
+    <string name="web_place_areas">Assembly areas</string>
+    <string name="web_place_areas_all">All assembly areas</string>
 </resources>

@@ -73,7 +73,7 @@ internal object BursaOpenData {
                 capitals -> w.take(1) + w.drop(1).map(::lower).joinToString("")
                 else -> w.take(1).let { if (it == "i") "İ" else it.uppercase() } + w.drop(1)
             }
-        }.replace("Vanimehmet", "Vani Mehmet").replace("Ahmetvefikpaşa", "Ahmet Vefik Paşa").replace("ıı", "ı").replace("Sülyeman", "Süleyman")
+        }.replace("Vanimehmet", "Vani Mehmet").replace("Ahmetvefikpaşa", "Ahmet Vefik Paşa").replace("ıı", "ı").replace("Sülyeman", "Süleyman").replace(" Ve ", " ve ")
     }
 
     private fun lower(c: Char) = when (c) { 'I' -> 'ı'; 'İ' -> 'i'; else -> c.lowercaseChar() }

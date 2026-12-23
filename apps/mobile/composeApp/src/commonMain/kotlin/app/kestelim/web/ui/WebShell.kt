@@ -408,8 +408,8 @@ private fun WebNav(
                         val markets = viewModel(key = "markets") { WebContentViewModel(clock) { content.markets() } }
                         val chosen by content.quick.keys.collectAsStateWithLifecycle()
                         val mine by content.myPlace.place.collectAsStateWithLifecycle()
-                        HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, quick = quickItems(chosen), mine = mine, onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh(); markets.refresh() }) {
-                            TodayStrip(weather, duty, events, prayers, quakes, markets, clock, open = { open(Target.Screen(it)) })
+                        HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, quick = quickItems(chosen), mine = mine, onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh(); markets.refresh() }, market = { MarketLine(markets, clock) { open(Target.Screen(Routes.MARKETS)) } }) {
+                            TodayStrip(weather, duty, events, prayers, quakes, clock, open = { open(Target.Screen(it)) })
                         }
                     }
                     screen(Routes.WEATHER) { WeatherScreen(viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }, clock) }
@@ -500,7 +500,9 @@ private fun WebNav(
                         val place = TourismMap.ALL.getOrElse(e.arguments?.let { a -> a.read { getInt("place") } } ?: 0) { TourismMap.ALL[0] }
                         val mukhtars = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }
                         // From one village to the next the same screen stays: its tab and its place in the list must not.
-                        key(place.name) { PlaceScreen(place, mukhtars, onPlace = { go(Routes.place(it)) }, onMukhtars = { go(Routes.MUKHTARS) }, mine = content.myPlace) }
+                        key(place.name) { PlaceScreen(place, mukhtars, onPlace = { go(Routes.place(it)) }, onMukhtars = { go(Routes.MUKHTARS) }, mine = content.myPlace,
+                            markets = viewModel(key = "markets") { WebContentViewModel(clock) { content.markets() } }, areas = viewModel(key = "areas") { WebContentViewModel(clock) { content.openAreas() } },
+                            onMarkets = { go(Routes.MARKETS) }, onAreas = { go(Routes.AFAD) }) }
                     }
                     screen(Routes.MARTYRS) { MartyrsScreen(viewModel(key = "martyrs") { WebContentViewModel(clock) { content.page(ExternalSites.MARTYRS) } }) }
                     screen(Routes.GALLERY) { GalleryScreen(viewModel(key = "photos") { WebContentViewModel(clock) { content.photos() } }) }
@@ -1044,6 +1046,7 @@ private fun HomeContent(
     quick: List<MenuItem> = QUICK,
     mine: MapPlace? = null,
     onRefresh: () -> Unit = {},
+    market: @Composable () -> Unit = {},
     today: @Composable () -> Unit = {},
 ) {
     val actions = LocalWebActions.current
@@ -1082,6 +1085,7 @@ private fun HomeContent(
                     QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
                 }
             }
+            padded("market") { market() }
             padded("mine") {
                 MyPlaceCard(
                     mine, annState.content.orEmpty().filter { a -> mine != null && MyPlace.isAbout(a.title, mine) }.take(2),

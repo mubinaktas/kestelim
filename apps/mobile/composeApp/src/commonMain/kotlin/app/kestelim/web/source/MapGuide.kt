@@ -149,7 +149,7 @@ object MapGuide {
         "Ahmet Vefik Paşa" to PlaceGuide("Adını, Bursa valiliği de yapmış Osmanlı devlet adamı ve yazar Ahmet Vefik Paşa’dan alır. İlçe merkezinin mahallelerindendir.", TOWN_WAY),
         "Esentepe" to PlaceGuide("İlçe merkezinin mahallelerindendir.", TOWN_WAY),
         "Kale" to PlaceGuide("Kestel’in en eski mahallelerindendir; adı ilçenin simgesi olan kaleden gelir. Yerleşim, kalenin çevresinde büyümüştür.", TOWN_WAY),
-        "Serme" to PlaceGuide("Ankara yolu üzerinde, armut bahçeleriyle bilinen bir kırsal mahalledir.", "İlçe merkezine yaklaşık 5 km. Ankara yolundan gidilir."),
+        "Serme" to PlaceGuide("Ankara yolu üzerinde, armut bahçeleriyle bilinen bir kırsal mahalledir. Yazlık bir çeşit olan, coğrafi işaretli Bursa Santa Maria armudunun yetiştiği yerlerdendir.", "İlçe merkezine yaklaşık 5 km. Ankara yolundan gidilir."),
         "Vani Mehmet" to PlaceGuide("Adını, 17. yüzyılda Kestel’e cami, medrese ve hamam yaptıran bilgin Vani Mehmet Efendi’den alır. Cami, avlusu ve türbesiyle mahallenin ortasındadır.", TOWN_WAY),
         "Yeni Mahalle" to PlaceGuide("İlçe merkezinin mahallelerindendir.", TOWN_WAY),
     )

@@ -1120,4 +1120,6 @@
     <string name="web_iban_copy">IBAN’ı kopyala</string>
     <string name="web_iban_copied">Kopyalandı</string>
     <string name="web_iban_note">Ödemeden önce alıcının Kestel Belediye Başkanlığı olduğunu bankanızın ekranında kontrol edin. Açıklamaya ne için ödediğinizi yazın.</string>
+    <string name="web_place_areas">Toplanma alanları</string>
+    <string name="web_place_areas_all">Bütün toplanma alanları</string>
 </resources>
