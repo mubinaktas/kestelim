@@ -212,7 +212,7 @@ for seed in ("7", "21", "42"):
         ["adb", "shell", "monkey", "-p", package, "-s", seed, "--throttle", "40", "--pct-syskeys", "0", "--pct-appswitch", "5", "2000"],
         capture_output=True, text=True, timeout=400)
     print(f"monkey {seed}:", r.stdout.strip().splitlines()[-1:])
-    if "Monkey finished" not in r.stdout or "CRASH" in r.stdout or "NOT RESPONDING" in r.stdout:
+    if "Events injected: 2000" not in r.stdout or "CRASH" in r.stdout or "NOT RESPONDING" in r.stdout:
         shot(f"failed-monkey-{seed}")
         sys.exit(r.stdout[-6000:] + r.stderr[-2000:])
 shot("23-rastgele-dokunus")

@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 
       const file = (await list)[url];
       if (!file) {
         // An answer with an error, not a failed fetch: the app then says so and offers the municipality's own page.
-        if (!told.has(url)) window.kestelimNote(url.includes('opac-search') ? 'Bu önizlemede yalnız şu aramalar var: nutuk, roman, tarih, çocuk, atatürk, bursa' : 'Bu sayfa önizlemede yok');
+        if (!told.has(url) && !/\.(webp|png|jpe?g)$/i.test(url)) window.kestelimNote(url.includes('opac-search') ? 'Bu önizlemede yalnız şu aramalar var: nutuk, roman, tarih, çocuk, atatürk, bursa' : 'Bu sayfa önizlemede yok');
         told.add(url);
         return new Response('', { status: 404 });
       }

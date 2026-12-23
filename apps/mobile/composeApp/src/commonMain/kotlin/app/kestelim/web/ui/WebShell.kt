@@ -228,7 +228,7 @@ private fun pageTab(url: String): WebTab = when {
     // An event, an animal, a care article or the library's rules.
     !url.startsWith(WebSources.SITE) -> WebTab.SERVICES
     listOf("/haberler/", "/duyurular/", "/ihale", "/imarplani/").any { it in url } -> WebTab.NEWS
-    listOf("/faaliyet", "/yararli", "basvuru", "islemleri", "asker").any { it in url } -> WebTab.SERVICES
+    listOf("/faaliyet", "/yararli", "basvuru", "islemleri", "asker", "banka-hesap").any { it in url } -> WebTab.SERVICES
     else -> WebTab.MUNICIPALITY
 }
 
