@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 
   const json = f => real('site/' + f).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const list = json('index.json'), pages = json('pages.json');
   const sites = /^https:\/\/((www|kutuphane|sahiplen)\.kestel\.bel\.tr|kestel\.bel\.tr|kesteledeger\.com)\//;
-  const loaded = {}, packs = {};
+  const loaded = {}, packs = {}, told = new Set();
   window.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input.url || String(input);
     if (sites.test(url)) {
@@ -44,12 +44,19 @@ html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 
       if (text !== undefined) return new Response(text, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       const file = (await list)[url];
       if (!file) {
-        window.kestelimNote(url.includes('opac-search') ? 'Bu önizlemede yalnız şu aramalar var: nutuk, roman, tarih, çocuk, atatürk, bursa' : 'Bu sayfa önizlemede yok');
-        throw new TypeError('Not kept: ' + url);
+        // An answer with an error, not a failed fetch: the app then says so and offers the municipality's own page.
+        if (!told.has(url)) window.kestelimNote(url.includes('opac-search') ? 'Bu önizlemede yalnız şu aramalar var: nutuk, roman, tarih, çocuk, atatürk, bursa' : 'Bu sayfa önizlemede yok');
+        told.add(url);
+        return new Response('', { status: 404 });
       }
       // Pictures stand in packs of a dozen: address -> base64.
       const pack = await (packs[file] ||= json(file));
       return new Response(Uint8Array.from(atob(pack[url]), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'image/jpeg' } });
+    }
+    // The app's texts: some hosts do not serve .cvr files, so a copy named .cvr.txt is asked for first.
+    if (/\.cvr$/.test(url)) {
+      const t = await real(url + '.txt', init).catch(() => null);
+      return t && t.ok ? t : real(input, init);
     }
     const r = await real(input, init);
     if (!/\.wasm(\?|$)/.test(url) || !r.ok || !r.body) return r;
