@@ -214,7 +214,7 @@ internal object Routes {
         WebTab.HOME.route -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS -> WebTab.SERVICES
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, ANIMALS -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
@@ -222,6 +222,8 @@ internal object Routes {
 }
 
 private fun pageTab(url: String): WebTab = when {
+    // An event, an animal, a care article or the library's rules.
+    !url.startsWith(WebSources.SITE) -> WebTab.SERVICES
     listOf("/haberler/", "/duyurular/", "/ihale", "/imarplani/").any { it in url } -> WebTab.NEWS
     listOf("/faaliyet", "/yararli", "basvuru", "islemleri", "asker").any { it in url } -> WebTab.SERVICES
     else -> WebTab.MUNICIPALITY

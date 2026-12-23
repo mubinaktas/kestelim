@@ -54,3 +54,4 @@ apps/admin/AGENTS.md
 # Local Redis snapshots (never commit)
 dump.rdb
 *.rdb
+.kotlin/
