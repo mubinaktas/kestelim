@@ -53,6 +53,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import kotlinx.datetime.LocalDate
+import app.kestelim.web.source.EventDates
+import app.kestelim.web.source.EventItem
+import app.kestelim.resources.web_events_past
+import app.kestelim.resources.web_events_coming
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -392,7 +397,7 @@ private fun WebNav(
                         val prayers = viewModel(key = "prayers") { WebContentViewModel(clock) { content.prayerTimes() } }
                         val quakes = viewModel(key = "quakes") { WebContentViewModel(clock) { content.quakes() } }
                         val chosen by content.quick.keys.collectAsStateWithLifecycle()
-                        HomeContent(news, announcements, open, paying, quick = quickItems(chosen), onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh() }) {
+                        HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, quick = quickItems(chosen), onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh() }) {
                             TodayStrip(weather, duty, events, prayers, quakes, clock, open = { open(Target.Screen(it)) })
                         }
                     }
@@ -407,6 +412,7 @@ private fun WebNav(
                         val tab = e.arguments?.let { a -> a.read { getInt("tab") } } ?: 0
                         NewsAndAnnouncementsScreen(
                             news, announcements, tenders, plans,
+                            events = viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }, today = KestelTime.date(clock.now()),
                             initial = NewsTab.entries.getOrElse(tab) { NewsTab.NEWS },
                             moreNews = { page -> viewModel(key = "news$page") { WebContentViewModel(clock) { content.news(page) } } },
                         )
@@ -687,7 +693,7 @@ private val ONLINE = listOf(
 private val QUICK = listOf(
     MenuItem(Res.string.web_quick_payment, WebIcons.Payment, Target.Payment, Tone.AMBER),
     MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES), Tone.RED),
-    MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Screen(Routes.LIBRARY), Tone.NAVY, ExternalSites.LIBRARY_PHOTO),
+    MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Screen(Routes.LIBRARY), Tone.NAVY, ExternalSites.LIBRARY_OUTSIDE),
     MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST), Tone.BLUE),
     MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS), Tone.GREEN),
     MenuItem(Res.string.web_item_events, WebIcons.Event, Target.Page(ExternalSites.EVENTS), Tone.AMBER),
@@ -809,8 +815,8 @@ private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
 /** The Municipality tab, people first, documents last (K-214). */
 private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
     null to items(
-        Res.string.web_item_directorates, Res.string.web_item_mukhtars, Res.string.web_item_council_members,
-        Res.string.web_item_vice_mayors, Res.string.web_home_projects, Res.string.web_item_tourism_map,
+        Res.string.web_item_vice_mayors, Res.string.web_item_directorates, Res.string.web_item_mukhtars,
+        Res.string.web_item_council_members, Res.string.web_home_projects, Res.string.web_item_tourism_map,
     ),
     Res.string.web_group_management to items(
         Res.string.web_mayor_photos, Res.string.web_item_council_decisions,
@@ -956,17 +962,21 @@ fun WebMunicipalityScreen(go: (String) -> Unit, modifier: Modifier = Modifier, m
 fun WebHomeScreen(
     news: WebContentViewModel<List<NewsItem>>,
     announcements: WebContentViewModel<List<LinkItem>>,
+    events: WebContentViewModel<List<EventItem>>,
+    day: LocalDate,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
     today: @Composable () -> Unit = {},
-) = HomeContent(news, announcements, opener(onOpen, LocalInAppBrowser.current), paying = false, modifier = modifier, today = today)
+) = HomeContent(news, announcements, events, day, opener(onOpen, LocalInAppBrowser.current), paying = false, modifier = modifier, today = today)
 
-/** Home in the order of the site's phone view: slider, Hızlı İşlemler, news, Duyurular, Etkinlikler, Projeler, footer. */
+/** Home in the order of the site's phone view: slider, Hızlı İşlemler, news, Duyurular, Projeler, footer; Etkinlikler stands above the news (K-219). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeContent(
     news: WebContentViewModel<List<NewsItem>>,
     announcements: WebContentViewModel<List<LinkItem>>,
+    events: WebContentViewModel<List<EventItem>>,
+    day: LocalDate,
     open: (Target) -> Unit,
     paying: Boolean,
     modifier: Modifier = Modifier,
@@ -980,6 +990,10 @@ private fun HomeContent(
     RetryOnReturn(news)
     RetryOnReturn(announcements)
     val latest = newsState.content.orEmpty()
+    val eventList = events.state.collectAsStateWithLifecycle().value.content.orEmpty()
+    // What is still to come; between two programmes, the latest ones.
+    val coming = remember(eventList, day) { EventDates.coming(eventList, day).map { it.first } }
+    val shownEvents = coming.ifEmpty { eventList }.take(6)
     PullToRefreshBox(
         isRefreshing = newsState.isLoading && newsState.content != null,
         onRefresh = { news.refresh(); announcements.refresh(); onRefresh() },
@@ -1003,8 +1017,17 @@ private fun HomeContent(
             item {
                 TileGrid(quick) { q, m ->
                     val target = q.titled()
-                    QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone, photoUrl = q.photoUrl)
+                    QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone, photoUrl = if (q.title == Res.string.web_item_events) shownEvents.firstOrNull()?.imageUrl else q.photoUrl)
                 }
+            }
+            if (shownEvents.isNotEmpty()) {
+                item(key = "eventsTitle") {
+                    SectionHeader(
+                        stringResource(Res.string.web_item_events), Modifier.padding(top = Spacing.m),
+                        stringResource(if (coming.isEmpty()) Res.string.web_events_past else Res.string.web_events_coming), onSeeAll = { open(newsTab(NewsTab.EVENTS)) },
+                    )
+                }
+                item(key = "events") { EventCarousel(shownEvents) }
             }
             item {
                 SectionHeader(
@@ -1038,7 +1061,6 @@ private fun HomeContent(
             }
             padded {
                 Column(Modifier.padding(top = Spacing.m, bottom = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    PromoCard(stringResource(Res.string.web_item_events), stringResource(Res.string.web_home_events_sub), WebIcons.Event, onClick = { open(Target.Page(ExternalSites.EVENTS)) }, external = false)
                     PromoCard(
                         stringResource(Res.string.web_item_tourism_map), stringResource(Res.string.web_home_map_sub), WebIcons.Map,
                         onClick = { open(Target.Screen(Routes.TOURISM_MAP)) }, colors = listOf(Color(0xFF3B6B14), Color(0xFF0B6B5C)), external = false,

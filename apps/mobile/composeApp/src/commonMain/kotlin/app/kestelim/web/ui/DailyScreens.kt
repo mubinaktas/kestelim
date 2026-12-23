@@ -1,5 +1,8 @@
 package app.kestelim.web.ui
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -61,12 +64,10 @@ fun PharmaciesScreen(viewModel: WebContentViewModel<DutyList>, clock: Clock, mod
         padded("advice") {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 Text(stringResource(Res.string.web_duty_advice), style = MaterialTheme.typography.bodyMedium)
-                NavyButton(stringResource(Res.string.web_duty_state), onClick = { browser.open(ExternalSites.PHARMACIES_STATE) }, icon = WebIcons.OpenInNew)
-                list.fetchedAtMs?.let { Text(stringResource(Res.string.web_duty_fetched, savedAtText(Instant.fromEpochMilliseconds(it))), style = MaterialTheme.typography.bodySmall, color = Grey) }
+                // The state's own list is of use only when this one has nothing to show. Where the data comes from stands on "Uygulama Hakkında".
+                if (open.isEmpty() && later.isEmpty()) NavyButton(stringResource(Res.string.web_duty_state), onClick = { browser.open(ExternalSites.PHARMACIES_STATE) }, icon = WebIcons.OpenInNew)
             }
         }
-        // The licence of the data asks for its name with a link (CC BY 4.0).
-        padded("source") { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_duty_source), WebIcons.Link, external = true, onClick = { browser.open(ExternalSites.PHARMACIES_SOURCE) }) } }
     }
 }
 
@@ -77,6 +78,7 @@ private fun isRecent(list: DutyList, now: Long) = list.fetchedAtMs != null && no
 private fun PharmacyCard(p: DutyPharmacy, onDuty: Boolean) {
     WebCard(onClick = null, modifier = Modifier.pageSide()) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            PharmacyFront(p.name, open = onDuty, Modifier.fillMaxWidth().height(158.dp).clip(RoundedCornerShape(12.dp)))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 IconBadge(WebIcons.Pharmacy, size = 52.dp, container = if (onDuty) Color(0xFFFBE4E2) else KestelWebColors.Tint, tint = if (onDuty) Color(0xFFB3261E) else KestelWebColors.Main)
                 Column(Modifier.weight(1f)) {

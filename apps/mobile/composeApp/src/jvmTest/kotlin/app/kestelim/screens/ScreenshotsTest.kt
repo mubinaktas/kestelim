@@ -134,11 +134,11 @@ internal fun webShots(p: ShotPages): List<Shot> {
         Shot(file, title, page) { WebFrame(tab, body = body) }
     return listOf(
         Shot("00-acilis", "Açılış (splash)", "$SITE/ (renk ve marka alanı)") { WebSplash() },
-        shot("01-ana-sayfa", "Ana Sayfa", "$SITE/", WebTab.HOME) { WebHomeScreen(news, ann, onOpen = {}, modifier = it) { app.kestelim.web.ui.TodayStrip(vm(weather), vm(app.kestelim.web.source.DutyPharmacies.parse(WebFixtures.DUTY)!!), events, vm(app.kestelim.web.source.PrayerPage.parse(WebFixtures.PRAYERS, kotlinx.datetime.LocalDate(2026, 12, 21))!!), vm(app.kestelim.web.source.QuakeSource.parse(WebFixtures.QUAKES)!!), evening, {}) } },
+        shot("01-ana-sayfa", "Ana Sayfa", "$SITE/", WebTab.HOME) { WebHomeScreen(news, ann, events, kotlinx.datetime.LocalDate(2026, 12, 21), onOpen = {}, modifier = it) { app.kestelim.web.ui.TodayStrip(vm(weather), vm(app.kestelim.web.source.DutyPharmacies.parse(WebFixtures.DUTY)!!), events, vm(app.kestelim.web.source.PrayerPage.parse(WebFixtures.PRAYERS, kotlinx.datetime.LocalDate(2026, 12, 21))!!), vm(app.kestelim.web.source.QuakeSource.parse(WebFixtures.QUAKES)!!), evening, {}) } },
         shot("02-hizmetler-menu", "Hizmetler (menü)", "$SITE/ (alt menü)", WebTab.SERVICES) { WebServicesScreen({}, it) },
         shot("03-belediyemiz-menu", "Belediyemiz (menü)", "$SITE/sayfa/kurumsal-yapi", WebTab.MUNICIPALITY) { WebMunicipalityScreen({}, it, app.kestelim.web.source.MayorProfile("Örnek Başkan", "Kestel Belediye Başkanı", null, emptyList(), emptyList(), emptyList())) },
-        shot("04-haberler", "Haberler listesi", "$SITE/haberler", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it) },
-        shot("05-duyurular", "Duyurular listesi", "$SITE/duyurular", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.ANNOUNCEMENTS) },
+        shot("04-haberler", "Haberler listesi", "$SITE/haberler", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, events, kotlinx.datetime.LocalDate(2026, 12, 21)) },
+        shot("05-duyurular", "Duyurular listesi", "$SITE/duyurular", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, events, kotlinx.datetime.LocalDate(2026, 12, 21), initial = NewsTab.ANNOUNCEMENTS) },
         shot("06-mudurlukler", "Müdürlükler", "$SITE/mudurlukler", WebTab.MUNICIPALITY) { LinkList(dirs, "$SITE/mudurlukler", it, title = "Müdürlükler") },
         shot("07-muhtarliklar", "Muhtarlıklar", "$SITE/muhtarliklar", WebTab.MUNICIPALITY) { MukhtarsScreen(muh, "Muhtarlıklar", it) },
         shot("08-telefon-rehberi", "Telefon Rehberi", "$SITE/sayfa/telefon-rehberi", WebTab.SERVICES) { PhoneDirectoryScreen(tel, "Telefon Rehberi", it) },
@@ -150,13 +150,13 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("24-arama-hizli-menu", "Arama paneli", "$SITE/ (arama)", null) { WebSearchScreen(searchStart, it) { SearchQuickMenu() } },
         shot("14-haber-ayrinti", "Haber ayrıntısı", "$SITE/haberler/…", WebTab.NEWS) { SitePageScreen(newsDetail, "$SITE/haberler/ornek", "Haber", it, article = true, dateText = "20 Aralık 2026") },
         shot("15-duyuru-ayrinti", "Duyuru ayrıntısı", "$SITE/duyurular/…", WebTab.NEWS) { SitePageScreen(annDetail, "$SITE/duyurular/ornek", "Duyuru", it, article = true, dateText = "24 Kasım 2026") },
-        shot("16-imar-planlari", "İmar planları", "$SITE/imarplanlari", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.PLANS) },
+        shot("16-imar-planlari", "İmar planları", "$SITE/imarplanlari", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, events, kotlinx.datetime.LocalDate(2026, 12, 21), initial = NewsTab.PLANS) },
         shot("18-meclis-uyeleri", "Meclis Üyeleri", "$SITE/meclisuyeleri", WebTab.MUNICIPALITY) { SitePageScreen(people, SITE, "Meclis Üyeleri", it) },
         shot("19-meclis-kararlari", "Meclis Kararları", "$SITE/mecliskararlari", WebTab.MUNICIPALITY) { SitePageScreen(decisions, SITE, "Meclis Kararları", it) },
         shot("20-kestel-rehberi", "Kestel Rehberi", "$SITE/tarihi-merkezler/…", WebTab.MUNICIPALITY) { SitePageScreen(places, SITE, "Kestel Rehberi", it) },
         shot("21-gezilecek-yer", "Gezilecek yer", "$SITE/tarihi-merkez/…", WebTab.MUNICIPALITY) { SitePageScreen(place, SITE, "Kestel Kalesi", it) },
         shot("22-stratejik-planlar", "Stratejik Planlar", "$SITE/sayfa/stratejik-planlar", WebTab.MUNICIPALITY) { SitePageScreen(documents, SITE, "Stratejik Planlar", it) },
-        shot("23-ihaleler", "İhaleler", "$SITE/ihale-kategorileri", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.TENDERS) },
+        shot("23-ihaleler", "İhaleler", "$SITE/ihale-kategorileri", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, events, kotlinx.datetime.LocalDate(2026, 12, 21), initial = NewsTab.TENDERS) },
         Shot("26-tanitim", "İlk açılış tanıtımı", "$SITE/ (hizmet başlıkları)") { app.kestelim.web.ui.IntroScreen(onDone = {}) },
         shot("27-baskan", "Başkan", "$SITE/ (Başkan)", WebTab.MUNICIPALITY) { MayorScreen(mayor, it) },
         shot("28-salon-takvimi", "Salon Rezervasyon", "$SITE/rezervasyon", WebTab.SERVICES) { HallCalendarScreen(halls, LocalDate(2026, 12, 22), "Salon Rezervasyon", it) },
@@ -184,7 +184,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
         // The first two entries of the list as if published since the last visit.
         Shot("32-yeni-isareti", "Yeni işareti", "$SITE/duyurular") {
             CompositionLocalProvider(LocalNewItems provides MutableStateFlow(ann.state.value.content!!.take(2).map { it.url }.toSet())) {
-                WebFrame(WebTab.NEWS, newItems = 2) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.ANNOUNCEMENTS) }
+                WebFrame(WebTab.NEWS, newItems = 2) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, events, kotlinx.datetime.LocalDate(2026, 12, 21), initial = NewsTab.ANNOUNCEMENTS) }
             }
         },
         Shot("17-yan-menu", "Yan menü", "$SITE/ (ana menü)") { WebDrawer(previewAlerts, onOpen = {}) },

@@ -874,8 +874,7 @@
     <string name="web_duty_pending">Today’s duty list is not published yet. Please check the e-Devlet list.</string>
     <string name="web_duty_state">Open the e-Devlet list</string>
     <string name="web_duty_advice">Call the pharmacy before you go. In an emergency call 112.</string>
-    <string name="web_duty_source">Data: Eczane Adresi</string>
-    <string name="web_duty_fetched">List read: %1$s</string>
+    <string name="web_duty_source">Duty pharmacy data: Eczane Adresi (CC BY 4.0)</string>
     <string name="web_directions">Directions</string>
     <string name="web_bookings">Appointments and Bookings</string>
     <string name="web_bookings_reserve">Bookings</string>
@@ -1012,4 +1011,8 @@
     </string-array>
     <string name="web_mayor_role">Mayor of Kestel</string>
     <string name="web_mayor_open">Biography and photos</string>
+    <string name="web_mosques">Mosques of Kestel</string>
+    <string name="web_mosque_vani">Vani Mehmet Efendi Mosque</string>
+    <string name="web_mosque_baba_sultan">Baba Sultan Mosque</string>
+    <string name="web_mosque_aglasan">Ağlaşan Mosque</string>
 </resources>

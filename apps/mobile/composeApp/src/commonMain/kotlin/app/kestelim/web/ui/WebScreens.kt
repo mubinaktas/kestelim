@@ -30,6 +30,9 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import app.kestelim.resources.web_item_events
+import kotlinx.datetime.LocalDate
+import app.kestelim.web.source.EventItem
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -93,7 +96,7 @@ object WebSources {
 // ---------- Haberler, duyurular, ihaleler, imar planları ----------
 
 /** Order of the tabs on the news screen; also the argument of its route. */
-enum class NewsTab { NEWS, ANNOUNCEMENTS, TENDERS, PLANS }
+enum class NewsTab { NEWS, EVENTS, ANNOUNCEMENTS, TENDERS, PLANS }
 
 @Composable
 fun NewsAndAnnouncementsScreen(
@@ -102,12 +105,15 @@ fun NewsAndAnnouncementsScreen(
     tenders: WebContentViewModel<SitePage>,
     plans: WebContentViewModel<List<LinkItem>>,
     modifier: Modifier = Modifier,
+    events: WebContentViewModel<List<EventItem>>,
+    today: LocalDate,
     initial: NewsTab = NewsTab.NEWS,
     moreNews: (@Composable (page: Int) -> WebContentViewModel<List<NewsItem>>)? = null,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(initial.ordinal) }
     val titles = listOf(
         stringResource(Res.string.web_tab_news),
+        stringResource(Res.string.web_item_events),
         stringResource(Res.string.web_tab_announcements),
         stringResource(Res.string.web_tab_tenders),
         stringResource(Res.string.web_tab_plans),
@@ -116,6 +122,7 @@ fun NewsAndAnnouncementsScreen(
         WebTabs(titles, tab, onSelect = { tab = it })
         when (NewsTab.entries[tab]) {
             NewsTab.NEWS -> NewsList(news, more = moreNews)
+            NewsTab.EVENTS -> EventsScreen(events, today, tab = true)
             NewsTab.ANNOUNCEMENTS -> LinkList(announcements, "${WebSources.SITE}/duyurular", style = LinkStyle.ANNOUNCEMENT)
             NewsTab.TENDERS -> WebContent(tenders, WebSources.TENDERS) { sitePageBody(it) }
             NewsTab.PLANS -> LinkList(plans, "${WebSources.SITE}/imarplanlari", style = LinkStyle.PLAN, nextUrl = "${WebSources.SITE}/imarplanlari?page=2")

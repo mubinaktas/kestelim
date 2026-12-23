@@ -1,5 +1,6 @@
 package app.kestelim.web.ui
 
+import app.kestelim.resources.web_duty_source
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -69,6 +70,8 @@ fun AboutScreen(version: String?, onForget: () -> Unit, modifier: Modifier = Mod
                 NavyButton(stringResource(Res.string.web_about_open_site), onClick = { browser.open(WebSources.SITE) }, icon = WebIcons.OpenInNew)
             }
         }
+        // The licence of the pharmacy data asks for its name with a link (CC BY 4.0).
+        padded { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_duty_source), WebIcons.Pharmacy, external = true, onClick = { browser.open(ExternalSites.PHARMACIES_SOURCE) }) } }
         padded {
             AboutCard(WebIcons.Shield, stringResource(Res.string.web_about_privacy), stringResource(Res.string.web_about_privacy_body)) {
                 if (done) {

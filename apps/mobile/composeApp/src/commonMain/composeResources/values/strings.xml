@@ -931,8 +931,7 @@
     <string name="web_duty_pending">Bugünün nöbet listesi henüz yayımlanmadı. e-Devlet listesinden kontrol edin.</string>
     <string name="web_duty_state">e-Devlet listesini aç</string>
     <string name="web_duty_advice">Gitmeden önce eczaneyi arayın. Acil durumda 112’yi arayın.</string>
-    <string name="web_duty_source">Veri: Eczane Adresi</string>
-    <string name="web_duty_fetched">Liste alındı: %1$s</string>
+    <string name="web_duty_source">Nöbetçi eczane verisi: Eczane Adresi (CC BY 4.0)</string>
     <string name="web_directions">Yol tarifi</string>
     <string name="web_bookings">Randevu ve Rezervasyon</string>
     <string name="web_bookings_reserve">Rezervasyon</string>
@@ -1069,4 +1068,8 @@
     </string-array>
     <string name="web_mayor_role">Kestel Belediye Başkanı</string>
     <string name="web_mayor_open">Özgeçmişi ve fotoğrafları</string>
+    <string name="web_mosques">Kestel’in Camileri</string>
+    <string name="web_mosque_vani">Vani Mehmet Efendi Camisi</string>
+    <string name="web_mosque_baba_sultan">Baba Sultan Camisi</string>
+    <string name="web_mosque_aglasan">Ağlaşan Camisi</string>
 </resources>

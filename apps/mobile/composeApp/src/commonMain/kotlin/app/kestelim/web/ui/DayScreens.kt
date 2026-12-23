@@ -1,5 +1,14 @@
 package app.kestelim.web.ui
 
+import app.kestelim.resources.web_mosque_aglasan
+import app.kestelim.resources.web_mosque_baba_sultan
+import app.kestelim.resources.web_mosque_vani
+import app.kestelim.resources.web_mosques
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,55 +73,78 @@ internal fun magnitude(m: Double): String = (m * 10).roundToInt().let { "${it / 
 fun PrayerScreen(viewModel: WebContentViewModel<PrayerTimes>, clock: Clock, modifier: Modifier = Modifier) {
     val now by rememberNow(clock)
     val uri = LocalUriHandler.current
-    WebContent(viewModel, PrayerPage.URL, modifier, title = stringResource(Res.string.web_prayers)) { table ->
-        val date = KestelTime.date(Instant.fromEpochMilliseconds(now))
-        val today = table.on(date)
-        val next = table.next(now)
-        if (today != null) {
-            if (next != null) padded("next") {
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(Color(0xFF0B6B5C), Color(0xFF1A3F6A)))).padding(Spacing.xl).semantics(mergeDescendants = true) {},
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(dayName(date), style = MaterialTheme.typography.titleSmall, color = Color.White)
-                    Text(today.hijri, style = MaterialTheme.typography.bodyMedium, color = Color.White)
-                    Text("${prayerName(next.first)} ${KestelTime.hhmm(Instant.fromEpochMilliseconds(next.second))}", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = Spacing.m))
-                    Text(stringResource(Res.string.web_prayer_left, span(next.second - now)), style = MaterialTheme.typography.titleMedium, color = Color.White)
+    CompositionLocalProvider(LocalSiteBanner provides Banner(ExternalSites.VANI_MOSQUE_PHOTO, tall = true)) {
+        WebContent(viewModel, PrayerPage.URL, modifier, title = stringResource(Res.string.web_prayers)) { table ->
+            val date = KestelTime.date(Instant.fromEpochMilliseconds(now))
+            val today = table.on(date)
+            val next = table.next(now)
+            if (today != null) {
+                if (next != null) padded("next") {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(Color(0xFF0B6B5C), Color(0xFF1A3F6A)))).padding(Spacing.xl).semantics(mergeDescendants = true) {},
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(dayName(date), style = MaterialTheme.typography.titleSmall, color = Color.White)
+                        Text(today.hijri, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+                        Text("${prayerName(next.first)} ${KestelTime.hhmm(Instant.fromEpochMilliseconds(next.second))}", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = Spacing.m))
+                        Text(stringResource(Res.string.web_prayer_left, span(next.second - now)), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    }
                 }
-            }
-            padded("today") {
-                WebCard(onClick = null, padding = PaddingValues(Spacing.s)) {
-                    // After Yatsı the next time is tomorrow's: none of today's is marked.
-                    val marked = next?.takeIf { KestelTime.date(Instant.fromEpochMilliseconds(it.second)) == date }?.first
-                    today.times.forEachIndexed { i, t ->
-                        val on = i == marked
-                        Row(
-                            Modifier.fillMaxWidth().background(if (on) Color(0xFFDDF1EC) else Color.Transparent, RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = Spacing.m).semantics(mergeDescendants = true) {},
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(prayerName(i), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
-                            Text(t, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy)
+                padded("today") {
+                    WebCard(onClick = null, padding = PaddingValues(Spacing.s)) {
+                        // After Yatsı the next time is tomorrow's: none of today's is marked.
+                        val marked = next?.takeIf { KestelTime.date(Instant.fromEpochMilliseconds(it.second)) == date }?.first
+                        today.times.forEachIndexed { i, t ->
+                            val on = i == marked
+                            Row(
+                                Modifier.fillMaxWidth().background(if (on) Color(0xFFDDF1EC) else Color.Transparent, RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = Spacing.m).semantics(mergeDescendants = true) {},
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(prayerName(i), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+                                Text(t, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy)
+                            }
                         }
                     }
                 }
             }
-        }
-        val later = table.days.filter { it.date > date }.take(30)
-        if (later.isNotEmpty()) padded("laterTitle") { SectionTitle(stringResource(Res.string.web_weather_days)) }
-        rows(later, key = { it.date.toString() }) { d ->
-            WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(horizontal = 14.dp, vertical = Spacing.m)) {
-                Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    Text(dayName(d.date), style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
-                    TileGrid(d.times.indices.toList()) { i, m ->
-                        Column(m) {
-                            Text(prayerName(i), style = MaterialTheme.typography.bodySmall, color = Grey)
-                            Text(d.times[i], style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+            padded("mosques") { SectionTitle(stringResource(Res.string.web_mosques)) }
+            item(key = "mosquePhotos") { Mosques() }
+            val later = table.days.filter { it.date > date }.take(30)
+            if (later.isNotEmpty()) padded("laterTitle") { SectionTitle(stringResource(Res.string.web_weather_days)) }
+            rows(later, key = { it.date.toString() }) { d ->
+                WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(horizontal = 14.dp, vertical = Spacing.m)) {
+                    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        Text(dayName(d.date), style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+                        TileGrid(d.times.indices.toList()) { i, m ->
+                            Column(m) {
+                                Text(prayerName(i), style = MaterialTheme.typography.bodySmall, color = Grey)
+                                Text(d.times[i], style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+                            }
                         }
                     }
                 }
             }
+            padded("source") { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_prayer_source), WebIcons.Link, external = true, onClick = { runCatching { uri.openUri(PrayerPage.URL) } }) } }
         }
-        padded("source") { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_prayer_source), WebIcons.Link, external = true, onClick = { runCatching { uri.openUri(PrayerPage.URL) } }) } }
+    }
+}
+
+/** Photos of Kestel's mosques; each opens the municipality's page about it (K-219). */
+@Composable
+private fun Mosques() {
+    val actions = LocalWebActions.current
+    val all = listOf(
+        Triple(stringResource(Res.string.web_mosque_vani), ExternalSites.VANI_MOSQUE_PHOTO, ExternalSites.VANI_MOSQUE),
+        Triple(stringResource(Res.string.web_mosque_baba_sultan), ExternalSites.BABA_SULTAN_MOSQUE_PHOTO, ExternalSites.BABA_SULTAN_MOSQUE),
+        Triple(stringResource(Res.string.web_mosque_aglasan), ExternalSites.AGLASAN_MOSQUE_PHOTO, ExternalSites.AGLASAN_MOSQUE),
+    )
+    LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        items(all) { (name, photo, url) ->
+            WebCard(onClick = { actions.open(url, name, null) }, modifier = Modifier.width(232.dp), padding = PaddingValues(Spacing.s)) {
+                NewsPhoto(photo, Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(11.dp)))
+                Text(name, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy, modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.s))
+            }
+        }
     }
 }
 

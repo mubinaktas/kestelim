@@ -27,7 +27,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
-import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipe
 import app.kestelim.a11y.A11yHost
 import app.kestelim.core.deeplink.DeepLinks
 import app.kestelim.core.deeplink.PendingDeepLink
@@ -104,7 +104,7 @@ class WebNavigationTest {
     @Test
     fun aSwipeOpensTheMenuOnTheMainPagesOnly() {
         fun ComposeUiTest.menuIsOpen(): Boolean {
-            onRoot().performTouchInput { swipeRight(startX = 2f, endX = width * 0.9f) }
+            onRoot().performTouchInput { swipe(androidx.compose.ui.geometry.Offset(2f, height * 0.8f), androidx.compose.ui.geometry.Offset(width * 0.9f, height * 0.8f)) }
             waitForIdle()
             return onAllNodesWithText("Kaydettiklerim").onFirst().fetchSemanticsNode().positionInRoot.x >= 0f
         }
@@ -158,7 +158,7 @@ class WebNavigationTest {
 
     @Test
     fun theBoxesOfTheHomePageAreTheUsers() = app {
-        fun home() = onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(hasText("Hızlı İşlemler"))).onFirst()
+        fun home() = onAllNodes(hasScrollToNodeAction()).onFirst()
         home().performScrollToNode(hasText("Düzenle"))
         onNodeWithText("Düzenle").tap()
         waitForIdle()
@@ -184,13 +184,13 @@ class WebNavigationTest {
         onNodeWithText("Örnek haber: Park yenileme çalışması tamamlandı").assertExists()
         onNodeWithContentDescription("Geri").tap()
         waitForIdle()
-        onNodeWithText("Hızlı İşlemler").assertExists()
+        onNodeWithText("Haber veya daha fazlasını ara", substring = true).assertExists()
     }
 
     @Test
     fun theTendersTileOpensTheTendersTabAndTheHomeTabLeadsBack() = app {
         // On the small test window the tile is below the fold.
-        onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(hasText("Hızlı İşlemler"))).onFirst().performScrollToNode(hasText("İhaleler"))
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("İhaleler"))
         onNodeWithText("İhaleler").tap()
         waitForIdle()
         onNode(tab and hasText("İhaleler")).assertIsSelected()
@@ -224,7 +224,7 @@ class WebNavigationTest {
 
     @Test
     fun theBookingsBoxLeadsToTheHallCalendarAndADayFiltersItsEntries() = app {
-        onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(hasText("Hızlı İşlemler"))).onFirst().performScrollToNode(hasText("Randevu ve Rezervasyon"))
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Randevu ve Rezervasyon"))
         onNodeWithText("Randevu ve Rezervasyon").tap()
         waitForIdle()
         onNodeWithText("Salon Rezervasyon").tap()
@@ -337,7 +337,7 @@ class WebNavigationTest {
         onNodeWithText("Hızlı İşlemler").assertDoesNotExist()
         onNode(tab and hasText("Ana Sayfa")).tap()
         waitForIdle()
-        onNodeWithText("Hızlı İşlemler").assertExists()
+        onNodeWithText("Haber veya daha fazlasını ara", substring = true).assertExists()
     }
 
     @Test

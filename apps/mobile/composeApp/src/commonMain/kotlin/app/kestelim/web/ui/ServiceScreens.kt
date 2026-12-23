@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -205,26 +206,38 @@ private fun Copies(book: BookItem, load: suspend (BookItem) -> ApiResult<List<Bo
 
 // ---------- Etkinlikler ----------
 
+/** [tab]: shown as a tab of the news, where there is no way back. */
 @Composable
-fun EventsScreen(viewModel: WebContentViewModel<List<EventItem>>, today: LocalDate, modifier: Modifier = Modifier) {
+fun EventsScreen(viewModel: WebContentViewModel<List<EventItem>>, today: LocalDate, modifier: Modifier = Modifier, tab: Boolean = false) {
     val actions = LocalWebActions.current
-    WebContent(viewModel, ExternalSites.EVENTS, modifier, title = stringResource(Res.string.web_item_events)) { events ->
-        // What is still to come first, the nearest on top (K-216).
-        val coming = EventDates.coming(events, today).map { it.first }
-        val past = events - coming.toSet()
-        padded("comingTitle") { SectionTitle(stringResource(Res.string.web_events_coming)) }
-        if (coming.isEmpty()) padded("none") { Text(stringResource(Res.string.web_events_none), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A5560)) }
-        rows(coming, key = { it.url }) { e -> EventCard(e, onClick = { actions.open(e.url, e.title, e.date) }, modifier = Modifier.pageSide()) }
-        if (past.isNotEmpty()) padded("pastTitle") { SectionTitle(stringResource(Res.string.web_events_past)) }
-        rows(past, key = { it.url }) { e -> EventCard(e, onClick = { actions.open(e.url, e.title, e.date) }, modifier = Modifier.pageSide()) }
+    CompositionLocalProvider(LocalSiteBanner provides Banner(ExternalSites.EVENTS_PHOTO, tall = true)) {
+        WebContent(viewModel, ExternalSites.EVENTS, modifier, title = stringResource(Res.string.web_item_events), showBack = !tab) { events ->
+            // What is still to come first, the nearest on top (K-216).
+            val coming = EventDates.coming(events, today).map { it.first }
+            val past = events - coming.toSet()
+            padded("comingTitle") { SectionTitle(stringResource(Res.string.web_events_coming)) }
+            if (coming.isEmpty()) padded("none") { Text(stringResource(Res.string.web_events_none), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A5560)) }
+            rows(coming, key = { it.url }) { e -> EventCard(e, onClick = { actions.open(e.url, e.title, e.date) }, modifier = Modifier.pageSide()) }
+            if (past.isNotEmpty()) padded("pastTitle") { SectionTitle(stringResource(Res.string.web_events_past)) }
+            rows(past, key = { it.url }) { e -> EventCard(e, onClick = { actions.open(e.url, e.title, e.date) }, modifier = Modifier.pageSide()) }
+        }
     }
 }
 
 private val EventItem.date: String get() = "$day $month".trim()
 
+/** The nearest events side by side, for the home page. */
+@Composable
+internal fun EventCarousel(events: List<EventItem>) {
+    val actions = LocalWebActions.current
+    LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        items(events, key = { it.url }) { e -> EventCard(e, onClick = { actions.open(e.url, e.title, e.date) }, modifier = Modifier.width(276.dp), short = true) }
+    }
+}
+
 /** The event's poster with a calendar leaf on it, as in the list of the events site. */
 @Composable
-private fun EventCard(event: EventItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun EventCard(event: EventItem, onClick: () -> Unit, modifier: Modifier = Modifier, short: Boolean = false) {
     WebCard(onClick = onClick, modifier = modifier, padding = PaddingValues(10.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(12.dp))) {
             NewsPhoto(event.imageUrl, Modifier.matchParentSize())
@@ -239,9 +252,9 @@ private fun EventCard(event: EventItem, onClick: () -> Unit, modifier: Modifier 
             }
         }
         Column(Modifier.padding(start = 6.dp, end = 6.dp, top = Spacing.m, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(event.title, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(event.title, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, minLines = if (short) 2 else 1, maxLines = if (short) 2 else 3, overflow = TextOverflow.Ellipsis)
             // Many summaries only repeat the title.
-            if (event.summary.isNotBlank() && event.summary != event.title) Text(event.summary, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A5560), maxLines = 3, overflow = TextOverflow.Ellipsis)
+            if (!short && event.summary.isNotBlank() && event.summary != event.title) Text(event.summary, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A5560), maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
     }
 }

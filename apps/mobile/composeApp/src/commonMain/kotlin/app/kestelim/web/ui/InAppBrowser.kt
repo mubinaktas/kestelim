@@ -77,6 +77,20 @@ object ExternalSites {
     const val PLACES = "$SITE/tarihi-merkezler/gezilecek-yerler/2"
     /** The entrance of Kestel's library, from the municipality's own project page. */
     const val LIBRARY_PHOTO = "https://kesteledeger.com/storage//images/projects/kestel-kitap-kafe-6ac79204a6dd8.jpg"
+    /**
+     * The library from the street: the municipality's drawing of the restored mill, as Kestel's news site shows it.
+     * TODO(İZİN): replace with a photo of the finished building once there is one we may use.
+     */
+    const val LIBRARY_OUTSIDE = "https://kestelonline.com/wp-content/uploads/2021/07/212250152_771831680161792_3872514065509379910_n.jpg"
+    /** Kestel's folk music choir on the stage of its culture centre: the picture behind the events. */
+    const val EVENTS_PHOTO = "https://kestel.bel.tr/upload/haberler/kestel-belediyesi-turk-halk-muzigi-korosunda-yeni-donem-basliyor.webp"
+    /** Mosques of Kestel, from the municipality's own pages. */
+    const val VANI_MOSQUE = "$SITE/tarihi-merkez/vani-mehmet-efendi-camisi/2"
+    const val VANI_MOSQUE_PHOTO = "$SITE/upload/tarihimerkezler/IlHUz0IoR7i1Bdx.webp"
+    const val BABA_SULTAN_MOSQUE = "$SITE/tarihi-merkez/baba-sultan-camisi-ve-turbesi/4"
+    const val BABA_SULTAN_MOSQUE_PHOTO = "$SITE/upload/tarihimerkezler/om5nWdLSX9ZocFJ.webp"
+    const val AGLASAN_MOSQUE = "https://kesteledeger.com/tr/proje/aglasan-camii-yenileme"
+    const val AGLASAN_MOSQUE_PHOTO = "https://kesteledeger.com/storage//images/projects/aglasan-camii-yenileme-6ac7922a4be91.jpg"
     const val MAYOR_MESSAGE = "https://ulakbel.kestel.bel.tr/WebBasvuru/baskana-mesaj"
     const val REPORTS = "$SITE/faaliyet-raporlari"
     const val HALL = "https://ulakbel.kestel.bel.tr/WebBasvuru/salontahsis#/"

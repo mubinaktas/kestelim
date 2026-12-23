@@ -133,3 +133,11 @@ internal object WebParsers {
         else -> "$BASE/$href"
     }
 }
+
+/** The site's lists carry small copies (370 x 200) of its photos; their address names the full one (K-219). */
+internal object SitePhotos {
+    fun original(url: String): String? {
+        val path = url.substringAfter("?", "").split('&').firstOrNull { it.startsWith("p=") }?.removePrefix("p=")?.replace("%2F", "/", ignoreCase = true) ?: return null
+        return if ("/storage/thumbnails/" in url && path.startsWith("/upload/") && ".." !in path) url.substringBefore("/storage/thumbnails/") + path else null
+    }
+}

@@ -56,6 +56,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import app.kestelim.web.source.SitePhotos
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -550,39 +552,39 @@ fun <T> TileGrid(items: List<T>, modifier: Modifier = Modifier, wide: Int = 3, i
 
 /**
  * The slider at the top of the home page, showing the latest news photos. It moves only when swiped: content that
- * changes by itself is hard to follow for many people (WCAG 2.2.2).
+ * changes by itself is hard to follow for many people (WCAG 2.2.2). The photo keeps its own shape and stands clear of
+ * the words, so that it is neither blown up nor darkened (K-219).
  */
 @Composable
 fun HeroPager(items: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modifier = Modifier) {
     val news = remember(items) { items.distinctBy { it.url } }
     val pager = rememberPagerState { news.size }
-    Box(modifier.fillMaxWidth()) {
-        HorizontalPager(pager, key = { news[it].url }) { page ->
+    BoxWithConstraints(modifier.fillMaxWidth().background(Main)) {
+        // On a phone held sideways or a tablet the rest of the page still shows under it.
+        val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+        val photo = (maxWidth / 1.5f).coerceAtMost(if (window > 1.dp) maxOf(window * 0.45f, 160.dp) else 420.dp)
+        val lines = if (LocalDensity.current.fontScale > 1.3f) 4 else 2
+        HorizontalPager(pager, key = { news[it].url }, verticalAlignment = Alignment.Top) { page ->
             val item = news[page]
             val position = stringResource(Res.string.web_news_page, (page + 1).toString(), news.size.toString())
-            Box(
+            Column(
                 Modifier
                     .fillMaxWidth()
                     .clickable(role = Role.Button) { onOpen(item) }
                     .semantics(mergeDescendants = true) { stateDescription = position },
             ) {
-                NewsPhoto(item.imageUrl, Modifier.matchParentSize())
-                Box(
-                    Modifier.matchParentSize().background(
-                        Brush.verticalGradient(0f to Color.Transparent, 0.35f to Navy.copy(alpha = 0.25f), 1f to Navy.copy(alpha = 0.95f)),
-                    ),
-                )
-                Column(Modifier.pageSide().fillMaxWidth().heightIn(min = 306.dp).padding(top = 110.dp, bottom = 66.dp), verticalArrangement = Arrangement.Bottom) {
-                    if (isNewItem(item.url)) NewBadge(Modifier.padding(bottom = Spacing.s))
-                    if (item.dateText.isNotBlank()) {
-                        Text(item.dateText, style = MaterialTheme.typography.labelMedium, color = Color.White)
-                        Spacer(Modifier.height(Spacing.xs))
-                    }
-                    Text(item.title, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Box(Modifier.fillMaxWidth().height(photo)) {
+                    NewsPhoto(item.imageUrl, Modifier.matchParentSize(), sharp = true)
+                    if (isNewItem(item.url)) NewBadge(Modifier.align(Alignment.TopStart).padding(Spacing.m))
+                }
+                Column(Modifier.pageSide().fillMaxWidth().padding(top = Spacing.m, bottom = 62.dp)) {
+                    Text(item.dateText, style = MaterialTheme.typography.labelMedium, color = Color(0xFFFFDDA6), minLines = 1)
+                    // Always the same number of lines, so that the page does not jump at a swipe.
+                    Text(item.title, style = MaterialTheme.typography.titleMedium, color = Color.White, minLines = lines, maxLines = lines, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = Spacing.xs))
                 }
             }
         }
-        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 42.dp).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(news.size) { i ->
                 val on = i == pager.currentPage
                 Box(Modifier.height(7.dp).width(if (on) 24.dp else 7.dp).background(Color.White.copy(alpha = if (on) 1f else 0.55f), CircleShape))
@@ -593,12 +595,14 @@ fun HeroPager(items: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modif
 
 /** A news photo over the drawn scene, so a slow or failed picture never leaves an empty box. */
 @Composable
-fun NewsPhoto(url: String?, modifier: Modifier = Modifier, alignment: Alignment = Alignment.Center) {
-    var failed by remember(url) { mutableStateOf(false) }
+fun NewsPhoto(url: String?, modifier: Modifier = Modifier, alignment: Alignment = Alignment.Center, sharp: Boolean = false) {
+    // [sharp]: the full photo behind the site's small copy, and the copy itself when that cannot be read.
+    val sources = remember(url, sharp) { listOfNotNull(url?.takeIf { sharp }?.let(SitePhotos::original), url) }
+    var tried by remember(sources) { mutableIntStateOf(0) }
     Box(modifier) {
         KestelScene(Modifier.matchParentSize())
-        if (url != null && !failed) {
-            RemoteImage(url = url, description = null, contentScale = ContentScale.Crop, alignment = alignment, onError = { failed = true }, modifier = Modifier.matchParentSize())
+        sources.getOrNull(tried)?.let { source ->
+            RemoteImage(url = source, description = null, contentScale = ContentScale.Crop, alignment = alignment, onError = { tried++ }, modifier = Modifier.matchParentSize())
         }
     }
 }
@@ -626,7 +630,7 @@ fun NewsCard(title: String, summary: String?, dateText: String, imageUrl: String
 @Composable
 private fun NewsCardPhoto(imageUrl: String?, dateText: String, isNew: Boolean, modifier: Modifier) {
     Box(modifier.aspectRatio(1.8f).clip(RoundedCornerShape(12.dp))) {
-        NewsPhoto(imageUrl, Modifier.matchParentSize())
+        NewsPhoto(imageUrl, Modifier.matchParentSize(), sharp = true)
         if (isNew) NewBadge(Modifier.align(Alignment.BottomStart).padding(10.dp))
         if (dateText.isNotBlank()) {
             Text(

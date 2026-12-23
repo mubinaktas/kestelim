@@ -75,4 +75,12 @@ class ServicePagesTest {
         assertEquals("Şiir Gecesi", summary("Şiir Gecesi"))
         assertEquals("Başka bir metin", summary("Başka bir metin"))
     }
+
+    @Test
+    fun aSmallCopyNamesItsFullPhoto() {
+        val small = "https://kestel.bel.tr/storage/thumbnails/default/a/b/c.webp?crop=370x200&p=%2Fupload%2Fhaberler%2Fornek-haber.webp&s=p"
+        assertEquals("https://kestel.bel.tr/upload/haberler/ornek-haber.webp", SitePhotos.original(small))
+        assertEquals(null, SitePhotos.original("https://kestel.bel.tr/upload/haberler/ornek-haber.webp"))
+        assertEquals(null, SitePhotos.original("https://kestel.bel.tr/storage/thumbnails/a.webp?p=%2Fupload%2F..%2Fx"))
+    }
 }

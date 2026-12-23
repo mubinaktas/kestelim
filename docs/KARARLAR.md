@@ -2268,3 +2268,13 @@ Kullanıcı isteği (23.12.2026): diğer belediye uygulamalarını inceleyip ara
 Kullanıcı isteği (23.12.2026): simgeler özgün olsun, başkanın düğmesinde fotoğrafı bulunsun.
 - Menü, kutu ve satırlardaki hazır tek renk simgelerin yerini `Art.kt` içindeki renkli çizimler aldı: tek palet, 48x48, tamamı bu uygulama için çizildi. Geri, arama ve sekme gibi küçük denetimlerde sade simge kalır.
 - Belediyemiz'in başında başkanın fotoğrafı, adı, özgeçmişi ve mesaj düğmesi olan kart durur. Fotoğraf sitelerinden açılışta okunur; okunamazsa çizim görünür.
+
+### K-219 — Net haber fotoğrafı, ana sayfada etkinlikler, kütüphanenin dış görünüşü ✅
+Kullanıcı isteği (23.12.2026).
+- Site listeleri fotoğrafların 370x200 kopyasını verir. Ana sayfa slaytı ve haber kartları artık asıl fotoğrafı okur, okunamazsa küçük kopyaya döner. Slaytta fotoğraf kendi oranında durur, yazı altındadır.
+- Etkinlikler ana sayfada Hızlı İşlemler'in hemen altında, Haberler'de ikinci sekmededir. Etkinlikler kutusu en yakın etkinliğin görselini gösterir. Yaklaşan yoksa son etkinlikler görünür.
+- Kütüphane kutusunda binanın dış görünüşü vardır: belediyenin proje görseli, yerel haber sitesinden adresle okunur, depoya konmaz. `TODO(İZİN)`: bitmiş binanın kullanılabilir bir fotoğrafı bulununca değişecek.
+- Etkinlikler sayfasının ve sekmesinin başında genel bir etkinlik fotoğrafı (Kestel korosu), Namaz Vakitleri'nde Vani Mehmet Efendi Camisi ve altta Kestel'in üç camisinin fotoğrafı durur; hepsi belediyenin sayfalarından adresle okunur.
+- Eczane fotoğrafı veren, kullanılabilir bir kaynak yok: nöbetçi eczanenin kartında tabelasında kendi adı yazan bir vitrin çizimi vardır.
+- Belediyemiz'de başkanın altındaki sıra: Başkan Yardımcıları, Müdürlükler, Muhtarlıklar, Meclis Üyeleri.
+- Nöbetçi eczane ekranından e-Devlet düğmesi, liste saati ve veri kaynağı satırı kalktı. e-Devlet düğmesi yalnız gösterilecek eczane yoksa çıkar; kaynağın adı (CC BY 4.0) Uygulama Hakkında sayfasındadır.
