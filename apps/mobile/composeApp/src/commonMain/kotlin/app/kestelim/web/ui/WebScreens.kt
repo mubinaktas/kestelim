@@ -219,17 +219,11 @@ fun LinkList(
     val actions = LocalWebActions.current
     WebContent(viewModel, sourceUrl, modifier, title = title) { items ->
         if (items.isEmpty()) item { EmptyState(stringResource(Res.string.web_empty)) }
-        rows(items, key = { it.url }) { l ->
+        else if (style == LinkStyle.ROW) padded("list") {
+            RowGroup(items) { l -> MenuRow(l.title, directorateIcon(l.title), external = false, onClick = { actions.open(l.url, l.title, null) }) }
+        } else rows(items, key = { it.url }) { l ->
             val side = Modifier.pageSide()
-            if (style == LinkStyle.ROW) {
-                WebCard(onClick = { actions.open(l.url, l.title, null) }, modifier = side, padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                        IconBadge(directorateIcon(l.title))
-                        Text(l.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        Icon(WebIcons.Chevron, null, tint = Color(0xFF8796A6))
-                    }
-                }
-            } else {
+            run {
                 val cover = if (style == LinkStyle.ANNOUNCEMENT) rememberCover(l.url) else ""
                 val open = { actions.open(l.url, l.title, l.dateText) }
                 if (cover != "") {

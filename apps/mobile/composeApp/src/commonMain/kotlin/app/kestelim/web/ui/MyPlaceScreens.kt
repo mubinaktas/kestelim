@@ -18,13 +18,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -81,7 +79,7 @@ internal fun MyPlaceScreen(mine: MyPlace, modifier: Modifier = Modifier, onDone:
     val now by mine.place.collectAsStateWithLifecycle()
     val shown = MyPlace.CHOICES.sortedBy { SearchText.fold(it.name) }.filter { query.isBlank() || SearchText.matches("${it.name} ${MapGuide.of(it)?.formerly.orEmpty()}", query) }
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        item { CompositionLocalProvider(LocalSiteBanner provides Banner(ExternalSites.SQUARE_PHOTO, BiasAlignment(0f, 0.7f))) { PageHeader(stringResource(Res.string.web_my_place_choose)) } }
+        item { PageHeader(stringResource(Res.string.web_my_place_choose)) }
         padded("about") { Text(stringResource(Res.string.web_my_place_about), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A5560)) }
         padded("field") { SearchField(query, { query = it }, stringResource(Res.string.web_my_place_search)) }
         if (shown.isEmpty()) item(key = "none") { EmptyState(stringResource(Res.string.web_search_none)) }

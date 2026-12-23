@@ -1,5 +1,14 @@
 package app.kestelim.web.ui
 
+import app.kestelim.web.source.RecentSearches
+import app.kestelim.resources.web_search_recent_clear
+import app.kestelim.resources.web_search_recent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -101,9 +110,17 @@ internal class MenuEntry(val title: String, val icon: ImageVector, val external:
 
 /** [menu] entries whose name matches stand above the site's own results. Under the empty box stands [quickMenu], as in the site's own search panel. */
 @Composable
-internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier: Modifier = Modifier, menu: List<MenuEntry> = emptyList(), quickMenu: @Composable () -> Unit = {}) {
+internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier: Modifier = Modifier, menu: List<MenuEntry> = emptyList(), recent: RecentSearches? = null, quickMenu: @Composable () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val actions = LocalWebActions.current
+    val words = recent?.words?.collectAsStateWithLifecycle()?.value.orEmpty()
+    // Ready to type when the search opens; not again when the user comes back from a result.
+    val focus = remember { FocusRequester() }
+    var opened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (recent != null && !opened && state.query.isEmpty()) runCatching { focus.requestFocus() }
+        opened = true
+    }
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item {
             Row(Modifier.pageSide().padding(top = Spacing.l), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -111,11 +128,11 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
                 Text(stringResource(Res.string.web_search), style = MaterialTheme.typography.headlineSmall, color = KestelWebColors.Main, modifier = Modifier.weight(1f).semantics { heading() })
             }
         }
-        padded("field") { SearchField(state.query, viewModel::type, stringResource(Res.string.web_search_hint)) }
+        padded("field") { SearchField(state.query, viewModel::type, stringResource(Res.string.web_search_hint), focus = focus) }
         val entries = if (state.query.trim().length < WebSearchViewModel.MIN_LENGTH) emptyList() else menu.filter { SearchText.matches(it.title, state.query) }.take(5)
         if (entries.isNotEmpty()) {
             padded("menuTitle") { SectionTitle(stringResource(Res.string.web_search_menu)) }
-            padded("menu") { RowGroup(entries) { MenuRow(it.title, it.icon, it.external, it.onClick) } }
+            padded("menu") { RowGroup(entries) { MenuRow(it.title, it.icon, it.external, onClick = { recent?.add(state.query); it.onClick() }) } }
             padded("siteTitle") { SectionTitle(stringResource(Res.string.web_search_site)) }
         }
         val hits = state.hits
@@ -124,6 +141,10 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
             state.loading -> items(3) { SkeletonCard(Modifier.pageSide()) }
             error != null -> item { ErrorState(message = apiErrorMessage(error), onRetry = viewModel::retry) }
             hits == null -> {
+                if (recent != null && words.isNotEmpty()) {
+                    item(key = "recentTitle") { SectionHeader(stringResource(Res.string.web_search_recent), action = stringResource(Res.string.web_search_recent_clear), onSeeAll = recent::clear) }
+                    padded("recent") { RowGroup(words) { w -> MenuRow(w, WebIcons.Search, external = false, onClick = { viewModel.type(w) }) } }
+                }
                 padded { SectionTitle(stringResource(Res.string.web_search_quick_menu)) }
                 padded { quickMenu() }
             }
@@ -131,7 +152,7 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
                 Text(stringResource(Res.string.web_search_none), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
             else -> rows(hits, key = { it.url }) { hit ->
-                HitCard(hit, onClick = { actions.open(hit.url, hit.title, null) }, modifier = Modifier.pageSide())
+                HitCard(hit, onClick = { recent?.add(state.query); actions.open(hit.url, hit.title, null) }, modifier = Modifier.pageSide())
             }
         }
     }

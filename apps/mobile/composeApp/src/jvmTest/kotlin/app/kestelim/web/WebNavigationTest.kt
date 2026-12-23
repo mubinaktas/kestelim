@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -429,5 +430,24 @@ class WebNavigationTest {
         onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Mahallem"))
         onNodeWithText("Şükraniye").assertExists()
         onNodeWithText("Mahalleni seç").assertDoesNotExist()
+    }
+
+    /** A search that led to a page is offered the next time, until it is cleared (K-227). */
+    @Test
+    fun aSearchIsOfferedAgain() = app {
+        onNodeWithContentDescription("Ara").tap()
+        onNode(hasSetTextAction()).performTextInput("dimboz")
+        onNodeWithText("Erdoğan (Dimboz)").tap()
+        waitForIdle()
+        onNodeWithContentDescription("Ara").tap()
+        waitForIdle()
+        onNodeWithText("Son aramalar").assertExists()
+        onNodeWithText("dimboz").tap()
+        onNodeWithText("Erdoğan (Dimboz)").assertExists()
+        onNode(hasSetTextAction()).performTextClearance()
+        waitForIdle()
+        onNodeWithText("Temizle").tap()
+        waitForIdle()
+        onNodeWithText("Son aramalar").assertDoesNotExist()
     }
 }

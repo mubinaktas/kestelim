@@ -72,7 +72,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
@@ -94,7 +93,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
@@ -400,7 +398,7 @@ private fun WebNav(
                     popEnterTransition = { fadeIn(tween(220)) },
                     popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { it / 12 } },
                 ) {
-                    composable(WebTab.HOME.route) {
+                    screen(WebTab.HOME.route) {
                         val weather = viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }
                         val duty = viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } }
                         val events = viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }
@@ -412,13 +410,13 @@ private fun WebNav(
                             TodayStrip(weather, duty, events, prayers, quakes, clock, open = { open(Target.Screen(it)) })
                         }
                     }
-                    composable(Routes.WEATHER) { WeatherScreen(viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }, clock) }
-                    composable(Routes.PRAYERS) { PrayerScreen(viewModel(key = "prayers") { WebContentViewModel(clock) { content.prayerTimes() } }, clock) }
-                    composable(Routes.QUAKES) { QuakesScreen(viewModel(key = "quakes") { WebContentViewModel(clock) { content.quakes() } }, clock, openAssembly = { open(Target.Screen(Routes.AFAD)) }) }
-                    composable(Routes.MY_PLACE) { MyPlaceScreen(content.myPlace, onDone = { nav.popBackStack() }) }
-                    composable(Routes.QUICK_EDIT) { QuickEditScreen(content.quick) }
-                    composable(Routes.EMERGENCY) { EmergencyScreen() }
-                    composable(Routes.NEWS, arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 })) { e ->
+                    screen(Routes.WEATHER) { WeatherScreen(viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }, clock) }
+                    screen(Routes.PRAYERS) { PrayerScreen(viewModel(key = "prayers") { WebContentViewModel(clock) { content.prayerTimes() } }, clock) }
+                    screen(Routes.QUAKES) { QuakesScreen(viewModel(key = "quakes") { WebContentViewModel(clock) { content.quakes() } }, clock, openAssembly = { open(Target.Screen(Routes.AFAD)) }) }
+                    screen(Routes.MY_PLACE) { MyPlaceScreen(content.myPlace, onDone = { nav.popBackStack() }) }
+                    screen(Routes.QUICK_EDIT) { QuickEditScreen(content.quick) }
+                    screen(Routes.EMERGENCY) { EmergencyScreen() }
+                    screen(Routes.NEWS, arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 })) { e ->
                         val tenders = viewModel(key = "ten") { WebContentViewModel(clock) { content.page(WebSources.TENDERS) } }
                         val plans = viewModel(key = "plans") { WebContentViewModel(clock) { content.zoningPlans() } }
                         val tab = e.arguments?.let { a -> a.read { getInt("tab") } } ?: 0
@@ -429,7 +427,7 @@ private fun WebNav(
                             moreNews = { page -> viewModel(key = "news$page") { WebContentViewModel(clock) { content.news(page) } } },
                         )
                     }
-                    composable(
+                    screen(
                         Routes.PAGE,
                         arguments = listOf("url", "title", "date").map { navArgument(it) { type = NavType.StringType; defaultValue = "" } },
                     ) { e ->
@@ -443,75 +441,75 @@ private fun WebNav(
                             if (ServicePages.isAnimal(url)) padded("adopt") { AdoptButton() }
                         }
                     }
-                    composable(WebTab.SERVICES.route) { MenuPage(Res.string.web_nav_services, SERVICE_GROUPS, open) }
-                    composable(WebTab.MUNICIPALITY.route) {
+                    screen(WebTab.SERVICES.route) { MenuPage(Res.string.web_nav_services, SERVICE_GROUPS, open) }
+                    screen(WebTab.MUNICIPALITY.route) {
                         val mayor by viewModel(key = "mayor") { WebContentViewModel(clock) { content.mayor() } }.state.collectAsStateWithLifecycle()
                         MenuPage(Res.string.web_nav_municipality, MUNICIPALITY_GROUPS, open, mayor = mayor.content)
                     }
-                    composable(WebTab.CONTACT.route) { ContactContent(open) }
-                    composable(Routes.SEARCH) {
-                        WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open) + placeEntries(open)) { MenuGroup(SEARCH_MENU, open) }
+                    screen(WebTab.CONTACT.route) { ContactContent(open) }
+                    screen(Routes.SEARCH) {
+                        WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open) + placeEntries(open), recent = content.searches) { MenuGroup(SEARCH_MENU, open) }
                     }
-                    composable(Routes.REQUEST) { RequestScreen(submitter) }
-                    composable(Routes.PHONES) {
+                    screen(Routes.REQUEST) { RequestScreen(submitter) }
+                    screen(Routes.PHONES) {
                         val phones = viewModel(key = "tel") { WebContentViewModel(clock) { content.phoneDirectory() } }
                         PhoneDirectoryScreen(phones, stringResource(Res.string.web_item_phones))
                     }
-                    composable(Routes.FAQ) {
+                    screen(Routes.FAQ) {
                         val faq = viewModel(key = "faq") { WebContentViewModel(clock) { content.faq() } }
                         FaqScreen(faq, stringResource(Res.string.web_item_faq))
                     }
-                    composable(Routes.AFAD) {
+                    screen(Routes.AFAD) {
                         val afad = viewModel(key = "afad") { WebContentViewModel(clock) { content.assemblyAreas() } }
                         AssemblyAreasScreen(afad, stringResource(Res.string.web_item_afad))
                     }
-                    composable(Routes.DIRECTORATES) {
+                    screen(Routes.DIRECTORATES) {
                         val directorates = viewModel(key = "dir") { WebContentViewModel(clock) { content.directorates() } }
                         LinkList(directorates, "${WebSources.SITE}/mudurlukler", title = stringResource(Res.string.web_item_directorates))
                     }
-                    composable(Routes.ABOUT) { AboutScreen(version, onForget = content::forget) }
-                    composable(Routes.SAVED) { SavedPagesScreen(content.saved) }
-                    composable(Routes.MAYOR) { MayorScreen(viewModel(key = "mayor") { WebContentViewModel(clock) { content.mayor() } }) }
-                    composable(Routes.MAYOR_PHOTOS) {
+                    screen(Routes.ABOUT) { AboutScreen(version, onForget = content::forget) }
+                    screen(Routes.SAVED) { SavedPagesScreen(content.saved) }
+                    screen(Routes.MAYOR) { MayorScreen(viewModel(key = "mayor") { WebContentViewModel(clock) { content.mayor() } }) }
+                    screen(Routes.MAYOR_PHOTOS) {
                         MayorScreen(viewModel(key = "mayor") { WebContentViewModel(clock) { content.mayor() } }, photosOnly = true)
                     }
-                    composable(Routes.ORG_CHART) {
+                    screen(Routes.ORG_CHART) {
                         val chart = viewModel(key = "org") { WebContentViewModel(clock) { content.orgChart() } }
                         OrgChartScreen(chart, stringResource(Res.string.web_item_org_chart))
                     }
-                    composable(Routes.PUBLIC_SPOTS) {
+                    screen(Routes.PUBLIC_SPOTS) {
                         val spots = viewModel(key = "spots") { WebContentViewModel(clock) { content.publicSpots() } }
                         VideosScreen(spots, ExternalSites.PUBLIC_SPOTS, stringResource(Res.string.web_item_public_spot))
                     }
-                    composable(Routes.HALLS) {
+                    screen(Routes.HALLS) {
                         val halls = viewModel(key = "halls") { WebContentViewModel(clock) { content.halls() } }
                         HallCalendarScreen(halls, KestelTime.date(clock.now()), stringResource(Res.string.web_quick_hall))
                     }
-                    composable(Routes.LIBRARY) { LibraryScreen(viewModel(key = "books") { WebSearchViewModel(search = content::books) }, content::copies, use = content::libraryUse) }
-                    composable(Routes.PHARMACIES) {
+                    screen(Routes.LIBRARY) { LibraryScreen(viewModel(key = "books") { WebSearchViewModel(search = content::books) }, content::copies, use = content::libraryUse) }
+                    screen(Routes.PHARMACIES) {
                         PharmaciesScreen(viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } }, clock)
                     }
-                    composable(Routes.BOOKINGS) { BookingsScreen(openHalls = { open(Target.Screen(Routes.HALLS)) }, openSports = { open(Target.Screen(Routes.SPORTS)) }) }
-                    composable(Routes.SPORTS) { SportsScreen(viewModel(key = "sports") { WebContentViewModel(clock) { content.sportsCentres() } }) }
-                    composable(Routes.TOURISM_MAP) { TourismMapScreen(onPlace = { go(Routes.place(it)) }) }
-                    composable(Routes.PLACE, arguments = listOf(navArgument("place") { type = NavType.IntType })) { e ->
+                    screen(Routes.BOOKINGS) { BookingsScreen(openHalls = { open(Target.Screen(Routes.HALLS)) }, openSports = { open(Target.Screen(Routes.SPORTS)) }) }
+                    screen(Routes.SPORTS) { SportsScreen(viewModel(key = "sports") { WebContentViewModel(clock) { content.sportsCentres() } }) }
+                    screen(Routes.TOURISM_MAP) { TourismMapScreen(onPlace = { go(Routes.place(it)) }) }
+                    screen(Routes.PLACE, arguments = listOf(navArgument("place") { type = NavType.IntType })) { e ->
                         val place = TourismMap.ALL.getOrElse(e.arguments?.let { a -> a.read { getInt("place") } } ?: 0) { TourismMap.ALL[0] }
                         val mukhtars = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }
                         // From one village to the next the same screen stays: its tab and its place in the list must not.
                         key(place.name) { PlaceScreen(place, mukhtars, onPlace = { go(Routes.place(it)) }, onMukhtars = { go(Routes.MUKHTARS) }, mine = content.myPlace) }
                     }
-                    composable(Routes.MARTYRS) { MartyrsScreen(viewModel(key = "martyrs") { WebContentViewModel(clock) { content.page(ExternalSites.MARTYRS) } }) }
-                    composable(Routes.GALLERY) { GalleryScreen(viewModel(key = "photos") { WebContentViewModel(clock) { content.photos() } }) }
-                    composable(Routes.EVENTS) { EventsScreen(viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }, KestelTime.date(clock.now())) }
-                    composable(Routes.PROJECTS) { ProjectsScreen(viewModel(key = "projects") { WebContentViewModel(clock) { content.projects() } }) }
-                    composable(Routes.ANIMALS) {
+                    screen(Routes.MARTYRS) { MartyrsScreen(viewModel(key = "martyrs") { WebContentViewModel(clock) { content.page(ExternalSites.MARTYRS) } }) }
+                    screen(Routes.GALLERY) { GalleryScreen(viewModel(key = "photos") { WebContentViewModel(clock) { content.photos() } }) }
+                    screen(Routes.EVENTS) { EventsScreen(viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }, KestelTime.date(clock.now())) }
+                    screen(Routes.PROJECTS) { ProjectsScreen(viewModel(key = "projects") { WebContentViewModel(clock) { content.projects() } }) }
+                    screen(Routes.ANIMALS) {
                         AnimalsScreen(
                             cats = viewModel(key = "cats") { WebContentViewModel(clock) { content.cats() } },
                             dogs = viewModel(key = "dogs") { WebContentViewModel(clock) { content.dogs() } },
                             care = viewModel(key = "care") { WebContentViewModel(clock) { content.care() } },
                         )
                     }
-                    composable(Routes.MUKHTARS) {
+                    screen(Routes.MUKHTARS) {
                         val mukhtars = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }
                         MukhtarsScreen(mukhtars, stringResource(Res.string.web_item_mukhtars))
                     }
@@ -724,8 +722,10 @@ private val QUICK = listOf(
 private val SEARCH_MENU = listOf(
     MenuItem(Res.string.web_tab_news, WebIcons.Newspaper, newsTab(NewsTab.NEWS)),
     MenuItem(Res.string.web_tab_announcements, WebIcons.Campaign, newsTab(NewsTab.ANNOUNCEMENTS)),
-    MenuItem(Res.string.web_item_org_chart, WebIcons.Tree, Target.Page(ExternalSites.ORG_CHART)),
     MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES)),
+    MenuItem(Res.string.web_quick_payment, WebIcons.Payment, Target.Payment),
+    MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Screen(Routes.LIBRARY)),
+    MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS)),
 )
 
 /** The villages and what there is to see in them, also by the names they had before (K-222). */
@@ -939,8 +939,7 @@ private val GROUP_TONES = listOf(Tone.NAVY, Tone.GREEN, Tone.AMBER, Tone.BLUE)
 private fun MenuPage(title: StringResource, groups: List<Pair<StringResource?, List<MenuItem>>>, open: (Target) -> Unit, modifier: Modifier = Modifier, mayor: MayorProfile? = null) {
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         item {
-            val banner = if (groups === SERVICE_GROUPS) Banner(ExternalSites.FLEET_PHOTO) else Banner(ExternalSites.SQUARE_PHOTO, BiasAlignment(0f, 0.7f))
-            CompositionLocalProvider(LocalSiteBanner provides banner) { PageHeader(stringResource(title), showBack = false) }
+            PageHeader(stringResource(title), showBack = false)
         }
         // The mayor first, with the photo (K-218).
         if (groups === MUNICIPALITY_GROUPS) padded("mayor") { MayorBanner(mayor, modifier = Modifier.padding(top = Spacing.xs, bottom = Spacing.xs), onOpen = { open(Target.Screen(Routes.MAYOR)) }, onMessage = { open(Target.Page(ExternalSites.MAYOR_MESSAGE)) }) }
@@ -1200,7 +1199,7 @@ private fun ContactContent(open: (Target) -> Unit, modifier: Modifier = Modifier
     val uri = LocalUriHandler.current
     val browser = LocalInAppBrowser.current
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        item { CompositionLocalProvider(LocalSiteBanner provides Banner(ExternalSites.SQUARE_PHOTO, BiasAlignment(0f, 0.7f))) { PageHeader(stringResource(Res.string.web_nav_contact), showBack = false) } }
+        item { PageHeader(stringResource(Res.string.web_nav_contact), showBack = false) }
         padded {
             RowGroup(
                 listOf<@Composable () -> Unit>(

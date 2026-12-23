@@ -1101,4 +1101,6 @@
     <string name="web_my_place_clear">Seçimi kaldır</string>
     <string name="web_my_place_set">Mahallem olarak seç</string>
     <string name="web_my_place_is">Ana sayfada mahallen olarak görünüyor</string>
+    <string name="web_search_recent">Son aramalar</string>
+    <string name="web_search_recent_clear">Temizle</string>
 </resources>

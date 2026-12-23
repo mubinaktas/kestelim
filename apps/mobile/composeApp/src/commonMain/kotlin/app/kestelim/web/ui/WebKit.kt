@@ -1,5 +1,7 @@
 package app.kestelim.web.ui
 
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -265,7 +267,7 @@ internal class Banner(
 )
 
 /** The banner photo of the site's inner pages. Loaded at run time, never shipped (K-197). */
-internal val LocalSiteBanner = staticCompositionLocalOf { Banner("https://www.kestel.bel.tr/assets/images/header.jpg") }
+internal val LocalSiteBanner = staticCompositionLocalOf { SQUARE_BANNER }
 
 /** The banner photo under a turquoise-to-blue veil, as on the site. The drawn scene stands in while offline. */
 @Composable
@@ -439,7 +441,7 @@ fun Chip(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null,
 
 /** Rounded white search field used by the search page and to filter long lists. */
 @Composable
-fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier) {
+fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, focus: FocusRequester? = null) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
@@ -464,7 +466,7 @@ fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifie
             focusedLeadingIconColor = Main,
         ),
         // The hint disappears while typing; its words stay as the field's name for screen readers.
-        modifier = modifier.fillMaxWidth().semantics { contentDescription = hint },
+        modifier = modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier).semantics { contentDescription = hint },
     )
 }
 

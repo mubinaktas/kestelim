@@ -2315,3 +2315,9 @@ Kullanıcı isteği (23.12.2026): haritada dokunulan yerin tarihi ve doğal güz
 - Kullanıcı mahallesini ya da köyünü listeden kendisi seçer; seçim yalnızca telefonda saklanır, konum okunmaz. Ana sayfada mahallenin kartı, belediyenin son duyurularından başlığında o mahalle geçenler (en çok iki) ile durur.
 - Fotoğraf yüklenirken görünen çizimde artık kale yok; yalnız dağ ve ağaçlar. İletişim ve Hava Durumu sayfalarının üstünde kendi fotoğrafları var.
 - Web önizlemesi, tarayıcının önbelleğe izin vermediği yerlerde (gizli sekme gibi) açılış ekranında takılmaz.
+
+### K-227 — Kale her sayfanın üstünde değil; arama yazmaya hazır açılır ✅
+- Kendi fotoğrafı olmayan sayfaların üstünde artık kale yok: hizmet sayfalarında belediyenin araçları, belediye sayfalarında Kestel meydanı, galeride şelale.
+- Arama açılınca kutu yazmaya hazırdır; bir sonuca götüren son beş arama yalnız telefonda saklanır, "Temizle" ile silinir.
+- Fotoğraflı haberde önce başlık, sonra fotoğraf gelir. Müdürlükler öbür listeler gibi tek kartta durur.
+- "Verileri sil" mahalle seçimini ve son aramaları da siler.

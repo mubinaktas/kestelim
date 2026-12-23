@@ -114,10 +114,15 @@ fun SitePageScreen(viewModel: WebContentViewModel<SitePage>, url: String, title:
 }
 
 internal fun LazyListScope.sitePageBody(page: SitePage, heading: String? = null, dateText: String? = null, shareUrl: String? = null, speaker: Speaker? = null) {
+    // What the article is about first, then its picture (K-227).
+    val titleFirst = heading != null && page.images.isNotEmpty()
+    if (titleFirst) padded("title") { if (speaker != null) ReadingScale { TextCard(heading, dateText, emptyList()) } else TextCard(heading, dateText, emptyList()) }
     if (page.images.isNotEmpty()) { padded("image") { PageImage(page.images, 0) } }
     if (speaker != null && page.blocks.isNotEmpty()) padded("listen") { ListenButton(speaker, heading, page.blocks) }
-    if (heading != null || page.blocks.isNotEmpty()) {
-        padded("text") { if (speaker != null) ReadingScale { TextCard(heading, dateText, page.blocks) } else TextCard(heading, dateText, page.blocks) }
+    if (heading != null && !titleFirst || page.blocks.isNotEmpty()) {
+        val top = heading.takeIf { !titleFirst }
+        val date = dateText.takeIf { !titleFirst }
+        padded("text") { if (speaker != null) ReadingScale { TextCard(top, date, page.blocks) } else TextCard(top, date, page.blocks) }
     }
     if (shareUrl != null) padded("share") { ArticleActions(SavedPage(heading.orEmpty(), dateText?.takeIf { it.isNotBlank() }, page), shareUrl) }
     if (page.people.isNotEmpty()) people(page.people)

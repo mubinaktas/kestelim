@@ -1044,4 +1044,6 @@
     <string name="web_my_place_clear">Remove the choice</string>
     <string name="web_my_place_set">Set as my neighbourhood</string>
     <string name="web_my_place_is">Shown on the home page as your neighbourhood</string>
+    <string name="web_search_recent">Recent searches</string>
+    <string name="web_search_recent_clear">Clear</string>
 </resources>
