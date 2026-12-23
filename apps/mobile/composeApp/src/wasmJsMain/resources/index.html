@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kestelim</title>
+<meta name="claude:search" content="Kestelim, Kestel için bağımsız hemşehri uygulamasının tarayıcıda çalışan sürümü. Haberler, duyurular, etkinlikler, kütüphane, sahiplendirme ve belediye hizmetleri; telefon uygulaması görünümünde, lacivert başlık ve alt sekmelerle.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 "PT Sans",system-ui,sans-serif}
+#app{position:fixed;inset:0;background:#f3f6f9}
+#wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;background:#1b3f6b;color:#fff;text-align:center}
+#wait b{font-size:34px;letter-spacing:.02em}
+#bar{width:220px;height:6px;border-radius:3px;background:#ffffff40;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#fff}
+#note{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#14202c;color:#fff;padding:10px 18px;border-radius:20px;width:max-content;max-width:min(88vw,420px)}
+#note[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="wait"><b>KESTELİM</b><span id="say">Uygulama yükleniyor…</span><div id="bar"><i></i></div></div>
+<div id="note" role="status" hidden></div>
+<script>
+{
+  const real = window.fetch.bind(window), $ = i => document.getElementById(i);
+  // The app's language, instead of the browser's (Turkish unless changed in the app).
+  Object.defineProperty(Navigator.prototype, 'languages', { get: () => [window.kestelimLanguage || 'tr'] });
+  Object.defineProperty(Navigator.prototype, 'language', { get: () => window.kestelimLanguage || 'tr' });
+  window.kestelimNote = t => { $('note').textContent = t; $('note').hidden = false; clearTimeout(window.kestelimHide); window.kestelimHide = setTimeout(() => $('note').hidden = true, 4000); };
+  window.kestelimReady = () => { $('wait').remove(); window.removeEventListener('error', failed); window.removeEventListener('unhandledrejection', failed); };
+
+  // Where the municipality's pages come from: files kept beside this page (site/index.json: address -> file).
+  const list = real('site/index.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const sites = /^https:\/\/((www|kutuphane|sahiplen)\.kestel\.bel\.tr|kestel\.bel\.tr|kesteledeger\.com)\//;
+  const loaded = {};
+  window.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input.url || String(input);
+    if (sites.test(url)) {
+      const file = (await list)[url];
+      if (!file) {
+        window.kestelimNote(url.includes('opac-search') ? 'Bu önizlemede yalnız şu aramalar var: nutuk, roman, tarih, çocuk, atatürk, bursa' : 'Bu sayfa önizlemede yok');
+        throw new TypeError('Not kept: ' + url);
+      }
+      return real('site/' + file);
+    }
+    const r = await real(input, init);
+    if (!/\.wasm(\?|$)/.test(url) || !r.ok || !r.body) return r;
+    // Show how much of the program has arrived.
+    const total = 14e6, body = r.body.pipeThrough(new TransformStream({ transform(c, out) {
+      loaded[url] = (loaded[url] || 0) + c.length;
+      const bar = document.querySelector('#bar i');
+      if (bar) bar.style.width = Math.min(96, Object.values(loaded).reduce((a, b) => a + b) / total * 100) + '%';
+      out.enqueue(c);
+    } }));
+    return new Response(body, { headers: { 'Content-Type': 'application/wasm' } });
+  };
+  function failed() { if ($('say')) $('say').textContent = 'Bu tarayıcıda açılamadı. iPhone’da iOS 18.2 ya da üstü, bilgisayarda güncel bir tarayıcı gerekir.'; }
+  window.addEventListener('error', failed); window.addEventListener('unhandledrejection', failed);
+}
+</script>
+<script src="kestelim.js"></script>
+</body>
+</html>

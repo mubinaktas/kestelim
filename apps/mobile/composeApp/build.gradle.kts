@@ -51,6 +51,19 @@ kotlin {
         }
     }
 
+    // The app in a browser (K-208), built only on request: ./gradlew :composeApp:wasmJsBrowserDistribution -Pkestelim.web=true
+    if (providers.gradleProperty("kestelim.web").orNull == "true") {
+        @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+        wasmJs {
+            outputModuleName.set("kestelim")
+            browser { commonWebpackConfig { outputFileName = "kestelim.js" } }
+            binaries.executable()
+        }
+        sourceSets.named("wasmJsMain") { dependencies { implementation(libs.ktor.client.js) } }
+        // The tests run on the JVM; Kotlin 2.5.0 publishes no kotlin-test for this target.
+        configurations.matching { it.name.startsWith("wasmJsTest") }.configureEach { exclude(group = "org.jetbrains.kotlin", module = "kotlin-test") }
+    }
+
     sourceSets {
         commonMain.dependencies {
             // api: KestelimRoot is a public @Composable that :androidApp calls.

@@ -2193,3 +2193,9 @@ Kullanıcı isteği (23.12.2026): kütüphane randevusu ve belediyenin diğer hi
 - **Masa ayırtma** belediyenin sayfasında açılır: üyelik T.C. kimlik no, şifre ve güvenlik kodu ister; uygulama bunları toplamaz ve göndermez. Uygulama içinden randevu, belediyenin vereceği bir arayüz (API) ve izinle olur. `TODO(İZİN)`
 - **Etkinlikler:** site yıl yazmaz; uygulama da yalnız gün ve ayı gösterir. `etkinlik.kestel.bel.tr` 23.12.2026'da sunucu hatası verdiği için o düğme de bu listeyi açar.
 - **Sahiplen:** yalnız yuva bekleyen kedi ve köpekler; başvuru belediyenin iletişim sayfasındadır.
+
+### K-208 — Uygulamanın tarayıcı sürümü (önizleme) ✅
+Kullanıcı isteği (23.12.2026): uygulama bir web sitesiyle de açılabilsin.
+- Aynı ekranlar Kotlin/Wasm ile tarayıcıda çalışır; ayrı bir arayüz yazılmaz. Yalnız istenince derlenir: `./gradlew :composeApp:wasmJsBrowserDistribution -Pkestelim.web=true` (Android ve iOS derlemesi etkilenmez). iPhone'da iOS 18.2 ve üstü gerekir.
+- Belediyenin siteleri başka bir sitenin kendilerini tarayıcıdan okumasına izin vermez (CORS). Önizleme, sayfanın yanındaki `site/` klasöründeki kopyayı okur; bu kopya depoya konmaz.
+- Herkese açık yayın için gerekenler: bir sunucu, siteyi okuyup aktaran küçük bir ara servis ve amblem için belediyenin yazılı izni. Bunlar olmadan herkese açık adrese konmaz. `TODO(İZİN)`
