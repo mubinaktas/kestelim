@@ -2349,3 +2349,4 @@ Kullanıcı isteği (24.12.2026): "uygulamayı baştan sona tara, eksik bilgi va
 - **Nöbetçi zabıta:** belediyenin sayfası boş. Boş sayfa tarayıcıda açılmaz; uygulama bunu söyler ve çağrı merkezini aratır.
 - **Arama:** menü, halkın kullandığı sözcüklerle de bulunur ("nikâh", "su kesintisi", "çöp", "iban").
 - Su kesintisi servisi (BUSKİ açık verisi) 24.12.2026'da sunucu hatası verdiği için yalnız bağlantı durur.
+- **Manşet:** yan tutulan telefonda fotoğraf üstten hizalanır, yüzler kesilmez. **Depremler:** denizdeki depremin yeri okunur yazılır. **Acil hatlar:** cenaze işlemlerine satır eklendi.

@@ -41,10 +41,15 @@ internal object QuakeSource {
             val at = runCatching { Instant.parse(r.date.removeSuffix("Z") + "Z") }.getOrNull() ?: return@mapNotNull null
             val lat = r.latitude.toDoubleOrNull() ?: return@mapNotNull null
             val lon = r.longitude.toDoubleOrNull() ?: return@mapNotNull null
-            val place = listOfNotNull(r.neighborhood?.ifBlank { null }, r.location.trim()).joinToString(", ")
+            val place = listOfNotNull(r.neighborhood?.ifBlank { null }, place(r.location)).joinToString(", ")
             Quake(r.eventID, at.toEpochMilliseconds(), r.magnitude.toDoubleOrNull() ?: return@mapNotNull null, place, r.depth?.toDoubleOrNull() ?: 0.0, distance(lat, lon))
         }.sortedByDescending { it.ms }
     }
+
+    /** AFAD writes a quake at sea as "Marmara Denizi - [14.36 km] Beylikdüzü (İstanbul)": the sea, and how far off which shore. */
+    internal fun place(location: String): String = OFF_SHORE.replace(location.trim()) { m -> " · " + m.groupValues[2] + ", " + m.groupValues[1] + " km" }
+
+    private val OFF_SHORE = Regex("\\s*-\\s*\\[(\\d+)(?:[.,]\\d+)?\\s*km]\\s*(.+)$")
 
     private fun distance(lat: Double, lon: Double): Int {
         fun rad(d: Double) = d * PI / 180

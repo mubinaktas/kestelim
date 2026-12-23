@@ -582,7 +582,8 @@ fun HeroPager(items: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modif
                     .semantics(mergeDescendants = true) { stateDescription = position },
             ) {
                 Box(Modifier.fillMaxWidth().height(photo)) {
-                    NewsPhoto(item.imageUrl, Modifier.matchParentSize(), sharp = true)
+                    // A wide, low window cuts the photo above and below: people's faces are in its upper part.
+                    NewsPhoto(item.imageUrl, Modifier.matchParentSize(), alignment = if (this@BoxWithConstraints.maxWidth > photo * 1.8f) BiasAlignment(0f, -0.6f) else Alignment.Center, sharp = true)
                     if (isNewItem(item.url)) NewBadge(Modifier.align(Alignment.TopStart).padding(Spacing.m))
                 }
                 Column(Modifier.pageSide().fillMaxWidth().padding(top = Spacing.m, bottom = 62.dp)) {

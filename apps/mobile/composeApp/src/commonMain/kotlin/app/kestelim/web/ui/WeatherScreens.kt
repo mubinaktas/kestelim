@@ -397,6 +397,11 @@ fun EmergencyScreen(modifier: Modifier = Modifier) {
             }
         }
         padded("hall") { NavyButton(stringResource(Res.string.web_line_hall, KestelContact.PHONE), onClick = { call(KestelContact.PHONE) }, icon = WebIcons.Support) }
+        padded("funeral") {
+            val actions = LocalWebActions.current
+            val title = stringResource(Res.string.web_funeral)
+            RowGroup(listOf(ExternalSites.FUNERAL)) { url -> MenuRow(title, WebIcons.Document, external = false, onClick = { actions.open(url, title, null) }) }
+        }
         padded("cutsTitle") { SectionTitle(stringResource(Res.string.web_cuts)) }
         padded("cuts") {
             RowGroup(listOf(Triple(Res.string.web_cuts_water, WebIcons.Water, ExternalSites.WATER), Triple(Res.string.web_cuts_power, WebIcons.Bolt, ExternalSites.POWER))) { (title, icon, url) ->
