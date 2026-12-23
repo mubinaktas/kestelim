@@ -112,4 +112,10 @@ class WebEditionA11yTest {
 
     @Test
     fun sitePages() = shots("18", "19", "20", "21", "22", "23")
+
+    @Test
+    fun pharmaciesMartyrsAndGallery() = shots("40", "41", "42", "43", "44", "45")
+
+    @Test
+    fun weatherAndEmergencyLines() = shots("46", "47")
 }

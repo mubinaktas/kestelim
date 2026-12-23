@@ -67,4 +67,12 @@ class ServicePagesTest {
 
     @Test
     fun otherPagesOfThoseSitesAreNotGuessedAt() = assertNull(page(WebFixtures.EVENT_PAGE, "https://kesteledeger.com/tr/iletisim"))
+
+    @Test
+    fun aSummaryDoesNotRepeatTheTitle() {
+        fun summary(text: String) = ServicePages.events("""<a href="https://kesteledeger.com/tr/etkinlik/x" class="event-list-item"><h3 class="event-list-title">Şiir Gecesi</h3><p class="event-list-desc">$text</p></a>""").single().summary
+        assertEquals("Şiire bir ömür veren...", summary("Şiir GecesiŞiire bir ömür veren..."))
+        assertEquals("Şiir Gecesi", summary("Şiir Gecesi"))
+        assertEquals("Başka bir metin", summary("Başka bir metin"))
+    }
 }

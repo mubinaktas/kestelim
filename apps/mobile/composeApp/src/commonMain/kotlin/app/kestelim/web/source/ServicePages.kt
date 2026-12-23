@@ -38,8 +38,11 @@ internal object ServicePages {
         fun part(tag: String, cls: String) = HtmlScan.first(a.inner, tag, cls)?.let { HtmlScan.line(it.inner) }.orEmpty()
         val url = a.attr("href")?.let { on(EVENTS, it) }?.takeIf { it.startsWith("$EVENTS/") } ?: return@mapNotNull null
         val title = part("h3", "event-list-title").ifBlank { return@mapNotNull null }
-        EventItem(title, part("span", "event-list-date-day"), part("span", "event-list-date-month"), part("p", "event-list-desc"), url, HtmlScan.first(a.inner, "img")?.attr("src")?.let { on(EVENTS, it) })
+        EventItem(title, part("span", "event-list-date-day"), part("span", "event-list-date-month"), withoutTitle(part("p", "event-list-desc"), title), url, HtmlScan.first(a.inner, "img")?.attr("src")?.let { on(EVENTS, it) })
     }.distinctBy { it.url }
+
+    /** Many summaries on the site begin with the title once more, run into the next word. */
+    private fun withoutTitle(summary: String, title: String) = summary.removePrefix(title).trimStart(' ', '.', ':', '-', '–').ifBlank { summary }
 
     fun projects(html: String): List<ProjectItem> = HtmlScan.elements(html, "a", "proje-karti").mapNotNull { a ->
         val url = a.attr("href")?.let { on(EVENTS, it) }?.takeIf(::isProject) ?: return@mapNotNull null
