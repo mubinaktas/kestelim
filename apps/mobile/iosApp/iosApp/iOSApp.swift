@@ -33,6 +33,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> UISceneConfiguration {
         // The app was not running: the entry comes with the connection.
         if let item = options.shortcutItem { IosDeepLinks.shared.openUrl(url: item.type) }
+        // The same for an address: with a scene delegate of our own, SwiftUI's onOpenURL may not hear of this one.
+        if let link = options.urlContexts.first { IosDeepLinks.shared.openUrl(url: link.url.absoluteString) }
         let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
         configuration.delegateClass = SceneDelegate.self
         return configuration

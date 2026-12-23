@@ -176,6 +176,14 @@ time.sleep(4)
 shot("16-kisayol")
 back()
 find("Hizmetler")
+# The municipality's other sites (K-207).
+for link, label, name in (("library", "Kitap Ara", "21-kutuphane"), ("events", "Etkinlikler", "22-etkinlikler")):
+    adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", f"kestelim://{link}", package)
+    find(label)
+    time.sleep(6)
+    shot(name)
+    back()
+    find("Hizmetler")
 
 # Rotation and return from the background must keep the app alive.
 adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")

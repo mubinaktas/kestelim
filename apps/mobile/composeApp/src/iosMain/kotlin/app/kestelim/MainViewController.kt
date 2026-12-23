@@ -13,6 +13,9 @@ import app.kestelim.di.AppContainer
 import app.kestelim.ui.security.SensitiveScreens
 import io.ktor.client.engine.darwin.Darwin
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import platform.Foundation.NSBundle
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
@@ -34,7 +37,14 @@ import platform.UIKit.systemBackgroundColor
 object IosDeepLinks {
     internal val pending = PendingDeepLink()
 
-    fun openUrl(url: String) = pending.offer(DeepLinks.fromUri(url))
+    private var last: Pair<String, TimeMark>? = null
+
+    /** At a cold start iOS may tell of one address twice, by two ways: the second is not a new wish. */
+    fun openUrl(url: String) {
+        val again = last?.let { (before, at) -> before == url && at.elapsedNow() < 3.seconds } == true
+        last = url to TimeSource.Monotonic.markNow()
+        if (!again) pending.offer(DeepLinks.fromUri(url))
+    }
 
     fun openPush(data: Map<String, String>) = pending.offer(DeepLinks.fromPush(data))
 }

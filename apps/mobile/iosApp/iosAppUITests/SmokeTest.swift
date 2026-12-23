@@ -130,6 +130,14 @@ final class SmokeTest: XCTestCase {
             _ = element("Telefon Rehberi")
             sleep(4)
             shot("15-kisayol")
+            app.open(URL(string: "kestelim://library")!)
+            _ = element("Kitap Ara")
+            sleep(4)
+            shot("18-kutuphane")
+            app.open(URL(string: "kestelim://events")!)
+            _ = element("Etkinlikler")
+            sleep(6)
+            shot("19-etkinlikler")
         }
     }
 }
