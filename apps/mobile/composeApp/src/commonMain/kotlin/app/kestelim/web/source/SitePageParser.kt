@@ -8,6 +8,7 @@ package app.kestelim.web.source
  */
 internal object SitePageParser {
     fun parse(html: String, sourceUrl: String, fetchedAtMs: Long): SitePage? {
+        if (!sourceUrl.startsWith(WebParsers.BASE)) return ServicePages.page(html, sourceUrl, fetchedAtMs)
         val page = HtmlScan.first(html, "div", "icerik-sayfa-content")?.inner ?: return null
         val title = HtmlScan.first(page, "div", "icsayfa-ic-baslik")?.let { HtmlScan.line(it.inner) }
             ?.takeIf { it.isNotBlank() } ?: return null
@@ -122,7 +123,7 @@ internal object SitePageParser {
         return if (regular) PageTable(headers, rows) else PageTable(emptyList(), if (head.isEmpty()) all else listOf(head) + all)
     }
 
-    private fun blocks(html: String): List<TextBlock> = html.split(BLOCK_END).mapNotNull { chunk ->
+    internal fun blocks(html: String): List<TextBlock> = html.split(BLOCK_END).mapNotNull { chunk ->
         val text = HtmlScan.line(chunk).takeIf { it.isNotBlank() && it != "•" } ?: return@mapNotNull null
         val bold = (HtmlScan.elements(chunk, "strong") + HtmlScan.elements(chunk, "b")).joinToString(" ") { HtmlScan.line(it.inner) }
         TextBlock(text, heading = text.length <= MAX_HEADING && bold.isNotBlank() && bold == text)

@@ -8,29 +8,30 @@ import kotlinx.coroutines.test.runTest
 
 class CoversTest {
     private val cache = JsonCache(InMemoryKeyValueStore())
+    private val url = "https://www.kestel.bel.tr/duyurular/x"
     private var asked = 0
-    private fun covers(vararg images: String, online: Boolean = true) = Covers(cache) { url ->
+    private fun covers(vararg images: String, online: Boolean = true) = Covers(cache) { address ->
         asked++
-        if (online) SitePageParser.parse(WebFixtures.ANN_DETAIL, url, 0)!!.copy(images = images.toList()) else null
+        if (online) SitePageParser.parse(WebFixtures.ANN_DETAIL, address, 0)!!.copy(images = images.toList()) else null
     }
 
     @Test
     fun thePageIsReadOnceAlsoAfterARestart() = runTest {
-        assertEquals("https://www.kestel.bel.tr/a.webp", covers("https://www.kestel.bel.tr/a.webp", "b").find("x"))
-        assertEquals("https://www.kestel.bel.tr/a.webp", covers().find("x"))
+        assertEquals("https://www.kestel.bel.tr/a.webp", covers("https://www.kestel.bel.tr/a.webp", "b").find(url))
+        assertEquals("https://www.kestel.bel.tr/a.webp", covers().find(url))
         assertEquals(1, asked)
     }
 
     @Test
     fun aPageWithoutAPictureIsNotAskedAgain() = runTest {
-        assertEquals("", covers().find("x"))
-        assertEquals("", covers("later").find("x"))
+        assertEquals("", covers().find(url))
+        assertEquals("", covers("later").find(url))
         assertEquals(1, asked)
     }
 
     @Test
     fun withoutInternetItIsTriedAgainNextTime() = runTest {
-        assertEquals(null, covers("a", online = false).find("x"))
-        assertEquals("a", covers("a").find("x"))
+        assertEquals(null, covers("a", online = false).find(url))
+        assertEquals("a", covers("a").find(url))
     }
 }

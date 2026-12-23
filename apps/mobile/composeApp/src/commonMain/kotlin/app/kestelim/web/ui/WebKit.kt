@@ -677,7 +677,7 @@ fun AnnouncementRow(title: String, dateText: String?, onClick: () -> Unit, modif
 
 /** Navy card with a large faint icon: events and projects on the home page. */
 @Composable
-fun PromoCard(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, colors: List<Color> = listOf(Main, Color(0xFF24608F))) {
+fun PromoCard(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, colors: List<Color> = listOf(Main, Color(0xFF24608F)), external: Boolean = true) {
     val opens = stringResource(Res.string.web_opens_site)
     Box(
         modifier
@@ -686,7 +686,7 @@ fun PromoCard(title: String, subtitle: String, icon: ImageVector, onClick: () ->
             .clip(CardShape)
             .background(Brush.linearGradient(colors))
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) { stateDescription = opens },
+            .semantics(mergeDescendants = true) { if (external) stateDescription = opens },
     ) {
         Icon(icon, null, tint = Color.White.copy(alpha = 0.13f), modifier = Modifier.align(Alignment.CenterEnd).padding(end = Spacing.s).size(96.dp))
         Row(Modifier.padding(Spacing.l).heightIn(min = 72.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -695,7 +695,7 @@ fun PromoCard(title: String, subtitle: String, icon: ImageVector, onClick: () ->
                 Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color.White)
             }
-            Icon(WebIcons.OpenInNew, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(if (external) WebIcons.OpenInNew else WebIcons.Chevron, null, tint = Color.White, modifier = Modifier.size(if (external) 20.dp else 26.dp))
         }
     }
 }

@@ -97,6 +97,11 @@ import app.kestelim.resources.*
 import app.kestelim.resources.Res
 import app.kestelim.resources.action_retry
 import app.kestelim.resources.web_about_title
+import app.kestelim.resources.web_event
+import app.kestelim.resources.web_home_adopt_sub
+import app.kestelim.resources.web_home_library_sub
+import app.kestelim.resources.web_item_adopt
+import app.kestelim.resources.web_library_rules
 import app.kestelim.resources.web_new_count
 import app.kestelim.resources.web_other_news
 import app.kestelim.resources.web_saved_title
@@ -112,6 +117,7 @@ import app.kestelim.web.source.LinkItem
 import app.kestelim.web.source.NewsAlerts
 import app.kestelim.web.source.NewsItem
 import app.kestelim.web.source.PageLink
+import app.kestelim.web.source.ServicePages
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
@@ -139,6 +145,9 @@ internal object Routes {
     const val ORG_CHART = "w/org"
     const val PUBLIC_SPOTS = "w/spots"
     const val HALLS = "w/halls"
+    const val LIBRARY = "w/library"
+    const val EVENTS = "w/events"
+    const val ANIMALS = "w/animals"
     const val SAVED = "w/saved"
     const val ABOUT = "w/about"
     const val SEARCH = "w/search"
@@ -155,10 +164,17 @@ internal object Routes {
 
     /** The app screen that shows [url], or null when only the browser can. */
     fun forUrl(url: String, title: String = "", date: String? = null): String? {
+        when (url) {
+            ExternalSites.LIBRARY -> return LIBRARY
+            ExternalSites.EVENTS, ExternalSites.EVENTS_CALENDAR -> return EVENTS
+            ExternalSites.ADOPT -> return ANIMALS
+        }
         if (!KestelWebFetcher.isAllowed(url) || PageLink(title, url).isDocument) return null
         // "?page=2" of a list is a page of its own; only the first page has a screen made for it.
         val path = url.removePrefix(WebSources.SITE).trimEnd('/')
+        val own = url.startsWith(WebSources.SITE) || ServicePages.isEvent(url) || ServicePages.isAnimal(url) || url == ServicePages.LIBRARY_RULES
         return when {
+            !own -> null
             path == "/organizasyonsemasi" -> ORG_CHART
             path == "/rezervasyon" -> HALLS
             path == "/videolar/kamu-spotu/1" -> PUBLIC_SPOTS
@@ -184,6 +200,8 @@ internal object Routes {
         LinkScreen.ANNOUNCEMENTS -> news(NewsTab.ANNOUNCEMENTS)
         LinkScreen.MY_COMPLAINTS -> REQUEST
         LinkScreen.CONTACTS -> PHONES
+        LinkScreen.LIBRARY -> LIBRARY
+        LinkScreen.EVENTS -> EVENTS
         LinkScreen.NEIGHBORHOODS -> MUKHTARS
         else -> null
     }
@@ -363,6 +381,7 @@ private fun WebNav(
                         val kind = articleTitle(url)
                         SitePageScreen(page, url, kind?.let { stringResource(it) } ?: arg("title").ifBlank { stringResource(Res.string.web_tab_plans) }, article = kind != null, dateText = arg("date")) {
                             if ("/haberler/" in url) otherNews(news, url)
+                            if (ServicePages.isAnimal(url)) padded("adopt") { AdoptButton() }
                         }
                     }
                     composable(WebTab.SERVICES.route) { MenuPage(Res.string.web_nav_services, SERVICE_GROUPS, open) }
@@ -406,6 +425,14 @@ private fun WebNav(
                         val halls = viewModel(key = "halls") { WebContentViewModel(clock) { content.halls() } }
                         HallCalendarScreen(halls, KestelTime.date(clock.now()), stringResource(Res.string.web_quick_hall))
                     }
+                    composable(Routes.LIBRARY) { LibraryScreen(viewModel(key = "books") { WebSearchViewModel(search = content::books) }, content::copies) }
+                    composable(Routes.EVENTS) { EventsScreen(viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }) }
+                    composable(Routes.ANIMALS) {
+                        AnimalsScreen(
+                            cats = viewModel(key = "cats") { WebContentViewModel(clock) { content.cats() } },
+                            dogs = viewModel(key = "dogs") { WebContentViewModel(clock) { content.dogs() } },
+                        )
+                    }
                     composable(Routes.MUKHTARS) {
                         val mukhtars = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }
                         MukhtarsScreen(mukhtars, stringResource(Res.string.web_item_mukhtars))
@@ -422,6 +449,9 @@ private fun articleTitle(url: String): StringResource? = when {
     "/imarplani/" in url -> Res.string.web_tab_plans
     "/ihale/" in url -> Res.string.web_tender
     "/haberler/" in url -> Res.string.web_article
+    ServicePages.isEvent(url) -> Res.string.web_event
+    ServicePages.isAnimal(url) -> Res.string.web_item_adopt
+    url == ServicePages.LIBRARY_RULES -> Res.string.web_library_rules
     else -> null
 }
 
@@ -831,7 +861,15 @@ private fun HomeContent(
             }
             padded {
                 Column(Modifier.padding(top = Spacing.m, bottom = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    PromoCard(stringResource(Res.string.web_item_events), stringResource(Res.string.web_home_events_sub), WebIcons.Event, onClick = { open(Target.Page(ExternalSites.EVENTS)) })
+                    PromoCard(stringResource(Res.string.web_item_events), stringResource(Res.string.web_home_events_sub), WebIcons.Event, onClick = { open(Target.Page(ExternalSites.EVENTS)) }, external = false)
+                    PromoCard(
+                        stringResource(Res.string.web_item_library), stringResource(Res.string.web_home_library_sub), WebIcons.Library,
+                        onClick = { open(Target.Screen(Routes.LIBRARY)) }, colors = listOf(Color(0xFF6B3410), Color(0xFF9A5A1E)), external = false,
+                    )
+                    PromoCard(
+                        stringResource(Res.string.web_item_adopt), stringResource(Res.string.web_home_adopt_sub), WebIcons.Pets,
+                        onClick = { open(Target.Screen(Routes.ANIMALS)) }, colors = listOf(Color(0xFF7A2442), Color(0xFFA63F5F)), external = false,
+                    )
                     PromoCard(
                         stringResource(Res.string.web_home_projects), stringResource(Res.string.web_home_projects_sub), WebIcons.Construction,
                         onClick = { open(Target.Page(ExternalSites.PROJECTS)) },

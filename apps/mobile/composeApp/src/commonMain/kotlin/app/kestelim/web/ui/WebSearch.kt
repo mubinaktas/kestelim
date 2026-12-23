@@ -53,15 +53,15 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /** [hits] is null until the first answer for the current words. */
-data class SearchState(val query: String = "", val loading: Boolean = false, val hits: List<SearchHit>? = null, val error: ApiError? = null)
+data class SearchState<T>(val query: String = "", val loading: Boolean = false, val hits: List<T>? = null, val error: ApiError? = null)
 
 /**
  * The site's search box (K-193). The site asks on every key press; the app waits until typing pauses, so a word
  * costs the municipality one request. The results stay while a result is open, so going back does not ask again.
  */
-class WebSearchViewModel(initial: SearchState = SearchState(), private val search: suspend (String) -> ApiResult<List<SearchHit>>) : ViewModel() {
+class WebSearchViewModel<T>(initial: SearchState<T> = SearchState(), private val search: suspend (String) -> ApiResult<List<T>>) : ViewModel() {
     private val mutable = MutableStateFlow(initial)
-    val state: StateFlow<SearchState> = mutable.asStateFlow()
+    val state: StateFlow<SearchState<T>> = mutable.asStateFlow()
     private var job: Job? = null
 
     fun type(text: String) {
@@ -101,7 +101,7 @@ internal class MenuEntry(val title: String, val icon: ImageVector, val external:
 
 /** [menu] entries whose name matches stand above the site's own results. Under the empty box stands [quickMenu], as in the site's own search panel. */
 @Composable
-internal fun WebSearchScreen(viewModel: WebSearchViewModel, modifier: Modifier = Modifier, menu: List<MenuEntry> = emptyList(), quickMenu: @Composable () -> Unit = {}) {
+internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier: Modifier = Modifier, menu: List<MenuEntry> = emptyList(), quickMenu: @Composable () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val actions = LocalWebActions.current
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {

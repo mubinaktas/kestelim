@@ -68,6 +68,11 @@ object ExternalSites {
     const val ZONING_STATUS = "https://keos.kestel.bel.tr:444/imardurumu/"
     const val JOBS = "https://istihdam.kestel.bel.tr"
     const val LIBRARY = "https://kutuphane.kestel.bel.tr"
+    /** Desk booking: the municipality's own sign-in with identity number stays on its own page. */
+    const val LIBRARY_BOOKING = "$LIBRARY/rezervasyon/"
+    const val LIBRARY_ACCOUNT = "$LIBRARY/cgi-bin/koha/opac-user.pl"
+    const val LIBRARY_RULES = "$LIBRARY/cgi-bin/koha/opac-page.pl?page_id=23"
+    const val ADOPT_CONTACT = "https://sahiplen.kestel.bel.tr/tr/iletisim"
     const val BUS_PASS = "https://ulakbel.kestel.bel.tr/WebBasvuru/liseveuniversiteabonman2026#/"
 }
 

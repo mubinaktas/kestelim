@@ -56,6 +56,10 @@ class WebNavigationTest {
         override suspend fun get(url: String): String {
             asked += url
             return when {
+                "opac-search" in url -> WebFixtures.BOOKS
+                "opac-detail" in url -> WebFixtures.BOOK_PAGE
+                "/etkinlikler/" in url -> WebFixtures.EVENTS
+                "/etkinlik/" in url -> WebFixtures.EVENT_PAGE
                 url.endsWith("/haberler") || "page=" in url -> WebFixtures.NEWS
                 "/haberler/" in url -> WebFixtures.NEWS_DETAIL
                 url.endsWith("/duyurular") -> WebFixtures.ANN
@@ -332,5 +336,16 @@ class WebNavigationTest {
         onNodeWithText("Daha fazla haber").tap()
         waitForIdle()
         assertEquals(listOf("https://www.kestel.bel.tr/haberler?page=2"), asked.filter { "page=" in it })
+    }
+
+    @Test
+    fun aBookIsFoundAndItsShelfIsAskedOnlyWhenOpened() = app(links = PendingDeepLink().apply { offer(DeepLinks.fromUri("kestelim://library")) }) {
+        onNode(hasSetTextAction()).performTextInput("örnek roman")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Yazar, Örnek").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(0, asked.count { "opac-detail" in it })
+        onNodeWithText("Örnek Roman bir deneme").tap()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kullanılabilir").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Raf: 800 - Raf 5").assertExists()
+        assertEquals(1, asked.count { "opac-detail" in it })
     }
 }

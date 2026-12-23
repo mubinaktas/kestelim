@@ -129,8 +129,10 @@ class WebThemeAndLinksTest {
         assertEquals(Routes.DIRECTORATES, Routes.forUrl("$site/mudurlukler"))
         assertEquals(Routes.AFAD, Routes.forUrl("$site/sayfa/afad"))
         assertEquals(Routes.news(NewsTab.TENDERS), Routes.forUrl("$site/ihale-kategorileri"))
+        assertEquals(listOf(Routes.LIBRARY, Routes.EVENTS, Routes.ANIMALS), listOf(ExternalSites.LIBRARY, ExternalSites.EVENTS, ExternalSites.ADOPT).map { Routes.forUrl(it) })
+        listOf(ExternalSites.LIBRARY_RULES, "https://kesteledeger.com/tr/etkinlik/x", "https://sahiplen.kestel.bel.tr/tr/urun-detay/x").forEach { assertTrue(Routes.forUrl(it)!!.startsWith("w/page?"), it) }
         assertTrue(Routes.forUrl("$site/meclisuyeleri", "Meclis Üyeleri")!!.startsWith("w/page?url=https%3A%2F%2Fwww.kestel.bel.tr%2Fmeclisuyeleri&title=Meclis"))
-        listOf("$site/", "$site/iletisim", "$site/bilgiedinme", ExternalSites.PHARMACIES, ExternalSites.GUARD, "$site/upload/x.pdf", ExternalSites.LIBRARY)
+        listOf("$site/", "$site/iletisim", "$site/bilgiedinme", ExternalSites.PHARMACIES, ExternalSites.GUARD, "$site/upload/x.pdf", ExternalSites.LIBRARY_BOOKING, ExternalSites.LIBRARY_ACCOUNT, ExternalSites.ADOPT_CONTACT, ExternalSites.PROJECTS, "https://kesteledeger.com/tr/iletisim")
             .forEach { assertEquals(null, Routes.forUrl(it), it) }
     }
 

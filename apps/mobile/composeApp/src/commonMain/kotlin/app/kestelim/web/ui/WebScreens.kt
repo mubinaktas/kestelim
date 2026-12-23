@@ -95,7 +95,6 @@ object WebSources {
 /** Order of the tabs on the news screen; also the argument of its route. */
 enum class NewsTab { NEWS, ANNOUNCEMENTS, TENDERS, PLANS }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewsAndAnnouncementsScreen(
     news: WebContentViewModel<List<NewsItem>>,
@@ -114,36 +113,43 @@ fun NewsAndAnnouncementsScreen(
         stringResource(Res.string.web_tab_plans),
     )
     Column(modifier.fillMaxSize()) {
-        PrimaryScrollableTabRow(
-            selectedTabIndex = tab,
-            modifier = Modifier.background(KestelWebColors.Main).sideInsets(),
-            edgePadding = Spacing.s,
-            containerColor = KestelWebColors.Main,
-            contentColor = Color.White,
-            indicator = {
-                TabRowDefaults.PrimaryIndicator(
-                    Modifier.tabIndicatorOffset(tab, matchContentSize = true),
-                    width = Dp.Unspecified,
-                    height = 4.dp,
-                    color = Color.White,
-                )
-            },
-            divider = {},
-        ) {
-            titles.forEachIndexed { i, t ->
-                Tab(
-                    selected = tab == i,
-                    onClick = { tab = i },
-                    unselectedContentColor = Color.White.copy(alpha = 0.82f),
-                    text = { Text(t, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelLarge) },
-                )
-            }
-        }
+        WebTabs(titles, tab, onSelect = { tab = it })
         when (NewsTab.entries[tab]) {
             NewsTab.NEWS -> NewsList(news, more = moreNews)
             NewsTab.ANNOUNCEMENTS -> LinkList(announcements, "${WebSources.SITE}/duyurular", style = LinkStyle.ANNOUNCEMENT)
             NewsTab.TENDERS -> WebContent(tenders, WebSources.TENDERS) { sitePageBody(it) }
             NewsTab.PLANS -> LinkList(plans, "${WebSources.SITE}/imarplanlari", style = LinkStyle.PLAN, nextUrl = "${WebSources.SITE}/imarplanlari?page=2")
+        }
+    }
+}
+
+/** Tabs in the header's navy, right under it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun WebTabs(titles: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    PrimaryScrollableTabRow(
+        selectedTabIndex = selected,
+        modifier = Modifier.background(KestelWebColors.Main).sideInsets(),
+        edgePadding = Spacing.s,
+        containerColor = KestelWebColors.Main,
+        contentColor = Color.White,
+        indicator = {
+            TabRowDefaults.PrimaryIndicator(
+                Modifier.tabIndicatorOffset(selected, matchContentSize = true),
+                width = Dp.Unspecified,
+                height = 4.dp,
+                color = Color.White,
+            )
+        },
+        divider = {},
+    ) {
+        titles.forEachIndexed { i, t ->
+            Tab(
+                selected = selected == i,
+                onClick = { onSelect(i) },
+                unselectedContentColor = Color.White.copy(alpha = 0.82f),
+                text = { Text(t, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelLarge) },
+            )
         }
     }
 }

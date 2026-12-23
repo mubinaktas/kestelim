@@ -318,4 +318,37 @@ $('#chart-container').orgchart({ 'data': parentData, 'x': [1] });</script>"""
  ] });
  // var calendarEl = document.getElementById('dissalonCalendar');
 </script>"""
+
+    // ---- the municipality's other sites (K-207): invented entries in their markup ----
+
+    val EVENTS = (1..3).joinToString("") { n -> """<a href="https://kesteledeger.com/tr/etkinlik/ornek-$n" class="event-list-item"><div class="event-list-date">
+<span
+ class="event-list-date-day">2$n</span><span class="event-list-date-month">Ara</span></div><div class="d-none d-sm-block"><img src="/storage/images/events/ornek$n.jpg" class="event-list-image" alt="Örnek"></div>
+<div class="event-list-content"><span class="event-list-category">Kültür &amp; Sanat</span><h3 class="event-list-title">Örnek Söyleşi&#039;nin $n. Buluşması</h3><p class="event-list-desc">Bu metin yalnızca test için yazılmış bir etkinlik örneğidir...</p></div></a>""" }
+
+    const val EVENT_PAGE = """<div class="custom-breadcrumb"></div><h1 class="text-dark fw-bold m-0">
+ Örnek Söyleşi</h1><figure class="hover-scale rounded-3 mb-6"><img src="/storage/images/events/ornek1.jpg" alt="Örnek"></figure>
+<div class="post-content mb-5 mt-3"><p>Birinci bölüm.<br><br>İkinci bölüm.</p></div><h2>Diğer Etkinlikler</h2><p>Başka</p>"""
+
+    val ANIMALS = (1..3).joinToString("") { n -> """<div class="single-products-box"><div class="image"><a href="https://sahiplen.kestel.bel.tr/tr/urun-detay/ornek-$n" class="d-block"><img src="https://sahiplen.kestel.bel.tr/storage/images/product/ornek$n.webp" class="productsimages"></a></div>
+<div class="content"><h3><a href="https://sahiplen.kestel.bel.tr/tr/urun-detay/ornek-$n">Örnek Dost $n</a></h3></div></div>""" }
+
+    const val ANIMAL_PAGE = """<li><a href="https://sahiplen.kestel.bel.tr/storage/images/product/ornek1.webp" class="detail-photo"><img src="x"></a></li>
+<div class="products-details-desc"><h3>Örnek Dost 1</h3><p><p><br>Ortalama 2 Yaşında<br>Kısırlaştırılmış<br>Dişi<br><br></p></p></div>"""
+
+    const val BOOKS = """<rss version="2.0"><channel><title><![CDATA[Katalog]]></title>
+<item><title> Örnek Roman   bir deneme   </title><link>https://kutuphane.kestel.bel.tr/cgi-bin/koha/opac-detail.pl?biblionumber=1</link><description>
+ <p>By Yazar, Örnek.
+ İstanbul Örnek Yayınları 2022
+ . 217 sayfa
+ 9786050000000
+ </p><p><a href="https://kutuphane.kestel.bel.tr/cgi-bin/koha/opac-reserve.pl?biblionumber=1">Place hold on <em>Örnek</em></a></p></description>
+<guid>https://kutuphane.kestel.bel.tr/cgi-bin/koha/opac-detail.pl?biblionumber=1</guid></item>
+<item><title>Yazarsız &amp; Örnek</title><description><p>
+ Ankara Örnek 2019
+ . 80 s.</p></description><guid>https://kutuphane.kestel.bel.tr/cgi-bin/koha/opac-detail.pl?biblionumber=2</guid></item></channel></rss>"""
+
+    const val BOOK_PAGE = """<h1 class="title" property="name">Örnek Roman</h1><table class="table table-bordered table-striped" id="holdingst"><thead><tr><th class="status">Durum</th></tr></thead><tbody>
+<tr><td class="location"><span>Kütüphane</span><span class="shelvingloc">800 - Raf 5</span></td><td class="call_no" property="sku"> 813 ORN 2022 (<a href="#">Rafa gözat</a>)</td><td class="status"><link property="availability" href="http://schema.org/InStock" /><span class="item-status available">Kullanılabilir </span></td></tr>
+<tr><td class="call_no">813 ORN 2022 k.2</td><td class="status"><span class="item-status checkedout">Ödünç verildi</span></td></tr></tbody></table>"""
 }

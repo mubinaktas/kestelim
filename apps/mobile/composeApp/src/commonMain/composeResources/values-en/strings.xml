@@ -837,4 +837,25 @@
     <string name="web_text_size_normal">Normal</string>
     <string name="web_text_size_large">Large</string>
     <string name="web_text_size_largest">Largest</string>
+    <!-- Library, events, adoption (K-207) -->
+    <string name="web_event">Event</string>
+    <string name="web_home_library_sub">Search books, book a desk.</string>
+    <string name="web_home_adopt_sub">Meet the animals waiting for a home.</string>
+    <string name="web_library_desk">Book a Study Desk</string>
+    <string name="web_library_desk_sub">Booking is done on the municipality’s own page with your library sign-in.</string>
+    <string name="web_library_account">My membership and loans</string>
+    <string name="web_library_rules">Library Rules</string>
+    <string name="web_library_search_title">Search Books</string>
+    <string name="web_library_search_hint">Title, author or subject</string>
+    <string name="web_library_start">Search the library’s catalogue; see the shelf and whether the book can be borrowed now.</string>
+    <string name="web_library_none">No book was found for these words.</string>
+    <string name="web_library_first">The first %1$d results are shown. Add words to narrow the search.</string>
+    <string name="web_library_copies">On the shelf?</string>
+    <string name="web_library_no_copies">The catalogue lists no copy of this book.</string>
+    <string name="web_library_shelf">Shelf: %1$s</string>
+    <string name="web_library_call">Call number: %1$s</string>
+    <string name="web_library_reserve">Open in the catalogue to reserve</string>
+    <string name="web_animals_cats">Cats</string>
+    <string name="web_animals_dogs">Dogs</string>
+    <string name="web_animals_contact">Contact Us to Adopt</string>
 </resources>

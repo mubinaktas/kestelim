@@ -65,6 +65,25 @@ class KestelWebContent(
     suspend fun halls(): CachedResult<HallCalendars> =
         single("halls", "/rezervasyon", HallCalendars.serializer()) { html, _, _ -> SpecialPages.halls(html, KestelTime.date(clock.now())) }
 
+    /** Culture and arts events, newest first (K-207). */
+    suspend fun events(): CachedResult<List<EventItem>> =
+        list("events", "${ServicePages.EVENTS}/tr/etkinlikler/kultur-sanat", EventItem.serializer()) { html, _, _ -> ServicePages.events(html) }
+
+    /** Cats or dogs waiting for a home. */
+    suspend fun cats() = animals("cats", "kedi")
+    suspend fun dogs() = animals("dogs", "kopek")
+    private suspend fun animals(key: String, category: String): CachedResult<List<AnimalItem>> =
+        list(key, "${ServicePages.ANIMALS}/tr/kategoriler/$category", AnimalItem.serializer()) { html, _, _ -> ServicePages.animals(html) }
+
+    /** The municipal library's catalogue. Neither the words nor the answer is kept on the device. */
+    suspend fun books(words: String): ApiResult<List<BookItem>> = apiCall {
+        val url = "${ServicePages.LIBRARY}/cgi-bin/koha/opac-search.pl?count=${ServicePages.MAX_BOOKS}&sort_by=relevance&format=rss&q=" + ExternalLinks.percentEncode(words.trim())
+        ServicePages.books(fetcher.get(url)) ?: throw UnrecognisedPageException(url)
+    }
+
+    suspend fun copies(book: BookItem): ApiResult<List<BookCopy>> =
+        apiCall { ServicePages.copies(fetcher.get(book.url)) ?: throw UnrecognisedPageException(book.url) }
+
     /** The site's own search, asked the way its search box asks (K-193). Nothing is kept on the device. */
     suspend fun search(keyword: String): ApiResult<List<SearchHit>> =
         apiCall { WebParsers.searchHits(fetcher.get("${WebParsers.BASE}/arama?keyword=" + ExternalLinks.percentEncode(keyword.trim()))) }
@@ -139,7 +158,7 @@ class KestelWebContent(
         if (saved != null && clock.now() - saved.savedAt < freshFor) {
             return CachedResult(saved.value, saved.savedAt, error = null)
         }
-        val url = WebParsers.BASE + path
+        val url = if (path.startsWith("https://")) path else WebParsers.BASE + path
         return cache.fetchOrCached(key, serializer, clock) {
             apiCall { parse(fetcher.get(url), url, clock.now().toEpochMilliseconds()) }
         }
@@ -151,6 +170,6 @@ class KestelWebContent(
         const val MAX_NEWS_PAGES = 50
 
         /** Every key given to [list] and [single]; the test of [forget] fails when one is missing. */
-        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls")
+        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "cats", "dogs")
     }
 }

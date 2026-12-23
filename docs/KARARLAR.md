@@ -2185,3 +2185,11 @@ Yan menünün sonunda: sürüm, "resmî uygulama değildir" notu, bilgilerin kay
 Kullanıcı isteği (23.12.2026): "Duyurular kısmında duyuruyla alakalı görsel olabilir". Sitenin duyuru listesinde yalnız megafon simgesi vardır; görsel duyurunun kendi sayfasındadır.
 - Duyurular listesinde duyurunun görseli haber kartı gibi büyük, ana sayfada satırın başında küçük görünür. Görseli olmayan duyuruda megafon kalır.
 - Her duyurunun sayfası bunun için bir kez okunur, görselin adresi telefonda hatırlanır; görsel uygulamaya gömülmez.
+
+### K-207 — Kütüphane, etkinlikler ve sahiplendirme uygulamanın içinde ✅
+Kullanıcı isteği (23.12.2026): kütüphane randevusu ve belediyenin diğer hizmetleri uygulamadan ulaşılabilsin.
+- Okunan siteler belediyenin kendi adresleriyle sınırlıdır: `kutuphane.kestel.bel.tr` (kitap kataloğu), `kesteledeger.com` (kültür-sanat etkinlikleri), `sahiplen.kestel.bel.tr`. Hepsi yalnız okunur, saniyede en çok bir istek kuralı ortaktır.
+- **Kütüphane:** kitap uygulamada aranır; rafı ve o an alınıp alınamayacağı kitap açılınca sorulur. Arama sözleri telefonda saklanmaz.
+- **Masa ayırtma** belediyenin sayfasında açılır: üyelik T.C. kimlik no, şifre ve güvenlik kodu ister; uygulama bunları toplamaz ve göndermez. Uygulama içinden randevu, belediyenin vereceği bir arayüz (API) ve izinle olur. `TODO(İZİN)`
+- **Etkinlikler:** site yıl yazmaz; uygulama da yalnız gün ve ayı gösterir. `etkinlik.kestel.bel.tr` 23.12.2026'da sunucu hatası verdiği için o düğme de bu listeyi açar.
+- **Sahiplen:** yalnız yuva bekleyen kedi ve köpekler; başvuru belediyenin iletişim sayfasındadır.

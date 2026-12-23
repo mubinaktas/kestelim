@@ -16,6 +16,7 @@ import app.kestelim.web.request.InAppBrowserSubmitter
 import app.kestelim.web.source.KestelWebContent
 import app.kestelim.web.source.NewsAlerts
 import app.kestelim.web.source.NoAlertScheduler
+import app.kestelim.web.source.ServicePages
 import app.kestelim.web.source.SitePage
 import app.kestelim.web.source.SitePageParser
 import app.kestelim.web.source.SpecialPages
@@ -23,12 +24,16 @@ import app.kestelim.web.source.WebFixtures
 import app.kestelim.web.source.WebPageFetcher
 import app.kestelim.web.source.WebParsers
 import app.kestelim.web.ui.AboutScreen
+import app.kestelim.web.ui.AnimalsScreen
 import app.kestelim.web.ui.AssemblyAreasScreen
+import app.kestelim.web.ui.BookCard
+import app.kestelim.web.ui.EventsScreen
 import app.kestelim.web.ui.FaqScreen
 import app.kestelim.web.ui.HallCalendarScreen
 import app.kestelim.web.ui.ImageViewer
 import app.kestelim.web.ui.InAppBrowser
 import app.kestelim.web.ui.KestelWebTheme
+import app.kestelim.web.ui.LibraryScreen
 import app.kestelim.web.ui.LinkList
 import app.kestelim.web.ui.LocalInAppBrowser
 import app.kestelim.web.ui.LocalNewItems
@@ -69,6 +74,7 @@ internal class ShotPages(
     val newsDetail: String, val announcementDetail: String,
     val people: String, val decisions: String, val places: String, val place: String, val documents: String, val search: String,
     val mayor: String, val halls: String, val orgChart: String, val videos: String,
+    val events: String = WebFixtures.EVENTS, val animals: String = WebFixtures.ANIMALS, val books: String = WebFixtures.BOOKS, val book: String = WebFixtures.BOOK_PAGE,
     /** Where a picture address is read from; null draws the placeholder. */
     val image: (String?) -> String?,
 )
@@ -113,6 +119,10 @@ internal fun webShots(p: ShotPages): List<Shot> {
     val halls = vm(SpecialPages.halls(p.halls, LocalDate(2026, 12, 22))!!)
     val orgChart = vm(SpecialPages.orgChart(p.orgChart)!!)
     val videos = vm(SpecialPages.videos(p.videos))
+    val events = vm(ServicePages.events(p.events).map { it.copy(imageUrl = p.image(it.imageUrl)) })
+    val animals = vm(ServicePages.animals(p.animals).map { it.copy(imageUrl = p.image(it.imageUrl)) })
+    val books = ServicePages.books(p.books)!!
+    val bookSearch = WebSearchViewModel(SearchState("örnek", hits = books)) { ApiResult.Success(books) }
     fun shot(file: String, title: String, page: String, tab: WebTab?, body: @Composable (androidx.compose.ui.Modifier) -> Unit) =
         Shot(file, title, page) { WebFrame(tab, body = body) }
     return listOf(
@@ -146,6 +156,10 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("29-organizasyon-semasi", "Organizasyon Şeması", "$SITE/organizasyonsemasi", WebTab.MUNICIPALITY) { OrgChartScreen(orgChart, "Organizasyon Şeması", it) },
         shot("30-kamu-spotu", "Kamu Spotu", "$SITE/videolar/kamu-spotu/1", WebTab.MUNICIPALITY) { VideosScreen(videos, SITE, "Kamu Spotu", it) },
         shot("31-arama-menude", "Menüde arama", "$SITE/ (arama)", null) { WebSearchScreen(searchMenu, it, menu = menuEntries {}) },
+        shot("34-kutuphane", "Kütüphane", "kutuphane.kestel.bel.tr", WebTab.SERVICES) { LibraryScreen(bookSearch, { ApiResult.Success(ServicePages.copies(p.book)!!) }, it) },
+        shot("35-kitap-rafta", "Kitap rafta mı?", "kutuphane.kestel.bel.tr", WebTab.SERVICES) { m -> androidx.compose.foundation.layout.Column(m) { BookCard(books.first(), { ApiResult.Success(ServicePages.copies(p.book)!!) }, startOpen = true) } },
+        shot("36-etkinlikler", "Etkinlikler", "kesteledeger.com/tr/etkinlikler", WebTab.SERVICES) { EventsScreen(events, it) },
+        shot("37-sahiplen", "Sahiplen", "sahiplen.kestel.bel.tr", WebTab.SERVICES) { AnimalsScreen(animals, animals, it) },
         shot("33-hakkinda", "Uygulama Hakkında", "(uygulama)", null) { AboutScreen("0.1.0", onForget = {}, modifier = it) },
         // The first two entries of the list as if published since the last visit.
         Shot("32-yeni-isareti", "Yeni işareti", "$SITE/duyurular") {

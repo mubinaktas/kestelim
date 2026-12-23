@@ -21,7 +21,7 @@ interface WebPageFetcher {
 }
 
 /**
- * Polite fetcher (K-180): only https://www.kestel.bel.tr, at most one request per second across the whole app, an
+ * Polite fetcher (K-180): only the municipality's own sites ([HOSTS], K-207), at most one request per second across the whole app, an
  * identifying User-Agent. Caching lives one level up ([KestelWebContent]) so a page is not read again within the
  * freshness window.
  */
@@ -35,7 +35,7 @@ class KestelWebFetcher(
     private var lastRequestAtMs = Long.MIN_VALUE / 2
 
     override suspend fun get(url: String): String {
-        require(isAllowed(url)) { "Only https://$HOST pages are read" }
+        require(isAllowed(url)) { "Only pages of $HOSTS are read" }
         gate.withLock {
             val wait = lastRequestAtMs + minIntervalMs - clock.now().toEpochMilliseconds()
             if (wait > 0) sleep(wait)
@@ -47,12 +47,12 @@ class KestelWebFetcher(
     }
 
     companion object {
-        const val HOST = "www.kestel.bel.tr"
+        private val HOSTS = setOf("www.kestel.bel.tr", "kutuphane.kestel.bel.tr", "sahiplen.kestel.bel.tr", "kesteledeger.com")
         const val USER_AGENT = "KestelimApp/1.0 (independent citizen app; reads public pages, max 1 request/s)"
 
         fun isAllowed(url: String): Boolean = try {
             val u = Url(url)
-            u.protocol.name == "https" && u.host == HOST
+            u.protocol.name == "https" && u.host in HOSTS
         } catch (e: Exception) {
             false
         }

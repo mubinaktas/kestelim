@@ -894,4 +894,25 @@
     <string name="web_text_size_normal">Normal</string>
     <string name="web_text_size_large">Büyük</string>
     <string name="web_text_size_largest">En büyük</string>
+    <!-- Library, events, adoption (K-207) -->
+    <string name="web_event">Etkinlik</string>
+    <string name="web_home_library_sub">Kitap arayın, masa ayırtın.</string>
+    <string name="web_home_adopt_sub">Yuva bekleyen can dostlarımızla tanışın.</string>
+    <string name="web_library_desk">Çalışma Masası Ayırt</string>
+    <string name="web_library_desk_sub">Rezervasyon, belediyenin kendi sayfasında üyelik girişiyle yapılır.</string>
+    <string name="web_library_account">Üyelik ve ödünç aldıklarım</string>
+    <string name="web_library_rules">Kütüphane Kuralları</string>
+    <string name="web_library_search_title">Kitap Ara</string>
+    <string name="web_library_search_hint">Kitap adı, yazar veya konu</string>
+    <string name="web_library_start">Kütüphanenin kataloğunda arayın; kitabın rafını ve o an alınıp alınamayacağını görün.</string>
+    <string name="web_library_none">Bu sözlerle bir kitap bulunamadı.</string>
+    <string name="web_library_first">İlk %1$d sonuç gösteriliyor. Daha fazlası için aramayı daraltın.</string>
+    <string name="web_library_copies">Rafta mı?</string>
+    <string name="web_library_no_copies">Katalogda bu kitabın kütüphanedeki kopyası yazmıyor.</string>
+    <string name="web_library_shelf">Raf: %1$s</string>
+    <string name="web_library_call">Yer numarası: %1$s</string>
+    <string name="web_library_reserve">Katalogda aç ve ayırt</string>
+    <string name="web_animals_cats">Kediler</string>
+    <string name="web_animals_dogs">Köpekler</string>
+    <string name="web_animals_contact">Sahiplenmek İçin İletişime Geç</string>
 </resources>
