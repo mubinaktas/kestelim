@@ -83,6 +83,7 @@ class KestelWebContentTest {
             WebFixtures.VIDEOS to { content.publicSpots() }, WebFixtures.HALLS to { content.halls() },
             WebFixtures.EVENTS to { content.events() }, WebFixtures.ANIMALS to { content.cats() }, WebFixtures.ANIMALS to { content.dogs() },
             WebFixtures.PROJECTS to { content.projects() }, WebFixtures.CARE to { content.care() },
+            WebFixtures.DUTY to { content.dutyPharmacies() }, WebFixtures.SPORTS to { content.sportsCentres() },
         )) {
             page = html
             val before = kept.size

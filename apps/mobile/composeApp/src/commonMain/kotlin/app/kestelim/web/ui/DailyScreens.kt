@@ -1,0 +1,191 @@
+package app.kestelim.web.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
+import app.kestelim.core.ExternalLinks
+import app.kestelim.resources.*
+import app.kestelim.resources.Res
+import app.kestelim.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
+import androidx.compose.runtime.produceState
+import app.kestelim.web.source.DutyList
+import app.kestelim.web.source.DutyPharmacy
+import app.kestelim.web.source.SportsCentre
+import app.kestelim.web.source.SportsPages
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.coroutines.delay
+
+private val Grey = Color(0xFF4A5560)
+
+// ---------- Nöbetçi eczaneler (K-210) ----------
+
+/** The pharmacies on duty, shown in the app. A duty that has ended is never shown, also from an old copy. */
+@Composable
+fun PharmaciesScreen(viewModel: WebContentViewModel<DutyList>, clock: Clock, modifier: Modifier = Modifier) {
+    val browser = LocalInAppBrowser.current
+    // The screen may stay open past the start or the end of a duty.
+    val now by produceState(clock.now().toEpochMilliseconds()) {
+        while (true) {
+            delay(30_000)
+            value = clock.now().toEpochMilliseconds()
+        }
+    }
+    WebContent(viewModel, ExternalSites.PHARMACIES, modifier, title = stringResource(Res.string.web_item_pharmacy)) { list ->
+        val open = list.pharmacies.filter { it.isOnDuty(now) }
+        val later = list.pharmacies.filter { !it.isOnDuty(now) && !it.isOver(now) && (it.endMs != null || isRecent(list, now)) }.sortedBy { it.startMs }
+        if (open.isNotEmpty()) padded("now") { SectionTitle(stringResource(Res.string.web_duty_now)) }
+        rows(open, key = { "now-${it.name}-${it.startMs}" }) { PharmacyCard(it, onDuty = true) }
+        if (open.isEmpty()) padded("none") {
+            WebCard(onClick = null) {
+                Text(
+                    stringResource(if (!list.published) Res.string.web_duty_pending else if (later.isEmpty()) Res.string.web_duty_none else Res.string.web_duty_none_now),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
+        if (later.isNotEmpty()) padded("next") { SectionTitle(stringResource(Res.string.web_duty_later)) }
+        rows(later, key = { "later-${it.name}-${it.startMs}" }) { PharmacyCard(it, onDuty = false) }
+        padded("advice") {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                Text(stringResource(Res.string.web_duty_advice), style = MaterialTheme.typography.bodyMedium)
+                NavyButton(stringResource(Res.string.web_duty_state), onClick = { browser.open(ExternalSites.PHARMACIES_STATE) }, icon = WebIcons.OpenInNew)
+                list.fetchedAtMs?.let { Text(stringResource(Res.string.web_duty_fetched, savedAtText(Instant.fromEpochMilliseconds(it))), style = MaterialTheme.typography.bodySmall, color = Grey) }
+            }
+        }
+        // The licence of the data asks for its name with a link (CC BY 4.0).
+        padded("source") { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_duty_source), WebIcons.Link, external = true, onClick = { browser.open(ExternalSites.PHARMACIES_SOURCE) }) } }
+    }
+}
+
+/** Without exact hours only a list read in the last half day says anything about today. */
+private fun isRecent(list: DutyList, now: Long) = list.fetchedAtMs != null && now - list.fetchedAtMs < 12 * 3_600_000L
+
+@Composable
+private fun PharmacyCard(p: DutyPharmacy, onDuty: Boolean) {
+    WebCard(onClick = null, modifier = Modifier.pageSide()) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                IconBadge(WebIcons.Pharmacy, size = 52.dp, container = if (onDuty) Color(0xFFFBE4E2) else KestelWebColors.Tint, tint = if (onDuty) Color(0xFFB3261E) else KestelWebColors.Main)
+                Column(Modifier.weight(1f)) {
+                    Text(p.name, style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy)
+                    Text(
+                        if (p.startMs != null && p.endMs != null) stringResource(Res.string.web_duty_hours, at(p.startMs), at(p.endMs)) else stringResource(Res.string.web_duty_unknown),
+                        style = MaterialTheme.typography.bodyMedium, color = Grey,
+                    )
+                }
+            }
+            if (p.address.isNotBlank()) Text(p.address, style = MaterialTheme.typography.bodyMedium)
+            CallAndGo(p.phone, p.name, p.address, p.lat, p.lng)
+        }
+    }
+}
+
+private fun at(ms: Long) = savedAtText(Instant.fromEpochMilliseconds(ms)).let { it.take(5) + it.drop(10) }
+
+/** Call, and directions: to the point when it is known, else by address. */
+@Composable
+private fun CallAndGo(phone: String?, name: String, address: String?, lat: Double? = null, lng: Double? = null) {
+    val uri = LocalUriHandler.current
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        if (phone != null) NavyButton(stringResource(Res.string.web_call) + ": " + readable(phone), onClick = { runCatching { uri.openUri(ExternalLinks.tel(phone)) } }, icon = WebIcons.Call)
+        if (lat != null && lng != null || !address.isNullOrBlank()) {
+            NavyButton(
+                stringResource(Res.string.web_directions),
+                onClick = { runCatching { uri.openUri(if (lat != null && lng != null) ExternalLinks.directions(lat, lng, name) else ExternalLinks.mapSearch("$name, $address")) } },
+                icon = WebIcons.Directions, container = Color(0xFF0B6B5C),
+            )
+        }
+    }
+}
+
+/** "+902243721001" as "0224 372 10 01"; anything else as written. */
+internal fun readable(phone: String): String {
+    val d = phone.filter(Char::isDigit).takeLast(10)
+    return if (d.length == 10) "0${d.take(3)} ${d.substring(3, 6)} ${d.substring(6, 8)} ${d.drop(8)}" else phone
+}
+
+// ---------- Randevu ve rezervasyon (K-211) ----------
+
+/** Everything the municipality takes bookings for, in one place. Its own pages do the booking. */
+@Composable
+fun BookingsScreen(openHalls: () -> Unit, openSports: () -> Unit, modifier: Modifier = Modifier) {
+    val browser = LocalInAppBrowser.current
+    val uri = LocalUriHandler.current
+    LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        item { PageHeader(stringResource(Res.string.web_bookings)) }
+        padded("desk") {
+            PromoCard(stringResource(Res.string.web_library_desk), stringResource(Res.string.web_library_desk_sub), WebIcons.Library, onClick = { browser.open(ExternalSites.LIBRARY_BOOKING) })
+        }
+        padded("hall") {
+            PromoCard(stringResource(Res.string.web_quick_hall), stringResource(Res.string.web_bookings_hall_sub), WebIcons.Calendar, onClick = openHalls, colors = listOf(Color(0xFF6B3410), Color(0xFF9A5A1E)), external = false)
+        }
+        padded("sports") {
+            PromoCard(stringResource(Res.string.web_sports), stringResource(Res.string.web_sports_sub), WebIcons.Ticket, onClick = openSports, colors = listOf(Color(0xFF0B6B5C), Color(0xFF1A3F6A)), external = false)
+        }
+        padded("forms") { SectionTitle(stringResource(Res.string.web_bookings_forms), Modifier.padding(top = Spacing.s)) }
+        padded("rows") {
+            RowGroup(FORMS) { (title, icon, url) -> MenuRow(stringResource(title), icon, external = true, onClick = { browser.open(url) }) }
+        }
+        padded("note") { Text(stringResource(Res.string.web_bookings_note), style = MaterialTheme.typography.bodySmall, color = Grey) }
+        padded("tennis") {
+            WebCard(onClick = null) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    Text(stringResource(Res.string.web_tennis), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+                    Text(stringResource(Res.string.web_tennis_note), style = MaterialTheme.typography.bodyMedium)
+                    NavyButton(stringResource(Res.string.web_tennis_call), onClick = { runCatching { uri.openUri(ExternalLinks.tel(KestelContact.PHONE)) } }, icon = WebIcons.Call)
+                }
+            }
+        }
+    }
+}
+
+private val FORMS = listOf(
+    Triple(Res.string.web_item_hall, WebIcons.Ticket, ExternalSites.HALL),
+    Triple(Res.string.web_form_inspector, WebIcons.Checklist, ExternalSites.INSPECTOR_VISIT),
+    Triple(Res.string.web_form_completion, WebIcons.Verified, ExternalSites.COMPLETION_VISIT),
+    Triple(Res.string.web_form_appraisal, WebIcons.Trend, ExternalSites.APPRAISAL),
+    Triple(Res.string.web_form_house_number, WebIcons.Signpost, ExternalSites.HOUSE_NUMBER),
+    Triple(Res.string.web_form_business, WebIcons.Work, ExternalSites.BUSINESS_LICENCE),
+)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SportsScreen(viewModel: WebContentViewModel<List<SportsCentre>>, modifier: Modifier = Modifier) {
+    val browser = LocalInAppBrowser.current
+    WebContent(viewModel, "${SportsPages.SITE}/", modifier, title = stringResource(Res.string.web_sports)) { centres ->
+        padded("register") { NavyButton(stringResource(Res.string.web_sports_register), onClick = { browser.open(SportsPages.REGISTER) }, icon = WebIcons.OpenInNew) }
+        rows(centres, key = { it.name }) { c ->
+            WebCard(onClick = null, modifier = Modifier.pageSide()) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    Text(c.name, style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy)
+                    c.hours?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                    c.address?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Grey) }
+                    if (c.services.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { c.services.forEach { Chip(it) } }
+                    CallAndGo(c.phone, c.name, c.address)
+                }
+            }
+        }
+        padded("source") { Text(stringResource(Res.string.web_sports_source), style = MaterialTheme.typography.bodySmall, color = Grey) }
+    }
+}

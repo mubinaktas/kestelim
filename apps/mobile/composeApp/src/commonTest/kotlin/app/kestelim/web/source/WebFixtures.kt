@@ -362,4 +362,14 @@ $('#chart-container').orgchart({ 'data': parentData, 'x': [1] });</script>"""
     const val BOOK_PAGE = """<h1 class="title" property="name">Örnek Roman</h1><table class="table table-bordered table-striped" id="holdingst"><thead><tr><th class="status">Durum</th></tr></thead><tbody>
 <tr><td class="location"><span>Kütüphane</span><span class="shelvingloc">800 - Raf 5</span></td><td class="call_no" property="sku"> 813 ORN 2022 (<a href="#">Rafa gözat</a>)</td><td class="status"><link property="availability" href="http://schema.org/InStock" /><span class="item-status available">Kullanılabilir </span></td></tr>
 <tr><td class="call_no">813 ORN 2022 k.2</td><td class="status"><span class="item-status checkedout">Ödünç verildi</span></td></tr></tbody></table>"""
+
+    /** The duty pharmacy service's answer, with invented pharmacies. */
+    const val DUTY = """{"date":"2026-12-21","status":"ok","published":true,"dataSource":{"name":"e-Devlet","fetchedAt":"2026-12-21T06:00:52.142+00:00"},"pharmacies":[
+{"name":"ÖRNEK","phone":"0 - (224) 000 - 0000","phoneE164":"+902240000000","address":"ÖRNEK MAH. ÖRNEK CAD. NO:1 KESTEL / BURSA","lat":40.19,"lng":29.21,"dutyStart":"2026-12-21T15:30:00.000Z","dutyEnd":"2026-12-22T05:30:00.000Z","timePrecision":"exact","isOnDutyNow":false}]}"""
+
+    const val SPORTS = """<div class="facility-card"><h3 class="facility-name">Örnek Spor Tesisi</h3>
+<div class="facility-info-box"><div class="facility-info-title">Çalışma Saatleri</div><p class="facility-info-text">Hafta içi: 08.00 - 22.00<br>Hafta sonu: 09.00 - 20.00</p></div>
+<div class="facility-info-box"><div class="facility-info-title">Adres</div><p class="facility-info-text">Örnek Mah. Örnek Sok. No:1</p></div>
+<div class="facility-info-box"><div class="facility-info-title">İletişim</div><p class="facility-info-text">0224 000 00 00</p></div>
+<span class="service-tag">Fitness</span><span class="service-tag">Yüzme</span></div>"""
 }

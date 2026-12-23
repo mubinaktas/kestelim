@@ -43,6 +43,7 @@ import app.kestelim.resources.Res
 import app.kestelim.resources.web_cd_call
 import app.kestelim.resources.web_offline_notice
 import app.kestelim.resources.web_open_on_site
+import app.kestelim.resources.web_page_unavailable
 import app.kestelim.resources.web_page_unreadable
 import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.InfoBanner
@@ -91,10 +92,11 @@ fun <T> WebContent(
             when {
                 content == null && state.isLoading -> items(4) { SkeletonCard(Modifier.pageSide()) }
                 content == null -> item {
-                    Column {
+                    Column(Modifier.pageSide()) {
                         val message = when (state.error?.kind) {
                             // The page loaded but is not one the app can lay out: the municipality's own page has it.
                             ApiError.Kind.UNKNOWN -> stringResource(Res.string.web_page_unreadable)
+                            ApiError.Kind.SERVER -> stringResource(Res.string.web_page_unavailable)
                             else -> state.error?.let { apiErrorMessage(it) }.orEmpty()
                         }
                         ErrorState(message = message, onRetry = viewModel::refresh)
@@ -102,7 +104,6 @@ fun <T> WebContent(
                             stringResource(Res.string.web_open_on_site),
                             onClick = { browser.open(sourceUrl) },
                             icon = WebIcons.OpenInNew,
-                            modifier = Modifier.pageSide(),
                         )
                     }
                 }
@@ -133,7 +134,7 @@ internal fun RetryOnReturn(viewModel: WebContentViewModel<*>) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var tries by remember(viewModel) { mutableIntStateOf(0) }
-    val unreachable = state.error?.kind == ApiError.Kind.NETWORK || state.offlineSavedAt != null
+    val unreachable = state.error?.kind == ApiError.Kind.NETWORK || (state.error?.kind == ApiError.Kind.SERVER && state.error?.code != "HTTP_404") || state.offlineSavedAt != null
     // [tries] is a key because a try that fails at once may never be seen as "loading".
     LaunchedEffect(viewModel, state.isLoading, unreachable, tries) {
         if (state.isLoading) return@LaunchedEffect
@@ -177,7 +178,7 @@ internal fun distinctKeys(keys: List<String>): List<String> {
     }
 }
 
-private fun savedAtText(at: Instant): String = KestelTime.ddmmyyyy(KestelTime.date(at)) + " " + KestelTime.hhmm(at)
+internal fun savedAtText(at: Instant): String = KestelTime.ddmmyyyy(KestelTime.date(at)) + " " + KestelTime.hhmm(at)
 
 /** Title above a group of rows. */
 @Composable

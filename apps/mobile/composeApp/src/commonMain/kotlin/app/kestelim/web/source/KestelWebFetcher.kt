@@ -1,5 +1,6 @@
 package app.kestelim.web.source
 
+import app.kestelim.data.remote.HttpStatusException
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
@@ -12,7 +13,6 @@ import io.ktor.http.Url
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.io.IOException
 import kotlin.time.Clock
 
 /** Reads one public page of kestel.bel.tr. Only GET; there is no way to send data through this interface. */
@@ -21,7 +21,7 @@ interface WebPageFetcher {
 }
 
 /**
- * Polite fetcher (K-180): only the municipality's own sites ([HOSTS], K-207), at most one request per second across the whole app, an
+ * Polite fetcher (K-180): only the municipality's own sites, its sports club's (K-211) and the duty pharmacy service (K-210), see [HOSTS], at most one request per second across the whole app, an
  * identifying User-Agent. Caching lives one level up ([KestelWebContent]) so a page is not read again within the
  * freshness window.
  */
@@ -42,12 +42,12 @@ class KestelWebFetcher(
             lastRequestAtMs = clock.now().toEpochMilliseconds()
         }
         val response = client.get(url) { header(HttpHeaders.UserAgent, USER_AGENT) }
-        if (!response.status.isSuccess()) throw IOException("HTTP ${response.status.value}")
+        if (!response.status.isSuccess()) throw HttpStatusException(response.status.value)
         return response.bodyAsText()
     }
 
     companion object {
-        private val HOSTS = setOf("www.kestel.bel.tr", "kutuphane.kestel.bel.tr", "sahiplen.kestel.bel.tr", "kesteledeger.com")
+        private val HOSTS = setOf("www.kestel.bel.tr", "kutuphane.kestel.bel.tr", "sahiplen.kestel.bel.tr", "kesteledeger.com", "www.kestelbelediyespor.com", "eczaneadresi.com")
         const val USER_AGENT = "KestelimApp/1.0 (independent citizen app; reads public pages, max 1 request/s)"
 
         fun isAllowed(url: String): Boolean = try {

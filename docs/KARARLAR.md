@@ -2208,3 +2208,27 @@ Kullanıcı isteği (23.12.2026): "uygulama kullanırken kasmasın, aksamasın, 
 - Sitede iki kez geçen bir satır uygulamayı kapatamaz; her satırın anahtarı ayrıdır.
 - Duyuru görselleri sıraya tek tek girer; kullanıcının açtığı sayfa onların arkasında beklemez.
 - CI'daki emülatör denemesi, internet kapalıyken 6.000 rastgele dokunuş yapar; uygulama kapanır ya da donarsa deneme başarısız olur.
+
+### K-210 — Nöbetçi eczane uygulamanın içinde ✅
+Kullanıcı isteği (23.12.2026): "nöbetçi eczane için web siteye yönlendirmesin, direkt uygulama içerisinde göstersin".
+- Belediyenin sayfası başka bir siteyi (eczaneler.gen.tr) gömer; o site otomatik okumayı kapatmıştır, zorlanmaz. Bursa Eczacı Odası da öyledir.
+- Kaynak: Eczane Adresi'nin açık servisi (`eczaneadresi.com/api/public/v1`). Verisi e-Devlet / TİTCK listesidir, uygulamalarda kullanımına CC BY 4.0 ile izin verir. Ekranda "Veri: Eczane Adresi" bağlantısı bu yüzden zorunludur.
+- Kullanıcıya ait hiçbir şey, konum da, gönderilmez; yalnız "Bursa / Kestel" sorulur.
+- Biten nöbet, eski kopyadan bile gösterilmez. Gece yarısından sonra liste ertesi güne geçse de nöbeti süren eczane kalır. "Liste henüz yayımlanmadı" ile "nöbetçi yok" ayrı yazılır. e-Devlet listesine düğme vardır.
+
+### K-211 — Randevu ve Rezervasyon, spor tesisleri ✅
+Kullanıcı isteği (23.12.2026): tenis sahası randevusu ve kütüphane rezervasyonu.
+- Belediyenin aldığı bütün randevu ve başvurular tek ekrandadır. Hepsi belediyenin kendi sayfasında yapılır: üyelik ve kimlik bilgisi isterler, uygulama bunları istemez. Uygulama içinden göndermek için belediyenin izni ve bir servisi gerekir. `TODO(İZİN)`
+- Tenis: belediyenin sitelerinde kort ya da çevrim içi kort randevusu bulunmadı. Ekran bunu açıkça yazar ve çağrı merkezini aratır.
+- Spor tesisleri, belediye haberlerinin bağlantı verdiği Kestel Belediyespor sitesinden okunur.
+- Kütüphane sayfasındaki doluluk yüzdesi farklı okumalarda hiç değişmediği için gösterilmez.
+
+### K-212 — Tarih ve Turizm Haritası yeniden çizildi ✅
+Kullanıcı isteği (23.12.2026): harita daha net olsun, aynı biçimde geliştirilsin.
+- Sitedeki görsel 1772×1266 noktadır, daha büyüğü yoktur; yakınlaşınca yazılar okunmaz. İlçe haritası uygulamada çizgi olarak yeniden çizildi: her büyüklükte nettir ve internetsiz açılır.
+- Köyler, yollar, göller ve gezilecek yerler belediyenin 2012 haritasındakilerdir. Bir yere dokununca oradakiler, belediyenin tanıtım sayfası ve yol tarifi çıkar. Harita ölçekli değildir; yol tarifi telefonun haritasında yer adıyla aranır.
+- Eklenen yerler belediyenin kendi sitelerinde sayfası olanlardır; haritadaki konumları yayımlanmadığı için ayrı listelenir.
+- Belediyenin özgün haritası ekranın altında durur ve büyütülebilir.
+
+### K-213 — "İnternet yok" yalnız internet yokken yazılır ✅
+- Sunucu hata yanıtı verdiğinde (404 gibi) ekran "İnternet bağlantısı kurulamadı" diyordu. Artık sayfanın açılamadığını yazar; bulunamayan sayfa arka arkaya yeniden istenmez.

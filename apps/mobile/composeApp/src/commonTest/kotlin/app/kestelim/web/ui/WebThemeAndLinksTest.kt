@@ -76,6 +76,8 @@ class WebThemeAndLinksTest {
     @Test
     fun everyKnownSiteAddressIsOnTheAllowList() {
         listOf(
+            ExternalSites.APPRAISAL, ExternalSites.INSPECTOR_VISIT, ExternalSites.COMPLETION_VISIT, ExternalSites.HOUSE_NUMBER, ExternalSites.BUSINESS_LICENCE,
+            ExternalSites.PHARMACIES_STATE, ExternalSites.PHARMACIES_SOURCE, app.kestelim.web.source.SportsPages.REGISTER,
             ExternalSites.PHARMACIES, ExternalSites.GUARD, ExternalSites.ABOUT, ExternalSites.KVKK, ExternalSites.INFO_ACCESS,
             ExternalSites.EVENTS, ExternalSites.HALL, ExternalSites.ADOPT, ExternalSites.ZONING_STATUS, ExternalSites.JOBS,
             ExternalSites.LIBRARY, ExternalSites.EVENTS_CALENDAR, ExternalSites.PROJECTS, ExternalSites.CITY_GUIDE,
@@ -128,13 +130,15 @@ class WebThemeAndLinksTest {
         val site = "https://www.kestel.bel.tr"
         assertEquals(Routes.DIRECTORATES, Routes.forUrl("$site/mudurlukler"))
         assertEquals(Routes.AFAD, Routes.forUrl("$site/sayfa/afad"))
+        assertEquals(Routes.PHARMACIES, Routes.forUrl(ExternalSites.PHARMACIES))
+        assertEquals(Routes.TOURISM_MAP, Routes.forUrl(ExternalSites.TOURISM_MAP))
         assertEquals(Routes.news(NewsTab.TENDERS), Routes.forUrl("$site/ihale-kategorileri"))
         for (route in listOf(Routes.LIBRARY, Routes.EVENTS, Routes.ANIMALS)) assertEquals(WebTab.SERVICES, Routes.tabOf(route))
         assertEquals(WebTab.SERVICES, Routes.tabOf(Routes.PAGE, "https://sahiplen.kestel.bel.tr/tr/bilgilendirmeler/ornek"))
         assertEquals(listOf(Routes.LIBRARY, Routes.EVENTS, Routes.PROJECTS, Routes.ANIMALS), listOf(ExternalSites.LIBRARY, ExternalSites.EVENTS, ExternalSites.PROJECTS, ExternalSites.ADOPT).map { Routes.forUrl(it) })
         listOf(ExternalSites.LIBRARY_RULES, "https://kesteledeger.com/tr/etkinlik/x", "https://kesteledeger.com/tr/proje/x", "https://sahiplen.kestel.bel.tr/tr/urun-detay/x").forEach { assertTrue(Routes.forUrl(it)!!.startsWith("w/page?"), it) }
         assertTrue(Routes.forUrl("$site/meclisuyeleri", "Meclis Üyeleri")!!.startsWith("w/page?url=https%3A%2F%2Fwww.kestel.bel.tr%2Fmeclisuyeleri&title=Meclis"))
-        listOf("$site/", "$site/iletisim", "$site/bilgiedinme", ExternalSites.PHARMACIES, ExternalSites.GUARD, "$site/upload/x.pdf", ExternalSites.LIBRARY_BOOKING, ExternalSites.LIBRARY_ACCOUNT, ExternalSites.ADOPT_CONTACT, "https://kesteledeger.com/tr/iletisim")
+        listOf("$site/", "$site/iletisim", "$site/bilgiedinme", ExternalSites.GUARD, "$site/upload/x.pdf", ExternalSites.LIBRARY_BOOKING, ExternalSites.LIBRARY_ACCOUNT, ExternalSites.ADOPT_CONTACT, "https://kesteledeger.com/tr/iletisim")
             .forEach { assertEquals(null, Routes.forUrl(it), it) }
     }
 

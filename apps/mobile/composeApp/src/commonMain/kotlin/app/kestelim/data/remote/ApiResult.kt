@@ -36,6 +36,9 @@ sealed interface ApiResult<out T> {
     data class Failure(val error: ApiError) : ApiResult<Nothing>
 }
 
+/** The server was reached and answered with an error: not the user's connection. */
+class HttpStatusException(val status: Int) : IOException("HTTP $status")
+
 /** Runs one API call and turns every non-cancellation failure into an [ApiError]. */
 suspend fun <T> apiCall(block: suspend () -> T): ApiResult<T> = try {
     ApiResult.Success(block())
@@ -46,6 +49,8 @@ suspend fun <T> apiCall(block: suspend () -> T): ApiResult<T> = try {
 } catch (e: ResponseException) {
     val body = errorBody(e)
     ApiResult.Failure(ApiError(ApiError.Kind.SERVER, body?.code, body?.requestId))
+} catch (e: HttpStatusException) {
+    ApiResult.Failure(ApiError(ApiError.Kind.SERVER, "HTTP_${e.status}"))
 } catch (e: IOException) {
     ApiResult.Failure(ApiError(ApiError.Kind.NETWORK))
 } catch (e: Exception) {

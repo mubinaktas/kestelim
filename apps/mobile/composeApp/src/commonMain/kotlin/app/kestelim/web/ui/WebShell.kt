@@ -149,6 +149,10 @@ internal object Routes {
     const val EVENTS = "w/events"
     const val PROJECTS = "w/projects"
     const val ANIMALS = "w/animals"
+    const val PHARMACIES = "w/pharmacies"
+    const val BOOKINGS = "w/bookings"
+    const val SPORTS = "w/sports"
+    const val TOURISM_MAP = "w/map"
     const val SAVED = "w/saved"
     const val ABOUT = "w/about"
     const val SEARCH = "w/search"
@@ -159,7 +163,7 @@ internal object Routes {
 
     /** Pages that are a form, an embedded service or a video list on the site: only its own page can show them. */
     private val SITE_ONLY = listOf(
-        "/iletisim", "/bilgiedinme", "/sayfa/nobetci-eczaneler", "/sayfa/nobetci-zabita-listesi",
+        "/iletisim", "/bilgiedinme", "/sayfa/nobetci-zabita-listesi",
         "/videolar", "/yararli-linkler/",
     )
 
@@ -192,6 +196,8 @@ internal object Routes {
             path == "/istekveoneri" -> REQUEST
             path == "/sayfa/telefon-rehberi" -> PHONES
             path == "/sayfa/afad" -> AFAD
+            path == "/sayfa/nobetci-eczaneler" -> PHARMACIES
+            path == "/sayfa/kestel-tarih-ve-turizm-haritasi" -> TOURISM_MAP
             else -> "w/page?url=${enc(url)}&title=${enc(title)}&date=${enc(date.orEmpty())}"
         }
     }
@@ -202,6 +208,7 @@ internal object Routes {
     fun forLink(link: AppLink): String? = if (link is AppLink.SitePage) forUrl(WebSources.SITE + link.path) else when ((link as? AppLink.Screen)?.screen) {
         LinkScreen.ANNOUNCEMENTS -> news(NewsTab.ANNOUNCEMENTS)
         LinkScreen.MY_COMPLAINTS -> REQUEST
+        LinkScreen.PHARMACIES -> PHARMACIES
         LinkScreen.CONTACTS -> PHONES
         LinkScreen.LIBRARY -> LIBRARY
         LinkScreen.EVENTS -> EVENTS
@@ -217,8 +224,8 @@ internal object Routes {
         WebTab.HOME.route -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS -> WebTab.SERVICES
-        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS -> WebTab.MUNICIPALITY
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS -> WebTab.SERVICES
+        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
     }
@@ -431,6 +438,12 @@ private fun WebNav(
                         HallCalendarScreen(halls, KestelTime.date(clock.now()), stringResource(Res.string.web_quick_hall))
                     }
                     composable(Routes.LIBRARY) { LibraryScreen(viewModel(key = "books") { WebSearchViewModel(search = content::books) }, content::copies) }
+                    composable(Routes.PHARMACIES) {
+                        PharmaciesScreen(viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } }, clock)
+                    }
+                    composable(Routes.BOOKINGS) { BookingsScreen(openHalls = { open(Target.Screen(Routes.HALLS)) }, openSports = { open(Target.Screen(Routes.SPORTS)) }) }
+                    composable(Routes.SPORTS) { SportsScreen(viewModel(key = "sports") { WebContentViewModel(clock) { content.sportsCentres() } }) }
+                    composable(Routes.TOURISM_MAP) { TourismMapScreen() }
                     composable(Routes.EVENTS) { EventsScreen(viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }) }
                     composable(Routes.PROJECTS) { ProjectsScreen(viewModel(key = "projects") { WebContentViewModel(clock) { content.projects() } }) }
                     composable(Routes.ANIMALS) {
@@ -576,13 +589,13 @@ private val KESTEL_GROUP = listOf(
     MenuItem(Res.string.web_item_mps, WebIcons.Building, Target.Page("${ExternalSites.SITE}/milletvekillerimiz")),
     MenuItem(Res.string.web_item_sister_cities, WebIcons.Handshake, Target.Page("${ExternalSites.SITE}/kardes-sehirlerimiz")),
     MenuItem(Res.string.web_item_martyrs, WebIcons.Flag, Target.Page("${ExternalSites.SITE}/sehitlerimiz")),
-    MenuItem(Res.string.web_item_tourism_map, WebIcons.Map, Target.Page("${ExternalSites.SITE}/sayfa/kestel-tarih-ve-turizm-haritasi")),
+    MenuItem(Res.string.web_item_tourism_map, WebIcons.Map, Target.Screen(Routes.TOURISM_MAP)),
     MenuItem(Res.string.web_item_kestel_guide, WebIcons.Landscape, Target.Page("${ExternalSites.SITE}/tarihi-merkezler/gezilecek-yerler/2")),
     MenuItem(Res.string.web_item_gallery, WebIcons.Photos, Target.Page("${ExternalSites.SITE}/sayfa/galeri")),
 )
 
 private val CURRENT = listOf(
-    MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Page(ExternalSites.PHARMACIES)),
+    MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES)),
     MenuItem(Res.string.web_tab_news, WebIcons.Newspaper, newsTab(NewsTab.NEWS)),
     MenuItem(Res.string.web_tab_announcements, WebIcons.Campaign, newsTab(NewsTab.ANNOUNCEMENTS)),
     MenuItem(Res.string.web_tab_tenders, WebIcons.Tender, newsTab(NewsTab.TENDERS)),
@@ -599,10 +612,12 @@ private val PLANS_GROUP = listOf(
     MenuItem(Res.string.web_item_quality, WebIcons.Verified, Target.Page("${ExternalSites.SITE}/sayfa/kalite")),
 )
 private val GUIDE = listOf(
+    MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS)),
     MenuItem(Res.string.web_home_projects, WebIcons.Construction, Target.Page(ExternalSites.PROJECTS)),
     MenuItem(Res.string.web_item_application_guides, WebIcons.Guide, Target.Page("${ExternalSites.SITE}/sayfa/basvuru-klavuzlari")),
     MenuItem(Res.string.web_item_hall, WebIcons.Ticket, Target.Page(ExternalSites.HALL)),
     MenuItem(Res.string.web_quick_hall, WebIcons.Calendar, Target.Page(ExternalSites.HALL_BOOKING)),
+    MenuItem(Res.string.web_sports, WebIcons.Ticket, Target.Screen(Routes.SPORTS)),
     MenuItem(Res.string.web_item_bus_pass, WebIcons.Bus, Target.Page(ExternalSites.BUS_PASS)),
 )
 private val CONTACT_GROUP = listOf(
@@ -622,6 +637,11 @@ private val ONLINE = listOf(
     MenuItem(Res.string.web_item_building_permit, WebIcons.Construction, Target.Page(ExternalSites.BUILDING_PERMIT)),
     MenuItem(Res.string.web_item_drilling, WebIcons.Document, Target.Page(ExternalSites.DRILLING)),
     MenuItem(Res.string.web_item_soil_report, WebIcons.Landscape, Target.Page(ExternalSites.SOIL_REPORT)),
+    MenuItem(Res.string.web_form_appraisal, WebIcons.Trend, Target.Page(ExternalSites.APPRAISAL)),
+    MenuItem(Res.string.web_form_inspector, WebIcons.Checklist, Target.Page(ExternalSites.INSPECTOR_VISIT)),
+    MenuItem(Res.string.web_form_completion, WebIcons.Verified, Target.Page(ExternalSites.COMPLETION_VISIT)),
+    MenuItem(Res.string.web_form_house_number, WebIcons.Signpost, Target.Page(ExternalSites.HOUSE_NUMBER)),
+    MenuItem(Res.string.web_form_business, WebIcons.Work, Target.Page(ExternalSites.BUSINESS_LICENCE)),
     MenuItem(Res.string.web_item_bank_accounts, WebIcons.Payment, Target.Page(ExternalSites.BANK_ACCOUNTS)),
 )
 
@@ -638,12 +658,19 @@ private val QUICK = listOf(
     MenuItem(Res.string.web_quick_hall, WebIcons.Ticket, Target.Page(ExternalSites.HALL_BOOKING), Tone.RED),
 )
 
+/** Under the boxes on the home page: what people look for most and the app shows itself (K-210 to K-212). */
+private val DAILY = listOf(
+    MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES)),
+    MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS)),
+    MenuItem(Res.string.web_item_tourism_map, WebIcons.Map, Target.Screen(Routes.TOURISM_MAP)),
+)
+
 /** "Hızlı Menü" of the site's search panel. Not the home page's "Hızlı İşlemler". */
 private val SEARCH_MENU = listOf(
     MenuItem(Res.string.web_tab_news, WebIcons.Newspaper, newsTab(NewsTab.NEWS)),
     MenuItem(Res.string.web_tab_announcements, WebIcons.Campaign, newsTab(NewsTab.ANNOUNCEMENTS)),
     MenuItem(Res.string.web_item_org_chart, WebIcons.Tree, Target.Page(ExternalSites.ORG_CHART)),
-    MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Page(ExternalSites.PHARMACIES)),
+    MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES)),
 )
 
 /** The quick menu alone, for tests and previews. */
@@ -841,6 +868,7 @@ private fun HomeContent(
                     QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
                 }
             }
+            padded("day") { MenuGroup(DAILY, open) }
             item {
                 SectionHeader(
                     stringResource(Res.string.web_home_latest),

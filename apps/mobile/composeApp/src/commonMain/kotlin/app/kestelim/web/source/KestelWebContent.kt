@@ -90,6 +90,15 @@ class KestelWebContent(
     private suspend fun animals(key: String, category: String): CachedResult<List<AnimalItem>> =
         list(key, "${ServicePages.ANIMALS}/tr/kategoriler/$category", AnimalItem.serializer()) { html, _, _ -> ServicePages.animals(html) }
 
+    /** Pharmacies on duty (K-210). */
+    suspend fun dutyPharmacies(): CachedResult<DutyList> =
+        single("duty", DutyPharmacies.URL, DutyList.serializer()) { json, _, now ->
+            DutyPharmacies.parse(json)?.let { DutyPharmacies.merge(it, cache.read("web.duty", DutyList.serializer())?.value, now) }
+        }
+
+    /** Sports halls of the municipality's club (K-211). */
+    suspend fun sportsCentres() = list("sports", "${SportsPages.SITE}/", SportsCentre.serializer()) { html, _, _ -> SportsPages.centres(html) }
+
     /** The municipal library's catalogue. Neither the words nor the answer is kept on the device. */
     suspend fun books(words: String): ApiResult<List<BookItem>> = call {
         val url = "${ServicePages.LIBRARY}/cgi-bin/koha/opac-search.pl?count=${ServicePages.MAX_BOOKS}&sort_by=relevance&format=rss&q=" + ExternalLinks.percentEncode(words.trim())
@@ -197,6 +206,6 @@ class KestelWebContent(
         const val MAX_NEWS_PAGES = 50
 
         /** Every key given to [list] and [single]; the test of [forget] fails when one is missing. */
-        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care")
+        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty", "sports")
     }
 }

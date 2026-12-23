@@ -26,6 +26,9 @@ object ExternalSites {
         "canli.belediye.gov.tr", // E-Belediye / Borç Ödeme: the state's municipal payment system linked from the site
         "kesteledeger.com",
         "www.kesteledeger.com",
+        "www.kestelbelediyespor.com", // the municipality's sports club
+        "eczaneadresi.com", // named as the source on the duty pharmacy screen (K-210)
+        "www.turkiye.gov.tr", // e-Devlet: the state's own list of pharmacies on duty
         "www.eczaneler.gen.tr", // the site's own "Nöbetçi Eczaneler" page links here (third party; shown in the browser only)
     )
 
@@ -67,6 +70,14 @@ object ExternalSites {
     const val BUILDING_PERMIT = "https://ulakbel.kestel.bel.tr/WebBasvuru/imarruhsatbasvuru"
     const val DRILLING = "https://ulakbel.kestel.bel.tr/WebBasvuru/imarsondajbasvuru"
     const val SOIL_REPORT = "https://ulakbel.kestel.bel.tr/WebBasvuru/imarzeminetutbasvuru"
+    const val APPRAISAL = "https://ulakbel.kestel.bel.tr/WebBasvuru/degerleme#/"
+    const val INSPECTOR_VISIT = "https://ulakbel.kestel.bel.tr/WebBasvuru/kontrolorRandevu#/"
+    const val COMPLETION_VISIT = "https://ulakbel.kestel.bel.tr/WebBasvuru/isbitirmerandevu#/"
+    const val HOUSE_NUMBER = "https://ulakbel.kestel.bel.tr/WebBasvuru/numarataj#/"
+    const val BUSINESS_LICENCE = "https://ulakbel.kestel.bel.tr/WebBasvuru/isyeriruhsat#/"
+    const val TOURISM_MAP = "$SITE/sayfa/kestel-tarih-ve-turizm-haritasi"
+    const val PHARMACIES_STATE = "https://www.turkiye.gov.tr/saglik-titck-nobetci-eczane-sorgulama"
+    const val PHARMACIES_SOURCE = "https://eczaneadresi.com"
     const val BANK_ACCOUNTS = "$SITE/sayfa/banka-hesap-numaralarimiz"
     const val ADOPT = "https://sahiplen.kestel.bel.tr/tr"
     const val ZONING_STATUS = "https://keos.kestel.bel.tr:444/imardurumu/"
