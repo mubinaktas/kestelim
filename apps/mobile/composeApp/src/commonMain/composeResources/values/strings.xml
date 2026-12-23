@@ -956,8 +956,6 @@
     <string name="web_map_zoom_out">Uzaklaştır</string>
     <string name="web_map_sights">Gezilecek yeri olan yerler</string>
     <string name="web_map_villages">Diğer köyler</string>
-    <string name="web_map_more">Haritada olmayan yerler</string>
-    <string name="web_map_more_note">Belediyenin sitesinde tanıtılan, 2012 haritasında bulunmayan yerler.</string>
     <string name="web_map_original">Belediyenin haritası (2012)</string>
     <string name="web_map_note">Belediyenin 2012 tarihli haritasından yeniden çizilmiştir; ölçekli değildir. Bilgiler belediye, kaymakamlık, köy dernekleri ve yerel basın yayınlarından derlenmiştir; yola çıkmadan yolun durumunu öğrenin. Yol tarifi için telefonunuzun haritası açılır.</string>
     <string name="web_map_nature">Doğa</string>
@@ -1073,11 +1071,9 @@
     <string name="web_mosque_aglasan">Ağlaşan Camisi</string>
     <string name="web_library_use">Şu anki doluluk</string>
     <string name="web_library_percent">%%1$s</string>
-    <string name="web_map_formerly">Eski adı: %1$s</string>
     <string name="web_map_see">Görülecek yerler</string>
     <string name="web_map_way">Nasıl gidilir?</string>
     <string name="web_map_go_sight">Buraya yol tarifi al</string>
-    <string name="web_map_only_marked">Belediyenin tarih ve turizm haritasında işaretli bir yerdir. Hakkında yayımlanmış bilgi bulamadık.</string>
     <string name="web_explore">Kestel’i Keşfet</string>
     <string name="web_map_hoods">Merkez mahalleleri ve Serme</string>
     <string name="web_place_open">%1$s sayfasını aç</string>

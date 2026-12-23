@@ -77,7 +77,7 @@ internal fun MyPlaceCard(place: MapPlace?, about: List<LinkItem>, onOpen: () -> 
 internal fun MyPlaceScreen(mine: MyPlace, modifier: Modifier = Modifier, onDone: () -> Unit = {}) {
     var query by rememberSaveable { mutableStateOf("") }
     val now by mine.place.collectAsStateWithLifecycle()
-    val shown = MyPlace.CHOICES.sortedBy { SearchText.fold(it.name) }.filter { query.isBlank() || SearchText.matches("${it.name} ${MapGuide.of(it)?.formerly.orEmpty()}", query) }
+    val shown = MyPlace.CHOICES.sortedBy { SearchText.fold(it.name) }.filter { query.isBlank() || SearchText.matches("${it.name} ${MapGuide.of(it)?.alias.orEmpty()}", query) }
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item { PageHeader(stringResource(Res.string.web_my_place_choose)) }
         padded("about") { Text(stringResource(Res.string.web_my_place_about), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A5560)) }

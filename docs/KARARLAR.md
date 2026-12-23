@@ -2321,3 +2321,12 @@ Kullanıcı isteği (23.12.2026): haritada dokunulan yerin tarihi ve doğal güz
 - Arama açılınca kutu yazmaya hazırdır; bir sonuca götüren son beş arama yalnız telefonda saklanır, "Temizle" ile silinir.
 - Fotoğraflı haberde önce başlık, sonra fotoğraf gelir. Müdürlükler öbür listeler gibi tek kartta durur.
 - "Verileri sil" mahalle seçimini ve son aramaları da siler.
+
+### K-228 — Köy sayfalarında yalnız doğa ve tarih; harita küçük resimleri yok ✅
+- Kullanıcı isteği: belediye çalışmaları (doğal gaz, gölet ve bina inşaatı, voleybol sahası, proje bağlantıları) köy sayfalarından çıktı; "Eski adı" etiketi ve hakkında bilgi bulunmayan yerlerin satırları da kalktı. Köyler halkın kullandığı öbür adla aranınca yine bulunur.
+- Kaynak artık yalnız belediye sitesi değil. Yeni yerler: Osmaniye camisi (tescil) ve orman yürüyüşü, Orhaniye Deliçay vadisi, Gözede Göz Dede mezarı, Şevketiye ve Sayfiye yaylaları, Kozluören ören yeri, Nüzhetiye eski yerleşimi, Şükraniye Kazancı geçidi, Derekızık Roma yolu ve başkaları. Rivayetler rivayet diye yazıldı.
+- Kaynaklar: turkhaber.com/wiki (Raif Kaplanoğlu), kestelyore.com, doksanucmuhacirleri.org, kulturportali.gov.tr, rota.bursa.com.tr, en/tr.wikipedia, wikiloc arama özetleri, yenidonem.com.tr, yenirota.com.
+- Fotoğraflar: fotograf.bursa.com.tr ve rota.bursa.com.tr (Bursa Büyükşehir Belediyesi) — site, kaynak gösterilerek kullanıma izin veriyor; fotoğrafın altında kaynak yazılır. Çalışırken adresinden yüklenir, depoya konmaz.
+- Fotoğrafı bulunmayan yerde harita yerine o yere özgü çizilmiş bir manzara durur; başka yerin fotoğrafı konmaz. "Haritada olmayan yerler" bölümü kaldırıldı.
+- Haberde "Sesli dinle" ve yazı boyutu düğmeleri başlığın hemen altındadır; büyük yazıda ekranın dışına kaymaz (Android denetimi yakaladı).
+

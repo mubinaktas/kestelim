@@ -32,6 +32,35 @@ internal fun KestelScene(modifier: Modifier = Modifier) {
     }
 }
 
+/** Sky, horizon, far mountains, middle and near hills. */
+private val LIGHTS = listOf(
+    listOf(0xFFBFE3F2, 0xFFEAF6F1, 0xFF7FA9BF, 0xFF4E8F73, 0xFF2F6F4E),
+    listOf(0xFFF7D9B0, 0xFFFDF1DC, 0xFF9C9DB5, 0xFF8A8F4E, 0xFF56702F),
+    listOf(0xFFA9D3EE, 0xFFE4F3FA, 0xFF6F93B3, 0xFF5B9A5A, 0xFF33703A),
+    listOf(0xFFF2C9A8, 0xFFFBE8D6, 0xFF8F8FA8, 0xFFB07A3C, 0xFF7A5527),
+).map { l -> l.map { Color(it) } }
+
+/** A quiet landscape under Uludağ for a village without a photo of its own; [seed] makes each one different (K-228). */
+@Composable
+internal fun PlaceScene(seed: Int, lake: Boolean, modifier: Modifier = Modifier) {
+    val (sky, horizon, far, middle, near) = LIGHTS[seed.mod(LIGHTS.size)]
+    Canvas(modifier.clipToBounds()) {
+        val turn = seed * 1.7f
+        val across = size.width / size.height
+        drawRect(Brush.verticalGradient(listOf(sky, horizon)))
+        hills(far.copy(alpha = 0.55f), base = 0.52f, height = 0.34f, waves = 0.8f, phase = turn)
+        hills(far, base = 0.60f, height = 0.22f, waves = 1.4f, phase = turn + 2f)
+        hills(middle, base = 0.74f, height = 0.18f, waves = 1.2f, phase = turn + 4f)
+        if (lake) {
+            drawRect(Color(0xFF4FB3C4), topLeft = Offset(0f, size.height * 0.72f), size = Size(size.width, size.height * 0.28f))
+            hills(near, base = 0.98f, height = 0.12f, waves = 0.9f, phase = turn)
+        } else {
+            trees(near.copy(alpha = 0.75f), ground = 0.82f, count = (across * 9).toInt().coerceAtLeast(8), scale = 0.14f, seed = seed + 3)
+            trees(near, ground = 0.92f, count = (across * 6).toInt().coerceAtLeast(6), scale = 0.20f, seed = seed + 8)
+        }
+    }
+}
+
 private fun DrawScope.hills(color: Color, base: Float, height: Float, waves: Float, phase: Float) {
     val steps = 48
     val path = Path().apply {

@@ -1,20 +1,25 @@
 package app.kestelim.web.source
 
-/** What there is to know about a place and how to reach it. [formerly]: the name it had before. */
-class PlaceGuide(val about: String, val way: String, val formerly: String? = null)
+/** What there is to know about a place and how to reach it. [alias]: another name people search it by; it is not shown. */
+class PlaceGuide(val about: String, val way: String, val alias: String? = null)
 
 class SightGuide(val about: String, val way: String? = null)
 
 /**
  * Short guides to the places of [TourismMap] and their sights (K-221), put together in our own words from the pages of the
  * municipality, the district governorship, the metropolitan municipality, the villages' associations and Kestel's local
- * papers (listed in docs/KARARLAR.md, K-221). What a source tells as a tale is told as one here; a sight without a source has no guide.
+ * papers and, since K-228, from local historians and hikers (listed in docs/KARARLAR.md, K-221 and K-228). Only nature and
+ * history: no works of the municipality. What a source tells as a tale is told as one here; a sight without a source has no
+ * guide and is not listed.
  */
 object MapGuide {
     private const val TOWN_WAY = "İlçe merkezindedir. Bursa’dan Ankara yolu yönünde ilerleyin ya da BursaRay’ın Kestel hattıyla son durağa gelin."
 
     fun of(place: MapPlace): PlaceGuide? = PLACES[place.name] ?: HOODS[place.name]
     fun of(place: MapPlace, sight: Sight): SightGuide? = SIGHTS[place.name to sight.name]
+
+    /** What there is to see at [place], as far as there is something to tell about it. */
+    fun sights(place: MapPlace): List<Sight> = place.sights.filter { of(place, it) != null }
 
     val PLACES: Map<String, PlaceGuide> = mapOf(
         "Kestel Merkez" to PlaceGuide(
@@ -30,15 +35,15 @@ object MapGuide {
             "Kestel’e 17, Bursa’ya 34 km. Köy meydanından sonrası yürüyüş yoludur.", "Teşvikiye",
         ),
         "Babasultan" to PlaceGuide(
-            "Adını, Orhan Gazi döneminde yaşamış derviş Geyikli Baba’dan alır. Cami, türbe ve hamam onun külliyesinin parçalarıdır; yanlarındaki ulu çınarı onun diktiği anlatılır. Köyde her yıl anma ve pilav günü yapılır.",
+            "Adını, Orhan Gazi döneminde yaşamış derviş Geyikli Baba’dan alır; köyün bulunduğu yer ona vakıf olarak verilmiştir. Cami, türbe ve hamam onun külliyesinin parçalarıdır. Uludağ’ın eteğinde, korulukların ve asırlık çınarların arasındadır. Her yıl anma ve pilav günü yapılır.",
             "İlçenin güneydoğu ucunda, İnegöl tarafındadır. Ankara yolundan İnegöl yönüne ilerleyip köy yoluna dönün.",
         ),
         "Barakfakih" to PlaceGuide(
-            "Adını, Osmanlı’nın kuruluş yıllarında yaşamış din bilgini Burak Fakih’ten alır; köy ona vakıf olarak verilmiştir. 1991’de belde, 2012’de mahalle oldu. Şeftalisi, armudu ve kasap köftesiyle bilinir. Mayısta Burak Fakih için anma ve pilav günü yapılır.",
+            "Adını, Osmanlı’nın kuruluş yıllarında yaşamış din bilgini Burak Fakih’ten alır; köy ona vakıf olarak verilmiştir. Cumbalı eski konaklarından biri hâlâ ayaktadır. Şeftalisi, armudu ve kasap köftesiyle bilinir. Mayısta Burak Fakih için anma ve pilav günü yapılır.",
             "Kestel’e 7, Bursa’ya 21 km. Bursa-İnegöl yolunun yaklaşık 4 km kuzeyindedir.",
         ),
         "Derekızık" to PlaceGuide(
-            "Oğuzların Kızık boyunun kurduğu Kızık köylerinin en doğudakidir; 1330’larda Deliçay kıyısında kurulduğu yazılır. Çileğiyle tanınır.",
+            "Oğuzların Kızık boyunun kurduğu Kızık köylerinin en doğudakidir; 1330’larda Deliçay kıyısında kurulduğu yazılır, 1530 tarihli kayıtta adı geçer. Suyu bol, yeşil bir vadidedir; yanından eski Roma yolu geçer. Çileğiyle tanınır.",
             "Ankara yolundan Çimento Fabrikası kavşağında dönün, Derekızık ve Saitabat tabelalarını izleyin.",
         ),
         "Dudaklı" to PlaceGuide(
@@ -46,11 +51,11 @@ object MapGuide {
             "Kestel’e 13 km. Bursa-İnegöl yolunda, Gölbaşı mevkiindeki Turanköy rampasının başından köye dönülür; yol yaklaşık 3 km’dir ve Çınarlı Yol’dan geçer.", "Geçkinöz",
         ),
         "Erdoğan" to PlaceGuide(
-            "Kestel’i Osmanlı’ya açan Dimboz Muharebesi adını bu köyden alır. İlçenin en eski köylerindendir; 1300’lerde kurulduğu düşünülür. 1877-78 savaşından sonra Bulgaristan’ın Razgrad yöresinden aileler de yerleşti.",
+            "Osmanlı’ya Bursa yolunu açan Dimboz Muharebesi (1302) burada, köyün yanındaki boğazda oldu. Köy yüzyıllarca bu geçidi koruyan derbent köyüydü. 1877-78 savaşından sonra Bulgaristan’ın Razgrad yöresinden aileler yerleşti.",
             "Bursa’yı Yenişehir’e bağlayan yolun üzerindedir. Ankara yolundan Turanköy’de Yenişehir yönüne ayrılın.", "Dimboz",
         ),
         "Kayacık" to PlaceGuide(
-            "İlçenin kuzeyinde küçük bir köydür. Belediyenin haritasında tarihî konakları, hamamı ve çeşmesiyle yer alır; köydeki bir yapı 2024’te korunması gerekli kültür varlığı olarak tescillendi.",
+            "Narlıdere’nin kıyısında, yüksekçe bir kayalığın üzerinde kurulu küçük bir köydür. Adının bu kayalıktan ya da Dodurga Türkmenlerinin Kayacık kolundan geldiği düşünülür. Eski konaklarıyla bilinir.",
             "Barakfakih ve Narlıdere üzerinden kuzeye çıkan köy yolundadır.",
         ),
         "Narlıdere" to PlaceGuide(
@@ -58,83 +63,83 @@ object MapGuide {
             "Kestel’e 10, Bursa’ya 22 km. Ankara yolundan Barakfakih yönüne dönün; köy Barakfakih’in biraz ilerisindedir.",
         ),
         "Osmaniye" to PlaceGuide(
-            "1877-78 Osmanlı-Rus Savaşı’ndan sonra Artvin ve Batum yöresinden göçenlerin kurduğu dağ köylerindendir.",
-            "Derekızık ve Saitabat tarafından Uludağ’a doğru çıkan köy yolundadır.",
+            "Uludağ’ın kuzey yamacında, ormana yaslanmış bir dağ köyüdür. 1880’lerde Artvin ve Batum yöresinden göçenler kurdu. Köyün camisi tescilli kültür varlığıdır; üst yanından Alaçam ile Saitabat arasındaki orman yürüyüşü geçer.",
+            "Kestel’e 13 km. Derekızık ve Saitabat tarafından Uludağ’a doğru çıkan köy yolundadır; Orhaniye ile yan yanadır.",
         ),
         "Saitabat" to PlaceGuide(
             "Uludağ’dan inen suyun oluşturduğu şelalesiyle ilçenin en çok gezilen köyüdür. Dere boyunda kahvaltı ve dinlenme yerleri vardır.",
             "Bursa’ya 22-25 km. Ankara yolundan Çimento Fabrikası kavşağında dönün, Derekızık ve Saitabat tabelalarını izleyin. BursaRay’ın Kestel istasyonundan D19 otobüsü gider; saatleri yola çıkmadan öğrenin.",
         ),
         "Ağlaşan" to PlaceGuide(
-            "İlçenin kuzey ucunda bir köydür. Camisi belediyece, özgün dokusu korunarak yenilendi.",
+            "İlçenin kuzey ucunda, tepelerin arasında bir köydür. Camisi ve köyün üstündeki göletiyle bilinir; çevresinden doğa yürüyüşleri geçer.",
             "Barakfakih, Narlıdere ve Kayacık üzerinden kuzeye çıkan köy yolunun sonundadır.",
         ),
         "Kozluören" to PlaceGuide(
-            "Eski bir Türkmen köyüdür. Yağlı güreşlerinin 525’incisi 2026’da yapıldı. Aynı şenlikte kadınlar günü de vardır: o gün köyü kadınlar yönetir, köye erkek alınmaz.",
+            "Uludağ’ın doğu yamacında eski bir Yörük köyüdür; 1530 tarihli kayıtta ceviz ve kestane yetiştirildiği yazar. Adını, ceviz ağaçlarının arasındaki antik yerleşim kalıntısından aldığı söylenir. Beş yüzyılı aşan yağlı güreş geleneğiyle tanınır. Aynı şenlikte kadınlar günü de vardır: o gün köyü kadınlar yönetir.",
             "Bursa’ya yaklaşık 40 km. Eskişehir yolunda, İnegöl’e varmadan köy yoluna dönün.",
         ),
         "Burhaniye" to PlaceGuide(
-            "1877-78 savaşından sonra Batum, Posof ve Balkanlar’dan gelenler kurdu. Eski adını meydandaki pınarın söğütlerinden aldığı, bu pınarın yazın soğuk, kışın ılık aktığı söylenir. Bursa Ovası’na bakan bir yamaçtadır.",
-            "Eski İnegöl yolundan güneye ayrılan köy yolundadır.", "Söğütlü",
+            "Bursa Ovası’na ve Kestel’e tepeden bakan bir yamaç köyüdür. 1877-78 savaşından sonra Batum, Posof ve Balkanlar’dan gelenler kurdu. Meydanındaki pınarın yazın soğuk, kışın ılık aktığı söylenir.",
+            "İlçe merkezinin güneyindeki tepelerdedir. Eski İnegöl yolundan güneye ayrılan köy yoluyla çıkılır.", "Söğütlü",
         ),
         "Çataltepe" to PlaceGuide(
-            "Bir Yörük köyüdür: 30 hanelik Karakeçeli obasının kurduğu anlatılır. Adı ise daha 17. yüzyıl kayıtlarında geçer. Vani Mehmet Efendi’nin vakıf köylerindendi; Bursa’yı Yenişehir’e bağlayan eski yol buradan geçerdi.",
-            "Kestel’in hemen doğusunda, Bursa-İnegöl yolunun yakınındadır.",
+            "Bir Yörük köyüdür: 30 hanelik Karakeçeli obasının kurduğu anlatılır. Adı ise daha 17. yüzyıl kayıtlarında geçer. Vani Mehmet Efendi’nin vakıf köylerindendi.",
+            "Kestel’e 3 km. Bursa-İnegöl yolunun hemen güneyindedir.",
         ),
         "Gölbaşı" to PlaceGuide(
-            "Göletin doğu kıyısında, gençleri şehre göçünce iyice küçülmüş bir köydür. Yapımına 1933’te başlanan gölet 1938’de açıldı ve Bursa Ovası’nı sular. Kıyısında piknik alanı vardır. Kurak yıllarda su çok çekilir; 2025’te gölet kurumuştu.",
+            "Ormanlık tepelerin çevrelediği Gölbaşı Göleti’nin kıyısında küçük bir Yörük köyüdür; Gölbaşı Yörükleri eski kayıtlarda sıkça geçer. Yamaçlardan göletle Uludağ birlikte görünür.",
             "Ankara yolunda, Turanköy rampasına varmadan Gölbaşı mevkiindedir.",
         ),
         "Gölcük" to PlaceGuide(
-            "Adını, 2-3 km ötedeki Kavaklar’da bulunan küçük gölden alır. 1350-1500 arasında kurulduğu sanılan bir Yörük-Türkmen köyüdür. Baharda Hu Dede ve Arap Dede için anma hayrı yapılır.",
+            "Adını, 2-3 km ötedeki Kavaklar’da bulunan küçük gölden alır; ilk köyün o gölün kıyısında olduğu anlatılır. Eski bir Türk köyüdür, 1860’larda Yörükler yerleşmiştir. Köyde üç yatır vardır; baharda anma hayrı yapılır.",
             "Kestel’e 25 km ile ilçenin en uzak köylerindendir; kuzeydoğudadır.",
         ),
         "Gözede" to PlaceGuide(
-            "İlçenin en eski köylerinden sayılır; “Göz Dede” adlı bir ermişin kurduğuna inanılır. Ahududu üretiminin önde gelen köyüdür, böğürtlen de yetiştirilir.",
+            "Uludağ’ın karşısında, bahçelerin ve ormanın içinde eski bir Manav köyüdür; 14. yüzyılda kurulduğu düşünülür. Adını köy mezarlığında yatan Göz Dede’den aldığına inanılır. Bir zamanlar odun kömürüyle bilinirdi; bugün ahududu ve böğürtlen yetiştirilir.",
             "Eski İnegöl yolundan, Aksu’ya varmadan güneye, Uludağ yamacına çıkan köy yolundadır.",
         ),
         "Lütfiye" to PlaceGuide(
-            "1877-78 savaşında Bulgaristan’ın İslimye yöresinden göçenler kurdu. Tatlı sularıyla bilinir; ahududu, böğürtlen ve çilek yetiştirilir. Yüz yılı aşkın süredir her yıl Emir Dede pilav günü yapılır. İmece ve konuğa sırayla yemek verme geleneği sürer.",
+            "Uludağ yamacında, doğası ve tatlı sularıyla bilinen bir köydür. 1877-78 savaşında Bulgaristan’ın İslimye yöresinden göçenler kurdu. Bahçelerinde ahududu, böğürtlen ve çilek yetiştirilir. Yüz yılı aşkın süredir her yıl hasattan sonra Emir Dede pilav günü yapılır.",
             "Kestel’e 17, Bursa’ya 29 km. Eski İnegöl yolundan Aksu’nun içinden geçin; köy 5 km yukarıdadır.", "Maşatalan",
         ),
         "Nüzhetiye" to PlaceGuide(
-            "1877-78 savaşından sonra Bulgaristan’ın Veliko Tırnova yöresinden göçenler kurdu.",
-            "İlçenin kuzeyinde, Kayacık ile Gölcük arasındaki köy yolundadır.", "Barak",
+            "Kuzeydeki tepelerin arasında küçük bir köydür. 1880’lerde Bulgaristan göçmenleri kurdu; ama toprağı çok daha eskidir: çevrede Yunanca yazıtlar ve tarih öncesinden bir yerleşim yeri bulunmuştur.",
+            "Kestel’e 26 km. İlçenin kuzeyinde, Kayacık ile Gölcük arasındaki köy yolundadır.", "Barak",
         ),
         "Orhaniye" to PlaceGuide(
-            "Alaçam’ın kuzeybatısındaki komşu köydür. Burhaniye ile arasından Deliçay geçer.",
-            "Osmaniye’nin biraz ilerisinde, Uludağ’a çıkan köy yolundadır.", "Hatila",
+            "Uludağ’ın yamacında; ormanı, akan dereleri ve meyve bahçeleriyle bilinen bir köydür. 1877-78 savaşından sonra Artvin yöresinden gelen Gürcü aileler kurdu. Burhaniye ile arasından Deliçay geçer. Zirveden inen yürüyüşçüler köyden geçip Osmaniye ve Saitabat’a devam eder.",
+            "Kestel’e 9, Bursa’ya 21 km. Osmaniye’nin biraz ilerisinde, Uludağ’a çıkan köy yolundadır.", "Hatila",
         ),
         "Sayfiye" to PlaceGuide(
-            "Artvin ve Batum yöresinden göçenlerin kurduğu bir dağ köyüdür. 1960’ların sonuna kadar araba yolu yoktu; köye Kozluören’den patikayla yürünürdü.",
+            "Uludağ’ın doğu yamacında, yayla yollarının başladığı bir dağ köyüdür. Artvin ve Batum yöresinden göçenler kurdu. 1960’ların sonuna kadar araba yolu yoktu; köye Kozluören’den patikayla yürünürdü.",
             "Aksu’dan sonra Şevketiye üzerinden çıkılır.", "Baydın",
         ),
         "Seymen" to PlaceGuide(
-            "Bulgaristan’dan göçenlerin kurduğu köylerdendir. Eski adı, çevresindeki kızılcık bahçelerinden gelir.",
+            "Bursa ile Yenişehir arasındaki eski geçidin üzerindedir. Bir zamanlar çevresindeki kızılcık bahçeleriyle bilinirdi. 1877-78 savaşından sonra Bulgaristan’dan göçenler yerleşti.",
             "Bursa-Yenişehir yolunda, Erdoğan’ın doğusundadır.", "Kızılcıklı",
         ),
         "Soğuksu" to PlaceGuide(
-            "1877-78 savaşından sonra Bulgaristan’dan göçenlerin kurduğu köylerdendir.",
-            "Bursa-Yenişehir yolundan, Seymen’den güneydoğuya ayrılan köy yolundadır.", "Ayazma",
+            "Adını, eskiden kutsal sayılan soğuk bir pınardan alır. Osmanlı döneminde, Lala Sinan Paşa’nın cami ve imaretine gelir sağlayan vakıf köyüydü. 1877-78 savaşından sonra Bulgaristan’dan göçenler yerleşti.",
+            "Kestel’e 22 km. Bursa-Yenişehir yolunun 3 km güneyindedir.", "Ayazma",
         ),
         "Şevketiye" to PlaceGuide(
-            "Balkanlar’ın Tırnova yöresinden 1877-78 savaşı sonrasında göçenler kurdu.",
+            "Uludağ’ın eteğinde, yaklaşık 680 metre yükseklikte bir köydür. Yukarısındaki orman yolları Aceli Konağı ve Çelebi Yaylası’na çıkar. 1877-78 savaşından sonra Tırnova yöresinden göçenler kurdu.",
             "Eski İnegöl yolundan Aksu’yu geçince güneye çıkan köy yolundadır; Lütfiye’nin doğusundadır.", "Kurfal",
         ),
         "Şükraniye" to PlaceGuide(
-            "Boşnak göçmenlerin 1900’lerin başında kurduğu köydür; halk hâlâ eski adını kullanır. Belediyenin burada 239 bin metrekarelik Kazancı Mesire Alanı projesi vardır; gitmeden önce açık olup olmadığını belediyeye sorun.",
-            "Eski İnegöl yolundan Aksu’yu geçip doğuya devam edin.", "Kazancı",
+            "Kazancı Bayırı denen tarihî geçidin başındadır. Buradan Roma döneminden beri yol geçer; Kurtuluş Savaşı’nda Bursa’nın en çetin çarpışmalarından bazıları bu geçitte oldu. 1900’lerin başında Boşnak göçmenler yerleşti.",
+            "Kestel’e 19 km. Eski İnegöl yolundan Aksu’yu geçip doğuya devam edin.", "Kazancı",
         ),
         "Turan" to PlaceGuide(
-            "İlçenin iki Boşnak köyünden biridir. Daha eski kayıtlarda da adı geçer; Boşnaklar 1895-1910 arasında yerleşti. Boşnak böreği “pita” için baharda şenlik yapılır.",
+            "İlçenin iki Boşnak köyünden biridir. Osmanlı’nın ilk döneminde Gazi Timurtaş Paşa’nın vakıf köyüydü; zamanla boşaldı, 1880’lerden sonra Bosna’nın Bihaç yöresinden gelenler yeniden kurdu. Baharda Boşnak böreği “pita” için şenlik yapılır.",
             "Ankara yolunun üzerinde, Yenişehir ayrımının yanındadır.",
         ),
         "Ümitalan" to PlaceGuide(
-            "1877-78 savaşından sonra Balkanlar’dan göçenlerin kurduğu, tepeye yaslanmış bir köydür.",
+            "Ankara yoluna tepeden bakan, yamaca yaslanmış bir köydür. 1877-78 savaşından sonra Balkanlar’dan göçenler kurdu.",
             "Turanköy’den Eskişehir yoluna devam edin; köy bu yolun batı yanındadır.",
         ),
         "Yağmurlu" to PlaceGuide(
-            "1877-78 savaşından sonra Bulgaristan’dan göçenlerin kurduğu köylerdendir.",
+            "İlçenin doğusunda, Yenişehir tarafındaki köylerdendir. 1877-78 savaşından sonra Bulgaristan’dan göçenler kurdu.",
             "Bursa-Yenişehir yolundan Seymen’de ayrılın; Soğuksu yolundan güneye dönülür.", "Ayniye",
         ),
     )
@@ -142,43 +147,87 @@ object MapGuide {
     /** The town's neighbourhoods and Serme (K-223). */
     private val HOODS: Map<String, PlaceGuide> = mapOf(
         "Ahmet Vefik Paşa" to PlaceGuide("Adını, Bursa valiliği de yapmış Osmanlı devlet adamı ve yazar Ahmet Vefik Paşa’dan alır. İlçe merkezinin mahallelerindendir.", TOWN_WAY),
-        "Esentepe" to PlaceGuide("İlçe merkezinin mahallelerindendir. Kapalı pazar alanı buradadır; altındaki merkezde tel kırma, tezhip ve dikiş gibi kurslar açılır. Çilek Kafe Parkı da bu mahallededir.", TOWN_WAY),
-        "Kale" to PlaceGuide("Kestel’in en eski mahallelerindendir; adı ilçenin simgesi olan kaleden gelir. Belediye binası da bu mahallededir.", TOWN_WAY),
-        "Serme" to PlaceGuide("Ankara yolu üzerinde, armut bahçeleriyle bilinen bir kırsal mahalledir. Köy kahvesini belediye yeniledi; bugün mahallelinin buluşma yeridir.", "İlçe merkezine yaklaşık 5 km. Ankara yolundan gidilir."),
-        "Vani Mehmet" to PlaceGuide("Adını, 17. yüzyılda Kestel’e cami, medrese ve hamam yaptıran Vani Mehmet Efendi’den alır. 2023’te açılan Şehit Eren Bülbül Parkı bu mahallededir.", TOWN_WAY),
+        "Esentepe" to PlaceGuide("İlçe merkezinin mahallelerindendir.", TOWN_WAY),
+        "Kale" to PlaceGuide("Kestel’in en eski mahallelerindendir; adı ilçenin simgesi olan kaleden gelir. Yerleşim, kalenin çevresinde büyümüştür.", TOWN_WAY),
+        "Serme" to PlaceGuide("Ankara yolu üzerinde, armut bahçeleriyle bilinen bir kırsal mahalledir.", "İlçe merkezine yaklaşık 5 km. Ankara yolundan gidilir."),
+        "Vani Mehmet" to PlaceGuide("Adını, 17. yüzyılda Kestel’e cami, medrese ve hamam yaptıran bilgin Vani Mehmet Efendi’den alır. Cami, avlusu ve türbesiyle mahallenin ortasındadır.", TOWN_WAY),
         "Yeni Mahalle" to PlaceGuide("İlçe merkezinin mahallelerindendir.", TOWN_WAY),
     )
 
+    private val CASTLE = SightGuide(
+        "Doğu Roma’nın, doğudan gelecek akınlara karşı yaptığı sınır kalesidir; 1302’de Dimboz Muharebesi’nin ardından Osmanlı’ya geçti. İlçe adını ondan alır. Surları ve yuvarlak burcu ayaktadır.",
+        "İlçe merkezinde, yüksekçe bir tepededir. İçini gezmek için önce açık olup olmadığını sorun.",
+    )
+    private val VANI_MOSQUE = SightGuide(
+        "IV. Mehmed döneminin bilgini Vani Mehmet Efendi 1673-74’te yaptırdı; kitabesi girişin üstündedir. Ahşap direkli sundurması ve geniş saçağıyla alçak, zarif bir yapıdır. Vani Mehmet Efendi’nin türbesi de buradadır.",
+        "İlçe merkezinde, ağaçlı bir avlunun içindedir.",
+    )
+    private val VANI_BATH = SightGuide("Vani Mehmet Efendi külliyesinin, camiyle birlikte günümüze ulaşan yapısıdır. Külliyede bir zamanlar medrese, imaret, fırın ve değirmen de vardı.", "İlçe merkezinde, Vani Mehmet Camii’nin yanındadır.")
+
     val SIGHTS: Map<Pair<String, String>, SightGuide> = mapOf(
-        ("Kestel Merkez" to "Kestel Kalesi") to SightGuide(
-            "Doğu Roma’nın, doğudan gelecek akınlara karşı yaptığı sınır kalesidir; ilçe adını ondan alır. Belediye kaleyi yürüyüş yolları ve seyir terasları olan bir arkeoparka dönüştürüyor.",
-            "İlçe merkezindedir. Çalışma sürdüğü için gezmeden önce açık olup olmadığını belediyeye sorun.",
-        ),
-        ("Kestel Merkez" to "Vani Mehmet Hamamı") to SightGuide("Vani Mehmet Efendi külliyesinin, camiyle birlikte ayakta kalan yapısıdır. Belediye restore ediyor.", "İlçe merkezinde, Vani Mehmet Camii’nin yanındadır."),
-        ("Kestel Merkez" to "Vani Mehmet Camii") to SightGuide("17. yüzyılda Vani Mehmet Efendi’nin yaptırdığı külliyenin camisidir. Vani Mehmet Efendi’nin türbesi de buradadır.", "İlçe merkezindedir."),
-        ("Aksu" to "Hamam") to SightGuide("15. yüzyılın ilk yarısından kaldığı düşünülür. 2011’de onarıldı ve Aksu Köy Müzesi oldu."),
         ("Aksu" to "Han Kapısı") to SightGuide("Tüccar Hoca Dursun’un 1498’de yaptırdığı Beylik Han’dan kalan kuzey kapısıdır; kitabesi üzerindedir.", "Köy meydanında, çınarın doğusundadır."),
         ("Aksu" to "Konak") to SightGuide("Muallimzade Ahmet Efendi adına kayıtlı, 1743 tarihli mektep ve tekke yapısıdır. Tekke bölümü yıkılmıştır.", "Çarşının önünden köy içine giderken yolun üzerindedir."),
-        ("Aksu" to "İmam Evi") to SightGuide("Eski tekkenin devamı olan ev, 2010-2011’de cami ve hamamla birlikte yeniden yapıldı."),
         ("Aksu" to "Çeşmeler") to SightGuide("Meydandaki çeşmenin kemeri iki sütuna oturur; üzerinde padişah tuğrası ve on satırlık kitabe vardır."),
-        ("Aksu" to "Cami") to SightGuide("Bursa Kadısı Muallimzade Ahmet Efendi 1572’de yaptırdı. Tek minareli, sade bir köy camisidir; 2011’de onarıldı."),
         ("Aksu" to "Çiçek Dede Türbesi") to SightGuide("Köyü 14. yüzyılda kurduğu anlatılan Horasan erenlerinden Çiçek Dede’nin adını taşır."),
         ("Aksu" to "Çınar") to SightGuide("Atatürk’ün gölgesinde dinlenip köylülerle konuştuğu çınardır. Yaşı 420 dolayında hesaplanmıştır; koruma altındadır.", "Köy meydanındadır."),
         ("Alaçam" to "Alaçam Şelalesi") to SightGuide("Uludağ’ın kar sularıyla beslenir ve yaklaşık 10 metreden dökülür. İlkbaharda ve yaz başında en gürdür. Kanyonu ve patikaları yürüyüşçülerin uğrağıdır.", "Köy meydanından başlayan orman patikasıyla yaklaşık 1,5 km yürünür. Kaymayan ayakkabı giyin."),
         ("Alaçam" to "Buzul Gölleri") to SightGuide("Uludağ’ın zirvesine yakın krater gölleridir. Aynalıgöl, Kilimligöl ve Buzlugöl’de su bulunur.", "Uzun ve yüksek bir dağ yürüyüşüdür. Hava çabuk değişir; bilen biriyle ve uygun donanımla çıkın."),
-        ("Babasultan" to "Cami") to SightGuide("Geyikli Baba Camisi diye de anılır; Osmanlı’nın ilk döneminden kalan külliyenin parçasıdır."),
-        ("Babasultan" to "Türbe") to SightGuide("Orhan Gazi döneminin dervişi Geyikli Baba’nın türbesidir.", "Caminin yanındadır."),
-        ("Babasultan" to "Hamam") to SightGuide("Orhan Gazi dönemine tarihlenen erken Osmanlı hamamıdır."),
-        ("Babasultan" to "Çınar") to SightGuide("Geyikli Baba’nın diktiği anlatılan ulu çınardır."),
         ("Barakfakih" to "Barakfakih Türbesi") to SightGuide("Köye adını veren Burak Fakih’in yatırıdır. Mayısta burada onun için anma yapılır."),
         ("Barakfakih" to "Cami") to SightGuide("Köye 1563’te Bâli Çelebi’nin yaptırdığı cami yıkılınca yerine bugünkü cami yapılmıştır."),
-        ("Derekızık" to "Küreklidere Şelalesi") to SightGuide("Orman içinde, yürüyüşçülerin sevdiği bir şelaledir.", "Çoğunlukla kent ormanının içinden geçen patikayla gidilir; yolun son bölümü yürünür."),
-        ("Dudaklı" to "Çınarlı Yol") to SightGuide("İki yanı yaşlı çınarlarla kaplı köy yoludur; sonbaharda fotoğrafçılarla dolar. Sonunda, göletin kıyısında piknik alanı vardır.", "Bursa-İnegöl yolundan Dudaklı’ya dönünce köye varmadan geçilir. Yol trafiğe açıktır; durup fotoğraf çekerken dikkat edin."),
         ("Dudaklı" to "Dudaklı Çınarı") to SightGuide("Köyün simgesi olan ulu çınardır. Gülruh Hatun’un gölgesinde dinlendiği söylenir."),
         ("Dudaklı" to "Selviler") to SightGuide("Gülruh Hatun Çiftliği diye anılan yerdeki iki yaşlı servidir.", "Köyün girişindedir."),
-        ("Kayacık" to "Tarihî Konaklar") to SightGuide("Belediyenin haritasında köyün eski konakları olarak işaretlidir. İçlerinde oturulan evler olabilir; dışarıdan bakın."),
         ("Narlıdere" to "Narlıdere Kanyonu") to SightGuide("Dere yatağı boyunca ilerleyen, orta zorlukta bir kanyondur.", "Sarp yerleri vardır; 2026’da burada mahsur kalanlar halatla kurtarıldı. Tek başınıza girmeyin, bilen biriyle gidin."),
         ("Narlıdere" to "Şelale") to SightGuide("Köyün yakınındaki vadidedir. Gelirken yanınıza çöp torbası alın; piknik atıkları burada sorun oluyor.", "Vadinin yamaçları diktir; patikadan ayrılmayın."),
         ("Saitabat" to "Saitabat Şelalesi") to SightGuide("Uludağ’dan inen su yaklaşık 5 metreden dökülür. Çevresinde yürüyüş yolu, piknik yerleri ve kahvaltı mekânları vardır. Hafta sonları kalabalık olur.", "Derekızık’a 3 km’dir. Kestel istasyonundan kalkan D19 otobüsü yakınına kadar gider."),
+        ("Kestel Merkez" to "Kestel Kalesi") to CASTLE,
+        ("Kestel Merkez" to "Vani Mehmet Hamamı") to VANI_BATH,
+        ("Kestel Merkez" to "Vani Mehmet Camii") to VANI_MOSQUE,
+        ("Kale" to "Kestel Kalesi") to CASTLE,
+        ("Vani Mehmet" to "Vani Mehmet Camii") to VANI_MOSQUE,
+        ("Vani Mehmet" to "Vani Mehmet Hamamı") to VANI_BATH,
+        ("Aksu" to "Hamam") to SightGuide("15. yüzyılın ilk yarısından kaldığı düşünülür. Bugün Aksu Köy Müzesi’dir; içinde eski köy yaşamından eşyalar ve fotoğraflar vardır."),
+        ("Aksu" to "İmam Evi") to SightGuide("Eski tekkenin devamı olan köy evidir."),
+        ("Aksu" to "Cami") to SightGuide("Bursa Kadısı Muallimzade Ahmet Efendi 1572’de yaptırdı. Tek minareli, sade bir köy camisidir."),
+        ("Babasultan" to "Cami") to SightGuide("Orhan Gazi’nin 1335’te yaptırdığı, Osmanlı’nın en eski köy camilerindendir. Geyikli Baba Camisi diye de anılır."),
+        ("Babasultan" to "Türbe") to SightGuide("Orhan Gazi döneminin dervişi Geyikli Baba’nın türbesidir. Sandukaların üstünde, adını hatırlatan geyik boynuzları asılıdır.", "Caminin yanındadır."),
+        ("Babasultan" to "Hamam") to SightGuide("Orhan Gazi dönemine tarihlenen erken Osmanlı hamamıdır; 1520’lerin kayıtlarında adı geçer. Bugün kullanılmıyor."),
+        ("Babasultan" to "Çınar") to SightGuide("Gövdesi birkaç kola ayrılan dev bir çınardır. Yaşının yedi yüzü geçtiği ve onu Geyikli Baba’nın diktiği anlatılır.", "Türbenin yakınındadır."),
+        ("Babasultan" to "Çeşme") to SightGuide("Üzerinde haç işareti bulunan eski çeşmedir. Taşındaki izlerin Geyikli Baba’nın eli ve ayağı olduğuna inanılır.", "Caminin yanındadır."),
+        ("Barakfakih" to "Tarihî Konak") to SightGuide("Cumbalı, iki katlı eski köy konağıdır. Dışarıdan görülür."),
+        ("Derekızık" to "Küreklidere Şelalesi") to SightGuide("Orman içinde, dört basamak hâlinde yaklaşık 82 metreden dökülür. Vadisinde elliden çok ağaç türü sayılmıştır; sonbaharda renkleri görülmeye değerdir.", "Saitabat köy yolundan arabayla ya da yaklaşık bir saatlik yürüyüşle gidilir; yolun son bölümü yürünür."),
+        ("Derekızık" to "Roma Yolu") to SightGuide("Köyün hemen yanından eski bir Roma kaldırımı geçer."),
+        ("Derekızık" to "Manastır Kalıntısı") to SightGuide("Köyün hemen üstünde eski bir manastırın kalıntısı vardır."),
+        ("Derekızık" to "Kaynarca Çeşmesi") to SightGuide("Rumlardan kalma bir çeşmedir; yıpranmış durumdadır.", "Köyün çıkışındadır."),
+        ("Dudaklı" to "Çınarlı Yol") to SightGuide("İki yanı yaşlı çınarlarla kaplı köy yoludur; sonbaharda fotoğrafçılarla dolar. Bir ucu Gölbaşı Göleti’ne yakındır.", "Bursa-İnegöl yolundan Dudaklı’ya dönünce köye varmadan geçilir. Yol trafiğe açıktır; durup fotoğraf çekerken dikkat edin."),
+        ("Erdoğan" to "Roma Yolu") to SightGuide("Bursa’yı Yenişehir ve İznik’e bağlayan eski yolun buradaki bölümüdür; Dimboz Boğazı’ndan geçer."),
+        ("Erdoğan" to "Aydoğdu Türbesi Şehitliği") to SightGuide("Osman Gazi’nin yeğeni Aydoğdu Bey, 1302’deki Dimboz Muharebesi’nde burada şehit düştü. Mezarı yol üzerindedir.", "Köyden Koyunhisar yönüne giden yolun üzerindedir."),
+        ("Kayacık" to "Tarihî Konaklar") to SightGuide("Köyün eski konaklarıdır. İçlerinde oturulan evler olabilir; dışarıdan bakın."),
+        ("Narlıdere" to "Kaya Tırmanışı") to SightGuide("Narlıdere kayalıkları Bursa’nın spor tırmanışı yapılan yerlerindendir.", "Yalnız deneyimli tırmanıcılarla ve uygun donanımla çıkın."),
+        ("Osmaniye" to "Cami") to SightGuide("Köy camisi, 2005’te korunması gerekli kültür varlığı olarak tescillenmiştir.", "Köyün içindedir."),
+        ("Osmaniye" to "Alaçam-Saitabat Yürüyüşü") to SightGuide("Alaçam’dan başlayıp Deliçay vadisini geçen, Orhaniye ve Osmaniye’nin üstünden Saitabat ile Küreklidere’ye inen yaklaşık 18 kilometrelik orman yürüyüşüdür.", "Uzun bir yoldur ve her yerinde işaret yoktur. Yolu bilen biriyle ya da bir yürüyüş grubuyla gidin."),
+        ("Orhaniye" to "Deliçay Vadisi") to SightGuide("Uludağ’ın kar sularını taşıyan Deliçay’ın ormanlık vadisidir. Yukarısında, Alaçam yönünde şelalesi ve doğal havuzları vardır.", "Orhaniye’nin yukarısından orman patikalarıyla inilir. Dere yatağı kaygandır; ilkbaharda su yükselir."),
+        ("Orhaniye" to "Uludağ Yürüyüş Yolu") to SightGuide("Uludağ’ın zirvesinden inen yürüyüşçülerin köye ulaştığı orman yoludur. Osmaniye ve Saitabat üzerinden Cumalıkızık’a kadar sürer.", "Tamamı uzun bir dağ yürüyüşüdür. Kısa bir gezinti için köyün üstündeki orman yolu yeter."),
+        ("Kozluören" to "Ören Yeri") to SightGuide("Köye adını verdiği söylenen antik yerleşim kalıntısıdır; çevresi ceviz ağaçlarıyla kaplıydı."),
+        ("Kozluören" to "Er Meydanı") to SightGuide("Beş yüzyılı aşan Kozluören yağlı güreşlerinin yapıldığı alandır."),
+        ("Burhaniye" to "Köy Pınarı") to SightGuide("Yazın soğuk, kışın ılık aktığı söylenen meydan pınarıdır. Bir zamanlar çevresi söğütlerle kaplıymış.", "Köy meydanındadır."),
+        ("Burhaniye" to "Bursa Ovası Manzarası") to SightGuide("Köyün yamacından Kestel ve Bursa Ovası boydan boya görünür.", "Köyün ova tarafındaki sırtından bakın."),
+        ("Çataltepe" to "Eski Yenişehir Yolu") to SightGuide("Kestel’den çıkıp buradan geçerek Dimboz Boğazı’na varan tarihî yoldur; Bursa’yı Yenişehir ve İznik’e bağlardı."),
+        ("Gölbaşı" to "Gölbaşı Göleti") to SightGuide("Ormanların arasında, turkuaz renkli bir su gölüdür. 1938’de açıldı; Aksu Deresi’yle beslenir ve Bursa Ovası’nı sular. Kurak yıllarda suyu çok çekilir.", "Ankara yolunda, Turanköy rampasına varmadan Gölbaşı mevkiindedir. Suya girmeyin."),
+        ("Gölbaşı" to "Gölbaşı Piknik Alanı") to SightGuide("Göletin kıyısındadır; masaları vardır. Kıyıda yürünür, balık tutulur."),
+        ("Gölcük" to "Kavaklar Göleti") to SightGuide("Köye adını veren küçük göldür. Buradan Nüzhetiye ve Kayacık’a uzanan yaklaşık 11 kilometrelik bir doğa yürüyüşü de vardır.", "Köyün 2-3 km dışındadır."),
+        ("Gölcük" to "Köy Yatırları") to SightGuide("Arap Dede, Hu Dede ve Uzun Dede adıyla anılan üç yatırdır. Eskiden baharda, yağmur için Arap Dede’de tören yapılırmış."),
+        ("Gözede" to "Göz Dede Mezarı") to SightGuide("Köye adını verdiğine inanılan Göz Dede’nin mezarıdır.", "Köy mezarlığındadır."),
+        ("Gözede" to "Osmanlı Mezar Taşları") to SightGuide("Köy mezarlığında Osmanlı Türkçesiyle yazılmış eski mezar taşları vardır.", "Köy mezarlığındadır."),
+        ("Gözede" to "Uludağ Manzarası") to SightGuide("Köyün karşısında Uludağ bütün yüksekliğiyle durur; kışın karlı hâli özellikle güzeldir."),
+        ("Nüzhetiye" to "Eski Yerleşim Yeri") to SightGuide("Araştırmacılar köyün çevresinde Yunanca yazıtlar ve tarih öncesinden bir yerleşim yeri belirlemiştir.", "İşaretli bir gezi yeri değildir; yerini köylülere sorun."),
+        ("Nüzhetiye" to "Gölcük-Kayacık Yürüyüşü") to SightGuide("Gölcük Göleti’nden gelip Nüzhetiye’den geçerek Kayacık’a uzanan yaklaşık 11 kilometrelik doğa yürüyüşüdür.", "Yürüyüş genellikle Gölcük’ten başlar."),
+        ("Ağlaşan" to "Ağlaşan Camii") to SightGuide("Özgün dokusunu koruyan köy camisidir.", "Köyün içindedir."),
+        ("Ağlaşan" to "Ağlaşan Göleti") to SightGuide("Köyün yakınındaki küçük gölettir; çevredeki doğa yürüyüşleri üstündeki sırttan geçer."),
+        ("Sayfiye" to "Baydın Yaylası") to SightGuide("Hacı Ali Konağı denen düzlüğün de bulunduğu yayladır. Yolda küçük bir şelale vardır.", "Köyden yukarı yürünür; yol diktir. Bölgede ayı görüldüğü için yalnız gitmeyin."),
+        ("Sayfiye" to "Aktaş Tepe") to SightGuide("Baydın Yaylası’nın üstündeki, geniş manzaralı sırttır.", "Yayladan sonra devam eden dik bir yürüyüşle çıkılır."),
+        ("Şevketiye" to "Aceli Konağı") to SightGuide("Yaklaşık 1.740 metrede, yürüyüşçülerin kamp yaptığı orman düzlüğüdür.", "Köyden orman yoluyla çıkılır. Hava çabuk değişir; hazırlıklı gidin."),
+        ("Şevketiye" to "Çelebi Yaylası") to SightGuide("Aceli Konağı ve Eğrikar’dan sonra varılan, yaklaşık 2.000 metredeki yayladır.", "Zorlu bir dağ yürüyüşüdür; yolu bilen biriyle gidin."),
+        ("Soğuksu" to "Soğuk Pınar") to SightGuide("Köye adını veren pınardır. Eskiden kutsal sayılan bu tür pınarların çevresi mesire yeriydi."),
+        ("Şükraniye" to "Kazancı Geçidi") to SightGuide("Roma döneminden beri kullanılan geçittir; bölgeden eski Roma kaldırımı geçer. Kurtuluş Savaşı’nda Bursa savunmasının önemli hatlarından biriydi.", "Köyün yakınındaki Kazancı Bayırı’dır."),
     )
 }

@@ -899,8 +899,6 @@
     <string name="web_map_zoom_out">Zoom out</string>
     <string name="web_map_sights">Places with sights</string>
     <string name="web_map_villages">Other villages</string>
-    <string name="web_map_more">Places not on the map</string>
-    <string name="web_map_more_note">Places the municipality’s site presents that its 2012 map does not have.</string>
     <string name="web_map_original">The municipality’s map (2012)</string>
     <string name="web_map_note">Redrawn from the municipality’s 2012 map; not to scale. The texts are put together from the municipality, the governorship, village associations and the local press (in Turkish); check the road before you set out. Directions open in your phone’s map.</string>
     <string name="web_map_nature">Nature</string>
@@ -1016,11 +1014,9 @@
     <string name="web_mosque_aglasan">Ağlaşan Mosque</string>
     <string name="web_library_use">How full it is now</string>
     <string name="web_library_percent">%1$s%</string>
-    <string name="web_map_formerly">Formerly: %1$s</string>
     <string name="web_map_see">What to see</string>
     <string name="web_map_way">How to get there</string>
     <string name="web_map_go_sight">Directions to this place</string>
-    <string name="web_map_only_marked">A place marked on the municipality’s history and tourism map. We found nothing published about it.</string>
     <string name="web_explore">Discover Kestel</string>
     <string name="web_map_hoods">Town neighbourhoods and Serme</string>
     <string name="web_place_open">Open the page of %1$s</string>

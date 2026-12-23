@@ -116,16 +116,9 @@ fun TourismMapScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit 
         item { CompositionLocalProvider(LocalSiteBanner provides Banner("$HISTORY/4VCCzc4fgiv7Txj.webp")) { PageHeader(stringResource(Res.string.web_item_tourism_map)) } }
         padded("map") { MapCard(chosen, onChoose = { choose(TourismMap.PLACES[it]) }) }
         padded("place") { PlaceCard(TourismMap.PLACES[chosen], onOpen = { onPlace(TourismMap.PLACES[chosen]) }) }
-        val (sights, villages) = TourismMap.PLACES.partition { it.sights.isNotEmpty() }
+        val (sights, villages) = TourismMap.PLACES.partition { MapGuide.sights(it).isNotEmpty() }
         padded("t1") { SectionTitle(stringResource(Res.string.web_map_sights)) }
         padded("sights") { RowGroup(sights, inset = 98.dp) { p -> PlaceRow(p, onClick = { onPlace(p) }) } }
-        padded("t2") { SectionTitle(stringResource(Res.string.web_map_more)) }
-        padded("more") {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                Text(stringResource(Res.string.web_map_more_note), style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560))
-                RowGroup(TourismMap.ADDED) { l -> MenuRow(l.title, WebIcons.Place, external = false, onClick = { actions.open(l.url, l.title, null) }) }
-            }
-        }
         padded("t3") { SectionTitle(stringResource(Res.string.web_map_villages)) }
         padded("villages") { RowGroup(villages, inset = 98.dp) { p -> PlaceRow(p, onClick = { onPlace(p) }) } }
         padded("t5") { SectionTitle(stringResource(Res.string.web_map_hoods)) }
@@ -269,13 +262,12 @@ private fun PlaceCard(place: MapPlace, onOpen: () -> Unit) {
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(place.name, style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })
-                guide?.formerly?.let { Chip(stringResource(Res.string.web_map_formerly, it), icon = WebIcons.Place) }
             }
             guide?.let { Text(it.about, style = MaterialTheme.typography.bodyLarge) }
-            if (place.sights.isNotEmpty()) {
+            val sights = MapGuide.sights(place)
+            if (sights.isNotEmpty()) {
                 Text(stringResource(Res.string.web_map_see), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
-                // Those with something to tell come first.
-                key(place.name) { place.sights.sortedBy { MapGuide.of(place, it) == null }.forEach { SightRow(it, MapGuide.of(place, it), onDirections = { go("${it.name}, ${place.address()}") }) } }
+                key(place.name) { sights.forEach { SightRow(it, MapGuide.of(place, it), onDirections = { go("${it.name}, ${place.address()}") }) } }
             }
             guide?.let { WayBox(it.way) }
             NavyButton(stringResource(Res.string.web_directions), onClick = { go(place.address()) }, icon = WebIcons.Directions, container = Way)
@@ -315,7 +307,7 @@ private fun SightRow(sight: Sight, guide: SightGuide?, onDirections: () -> Unit)
         }
         AnimatedVisibility(open) {
             Column(Modifier.padding(start = Spacing.m, end = Spacing.m, bottom = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                Text(guide?.about ?: stringResource(Res.string.web_map_only_marked), style = MaterialTheme.typography.bodyMedium)
+                Text(guide?.about.orEmpty(), style = MaterialTheme.typography.bodyMedium)
                 guide?.way?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Way) }
                 NavyButton(stringResource(Res.string.web_map_go_sight), onClick = onDirections, icon = WebIcons.Directions, container = Way)
             }

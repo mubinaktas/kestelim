@@ -400,14 +400,14 @@ class WebNavigationTest {
         assertEquals(1, asked.count { "opac-detail" in it })
     }
 
-    /** A village is found by the name it had before; its page has its tabs, and the next village starts at the first one (K-223). */
+    /** A village is found by another name people know it by; its page has its tabs, and the next village starts at the first one (K-223). */
     @Test
     fun aVillageHasItsOwnPageInTabs() = app {
         onNodeWithContentDescription("Ara").tap()
         onNode(hasSetTextAction()).performTextInput("dimboz")
-        onNodeWithText("Erdoğan (Dimboz)").tap()
+        onNodeWithText("Erdoğan").tap()
         waitForIdle()
-        onNodeWithText("Eski adı: Dimboz").assertExists()
+        onNodeWithText("Dimboz Muharebesi", substring = true).assertExists()
         onNodeWithText("Ulaşım").tap()
         waitForIdle()
         onNodeWithText("Belediyenin haritasındaki yeri").assertExists()
@@ -437,13 +437,13 @@ class WebNavigationTest {
     fun aSearchIsOfferedAgain() = app {
         onNodeWithContentDescription("Ara").tap()
         onNode(hasSetTextAction()).performTextInput("dimboz")
-        onNodeWithText("Erdoğan (Dimboz)").tap()
+        onNodeWithText("Erdoğan").tap()
         waitForIdle()
         onNodeWithContentDescription("Ara").tap()
         waitForIdle()
         onNodeWithText("Son aramalar").assertExists()
         onNodeWithText("dimboz").tap()
-        onNodeWithText("Erdoğan (Dimboz)").assertExists()
+        onNodeWithText("Erdoğan").assertExists()
         onNode(hasSetTextAction()).performTextClearance()
         waitForIdle()
         onNodeWithText("Temizle").tap()

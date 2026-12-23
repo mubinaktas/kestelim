@@ -1,5 +1,6 @@
 package app.kestelim.web.ui
 
+import app.kestelim.web.source.MapPlace
 import app.kestelim.web.source.RecentSearches
 import app.kestelim.resources.web_search_recent_clear
 import app.kestelim.resources.web_search_recent
@@ -105,8 +106,8 @@ class WebSearchViewModel<T>(initial: SearchState<T> = SearchState(), private val
     }
 }
 
-/** An entry of the app's menus, for the search box. */
-internal class MenuEntry(val title: String, val icon: ImageVector, val external: Boolean, val onClick: () -> Unit)
+/** An entry of the app's menus, for the search box. [words]: what it is found by; [place]: shown by [photo], or by a drawing when there is none. */
+internal class MenuEntry(val title: String, val icon: ImageVector, val external: Boolean, val words: String = title, val place: MapPlace? = null, val photo: PlacePhoto? = null, val onClick: () -> Unit)
 
 /** [menu] entries whose name matches stand above the site's own results. Under the empty box stands [quickMenu], as in the site's own search panel. */
 @Composable
@@ -129,10 +130,13 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
             }
         }
         padded("field") { SearchField(state.query, viewModel::type, stringResource(Res.string.web_search_hint), focus = focus) }
-        val entries = if (state.query.trim().length < WebSearchViewModel.MIN_LENGTH) emptyList() else menu.filter { SearchText.matches(it.title, state.query) }.take(5)
+        val entries = if (state.query.trim().length < WebSearchViewModel.MIN_LENGTH) emptyList() else menu.filter { SearchText.matches(it.words, state.query) }.take(5)
         if (entries.isNotEmpty()) {
             padded("menuTitle") { SectionTitle(stringResource(Res.string.web_search_menu)) }
-            padded("menu") { RowGroup(entries) { MenuRow(it.title, it.icon, it.external, onClick = { recent?.add(state.query); it.onClick() }) } }
+            padded("menu") { RowGroup(entries) { e ->
+                val open = { recent?.add(state.query); e.onClick() }
+                if (e.place != null) PlaceRow(e.place, e.title, e.photo, onClick = open) else MenuRow(e.title, e.icon, e.external, onClick = open)
+            } }
             padded("siteTitle") { SectionTitle(stringResource(Res.string.web_search_site)) }
         }
         val hits = state.hits

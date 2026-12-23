@@ -117,8 +117,9 @@ internal fun LazyListScope.sitePageBody(page: SitePage, heading: String? = null,
     // What the article is about first, then its picture (K-227).
     val titleFirst = heading != null && page.images.isNotEmpty()
     if (titleFirst) padded("title") { if (speaker != null) ReadingScale { TextCard(heading, dateText, emptyList()) } else TextCard(heading, dateText, emptyList()) }
-    if (page.images.isNotEmpty()) { padded("image") { PageImage(page.images, 0) } }
+    // Under the title, so that larger letters do not push it out of sight (K-228).
     if (speaker != null && page.blocks.isNotEmpty()) padded("listen") { ListenButton(speaker, heading, page.blocks) }
+    if (page.images.isNotEmpty()) { padded("image") { PageImage(page.images, 0) } }
     if (heading != null && !titleFirst || page.blocks.isNotEmpty()) {
         val top = heading.takeIf { !titleFirst }
         val date = dateText.takeIf { !titleFirst }

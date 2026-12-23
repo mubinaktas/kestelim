@@ -83,16 +83,19 @@ class DailyPagesTest {
         val all = TourismMap.PLACES.map { it.x to it.y } + TourismMap.ROADS.flatten() + TourismMap.MAIN_ROADS.flatten() + TourismMap.LAKES.flatten() + TourismMap.TOWN
         assertTrue(all.all { (x, y) -> x in TourismMap.LEFT..TourismMap.LEFT + TourismMap.WIDTH && y in TourismMap.TOP..TourismMap.TOP + TourismMap.HEIGHT })
         assertEquals(TourismMap.PLACES.size, TourismMap.PLACES.map { it.name }.toSet().size)
-        (TourismMap.PLACES.flatMap { it.links } + TourismMap.ADDED).forEach { assertTrue(Routes.forUrl(it.url)!!.startsWith("w/page?"), it.url) }
+        TourismMap.PLACES.flatMap { it.links }.forEach { assertTrue(Routes.forUrl(it.url)!!.startsWith("w/page?"), it.url) }
     }
 
     @Test
     fun everyPlaceOnTheMapHasItsGuideAndEveryGuideItsPlace() {
         assertEquals(TourismMap.PLACES.map { it.name }.toSet(), MapGuide.PLACES.keys)
-        val sights = TourismMap.PLACES.flatMap { p -> p.sights.map { p.name to it.name } }
+        val sights = TourismMap.ALL.flatMap { p -> p.sights.map { p.name to it.name } }
         assertEquals(emptySet(), MapGuide.SIGHTS.keys - sights.toSet())
         assertTrue(MapGuide.PLACES.values.all { it.about.isNotBlank() && it.way.isNotBlank() })
         assertTrue(TourismMap.HOODS.all { MapGuide.of(it) != null })
+        // Nature and history, not what is being built (K-228).
+        val told = (MapGuide.PLACES.values.map { it.about } + MapGuide.SIGHTS.values.map { it.about }).joinToString(" ").lowercase()
+        listOf("eski adı", "belediye", "proje", "inşaat", "restor").forEach { assertTrue(it !in told, it) }
         assertEquals(TourismMap.ALL.size, TourismMap.ALL.map { it.name }.toSet().size)
     }
 

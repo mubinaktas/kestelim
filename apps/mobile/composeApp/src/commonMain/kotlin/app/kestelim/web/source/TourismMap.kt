@@ -12,8 +12,8 @@ class MapPlace(val name: String, val x: Float, val y: Float, val sights: List<Si
 
 /**
  * The district part of the municipality's "Kestel Tarih ve Turizm Haritası" (2012, a picture of 1772×1266 points), drawn
- * again as lines so that it stays sharp at any size (K-212). Places, roads, lakes and sights are the ones on that map;
- * [MapPlace.links] and [ADDED] are pages of the municipality added here. Coordinates are points of that picture.
+ * again as lines so that it stays sharp at any size (K-212). Places, roads and lakes are the ones on that map; the sights
+ * are its own and those found for the villages it leaves empty (K-228). [MapPlace.links] are pages of the municipality. Coordinates are points of that picture.
  */
 object TourismMap {
     const val LEFT = 310f
@@ -31,44 +31,48 @@ object TourismMap {
     val PLACES = listOf(
         MapPlace(
             "Kestel Merkez", 358f, 994f,
-            history("Kestel Kalesi", "Vani Mehmet Hamamı") + faith("Vani Mehmet Camii", "Kale Camii", "Yeni Cami", "Çınar Camii"),
-            listOf(
-                guide("Kestel Kalesi", "kestel-kalesi/1"), guide("Vani Mehmet Efendi Camisi", "vani-mehmet-efendi-camisi/2"),
-                project("Kestel Kalesi Restorasyonu ve Arkeopark", "kestel-kalesi-restorasyonu-ve-arkeopark"),
-                project("Vani Mehmet Efendi Şifa Hamamı Restorasyonu", "vani-mehmet-efendi-sifa-hamami-restorasyon-projesi"),
-            ),
+            history("Kestel Kalesi", "Vani Mehmet Hamamı") + faith("Vani Mehmet Camii", "Kale Camii", "Çınar Camii"),
+            listOf(guide("Kestel Kalesi", "kestel-kalesi/1"), guide("Vani Mehmet Efendi Camisi", "vani-mehmet-efendi-camisi/2")),
         ),
         MapPlace("Aksu", 561f, 1066f, history("Köprü", "Hamam", "Han Kapısı", "Konak", "İmam Evi", "Çeşmeler") + faith("Cami", "Çiçek Dede Türbesi", "Şehitlik") + tree("Çınar")),
         MapPlace("Alaçam", 512f, 1174f, nature("Alaçam Şelalesi", "Buzul Gölleri") + faith("Cami"), listOf(guide("Alaçam Şelalesi ve Kanyonu", "alacam-selalesi-ve-kanyonu/6"))),
         MapPlace("Babasultan", 662f, 1212f, history("Hamam", "Çeşme") + faith("Cami", "Türbe") + tree("Çınar"), listOf(guide("Baba Sultan Camisi ve Türbesi", "baba-sultan-camisi-ve-turbesi/4"))),
-        MapPlace("Barakfakih", 484f, 900f, faith("Barakfakih Türbesi", "Cami") + tree("Barakfakih Çınarı")),
-        MapPlace("Derekızık", 370f, 1066f, nature("Küreklidere Şelalesi") + history("Köprü", "Çeşme") + faith("Cami") + tree("Çınar"), listOf(guide("Küreklidere Şelalesi", "kureklidere-selalesi/5"))),
+        MapPlace("Barakfakih", 484f, 900f, history("Tarihî Konak") + faith("Barakfakih Türbesi", "Cami") + tree("Barakfakih Çınarı")),
+        MapPlace("Derekızık", 370f, 1066f, nature("Küreklidere Şelalesi") + history("Roma Yolu", "Manastır Kalıntısı", "Kaynarca Çeşmesi", "Köprü") + faith("Cami") + tree("Çınar"), listOf(guide("Küreklidere Şelalesi", "kureklidere-selalesi/5"))),
         MapPlace("Dudaklı", 558f, 912f, nature("Çınarlı Yol") + faith("Cami") + tree("Dudaklı Çınarı", "Selviler")),
-        MapPlace("Erdoğan", 650f, 976f, history("Roma Yolu", "Çeşme") + faith("Eski Cami", "Yeni Cami", "Aydoğdu Türbesi Şehitliği")),
+        MapPlace("Erdoğan", 650f, 976f, history("Roma Yolu", "Çeşme") + faith("Aydoğdu Türbesi Şehitliği")),
         MapPlace("Kayacık", 550f, 839f, history("Tarihî Konaklar", "Hamam", "Çeşme") + faith("Cami")),
         MapPlace("Narlıdere", 522f, 888f, nature("Narlıdere Kanyonu", "Şelale", "Kaya Tırmanışı") + history("Köprü") + faith("Cami")),
-        MapPlace("Osmaniye", 442f, 1120f, faith("Cami")),
+        MapPlace("Osmaniye", 442f, 1120f, nature("Alaçam-Saitabat Yürüyüşü") + faith("Cami")),
         MapPlace("Saitabat", 406f, 1115f, nature("Saitabat Şelalesi") + history("Köprü", "Saitabat Köyü Çeşmesi") + faith("Cami"), listOf(guide("Saitabat Şelalesi", "saitabat-selalesi/3"))),
-        MapPlace("Ağlaşan", 505f, 782f, links = listOf(project("Ağlaşan Camii Yenileme", "aglasan-camii-yenileme"))),
-        MapPlace("Kozluören", 631f, 1169f, links = listOf(project("Geleneksel Kozluören Yağlı Güreşleri", "geleneksel-kozluoren-yagli-guresleri"))),
-        MapPlace("Burhaniye", 419f, 1066f), MapPlace("Çataltepe", 452f, 996f), MapPlace("Gölbaşı", 623f, 927f), MapPlace("Gölcük", 676f, 800f),
-        MapPlace("Gözede", 502f, 1102f), MapPlace("Lütfiye", 559f, 1137f), MapPlace("Nüzhetiye", 615f, 806f), MapPlace("Orhaniye", 456f, 1125f),
-        MapPlace("Sayfiye", 599f, 1199f), MapPlace("Seymen", 711f, 945f), MapPlace("Soğuksu", 768f, 982f), MapPlace("Şevketiye", 594f, 1148f),
-        MapPlace("Şükraniye", 627f, 1104f), MapPlace("Turan", 622f, 980f), MapPlace("Ümitalan", 645f, 1072f), MapPlace("Yağmurlu", 733f, 1018f),
+        MapPlace("Ağlaşan", 505f, 782f, nature("Ağlaşan Göleti") + faith("Ağlaşan Camii")),
+        MapPlace("Kozluören", 631f, 1169f, history("Ören Yeri", "Er Meydanı"), listOf(project("Geleneksel Kozluören Yağlı Güreşleri", "geleneksel-kozluoren-yagli-guresleri"))),
+        MapPlace("Burhaniye", 419f, 1066f, nature("Köy Pınarı", "Bursa Ovası Manzarası")),
+        MapPlace("Çataltepe", 452f, 996f, history("Eski Yenişehir Yolu")),
+        MapPlace("Gölbaşı", 623f, 927f, nature("Gölbaşı Göleti", "Gölbaşı Piknik Alanı")),
+        MapPlace("Gölcük", 676f, 800f, nature("Kavaklar Göleti") + faith("Köy Yatırları")),
+        MapPlace("Gözede", 502f, 1102f, nature("Uludağ Manzarası") + history("Osmanlı Mezar Taşları") + faith("Göz Dede Mezarı")),
+        MapPlace("Lütfiye", 559f, 1137f),
+        MapPlace("Nüzhetiye", 615f, 806f, nature("Gölcük-Kayacık Yürüyüşü") + history("Eski Yerleşim Yeri")),
+        MapPlace("Orhaniye", 456f, 1125f, nature("Deliçay Vadisi", "Uludağ Yürüyüş Yolu")),
+        MapPlace("Sayfiye", 599f, 1199f, nature("Baydın Yaylası", "Aktaş Tepe")),
+        MapPlace("Seymen", 711f, 945f),
+        MapPlace("Soğuksu", 768f, 982f, nature("Soğuk Pınar")),
+        MapPlace("Şevketiye", 594f, 1148f, nature("Aceli Konağı", "Çelebi Yaylası")),
+        MapPlace("Şükraniye", 627f, 1104f, history("Kazancı Geçidi")),
+        MapPlace("Turan", 622f, 980f),
+        MapPlace("Ümitalan", 645f, 1072f),
+        MapPlace("Yağmurlu", 733f, 1018f),
     )
 
     /** The town's neighbourhoods and Serme: not on the map, so without a spot of their own there (they carry the town's). */
-    val HOODS = listOf("Ahmet Vefik Paşa", "Esentepe", "Kale", "Serme", "Vani Mehmet", "Yeni Mahalle").map { MapPlace(it, 358f, 994f) }
+    val HOODS = listOf(
+        "Ahmet Vefik Paşa" to emptyList(), "Esentepe" to emptyList(), "Kale" to history("Kestel Kalesi"), "Serme" to emptyList(),
+        "Vani Mehmet" to history("Vani Mehmet Hamamı") + faith("Vani Mehmet Camii"), "Yeni Mahalle" to emptyList(),
+    ).map { (name, sights) -> MapPlace(name, 358f, 994f, sights) }
 
     /** Everywhere with a page of its own. New ones go to the end: the page's address is the place's number here. */
     val ALL = PLACES + HOODS
-
-    /** Pages of the municipality on places to visit that its map does not have; it does not say where on the map they stand. */
-    val ADDED = listOf(
-        project("Çanakkale 1915 Savaş Malzemeleri Müzesi", "canakkale-1915-savas-malzemeleri-muzesi"),
-        project("Kazancı Mesire Alanı", "kazanci-mesire-alani"),
-        project("Kestel Kitap Kafe", "kestel-kitap-kafe"),
-    )
 
     /** Names written on the map that are not places to choose. */
     val WATER_NAME = MapPlace("Gölbaşı Gölü", 588f, 946f)

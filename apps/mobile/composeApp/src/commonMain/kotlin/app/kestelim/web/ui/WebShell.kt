@@ -728,12 +728,11 @@ private val SEARCH_MENU = listOf(
     MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS)),
 )
 
-/** The villages and what there is to see in them, also by the names they had before (K-222). */
+/** The villages and what there is to see in them, also by the other names people know them by (K-222). */
 private fun placeEntries(open: (Target) -> Unit): List<MenuEntry> = TourismMap.ALL.flatMap { p ->
     val go = { open(Target.Screen(Routes.place(p))) }
-    val old = MapGuide.of(p)?.formerly
-    p.sights.filter { MapGuide.of(p, it) != null }.map { MenuEntry("${it.name}, ${p.name}", WebIcons.Place, false, go) } +
-        MenuEntry(if (old == null) p.name else "${p.name} ($old)", WebIcons.Place, false, go)
+    MapGuide.sights(p).map { MenuEntry("${it.name}, ${p.name}", WebIcons.Place, false, place = p, photo = PlacePhotos.of(p, it), onClick = go) } +
+        MenuEntry(p.name, WebIcons.Place, false, "${p.name} ${MapGuide.of(p)?.alias.orEmpty()}", p, PlacePhotos.of(p).firstOrNull(), go)
 }
 
 /** The quick menu alone, for tests and previews. */

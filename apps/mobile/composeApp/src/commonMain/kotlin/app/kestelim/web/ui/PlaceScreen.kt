@@ -57,58 +57,72 @@ import app.kestelim.web.source.Sight
 import app.kestelim.web.source.TourismMap
 import org.jetbrains.compose.resources.stringResource
 
-/** A photo taken at a place, and what it shows. [top]: its upper part must stay in sight when it is cut. */
-internal class PlacePhoto(val url: String, val shows: String, val top: Boolean = false)
+/** A photo taken at a place, and what it shows; [sight]: the sight it stands for. [top]: its upper part must stay in sight when it is cut. */
+internal class PlacePhoto(val url: String, val shows: String, val top: Boolean = false, val sight: String = shows) {
+    /** The metropolitan municipality lets its photos be used when it is named as their source. */
+    val credit: String? = if ("fotograf.bursa.com.tr" in url || "belediye-assets" in url) "Fotoğraf: Bursa Büyükşehir Belediyesi" else null
+}
 
 /**
- * Photos of the municipalities taken at the place itself, loaded at run time (K-223). Computer drawings of projects
- * are left out; a place without a photo is shown by where it stands on the map.
+ * Photos taken at the place itself, loaded at run time from the two municipalities' sites (K-223, K-228): only nature and
+ * history, no works and no computer drawings. The first one also stands behind the page's title. A place without a photo of
+ * its own gets a drawn landscape, never a photo of another place.
  */
 internal object PlacePhotos {
+    private const val ARCHIVE = "https://fotograf.bursa.com.tr/galeri/2026/05"
+    private const val HOUSES = "https://fotograf.bursa.com.tr/galeri"
+    private const val ROTA = "https://belediye-assets.s3.eu-central-1.amazonaws.com/public/files/places/images"
     private const val SITE = "https://www.kestel.bel.tr/upload"
     private const val PROJECTS = "https://kesteledeger.com/storage//images/projects"
-    private val castle = PlacePhoto("$HISTORY/34lw5ZkgEz8lr3K.webp", "Kestel Kalesi")
-    private val mosque = PlacePhoto(ExternalSites.VANI_MOSQUE_PHOTO, "Vani Mehmet Camii")
+
+    private val castle = PlacePhoto("$ARCHIVE/KESTEL-KALESI-2-1024x675.jpg", "Kestel Kalesi")
+    private val mosque = PlacePhoto("$ARCHIVE/VANI-MEHMET-1024x683.jpg", "Vani Mehmet Camii")
 
     private val all: Map<String, List<PlacePhoto>> = mapOf(
         "Kestel Merkez" to listOf(castle, mosque),
-        "Saitabat" to listOf(PlacePhoto("$HISTORY/4VCCzc4fgiv7Txj.webp", "Saitabat Şelalesi")),
-        "Babasultan" to listOf(PlacePhoto(ExternalSites.BABA_SULTAN_MOSQUE_PHOTO, "Baba Sultan Camisi", top = true)),
-        "Derekızık" to listOf(PlacePhoto("$HISTORY/SIdf2eBe5sjnhen.webp", "Küreklidere Şelalesi")),
-        "Alaçam" to listOf(PlacePhoto("$HISTORY/CvL79t6X0x352SL.webp", "Alaçam Şelalesi")),
-        "Aksu" to listOf(PlacePhoto("https://belediye-assets.s3.eu-central-1.amazonaws.com/public/files/places/images/6b000dd4bd2d2.webp", "Köy meydanı: çınar ve çeşme")),
+        "Saitabat" to listOf(
+            PlacePhoto("$ARCHIVE/SAITABAT-SELALESI-3-1024x683.jpg", "Saitabat Şelalesi"),
+            PlacePhoto("$HISTORY/4VCCzc4fgiv7Txj.webp", "Şelalenin aşağısındaki dere"),
+        ),
+        "Babasultan" to listOf(
+            PlacePhoto("$ARCHIVE/Kestel-babasultan_cinar-1024x624.jpg", "Babasultan Çınarı", sight = "Çınar"),
+            PlacePhoto(ExternalSites.BABA_SULTAN_MOSQUE_PHOTO, "Baba Sultan Camisi", top = true, sight = "Cami"),
+            PlacePhoto("$ROTA/6aedccda41107.webp", "Geyikli Baba Türbesi", sight = "Türbe"),
+        ),
+        "Derekızık" to listOf(
+            PlacePhoto("$ARCHIVE/Kureklidere-Selalesi1-1024x768.jpg", "Küreklidere Şelalesi"),
+            PlacePhoto("$HISTORY/SIdf2eBe5sjnhen.webp", "Küreklidere"),
+        ),
+        "Alaçam" to listOf(
+            PlacePhoto("$ARCHIVE/ALACAM-SELALESI-1-1024x683.jpg", "Alaçam Şelalesi"),
+            PlacePhoto("$ARCHIVE/Kestel-Alacam10-1024x683.jpg", "Şelalenin altındaki doğal havuz"),
+        ),
+        "Aksu" to listOf(
+            PlacePhoto("$ROTA/6b000dd4bd2d2.webp", "Köy meydanı ve çınar", sight = "Çınar"),
+            PlacePhoto("$ARCHIVE/DSC00394-683x1024.jpg", "Meydan çeşmesi", sight = "Çeşmeler"),
+            PlacePhoto("$ARCHIVE/Kestel-Muze-2-1024x683.jpg", "Eski hamamdaki köy müzesi", sight = "Hamam"),
+        ),
+        "Dudaklı" to listOf(
+            PlacePhoto("$ARCHIVE/Kestek-Dudakli-1-1024x683.jpg", "Çınarlı Yol"),
+            PlacePhoto("$ARCHIVE/Kestek-Dudakli-4-1024x576.jpg", "Çınarların arasında yürüyüş"),
+            PlacePhoto("$ARCHIVE/Kestel-Dudakli-Yol--1024x555.jpg", "Sonbaharda Çınarlı Yol ve bahçeler"),
+        ),
+        "Gölbaşı" to listOf(
+            PlacePhoto("$ARCHIVE/Kestel-Golbasi-Goleti--1024x576.jpg", "Gölbaşı Göleti"),
+            PlacePhoto("$ARCHIVE/Kestel-Golbasi--1024x683.jpg", "Gölet ve Uludağ etekleri"),
+            PlacePhoto("$ROTA/685ee6605c5a6.webp", "Piknik alanının çınarlı yolu", sight = "Gölbaşı Piknik Alanı"),
+        ),
+        "Barakfakih" to listOf(PlacePhoto("$HOUSES/BARAKFAKIH-TARIHI-KONAK-6-1024x682.jpg", "Tarihî Konak")),
         "Ağlaşan" to listOf(PlacePhoto(ExternalSites.AGLASAN_MOSQUE_PHOTO, "Ağlaşan Camii")),
-        "Çataltepe" to listOf(PlacePhoto("$PROJECTS/cataltepe-muhtarlik-binasi-6ac7922b785e0.jpg", "Muhtarlık ve sağlık evi")),
-        "Erdoğan" to listOf(PlacePhoto("$PROJECTS/erdogan-mahallesi-voleybol-sahasi-6ac7923147cd8.jpg", "Voleybol sahası")),
-        "Kozluören" to listOf(
-            PlacePhoto("$PROJECTS/vlcsnap-2026-11-26-10h10m39s853pngppu.jpg", "Kozluören Yağlı Güreşleri"),
-            PlacePhoto("$SITE/haberler/kestel-belediyesi-525-geleneksel-kozluoren-yagli-guresleri-icin-geri-sayim-basladi.webp", "Er meydanı"),
-        ),
-        "Burhaniye" to listOf(PlacePhoto("$SITE/habergaleri/evQ1bkga2BZZfQQ.webp", "Köy içinde doğal gaz çalışması")),
-        "Gözede" to listOf(PlacePhoto("$SITE/habergaleri/8XuO0UVp6lAxaAd.webp", "Yapımı süren çok amaçlı salon")),
-        "Şevketiye" to listOf(
-            PlacePhoto("$SITE/habergaleri/sR1qwbGMLNiG0Ld.jfif", "Yapımı süren Şevketiye Göleti"),
-            PlacePhoto("$SITE/habergaleri/XKSZJvpGcEfddah.jfif", "Gölet alanı"),
-        ),
-        "Serme" to listOf(
-            PlacePhoto("$SITE/habergaleri/mWLAqVEUTR4BPX9.webp", "Serme’nin havadan görünüşü"),
-            PlacePhoto("$SITE/haberler/kestel-belediyesinden-kirsala-yeni-hizmet-sermeye-koy-kahvesi.webp", "Köy kahvesi"),
-        ),
-        "Kale" to listOf(castle),
-        "Vani Mehmet" to listOf(mosque),
+        "Kozluören" to listOf(PlacePhoto("$PROJECTS/vlcsnap-2026-11-26-10h10m39s853pngppu.jpg", "Kozluören Yağlı Güreşleri", sight = "Er Meydanı")),
+        "Serme" to listOf(PlacePhoto("$SITE/habergaleri/mWLAqVEUTR4BPX9.webp", "Serme’nin havadan görünüşü")),
+        "Kale" to listOf(castle, PlacePhoto("$ARCHIVE/KESTEL-KALESI-1-1024x606.jpg", "Kale ve çevresi")),
+        "Vani Mehmet" to listOf(mosque, PlacePhoto("$ARCHIVE/VANI-MEHMED-EFENDI-CAMI-VE-TURBESI-2-1024x683.jpg", "Caminin avlusu ve minaresi")),
     )
-
-    /** Which photo shows which sight. */
-    private val sights = mapOf("Vani Mehmet Camii" to mosque, "Kestel Kalesi" to castle)
 
     fun of(place: MapPlace): List<PlacePhoto> = all[place.name].orEmpty()
 
-    fun of(place: MapPlace, sight: Sight): PlacePhoto? = when {
-        place.name == "Kestel Merkez" -> sights[sight.name]
-        place.name == "Babasultan" && sight.name == "Cami" -> of(place).first()
-        place.name == "Aksu" && (sight.name == "Çınar" || sight.name == "Çeşmeler") -> of(place).first()
-        else -> of(place).firstOrNull { it.shows == sight.name }
-    }
+    fun of(place: MapPlace, sight: Sight): PlacePhoto? = of(place).firstOrNull { it.sight == sight.name }
 }
 
 private val PATHS by lazy { MapPaths() }
@@ -136,13 +150,12 @@ internal fun PlaceDrawing(place: MapPlace, modifier: Modifier = Modifier) {
     }
 }
 
-/** The place in a photo of its own; the map around it while the photo loads and when there is none. */
+/** The place in a photo of its own; a drawn landscape while the photo loads and when there is none (K-228). */
 @Composable
-internal fun PlacePicture(place: MapPlace, modifier: Modifier = Modifier) {
-    val photo = PlacePhotos.of(place).firstOrNull()
-    var failed by remember(place) { mutableStateOf(false) }
+internal fun PlacePicture(place: MapPlace, modifier: Modifier = Modifier, photo: PlacePhoto? = PlacePhotos.of(place).firstOrNull()) {
+    var failed by remember(photo) { mutableStateOf(false) }
     Box(modifier.clipToBounds()) {
-        PlaceDrawing(place, Modifier.matchParentSize())
+        PlaceScene(TourismMap.ALL.indexOf(place), lake = MapGuide.sights(place).any { "Gölet" in it.name }, Modifier.matchParentSize())
         if (photo != null && !failed) {
             RemoteImage(
                 url = photo.url, description = null, contentScale = ContentScale.Crop, alignment = if (photo.top) Alignment.TopCenter else Alignment.Center,
@@ -154,16 +167,16 @@ internal fun PlacePicture(place: MapPlace, modifier: Modifier = Modifier) {
 
 /** A row of a list of places, with the place's picture. */
 @Composable
-internal fun PlaceRow(place: MapPlace, onClick: () -> Unit) {
+internal fun PlaceRow(place: MapPlace, title: String = place.name, photo: PlacePhoto? = PlacePhotos.of(place).firstOrNull(), onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 72.dp).padding(horizontal = 14.dp, vertical = Spacing.s),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        PlacePicture(place, Modifier.size(70.dp, 56.dp).clip(RoundedCornerShape(10.dp)))
+        PlacePicture(place, Modifier.size(70.dp, 56.dp).clip(RoundedCornerShape(10.dp)), photo)
         Column(Modifier.weight(1f)) {
-            Text(place.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
-            val told = place.sights.filter { MapGuide.of(place, it) != null }.take(3).joinToString(", ") { it.name }
-            if (told.isNotEmpty()) Text(told, style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+            val told = MapGuide.sights(place).take(3).joinToString(", ") { it.name }
+            if (told.isNotEmpty() && title == place.name) Text(told, style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(WebIcons.Chevron, null, tint = KestelWebColors.Teal)
     }
@@ -184,7 +197,8 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
     val photos = PlacePhotos.of(place)
     val actions = LocalWebActions.current
     val uri = LocalUriHandler.current
-    val tabs = PlaceTab.entries.filter { it != PlaceTab.SIGHTS || place.sights.isNotEmpty() }
+    val sights = remember(place) { MapGuide.sights(place) }
+    val tabs = PlaceTab.entries.filter { it != PlaceTab.SIGHTS || sights.isNotEmpty() }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val state by mukhtars.state.collectAsStateWithLifecycle()
     fun go(address: String) { runCatching { uri.openUri(ExternalLinks.directionsTo(address)) } }
@@ -211,10 +225,7 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
                 }
                 padded("about") {
                     WebCard(onClick = null) {
-                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                            guide?.formerly?.let { Chip(stringResource(Res.string.web_map_formerly, it), icon = WebIcons.Place) }
-                            Text(guide?.about.orEmpty(), style = MaterialTheme.typography.bodyLarge)
-                        }
+                        Text(guide?.about.orEmpty(), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
                 if (photos.isNotEmpty()) {
@@ -225,7 +236,10 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
                                 EnlargeableImage(photos.map { it.url }, i, Modifier.fillMaxWidth().aspectRatio(1.6f)) {
                                     NewsPhoto(p.url, Modifier.fillMaxSize(), alignment = if (p.top) Alignment.TopCenter else Alignment.Center)
                                 }
-                                Text(p.shows, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy, modifier = Modifier.padding(Spacing.m))
+                                Column(Modifier.padding(Spacing.m)) {
+                                    Text(p.shows, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+                                    PhotoCredit(p)
+                                }
                             }
                         }
                     }
@@ -236,7 +250,7 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
                     }
                 }
             }
-            PlaceTab.SIGHTS -> place.sights.sortedBy { MapGuide.of(place, it) == null }.forEachIndexed { i, s ->
+            PlaceTab.SIGHTS -> sights.forEachIndexed { i, s ->
                 padded("sight$i") { SightCard(place, s, onDirections = { go("${s.name}, ${place.address()}") }) }
             }
             PlaceTab.WAY -> {
@@ -268,6 +282,11 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
     }
 }
 
+@Composable
+private fun PhotoCredit(photo: PlacePhoto) {
+    photo.credit?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Color(0xFF5F6B76)) }
+}
+
 /** A sight with its photo, if there is one that shows it, what it is and how to reach it. */
 @Composable
 private fun SightCard(place: MapPlace, sight: Sight, onDirections: () -> Unit) {
@@ -278,34 +297,31 @@ private fun SightCard(place: MapPlace, sight: Sight, onDirections: () -> Unit) {
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Text(sight.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
             Text(stringResource(sight.kind.label), style = MaterialTheme.typography.bodySmall, color = sight.kind.color)
-            Text(guide?.about ?: stringResource(Res.string.web_map_only_marked), style = MaterialTheme.typography.bodyMedium)
+            Text(guide?.about.orEmpty(), style = MaterialTheme.typography.bodyMedium)
             guide?.way?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Way) }
             NavyButton(stringResource(Res.string.web_map_go_sight), onClick = onDirections, icon = WebIcons.Directions, container = Way)
+            photo?.let { PhotoCredit(it) }
         }
     }
 }
 
-private class Highlight(val title: String, val place: String, val photo: String, val top: Boolean = false)
-
-private val HIGHLIGHTS = listOf(
-    Highlight("Saitabat Şelalesi", "Saitabat", "$HISTORY/4VCCzc4fgiv7Txj.webp"),
-    Highlight("Aksu Köyü", "Aksu", "https://belediye-assets.s3.eu-central-1.amazonaws.com/public/files/places/images/6b000dd4bd2d2.webp"),
-    Highlight("Küreklidere Şelalesi", "Derekızık", "$HISTORY/SIdf2eBe5sjnhen.webp"),
-    Highlight("Alaçam Şelalesi", "Alaçam", "$HISTORY/CvL79t6X0x352SL.webp"),
-    Highlight("Kestel Kalesi", "Kestel Merkez", "$HISTORY/34lw5ZkgEz8lr3K.webp"),
-    Highlight("Baba Sultan Camisi", "Babasultan", ExternalSites.BABA_SULTAN_MOSQUE_PHOTO, top = true),
-)
+/** The sight on the card and its place; the photo is the place's own of it. */
+private val HIGHLIGHTS = listOf("Saitabat" to "Saitabat Şelalesi", "Dudaklı" to "Çınarlı Yol", "Gölbaşı" to "Gölbaşı Göleti", "Derekızık" to "Küreklidere Şelalesi", "Aksu" to "Çınar", "Babasultan" to "Çınar")
+    .map { (name, sight) ->
+        val place = TourismMap.PLACES.first { it.name == name }
+        Triple(place, if (sight == "Çınar") "$name Çınarı" else sight, PlacePhotos.of(place).first { it.sight == sight })
+    }
 
 /** The best known sights in photos, all in sight at once within the page; each opens the page of its village (K-225). */
 @Composable
 internal fun ExploreGrid(onOpen: (MapPlace) -> Unit) {
     val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
-    TileGrid(HIGHLIGHTS, wide = if (window > 600.dp) 3 else 2) { h, m ->
-        WebCard(onClick = { onOpen(TourismMap.PLACES.first { it.name == h.place }) }, modifier = m, padding = PaddingValues(0.dp)) {
-            NewsPhoto(h.photo, Modifier.fillMaxWidth().aspectRatio(1.45f), alignment = if (h.top) Alignment.TopCenter else Alignment.Center)
+    TileGrid(HIGHLIGHTS, wide = if (window > 600.dp) 3 else 2) { (place, title, photo), m ->
+        WebCard(onClick = { onOpen(place) }, modifier = m, padding = PaddingValues(0.dp)) {
+            NewsPhoto(photo.url, Modifier.fillMaxWidth().aspectRatio(1.45f))
             Column(Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s)) {
-                Text(h.title, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
-                Text(h.place, style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560))
+                Text(title, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+                Text(place.name, style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560))
             }
         }
     }

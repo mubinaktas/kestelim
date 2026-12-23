@@ -32,7 +32,9 @@ class PlacePagesTest {
         assertEquals("Alaçam Şelalesi", PlacePhotos.of(alacam, alacam.sights.first { it.name == "Alaçam Şelalesi" })?.shows)
         assertNull(PlacePhotos.of(alacam, alacam.sights.first { it.name == "Cami" }))
         // As many places with a photo as the table has entries: no name there is misspelt.
-        assertEquals(16, TourismMap.ALL.count { PlacePhotos.of(it).isNotEmpty() })
+        assertEquals(14, TourismMap.ALL.count { PlacePhotos.of(it).isNotEmpty() })
+        val golbasi = TourismMap.PLACES.first { it.name == "Gölbaşı" }
+        assertEquals("Fotoğraf: Bursa Büyükşehir Belediyesi", PlacePhotos.of(golbasi).first().credit)
     }
 
     /** Kept over a restart; a name that is no longer known counts as none (K-226). */
