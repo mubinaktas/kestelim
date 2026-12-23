@@ -12,6 +12,7 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.currentCoroutineContext
@@ -46,6 +47,7 @@ class KestelWebContent(
 
     /** The text size the user chose for articles (K-205). */
     val readingSize = ReadingSize(cache)
+    val quick = QuickChoice(cache)
 
     /** Pictures of the announcements (K-206). */
     val covers = Covers(cache) { page(it).value }
@@ -100,6 +102,13 @@ class KestelWebContent(
 
     /** The weather (K-216). The service asks not to be read more often than its forecast changes. */
     suspend fun weather(): CachedResult<Weather> = single("weather", WeatherSource.URL, Weather.serializer(), 60.minutes) { json, _, _ -> WeatherSource.parse(json) }
+
+    /** Prayer times (K-217). The page holds the coming month at least, so it is read twice a month. */
+    suspend fun prayerTimes(): CachedResult<PrayerTimes> =
+        single("prayers", PrayerPage.URL, PrayerTimes.serializer(), 15.days) { html, _, _ -> PrayerPage.parse(html, KestelTime.date(clock.now())) }
+
+    suspend fun quakes(): CachedResult<List<Quake>> =
+        single("quakes", QuakeSource.url(KestelTime.date(clock.now())), ListSerializer(Quake.serializer()), 5.minutes) { json, _, _ -> QuakeSource.parse(json) }
 
     /** Photos of Kestel in full size, from the slider of the site's home page (K-216). */
     suspend fun photos(): CachedResult<List<String>> = list("photos", "/", String.serializer()) { html, _, _ -> SpecialPages.slides(html) }
@@ -166,6 +175,7 @@ class KestelWebContent(
         saved.clear()
         marks.clear()
         readingSize.clear()
+        quick.clear()
         covers.clear()
         (KEYS + (1..MAX_NEWS_PAGES).map { "news.$it" }).forEach { cache.remove("web.$it") }
         cache.remove(PAGES)
@@ -216,6 +226,6 @@ class KestelWebContent(
         const val MAX_NEWS_PAGES = 50
 
         /** Every key given to [list] and [single]; the test of [forget] fails when one is missing. */
-        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty", "sports", "weather", "photos")
+        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty", "sports", "weather", "photos", "prayers", "quakes")
     }
 }

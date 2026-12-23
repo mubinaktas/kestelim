@@ -40,6 +40,7 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -113,6 +114,7 @@ import app.kestelim.web.request.InAppBrowserSubmitter
 import app.kestelim.web.request.RequestField
 import app.kestelim.web.request.RequestSubmitter
 import app.kestelim.web.source.KestelWebContent
+import app.kestelim.web.source.QuickChoice
 import app.kestelim.web.source.KestelWebFetcher
 import app.kestelim.web.source.LinkItem
 import app.kestelim.web.source.NewsAlerts
@@ -156,6 +158,9 @@ internal object Routes {
     const val TOURISM_MAP = "w/map"
     const val MARTYRS = "w/martyrs"
     const val WEATHER = "w/weather"
+    const val PRAYERS = "w/prayers"
+    const val QUAKES = "w/quakes"
+    const val QUICK_EDIT = "w/quick"
     const val EMERGENCY = "w/emergency"
     const val GALLERY = "w/gallery"
     const val SAVED = "w/saved"
@@ -228,7 +233,7 @@ internal object Routes {
 
     /** The bottom tab a screen belongs to, so the user always sees where they are. */
     fun tabOf(route: String?, url: String = ""): WebTab? = when (route) {
-        WebTab.HOME.route, WEATHER -> WebTab.HOME
+        WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
         WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, EMERGENCY -> WebTab.SERVICES
@@ -383,11 +388,17 @@ private fun WebNav(
                         val weather = viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }
                         val duty = viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } }
                         val events = viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }
-                        HomeContent(news, announcements, open, paying, onRefresh = { weather.refresh(); duty.refresh(); events.refresh() }) {
-                            TodayStrip(weather, duty, events, clock, openWeather = { open(Target.Screen(Routes.WEATHER)) }, openPharmacies = { open(Target.Screen(Routes.PHARMACIES)) })
+                        val prayers = viewModel(key = "prayers") { WebContentViewModel(clock) { content.prayerTimes() } }
+                        val quakes = viewModel(key = "quakes") { WebContentViewModel(clock) { content.quakes() } }
+                        val chosen by content.quick.keys.collectAsStateWithLifecycle()
+                        HomeContent(news, announcements, open, paying, quick = quickItems(chosen), onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh() }) {
+                            TodayStrip(weather, duty, events, prayers, quakes, clock, open = { open(Target.Screen(it)) })
                         }
                     }
                     composable(Routes.WEATHER) { WeatherScreen(viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }, clock) }
+                    composable(Routes.PRAYERS) { PrayerScreen(viewModel(key = "prayers") { WebContentViewModel(clock) { content.prayerTimes() } }, clock) }
+                    composable(Routes.QUAKES) { QuakesScreen(viewModel(key = "quakes") { WebContentViewModel(clock) { content.quakes() } }, clock, openAssembly = { open(Target.Screen(Routes.AFAD)) }) }
+                    composable(Routes.QUICK_EDIT) { QuickEditScreen(content.quick) }
                     composable(Routes.EMERGENCY) { EmergencyScreen() }
                     composable(Routes.NEWS, arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 })) { e ->
                         val tenders = viewModel(key = "ten") { WebContentViewModel(clock) { content.page(WebSources.TENDERS) } }
@@ -712,6 +723,60 @@ private fun items(vararg titles: StringResource) = titles.map(::item)
 
 private val EMERGENCY = MenuItem(Res.string.web_emergency, WebIcons.Emergency, Target.Screen(Routes.EMERGENCY), Tone.RED)
 
+/** What changes by the day; not on the municipality's site (K-216, K-217). */
+private val DAILY = listOf(
+    MenuItem(Res.string.web_weather, WebIcons.Sun, Target.Screen(Routes.WEATHER), Tone.BLUE),
+    MenuItem(Res.string.web_prayers, WebIcons.Mosque, Target.Screen(Routes.PRAYERS), Tone.GREEN),
+    MenuItem(Res.string.web_quakes, WebIcons.Quake, Target.Screen(Routes.QUAKES), Tone.AMBER),
+)
+
+/** Everything the menus hold, each once. */
+private val ALL_ITEMS get() = (QUICK + DAILY + EMERGENCY + SITE_GROUPS.flatMap { it.second }).distinctBy { it.title }
+
+/** The user's own boxes; an entry a later version no longer has is passed over. */
+private fun quickItems(keys: List<String>?): List<MenuItem> =
+    keys?.mapNotNull { k -> ALL_ITEMS.firstOrNull { it.title.key == k } }?.ifEmpty { null } ?: QUICK
+
+/** Choosing and ordering the boxes of the home page (K-217). Every touch is kept at once. */
+@Composable
+internal fun QuickEditScreen(choice: QuickChoice, modifier: Modifier = Modifier) {
+    val keys by choice.keys.collectAsStateWithLifecycle()
+    val mine = quickItems(keys)
+    fun keep(items: List<MenuItem>) = choice.set(items.map { it.title.key })
+    LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        item { PageHeader(stringResource(Res.string.web_quick_edit_title)) }
+        padded("about") { Text(stringResource(Res.string.web_quick_edit_about, QuickChoice.MIN.toString(), QuickChoice.MAX.toString()), style = MaterialTheme.typography.bodyMedium, color = Grey) }
+        padded("mineTitle") { SectionTitle(stringResource(Res.string.web_quick_mine, mine.size.toString(), QuickChoice.MAX.toString())) }
+        padded("mine") {
+            RowGroup(mine) { m ->
+                val i = mine.indexOf(m)
+                QuickRow(m) {
+                    if (i > 0) IconButton(modifier = Modifier.size(Sizes.minTouchTarget), onClick = { keep((mine - m).toMutableList().apply { add(i - 1, m) }) }) { Icon(WebIcons.Up, stringResource(Res.string.web_quick_up, stringResource(m.title)), tint = KestelWebColors.Main) }
+                    if (mine.size > QuickChoice.MIN) IconButton(modifier = Modifier.size(Sizes.minTouchTarget), onClick = { keep(mine - m) }) { Icon(WebIcons.Remove, stringResource(Res.string.web_quick_remove, stringResource(m.title)), tint = Color(0xFFB3261E)) }
+                }
+            }
+        }
+        if (keys != null) padded("reset") { NavyButton(stringResource(Res.string.web_quick_reset), onClick = choice::clear) }
+        padded("moreTitle") { SectionTitle(stringResource(Res.string.web_quick_more)) }
+        val full = mine.size >= QuickChoice.MAX
+        if (full) padded("full") { Text(stringResource(Res.string.web_quick_full), style = MaterialTheme.typography.bodyMedium, color = Grey) }
+        padded("more") {
+            RowGroup(ALL_ITEMS - mine.toSet()) { m ->
+                QuickRow(m) { if (!full) IconButton(modifier = Modifier.size(Sizes.minTouchTarget), onClick = { keep(mine + m) }) { Icon(WebIcons.Add, stringResource(Res.string.web_quick_add, stringResource(m.title)), tint = Color(0xFF0B6B5C)) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickRow(item: MenuItem, buttons: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(start = 14.dp, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        IconBadge(item.icon, container = item.tone.container, tint = item.tone.tint)
+        Text(stringResource(item.title), style = MaterialTheme.typography.bodyLarge, color = KestelWebColors.Text, modifier = Modifier.weight(1f))
+        Row { buttons() }
+    }
+}
+
 /** The Services tab, by what people come for (K-214). News and announcements have a tab of their own. The first group is shown as boxes. */
 private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
     null to items(
@@ -722,6 +787,7 @@ private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
         Res.string.web_item_events, Res.string.web_quick_hall, Res.string.web_sports, Res.string.web_item_adopt,
         Res.string.web_item_jobs, Res.string.web_item_bus_pass, Res.string.web_quick_city_guide,
     ),
+    Res.string.web_group_daily to DAILY,
     Res.string.web_group_library to listOf(
         MenuItem(Res.string.web_library_desk, WebIcons.Calendar, Target.Page(ExternalSites.LIBRARY_BOOKING)),
         MenuItem(Res.string.web_library_search_title, WebIcons.Search, Target.Screen(Routes.LIBRARY)),
@@ -762,7 +828,7 @@ private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
 /** Every entry of the menus with its name, so the search box finds "Muhtarlıklar" or "Borç Ödeme" at once and offline (K-200). */
 @Composable
 internal fun menuEntries(open: (Target) -> Unit): List<MenuEntry> =
-    (QUICK + SITE_GROUPS.flatMap { it.second } + EMERGENCY + MenuItem(Res.string.web_weather, WebIcons.Landscape, Target.Screen(Routes.WEATHER))).distinctBy { it.title }.map { item ->
+    ALL_ITEMS.map { item ->
         val target = item.titled()
         MenuEntry(stringResource(item.title), item.icon, item.external) { open(target) }
     }
@@ -901,6 +967,7 @@ private fun HomeContent(
     open: (Target) -> Unit,
     paying: Boolean,
     modifier: Modifier = Modifier,
+    quick: List<MenuItem> = QUICK,
     onRefresh: () -> Unit = {},
     today: @Composable () -> Unit = {},
 ) {
@@ -929,9 +996,9 @@ private fun HomeContent(
             }
             newsState.offlineSavedAt?.let { at -> padded("offline") { OfflineNotice(at) } }
             padded("today") { today() }
-            item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = Spacing.xs)) }
+            item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = Spacing.xs), action = stringResource(Res.string.web_quick_edit), onSeeAll = { open(Target.Screen(Routes.QUICK_EDIT)) }) }
             item {
-                TileGrid(QUICK) { q, m ->
+                TileGrid(quick) { q, m ->
                     val target = q.titled()
                     QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone, photoUrl = q.photoUrl)
                 }

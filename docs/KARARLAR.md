@@ -2257,3 +2257,9 @@ Kullanıcı isteği (23.12.2026): diğer belediye uygulamalarını inceleyip ara
 - Sayfa başlığı artık fotoğrafın üstünde, geri düğmesi solda: aynı başlık yaklaşık 60 dp daha az yer kaplar.
 - Belediyenin sitelerinde belediye binasının dış fotoğrafı bulunamadı. Belediyemiz'de "Meydan Kestel", Hizmetler'de belediyenin araç filosu fotoğrafı kullanılır; ikisi de belediyenin sitelerinden açılışta okunur.
 - Saniyede bir istek sınırı artık site başınadır; böylece yavaş bir site ötekileri bekletmez. 20 dakikadan uzun arka planda kalan uygulama öne gelince sayfasını yeniler.
+
+### K-217 — Namaz vakitleri, son depremler, kişisel Hızlı İşlemler ✅
+- Namaz vakitleri hesaplanmaz; Diyanet'in Kestel sayfasındaki tablodan okunur (15 günde bir, sonrası internetsiz çalışır). Tablo tanınmazsa vakit gösterilmez.
+- Depremler AFAD'ın listesinden: Kestel'in 200 km çevresi, son 7 gün. Ana sayfada yalnız son 24 saatte 4 ve üzeri olan görünür. Ekranda "erken uyarı değildir" yazar.
+- İki servise de yalnız Kestel'in sabit yeri sorulur. AFAD ve Diyanet'in uygulamalar için yazılı bir kullanım koşulu bulunamadı; mağaza yayınından önce sorulmalı (`TODO(İZİN)`).
+- Ana sayfadaki kutular kullanıcının seçimidir (3–9 kutu, yalnız telefonda durur, "Uygulama verilerini sil" ile gider).

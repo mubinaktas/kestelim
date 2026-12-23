@@ -84,12 +84,14 @@ class KestelWebContentTest {
             WebFixtures.EVENTS to { content.events() }, WebFixtures.ANIMALS to { content.cats() }, WebFixtures.ANIMALS to { content.dogs() },
             WebFixtures.PROJECTS to { content.projects() }, WebFixtures.CARE to { content.care() },
             WebFixtures.DUTY to { content.dutyPharmacies() }, WebFixtures.SPORTS to { content.sportsCentres() },
+            WebFixtures.PRAYERS to { content.prayerTimes() }, WebFixtures.QUAKES to { content.quakes() },
         )) {
             page = html
             val before = kept.size
             read()
             assertTrue(kept.size > before, "nothing was stored")
         }
+        content.quick.set(listOf("a", "b", "c"))
         page = WebFixtures.NEWS_DETAIL
         content.saved.toggle(SavedPage("Başlık", null, content.page("https://www.kestel.bel.tr/haberler/x").value!!))
         content.forget()

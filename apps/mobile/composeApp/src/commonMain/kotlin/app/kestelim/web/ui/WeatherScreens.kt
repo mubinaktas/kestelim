@@ -2,6 +2,7 @@ package app.kestelim.web.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -41,6 +43,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,6 +60,8 @@ import app.kestelim.web.source.DutyList
 import app.kestelim.web.source.DutyPharmacy
 import app.kestelim.web.source.EventDates
 import app.kestelim.web.source.EventItem
+import app.kestelim.web.source.PrayerTimes
+import app.kestelim.web.source.Quake
 import app.kestelim.web.source.Sky
 import app.kestelim.web.source.Weather
 import app.kestelim.web.source.WeatherHour
@@ -75,7 +81,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /* What matters today, on the home page; the weather; the emergency numbers (K-216). */
 
-private val Grey = Color(0xFF4A5560)
+internal val Grey = Color(0xFF4A5560)
 private val DaySky = listOf(Color(0xFF1F6FB2), Color(0xFF1A4F86))
 private val NightSky = listOf(Color(0xFF27406E), Color(0xFF101E3A))
 
@@ -107,25 +113,35 @@ private fun Sky.label(): StringResource = when (this) {
 @Composable
 internal fun TodayStrip(
     weather: WebContentViewModel<Weather>, duty: WebContentViewModel<DutyList>, events: WebContentViewModel<List<EventItem>>,
-    clock: Clock, openWeather: () -> Unit, openPharmacies: () -> Unit, modifier: Modifier = Modifier,
+    prayers: WebContentViewModel<PrayerTimes>, quakes: WebContentViewModel<List<Quake>>, clock: Clock, open: (String) -> Unit, modifier: Modifier = Modifier,
 ) {
     RetryOnReturn(weather)
     RetryOnReturn(duty)
     RetryOnReturn(events)
+    RetryOnReturn(prayers)
+    RetryOnReturn(quakes)
     val now by rememberNow(clock)
     val today = KestelTime.date(Instant.fromEpochMilliseconds(now))
     val sky = weather.state.collectAsStateWithLifecycle().value.content?.at(now)
     val onDuty = duty.state.collectAsStateWithLifecycle().value.content?.pharmacies.orEmpty().let { dutyToShow(it, now) }
     val event = events.state.collectAsStateWithLifecycle().value.content?.let { EventDates.coming(it, today).firstOrNull() }?.takeIf { today.daysUntil(it.second) <= 7 }
-    if (sky == null && onDuty.isEmpty() && event == null) return
+    val prayer = prayers.state.collectAsStateWithLifecycle().value.content?.next(now)
+    // Only one that people around here will have felt.
+    val quake = quakes.state.collectAsStateWithLifecycle().value.content?.firstOrNull { it.magnitude >= 4 && now - it.ms in 0..24 * 3_600_000L }
+    if (sky == null && onDuty.isEmpty() && event == null && prayer == null && quake == null) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        val skyCard: (@Composable (Modifier) -> Unit)? = sky?.let { s -> { m -> SkyCard(s, openWeather, m) } }
-        val dutyCard: (@Composable (Modifier) -> Unit)? = onDuty.firstOrNull()?.let { p -> { m -> DutyCard(p, onDuty.size - 1, now, openPharmacies, m) } }
+        val skyCard: (@Composable (Modifier) -> Unit)? = sky?.let { s -> { m -> SkyCard(s, { open(Routes.WEATHER) }, m) } }
+        val dutyCard: (@Composable (Modifier) -> Unit)? = onDuty.firstOrNull()?.let { p -> { m -> DutyCard(p, onDuty.size - 1, now, { open(Routes.PHARMACIES) }, m) } }
         val cards = listOfNotNull(skyCard, dutyCard)
         // Side by side, unless the user reads in large letters.
         if (LocalDensity.current.fontScale > 1.35f) cards.forEach { it(Modifier.fillMaxWidth()) }
         else if (cards.isNotEmpty()) Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) { cards.forEach { it(Modifier.weight(1f).fillMaxHeight()) } }
-        if (event != null) EventLine(event.first, event.second, today)
+        val lines = listOfNotNull<@Composable () -> Unit>(
+            quake?.let { q -> { TodayLine(WebIcons.Quake, Tone.RED, stringResource(Res.string.web_today_quake, ago(now - q.ms), q.distanceKm.toString()), "${magnitude(q.magnitude)} · ${q.place}") { open(Routes.QUAKES) } } },
+            prayer?.let { (i, at) -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), stringResource(Res.string.web_prayer_next, prayerName(i), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now))) { open(Routes.PRAYERS) } } },
+            event?.let { (e, date) -> { EventLine(e, date, today) } },
+        )
+        if (lines.isNotEmpty()) RowGroup(lines) { it() }
     }
 }
 
@@ -178,21 +194,27 @@ private fun EventLine(event: EventItem, date: LocalDate, today: LocalDate) {
         1 -> stringResource(Res.string.web_tomorrow)
         else -> dayName(date)
     }
-    WebCard(onClick = { actions.open(event.url, event.title, "${event.day} ${event.month}".trim()) }, padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            IconBadge(WebIcons.Event, container = Color(0xFFFDEBD8), tint = Color(0xFF9A4B00))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.web_today_event, day), style = MaterialTheme.typography.labelMedium, color = Grey)
-                Text(event.title, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            Icon(WebIcons.Chevron, null, tint = Color(0xFF8796A6))
+    TodayLine(WebIcons.Event, Tone.AMBER, stringResource(Res.string.web_today_event, day), event.title) { actions.open(event.url, event.title, "${event.day} ${event.month}".trim()) }
+}
+
+@Composable
+private fun TodayLine(icon: ImageVector, tone: Tone, label: String, text: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 62.dp).padding(horizontal = 14.dp, vertical = Spacing.s),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        IconBadge(icon, container = tone.container, tint = tone.tint)
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = Grey)
+            Text(text, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
+        Icon(WebIcons.Chevron, null, tint = Color(0xFF8796A6))
     }
 }
 
 /** "24 Aralık Perşembe" */
 @Composable
-private fun dayName(date: LocalDate): String =
+internal fun dayName(date: LocalDate): String =
     "${date.day} ${stringArrayResource(Res.array.web_months).getOrElse(date.month.ordinal) { "" }} ${stringArrayResource(Res.array.web_weekdays).getOrElse(date.dayOfWeek.isoDayNumber - 1) { "" }}"
 
 // ---------- Hava durumu ----------

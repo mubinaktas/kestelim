@@ -117,5 +117,5 @@ class WebEditionA11yTest {
     fun pharmaciesMartyrsAndGallery() = shots("40", "41", "42", "43", "44", "45")
 
     @Test
-    fun weatherAndEmergencyLines() = shots("46", "47")
+    fun weatherAndEmergencyLines() = shots("46", "47", "48", "49", "50")
 }

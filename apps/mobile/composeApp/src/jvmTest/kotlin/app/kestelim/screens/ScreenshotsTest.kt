@@ -134,7 +134,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
         Shot(file, title, page) { WebFrame(tab, body = body) }
     return listOf(
         Shot("00-acilis", "Açılış (splash)", "$SITE/ (renk ve marka alanı)") { WebSplash() },
-        shot("01-ana-sayfa", "Ana Sayfa", "$SITE/", WebTab.HOME) { WebHomeScreen(news, ann, onOpen = {}, modifier = it) { app.kestelim.web.ui.TodayStrip(vm(weather), vm(app.kestelim.web.source.DutyPharmacies.parse(WebFixtures.DUTY)!!), events, evening, {}, {}) } },
+        shot("01-ana-sayfa", "Ana Sayfa", "$SITE/", WebTab.HOME) { WebHomeScreen(news, ann, onOpen = {}, modifier = it) { app.kestelim.web.ui.TodayStrip(vm(weather), vm(app.kestelim.web.source.DutyPharmacies.parse(WebFixtures.DUTY)!!), events, vm(app.kestelim.web.source.PrayerPage.parse(WebFixtures.PRAYERS, kotlinx.datetime.LocalDate(2026, 12, 21))!!), vm(app.kestelim.web.source.QuakeSource.parse(WebFixtures.QUAKES)!!), evening, {}) } },
         shot("02-hizmetler-menu", "Hizmetler (menü)", "$SITE/ (alt menü)", WebTab.SERVICES) { WebServicesScreen({}, it) },
         shot("03-belediyemiz-menu", "Belediyemiz (menü)", "$SITE/sayfa/kurumsal-yapi", WebTab.MUNICIPALITY) { WebMunicipalityScreen({}, it) },
         shot("04-haberler", "Haberler listesi", "$SITE/haberler", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it) },
@@ -177,6 +177,9 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("45-galeri", "Galeri", "$SITE/fotograflar/kestel/58", WebTab.MUNICIPALITY) { app.kestelim.web.ui.GalleryScreen(vm(WebFixtures.PHOTOS), it) },
         shot("46-hava-durumu", "Hava Durumu", "api.met.no (MET Norway)", WebTab.HOME) { app.kestelim.web.ui.WeatherScreen(vm(weather), evening, it) },
         shot("47-acil-hatlar", "Acil ve Arıza Hatları", "uygulamanın kendi ekranı", WebTab.SERVICES) { app.kestelim.web.ui.EmergencyScreen(it) },
+        shot("48-namaz-vakitleri", "Namaz Vakitleri", "namazvakitleri.diyanet.gov.tr", WebTab.HOME) { app.kestelim.web.ui.PrayerScreen(vm(app.kestelim.web.source.PrayerPage.parse(WebFixtures.PRAYERS, kotlinx.datetime.LocalDate(2026, 12, 21))!!), clock, it) },
+        shot("49-son-depremler", "Son Depremler", "AFAD", WebTab.HOME) { app.kestelim.web.ui.QuakesScreen(vm(app.kestelim.web.source.QuakeSource.parse(WebFixtures.QUAKES)!!), clock, {}, it) },
+        shot("50-hizli-islemleri-duzenle", "Hızlı İşlemleri Düzenle", "uygulamanın kendi ekranı", WebTab.HOME) { app.kestelim.web.ui.QuickEditScreen(app.kestelim.web.source.QuickChoice(JsonCache(InMemoryKeyValueStore(), clock)), it) },
         shot("33-hakkinda", "Uygulama Hakkında", "(uygulama)", null) { AboutScreen("0.1.0", onForget = {}, modifier = it) },
         // The first two entries of the list as if published since the last visit.
         Shot("32-yeni-isareti", "Yeni işareti", "$SITE/duyurular") {

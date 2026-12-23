@@ -868,10 +868,10 @@
     <string name="web_about_title">Uygulama Hakkında</string>
     <string name="web_about_version">Sürüm %1$s</string>
     <string name="web_about_source">Bilgiler nereden geliyor?</string>
-    <string name="web_about_source_body">Haber, duyuru, ihale, takvim ve diğer bilgiler, siz açtıkça doğrudan www.kestel.bel.tr sitesinden ve belediyenin diğer sitelerinden okunur. Nöbetçi eczaneler Eczane Adresi’nden, hava durumu MET Norway’den gelir. Site değişirse uygulamada görünen de değişir.</string>
+    <string name="web_about_source_body">Haber, duyuru, ihale, takvim ve diğer bilgiler, siz açtıkça doğrudan www.kestel.bel.tr sitesinden ve belediyenin diğer sitelerinden okunur. Nöbetçi eczaneler Eczane Adresi’nden, hava durumu MET Norway’den, namaz vakitleri Diyanet’ten, depremler AFAD’dan gelir. Site değişirse uygulamada görünen de değişir.</string>
     <string name="web_about_open_site">Belediyenin sitesini aç</string>
     <string name="web_about_privacy">Gizlilik</string>
-    <string name="web_about_privacy_body">Uygulama hesap istemez; adınızı, numaranızı ya da konumunuzu toplamaz. Kaydettikleriniz, son okuduğunuz sayfalar ve “Yeni” işaretleri yalnız bu telefonda durur. Bildirimleri açarsanız telefonunuz günde birkaç kez belediyenin haber ve duyuru sayfasına bakar. Açtığınız her sayfada olduğu gibi, belediyenin sitesi ve görselin ya da videonun yayımlandığı site bağlantınızı görür. Hava durumu ve eczane servislerine yalnız “Kestel” sorulur. Aramaya yazdığınız sözcük belediyenin sitesine gider.</string>
+    <string name="web_about_privacy_body">Uygulama hesap istemez; adınızı, numaranızı ya da konumunuzu toplamaz. Kaydettikleriniz, son okuduğunuz sayfalar ve “Yeni” işaretleri yalnız bu telefonda durur. Bildirimleri açarsanız telefonunuz günde birkaç kez belediyenin haber ve duyuru sayfasına bakar. Açtığınız her sayfada olduğu gibi, belediyenin sitesi ve görselin ya da videonun yayımlandığı site bağlantınızı görür. Hava durumu, eczane, namaz vakti ve deprem servislerine yalnız “Kestel” sorulur. Aramaya yazdığınız sözcük belediyenin sitesine gider.</string>
     <string name="web_about_forget">Bu telefondaki verileri sil</string>
     <string name="web_about_forget_question">Veriler silinsin mi?</string>
     <string name="web_about_forget_body">Kaydettikleriniz ve internetsiz okunan metinler bu telefondan silinir. Geri alınamaz.</string>
@@ -1033,4 +1033,38 @@
         <item>Pazar</item>
     </string-array>
     <string name="web_today_from">Nöbet başlangıcı: %1$s</string>
+    <string name="web_prayers">Namaz Vakitleri</string>
+    <string name="web_prayer_next">%1$s %2$s · %3$s sonra</string>
+    <string name="web_prayer_left">%1$s sonra</string>
+    <string name="web_prayer_source">Veri: Diyanet İşleri Başkanlığı</string>
+    <string name="web_span_min">%1$s dk</string>
+    <string name="web_span_hour">%1$s sa %2$s dk</string>
+    <string name="web_ago">%1$s önce</string>
+    <string name="web_today_quake">Deprem · %1$s · %2$s km</string>
+    <string name="web_quakes">Son Depremler</string>
+    <string name="web_quakes_about">Kestel’in %1$s km çevresinde, son %2$s günde AFAD’ın kaydettiği depremler. Bu liste erken uyarı değildir.</string>
+    <string name="web_quakes_all">Tümü</string>
+    <string name="web_quakes_strong">3 ve üzeri</string>
+    <string name="web_quakes_none">Bu ölçülere uyan deprem yok.</string>
+    <string name="web_quake_line">%1$s · %2$s km uzakta · derinlik %3$s km</string>
+    <string name="web_quakes_source">Veri: AFAD</string>
+    <string name="web_group_daily">Günlük Bilgiler</string>
+    <string name="web_quick_edit">Düzenle</string>
+    <string name="web_quick_edit_title">Hızlı İşlemleri Düzenle</string>
+    <string name="web_quick_edit_about">Ana sayfadaki kutuları seçin ve sıralayın. En az %1$s, en çok %2$s kutu olabilir.</string>
+    <string name="web_quick_mine">Ana sayfanızda (%1$s/%2$s)</string>
+    <string name="web_quick_more">Eklenebilecekler</string>
+    <string name="web_quick_full">Yeni kutu eklemek için önce birini çıkarın.</string>
+    <string name="web_quick_reset">İlk hâline döndür</string>
+    <string name="web_quick_up">%1$s: yukarı taşı</string>
+    <string name="web_quick_remove">%1$s: çıkar</string>
+    <string name="web_quick_add">%1$s: ekle</string>
+    <string-array name="web_prayer_names">
+        <item>İmsak</item>
+        <item>Güneş</item>
+        <item>Öğle</item>
+        <item>İkindi</item>
+        <item>Akşam</item>
+        <item>Yatsı</item>
+    </string-array>
 </resources>

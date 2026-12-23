@@ -150,9 +150,31 @@ class WebNavigationTest {
                 // The strip with today's weather, pharmacy and event (K-216).
                 app.kestelim.web.ui.ExternalSites.EVENTS, "https://eczaneadresi.com/api/public/v1/duty-pharmacies?city=bursa&district=kestel",
                 "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=40.198&lon=29.212",
+                app.kestelim.web.source.PrayerPage.URL, app.kestelim.web.source.QuakeSource.url(kotlinx.datetime.LocalDate(2026, 12, 21)),
             ),
             asked.toSet(),
         )
+    }
+
+    @Test
+    fun theBoxesOfTheHomePageAreTheUsers() = app {
+        fun home() = onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(hasText("Hızlı İşlemler"))).onFirst()
+        home().performScrollToNode(hasText("Düzenle"))
+        onNodeWithText("Düzenle").tap()
+        waitForIdle()
+        onNodeWithContentDescription("Borç Ödeme: çıkar").tap()
+        waitForIdle()
+        onNodeWithText("Ana sayfanızda (8/9)").assertExists()
+        onNodeWithContentDescription("Kütüphane: yukarı taşı").tap()
+        waitForIdle()
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasContentDescription("Son Depremler: ekle"))
+        onNodeWithContentDescription("Son Depremler: ekle").tap()
+        waitForIdle()
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasContentDescription("Geri"))
+        onNodeWithContentDescription("Geri").tap()
+        waitForIdle()
+        home().performScrollToNode(hasText("Son Depremler"))
+        onNodeWithText("Borç Ödeme").assertDoesNotExist()
     }
 
     @Test

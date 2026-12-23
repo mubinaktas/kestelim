@@ -34,7 +34,6 @@ import app.kestelim.web.source.SportsPages
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-private val Grey = Color(0xFF4A5560)
 
 // ---------- Nöbetçi eczaneler (K-210) ----------
 

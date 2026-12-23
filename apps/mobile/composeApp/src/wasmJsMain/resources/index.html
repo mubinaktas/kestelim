@@ -35,10 +35,11 @@ html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 
   // Pages stand in packs named page*.json (address -> text), pictures in img*.json (address -> base64).
   const json = f => real('site/' + f).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const list = json('index.json');
-  const sites = /^https:\/\/((www|kutuphane|sahiplen)\.kestel\.bel\.tr|kestel\.bel\.tr|kesteledeger\.com|www\.kestelbelediyespor\.com|eczaneadresi\.com|api\.met\.no|i\.ytimg\.com)\//;
+  const sites = /^https:\/\/((www|kutuphane|sahiplen)\.kestel\.bel\.tr|kestel\.bel\.tr|kesteledeger\.com|www\.kestelbelediyespor\.com|eczaneadresi\.com|api\.met\.no|namazvakitleri\.diyanet\.gov\.tr|servisnet\.afad\.gov\.tr|i\.ytimg\.com)\//;
   const loaded = {}, packs = {}, told = new Set();
   window.fetch = async (input, init) => {
-    const url = typeof input === 'string' ? input : input.url || String(input);
+    // The earthquake list's address holds today's date; the copy is kept without it.
+    const url = (typeof input === 'string' ? input : input.url || String(input)).replace(/(afad\.gov\.tr\/.*\?).*/, '$1');
     if (sites.test(url)) {
       // Who is on duty changes every day: the live list first (its service lets browsers read it), then the copy.
       if (url.startsWith('https://eczaneadresi.com/')) {

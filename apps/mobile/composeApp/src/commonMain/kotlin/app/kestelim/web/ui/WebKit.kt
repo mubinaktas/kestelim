@@ -299,7 +299,7 @@ fun BackSquare(onBack: () -> Unit, modifier: Modifier = Modifier) {
 
 /** Section title of the home page: navy title, green explanation under it, optional "Tümünü gör". */
 @Composable
-fun SectionHeader(title: String, modifier: Modifier = Modifier, subtitle: String? = null, onSeeAll: (() -> Unit)? = null) {
+fun SectionHeader(title: String, modifier: Modifier = Modifier, subtitle: String? = null, action: String? = null, onSeeAll: (() -> Unit)? = null) {
     Row(modifier.pageSide(end = Spacing.s).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleLarge, color = Main, modifier = Modifier.semantics { heading() })
@@ -307,7 +307,7 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, subtitle: String
         }
         if (onSeeAll != null) {
             TextButton(onClick = onSeeAll, modifier = Modifier.heightIn(min = Sizes.minTouchTarget)) {
-                Text(stringResource(Res.string.web_see_all), style = MaterialTheme.typography.labelLarge)
+                Text(action ?: stringResource(Res.string.web_see_all), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

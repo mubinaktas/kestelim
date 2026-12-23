@@ -376,4 +376,19 @@ $('#chart-container').orgchart({ 'data': parentData, 'x': [1] });</script>"""
     /** Invented names; the site's own are not repeated here. */
     val MARTYRS = SitePage("Şehitlerimiz", emptyList(), emptyList(), listOf(PagePerson("Örnek Bir", "1974-01-01", null), PagePerson("Örnek İki", "2017-11-02", null), PagePerson("Örnek Üç", null, null)), emptyList(), emptyList(), emptyList(), emptyList(), null, "https://www.kestel.bel.tr/sehitlerimiz", 0)
     val PHOTOS = (1..5).map { "https://www.kestel.bel.tr/upload/slaytlar/$it.webp" }
+
+    /** The two tables of the Diyanet page: the coming month and the next year, here two days each. */
+    val PRAYERS = "<script>var _imsakTime = \"06:44\";</script>" + listOf(listOf("21 Aralık 2026 Pazartesi", "22 Aralık 2026 Salı"), listOf("22 Aralık 2026 Salı", "01 Ocak 2027 Cuma")).joinToString("") { days ->
+        """<table class="table vakit-table"><caption>Kestel</caption><thead><tr><th scope="col">Miladi Tarih</th></tr></thead><tbody>""" + days.joinToString("") { d ->
+            "<tr>\n<td>$d</td>\n<td>12 Recep 1448</td>" + listOf("06:44", "08:15", "13:07", "15:27", "17:48", "19:13").joinToString("") { "<td>$it</td>" } + "</tr>"
+        } + "</tbody></table>"
+    }
+
+    private fun quake(id: Int, magnitude: String, place: String, near: String?, at: String, lat: String, lon: String) =
+        """{"rms":"0.3","eventID":"$id","location":"$place","latitude":"$lat","longitude":"$lon","depth":"7.08","type":"ML","magnitude":"$magnitude","country":"Türkiye","province":"Bursa","district":"X","neighborhood":${near?.let { "\"$it\"" }},"date":"$at","isEventUpdate":false,"lastUpdateDate":null}"""
+    val QUAKES = listOf(
+        quake(1, "1.6", "Marmara Denizi - [14.36 km] Beylikdüzü (İstanbul)", null, "2026-12-21T07:44:38", "40.8455", "28.7055"),
+        quake(2, "4.2", "Gemlik (Bursa)", "Küçükkumla", "2026-12-21T05:10:00", "40.43", "29.16"),
+        quake(3, "3", "Harmancık (Bursa)", "Kozluca", "2026-12-19T08:58:12", "39.62167", "29.15533"),
+    ).joinToString(",", "[", "]")
 }

@@ -48,6 +48,9 @@ Bu PNG'ler Android emülatörü olmadan, Compose'un JVM'de Skia ile çizdiği 10
 | 45-galeri.png | Galeri | https://www.kestel.bel.tr/fotograflar/kestel/58 |
 | 46-hava-durumu.png | Hava Durumu | api.met.no (MET Norway) |
 | 47-acil-hatlar.png | Acil ve Arıza Hatları | uygulamanın kendi ekranı |
+| 48-namaz-vakitleri.png | Namaz Vakitleri | namazvakitleri.diyanet.gov.tr |
+| 49-son-depremler.png | Son Depremler | AFAD |
+| 50-hizli-islemleri-duzenle.png | Hızlı İşlemleri Düzenle | uygulamanın kendi ekranı |
 | 33-hakkinda.png | Uygulama Hakkında | (uygulama) |
 | 32-yeni-isareti.png | Yeni işareti | https://www.kestel.bel.tr/duyurular |
 | 17-yan-menu.png | Yan menü | https://www.kestel.bel.tr/ (ana menü) |
