@@ -251,7 +251,14 @@ private fun BrandName() {
 }
 
 /** The photo at the top of a page, and the part of it that must stay in sight. */
-internal class Banner(val url: String, val alignment: Alignment = Alignment.Center, val tall: Boolean = false)
+internal class Banner(
+    /** None while the page's own photo is not known yet. */
+    val url: String?,
+    val alignment: Alignment = Alignment.Center,
+    val tall: Boolean = false,
+    /** Drawn instead of the photo at [url]. */
+    val picture: (@Composable (Modifier) -> Unit)? = null,
+)
 
 /** The banner photo of the site's inner pages. Loaded at run time, never shipped (K-197). */
 internal val LocalSiteBanner = staticCompositionLocalOf { Banner("https://www.kestel.bel.tr/assets/images/header.jpg") }
@@ -261,7 +268,11 @@ internal val LocalSiteBanner = staticCompositionLocalOf { Banner("https://www.ke
 internal fun SiteBanner(modifier: Modifier = Modifier) {
     val banner = LocalSiteBanner.current
     Box(modifier) {
-        NewsPhoto(banner.url, Modifier.matchParentSize(), banner.alignment)
+        when {
+            banner.picture != null -> banner.picture.invoke(Modifier.matchParentSize())
+            banner.url != null -> NewsPhoto(banner.url, Modifier.matchParentSize(), banner.alignment)
+            else -> Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(KestelWebColors.Teal, Main))))
+        }
         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(Color(0x384DA7A0), Color(0x4D3370B6)))))
         // Dark enough at the bottom for white words over any photo.
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color(0x000F2A47), 0.35f to Color(0x4D0F2A47), 1f to Color(0xF00F2A47))))

@@ -1021,4 +1021,17 @@
     <string name="web_map_way">How to get there</string>
     <string name="web_map_go_sight">Directions to this place</string>
     <string name="web_map_only_marked">A place marked on the municipality’s history and tourism map. We found nothing published about it.</string>
+    <string name="web_explore">Discover Kestel</string>
+    <string name="web_map_hoods">Town neighbourhoods and Serme</string>
+    <string name="web_place_open">Open the page of %1$s</string>
+    <string name="web_place_about">About</string>
+    <string name="web_place_sights">Sights</string>
+    <string name="web_place_way">Getting there</string>
+    <string name="web_place_mukhtar">Mukhtar</string>
+    <string name="web_place_photos">Photos</string>
+    <string name="web_place_near">Nearby</string>
+    <string name="web_place_all_mukhtars">All mukhtars</string>
+    <string name="web_place_no_mukhtar">The mukhtar’s details could not be read now. You can look at the list of all mukhtars.</string>
+    <string name="web_place_town_mukhtar">Each neighbourhood in the town has its own mukhtar. Find yours in the list.</string>
+    <string name="web_place_on_map">Where it is on the municipality’s map</string>
 </resources>

@@ -11,7 +11,9 @@ class SightGuide(val about: String, val way: String? = null)
  * papers (listed in docs/KARARLAR.md, K-221). What a source tells as a tale is told as one here; a sight without a source has no guide.
  */
 object MapGuide {
-    fun of(place: MapPlace): PlaceGuide? = PLACES[place.name]
+    private const val TOWN_WAY = "İlçe merkezindedir. Bursa’dan Ankara yolu yönünde ilerleyin ya da BursaRay’ın Kestel hattıyla son durağa gelin."
+
+    fun of(place: MapPlace): PlaceGuide? = PLACES[place.name] ?: HOODS[place.name]
     fun of(place: MapPlace, sight: Sight): SightGuide? = SIGHTS[place.name to sight.name]
 
     val PLACES: Map<String, PlaceGuide> = mapOf(
@@ -135,6 +137,16 @@ object MapGuide {
             "1877-78 savaşından sonra Bulgaristan’dan göçenlerin kurduğu köylerdendir.",
             "Bursa-Yenişehir yolundan Seymen’de ayrılın; Soğuksu yolundan güneye dönülür.", "Ayniye",
         ),
+    )
+
+    /** The town's neighbourhoods and Serme (K-223). */
+    private val HOODS: Map<String, PlaceGuide> = mapOf(
+        "Ahmet Vefik Paşa" to PlaceGuide("Adını, Bursa valiliği de yapmış Osmanlı devlet adamı ve yazar Ahmet Vefik Paşa’dan alır. İlçe merkezinin mahallelerindendir.", TOWN_WAY),
+        "Esentepe" to PlaceGuide("İlçe merkezinin mahallelerindendir. Kapalı pazar alanı buradadır; altındaki merkezde tel kırma, tezhip ve dikiş gibi kurslar açılır. Çilek Kafe Parkı da bu mahallededir.", TOWN_WAY),
+        "Kale" to PlaceGuide("Kestel’in en eski mahallelerindendir; adı ilçenin simgesi olan kaleden gelir. Belediye binası da bu mahallededir.", TOWN_WAY),
+        "Serme" to PlaceGuide("Ankara yolu üzerinde, armut bahçeleriyle bilinen bir kırsal mahalledir. Köy kahvesini belediye yeniledi; bugün mahallelinin buluşma yeridir.", "İlçe merkezine yaklaşık 5 km. Ankara yolundan gidilir."),
+        "Vani Mehmet" to PlaceGuide("Adını, 17. yüzyılda Kestel’e cami, medrese ve hamam yaptıran Vani Mehmet Efendi’den alır. 2023’te açılan Şehit Eren Bülbül Parkı bu mahallededir.", TOWN_WAY),
+        "Yeni Mahalle" to PlaceGuide("İlçe merkezinin mahallelerindendir.", TOWN_WAY),
     )
 
     val SIGHTS: Map<Pair<String, String>, SightGuide> = mapOf(

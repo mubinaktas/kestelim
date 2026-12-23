@@ -97,9 +97,19 @@ import org.jetbrains.compose.resources.stringResource
 fun SitePageScreen(viewModel: WebContentViewModel<SitePage>, url: String, title: String, modifier: Modifier = Modifier, article: Boolean = false, dateText: String? = null, after: LazyListScope.() -> Unit = {}) {
     // Here, not in the list: scrolling the button away must not silence it.
     val speaker = if (article) rememberSpeaker() else null
-    WebContent(viewModel, url, modifier, title = title) { page ->
-        sitePageBody(page, heading = page.title.takeIf { article }, dateText = dateText, shareUrl = url.takeIf { article }, speaker = speaker)
-        after()
+    // The page's own photo is at its top, a second one if it has it: the first is shown whole right below (K-223).
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val content = state.content
+    val banner = when {
+        content == null -> if (state.isLoading) Banner(null) else LocalSiteBanner.current
+        content.images.isEmpty() -> LocalSiteBanner.current
+        else -> Banner(content.images.getOrNull(1) ?: content.images[0], tall = true)
+    }
+    CompositionLocalProvider(LocalSiteBanner provides banner) {
+        WebContent(viewModel, url, modifier, title = title) { page ->
+            sitePageBody(page, heading = page.title.takeIf { article }, dateText = dateText, shareUrl = url.takeIf { article }, speaker = speaker)
+            after()
+        }
     }
 }
 

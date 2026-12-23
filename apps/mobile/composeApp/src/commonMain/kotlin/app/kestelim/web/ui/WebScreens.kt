@@ -255,17 +255,22 @@ fun MukhtarsScreen(viewModel: WebContentViewModel<List<MukhtarItem>>, title: Str
         padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_mukhtars)) }
         if (shown.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
         rows(shown, key = { it.url }) { m ->
-            WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Portrait(m.name, m.photoUrl)
-                    Column(Modifier.weight(1f)) {
-                        Text(m.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
-                        Text(stringResource(Res.string.web_mukhtar_hood, m.neighborhood), style = MaterialTheme.typography.bodyMedium)
-                        m.phone?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF56616C)) }
-                    }
-                    m.phone?.let { CallButton(it) }
-                }
+            MukhtarCard(m, Modifier.pageSide())
+        }
+    }
+}
+
+@Composable
+internal fun MukhtarCard(m: MukhtarItem, modifier: Modifier = Modifier) {
+    WebCard(onClick = null, modifier = modifier, padding = PaddingValues(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Portrait(m.name, m.photoUrl)
+            Column(Modifier.weight(1f)) {
+                Text(m.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+                Text(stringResource(Res.string.web_mukhtar_hood, m.neighborhood), style = MaterialTheme.typography.bodyMedium)
+                m.phone?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF56616C)) }
             }
+            m.phone?.let { CallButton(it) }
         }
     }
 }

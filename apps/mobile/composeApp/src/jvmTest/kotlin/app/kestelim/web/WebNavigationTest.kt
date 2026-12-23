@@ -259,6 +259,8 @@ class WebNavigationTest {
         onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Kaydedildi"))
         onNodeWithText("Kaydedildi").tap()
         waitForIdle()
+        // The page begins with its photo now: the way back is above what is in sight.
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasContentDescription("Geri"))
         onNodeWithContentDescription("Geri").tap()
         waitForIdle()
         onNodeWithText("Henüz kaydettiğiniz", substring = true).assertExists()
@@ -395,5 +397,23 @@ class WebNavigationTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kullanılabilir").fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("Raf: 800 - Raf 5").assertExists()
         assertEquals(1, asked.count { "opac-detail" in it })
+    }
+
+    /** A village is found by the name it had before; its page has its tabs, and the next village starts at the first one (K-223). */
+    @Test
+    fun aVillageHasItsOwnPageInTabs() = app {
+        onNodeWithContentDescription("Ara").tap()
+        onNode(hasSetTextAction()).performTextInput("dimboz")
+        onNodeWithText("Erdoğan (Dimboz)").tap()
+        waitForIdle()
+        onNodeWithText("Eski adı: Dimboz").assertExists()
+        onNodeWithText("Ulaşım").tap()
+        waitForIdle()
+        onNodeWithText("Belediyenin haritasındaki yeri").assertExists()
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Turan"))
+        onNodeWithText("Turan").tap()
+        waitForIdle()
+        onNodeWithText("Belediyenin haritasındaki yeri").assertDoesNotExist()
+        onNodeWithText("Gezi").assertDoesNotExist()
     }
 }

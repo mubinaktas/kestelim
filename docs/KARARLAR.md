@@ -2291,3 +2291,14 @@ Kullanıcı isteği (23.12.2026): haritada dokunulan yerin tarihi ve doğal güz
 - Rivayetler rivayet diye yazılır. Kaynakların çeliştiği tarihler (ör. Dimboz 1302/1303/1306, Aksu çeşmesi) kesin verilmez. Bilgisi bulunmayan yerde yalnız haritada işaretli olduğu söylenir.
 - Koordinat tahmin edilmez; yol tarifi, telefonun haritasında yer adıyla açılır. Yönler belediyenin çizimindeki yollara dayanır. `TODO(VERİ)`: belediyeden doğrulanmış koordinatlar ve metin onayı.
 - 2012 haritasındaki "Nüşhetiye", belediyenin muhtarlık listesindeki yazımla "Nüzhetiye" oldu.
+
+### K-222 — Ana sayfada "Kestel'i Keşfet", aramada köyler ✅
+- Ana sayfanın altında belediyenin fotoğraflarıyla altı gezilecek yer kayarak gösterilir; dokununca o köyün sayfası açılır (K-223). Eski harita kutusunun yerini aldı.
+- Uygulama araması köyleri, eski adlarını (ör. "Dimboz") ve bilgisi olan görülecek yerleri de bulur.
+
+### K-223 — Her köyün ve mahallenin sekmeli sayfası, sayfaların üstünde kendi fotoğrafı ✅
+- 30 köy/yer ile ilçe merkezinin 5 mahallesi ve Serme için ayrı sayfa: Tanıtım, Gezi, Ulaşım, Muhtarlık. Muhtar bilgisi belediyenin sayfasından canlı okunur, uygulamaya gömülmez.
+- Belediyenin sayfaları ve haberler açılınca üst şeritte kale değil, o sayfanın kendi fotoğrafı durur (ikincisi varsa ikincisi; ilki hemen altta bütün hâliyle görünür).
+- Listelerdeki dağ simgesi yerine yerin fotoğrafı var. Fotoğraflar kestel.bel.tr, kesteledeger.com ve rota.bursa.com.tr'den çalışırken yüklenir. Proje çizimleri (Seymen TOKİ, Kazancı Mesire) ve yapay görüntüler kullanılmadı.
+- Doğrulanabilir fotoğrafı bulunmayan 17 köy ile 3 mahallede yerin haritadaki konumu çizilir; başka yerin fotoğrafı konmaz.
+- Mahalle bilgileri: belediye haberleri, kestelyore.com, kestelonline.com, tr.wikipedia (Serme). Yeni Mahalle için bilgi bulunamadı; kısa bırakıldı.

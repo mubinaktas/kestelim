@@ -1078,4 +1078,17 @@
     <string name="web_map_way">Nasıl gidilir?</string>
     <string name="web_map_go_sight">Buraya yol tarifi al</string>
     <string name="web_map_only_marked">Belediyenin tarih ve turizm haritasında işaretli bir yerdir. Hakkında yayımlanmış bilgi bulamadık.</string>
+    <string name="web_explore">Kestel’i Keşfet</string>
+    <string name="web_map_hoods">Merkez mahalleleri ve Serme</string>
+    <string name="web_place_open">%1$s sayfasını aç</string>
+    <string name="web_place_about">Tanıtım</string>
+    <string name="web_place_sights">Gezi</string>
+    <string name="web_place_way">Ulaşım</string>
+    <string name="web_place_mukhtar">Muhtarlık</string>
+    <string name="web_place_photos">Fotoğraflar</string>
+    <string name="web_place_near">Yakındaki yerler</string>
+    <string name="web_place_all_mukhtars">Tüm muhtarlıklar</string>
+    <string name="web_place_no_mukhtar">Muhtar bilgisi şu an alınamadı. Tüm muhtarlıklar listesine bakabilirsiniz.</string>
+    <string name="web_place_town_mukhtar">İlçe merkezinde her mahallenin kendi muhtarı vardır. Mahallenizin muhtarını listeden bulabilirsiniz.</string>
+    <string name="web_place_on_map">Belediyenin haritasındaki yeri</string>
 </resources>

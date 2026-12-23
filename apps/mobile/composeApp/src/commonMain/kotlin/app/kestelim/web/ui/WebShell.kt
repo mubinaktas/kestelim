@@ -1,5 +1,9 @@
 package app.kestelim.web.ui
 
+import androidx.compose.runtime.key
+import app.kestelim.web.source.TourismMap
+import app.kestelim.web.source.MapPlace
+import app.kestelim.web.source.MapGuide
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -162,6 +166,7 @@ internal object Routes {
     const val BOOKINGS = "w/bookings"
     const val SPORTS = "w/sports"
     const val TOURISM_MAP = "w/map"
+    const val PLACE = "w/place/{place}"
     const val MARTYRS = "w/martyrs"
     const val WEATHER = "w/weather"
     const val PRAYERS = "w/prayers"
@@ -174,6 +179,9 @@ internal object Routes {
     const val SEARCH = "w/search"
     const val NEWS = "w/news?tab={tab}"
     const val PAGE = "w/page?url={url}&title={title}&date={date}"
+
+    /** The page of a village or neighbourhood. */
+    fun place(place: MapPlace) = "w/place/${TourismMap.ALL.indexOf(place)}"
 
     fun news(tab: NewsTab) = "w/news?tab=${tab.ordinal}"
 
@@ -243,7 +251,7 @@ internal object Routes {
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
         WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, EMERGENCY -> WebTab.SERVICES
-        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
+        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
     }
@@ -438,7 +446,7 @@ private fun WebNav(
                     }
                     composable(WebTab.CONTACT.route) { ContactContent(open) }
                     composable(Routes.SEARCH) {
-                        WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open)) { MenuGroup(SEARCH_MENU, open) }
+                        WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open) + placeEntries(open)) { MenuGroup(SEARCH_MENU, open) }
                     }
                     composable(Routes.REQUEST) { RequestScreen(submitter) }
                     composable(Routes.PHONES) {
@@ -481,7 +489,13 @@ private fun WebNav(
                     }
                     composable(Routes.BOOKINGS) { BookingsScreen(openHalls = { open(Target.Screen(Routes.HALLS)) }, openSports = { open(Target.Screen(Routes.SPORTS)) }) }
                     composable(Routes.SPORTS) { SportsScreen(viewModel(key = "sports") { WebContentViewModel(clock) { content.sportsCentres() } }) }
-                    composable(Routes.TOURISM_MAP) { TourismMapScreen() }
+                    composable(Routes.TOURISM_MAP) { TourismMapScreen(onPlace = { go(Routes.place(it)) }) }
+                    composable(Routes.PLACE, arguments = listOf(navArgument("place") { type = NavType.IntType })) { e ->
+                        val place = TourismMap.ALL.getOrElse(e.arguments?.let { a -> a.read { getInt("place") } } ?: 0) { TourismMap.ALL[0] }
+                        val mukhtars = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }
+                        // From one village to the next the same screen stays: its tab and its place in the list must not.
+                        key(place.name) { PlaceScreen(place, mukhtars, onPlace = { go(Routes.place(it)) }, onMukhtars = { go(Routes.MUKHTARS) }) }
+                    }
                     composable(Routes.MARTYRS) { MartyrsScreen(viewModel(key = "martyrs") { WebContentViewModel(clock) { content.page(ExternalSites.MARTYRS) } }) }
                     composable(Routes.GALLERY) { GalleryScreen(viewModel(key = "photos") { WebContentViewModel(clock) { content.photos() } }) }
                     composable(Routes.EVENTS) { EventsScreen(viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }, KestelTime.date(clock.now())) }
@@ -709,6 +723,14 @@ private val SEARCH_MENU = listOf(
     MenuItem(Res.string.web_item_org_chart, WebIcons.Tree, Target.Page(ExternalSites.ORG_CHART)),
     MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES)),
 )
+
+/** The villages and what there is to see in them, also by the names they had before (K-222). */
+private fun placeEntries(open: (Target) -> Unit): List<MenuEntry> = TourismMap.ALL.flatMap { p ->
+    val go = { open(Target.Screen(Routes.place(p))) }
+    val old = MapGuide.of(p)?.formerly
+    p.sights.filter { MapGuide.of(p, it) != null }.map { MenuEntry("${it.name}, ${p.name}", WebIcons.Place, false, go) } +
+        MenuEntry(if (old == null) p.name else "${p.name} ($old)", WebIcons.Place, false, go)
+}
 
 /** The quick menu alone, for tests and previews. */
 @Composable
@@ -1059,12 +1081,12 @@ private fun HomeContent(
                     NavyButton(stringResource(Res.string.web_home_all_ann), onClick = { open(newsTab(NewsTab.ANNOUNCEMENTS)) })
                 }
             }
+            item(key = "exploreTitle") {
+                SectionHeader(stringResource(Res.string.web_explore), Modifier.padding(top = Spacing.m), stringResource(Res.string.web_home_map_sub), onSeeAll = { open(Target.Screen(Routes.TOURISM_MAP)) })
+            }
+            item(key = "explore") { ExploreCarousel { open(Target.Screen(Routes.place(it))) } }
             padded {
                 Column(Modifier.padding(top = Spacing.m, bottom = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    PromoCard(
-                        stringResource(Res.string.web_item_tourism_map), stringResource(Res.string.web_home_map_sub), WebIcons.Map,
-                        onClick = { open(Target.Screen(Routes.TOURISM_MAP)) }, colors = listOf(Color(0xFF3B6B14), Color(0xFF0B6B5C)), external = false,
-                    )
                     PromoCard(
                         stringResource(Res.string.web_item_library), stringResource(Res.string.web_home_library_sub), WebIcons.Library,
                         onClick = { open(Target.Screen(Routes.LIBRARY)) }, colors = listOf(Color(0xFF6B3410), Color(0xFF9A5A1E)), external = false,

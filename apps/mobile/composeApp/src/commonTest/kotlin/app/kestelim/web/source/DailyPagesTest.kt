@@ -92,6 +92,8 @@ class DailyPagesTest {
         val sights = TourismMap.PLACES.flatMap { p -> p.sights.map { p.name to it.name } }
         assertEquals(emptySet(), MapGuide.SIGHTS.keys - sights.toSet())
         assertTrue(MapGuide.PLACES.values.all { it.about.isNotBlank() && it.way.isNotBlank() })
+        assertTrue(TourismMap.HOODS.all { MapGuide.of(it) != null })
+        assertEquals(TourismMap.ALL.size, TourismMap.ALL.map { it.name }.toSet().size)
     }
 
     /** The site's cut-outs are too small for a phone's width. */

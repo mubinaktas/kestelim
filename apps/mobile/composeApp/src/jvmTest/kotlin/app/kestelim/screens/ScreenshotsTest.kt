@@ -173,6 +173,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("41-randevu", "Randevu ve Rezervasyon", "$SITE/ (E-Portal)", WebTab.SERVICES) { app.kestelim.web.ui.BookingsScreen({}, {}, it) },
         shot("42-spor-tesisleri", "Spor Tesisleri", "www.kestelbelediyespor.com", WebTab.SERVICES) { app.kestelim.web.ui.SportsScreen(vm(app.kestelim.web.source.SportsPages.centres(WebFixtures.SPORTS)), it) },
         shot("43-turizm-haritasi", "Tarih ve Turizm Haritası", "$SITE/sayfa/kestel-tarih-ve-turizm-haritasi", WebTab.MUNICIPALITY) { app.kestelim.web.ui.TourismMapScreen(it) },
+        shot("51-koy-sayfasi", "Köy sayfası (Aksu)", "K-221 kaynakları", WebTab.MUNICIPALITY) { app.kestelim.web.ui.PlaceScreen(app.kestelim.web.source.TourismMap.ALL.first { p -> p.name == "Aksu" }, muh, it) },
         shot("44-sehitlerimiz", "Şehitlerimiz", "$SITE/sehitlerimiz", WebTab.MUNICIPALITY) { app.kestelim.web.ui.MartyrsScreen(vm(WebFixtures.MARTYRS), it) },
         shot("45-galeri", "Galeri", "$SITE/fotograflar/kestel/58", WebTab.MUNICIPALITY) { app.kestelim.web.ui.GalleryScreen(vm(WebFixtures.PHOTOS), it) },
         shot("46-hava-durumu", "Hava Durumu", "api.met.no (MET Norway)", WebTab.HOME) { app.kestelim.web.ui.WeatherScreen(vm(weather), evening, it) },

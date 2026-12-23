@@ -1,5 +1,7 @@
 package app.kestelim.web.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.draw.rotate
 import app.kestelim.web.source.SightGuide
 import app.kestelim.web.source.Sight
@@ -85,23 +87,23 @@ import app.kestelim.web.source.SightKind
 import app.kestelim.web.source.TourismMap
 import kotlinx.coroutines.launch
 
-private val Ground = Color(0xFFF6F3EC)
-private val Town = Color(0xFFD8CDB8)
-private val Water = Color(0xFF6D9BFF)
-private val MainRoad = Color(0xFFF0B72F)
-private val Road = Color(0xFFB4B4B4)
+internal val Ground = Color(0xFFF6F3EC)
+internal val Town = Color(0xFFD8CDB8)
+internal val Water = Color(0xFF6D9BFF)
+internal val MainRoad = Color(0xFFF0B72F)
+internal val Road = Color(0xFFB4B4B4)
 private val WithSights = Color(0xFF12873A)
 private val Plain = Color(0xFFE08A00)
-private val Way = Color(0xFF0B6B5C)
-private const val HISTORY = "https://www.kestel.bel.tr/upload/tarihimerkezler"
+internal val Way = Color(0xFF0B6B5C)
+internal const val HISTORY = "https://www.kestel.bel.tr/upload/tarihimerkezler"
 
 /** The published picture this map was drawn from (K-212). Loaded at run time. */
 private const val ORIGINAL = "https://www.kestel.bel.tr/upload/icerikler/1669199104.jpg"
 
 /** The municipality's history and tourism map as a drawing that stays sharp, with what there is to see at each place. */
 @Composable
-fun TourismMapScreen(modifier: Modifier = Modifier, start: Int = 0) {
-    var chosen by rememberSaveable { mutableIntStateOf(start) }
+fun TourismMapScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {}) {
+    var chosen by rememberSaveable { mutableIntStateOf(0) }
     val list = rememberScreenListState()
     val scope = rememberCoroutineScope()
     val actions = LocalWebActions.current
@@ -111,12 +113,12 @@ fun TourismMapScreen(modifier: Modifier = Modifier, start: Int = 0) {
         scope.launch { list.animateScrollToItem(1) }
     }
     LazyColumn(modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        item { PageHeader(stringResource(Res.string.web_item_tourism_map)) }
+        item { CompositionLocalProvider(LocalSiteBanner provides Banner("$HISTORY/4VCCzc4fgiv7Txj.webp")) { PageHeader(stringResource(Res.string.web_item_tourism_map)) } }
         padded("map") { MapCard(chosen, onChoose = { choose(TourismMap.PLACES[it]) }) }
-        padded("place") { PlaceCard(TourismMap.PLACES[chosen]) }
+        padded("place") { PlaceCard(TourismMap.PLACES[chosen], onOpen = { onPlace(TourismMap.PLACES[chosen]) }) }
         val (sights, villages) = TourismMap.PLACES.partition { it.sights.isNotEmpty() }
         padded("t1") { SectionTitle(stringResource(Res.string.web_map_sights)) }
-        padded("sights") { RowGroup(sights) { p -> MenuRow(p.name, WebIcons.Landscape, external = false, onClick = { choose(p) }) } }
+        padded("sights") { RowGroup(sights, inset = 98.dp) { p -> PlaceRow(p, onClick = { onPlace(p) }) } }
         padded("t2") { SectionTitle(stringResource(Res.string.web_map_more)) }
         padded("more") {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -125,7 +127,9 @@ fun TourismMapScreen(modifier: Modifier = Modifier, start: Int = 0) {
             }
         }
         padded("t3") { SectionTitle(stringResource(Res.string.web_map_villages)) }
-        padded("villages") { RowGroup(villages) { p -> MenuRow(p.name, WebIcons.Home, external = false, onClick = { choose(p) }) } }
+        padded("villages") { RowGroup(villages, inset = 98.dp) { p -> PlaceRow(p, onClick = { onPlace(p) }) } }
+        padded("t5") { SectionTitle(stringResource(Res.string.web_map_hoods)) }
+        padded("hoods") { RowGroup(TourismMap.HOODS, inset = 98.dp) { p -> PlaceRow(p, onClick = { onPlace(p) }) } }
         padded("t4") { SectionTitle(stringResource(Res.string.web_map_original)) }
         padded("original") {
             EnlargeableImage(listOf(ORIGINAL), 0, Modifier.fillMaxWidth().aspectRatio(1772f / 1266f).clip(RoundedCornerShape(15.dp))) { NewsPhoto(ORIGINAL, Modifier.fillMaxSize()) }
@@ -139,7 +143,7 @@ private fun path(points: List<Pair<Float, Float>>, closed: Boolean) = Path().app
     if (closed) close()
 }
 
-private class MapPaths {
+internal class MapPaths {
     val town = path(TourismMap.TOWN, true)
     val lakes = TourismMap.LAKES.map { path(it, true) }
     val roads = TourismMap.ROADS.map { path(it, false) }
@@ -251,31 +255,21 @@ private fun MapCard(chosen: Int, onChoose: (Int) -> Unit) {
     }
 }
 
-/** Photos of the municipality for the places it has one of. */
-private val PHOTOS = mapOf(
-    "Kestel Merkez" to "$HISTORY/34lw5ZkgEz8lr3K.webp",
-    "Saitabat" to "$HISTORY/4VCCzc4fgiv7Txj.webp",
-    "Babasultan" to ExternalSites.BABA_SULTAN_MOSQUE_PHOTO,
-    "Derekızık" to "$HISTORY/SIdf2eBe5sjnhen.webp",
-    "Alaçam" to "$HISTORY/CvL79t6X0x352SL.webp",
-    "Ağlaşan" to ExternalSites.AGLASAN_MOSQUE_PHOTO,
-)
-
-private fun MapPlace.address() = if (name.startsWith("Kestel")) "Kestel, Bursa" else "$name, Kestel, Bursa"
+internal fun MapPlace.address() = if (name.startsWith("Kestel")) "Kestel, Bursa" else if (this in TourismMap.HOODS && !name.endsWith("Mahalle")) "$name Mahallesi, Kestel, Bursa" else "$name, Kestel, Bursa"
 
 /** What there is to know about the chosen place, what to see there and how to go (K-221). */
 @Composable
-private fun PlaceCard(place: MapPlace) {
+private fun PlaceCard(place: MapPlace, onOpen: () -> Unit) {
     val actions = LocalWebActions.current
     val uri = LocalUriHandler.current
     val guide = MapGuide.of(place)
     fun go(address: String) { runCatching { uri.openUri(ExternalLinks.directionsTo(address)) } }
     WebCard(onClick = null, padding = PaddingValues(0.dp)) {
-        PHOTOS[place.name]?.let { NewsPhoto(it, Modifier.fillMaxWidth().aspectRatio(1.9f), alignment = if (place.name == "Babasultan") Alignment.TopCenter else Alignment.Center) }
+        PlacePicture(place, Modifier.fillMaxWidth().aspectRatio(1.9f))
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(place.name, style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })
-                guide?.formerly?.let { Chip(stringResource(Res.string.web_map_formerly, it), icon = WebIcons.Landscape) }
+                guide?.formerly?.let { Chip(stringResource(Res.string.web_map_formerly, it), icon = WebIcons.Place) }
             }
             guide?.let { Text(it.about, style = MaterialTheme.typography.bodyLarge) }
             if (place.sights.isNotEmpty()) {
@@ -283,17 +277,21 @@ private fun PlaceCard(place: MapPlace) {
                 // Those with something to tell come first.
                 key(place.name) { place.sights.sortedBy { MapGuide.of(place, it) == null }.forEach { SightRow(it, MapGuide.of(place, it), onDirections = { go("${it.name}, ${place.address()}") }) } }
             }
-            guide?.let {
-                Row(Modifier.fillMaxWidth().background(Color(0xFFE8F3F0), RoundedCornerShape(12.dp)).padding(Spacing.m), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    Icon(WebIcons.Directions, null, tint = Way, modifier = Modifier.size(24.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(stringResource(Res.string.web_map_way), style = MaterialTheme.typography.titleSmall, color = Way)
-                        Text(it.way, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
+            guide?.let { WayBox(it.way) }
             NavyButton(stringResource(Res.string.web_directions), onClick = { go(place.address()) }, icon = WebIcons.Directions, container = Way)
+            NavyButton(stringResource(Res.string.web_place_open, place.name), onClick = onOpen, icon = WebIcons.Guide)
             place.links.forEach { l -> NavyButton(l.title, onClick = { actions.open(l.url, l.title, null) }, icon = WebIcons.Guide) }
+        }
+    }
+}
+
+@Composable
+internal fun WayBox(way: String) {
+    Row(Modifier.fillMaxWidth().background(Color(0xFFE8F3F0), RoundedCornerShape(12.dp)).padding(Spacing.m), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        Icon(WebIcons.Directions, null, tint = Way, modifier = Modifier.size(24.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(Res.string.web_map_way), style = MaterialTheme.typography.titleSmall, color = Way)
+            Text(way, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -325,14 +323,14 @@ private fun SightRow(sight: Sight, guide: SightGuide?, onDirections: () -> Unit)
     }
 }
 
-private val SightKind.label
+internal val SightKind.label
     get() = when (this) {
         SightKind.NATURE -> Res.string.web_map_nature
         SightKind.HISTORY -> Res.string.web_map_history
         SightKind.FAITH -> Res.string.web_map_faith
         SightKind.TREE -> Res.string.web_map_tree
     }
-private val SightKind.color
+internal val SightKind.color
     get() = when (this) {
         SightKind.NATURE -> Color(0xFF0B6B5C)
         SightKind.HISTORY -> Color(0xFF8A4310)

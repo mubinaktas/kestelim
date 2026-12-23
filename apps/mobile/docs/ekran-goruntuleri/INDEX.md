@@ -44,6 +44,7 @@ Bu PNG'ler Android emülatörü olmadan, Compose'un JVM'de Skia ile çizdiği 10
 | 41-randevu.png | Randevu ve Rezervasyon | https://www.kestel.bel.tr/ (E-Portal) |
 | 42-spor-tesisleri.png | Spor Tesisleri | www.kestelbelediyespor.com |
 | 43-turizm-haritasi.png | Tarih ve Turizm Haritası | https://www.kestel.bel.tr/sayfa/kestel-tarih-ve-turizm-haritasi |
+| 51-koy-sayfasi.png | Köy sayfası (Aksu) | K-221 kaynakları |
 | 44-sehitlerimiz.png | Şehitlerimiz | https://www.kestel.bel.tr/sehitlerimiz |
 | 45-galeri.png | Galeri | https://www.kestel.bel.tr/fotograflar/kestel/58 |
 | 46-hava-durumu.png | Hava Durumu | api.met.no (MET Norway) |

@@ -57,6 +57,12 @@ object TourismMap {
         MapPlace("Şükraniye", 627f, 1104f), MapPlace("Turan", 622f, 980f), MapPlace("Ümitalan", 645f, 1072f), MapPlace("Yağmurlu", 733f, 1018f),
     )
 
+    /** The town's neighbourhoods and Serme: not on the map, so without a spot of their own there (they carry the town's). */
+    val HOODS = listOf("Ahmet Vefik Paşa", "Esentepe", "Kale", "Serme", "Vani Mehmet", "Yeni Mahalle").map { MapPlace(it, 358f, 994f) }
+
+    /** Everywhere with a page of its own. New ones go to the end: the page's address is the place's number here. */
+    val ALL = PLACES + HOODS
+
     /** Pages of the municipality on places to visit that its map does not have; it does not say where on the map they stand. */
     val ADDED = listOf(
         project("Çanakkale 1915 Savaş Malzemeleri Müzesi", "canakkale-1915-savas-malzemeleri-muzesi"),
