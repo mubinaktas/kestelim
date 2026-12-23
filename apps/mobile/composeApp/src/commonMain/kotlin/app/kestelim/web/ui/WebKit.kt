@@ -142,6 +142,10 @@ internal fun Modifier.sideInsets(): Modifier = windowInsetsPadding(WindowInsets.
 fun Modifier.pageSide(end: Dp = Spacing.l): Modifier =
     fillMaxWidth().sideInsets().wrapContentWidth().widthIn(max = PageWidth).padding(start = Spacing.l, end = end)
 
+/** A row that scrolls sideways: no wider than the page's own column, so that on a wide window it starts under its title (K-225). */
+@Composable
+internal fun Modifier.sideScroll(): Modifier = fillMaxWidth().sideInsets().wrapContentWidth().widthIn(max = PageWidth)
+
 /** What inner pages can ask of the shell. Defaults do nothing, so a screen can be drawn alone in tests. */
 class WebActions(
     val back: () -> Unit = {},
@@ -513,9 +517,9 @@ fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** Quick service box: the app's own picture, or a photo, over a short label. */
+/** Quick service box: the app's own picture over a short label. */
 @Composable
-fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, tone: Tone = Tone.NAVY, photoUrl: String? = null) {
+fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, tone: Tone = Tone.NAVY) {
     Card(
         onClick = onClick,
         modifier = modifier.heightIn(min = 116.dp).softShadow(7.dp, CardShape),
@@ -523,16 +527,7 @@ fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: M
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, Color(0xFFE9EEF3)),
     ) {
-        // A real picture, over the box's whole width; the icon takes its place when it cannot be read.
-        var failed by remember(photoUrl) { mutableStateOf(false) }
-        if (photoUrl != null && !failed) {
-            Box(Modifier.fillMaxWidth().height(76.dp).background(tone.container)) {
-                RemoteImage(photoUrl, null, Modifier.fillMaxSize(), alignment = BiasAlignment(0f, -0.55f), onError = { failed = true })
-            }
-            Box(Modifier.fillMaxWidth().weight(1f).padding(6.dp), contentAlignment = Alignment.Center) {
-                Text(label, style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Text, textAlign = TextAlign.Center)
-            }
-        } else Column(
+        Column(
             Modifier.fillMaxSize().background(Brush.verticalGradient(0f to tone.container, 0.62f to Color.White)).padding(horizontal = 6.dp).padding(top = 12.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

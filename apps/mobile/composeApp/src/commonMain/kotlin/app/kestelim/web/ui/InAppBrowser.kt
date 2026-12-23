@@ -78,7 +78,6 @@ object ExternalSites {
     /** Kestel's library (Millet Kütüphanesi) from the street and inside, from its own booking page (K-220). */
     private const val LIBRARY_MEDIA = "https://kutuphane.kestel.bel.tr/rezervasyon/content-media"
     const val LIBRARY_BANNER = "$LIBRARY_MEDIA/1000/677/1698319306.jpg"
-    val LIBRARY_PHOTOS = listOf("1698319354", "1698319280", "1698319331", "1698319366", "1698319272").map { "$LIBRARY_MEDIA/650/440/$it.jpg" }
     /** Kestel's folk music choir on the stage of its culture centre: the picture behind the events. */
     const val EVENTS_PHOTO = "https://kestel.bel.tr/upload/haberler/kestel-belediyesi-turk-halk-muzigi-korosunda-yeni-donem-basliyor.webp"
     /** Mosques of Kestel, from the municipality's own pages. */

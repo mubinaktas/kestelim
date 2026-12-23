@@ -67,14 +67,16 @@ object Art {
         Shape(0xFFF2952B, "M25.5 34a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0z"),
         Shape(0xFFFFFFFF, "M30.6 34.3l3.2 3.2 6-6.6", 3f),
     )
+    /** A stage: open curtains, a star in the light (K-224). */
     val Event: ImageVector by art(
-        Shape(0xFF1A3F6A, "M6 12h36v7a5 5 0 0 0 0 10v7H6v-7a5 5 0 0 0 0-10z"),
-        Shape(0xFFD6323F, "M9 15h20v18H9z"),
-        Shape(0xFFFFDDA6, "M19 17.6l2 4.3 4.7.6-3.5 3.2.9 4.7-4.1-2.3-4.1 2.3.9-4.7-3.5-3.2 4.7-.6z"),
-        Shape(0xFF8FA6BE, "M32.5 15.5v2.5M32.5 22.7v2.5M32.5 30v2.5", 2f),
-        Shape(0xFFF2952B, "M37.5 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0z"),
-        Shape(0xFF0B8A74, "M6.5 41a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0z"),
-        Shape(0xFF2F7FC4, "M39.2 42a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0z"),
+        Shape(0xFF1A3F6A, "M6 9h36v29H6z"),
+        Shape(0xFF2F7FC4, "M24 11l11 25H13z"),
+        Shape(0xFFFFC857, "M24 16.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"),
+        Shape(0xFFD6323F, "M5 9h11c0 10-2.5 17-8 21v8H5z"),
+        Shape(0xFFD6323F, "M43 9H32c0 10 2.5 17 8 21v8h3z"),
+        Shape(0xFFA8202C, "M10.5 14c0 6-1 10.5-3 14M37.5 14c0 6 1 10.5 3 14", 1.8f),
+        Shape(0xFFF2952B, "M5 5h38a2 2 0 0 1 2 2v3c0 2.7-6 2.7-6 0 0 2.7-7.5 2.7-7.5 0 0 2.7-7.5 2.7-7.5 0 0 2.7-7.5 2.7-7.5 0 0 2.7-7.5 2.7-7.5 0 0 2.7-6 2.7-6 0V7a2 2 0 0 1 2-2z"),
+        Shape(0xFF8A5A2B, "M5 37h38a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z"),
     )
     val Place: ImageVector by art(
         Shape(0xFFA9E2D4, "M4 17l13-5v27l-13 5z"),

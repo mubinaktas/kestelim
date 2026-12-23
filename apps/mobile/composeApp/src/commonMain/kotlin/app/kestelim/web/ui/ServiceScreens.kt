@@ -128,13 +128,6 @@ fun LibraryScreen(search: WebSearchViewModel<BookItem>, copies: suspend (BookIte
             )
         }
         full?.let { padded("use") { LibraryUse(it) } }
-        item(key = "photos") {
-            LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                items(ExternalSites.LIBRARY_PHOTOS.size) { i ->
-                    EnlargeableImage(ExternalSites.LIBRARY_PHOTOS, i, Modifier.width(186.dp).aspectRatio(650f / 440f).clip(RoundedCornerShape(12.dp))) { NewsPhoto(ExternalSites.LIBRARY_PHOTOS[i], Modifier.fillMaxSize()) }
-                }
-            }
-        }
         padded("more") {
             RowGroup(listOf(true, false)) { account ->
                 if (account) MenuRow(stringResource(Res.string.web_library_account), WebIcons.Person, external = true, onClick = { browser.open(ExternalSites.LIBRARY_ACCOUNT) })
@@ -266,7 +259,7 @@ private val EventItem.date: String get() = "$day $month".trim()
 @Composable
 internal fun EventCarousel(events: List<EventItem>) {
     val actions = LocalWebActions.current
-    LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
         items(events, key = { it.url }) { e -> EventCard(e, onClick = { actions.open(e.url, e.title, e.date) }, modifier = Modifier.width(276.dp), short = true) }
     }
 }

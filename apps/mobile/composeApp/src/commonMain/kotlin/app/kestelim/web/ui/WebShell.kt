@@ -605,7 +605,7 @@ internal sealed interface Target {
     data object Payment : Target
 }
 
-private data class MenuItem(val title: StringResource, val icon: ImageVector, val target: Target, val tone: Tone = Tone.NAVY, val photoUrl: String? = null) {
+private data class MenuItem(val title: StringResource, val icon: ImageVector, val target: Target, val tone: Tone = Tone.NAVY) {
     /** The target with the menu's words, which head the page while it loads. */
     @Composable
     fun titled(): Target = if (target is Target.Page) target.copy(title = stringResource(title)) else target
@@ -948,7 +948,7 @@ private fun MenuPage(title: StringResource, groups: List<Pair<StringResource?, L
                 if (g > 0) MenuGroup(items, open)
                 else TileGrid(items, inset = 0.dp) { item, m ->
                     val target = item.titled()
-                    QuickTile(stringResource(item.title), item.icon, onClick = { open(target) }, modifier = m, photoUrl = item.photoUrl, tone = item.tone.takeIf { it != Tone.NAVY } ?: GROUP_TONES[items.indexOf(item) % GROUP_TONES.size])
+                    QuickTile(stringResource(item.title), item.icon, onClick = { open(target) }, modifier = m, tone = item.tone.takeIf { it != Tone.NAVY } ?: GROUP_TONES[items.indexOf(item) % GROUP_TONES.size])
                 }
             }
         }
@@ -1039,7 +1039,7 @@ private fun HomeContent(
             item {
                 TileGrid(quick) { q, m ->
                     val target = q.titled()
-                    QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone, photoUrl = if (q.title == Res.string.web_item_events) shownEvents.firstOrNull()?.imageUrl else q.photoUrl)
+                    QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
                 }
             }
             if (shownEvents.isNotEmpty()) {
@@ -1084,7 +1084,7 @@ private fun HomeContent(
             item(key = "exploreTitle") {
                 SectionHeader(stringResource(Res.string.web_explore), Modifier.padding(top = Spacing.m), stringResource(Res.string.web_home_map_sub), onSeeAll = { open(Target.Screen(Routes.TOURISM_MAP)) })
             }
-            item(key = "explore") { ExploreCarousel { open(Target.Screen(Routes.place(it))) } }
+            item(key = "explore") { ExploreGrid { open(Target.Screen(Routes.place(it))) } }
             padded {
                 Column(Modifier.padding(top = Spacing.m, bottom = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     PromoCard(
@@ -1125,7 +1125,7 @@ private fun LazyListScope.otherNews(news: WebContentViewModel<List<NewsItem>>, u
 @Composable
 private fun NewsCarousel(news: List<NewsItem>) {
     val actions = LocalWebActions.current
-    LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
         rows(news, key = { it.url }) { n ->
             NewsCard(n.title, null, n.dateText, n.imageUrl, onClick = { actions.open(n.url, n.title, n.dateText) }, modifier = Modifier.width(276.dp), titleLines = 2, isNew = isNewItem(n.url))
         }

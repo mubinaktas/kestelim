@@ -2293,7 +2293,7 @@ Kullanıcı isteği (23.12.2026): haritada dokunulan yerin tarihi ve doğal güz
 - 2012 haritasındaki "Nüşhetiye", belediyenin muhtarlık listesindeki yazımla "Nüzhetiye" oldu.
 
 ### K-222 — Ana sayfada "Kestel'i Keşfet", aramada köyler ✅
-- Ana sayfanın altında belediyenin fotoğraflarıyla altı gezilecek yer kayarak gösterilir; dokununca o köyün sayfası açılır (K-223). Eski harita kutusunun yerini aldı.
+- Ana sayfanın altında belediyenin fotoğraflarıyla altı gezilecek yer gösterilir; dokununca o köyün sayfası açılır (K-223). Eski harita kutusunun yerini aldı.
 - Uygulama araması köyleri, eski adlarını (ör. "Dimboz") ve bilgisi olan görülecek yerleri de bulur.
 
 ### K-223 — Her köyün ve mahallenin sekmeli sayfası, sayfaların üstünde kendi fotoğrafı ✅
@@ -2302,3 +2302,11 @@ Kullanıcı isteği (23.12.2026): haritada dokunulan yerin tarihi ve doğal güz
 - Listelerdeki dağ simgesi yerine yerin fotoğrafı var. Fotoğraflar kestel.bel.tr, kesteledeger.com ve rota.bursa.com.tr'den çalışırken yüklenir. Proje çizimleri (Seymen TOKİ, Kazancı Mesire) ve yapay görüntüler kullanılmadı.
 - Doğrulanabilir fotoğrafı bulunmayan 17 köy ile 3 mahallede yerin haritadaki konumu çizilir; başka yerin fotoğrafı konmaz.
 - Mahalle bilgileri: belediye haberleri, kestelyore.com, kestelonline.com, tr.wikipedia (Serme). Yeni Mahalle için bilgi bulunamadı; kısa bırakıldı.
+
+### K-224 — Etkinlikler kutusunda düz simge ✅
+- Kutudaki son etkinliğin afişi kaldırıldı; yerine sahne ve yıldız simgesi geldi. Hızlı işlem kutularının hiçbiri artık fotoğraf taşımaz.
+
+### K-225 — Yana kayan sıralar sayfanın hizasında, kütüphanede fotoğraf sırası yok ✅
+- "Kestel'i Keşfet" kartları kaymak yerine ızgarada durur: telefonda iki, geniş ekranda üç sütun; hepsi bir bakışta görünür.
+- Haber, etkinlik, cami ve saatlik hava sıraları geniş ekranda sayfa sütununun dışına taşmaz.
+- Kütüphane sayfasındaki küçük fotoğraflar kaldırıldı; üstteki geniş fotoğraf kaldı.

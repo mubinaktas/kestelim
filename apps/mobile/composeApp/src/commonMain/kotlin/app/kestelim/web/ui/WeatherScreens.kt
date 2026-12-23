@@ -230,7 +230,7 @@ fun WeatherScreen(viewModel: WebContentViewModel<Weather>, clock: Clock, modifie
             padded("now") { NowCard(current) }
             padded("hoursTitle") { SectionTitle(stringResource(Res.string.web_weather_hours)) }
             item(key = "hours") {
-                LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     items(weather.next(now, 24), key = { it.ms }) { HourCard(it) }
                 }
             }

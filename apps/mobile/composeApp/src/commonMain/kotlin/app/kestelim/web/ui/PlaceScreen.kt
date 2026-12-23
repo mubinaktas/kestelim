@@ -14,10 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,7 +38,9 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -291,17 +290,16 @@ private val HIGHLIGHTS = listOf(
     Highlight("Baba Sultan Camisi", "Babasultan", ExternalSites.BABA_SULTAN_MOSQUE_PHOTO, top = true),
 )
 
-/** The best known sights in photos; each opens the page of its village (K-222). */
+/** The best known sights in photos, all in sight at once within the page; each opens the page of its village (K-225). */
 @Composable
-internal fun ExploreCarousel(onOpen: (MapPlace) -> Unit) {
-    LazyRow(contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        items(HIGHLIGHTS, key = { it.title }) { h ->
-            WebCard(onClick = { onOpen(TourismMap.PLACES.first { it.name == h.place }) }, modifier = Modifier.width(224.dp), padding = PaddingValues(0.dp)) {
-                NewsPhoto(h.photo, Modifier.fillMaxWidth().aspectRatio(1.45f), alignment = if (h.top) Alignment.TopCenter else Alignment.Center)
-                Column(Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s)) {
-                    Text(h.title, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy, maxLines = 2)
-                    Text(h.place, style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560))
-                }
+internal fun ExploreGrid(onOpen: (MapPlace) -> Unit) {
+    val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    TileGrid(HIGHLIGHTS, wide = if (window > 600.dp) 3 else 2) { h, m ->
+        WebCard(onClick = { onOpen(TourismMap.PLACES.first { it.name == h.place }) }, modifier = m, padding = PaddingValues(0.dp)) {
+            NewsPhoto(h.photo, Modifier.fillMaxWidth().aspectRatio(1.45f), alignment = if (h.top) Alignment.TopCenter else Alignment.Center)
+            Column(Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s)) {
+                Text(h.title, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+                Text(h.place, style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560))
             }
         }
     }
