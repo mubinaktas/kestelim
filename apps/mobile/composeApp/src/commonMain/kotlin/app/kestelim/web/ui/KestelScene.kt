@@ -26,7 +26,6 @@ internal fun KestelScene(modifier: Modifier = Modifier) {
         hills(Color(0xFF357A80), base = 0.62f, height = 0.20f, waves = 1.9f, phase = 2.2f)
         trees(Color(0xFF2C6E68), ground = 0.72f, count = 19, scale = 0.20f, seed = 3)
         trees(Color(0xFF235F5B), ground = 0.80f, count = 13, scale = 0.27f, seed = 11)
-        castleWall()
         hills(Color(0xFF1C4F55), base = 0.95f, height = 0.07f, waves = 1.1f, phase = 1.0f)
         // The site's navy veil, stronger towards the header.
         drawRect(Brush.verticalGradient(listOf(KestelWebColors.Main.copy(alpha = 0.42f), KestelWebColors.Main.copy(alpha = 0.06f))))
@@ -74,44 +73,4 @@ private fun DrawScope.trees(color: Color, ground: Float, count: Int, scale: Floa
         }
     }
     drawRect(color, topLeft = Offset(0f, size.height * ground), size = Size(size.width, size.height * (1 - ground)))
-}
-
-private fun DrawScope.castleWall() {
-    val stone = Color(0xFFB9C7C4)
-    val shade = Color(0xFF93A9A8)
-    val line = Color(0xFF7D9797)
-    val top = size.height * 0.70f
-    val bottom = size.height * 0.93f
-    val unit = size.height * 0.052f
-
-    fun crenellated(left: Float, right: Float, y: Float, color: Color) {
-        drawRect(color, Offset(left, y), Size(right - left, bottom - y))
-        var x = left
-        while (x + unit <= right + 0.5f) {
-            drawRect(color, Offset(x, y - unit * 0.95f), Size(unit, unit))
-            x += unit * 1.75f
-        }
-    }
-
-    crenellated(size.width * 0.10f, size.width, top, stone)
-    // Courses of stone.
-    var y = top + unit * 0.9f
-    var row = 0
-    while (y < bottom) {
-        drawLine(line.copy(alpha = 0.35f), Offset(size.width * 0.10f, y), Offset(size.width, y), strokeWidth = unit * 0.08f)
-        var x = size.width * 0.10f + if (row % 2 == 0) unit else unit * 2.1f
-        while (x < size.width) {
-            drawLine(line.copy(alpha = 0.28f), Offset(x, y - unit * 0.9f), Offset(x, y), strokeWidth = unit * 0.08f)
-            x += unit * 2.3f
-        }
-        y += unit * 0.9f
-        row++
-    }
-    // Two towers.
-    listOf(0.10f, 0.72f).forEach { at ->
-        val left = size.width * at
-        val width = size.height * 0.36f
-        crenellated(left, left + width, size.height * 0.56f, shade)
-        drawRect(Color(0xFF4E6F76), Offset(left + width * 0.44f, size.height * 0.66f), Size(width * 0.12f, size.height * 0.10f))
-    }
 }

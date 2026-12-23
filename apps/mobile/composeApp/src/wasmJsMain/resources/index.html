@@ -31,6 +31,14 @@ html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 
   window.kestelimNote = t => { $('note').textContent = t; $('note').hidden = false; clearTimeout(window.kestelimHide); window.kestelimHide = setTimeout(() => $('note').hidden = true, 4000); };
   window.kestelimReady = () => { $('wait').remove(); window.removeEventListener('error', failed); window.removeEventListener('unhandledrejection', failed); };
 
+  // The app keeps its texts in the browser's cache storage and does not start where that is refused (private windows,
+  // some embedded pages). They are kept in memory instead, which also never mixes the texts of two versions.
+  const stores = {}, key = r => String(r.url || r);
+  const store = n => stores[n] ||= (m => ({
+    match: async r => m.get(key(r))?.clone(), put: async (r, v) => { m.set(key(r), v); }, delete: async r => m.delete(key(r)), keys: async () => [...m.keys()].map(u => new Request(u)),
+  }))(new Map());
+  try { Object.defineProperty(window, 'caches', { value: { open: async n => store(n), delete: async n => delete stores[n], has: async n => n in stores, keys: async () => Object.keys(stores) } }); } catch (e) { /* the browser's own stays */ }
+
   // Where the municipality's pages come from: files kept beside this page (site/index.json: address -> file).
   // Pages stand in packs named page*.json (address -> text), pictures in img*.json (address -> base64).
   const json = f => real('site/' + f).then(r => r.ok ? r.json() : {}).catch(() => ({}));

@@ -1034,4 +1034,14 @@
     <string name="web_place_no_mukhtar">The mukhtar’s details could not be read now. You can look at the list of all mukhtars.</string>
     <string name="web_place_town_mukhtar">Each neighbourhood in the town has its own mukhtar. Find yours in the list.</string>
     <string name="web_place_on_map">Where it is on the municipality’s map</string>
+    <string name="web_my_place">My neighbourhood</string>
+    <string name="web_my_place_choose">Choose your neighbourhood</string>
+    <string name="web_my_place_choose_sub">Keep your mukhtar, announcements and neighbourhood here.</string>
+    <string name="web_my_place_sub">Mukhtar, about and directions</string>
+    <string name="web_my_place_change">Change</string>
+    <string name="web_my_place_about">Your choice is kept on this phone only. Your location is not read.</string>
+    <string name="web_my_place_search">Search a neighbourhood or village</string>
+    <string name="web_my_place_clear">Remove the choice</string>
+    <string name="web_my_place_set">Set as my neighbourhood</string>
+    <string name="web_my_place_is">Shown on the home page as your neighbourhood</string>
 </resources>

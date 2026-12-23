@@ -1,5 +1,6 @@
 package app.kestelim.web.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -223,38 +224,40 @@ internal fun dayName(date: LocalDate): String =
 fun WeatherScreen(viewModel: WebContentViewModel<Weather>, clock: Clock, modifier: Modifier = Modifier) {
     val now by rememberNow(clock)
     val uri = LocalUriHandler.current
-    WebContent(viewModel, WEATHER_PAGE, modifier, title = stringResource(Res.string.web_weather)) { weather ->
-        val current = weather.at(now)
-        if (current == null) padded("old") { WebCard(onClick = null) { Text(stringResource(Res.string.web_weather_old), style = MaterialTheme.typography.bodyLarge) } }
-        else {
-            padded("now") { NowCard(current) }
-            padded("hoursTitle") { SectionTitle(stringResource(Res.string.web_weather_hours)) }
-            item(key = "hours") {
-                LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    items(weather.next(now, 24), key = { it.ms }) { HourCard(it) }
+    CompositionLocalProvider(LocalSiteBanner provides Banner("$HISTORY/SIdf2eBe5sjnhen.webp")) {
+        WebContent(viewModel, WEATHER_PAGE, modifier, title = stringResource(Res.string.web_weather)) { weather ->
+            val current = weather.at(now)
+            if (current == null) padded("old") { WebCard(onClick = null) { Text(stringResource(Res.string.web_weather_old), style = MaterialTheme.typography.bodyLarge) } }
+            else {
+                padded("now") { NowCard(current) }
+                padded("hoursTitle") { SectionTitle(stringResource(Res.string.web_weather_hours)) }
+                item(key = "hours") {
+                    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        items(weather.next(now, 24), key = { it.ms }) { HourCard(it) }
+                    }
                 }
-            }
-            padded("daysTitle") { SectionTitle(stringResource(Res.string.web_weather_days)) }
-            padded("days") {
-                WebCard(onClick = null, padding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs)) {
-                    val days = weather.days(now)
-                    days.forEachIndexed { i, d ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                            d.sky?.let { SkyGlyph(it, night = false, Modifier.size(36.dp)) }
-                            Column(Modifier.weight(1f)) {
-                                Text(dayName(d.date), style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
-                                d.sky?.let { Text(stringResource(it.label()), style = MaterialTheme.typography.bodySmall, color = Grey) }
+                padded("daysTitle") { SectionTitle(stringResource(Res.string.web_weather_days)) }
+                padded("days") {
+                    WebCard(onClick = null, padding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs)) {
+                        val days = weather.days(now)
+                        days.forEachIndexed { i, d ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                                d.sky?.let { SkyGlyph(it, night = false, Modifier.size(36.dp)) }
+                                Column(Modifier.weight(1f)) {
+                                    Text(dayName(d.date), style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+                                    d.sky?.let { Text(stringResource(it.label()), style = MaterialTheme.typography.bodySmall, color = Grey) }
+                                }
+                                Text(degrees(d.max), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+                                Text(degrees(d.min), style = MaterialTheme.typography.bodyLarge, color = Grey, textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 32.dp))
                             }
-                            Text(degrees(d.max), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
-                            Text(degrees(d.min), style = MaterialTheme.typography.bodyLarge, color = Grey, textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 32.dp))
+                            if (i < days.lastIndex) HorizontalDivider(color = Color(0xFFE6EBF0))
                         }
-                        if (i < days.lastIndex) HorizontalDivider(color = Color(0xFFE6EBF0))
                     }
                 }
             }
+            // The licence of the data asks for its name with a link (CC BY 4.0).
+            padded("source") { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_weather_source), WebIcons.Link, external = true, onClick = { runCatching { uri.openUri(WEATHER_PAGE) } }) } }
         }
-        // The licence of the data asks for its name with a link (CC BY 4.0).
-        padded("source") { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_weather_source), WebIcons.Link, external = true, onClick = { runCatching { uri.openUri(WEATHER_PAGE) } }) } }
     }
 }
 

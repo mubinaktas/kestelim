@@ -1,12 +1,17 @@
 package app.kestelim.web
 
+import app.kestelim.data.cache.JsonCache
+import app.kestelim.testing.InMemoryKeyValueStore
 import app.kestelim.web.source.MukhtarItem
+import app.kestelim.web.source.MyPlace
 import app.kestelim.web.source.TourismMap
 import app.kestelim.web.ui.PlacePhotos
 import app.kestelim.web.ui.mukhtarOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class PlacePagesTest {
     /** The names as the municipality's list has them (seen 2026-12-23). */
@@ -28,5 +33,21 @@ class PlacePagesTest {
         assertNull(PlacePhotos.of(alacam, alacam.sights.first { it.name == "Cami" }))
         // As many places with a photo as the table has entries: no name there is misspelt.
         assertEquals(16, TourismMap.ALL.count { PlacePhotos.of(it).isNotEmpty() })
+    }
+
+    /** Kept over a restart; a name that is no longer known counts as none (K-226). */
+    @Test
+    fun myPlaceIsKept() {
+        val cache = JsonCache(InMemoryKeyValueStore(), kotlin.time.Clock.System)
+        val serme = MyPlace.CHOICES.first { it.name == "Serme" }
+        MyPlace(cache).set(serme)
+        assertEquals(serme, MyPlace(cache).place.value)
+        MyPlace(cache).set(null)
+        assertNull(MyPlace(cache).place.value)
+        assertTrue(MyPlace.isAbout("Web İlanı (Serme Mah. 128 Ada, 15 parsel)", serme))
+        val kale = MyPlace.CHOICES.first { it.name == "Kale" }
+        assertFalse(MyPlace.isAbout("Kestel Kalesi restorasyonu", kale))
+        assertTrue(MyPlace.isAbout("KALE MAHALLESİ'nde yol çalışması", kale))
+        assertTrue(MyPlace.isAbout("Turanköy Mahallesi imar planı", MyPlace.CHOICES.first { it.name == "Turan" }))
     }
 }

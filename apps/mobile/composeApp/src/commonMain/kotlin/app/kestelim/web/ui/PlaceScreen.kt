@@ -52,6 +52,7 @@ import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.source.MapGuide
 import app.kestelim.web.source.MapPlace
 import app.kestelim.web.source.MukhtarItem
+import app.kestelim.web.source.MyPlace
 import app.kestelim.web.source.Sight
 import app.kestelim.web.source.TourismMap
 import org.jetbrains.compose.resources.stringResource
@@ -178,7 +179,7 @@ private enum class PlaceTab { ABOUT, SIGHTS, WAY, MUKHTAR }
 
 /** Everything on one village or neighbourhood, in tabs: what it is, what to see, how to go, whom to call (K-223). */
 @Composable
-internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<MukhtarItem>>, modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {}, onMukhtars: () -> Unit = {}) {
+internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<MukhtarItem>>, modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {}, onMukhtars: () -> Unit = {}, mine: MyPlace? = null) {
     val guide = MapGuide.of(place)
     val photos = PlacePhotos.of(place)
     val actions = LocalWebActions.current
@@ -203,6 +204,11 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
         }
         when (tabs[tab]) {
             PlaceTab.ABOUT -> {
+                if (mine != null && place in MyPlace.CHOICES) padded("mine") {
+                    val chosen by mine.place.collectAsStateWithLifecycle()
+                    if (chosen == place) Chip(stringResource(Res.string.web_my_place_is), icon = WebIcons.Check)
+                    else NavyButton(stringResource(Res.string.web_my_place_set), onClick = { mine.set(place) }, icon = WebIcons.Home, container = KestelWebColors.Teal)
+                }
                 padded("about") {
                     WebCard(onClick = null) {
                         Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {

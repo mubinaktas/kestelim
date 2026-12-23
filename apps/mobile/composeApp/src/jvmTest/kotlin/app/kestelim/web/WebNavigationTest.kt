@@ -416,4 +416,18 @@ class WebNavigationTest {
         onNodeWithText("Belediyenin haritasındaki yeri").assertDoesNotExist()
         onNodeWithText("Gezi").assertDoesNotExist()
     }
+
+    /** Chosen once, the neighbourhood stands on the home page (K-226). */
+    @Test
+    fun theUsersNeighbourhoodIsChosenAndShownAtHome() = app {
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Mahalleni seç"))
+        onNodeWithText("Mahalleni seç").tap()
+        waitForIdle()
+        onNode(hasSetTextAction()).performTextInput("kazanci")
+        onNodeWithText("Şükraniye").tap()
+        waitForIdle()
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Mahallem"))
+        onNodeWithText("Şükraniye").assertExists()
+        onNodeWithText("Mahalleni seç").assertDoesNotExist()
+    }
 }

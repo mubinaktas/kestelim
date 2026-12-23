@@ -1,5 +1,6 @@
 package app.kestelim.web.ui
 
+import app.kestelim.web.source.MyPlace
 import androidx.compose.runtime.key
 import app.kestelim.web.source.TourismMap
 import app.kestelim.web.source.MapPlace
@@ -167,6 +168,7 @@ internal object Routes {
     const val SPORTS = "w/sports"
     const val TOURISM_MAP = "w/map"
     const val PLACE = "w/place/{place}"
+    const val MY_PLACE = "w/my-place"
     const val MARTYRS = "w/martyrs"
     const val WEATHER = "w/weather"
     const val PRAYERS = "w/prayers"
@@ -247,7 +249,7 @@ internal object Routes {
 
     /** The bottom tab a screen belongs to, so the user always sees where they are. */
     fun tabOf(route: String?, url: String = ""): WebTab? = when (route) {
-        WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT -> WebTab.HOME
+        WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT, MY_PLACE -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
         WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, EMERGENCY -> WebTab.SERVICES
@@ -405,13 +407,15 @@ private fun WebNav(
                         val prayers = viewModel(key = "prayers") { WebContentViewModel(clock) { content.prayerTimes() } }
                         val quakes = viewModel(key = "quakes") { WebContentViewModel(clock) { content.quakes() } }
                         val chosen by content.quick.keys.collectAsStateWithLifecycle()
-                        HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, quick = quickItems(chosen), onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh() }) {
+                        val mine by content.myPlace.place.collectAsStateWithLifecycle()
+                        HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, quick = quickItems(chosen), mine = mine, onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh() }) {
                             TodayStrip(weather, duty, events, prayers, quakes, clock, open = { open(Target.Screen(it)) })
                         }
                     }
                     composable(Routes.WEATHER) { WeatherScreen(viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }, clock) }
                     composable(Routes.PRAYERS) { PrayerScreen(viewModel(key = "prayers") { WebContentViewModel(clock) { content.prayerTimes() } }, clock) }
                     composable(Routes.QUAKES) { QuakesScreen(viewModel(key = "quakes") { WebContentViewModel(clock) { content.quakes() } }, clock, openAssembly = { open(Target.Screen(Routes.AFAD)) }) }
+                    composable(Routes.MY_PLACE) { MyPlaceScreen(content.myPlace, onDone = { nav.popBackStack() }) }
                     composable(Routes.QUICK_EDIT) { QuickEditScreen(content.quick) }
                     composable(Routes.EMERGENCY) { EmergencyScreen() }
                     composable(Routes.NEWS, arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 })) { e ->
@@ -494,7 +498,7 @@ private fun WebNav(
                         val place = TourismMap.ALL.getOrElse(e.arguments?.let { a -> a.read { getInt("place") } } ?: 0) { TourismMap.ALL[0] }
                         val mukhtars = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }
                         // From one village to the next the same screen stays: its tab and its place in the list must not.
-                        key(place.name) { PlaceScreen(place, mukhtars, onPlace = { go(Routes.place(it)) }, onMukhtars = { go(Routes.MUKHTARS) }) }
+                        key(place.name) { PlaceScreen(place, mukhtars, onPlace = { go(Routes.place(it)) }, onMukhtars = { go(Routes.MUKHTARS) }, mine = content.myPlace) }
                     }
                     composable(Routes.MARTYRS) { MartyrsScreen(viewModel(key = "martyrs") { WebContentViewModel(clock) { content.page(ExternalSites.MARTYRS) } }) }
                     composable(Routes.GALLERY) { GalleryScreen(viewModel(key = "photos") { WebContentViewModel(clock) { content.photos() } }) }
@@ -1003,6 +1007,7 @@ private fun HomeContent(
     paying: Boolean,
     modifier: Modifier = Modifier,
     quick: List<MenuItem> = QUICK,
+    mine: MapPlace? = null,
     onRefresh: () -> Unit = {},
     today: @Composable () -> Unit = {},
 ) {
@@ -1041,6 +1046,13 @@ private fun HomeContent(
                     val target = q.titled()
                     QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
                 }
+            }
+            padded("mine") {
+                MyPlaceCard(
+                    mine, annState.content.orEmpty().filter { a -> mine != null && MyPlace.isAbout(a.title, mine) }.take(2),
+                    onOpen = { open(Target.Screen(if (mine == null) Routes.MY_PLACE else Routes.place(mine))) },
+                    onChange = { open(Target.Screen(Routes.MY_PLACE)) },
+                )
             }
             if (shownEvents.isNotEmpty()) {
                 item(key = "eventsTitle") {
@@ -1188,7 +1200,7 @@ private fun ContactContent(open: (Target) -> Unit, modifier: Modifier = Modifier
     val uri = LocalUriHandler.current
     val browser = LocalInAppBrowser.current
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        item { PageHeader(stringResource(Res.string.web_nav_contact), showBack = false) }
+        item { CompositionLocalProvider(LocalSiteBanner provides Banner(ExternalSites.SQUARE_PHOTO, BiasAlignment(0f, 0.7f))) { PageHeader(stringResource(Res.string.web_nav_contact), showBack = false) } }
         padded {
             RowGroup(
                 listOf<@Composable () -> Unit>(

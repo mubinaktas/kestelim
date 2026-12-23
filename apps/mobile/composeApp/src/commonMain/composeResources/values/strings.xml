@@ -1091,4 +1091,14 @@
     <string name="web_place_no_mukhtar">Muhtar bilgisi şu an alınamadı. Tüm muhtarlıklar listesine bakabilirsiniz.</string>
     <string name="web_place_town_mukhtar">İlçe merkezinde her mahallenin kendi muhtarı vardır. Mahallenizin muhtarını listeden bulabilirsiniz.</string>
     <string name="web_place_on_map">Belediyenin haritasındaki yeri</string>
+    <string name="web_my_place">Mahallem</string>
+    <string name="web_my_place_choose">Mahalleni seç</string>
+    <string name="web_my_place_choose_sub">Muhtarın, duyuruların ve mahallen hep burada olsun.</string>
+    <string name="web_my_place_sub">Muhtar, tanıtım ve ulaşım</string>
+    <string name="web_my_place_change">Değiştir</string>
+    <string name="web_my_place_about">Seçimin yalnızca bu telefonda saklanır. Konumun okunmaz.</string>
+    <string name="web_my_place_search">Mahalle ya da köy ara</string>
+    <string name="web_my_place_clear">Seçimi kaldır</string>
+    <string name="web_my_place_set">Mahallem olarak seç</string>
+    <string name="web_my_place_is">Ana sayfada mahallen olarak görünüyor</string>
 </resources>

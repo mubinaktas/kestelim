@@ -48,6 +48,7 @@ class KestelWebContent(
     /** The text size the user chose for articles (K-205). */
     val readingSize = ReadingSize(cache)
     val quick = QuickChoice(cache)
+    val myPlace = MyPlace(cache)
 
     /** Pictures of the announcements (K-206). */
     val covers = Covers(cache) { page(it).value }

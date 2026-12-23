@@ -2310,3 +2310,8 @@ Kullanıcı isteği (23.12.2026): haritada dokunulan yerin tarihi ve doğal güz
 - "Kestel'i Keşfet" kartları kaymak yerine ızgarada durur: telefonda iki, geniş ekranda üç sütun; hepsi bir bakışta görünür.
 - Haber, etkinlik, cami ve saatlik hava sıraları geniş ekranda sayfa sütununun dışına taşmaz.
 - Kütüphane sayfasındaki küçük fotoğraflar kaldırıldı; üstteki geniş fotoğraf kaldı.
+
+### K-226 — Ana sayfada "Mahallem"; kale çizimi kaldırıldı ✅
+- Kullanıcı mahallesini ya da köyünü listeden kendisi seçer; seçim yalnızca telefonda saklanır, konum okunmaz. Ana sayfada mahallenin kartı, belediyenin son duyurularından başlığında o mahalle geçenler (en çok iki) ile durur.
+- Fotoğraf yüklenirken görünen çizimde artık kale yok; yalnız dağ ve ağaçlar. İletişim ve Hava Durumu sayfalarının üstünde kendi fotoğrafları var.
+- Web önizlemesi, tarayıcının önbelleğe izin vermediği yerlerde (gizli sekme gibi) açılış ekranında takılmaz.
