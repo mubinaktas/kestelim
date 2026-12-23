@@ -135,6 +135,12 @@ jobs:
         working-directory: apps/mobile/iosApp
         run: xcrun xcresulttool export attachments --path build/smoke.xcresult --output-path smoke || true
 
+      # Which way an address reached the app (iOSApp.swift, debug builds only).
+      - name: Links the app was told of
+        if: failure() && github.event_name == 'workflow_dispatch'
+        timeout-minutes: 3
+        run: xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate 'eventMessage CONTAINS "kestelim-link"' || true
+
       - uses: actions/upload-artifact@v7
         if: always() && github.event_name == 'workflow_dispatch'
         with:
