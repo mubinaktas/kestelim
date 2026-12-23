@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.data.remote.ApiResult
 import app.kestelim.resources.Res
+import app.kestelim.resources.web_animals_care
 import app.kestelim.resources.web_animals_cats
 import app.kestelim.resources.web_animals_contact
 import app.kestelim.resources.web_animals_dogs
@@ -77,6 +78,7 @@ import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.source.AnimalItem
 import app.kestelim.web.source.BookCopy
 import app.kestelim.web.source.BookItem
+import app.kestelim.web.source.CareItem
 import app.kestelim.web.source.EventItem
 import app.kestelim.web.source.ServicePages
 import org.jetbrains.compose.resources.stringResource
@@ -229,12 +231,23 @@ private fun EventCard(event: EventItem, onClick: () -> Unit, modifier: Modifier 
 // ---------- Sahiplen ----------
 
 @Composable
-fun AnimalsScreen(cats: WebContentViewModel<List<AnimalItem>>, dogs: WebContentViewModel<List<AnimalItem>>, modifier: Modifier = Modifier) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+fun AnimalsScreen(
+    cats: WebContentViewModel<List<AnimalItem>>,
+    dogs: WebContentViewModel<List<AnimalItem>>,
+    care: WebContentViewModel<List<CareItem>>,
+    modifier: Modifier = Modifier,
+    firstTab: Int = 0,
+) {
+    val actions = LocalWebActions.current
+    var tab by rememberSaveable { mutableIntStateOf(firstTab) }
     val title = stringResource(Res.string.web_item_adopt)
     Column(modifier.fillMaxSize()) {
-        WebTabs(listOf(stringResource(Res.string.web_animals_cats), stringResource(Res.string.web_animals_dogs)), tab, onSelect = { tab = it })
-        WebContent(if (tab == 0) cats else dogs, ExternalSites.ADOPT, title = title) { animals ->
+        WebTabs(listOf(stringResource(Res.string.web_animals_cats), stringResource(Res.string.web_animals_dogs), stringResource(Res.string.web_animals_care)), tab, onSelect = { tab = it })
+        if (tab == 2) {
+            WebContent(care, "${ServicePages.ANIMALS}/tr/bilgilendirmeler", title = stringResource(Res.string.web_animals_care)) { articles ->
+                items(articles, key = { it.url }) { a -> NewsCard(a.title, a.summary, "", a.imageUrl, onClick = { actions.open(a.url, a.title, null) }, modifier = Modifier.pageSide()) }
+            }
+        } else WebContent(if (tab == 0) cats else dogs, ExternalSites.ADOPT, title = title) { animals ->
             animals.chunked(2).forEach { pair ->
                 padded(pair.first().url) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {

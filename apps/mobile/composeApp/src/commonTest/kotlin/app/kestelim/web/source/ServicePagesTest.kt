@@ -32,6 +32,18 @@ class ServicePagesTest {
     }
 
     @Test
+    fun careArticles() {
+        val list = ServicePages.care(WebFixtures.CARE)
+        assertEquals(listOf("Örnek Bakım Yazısı 1", "Örnek Bakım Yazısı 2", "Örnek Bakım Yazısı 3"), list.map { it.title })
+        assertEquals("Örnek dostumuzun bakımı için kısa bir yazı...", list.first().summary)
+        assertEquals("https://sahiplen.kestel.bel.tr/storage/images/blog/ornek1.webp", list.first().imageUrl)
+        val p = page(WebFixtures.CARE_PAGE, list.first().url)!!
+        assertEquals("Örnek Bakım Yazısı 1", p.title)
+        assertEquals(1, p.images.size)
+        assertEquals(listOf("Örnek giriş.", "1. Beslenme"), p.blocks.map { it.text }.take(2))
+    }
+
+    @Test
     fun booksAndTheirCopies() {
         val site = "https://kutuphane.kestel.bel.tr/cgi-bin/koha/opac-detail.pl?biblionumber="
         assertEquals(

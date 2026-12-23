@@ -172,7 +172,7 @@ internal object Routes {
         if (!KestelWebFetcher.isAllowed(url) || PageLink(title, url).isDocument) return null
         // "?page=2" of a list is a page of its own; only the first page has a screen made for it.
         val path = url.removePrefix(WebSources.SITE).trimEnd('/')
-        val own = url.startsWith(WebSources.SITE) || ServicePages.isEvent(url) || ServicePages.isAnimal(url) || url == ServicePages.LIBRARY_RULES
+        val own = url.startsWith(WebSources.SITE) || ServicePages.isEvent(url) || ServicePages.isAnimal(url) || ServicePages.isCare(url) || url == ServicePages.LIBRARY_RULES
         return when {
             !own -> null
             path == "/organizasyonsemasi" -> ORG_CHART
@@ -431,6 +431,7 @@ private fun WebNav(
                         AnimalsScreen(
                             cats = viewModel(key = "cats") { WebContentViewModel(clock) { content.cats() } },
                             dogs = viewModel(key = "dogs") { WebContentViewModel(clock) { content.dogs() } },
+                            care = viewModel(key = "care") { WebContentViewModel(clock) { content.care() } },
                         )
                     }
                     composable(Routes.MUKHTARS) {
@@ -450,7 +451,7 @@ private fun articleTitle(url: String): StringResource? = when {
     "/ihale/" in url -> Res.string.web_tender
     "/haberler/" in url -> Res.string.web_article
     ServicePages.isEvent(url) -> Res.string.web_event
-    ServicePages.isAnimal(url) -> Res.string.web_item_adopt
+    ServicePages.isAnimal(url) || ServicePages.isCare(url) -> Res.string.web_item_adopt
     url == ServicePages.LIBRARY_RULES -> Res.string.web_library_rules
     else -> null
 }

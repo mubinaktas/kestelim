@@ -856,6 +856,7 @@
     <string name="web_library_call">Call number: %1$s</string>
     <string name="web_library_reserve">Open in the catalogue to reserve</string>
     <string name="web_animals_cats">Cats</string>
+    <string name="web_animals_care">Care Guides</string>
     <string name="web_animals_dogs">Dogs</string>
     <string name="web_animals_contact">Contact Us to Adopt</string>
 </resources>

@@ -2192,7 +2192,7 @@ Kullanıcı isteği (23.12.2026): kütüphane randevusu ve belediyenin diğer hi
 - **Kütüphane:** kitap uygulamada aranır; rafı ve o an alınıp alınamayacağı kitap açılınca sorulur. Arama sözleri telefonda saklanmaz.
 - **Masa ayırtma** belediyenin sayfasında açılır: üyelik T.C. kimlik no, şifre ve güvenlik kodu ister; uygulama bunları toplamaz ve göndermez. Uygulama içinden randevu, belediyenin vereceği bir arayüz (API) ve izinle olur. `TODO(İZİN)`
 - **Etkinlikler:** site yıl yazmaz; uygulama da yalnız gün ve ayı gösterir. `etkinlik.kestel.bel.tr` 23.12.2026'da sunucu hatası verdiği için o düğme de bu listeyi açar.
-- **Sahiplen:** yalnız yuva bekleyen kedi ve köpekler; başvuru belediyenin iletişim sayfasındadır.
+- **Sahiplen:** yalnız yuva bekleyen kedi ve köpekler; başvuru belediyenin iletişim sayfasındadır. Üçüncü sekmede aynı sitenin hayvan bakım yazıları okunur.
 
 ### K-208 — Uygulamanın tarayıcı sürümü (önizleme) ✅
 Kullanıcı isteği (23.12.2026): uygulama bir web sitesiyle de açılabilsin.

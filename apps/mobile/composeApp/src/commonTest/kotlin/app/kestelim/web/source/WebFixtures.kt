@@ -336,6 +336,14 @@ $('#chart-container').orgchart({ 'data': parentData, 'x': [1] });</script>"""
     const val ANIMAL_PAGE = """<li><a href="https://sahiplen.kestel.bel.tr/storage/images/product/ornek1.webp" class="detail-photo"><img src="x"></a></li>
 <div class="products-details-desc"><h3>Örnek Dost 1</h3><p><p><br>Ortalama 2 Yaşında<br>Kısırlaştırılmış<br>Dişi<br><br></p></p></div>"""
 
+    val CARE = (1..3).joinToString("") { n -> """<div class="single-blog-post"><div class="image"><a href="https://sahiplen.kestel.bel.tr/tr/bilgilendirmeler/ornek-$n" class="d-block"><img src="https://sahiplen.kestel.bel.tr/storage/images/blog/ornek$n.webp"></a></div>
+<div class="content pagesblog"><a href="https://sahiplen.kestel.bel.tr/tr/bilgilendirmeler/ornek-$n"
+ class="category">Örnek Bakım Yazısı $n</a>
+<p style="color: #000;"><p>Örnek dostumuzun bakımı için kısa bir yazı...</p></div></div>""" }
+
+    const val CARE_PAGE = """<img class="blogimagesnew" src="https://sahiplen.kestel.bel.tr/storage/images/blog/ornek1.webp"/>
+<h1 class="blogs-title" style="margin-top: 4rem"> Örnek Bakım Yazısı 1 </h1><div class="blogs-post-text"><p class="newblog"><p>Örnek giriş.</p><h4>1. Beslenme</h4><ul><li><strong>Mama:</strong> örnek.</li></ul></p></div>"""
+
     const val BOOKS = """<rss version="2.0"><channel><title><![CDATA[Katalog]]></title>
 <item><title> Örnek Roman   bir deneme   </title><link>https://kutuphane.kestel.bel.tr/cgi-bin/koha/opac-detail.pl?biblionumber=1</link><description>
  <p>By Yazar, Örnek.

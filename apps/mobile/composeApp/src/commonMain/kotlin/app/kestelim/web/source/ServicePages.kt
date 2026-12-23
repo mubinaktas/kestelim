@@ -10,6 +10,10 @@ data class EventItem(val title: String, val day: String, val month: String, val 
 @Serializable
 data class AnimalItem(val name: String, val url: String, val imageUrl: String?)
 
+/** An article on looking after an animal. The site's list cuts long titles short; the article's own page has the whole. */
+@Serializable
+data class CareItem(val title: String, val summary: String, val url: String, val imageUrl: String?)
+
 /** A book in the municipal library's catalogue. */
 data class BookItem(val title: String, val author: String?, val publisher: String?, val url: String)
 
@@ -38,6 +42,15 @@ internal object ServicePages {
         val url = HtmlScan.first(box.inner, "a")?.attr("href")?.takeIf { it.startsWith("$ANIMALS/") } ?: return@mapNotNull null
         val name = HtmlScan.first(box.inner, "h3")?.let { HtmlScan.line(it.inner) }?.ifBlank { null } ?: return@mapNotNull null
         AnimalItem(name, url, HtmlScan.first(box.inner, "img")?.attr("src")?.let { on(ANIMALS, it) })
+    }.distinctBy { it.url }
+
+    fun care(html: String): List<CareItem> = HtmlScan.elements(html, "div", "single-blog-post").mapNotNull { box ->
+        val link = HtmlScan.first(box.inner, "a", "category") ?: return@mapNotNull null
+        val url = link.attr("href")?.let { on(ANIMALS, it) }?.takeIf(::isCare) ?: return@mapNotNull null
+        val title = HtmlScan.line(link.inner).ifBlank { return@mapNotNull null }
+        // The summary's paragraph is opened twice, so it is read from what follows the title.
+        val summary = HtmlScan.line(box.inner.substringAfter("class=\"category\"", "").substringAfter("</a>", ""))
+        CareItem(title, summary, url, HtmlScan.first(box.inner, "img")?.attr("src")?.let { on(ANIMALS, it) })
     }.distinctBy { it.url }
 
     /** The catalogue's search answer (RSS). No books is a valid answer; anything but a channel is not. */
@@ -88,6 +101,10 @@ internal object ServicePages {
                 // Each line of the description is a fact of its own: age, neutered, sex.
                 page(name?.let { HtmlScan.line(it.inner) }, images, box.substringAfter("</h3>").replace(BREAK, "</p>"))
             }
+            isCare(url) -> {
+                val image = HtmlScan.first(html, "img", "blogimagesnew")?.attr("src")?.let { on(ANIMALS, it) }
+                page(HtmlScan.first(html, "h1", "blogs-title")?.let { HtmlScan.line(it.inner) }, listOfNotNull(image), HtmlScan.first(html, "div", "blogs-post-text")?.inner)
+            }
             url == LIBRARY_RULES -> {
                 val text = HtmlScan.first(html, "div", "page_content")?.inner?.replace(COMMENT, "")?.replace(CODE, "") ?: return null
                 page(HtmlScan.elements(text, "h1").firstOrNull()?.let { HtmlScan.line(it.inner) } ?: "Kütüphane Kuralları", emptyList(), text)
@@ -98,6 +115,8 @@ internal object ServicePages {
 
     fun isEvent(url: String) = url.startsWith("$EVENTS/tr/etkinlik/")
     fun isAnimal(url: String) = url.startsWith("$ANIMALS/tr/urun-detay/")
+
+    fun isCare(url: String) = url.startsWith("$ANIMALS/tr/bilgilendirmeler/")
 
     private fun on(site: String, href: String) = when {
         href.startsWith("https://") -> href

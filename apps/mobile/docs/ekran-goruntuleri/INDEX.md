@@ -38,6 +38,7 @@ Bu PNG'ler Android emülatörü olmadan, Compose'un JVM'de Skia ile çizdiği 10
 | 35-kitap-rafta.png | Kitap rafta mı? | kutuphane.kestel.bel.tr |
 | 36-etkinlikler.png | Etkinlikler | kesteledeger.com/tr/etkinlikler |
 | 37-sahiplen.png | Sahiplen | sahiplen.kestel.bel.tr |
+| 38-bakim-yazilari.png | Sahiplen | sahiplen.kestel.bel.tr |
 | 33-hakkinda.png | Uygulama Hakkında | (uygulama) |
 | 32-yeni-isareti.png | Yeni işareti | https://www.kestel.bel.tr/duyurular |
 | 17-yan-menu.png | Yan menü | https://www.kestel.bel.tr/ (ana menü) |

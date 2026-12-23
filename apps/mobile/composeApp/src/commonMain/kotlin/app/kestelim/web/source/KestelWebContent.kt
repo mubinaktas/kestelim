@@ -72,6 +72,7 @@ class KestelWebContent(
     /** Cats or dogs waiting for a home. */
     suspend fun cats() = animals("cats", "kedi")
     suspend fun dogs() = animals("dogs", "kopek")
+    suspend fun care() = list("care", "${ServicePages.ANIMALS}/tr/bilgilendirmeler", CareItem.serializer()) { html, _, _ -> ServicePages.care(html) }
     private suspend fun animals(key: String, category: String): CachedResult<List<AnimalItem>> =
         list(key, "${ServicePages.ANIMALS}/tr/kategoriler/$category", AnimalItem.serializer()) { html, _, _ -> ServicePages.animals(html) }
 

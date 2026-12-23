@@ -120,6 +120,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
     val orgChart = vm(SpecialPages.orgChart(p.orgChart)!!)
     val videos = vm(SpecialPages.videos(p.videos))
     val events = vm(ServicePages.events(p.events).map { it.copy(imageUrl = p.image(it.imageUrl)) })
+    val care = vm(ServicePages.care(WebFixtures.CARE).map { it.copy(imageUrl = p.image(it.imageUrl)) })
     val animals = vm(ServicePages.animals(p.animals).map { it.copy(imageUrl = p.image(it.imageUrl)) })
     val books = ServicePages.books(p.books)!!
     val bookSearch = WebSearchViewModel(SearchState("örnek", hits = books)) { ApiResult.Success(books) }
@@ -159,7 +160,8 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("34-kutuphane", "Kütüphane", "kutuphane.kestel.bel.tr", WebTab.SERVICES) { LibraryScreen(bookSearch, { ApiResult.Success(ServicePages.copies(p.book)!!) }, it) },
         shot("35-kitap-rafta", "Kitap rafta mı?", "kutuphane.kestel.bel.tr", WebTab.SERVICES) { m -> androidx.compose.foundation.layout.Column(m) { BookCard(books.first(), { ApiResult.Success(ServicePages.copies(p.book)!!) }, startOpen = true) } },
         shot("36-etkinlikler", "Etkinlikler", "kesteledeger.com/tr/etkinlikler", WebTab.SERVICES) { EventsScreen(events, it) },
-        shot("37-sahiplen", "Sahiplen", "sahiplen.kestel.bel.tr", WebTab.SERVICES) { AnimalsScreen(animals, animals, it) },
+        shot("37-sahiplen", "Sahiplen", "sahiplen.kestel.bel.tr", WebTab.SERVICES) { AnimalsScreen(animals, animals, care, it) },
+        shot("38-bakim-yazilari", "Sahiplen", "sahiplen.kestel.bel.tr", WebTab.SERVICES) { AnimalsScreen(animals, animals, care, it, firstTab = 2) },
         shot("33-hakkinda", "Uygulama Hakkında", "(uygulama)", null) { AboutScreen("0.1.0", onForget = {}, modifier = it) },
         // The first two entries of the list as if published since the last visit.
         Shot("32-yeni-isareti", "Yeni işareti", "$SITE/duyurular") {
