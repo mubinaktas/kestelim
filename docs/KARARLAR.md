@@ -2238,3 +2238,12 @@ Kullanıcı isteği (23.12.2026): çok kullanılanlar üstte olsun, Hizmetler'de
 - Ping bir sitenin kullanımını ölçmez; hizmet başına kullanım sayısı yayımlanmıyor. Dayanaklar: belediyenin 2025 Faaliyet Raporu (kütüphaneden ayda ortalama 4.504 kişi yararlanıyor, çevrim içi tahsilat %72,81 artmış, borç ödeme ile şikâyet ve öneri başta sayılıyor) ve diğer belediye uygulamalarında ortak olanlar (nöbetçi eczane, borç, talep). Aralarındaki sıra bizim değerlendirmemizdir.
 - Ana sayfadaki dokuz kutu artık bu sırayı izler. Sitedeki "Hızlı İşlemler" sırasından bilerek ayrılır; E-Belediye ile Borç Ödeme aynı sayfayı açtığı için tek kutudur.
 - Hizmetler ve Belediyemiz: üstte altı kutu, altında konu başlıklarıyla satırlar. Yan menü sitenin menüsünü olduğu gibi korur.
+
+### K-215 — Şehitlerimiz ve Galeri ekranları, gerçek fotoğraflı kutular ✅
+Kullanıcı isteği (23.12.2026).
+- "En Çok Gerekenler" başlığı iki menüden de kalktı; Yaşam ve Etkinlik, Kütüphane İşlemleri'nin üstünde. Nöbetçi eczane simgesi çerçeveli "E".
+- Kütüphane ve Başkan'ın Özgeçmişi kutularında fotoğraf var. Fotoğraflar belediyenin sitelerinden açılışta okunur, uygulamaya gömülmez; okunamazsa simge görünür.
+- Şehitlerimiz: Türk bayrağı ölçüleriyle çizilmiş ay yıldız ve "Vatan size minnettardır". Site yalnız yılı bildiğinde 1 Ocak yazdığı için o kayıtlarda yalnız yıl gösterilir.
+- Galeri: belediyenin Kestel albümü tam boy, altında belediyenin YouTube kanalından elle seçilmiş dokuz video. K-198'deki "video resmi gösterilmez" kararı değişti: resim YouTube'un çerezsiz resim sunucusundan gelir, video YouTube'da oynar.
+- Site, müdürlüklerin kendi telefon ve e-postasını yayımlamıyor. Müdürün altında bu açıkça yazılır ve İletişim Merkezi ile belediyenin e-postası sunulur; site bilgi eklerse adın altında kendiliğinden çıkar.
+- Sitenin küçük kesitleri (370×200) yerine asıl fotoğraflar okunur.

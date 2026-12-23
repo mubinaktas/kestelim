@@ -15,7 +15,10 @@ import kotlinx.serialization.json.Json
 data class Photo(val thumbUrl: String, val fullUrl: String)
 
 @Serializable
-data class VideoItem(val title: String, val videoId: String) {
+data class VideoItem(val title: String, val videoId: String, val length: String? = null) {
+    /** Its still picture, best first. */
+    val pictures: List<String> get() = listOf("maxresdefault", "hqdefault").map { "https://i.ytimg.com/vi/$videoId/$it.jpg" }
+
     val watchUrl: String get() = "https://www.youtube.com/watch?v=$videoId"
 }
 

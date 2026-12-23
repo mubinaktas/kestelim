@@ -910,7 +910,6 @@
     <string name="web_map_history">History</string>
     <string name="web_map_faith">Mosques and tombs</string>
     <string name="web_map_tree">Monument trees</string>
-    <string name="web_group_most">Most Needed</string>
     <string name="web_group_library">Library</string>
     <string name="web_group_life">Life and Events</string>
     <string name="web_group_safety">Important Numbers and Emergencies</string>
@@ -920,4 +919,11 @@
     <string name="web_group_discover">Discover Kestel</string>
     <string name="web_group_documents">Plans, Reports and Rules</string>
     <string name="web_home_map_sub">Explore the villages, waterfalls and historic places.</string>
+    <string name="web_gallery_photos">Photos of Kestel</string>
+    <string name="web_gallery_videos">Videos of Kestel</string>
+    <string name="web_gallery_all_videos">All videos (YouTube)</string>
+    <string name="web_martyrs_motto">The homeland is grateful to you</string>
+    <string name="web_martyrs_line">We remember the martyrs of Kestel with respect.</string>
+    <string name="web_director_contact">Reach the directorate</string>
+    <string name="web_director_none">The municipality publishes no number or e-mail of the directorate’s own. Call the contact centre and name the directorate.</string>
 </resources>

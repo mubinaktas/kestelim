@@ -103,6 +103,10 @@ fun LibraryScreen(search: WebSearchViewModel<BookItem>, copies: suspend (BookIte
     val rules = stringResource(Res.string.web_library_rules)
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item { PageHeader(stringResource(Res.string.web_item_library)) }
+        padded("photo") {
+            var failed by remember { mutableStateOf(false) }
+            if (!failed) RemoteImage(ExternalSites.LIBRARY_PHOTO, null, Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(15.dp)).background(KestelWebColors.Tint), onError = { failed = true })
+        }
         padded("desk") {
             PromoCard(
                 stringResource(Res.string.web_library_desk), stringResource(Res.string.web_library_desk_sub), WebIcons.Calendar,

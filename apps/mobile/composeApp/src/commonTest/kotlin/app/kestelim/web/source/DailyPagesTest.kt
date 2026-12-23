@@ -85,4 +85,24 @@ class DailyPagesTest {
         assertEquals(TourismMap.PLACES.size, TourismMap.PLACES.map { it.name }.toSet().size)
         (TourismMap.PLACES.flatMap { it.links } + TourismMap.ADDED).forEach { assertTrue(Routes.forUrl(it.url)!!.startsWith("w/page?"), it.url) }
     }
+
+    /** The site's cut-outs are too small for a phone's width. */
+    @Test
+    fun aCutOutLeadsToItsWholePicture() {
+        val thumb = "https://kestel.bel.tr/storage/thumbnails/default/dv/mp/x.webp?crop=370x200&p=%2Fupload%2Ffotograflar%2FlkP_a-1.webp&s=p"
+        assertEquals("https://www.kestel.bel.tr/upload/fotograflar/lkP_a-1.webp", SitePageParser.uncropped(thumb))
+        assertEquals("https://www.kestel.bel.tr/upload/a.webp", SitePageParser.uncropped("https://www.kestel.bel.tr/upload/a.webp"))
+    }
+
+    @Test
+    fun aDateOfWhichOnlyTheYearIsKnownShowsOnlyTheYear() {
+        assertEquals("1974", app.kestelim.web.ui.publishedDate("1974-01-01"))
+        assertEquals("02.11.2017", app.kestelim.web.ui.publishedDate("2017-11-02"))
+        assertEquals("Kasım 2017", app.kestelim.web.ui.publishedDate("Kasım 2017"))
+    }
+
+    @Test
+    fun everyVideoOfTheGalleryMayBeOpened() {
+        KestelVideos.ALL.forEach { assertEquals(true, app.kestelim.web.ui.ExternalSites.isAllowed(it.watchUrl), it.title) }
+    }
 }

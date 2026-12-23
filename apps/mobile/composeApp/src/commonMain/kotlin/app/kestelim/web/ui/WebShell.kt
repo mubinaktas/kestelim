@@ -153,6 +153,8 @@ internal object Routes {
     const val BOOKINGS = "w/bookings"
     const val SPORTS = "w/sports"
     const val TOURISM_MAP = "w/map"
+    const val MARTYRS = "w/martyrs"
+    const val GALLERY = "w/gallery"
     const val SAVED = "w/saved"
     const val ABOUT = "w/about"
     const val SEARCH = "w/search"
@@ -185,6 +187,8 @@ internal object Routes {
             path == "/organizasyonsemasi" -> ORG_CHART
             path == "/rezervasyon" -> HALLS
             path == "/videolar/kamu-spotu/1" -> PUBLIC_SPOTS
+            path == "/sehitlerimiz" -> MARTYRS
+            path in listOf("/sayfa/galeri", "/fotograflar", "/fotograflar/kestel/58", "/videolarkategori") -> GALLERY
             path.isEmpty() || SITE_ONLY.any { path.startsWith(it) } || path.startsWith("/upload/") -> null
             path == "/haberler" -> news(NewsTab.NEWS)
             path == "/duyurular" -> news(NewsTab.ANNOUNCEMENTS)
@@ -225,7 +229,7 @@ internal object Routes {
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
         WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS -> WebTab.SERVICES
-        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP -> WebTab.MUNICIPALITY
+        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
     }
@@ -393,11 +397,15 @@ private fun WebNav(
                         val kind = articleTitle(url)
                         SitePageScreen(page, url, kind?.let { stringResource(it) } ?: arg("title").ifBlank { stringResource(Res.string.web_tab_plans) }, article = kind != null, dateText = arg("date")) {
                             if ("/haberler/" in url) otherNews(news, url)
+                            if ("/mudurlukler/" in url) padded("contact") { DirectorateContact(ownPublished = page.state.value.content?.people.orEmpty().any { it.detail != null }) }
                             if (ServicePages.isAnimal(url)) padded("adopt") { AdoptButton() }
                         }
                     }
                     composable(WebTab.SERVICES.route) { MenuPage(Res.string.web_nav_services, SERVICE_GROUPS, open) }
-                    composable(WebTab.MUNICIPALITY.route) { MenuPage(Res.string.web_nav_municipality, MUNICIPALITY_GROUPS, open) }
+                    composable(WebTab.MUNICIPALITY.route) {
+                        val mayor by viewModel(key = "mayor") { WebContentViewModel(clock) { content.mayor() } }.state.collectAsStateWithLifecycle()
+                        MenuPage(Res.string.web_nav_municipality, MUNICIPALITY_GROUPS, open, mayorPhoto = mayor.content?.photoUrl)
+                    }
                     composable(WebTab.CONTACT.route) { ContactContent(open) }
                     composable(Routes.SEARCH) {
                         WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open)) { MenuGroup(SEARCH_MENU, open) }
@@ -444,6 +452,8 @@ private fun WebNav(
                     composable(Routes.BOOKINGS) { BookingsScreen(openHalls = { open(Target.Screen(Routes.HALLS)) }, openSports = { open(Target.Screen(Routes.SPORTS)) }) }
                     composable(Routes.SPORTS) { SportsScreen(viewModel(key = "sports") { WebContentViewModel(clock) { content.sportsCentres() } }) }
                     composable(Routes.TOURISM_MAP) { TourismMapScreen() }
+                    composable(Routes.MARTYRS) { MartyrsScreen(viewModel(key = "martyrs") { WebContentViewModel(clock) { content.page(ExternalSites.MARTYRS) } }) }
+                    composable(Routes.GALLERY) { GalleryScreen(viewModel(key = "album") { WebContentViewModel(clock) { content.page(ExternalSites.ALBUM) } }) }
                     composable(Routes.EVENTS) { EventsScreen(viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }) }
                     composable(Routes.PROJECTS) { ProjectsScreen(viewModel(key = "projects") { WebContentViewModel(clock) { content.projects() } }) }
                     composable(Routes.ANIMALS) {
@@ -551,7 +561,7 @@ internal sealed interface Target {
     data object Payment : Target
 }
 
-private data class MenuItem(val title: StringResource, val icon: ImageVector, val target: Target, val tone: Tone = Tone.NAVY) {
+private data class MenuItem(val title: StringResource, val icon: ImageVector, val target: Target, val tone: Tone = Tone.NAVY, val photoUrl: String? = null) {
     /** The target with the menu's words, which head the page while it loads. */
     @Composable
     fun titled(): Target = if (target is Target.Page) target.copy(title = stringResource(title)) else target
@@ -588,10 +598,10 @@ private val KESTEL_GROUP = listOf(
     MenuItem(Res.string.web_item_about, WebIcons.City, Target.Page(ExternalSites.ABOUT)),
     MenuItem(Res.string.web_item_mps, WebIcons.Building, Target.Page("${ExternalSites.SITE}/milletvekillerimiz")),
     MenuItem(Res.string.web_item_sister_cities, WebIcons.Handshake, Target.Page("${ExternalSites.SITE}/kardes-sehirlerimiz")),
-    MenuItem(Res.string.web_item_martyrs, WebIcons.Flag, Target.Page("${ExternalSites.SITE}/sehitlerimiz")),
+    MenuItem(Res.string.web_item_martyrs, WebIcons.Flag, Target.Screen(Routes.MARTYRS)),
     MenuItem(Res.string.web_item_tourism_map, WebIcons.Map, Target.Screen(Routes.TOURISM_MAP)),
-    MenuItem(Res.string.web_item_kestel_guide, WebIcons.Landscape, Target.Page("${ExternalSites.SITE}/tarihi-merkezler/gezilecek-yerler/2")),
-    MenuItem(Res.string.web_item_gallery, WebIcons.Photos, Target.Page("${ExternalSites.SITE}/sayfa/galeri")),
+    MenuItem(Res.string.web_item_kestel_guide, WebIcons.Landscape, Target.Page(ExternalSites.PLACES)),
+    MenuItem(Res.string.web_item_gallery, WebIcons.Photos, Target.Screen(Routes.GALLERY)),
 )
 
 private val CURRENT = listOf(
@@ -653,7 +663,7 @@ private val ONLINE = listOf(
 private val QUICK = listOf(
     MenuItem(Res.string.web_quick_payment, WebIcons.Payment, Target.Payment, Tone.AMBER),
     MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES), Tone.RED),
-    MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Screen(Routes.LIBRARY), Tone.NAVY),
+    MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Screen(Routes.LIBRARY), Tone.NAVY, ExternalSites.LIBRARY_PHOTO),
     MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST), Tone.BLUE),
     MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS), Tone.GREEN),
     MenuItem(Res.string.web_item_events, WebIcons.Event, Target.Page(ExternalSites.EVENTS), Tone.AMBER),
@@ -689,20 +699,20 @@ private fun item(title: StringResource) = (QUICK + SITE_GROUPS.flatMap { it.seco
 private fun items(vararg titles: StringResource) = titles.map(::item)
 
 /** The Services tab, by what people come for (K-214). News and announcements have a tab of their own. The first group is shown as boxes. */
-private val SERVICE_GROUPS = listOf(
-    Res.string.web_group_most to items(
+private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
+    null to items(
         Res.string.web_quick_payment, Res.string.web_item_pharmacy, Res.string.web_item_library,
         Res.string.web_item_request, Res.string.web_bookings, Res.string.web_quick_zoning,
+    ),
+    Res.string.web_group_life to items(
+        Res.string.web_item_events, Res.string.web_quick_hall, Res.string.web_sports, Res.string.web_item_adopt,
+        Res.string.web_item_jobs, Res.string.web_item_bus_pass, Res.string.web_quick_city_guide,
     ),
     Res.string.web_group_library to listOf(
         MenuItem(Res.string.web_library_desk, WebIcons.Calendar, Target.Page(ExternalSites.LIBRARY_BOOKING)),
         MenuItem(Res.string.web_library_search_title, WebIcons.Search, Target.Screen(Routes.LIBRARY)),
         MenuItem(Res.string.web_library_account, WebIcons.Person, Target.Page(ExternalSites.LIBRARY_ACCOUNT)),
         MenuItem(Res.string.web_library_rules, WebIcons.Checklist, Target.Page(ExternalSites.LIBRARY_RULES)),
-    ),
-    Res.string.web_group_life to items(
-        Res.string.web_item_events, Res.string.web_quick_hall, Res.string.web_sports, Res.string.web_item_adopt,
-        Res.string.web_item_jobs, Res.string.web_item_bus_pass, Res.string.web_quick_city_guide,
     ),
     Res.string.web_group_safety to items(Res.string.web_item_phones, Res.string.web_item_afad, Res.string.web_item_guard),
     Res.string.web_group_zoning to items(
@@ -716,8 +726,8 @@ private val SERVICE_GROUPS = listOf(
 )
 
 /** The Municipality tab, people first, documents last (K-214). */
-private val MUNICIPALITY_GROUPS = listOf(
-    Res.string.web_group_most to items(
+private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
+    null to items(
         Res.string.web_mayor_bio, Res.string.web_item_directorates, Res.string.web_item_mukhtars,
         Res.string.web_item_council_members, Res.string.web_home_projects, Res.string.web_item_tourism_map,
     ),
@@ -813,18 +823,18 @@ private fun DrawerLine(title: String, icon: ImageVector, onClick: () -> Unit) {
 private val GROUP_TONES = listOf(Tone.NAVY, Tone.GREEN, Tone.AMBER, Tone.BLUE)
 
 @Composable
-private fun MenuPage(title: StringResource, groups: List<Pair<StringResource, List<MenuItem>>>, open: (Target) -> Unit, modifier: Modifier = Modifier) {
+private fun MenuPage(title: StringResource, groups: List<Pair<StringResource?, List<MenuItem>>>, open: (Target) -> Unit, modifier: Modifier = Modifier, mayorPhoto: String? = null) {
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         item { PageHeader(stringResource(title), showBack = false) }
         groups.forEachIndexed { g, (name, items) ->
             padded {
-                // Right under the page's title, a group of the same name would say it twice.
-                if (g > 0 || stringResource(name) != stringResource(title)) SectionTitle(stringResource(name), Modifier.padding(bottom = Spacing.s))
+                // The boxes stand right under the page's title and need none of their own (K-215).
+                if (name != null) SectionTitle(stringResource(name), Modifier.padding(bottom = Spacing.s))
                 // What most people come for as boxes; the rest as rows, so the page stays short.
                 if (g > 0) MenuGroup(items, open)
                 else TileGrid(items, inset = 0.dp) { item, m ->
                     val target = item.titled()
-                    QuickTile(stringResource(item.title), item.icon, onClick = { open(target) }, modifier = m, tone = item.tone.takeIf { it != Tone.NAVY } ?: GROUP_TONES[items.indexOf(item) % GROUP_TONES.size])
+                    QuickTile(stringResource(item.title), item.icon, onClick = { open(target) }, modifier = m, photoUrl = if (item.target == Target.Screen(Routes.MAYOR)) mayorPhoto else item.photoUrl, tone = item.tone.takeIf { it != Tone.NAVY } ?: GROUP_TONES[items.indexOf(item) % GROUP_TONES.size])
                 }
             }
         }
@@ -902,7 +912,7 @@ private fun HomeContent(
             item {
                 TileGrid(QUICK) { q, m ->
                     val target = q.titled()
-                    QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
+                    QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone, photoUrl = q.photoUrl)
                 }
             }
             item {

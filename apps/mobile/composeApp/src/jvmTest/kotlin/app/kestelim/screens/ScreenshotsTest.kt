@@ -169,6 +169,8 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("41-randevu", "Randevu ve Rezervasyon", "$SITE/ (E-Portal)", WebTab.SERVICES) { app.kestelim.web.ui.BookingsScreen({}, {}, it) },
         shot("42-spor-tesisleri", "Spor Tesisleri", "www.kestelbelediyespor.com", WebTab.SERVICES) { app.kestelim.web.ui.SportsScreen(vm(app.kestelim.web.source.SportsPages.centres(WebFixtures.SPORTS)), it) },
         shot("43-turizm-haritasi", "Tarih ve Turizm Haritası", "$SITE/sayfa/kestel-tarih-ve-turizm-haritasi", WebTab.MUNICIPALITY) { app.kestelim.web.ui.TourismMapScreen(it) },
+        shot("44-sehitlerimiz", "Şehitlerimiz", "$SITE/sehitlerimiz", WebTab.MUNICIPALITY) { app.kestelim.web.ui.MartyrsScreen(vm(WebFixtures.MARTYRS), it) },
+        shot("45-galeri", "Galeri", "$SITE/fotograflar/kestel/58", WebTab.MUNICIPALITY) { app.kestelim.web.ui.GalleryScreen(vm(WebFixtures.ALBUM), it) },
         shot("33-hakkinda", "Uygulama Hakkında", "(uygulama)", null) { AboutScreen("0.1.0", onForget = {}, modifier = it) },
         // The first two entries of the list as if published since the last visit.
         Shot("32-yeni-isareti", "Yeni işareti", "$SITE/duyurular") {

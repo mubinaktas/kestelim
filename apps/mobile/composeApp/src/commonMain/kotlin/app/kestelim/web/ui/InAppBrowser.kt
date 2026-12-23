@@ -64,6 +64,11 @@ object ExternalSites {
     const val HALL_BOOKING = "$SITE/rezervasyon"
     const val ORG_CHART = "$SITE/organizasyonsemasi"
     const val PUBLIC_SPOTS = "$SITE/videolar/kamu-spotu/1"
+    const val MARTYRS = "$SITE/sehitlerimiz"
+    const val ALBUM = "$SITE/fotograflar/kestel/58"
+    const val PLACES = "$SITE/tarihi-merkezler/gezilecek-yerler/2"
+    /** The entrance of Kestel's library, from the municipality's own project page. */
+    const val LIBRARY_PHOTO = "https://kesteledeger.com/storage//images/projects/kestel-kitap-kafe-6ac79204a6dd8.jpg"
     const val MAYOR_MESSAGE = "https://ulakbel.kestel.bel.tr/WebBasvuru/baskana-mesaj"
     const val REPORTS = "$SITE/faaliyet-raporlari"
     const val HALL = "https://ulakbel.kestel.bel.tr/WebBasvuru/salontahsis#/"

@@ -64,6 +64,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -487,7 +488,7 @@ fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 /** Quick service tile as on the site: navy icon over a short label on a thin-bordered white square. */
 @Composable
-fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, tone: Tone = Tone.NAVY) {
+fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, tone: Tone = Tone.NAVY, photoUrl: String? = null) {
     Card(
         onClick = onClick,
         modifier = modifier.heightIn(min = 116.dp).softShadow(7.dp, CardShape),
@@ -495,7 +496,16 @@ fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: M
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, Color(0xFFE9EEF3)),
     ) {
-        Column(
+        // A real picture, over the box's whole width; the icon takes its place when it cannot be read.
+        var failed by remember(photoUrl) { mutableStateOf(false) }
+        if (photoUrl != null && !failed) {
+            Box(Modifier.fillMaxWidth().height(76.dp).background(tone.container)) {
+                RemoteImage(photoUrl, null, Modifier.fillMaxSize(), alignment = BiasAlignment(0f, -0.55f), onError = { failed = true })
+            }
+            Box(Modifier.fillMaxWidth().weight(1f).padding(6.dp), contentAlignment = Alignment.Center) {
+                Text(label, style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Text, textAlign = TextAlign.Center)
+            }
+        } else Column(
             Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,

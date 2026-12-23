@@ -93,7 +93,7 @@ internal object SitePageParser {
         val url = HtmlScan.first(card.inner, "a")?.attr("href")?.let(WebParsers::absolute)?.takeIf(::official) ?: return null
         val image = HtmlScan.first(card.inner, "img")
         val title = HtmlScan.line(card.inner).ifBlank { image?.attr("alt").orEmpty() }.ifBlank { return null }
-        return PagePlace(title, image?.let(::source), url)
+        return PagePlace(title, image?.let(::source)?.let(::uncropped), url)
     }
 
     /** Tender, announcement or plan card. */
@@ -134,7 +134,11 @@ internal object SitePageParser {
         listOf("data-src", "src").firstNotNullOfOrNull { a -> img.attr(a)?.takeIf { it.isNotBlank() && "yukleniyor" !in it } }
             ?.let(WebParsers::absolute)?.takeIf(::official)
 
-    private fun picture(img: HtmlElement): String? = source(img)?.takeIf { "/upload/" in it || "/storage/" in it }
+    private fun picture(img: HtmlElement): String? = source(img)?.takeIf { "/upload/" in it || "/storage/" in it }?.let(::uncropped)
+
+    /** The site shows small cut-outs that name their picture ("…?crop=370x200&p=%2Fupload%2F…"): the picture itself is sharp (K-215). */
+    internal fun uncropped(url: String): String =
+        THUMB.find(url)?.let { WebParsers.absolute(it.groupValues[1].replace("%2F", "/")) } ?: url
 
     /** Only the municipality's own addresses are offered as links (K-186). */
     private fun official(url: String): Boolean =
@@ -148,6 +152,7 @@ internal object SitePageParser {
     /** Council meetings are published with an empty decision number; their date is already in the title. */
     private val EMPTY_NUMBER = Regex("\\s*-\\s*KARAR NO:\\s*-\\s*-\\s*TARİH:\\S+$")
     private val PAGE = Regex("[?&]page=(\\d+)")
+    private val THUMB = Regex("/thumbnails/[^?]*\\?(?:.*&)?p=(%2Fupload%2F[A-Za-z0-9_.%-]+)")
     private val COMMENT = Regex("<!--[\\s\\S]*?-->")
     // Case matters: "DİĞER İHALELER" is the site's heading, "diğer ihaleler" may be part of a sentence.
     private val RELATED = Regex("<div[^>]*class=\"[^\"]*share|>\\s*DİĞER [A-ZÇĞİÖŞÜ]+")

@@ -62,7 +62,6 @@ import app.kestelim.resources.web_mayor_message
 import app.kestelim.resources.web_mayor_photos
 import app.kestelim.resources.web_mayor_videos
 import app.kestelim.resources.web_months
-import app.kestelim.resources.web_video_opens
 import app.kestelim.resources.web_weekdays_short
 import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.theme.Spacing
@@ -161,23 +160,6 @@ private fun LazyListScope.photoGrid(photos: List<Photo>) {
 @Composable
 fun VideosScreen(viewModel: WebContentViewModel<List<VideoItem>>, sourceUrl: String, title: String, modifier: Modifier = Modifier) =
     WebContent(viewModel, sourceUrl, modifier, title = title) { videoCards(it) }
-
-/** No preview picture: it would have to come from YouTube before the user chose to go there. */
-private fun LazyListScope.videoCards(videos: List<VideoItem>) = videos.forEachIndexed { i, video ->
-    padded("video$i") {
-        val browser = LocalInAppBrowser.current
-        WebCard(onClick = { browser.open(video.watchUrl) }) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.l)) {
-                IconBadge(WebIcons.Video, size = 56.dp, container = KestelWebColors.Main, tint = Color.White)
-                Column(Modifier.weight(1f)) {
-                    Text(video.title, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
-                    Text(stringResource(Res.string.web_video_opens), style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560))
-                }
-                Icon(WebIcons.OpenInNew, null, tint = Color(0xFF56616C), modifier = Modifier.size(20.dp))
-            }
-        }
-    }
-}
 
 // ---------- Organizasyon şeması ----------
 

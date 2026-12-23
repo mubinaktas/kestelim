@@ -65,6 +65,7 @@ class WebNavigationTest {
                 url.endsWith("/duyurular") -> WebFixtures.ANN
                 "/duyurular/" in url -> WebFixtures.ANN_DETAIL
                 "/arama?" in url -> WebFixtures.SEARCH
+                "/fotograflar/" in url -> """<div class="icerik-sayfa-content"><div class="icsayfa-ic-baslik">Kestel</div><div class="sayfaicerigi"><a href="https://www.kestel.bel.tr/upload/fotograflar/a.webp"><img data-src="https://www.kestel.bel.tr/upload/fotograflar/a.webp"></a></div></div>"""
                 url.endsWith("/meclisuyeleri") -> WebFixtures.PEOPLE
                 url.endsWith("/rezervasyon") -> WebFixtures.HALLS
                 url.endsWith("/organizasyonsemasi") -> WebFixtures.ORG_CHART
@@ -176,6 +177,19 @@ class WebNavigationTest {
         onNodeWithText("Müdürlükler").tap()
         waitForIdle()
         onNodeWithText("Bilgi İşlem Müdürlüğü").assertExists()
+    }
+
+    @Test
+    fun theGalleryOfTheMenuShowsKestelsVideos() = app {
+        onNodeWithContentDescription("Menüyü aç").tap()
+        waitForIdle()
+        onNodeWithText("Kestel").tap()
+        waitForIdle()
+        onNodeWithText("Galeri").tap()
+        waitForIdle()
+        onNodeWithText("Kestel’den Fotoğraflar").assertExists()
+        // The videos stand below the photos, outside the test's small window.
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Kestel Turizm Tanıtım Filmi"))
     }
 
     @Test

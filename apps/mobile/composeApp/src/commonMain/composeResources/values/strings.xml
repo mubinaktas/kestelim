@@ -967,7 +967,6 @@
     <string name="web_map_history">Tarih</string>
     <string name="web_map_faith">Cami ve türbe</string>
     <string name="web_map_tree">Anıt ağaç</string>
-    <string name="web_group_most">En Çok Gerekenler</string>
     <string name="web_group_library">Kütüphane İşlemleri</string>
     <string name="web_group_life">Yaşam ve Etkinlik</string>
     <string name="web_group_safety">Önemli Numaralar ve Acil Durum</string>
@@ -977,4 +976,11 @@
     <string name="web_group_discover">Kestel’i Tanıyın</string>
     <string name="web_group_documents">Planlar, Raporlar ve Mevzuat</string>
     <string name="web_home_map_sub">Köyleri, şelaleleri ve tarihî yerleri keşfedin.</string>
+    <string name="web_gallery_photos">Kestel’den Fotoğraflar</string>
+    <string name="web_gallery_videos">Kestel’den Videolar</string>
+    <string name="web_gallery_all_videos">Bütün videolar (YouTube)</string>
+    <string name="web_martyrs_motto">Vatan size minnettardır</string>
+    <string name="web_martyrs_line">Kestel’in aziz şehitlerini rahmet ve saygıyla anıyoruz.</string>
+    <string name="web_director_contact">Müdürlüğe ulaşın</string>
+    <string name="web_director_none">Belediye, müdürlüğün kendi numarasını ve e-postasını yayımlamıyor. İletişim Merkezi’ni arayıp müdürlüğün adını söyleyin.</string>
 </resources>
