@@ -150,7 +150,7 @@ private fun DutyCard(p: DutyPharmacy, others: Int, now: Long, onClick: () -> Uni
     fun hour(ms: Long) = KestelTime.hhmm(Instant.fromEpochMilliseconds(ms))
     WebCard(onClick = onClick, modifier = modifier, padding = PaddingValues(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            Icon(WebIcons.Pharmacy, null, tint = Color(0xFFB3261E), modifier = Modifier.size(26.dp))
+            ArtIcon(WebIcons.Pharmacy, 30.dp, Color(0xFFB3261E))
             Text(stringResource(Res.string.web_today_duty), style = MaterialTheme.typography.labelMedium, color = Grey)
         }
         Text(p.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))

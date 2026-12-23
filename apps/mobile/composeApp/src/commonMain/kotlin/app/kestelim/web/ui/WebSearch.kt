@@ -107,8 +107,8 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item {
             Row(Modifier.pageSide().padding(top = Spacing.l), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                Text(stringResource(Res.string.web_search), style = MaterialTheme.typography.headlineSmall, color = KestelWebColors.Main, modifier = Modifier.weight(1f).semantics { heading() })
                 BackSquare(actions.back)
+                Text(stringResource(Res.string.web_search), style = MaterialTheme.typography.headlineSmall, color = KestelWebColors.Main, modifier = Modifier.weight(1f).semantics { heading() })
             }
         }
         padded("field") { SearchField(state.query, viewModel::type, stringResource(Res.string.web_search_hint)) }

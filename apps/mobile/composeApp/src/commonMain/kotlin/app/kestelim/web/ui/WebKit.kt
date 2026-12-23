@@ -330,14 +330,15 @@ fun WebCard(onClick: (() -> Unit)?, modifier: Modifier = Modifier, padding: Padd
 }
 
 /** A wide, pale shadow like the site's `shadow-sm`; Material's own elevation is darker and tighter. */
-private fun Modifier.softShadow(radius: Dp = 10.dp, shape: RoundedCornerShape = CardShape): Modifier =
+internal fun Modifier.softShadow(radius: Dp = 10.dp, shape: RoundedCornerShape = CardShape): Modifier =
     dropShadow(shape, Shadow(radius = radius, color = Navy.copy(alpha = 0.11f), offset = DpOffset(0.dp, 3.dp)))
 
 /** Icon in a pale navy rounded square, at the start of menu rows and cards. */
 @Composable
 fun IconBadge(icon: ImageVector, modifier: Modifier = Modifier, size: Dp = 42.dp, container: Color = KestelWebColors.Tint, tint: Color = Main) {
     Box(modifier.size(size).background(container, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.55f))
+        // White on a dark surface stays a plain glyph; elsewhere the app's own picture (K-218).
+        if (tint == Color.White) Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.55f)) else ArtIcon(icon, size * 0.7f, tint)
     }
 }
 
@@ -499,7 +500,7 @@ fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** Quick service tile as on the site: navy icon over a short label on a thin-bordered white square. */
+/** Quick service box: the app's own picture, or a photo, over a short label. */
 @Composable
 fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, tone: Tone = Tone.NAVY, photoUrl: String? = null) {
     Card(
@@ -519,15 +520,15 @@ fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: M
                 Text(label, style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Text, textAlign = TextAlign.Center)
             }
         } else Column(
-            Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 14.dp),
+            Modifier.fillMaxSize().background(Brush.verticalGradient(0f to tone.container, 0.62f to Color.White)).padding(horizontal = 6.dp).padding(top = 12.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
         ) {
-            Box(Modifier.size(54.dp).background(tone.container, CircleShape), contentAlignment = Alignment.Center) {
-                if (busy) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp) else Icon(icon, null, tint = tone.tint, modifier = Modifier.size(29.dp))
+            Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+                if (busy) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp) else ArtIcon(icon, 54.dp, tone.tint)
             }
-            Spacer(Modifier.height(10.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Box(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp), contentAlignment = Alignment.Center) {
+                Text(label, style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Text, textAlign = TextAlign.Center)
+            }
         }
     }
 }
@@ -714,7 +715,7 @@ fun PromoCard(title: String, subtitle: String, icon: ImageVector, onClick: () ->
     ) {
         Icon(icon, null, tint = Color.White.copy(alpha = 0.13f), modifier = Modifier.align(Alignment.CenterEnd).padding(end = Spacing.s).size(96.dp))
         Row(Modifier.padding(Spacing.l).heightIn(min = 72.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            IconBadge(icon, size = 50.dp, container = Color.White.copy(alpha = 0.16f), tint = Color.White)
+            IconBadge(icon, size = 54.dp, container = Color.White)
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color.White)

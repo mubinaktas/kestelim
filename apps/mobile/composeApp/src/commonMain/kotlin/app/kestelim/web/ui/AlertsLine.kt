@@ -70,7 +70,7 @@ internal fun AlertsLine(alerts: NewsAlerts, permission: NotificationPermission =
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Icon(WebIcons.Bell, null, tint = KestelWebColors.Main, modifier = Modifier.size(22.dp))
+        ArtIcon(WebIcons.Bell, 28.dp, KestelWebColors.Main)
         Column(Modifier.weight(1f)) {
             Text(stringResource(Res.string.web_alerts), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(Res.string.web_alerts_body), style = MaterialTheme.typography.bodySmall, color = Color(0xFF56616C))

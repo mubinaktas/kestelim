@@ -136,7 +136,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
         Shot("00-acilis", "Açılış (splash)", "$SITE/ (renk ve marka alanı)") { WebSplash() },
         shot("01-ana-sayfa", "Ana Sayfa", "$SITE/", WebTab.HOME) { WebHomeScreen(news, ann, onOpen = {}, modifier = it) { app.kestelim.web.ui.TodayStrip(vm(weather), vm(app.kestelim.web.source.DutyPharmacies.parse(WebFixtures.DUTY)!!), events, vm(app.kestelim.web.source.PrayerPage.parse(WebFixtures.PRAYERS, kotlinx.datetime.LocalDate(2026, 12, 21))!!), vm(app.kestelim.web.source.QuakeSource.parse(WebFixtures.QUAKES)!!), evening, {}) } },
         shot("02-hizmetler-menu", "Hizmetler (menü)", "$SITE/ (alt menü)", WebTab.SERVICES) { WebServicesScreen({}, it) },
-        shot("03-belediyemiz-menu", "Belediyemiz (menü)", "$SITE/sayfa/kurumsal-yapi", WebTab.MUNICIPALITY) { WebMunicipalityScreen({}, it) },
+        shot("03-belediyemiz-menu", "Belediyemiz (menü)", "$SITE/sayfa/kurumsal-yapi", WebTab.MUNICIPALITY) { WebMunicipalityScreen({}, it, app.kestelim.web.source.MayorProfile("Örnek Başkan", "Kestel Belediye Başkanı", null, emptyList(), emptyList(), emptyList())) },
         shot("04-haberler", "Haberler listesi", "$SITE/haberler", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it) },
         shot("05-duyurular", "Duyurular listesi", "$SITE/duyurular", WebTab.NEWS) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, initial = NewsTab.ANNOUNCEMENTS) },
         shot("06-mudurlukler", "Müdürlükler", "$SITE/mudurlukler", WebTab.MUNICIPALITY) { LinkList(dirs, "$SITE/mudurlukler", it, title = "Müdürlükler") },

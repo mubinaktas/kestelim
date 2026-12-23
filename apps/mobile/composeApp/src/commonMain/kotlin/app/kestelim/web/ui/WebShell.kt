@@ -114,6 +114,7 @@ import app.kestelim.web.request.InAppBrowserSubmitter
 import app.kestelim.web.request.RequestField
 import app.kestelim.web.request.RequestSubmitter
 import app.kestelim.web.source.KestelWebContent
+import app.kestelim.web.source.MayorProfile
 import app.kestelim.web.source.QuickChoice
 import app.kestelim.web.source.KestelWebFetcher
 import app.kestelim.web.source.LinkItem
@@ -427,7 +428,7 @@ private fun WebNav(
                     composable(WebTab.SERVICES.route) { MenuPage(Res.string.web_nav_services, SERVICE_GROUPS, open) }
                     composable(WebTab.MUNICIPALITY.route) {
                         val mayor by viewModel(key = "mayor") { WebContentViewModel(clock) { content.mayor() } }.state.collectAsStateWithLifecycle()
-                        MenuPage(Res.string.web_nav_municipality, MUNICIPALITY_GROUPS, open, mayorPhoto = mayor.content?.photoUrl)
+                        MenuPage(Res.string.web_nav_municipality, MUNICIPALITY_GROUPS, open, mayor = mayor.content)
                     }
                     composable(WebTab.CONTACT.route) { ContactContent(open) }
                     composable(Routes.SEARCH) {
@@ -604,14 +605,14 @@ private val MAYOR = listOf(
 
 private val MUNICIPALITY = listOf(
     MenuItem(Res.string.web_item_corporate, WebIcons.Building, Target.Page("${ExternalSites.SITE}/sayfa/kurumsal-yapi")),
-    MenuItem(Res.string.web_item_vice_mayors, WebIcons.Groups, Target.Page("${ExternalSites.SITE}/baskanyardimcilari")),
+    MenuItem(Res.string.web_item_vice_mayors, Art.Deputies, Target.Page("${ExternalSites.SITE}/baskanyardimcilari")),
     MenuItem(Res.string.web_item_council_members, WebIcons.Groups, Target.Page("${ExternalSites.SITE}/meclisuyeleri")),
     MenuItem(Res.string.web_item_council_decisions, WebIcons.Gavel, Target.Page("${ExternalSites.SITE}/mecliskararlari")),
     MenuItem(Res.string.web_item_encumen, WebIcons.Handshake, Target.Page("${ExternalSites.SITE}/encumenler")),
     MenuItem(Res.string.web_item_directorates, WebIcons.Badge, Target.Screen(Routes.DIRECTORATES)),
     MenuItem(Res.string.web_item_former_mayors, WebIcons.History, Target.Page("${ExternalSites.SITE}/eskibaskanlar")),
     MenuItem(Res.string.web_item_org_chart, WebIcons.Tree, Target.Page(ExternalSites.ORG_CHART)),
-    MenuItem(Res.string.web_item_mukhtars, WebIcons.Person, Target.Screen(Routes.MUKHTARS)),
+    MenuItem(Res.string.web_item_mukhtars, Art.Mukhtar, Target.Screen(Routes.MUKHTARS)),
     MenuItem(Res.string.web_item_regulations, WebIcons.Policy, Target.Page("${ExternalSites.SITE}/yonetmelikler")),
     MenuItem(Res.string.web_item_kvkk, WebIcons.Shield, Target.Page(ExternalSites.KVKK)),
     MenuItem(Res.string.web_item_public_spot, WebIcons.Video, Target.Page(ExternalSites.PUBLIC_SPOTS)),
@@ -648,8 +649,8 @@ private val GUIDE = listOf(
     MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS)),
     MenuItem(Res.string.web_home_projects, WebIcons.Construction, Target.Page(ExternalSites.PROJECTS)),
     MenuItem(Res.string.web_item_application_guides, WebIcons.Guide, Target.Page("${ExternalSites.SITE}/sayfa/basvuru-klavuzlari")),
-    MenuItem(Res.string.web_item_hall, WebIcons.Ticket, Target.Page(ExternalSites.HALL)),
-    MenuItem(Res.string.web_quick_hall, WebIcons.Calendar, Target.Page(ExternalSites.HALL_BOOKING)),
+    MenuItem(Res.string.web_item_hall, Art.Hall, Target.Page(ExternalSites.HALL)),
+    MenuItem(Res.string.web_quick_hall, Art.Hall, Target.Page(ExternalSites.HALL_BOOKING)),
     MenuItem(Res.string.web_sports, WebIcons.Ticket, Target.Screen(Routes.SPORTS)),
     MenuItem(Res.string.web_item_bus_pass, WebIcons.Bus, Target.Page(ExternalSites.BUS_PASS)),
 )
@@ -808,11 +809,11 @@ private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
 /** The Municipality tab, people first, documents last (K-214). */
 private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
     null to items(
-        Res.string.web_mayor_bio, Res.string.web_item_directorates, Res.string.web_item_mukhtars,
-        Res.string.web_item_council_members, Res.string.web_home_projects, Res.string.web_item_tourism_map,
+        Res.string.web_item_directorates, Res.string.web_item_mukhtars, Res.string.web_item_council_members,
+        Res.string.web_item_vice_mayors, Res.string.web_home_projects, Res.string.web_item_tourism_map,
     ),
     Res.string.web_group_management to items(
-        Res.string.web_mayor_message, Res.string.web_mayor_photos, Res.string.web_item_vice_mayors, Res.string.web_item_council_decisions,
+        Res.string.web_mayor_photos, Res.string.web_item_council_decisions,
         Res.string.web_item_encumen, Res.string.web_item_corporate, Res.string.web_item_org_chart, Res.string.web_item_former_mayors,
     ),
     Res.string.web_group_discover to items(
@@ -894,7 +895,7 @@ private fun DrawerLine(title: String, icon: ImageVector, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Icon(icon, null, tint = KestelWebColors.Main, modifier = Modifier.size(22.dp))
+        ArtIcon(icon, 28.dp, KestelWebColors.Main)
         Text(title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }
@@ -903,12 +904,14 @@ private fun DrawerLine(title: String, icon: ImageVector, onClick: () -> Unit) {
 private val GROUP_TONES = listOf(Tone.NAVY, Tone.GREEN, Tone.AMBER, Tone.BLUE)
 
 @Composable
-private fun MenuPage(title: StringResource, groups: List<Pair<StringResource?, List<MenuItem>>>, open: (Target) -> Unit, modifier: Modifier = Modifier, mayorPhoto: String? = null) {
+private fun MenuPage(title: StringResource, groups: List<Pair<StringResource?, List<MenuItem>>>, open: (Target) -> Unit, modifier: Modifier = Modifier, mayor: MayorProfile? = null) {
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         item {
             val banner = if (groups === SERVICE_GROUPS) Banner(ExternalSites.FLEET_PHOTO) else Banner(ExternalSites.SQUARE_PHOTO, BiasAlignment(0f, 0.7f))
             CompositionLocalProvider(LocalSiteBanner provides banner) { PageHeader(stringResource(title), showBack = false) }
         }
+        // The mayor first, with the photo (K-218).
+        if (groups === MUNICIPALITY_GROUPS) padded("mayor") { MayorBanner(mayor, modifier = Modifier.padding(top = Spacing.xs, bottom = Spacing.xs), onOpen = { open(Target.Screen(Routes.MAYOR)) }, onMessage = { open(Target.Page(ExternalSites.MAYOR_MESSAGE)) }) }
         groups.forEachIndexed { g, (name, items) ->
             padded {
                 // The boxes stand right under the page's title and need none of their own (K-215).
@@ -917,7 +920,7 @@ private fun MenuPage(title: StringResource, groups: List<Pair<StringResource?, L
                 if (g > 0) MenuGroup(items, open)
                 else TileGrid(items, inset = 0.dp) { item, m ->
                     val target = item.titled()
-                    QuickTile(stringResource(item.title), item.icon, onClick = { open(target) }, modifier = m, photoUrl = if (item.target == Target.Screen(Routes.MAYOR)) mayorPhoto else item.photoUrl, tone = item.tone.takeIf { it != Tone.NAVY } ?: GROUP_TONES[items.indexOf(item) % GROUP_TONES.size])
+                    QuickTile(stringResource(item.title), item.icon, onClick = { open(target) }, modifier = m, photoUrl = item.photoUrl, tone = item.tone.takeIf { it != Tone.NAVY } ?: GROUP_TONES[items.indexOf(item) % GROUP_TONES.size])
                 }
             }
         }
@@ -946,8 +949,8 @@ fun WebServicesScreen(go: (String) -> Unit, modifier: Modifier = Modifier) =
     MenuPage(Res.string.web_nav_services, SERVICE_GROUPS, opener(go, LocalInAppBrowser.current), modifier)
 
 @Composable
-fun WebMunicipalityScreen(go: (String) -> Unit, modifier: Modifier = Modifier) =
-    MenuPage(Res.string.web_nav_municipality, MUNICIPALITY_GROUPS, opener(go, LocalInAppBrowser.current), modifier)
+fun WebMunicipalityScreen(go: (String) -> Unit, modifier: Modifier = Modifier, mayor: MayorProfile? = null) =
+    MenuPage(Res.string.web_nav_municipality, MUNICIPALITY_GROUPS, opener(go, LocalInAppBrowser.current), modifier, mayor)
 
 @Composable
 fun WebHomeScreen(
@@ -1178,7 +1181,7 @@ private fun ContactRow(icon: ImageVector, label: String, value: String, wrap: Bo
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        IconBadge(icon, size = 50.dp, container = KestelWebColors.Main, tint = Color.White)
+        IconBadge(icon, size = 50.dp)
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodySmall, color = Color(0xFF56616C))
             val style = MaterialTheme.typography.titleMedium

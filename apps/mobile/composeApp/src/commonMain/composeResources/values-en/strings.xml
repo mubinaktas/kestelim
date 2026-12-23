@@ -1010,4 +1010,6 @@
         <item>Maghrib</item>
         <item>Isha</item>
     </string-array>
+    <string name="web_mayor_role">Mayor of Kestel</string>
+    <string name="web_mayor_open">Biography and photos</string>
 </resources>

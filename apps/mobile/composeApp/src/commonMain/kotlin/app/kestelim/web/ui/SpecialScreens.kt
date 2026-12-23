@@ -25,6 +25,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import app.kestelim.resources.web_mayor_open
+import app.kestelim.resources.web_mayor_role
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -107,6 +114,37 @@ fun MayorScreen(viewModel: WebContentViewModel<MayorProfile>, modifier: Modifier
         if (!photosOnly && mayor.videos.isNotEmpty()) {
             padded("videosTitle") { SectionTitle(stringResource(Res.string.web_mayor_videos)) }
             videoCards(mayor.videos)
+        }
+    }
+}
+
+/** Top of the Municipality tab: the mayor's photo, name and the two things people come for (K-218). */
+@Composable
+internal fun MayorBanner(mayor: MayorProfile?, onOpen: () -> Unit, onMessage: () -> Unit, modifier: Modifier = Modifier) {
+    var failed by remember(mayor?.photoUrl) { mutableStateOf(false) }
+    val shape = RoundedCornerShape(18.dp)
+    Box(modifier.fillMaxWidth().softShadow(10.dp, shape).clip(shape).background(Brush.horizontalGradient(listOf(Color(0xFF14325A), Color(0xFF1B5E8C)))).clickable(role = Role.Button, onClick = onOpen)) {
+        Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).heightIn(min = 168.dp).padding(start = Spacing.l, top = Spacing.l, bottom = Spacing.l), verticalArrangement = Arrangement.Center) {
+                Text(mayor?.role ?: stringResource(Res.string.web_mayor_role), style = MaterialTheme.typography.labelMedium, color = Color(0xFFFFDDA6))
+                if (mayor != null) Text(mayor.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(stringResource(Res.string.web_mayor_open), style = MaterialTheme.typography.bodyMedium, color = Color.White, modifier = Modifier.padding(top = 2.dp, bottom = Spacing.m))
+                Surface(onClick = onMessage, shape = RoundedCornerShape(12.dp), color = Color.White, contentColor = KestelWebColors.Main) {
+                    Row(Modifier.heightIn(min = 48.dp).padding(horizontal = Spacing.m), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        ArtIcon(WebIcons.Mail, 24.dp, KestelWebColors.Main)
+                        Text(stringResource(Res.string.web_mayor_message), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+            Box(Modifier.width(142.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                val photo = mayor?.photoUrl
+                if (photo == null || failed) Image(Art.Person, null, Modifier.size(108.dp))
+                else {
+                    RemoteImage(photo, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, onError = { failed = true })
+                    // The photo melts into the card.
+                    Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to Color(0xFF194F7A), 0.32f to Color(0x00194F7A))))
+                }
+            }
         }
     }
 }

@@ -1067,4 +1067,6 @@
         <item>Akşam</item>
         <item>Yatsı</item>
     </string-array>
+    <string name="web_mayor_role">Kestel Belediye Başkanı</string>
+    <string name="web_mayor_open">Özgeçmişi ve fotoğrafları</string>
 </resources>

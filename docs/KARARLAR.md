@@ -2263,3 +2263,8 @@ Kullanıcı isteği (23.12.2026): diğer belediye uygulamalarını inceleyip ara
 - Depremler AFAD'ın listesinden: Kestel'in 200 km çevresi, son 7 gün. Ana sayfada yalnız son 24 saatte 4 ve üzeri olan görünür. Ekranda "erken uyarı değildir" yazar.
 - İki servise de yalnız Kestel'in sabit yeri sorulur. AFAD ve Diyanet'in uygulamalar için yazılı bir kullanım koşulu bulunamadı; mağaza yayınından önce sorulmalı (`TODO(İZİN)`).
 - Ana sayfadaki kutular kullanıcının seçimidir (3–9 kutu, yalnız telefonda durur, "Uygulama verilerini sil" ile gider).
+
+### K-218 — Uygulamanın kendi renkli simgeleri ve başkan kartı ✅
+Kullanıcı isteği (23.12.2026): simgeler özgün olsun, başkanın düğmesinde fotoğrafı bulunsun.
+- Menü, kutu ve satırlardaki hazır tek renk simgelerin yerini `Art.kt` içindeki renkli çizimler aldı: tek palet, 48x48, tamamı bu uygulama için çizildi. Geri, arama ve sekme gibi küçük denetimlerde sade simge kalır.
+- Belediyemiz'in başında başkanın fotoğrafı, adı, özgeçmişi ve mesaj düğmesi olan kart durur. Fotoğraf sitelerinden açılışta okunur; okunamazsa çizim görünür.
