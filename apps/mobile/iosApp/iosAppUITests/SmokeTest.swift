@@ -102,7 +102,8 @@ final class SmokeTest: XCTestCase {
 
         // Keep the news item, then find it under "Kaydettiklerim".
         let keep = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Kaydet")).firstMatch
-        for _ in 0..<25 where !keep.exists { app.swipeUp() }
+        // Slowly: a quick swipe can carry the button past the screen between two looks.
+        for _ in 0..<40 where !keep.exists { drag(from: 0.8, to: 0.35) }
         // The swipe may have carried it under the header, where a tap would hit the header.
         sleep(1)
         for _ in 0..<5 where keep.exists && keep.frame.minY < 100 { drag(from: 0.4, to: 0.6) }
@@ -123,8 +124,13 @@ final class SmokeTest: XCTestCase {
             .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
         _ = element("Kaydedildi")
         shot("17-geri-kaydirma")
+    }
 
-        // The address a long press on the app's icon opens.
+    /// The addresses a long press on the app's icon opens. Runs after testWalkThrough (XCTest goes by name), which needs a fresh app.
+    func testZAddresses() {
+        let skip = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Atla")).firstMatch
+        if skip.waitForExistence(timeout: 5) { tap("Atla") }
+        _ = element("Hızlı İşlemler")
         if #available(iOS 16.4, *) {
             app.open(URL(string: "kestelim://emergency")!)
             _ = element("Telefon Rehberi")
