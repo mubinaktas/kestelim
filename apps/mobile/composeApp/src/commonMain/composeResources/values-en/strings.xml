@@ -811,7 +811,7 @@
     <string name="web_about_title">About the App</string>
     <string name="web_about_version">Version %1$s</string>
     <string name="web_about_source">Where does the information come from?</string>
-    <string name="web_about_source_body">News, announcements, tenders, calendars and everything else are read directly from www.kestel.bel.tr and the municipality’s other sites as you open them. Pharmacies on duty come from Eczane Adresi the weather from MET Norway, prayer times from Diyanet and earthquakes from AFAD. When the site changes, the app shows the change.</string>
+    <string name="web_about_source_body">News, announcements, tenders, calendars and everything else are read directly from www.kestel.bel.tr and the municipality’s other sites as you open them. Pharmacies on duty come from Eczane Adresi, the weather from MET Norway, prayer times from Diyanet earthquakes from AFAD and street markets from the open data of the Bursa Metropolitan Municipality. When the site changes, the app shows the change.</string>
     <string name="web_about_open_site">Open the municipality’s website</string>
     <string name="web_about_privacy">Privacy</string>
     <string name="web_about_privacy_body">The app needs no account and does not collect your name, number or location. Saved items, recently read pages and “New” marks stay on this phone only. If you turn on notifications, your phone looks at the municipality’s news and announcements pages a few times a day. As with any page you open, the municipality’s website and the site hosting a picture or video can see your connection. The weather, pharmacy, prayer time and earthquake services are asked for “Kestel” only. Words you search for are sent to the municipality’s website.</string>
@@ -1042,4 +1042,25 @@
     <string name="web_my_place_is">Shown on the home page as your neighbourhood</string>
     <string name="web_search_recent">Recent searches</string>
     <string name="web_search_recent_clear">Clear</string>
+    <string name="web_markets">Street Markets</string>
+    <string name="web_market_open">There is a market today</string>
+    <string name="web_market_next">Next market</string>
+    <string name="web_market_every">Every %1$s</string>
+    <string name="web_market_goods">Mainly: %1$s</string>
+    <string name="web_market_line">Street market · %1$s</string>
+    <string name="web_market_advice">The place and day of a market can change, for example on holidays or during road works. To be sure, call the municipality: 0224 372 10 01.</string>
+    <string name="web_assembly_more">Other assembly areas</string>
+    <string name="web_assembly_more_sub">Areas on the Bursa Metropolitan Municipality’s list that are not above.</string>
+    <string name="web_open_data_source">Market and assembly area data: Bursa Metropolitan Municipality (Bursa Open Data Licence)</string>
+    <string name="web_marriage">Getting Married</string>
+    <string name="web_funeral">Funerals</string>
+    <string name="web_soldier_aid">Aid for Soldiers’ Families</string>
+    <string name="web_social_support">Social Support</string>
+    <string name="web_group_family">Family and Social Support</string>
+    <string name="web_page_empty">The municipality has not filled this page yet.</string>
+    <string name="web_page_empty_sub">When it does, the information appears here by itself. Until then you can ask the municipality’s call centre.</string>
+    <string name="web_search_site_silent">The search on the municipality’s site is not answering right now.</string>
+    <string name="web_iban_copy">Copy the IBAN</string>
+    <string name="web_iban_copied">Copied</string>
+    <string name="web_iban_note">Before paying, check on your bank’s screen that the recipient is Kestel Belediye Başkanlığı. Write what the payment is for in the description.</string>
 </resources>

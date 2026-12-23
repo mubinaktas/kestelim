@@ -21,7 +21,8 @@ object ExternalSites {
         "istihdam.kestel.bel.tr",
         "kutuphane.kestel.bel.tr",
         "keos.kestel.bel.tr",
-        "kentrehberi.kestel.bel.tr",
+        "bulutkbs.gov.tr", // Kent Rehberi: the state's city guide the site links to since December 2026
+        "acikyesil.bursa.bel.tr", // the licence of the metropolitan municipality's open data (K-230)
         "etkinlik.kestel.bel.tr",
         "canli.belediye.gov.tr", // E-Belediye / Borç Ödeme: the state's municipal payment system linked from the site
         "kesteledeger.com",
@@ -62,7 +63,7 @@ object ExternalSites {
     const val EVENTS = "https://kesteledeger.com/tr/etkinlikler/kultur-sanat"
     const val EVENTS_CALENDAR = "https://etkinlik.kestel.bel.tr/"
     const val PROJECTS = "https://www.kesteledeger.com/tr/projelerimiz"
-    const val CITY_GUIDE = "https://kentrehberi.kestel.bel.tr:81/KentrehberiApp/Index"
+    const val CITY_GUIDE = "https://bulutkbs.gov.tr/Rehber/#/app?37598870"
     const val HALL_BOOKING = "$SITE/rezervasyon"
     const val ORG_CHART = "$SITE/organizasyonsemasi"
     const val PUBLIC_SPOTS = "$SITE/videolar/kamu-spotu/1"
@@ -100,6 +101,12 @@ object ExternalSites {
     const val BUSINESS_LICENCE = "https://ulakbel.kestel.bel.tr/WebBasvuru/isyeriruhsat#/"
     const val TOURISM_MAP = "$SITE/sayfa/kestel-tarih-ve-turizm-haritasi"
     const val PHARMACIES_STATE = "https://www.turkiye.gov.tr/saglik-titck-nobetci-eczane-sorgulama"
+    /** Social support is asked for at the state's own door; the site links to it from its home page. */
+    const val SOCIAL_SUPPORT = "https://www.turkiye.gov.tr/icisleri-sosyal-yardim-talebinde-bulunma-ve-talebi-sorgulama-4671"
+    const val MARRIAGE = "$SITE/sayfa/evlilik-islemleri"
+    const val FUNERAL = "$SITE/sayfa/cenaze-islemleri"
+    const val SOLDIER_AID = "$SITE/sayfa/asker-ayligi"
+    const val OPEN_DATA_LICENCE = "https://acikyesil.bursa.bel.tr/license"
     const val PHARMACIES_SOURCE = "https://eczaneadresi.com"
     const val BANK_ACCOUNTS = "$SITE/sayfa/banka-hesap-numaralarimiz"
     const val ADOPT = "https://sahiplen.kestel.bel.tr/tr"

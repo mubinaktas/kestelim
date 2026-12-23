@@ -21,7 +21,7 @@ interface WebPageFetcher {
 }
 
 /**
- * Polite fetcher (K-180): only the municipality's own sites, its sports club's (K-211) and the duty pharmacy service (K-210) and the weather, prayer time and earthquake services (K-216, K-217), see [HOSTS], at most one request per second to each of them, an
+ * Polite fetcher (K-180): only the municipality's own sites, its sports club's (K-211) and the duty pharmacy service (K-210) and the weather, prayer time and earthquake services (K-216, K-217) and the metropolitan municipality's open data (K-230), see [HOSTS], at most one request per second to each of them, an
  * identifying User-Agent. Caching lives one level up ([KestelWebContent]) so a page is not read again within the
  * freshness window.
  */
@@ -49,7 +49,7 @@ class KestelWebFetcher(
     }
 
     companion object {
-        private val HOSTS = setOf("www.kestel.bel.tr", "kutuphane.kestel.bel.tr", "sahiplen.kestel.bel.tr", "kesteledeger.com", "www.kestelbelediyespor.com", "eczaneadresi.com", "api.met.no", "namazvakitleri.diyanet.gov.tr", "servisnet.afad.gov.tr")
+        private val HOSTS = setOf("www.kestel.bel.tr", "kutuphane.kestel.bel.tr", "sahiplen.kestel.bel.tr", "kesteledeger.com", "www.kestelbelediyespor.com", "eczaneadresi.com", "api.met.no", "namazvakitleri.diyanet.gov.tr", "servisnet.afad.gov.tr", "bapi.bursa.bel.tr")
         const val USER_AGENT = "KestelimApp/1.0 (independent citizen app; reads public pages, max 1 request/s)"
 
         fun isAllowed(url: String): Boolean = try {

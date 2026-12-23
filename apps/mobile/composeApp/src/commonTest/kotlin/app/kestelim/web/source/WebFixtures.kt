@@ -391,4 +391,18 @@ $('#chart-container').orgchart({ 'data': parentData, 'x': [1] });</script>"""
         quake(2, "4.2", "Gemlik (Bursa)", "Küçükkumla", "2026-12-21T05:10:00", "40.43", "29.16"),
         quake(3, "3", "Harmancık (Bursa)", "Kozluca", "2026-12-19T08:58:12", "39.62167", "29.15533"),
     ).joinToString(",", "[", "]")
+
+    /** The shape of the metropolitan municipality's open data (K-230). */
+    val MARKETS = """[
+        {"adi":"KUMLA PAZARI","ilce":"GEMLİK","adres":"KUMLA MAHALLESİ","gunu":"CUMA","turu":"SEBZE","geometryWkt":"POINT (423669.0 4482347.0)"},
+        {"adi":"YENİ MAHALLE KAPALI PAZAR ALANI","ilce":"KESTEL","adres":"YENİ MAHALLE KESTEL","acikMiKapaliMi":"KAPALI","gunu":"PAZAR","turu":"SEBZE","geometryWkt":"POINT (433039.0 4451154.0)"},
+        {"adi":"SALI PAZARI","ilce":"KESTEL","adres":"AHMETVEFİKPAŞA MH. FEVZİ ÇAKMAK CD.","gunu":"SALI","turu":"SEBZE","geometryWkt":"POINT (432925.0 4452339.0)"},
+        {"adi":"ÇARŞAMBA PAZARI","ilce":"KESTEL","adres":"VANİMEHMET MH. EĞİTİM CD. KESTEL","gunu":"ÇARŞAMBA","turu":"GİYİM","geometryWkt":null}
+    ]"""
+
+    val OPEN_AREAS = """{"type":"FeatureCollection","features":[
+        {"type":"Feature","properties":{"ilce":"KESTEL","mahalle":"YENİ","ad":"Yeni Mah.Çocuk Parkı"},"geometry":{"type":"MultiPolygon","coordinates":[[[[29.2080,40.1892],[29.2084,40.1898],[29.2082,40.1895]]]]}},
+        {"type":"Feature","properties":{"ilce":"GEMLİK","mahalle":"KUMLA","ad":"Sahil"},"geometry":{"type":"Polygon","coordinates":[[[29.1,40.4],[29.2,40.4]]]}},
+        {"type":"Feature","properties":{"ilce":"KESTEL","mahalle":"KALE","ad":"KARDELEN YEMEK PARKI"},"geometry":{"type":"Polygon","coordinates":[[[29.2164,40.2012],[29.2166,40.2014]]]}}
+    ]}"""
 }

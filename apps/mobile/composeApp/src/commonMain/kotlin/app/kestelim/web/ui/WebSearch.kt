@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.kestelim.data.remote.ApiError
 import app.kestelim.data.remote.ApiResult
+import app.kestelim.resources.*
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_search
 import app.kestelim.resources.web_search_hint
@@ -143,6 +144,13 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
         val error = state.error
         when {
             state.loading -> items(3) { SkeletonCard(Modifier.pageSide()) }
+            // The menu has an answer already: the site's silence needs no more than a line.
+            error != null && entries.isNotEmpty() -> padded("error") {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    Text(stringResource(Res.string.web_search_site_silent), style = MaterialTheme.typography.bodyMedium, color = Grey, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    NavyButton(stringResource(Res.string.action_retry), onClick = viewModel::retry)
+                }
+            }
             error != null -> item { ErrorState(message = apiErrorMessage(error), onRetry = viewModel::retry) }
             hits == null -> {
                 if (recent != null && words.isNotEmpty()) {

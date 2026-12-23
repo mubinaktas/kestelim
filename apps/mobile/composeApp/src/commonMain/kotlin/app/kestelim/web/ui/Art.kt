@@ -450,6 +450,43 @@ object Art {
         Shape(0xFFFFFFFF, "M28 25l3 4.5 3-4.5z"),
         Shape(0xFFD6323F, "M30 28h2l1.2 6.5L31 37l-2.2-2.5z"),
     )
+    /** A market stall under its striped awning. */
+    val Market: ImageVector by art(
+        Shape(0xFF9A5A1E, "M8 18h3v26H8zM37 18h3v26h-3z"),
+        Shape(0xFFFFDDA6, "M6 30h36v5H6z"),
+        Shape(0xFFF2952B, "M8 35h32v9H8z"),
+        Shape(0xFFD6323F, "M12.5 27.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM18 28a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"),
+        Shape(0xFF0B8A74, "M25 28a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM30 27.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"),
+        Shape(0xFFFFFFFF, "M8 5h32l4 11v2a4 4 0 0 1-8 0a4 4 0 0 1-8 0a4 4 0 0 1-8 0a4 4 0 0 1-8 0a4 4 0 0 1-8 0v-2z"),
+        Shape(0xFFD6323F, "M8 5h6.4L12 16v2a4 4 0 0 1-8 0v-2zM20.8 5h6.4L28 16v2a4 4 0 0 1-8 0v-2zM33.6 5H40l4 11v2a4 4 0 0 1-8 0v-2z"),
+    )
+    val Facebook: ImageVector by art(
+        Shape(0xFF1877F2, "M4 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z"),
+        Shape(0xFFFFFFFF, "M27 43.8V27h5.6l1-6.5H27v-4.2c0-1.9.9-3.3 3.6-3.3h3.2V7.4c-1-.2-2.6-.4-4.3-.4-5.4 0-8.7 3-8.7 8.9v4.6H15V27h5.8v16.8z"),
+    )
+    val Instagram: ImageVector by art(
+        Shape(0xFFD62F7F, "M14 4h20a10 10 0 0 1 10 10v20a10 10 0 0 1 -10 10h-20a10 10 0 0 1 -10 -10v-20a10 10 0 0 1 10 -10z"),
+        Shape(0xFFF2952B, "M4 30v4a10 10 0 0 0 10 10h14A32 32 0 0 0 4 30z"),
+        Shape(0xFFFFFFFF, "M17 11.5h14a5.5 5.5 0 0 1 5.5 5.5v14a5.5 5.5 0 0 1 -5.5 5.5h-14a5.5 5.5 0 0 1 -5.5 -5.5v-14a5.5 5.5 0 0 1 5.5 -5.5z", 3f),
+        Shape(0xFFFFFFFF, "M18 24a6 6 0 1 0 12 0a6 6 0 1 0 -12 0z", 3f),
+        Shape(0xFFFFFFFF, "M29.8 16.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"),
+    )
+    val X: ImageVector by art(
+        Shape(0xFF14171A, "M4 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z"),
+        Shape(0xFFFFFFFF, "M14 13h6l14 22h-6z"),
+        Shape(0xFFFFFFFF, "M33 13.5L25.5 22M22 26.5L14.8 34.8", 2.6f),
+    )
+    val YouTube: ImageVector by art(
+        Shape(0xFFD6323F, "M12 9h24a8 8 0 0 1 8 8v14a8 8 0 0 1 -8 8h-24a8 8 0 0 1 -8 -8v-14a8 8 0 0 1 8 -8z"),
+        Shape(0xFFFFFFFF, "M20 17l12 7-12 7z"),
+    )
+    /** Two wedding rings. */
+    val Rings: ImageVector by art(
+        Shape(0xFFF2952B, "M6 29a11 11 0 1 0 22 0a11 11 0 1 0 -22 0z", 4f),
+        Shape(0xFFFFC65C, "M20 29a11 11 0 1 0 22 0a11 11 0 1 0 -22 0z", 4f),
+        Shape(0xFF2F7FC4, "M27 7h8l3 4-7 7-7-7z"),
+        Shape(0xFFBFE0F5, "M29 11h4l-2 5z"),
+    )
     val Hall: ImageVector by art(
         Shape(0xFF1A3F6A, "M7 5h34a3 3 0 0 1 3 3v30a3 3 0 0 1 -3 3h-34a3 3 0 0 1 -3 -3v-30a3 3 0 0 1 3 -3z"),
         Shape(0xFFFFDDA6, "M7 9h34v28h-34z"),
@@ -546,6 +583,7 @@ object Art {
             WebIcons.Guide to Guide,
             WebIcons.Video to Video,
             WebIcons.City to City,
+            WebIcons.Market to Market,
             WebIcons.Water to Water,
             WebIcons.Bolt to Bolt,
             WebIcons.Search to Search,
@@ -556,7 +594,7 @@ object Art {
             WebIcons.Fax to Fax,
             WebIcons.Support to Support,
             WebIcons.Bell to Bell,
-            Mukhtar to Mukhtar, Deputies to Deputies, Hall to Hall,
+            Mukhtar to Mukhtar, Deputies to Deputies, Hall to Hall, Rings to Rings, Facebook to Facebook, YouTube to YouTube, Instagram to Instagram, X to X,
         )
     }
 

@@ -2337,3 +2337,15 @@ Kullanıcı isteği (23.12.2026): haritada dokunulan yerin tarihi ve doğal güz
 - Bu resimler `composeResources/files/places` altında uygulamayla gelir, internetsiz de görünür.
 - Yeni gezi yerleri: Ümitalan meyve bahçeleri (bursavar.com), Seymen Kızılcıklı Boğazı (kestelyore.com). Turan göl ve ova manzarası (fotoğrafın çekildiği sırt). Lütfiye, Yağmurlu ve üç merkez mahallesi için kaynaklı bir gezi yeri bulunamadı.
 
+
+### K-230 — Baştan sona denetim: eksik hizmetler, pazarlar, toplanma alanları ✅
+Kullanıcı isteği (24.12.2026): "uygulamayı baştan sona tara, eksik bilgi var mı bak, diğer belediye uygulamalarıyla karşılaştır".
+- **Denetim:** `LiveSiteCheck` belediyenin sayfalarını tek tek okur, uygulamada görünmeyen sözcükleri yazar. Yalnız `KESTELIM_LIVE=<dosya>` verilince çalışır; CI'da siteye istek gitmez.
+- **Semt Pazarları:** gün, yer ve yol tarifi. Belediyenin sitesinde yoktur; Bursa Büyükşehir Belediyesi'nin açık verisinden (Bursa Açık Veri Lisansı) okunur, kaynak "Uygulama Hakkında"da yazar. Ana sayfada yalnız pazar günü ve bir gün öncesinde görünür. Verideki "açık/kapalı" bilgisi adlarla çeliştiği için gösterilmez.
+- **Toplanma alanları:** belediyenin sayfasında 18 alan var; Büyükşehir'in listesinde olup orada bulunmayanlar ayrı başlıkla eklendi. Eşleştirme ada göre değil, uzaklığa göredir (120 m).
+- **Kent Rehberi:** site devletin yeni adresine (bulutkbs.gov.tr) geçmiş; uygulama da geçti.
+- **Yeni satırlar:** Sosyal Destek (e-Devlet, sitenin ana sayfasındaki bağlantı), Evlilik, Cenaze ve Asker Aylığı (sitede Başvuru Kılavuzu'nun içindeydi).
+- **Banka hesapları:** her banka ayrı kartta, "IBAN'ı kopyala" düğmesiyle. IBAN'ın denetim rakamları tutmazsa kopyalama sunulmaz, sayfa olduğu gibi gösterilir.
+- **Nöbetçi zabıta:** belediyenin sayfası boş. Boş sayfa tarayıcıda açılmaz; uygulama bunu söyler ve çağrı merkezini aratır.
+- **Arama:** menü, halkın kullandığı sözcüklerle de bulunur ("nikâh", "su kesintisi", "çöp", "iban").
+- Su kesintisi servisi (BUSKİ açık verisi) 24.12.2026'da sunucu hatası verdiği için yalnız bağlantı durur.

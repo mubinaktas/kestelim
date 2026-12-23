@@ -1,5 +1,8 @@
 package app.kestelim.web.ui
 
+import kotlin.math.hypot
+import kotlin.math.abs
+import app.kestelim.web.source.OpenArea
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -56,6 +59,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.core.ExternalLinks
 import app.kestelim.resources.Res
+import app.kestelim.resources.web_assembly_more
+import app.kestelim.resources.web_assembly_more_sub
 import app.kestelim.resources.web_collapsed
 import app.kestelim.resources.web_empty
 import app.kestelim.resources.web_expanded
@@ -262,7 +267,7 @@ internal fun MukhtarCard(m: MukhtarItem, modifier: Modifier = Modifier) {
             Column(Modifier.weight(1f)) {
                 Text(m.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
                 Text(stringResource(Res.string.web_mukhtar_hood, m.neighborhood), style = MaterialTheme.typography.bodyMedium)
-                m.phone?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF56616C)) }
+                m.phone?.let { Text(readable(it), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF56616C)) }
             }
             m.phone?.let { CallButton(it) }
         }
@@ -359,13 +364,15 @@ internal fun FoldCard(title: String, modifier: Modifier = Modifier, content: @Co
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: String, modifier: Modifier = Modifier) {
+fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: String, modifier: Modifier = Modifier, more: WebContentViewModel<List<OpenArea>>? = null) {
+    val listed = more?.state?.collectAsStateWithLifecycle()?.value?.content.orEmpty()
     val uri = LocalUriHandler.current
     var query by rememberSaveable { mutableStateOf("") }
     WebContent(viewModel, "${WebSources.SITE}/sayfa/afad", modifier, title = title) { table ->
         val rows = if (query.isBlank()) table.rows else table.rows.filter { row -> AssemblyPoint.of(table.headers, row).let { SearchText.matches("${it.name} ${it.place}", query) } }
         padded("filter") { SearchField(query, { query = it }, stringResource(Res.string.web_filter_assembly)) }
-        if (rows.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
+        val others = AssemblyPoint.others(listed, table).filter { query.isBlank() || SearchText.matches("${it.name} ${it.district}", query) }
+        if (rows.isEmpty() && others.isEmpty()) item { EmptyState(stringResource(Res.string.web_search_none)) }
         rows(rows, key = { it.joinToString("|") }) { row ->
             val area = AssemblyPoint.of(table.headers, row)
             WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(14.dp)) {
@@ -388,6 +395,22 @@ fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: Str
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         area.details.forEach { (head, value) -> Chip("$head: $value") }
                     }
+                }
+            }
+        }
+        if (others.isNotEmpty()) {
+            padded("othersTitle") { SectionTitle(stringResource(Res.string.web_assembly_more), Modifier.padding(top = Spacing.s)) }
+            padded("othersAbout") { Text(stringResource(Res.string.web_assembly_more_sub), style = MaterialTheme.typography.bodyMedium, color = Grey) }
+        }
+        rows(others, key = { "other-${it.name}-${it.lat}" }) { a ->
+            WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(14.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(WebIcons.Assembly, size = 48.dp, container = Color(0xFFE2F2EE), tint = KestelWebColors.Teal)
+                    Column(Modifier.weight(1f)) {
+                        Text(a.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+                        if (a.district.isNotBlank()) Text(a.district, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    RoundAction(WebIcons.Directions, stringResource(Res.string.web_show_on_map) + ": " + a.name, onClick = { runCatching { uri.openUri(ExternalLinks.directions(a.lat, a.lng, a.name)) } })
                 }
             }
         }
@@ -414,6 +437,15 @@ internal data class AssemblyPoint(val name: String, val place: String, val lat: 
                     .map { (h, v) -> (if (SearchText.fold(h) == "wc kanaliza syon") "WC / KANALİZASYON" else h) to v },
             )
         }
+
+        /** Those of the metropolitan list that the town's table does not have: the two write names differently, so the place decides. */
+        fun others(listed: List<OpenArea>, table: TableContent): List<OpenArea> {
+            val known = table.rows.map { of(table.headers, it) }
+            return listed.filter { a -> known.none { k -> k.lat != null && k.lng != null && abs(k.lat - a.lat) * 111_000 < NEAR && hypot((k.lat - a.lat) * 111_000, (k.lng - a.lng) * 85_000) < NEAR } }
+        }
+
+        /** Metres. The two lists put the same park up to 110 m apart. */
+        private const val NEAR = 120.0
 
         /** The table writes 40.193357 as "40.193.357". Null unless the value lies around Kestel. */
         fun coordinate(text: String?, around: ClosedFloatingPointRange<Double>): Double? {

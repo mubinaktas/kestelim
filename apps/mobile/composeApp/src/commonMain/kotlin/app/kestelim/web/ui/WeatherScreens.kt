@@ -61,6 +61,7 @@ import app.kestelim.web.source.DutyList
 import app.kestelim.web.source.DutyPharmacy
 import app.kestelim.web.source.EventDates
 import app.kestelim.web.source.EventItem
+import app.kestelim.web.source.Market
 import app.kestelim.web.source.PrayerTimes
 import app.kestelim.web.source.Quake
 import app.kestelim.web.source.Sky
@@ -114,13 +115,14 @@ private fun Sky.label(): StringResource = when (this) {
 @Composable
 internal fun TodayStrip(
     weather: WebContentViewModel<Weather>, duty: WebContentViewModel<DutyList>, events: WebContentViewModel<List<EventItem>>,
-    prayers: WebContentViewModel<PrayerTimes>, quakes: WebContentViewModel<List<Quake>>, clock: Clock, open: (String) -> Unit, modifier: Modifier = Modifier,
+    prayers: WebContentViewModel<PrayerTimes>, quakes: WebContentViewModel<List<Quake>>, markets: WebContentViewModel<List<Market>>, clock: Clock, open: (String) -> Unit, modifier: Modifier = Modifier,
 ) {
     RetryOnReturn(weather)
     RetryOnReturn(duty)
     RetryOnReturn(events)
     RetryOnReturn(prayers)
     RetryOnReturn(quakes)
+    RetryOnReturn(markets)
     val now by rememberNow(clock)
     val today = KestelTime.date(Instant.fromEpochMilliseconds(now))
     val sky = weather.state.collectAsStateWithLifecycle().value.content?.at(now)
@@ -129,7 +131,9 @@ internal fun TodayStrip(
     val prayer = prayers.state.collectAsStateWithLifecycle().value.content?.next(now)
     // Only one that people around here will have felt.
     val quake = quakes.state.collectAsStateWithLifecycle().value.content?.firstOrNull { it.magnitude >= 4 && now - it.ms in 0..24 * 3_600_000L }
-    if (sky == null && onDuty.isEmpty() && event == null && prayer == null && quake == null) return
+    // On the day of the market, and the day before.
+    val market = markets.state.collectAsStateWithLifecycle().value.content?.let { nextMarkets(it, today.dayOfWeek.isoDayNumber) }?.takeIf { l -> l.isNotEmpty() && l.first().daysFrom(today.dayOfWeek.isoDayNumber) <= 1 }
+    if (sky == null && onDuty.isEmpty() && event == null && prayer == null && quake == null && market == null) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         val skyCard: (@Composable (Modifier) -> Unit)? = sky?.let { s -> { m -> SkyCard(s, { open(Routes.WEATHER) }, m) } }
         val dutyCard: (@Composable (Modifier) -> Unit)? = onDuty.firstOrNull()?.let { p -> { m -> DutyCard(p, onDuty.size - 1, now, { open(Routes.PHARMACIES) }, m) } }
@@ -140,6 +144,7 @@ internal fun TodayStrip(
         val lines = listOfNotNull<@Composable () -> Unit>(
             quake?.let { q -> { TodayLine(WebIcons.Quake, Tone.RED, stringResource(Res.string.web_today_quake, ago(now - q.ms), q.distanceKm.toString()), "${magnitude(q.magnitude)} · ${q.place}") { open(Routes.QUAKES) } } },
             prayer?.let { (i, at) -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), stringResource(Res.string.web_prayer_next, prayerName(i), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now))) { open(Routes.PRAYERS) } } },
+            market?.let { l -> { TodayLine(WebIcons.Market, Tone.GREEN, stringResource(Res.string.web_market_line, marketDay(l.first(), today.dayOfWeek.isoDayNumber)), l.joinToString(" · ") { it.name }) { open(Routes.MARKETS) } } },
             event?.let { (e, date) -> { EventLine(e, date, today) } },
         )
         if (lines.isNotEmpty()) RowGroup(lines) { it() }

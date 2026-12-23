@@ -34,7 +34,8 @@ internal object SitePageParser {
         val blocks = blocks(rest.html).filter { b -> links.none { it.title == b.text.removePrefix("• ") } }
 
         val known = folds.size + people.size + places.size + cards.size + tables.size + images.size + links.size + blocks.size
-        if (known == 0) return null
+        // A page the municipality has not filled is an answer (the duty list of the municipal police); one we cannot read is not (K-230).
+        if (known == 0 && (FRAME.containsMatchIn(body) || HtmlScan.line(rest.html).isNotBlank())) return null
         return SitePage(title, images, blocks, people, places, (cards + links).distinctBy { it.url }, tables, folds, nextUrl, sourceUrl, fetchedAtMs)
     }
 
@@ -148,6 +149,7 @@ internal object SitePageParser {
     private fun String.substringBeforeMatch(end: Regex): String =
         end.find(this)?.let { substring(0, lastIndexOf('<', it.range.first).coerceAtLeast(0)) } ?: this
 
+    private val FRAME = Regex("<(iframe|img|form|input|object|embed|video|script)\\b", RegexOption.IGNORE_CASE)
     private const val MAX_HEADING = 160
     /** Council meetings are published with an empty decision number; their date is already in the title. */
     private val EMPTY_NUMBER = Regex("\\s*-\\s*KARAR NO:\\s*-\\s*-\\s*TARİH:\\S+$")

@@ -55,6 +55,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.platform.LocalUriHandler
+import app.kestelim.core.ExternalLinks
+import app.kestelim.resources.*
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_documents
 import app.kestelim.resources.web_listen
@@ -73,6 +76,7 @@ import app.kestelim.resources.web_text_size_normal
 import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
+import app.kestelim.web.source.BankAccounts
 import app.kestelim.web.source.PageLink
 import app.kestelim.web.source.PagePerson
 import app.kestelim.web.source.PagePlace
@@ -100,15 +104,32 @@ fun SitePageScreen(viewModel: WebContentViewModel<SitePage>, url: String, title:
     // The page's own photo is at its top, a second one if it has it: the first is shown whole right below (K-223).
     val state by viewModel.state.collectAsStateWithLifecycle()
     val content = state.content
+    val accounts = remember(content) { content?.takeIf { url == ExternalSites.BANK_ACCOUNTS }?.let(BankAccounts::of) }
     val banner = when {
+        // The page's picture is the same table once more, too small to read.
+        accounts != null -> LocalSiteBanner.current
         content == null -> if (state.isLoading) Banner(null) else LocalSiteBanner.current
         content.images.isEmpty() -> LocalSiteBanner.current
         else -> Banner(content.images.getOrNull(1) ?: content.images[0], tall = true)
     }
     CompositionLocalProvider(LocalSiteBanner provides banner) {
         WebContent(viewModel, url, modifier, title = title) { page ->
-            sitePageBody(page, heading = page.title.takeIf { article }, dateText = dateText, shareUrl = url.takeIf { article }, speaker = speaker)
+            if (page.isEmpty) padded("empty") { EmptyPage() }
+            if (accounts != null) bankAccounts(accounts) else sitePageBody(page, heading = page.title.takeIf { article }, dateText = dateText, shareUrl = url.takeIf { article }, speaker = speaker)
             after()
+        }
+    }
+}
+
+/** For a page the municipality has not filled: who can answer instead. */
+@Composable
+private fun EmptyPage() {
+    val uri = LocalUriHandler.current
+    WebCard(onClick = null) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Text(stringResource(Res.string.web_page_empty), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+            Text(stringResource(Res.string.web_page_empty_sub), style = MaterialTheme.typography.bodyMedium)
+            NavyButton(stringResource(Res.string.web_call) + ": " + KestelContact.PHONE, onClick = { runCatching { uri.openUri(ExternalLinks.tel(KestelContact.PHONE)) } }, icon = WebIcons.Call)
         }
     }
 }

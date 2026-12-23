@@ -868,7 +868,7 @@
     <string name="web_about_title">Uygulama Hakkında</string>
     <string name="web_about_version">Sürüm %1$s</string>
     <string name="web_about_source">Bilgiler nereden geliyor?</string>
-    <string name="web_about_source_body">Haber, duyuru, ihale, takvim ve diğer bilgiler, siz açtıkça doğrudan www.kestel.bel.tr sitesinden ve belediyenin diğer sitelerinden okunur. Nöbetçi eczaneler Eczane Adresi’nden, hava durumu MET Norway’den, namaz vakitleri Diyanet’ten, depremler AFAD’dan gelir. Site değişirse uygulamada görünen de değişir.</string>
+    <string name="web_about_source_body">Haber, duyuru, ihale, takvim ve diğer bilgiler, siz açtıkça doğrudan www.kestel.bel.tr sitesinden ve belediyenin diğer sitelerinden okunur. Nöbetçi eczaneler Eczane Adresi’nden, hava durumu MET Norway’den, namaz vakitleri Diyanet’ten, depremler AFAD’dan, semt pazarları Bursa Büyükşehir Belediyesi’nin açık verisinden gelir. Site değişirse uygulamada görünen de değişir.</string>
     <string name="web_about_open_site">Belediyenin sitesini aç</string>
     <string name="web_about_privacy">Gizlilik</string>
     <string name="web_about_privacy_body">Uygulama hesap istemez; adınızı, numaranızı ya da konumunuzu toplamaz. Kaydettikleriniz, son okuduğunuz sayfalar ve “Yeni” işaretleri yalnız bu telefonda durur. Bildirimleri açarsanız telefonunuz günde birkaç kez belediyenin haber ve duyuru sayfasına bakar. Açtığınız her sayfada olduğu gibi, belediyenin sitesi ve görselin ya da videonun yayımlandığı site bağlantınızı görür. Hava durumu, eczane, namaz vakti ve deprem servislerine yalnız “Kestel” sorulur. Aramaya yazdığınız sözcük belediyenin sitesine gider.</string>
@@ -1099,4 +1099,25 @@
     <string name="web_my_place_is">Ana sayfada mahallen olarak görünüyor</string>
     <string name="web_search_recent">Son aramalar</string>
     <string name="web_search_recent_clear">Temizle</string>
+    <string name="web_markets">Semt Pazarları</string>
+    <string name="web_market_open">Bugün pazar kuruluyor</string>
+    <string name="web_market_next">Sıradaki pazar</string>
+    <string name="web_market_every">Her %1$s</string>
+    <string name="web_market_goods">Ağırlıklı ürün: %1$s</string>
+    <string name="web_market_line">Semt pazarı · %1$s</string>
+    <string name="web_market_advice">Bayram ve yol çalışması gibi durumlarda pazarın yeri ve günü değişebilir. Emin olmak için belediyenin çağrı merkezini arayın: 0224 372 10 01.</string>
+    <string name="web_assembly_more">Diğer toplanma alanları</string>
+    <string name="web_assembly_more_sub">Bursa Büyükşehir Belediyesi’nin listesinde olup yukarıda bulunmayan alanlar.</string>
+    <string name="web_open_data_source">Pazar ve toplanma alanı verisi: Bursa Büyükşehir Belediyesi (Bursa Açık Veri Lisansı)</string>
+    <string name="web_marriage">Evlilik İşlemleri</string>
+    <string name="web_funeral">Cenaze İşlemleri</string>
+    <string name="web_soldier_aid">Asker Aylığı</string>
+    <string name="web_social_support">Sosyal Destek</string>
+    <string name="web_group_family">Aile ve Sosyal Destek</string>
+    <string name="web_page_empty">Belediye bu sayfaya henüz bilgi eklememiş.</string>
+    <string name="web_page_empty_sub">Bilgi eklendiğinde burada kendiliğinden görünür. Şimdilik belediyenin çağrı merkezine sorabilirsiniz.</string>
+    <string name="web_search_site_silent">Belediyenin sitesindeki arama şu an yanıt vermiyor.</string>
+    <string name="web_iban_copy">IBAN’ı kopyala</string>
+    <string name="web_iban_copied">Kopyalandı</string>
+    <string name="web_iban_note">Ödemeden önce alıcının Kestel Belediye Başkanlığı olduğunu bankanızın ekranında kontrol edin. Açıklamaya ne için ödediğinizi yazın.</string>
 </resources>

@@ -103,6 +103,14 @@ class SitePageParserTest {
         assertNull(parse(WebFixtures.CHANGED))
     }
 
+    /** As the duty list of the municipal police stands on the site: a title, and nothing under it (K-230). */
+    @Test
+    fun aPageTheMunicipalityHasNotFilledIsEmptyNotUnreadable() {
+        val empty = parse(page("<div class=\"entry-image\"><div class=\"row\"> </div></div>"))
+        assertTrue(empty != null && empty.isEmpty)
+        assertNull(parse(page("<span>Beklenmeyen</span><form><input name=\"x\"></form>")).takeIf { it?.isEmpty == true })
+    }
+
     @Test
     fun numberedPagesGiveTheNextPageAndNoStrayNumbers() {
         val pager = """<a href="/ihale/a/1" class="mlink">A</a><ul class="pager"><li><span>1</span></li><li><a href="https://www.kestel.bel.tr/ihale-kategorileri?page=2">2</a></li></ul>"""

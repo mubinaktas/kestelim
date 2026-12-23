@@ -123,4 +123,7 @@ data class SitePage(
     val nextUrl: String?,
     val sourceUrl: String,
     val fetchedAtMs: Long,
-)
+) {
+    /** The site has the page, but nothing on it. */
+    val isEmpty: Boolean get() = images.isEmpty() && blocks.isEmpty() && people.isEmpty() && places.isEmpty() && links.isEmpty() && tables.isEmpty() && folds.isEmpty()
+}

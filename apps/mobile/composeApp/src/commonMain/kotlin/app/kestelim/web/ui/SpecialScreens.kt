@@ -294,7 +294,7 @@ fun HallCalendarScreen(viewModel: WebContentViewModel<HallCalendars>, today: Loc
                     Column(Modifier.weight(1f)) {
                         Text(c.title, style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560))
                         c.name?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                        Text(c.phone.orEmpty(), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+                        Text(readable(c.phone.orEmpty()), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
                     }
                     CallButton(c.phone.orEmpty())
                 }

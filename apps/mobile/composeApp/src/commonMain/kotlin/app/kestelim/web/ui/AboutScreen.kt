@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.kestelim.resources.Res
+import app.kestelim.resources.web_open_data_source
 import app.kestelim.resources.web_about_forget
 import app.kestelim.resources.web_about_forget_body
 import app.kestelim.resources.web_about_forget_done
@@ -72,6 +73,8 @@ fun AboutScreen(version: String?, onForget: () -> Unit, modifier: Modifier = Mod
         }
         // The licence of the pharmacy data asks for its name with a link (CC BY 4.0).
         padded { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_duty_source), WebIcons.Pharmacy, external = true, onClick = { browser.open(ExternalSites.PHARMACIES_SOURCE) }) } }
+        // So does the licence of the metropolitan municipality's open data (K-230).
+        padded { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_open_data_source), WebIcons.Market, external = true, onClick = { browser.open(ExternalSites.OPEN_DATA_LICENCE) }) } }
         padded {
             AboutCard(WebIcons.Shield, stringResource(Res.string.web_about_privacy), stringResource(Res.string.web_about_privacy_body)) {
                 if (done) {

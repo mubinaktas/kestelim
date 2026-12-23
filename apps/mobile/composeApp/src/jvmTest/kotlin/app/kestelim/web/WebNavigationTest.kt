@@ -152,6 +152,7 @@ class WebNavigationTest {
                 app.kestelim.web.ui.ExternalSites.EVENTS, "https://eczaneadresi.com/api/public/v1/duty-pharmacies?city=bursa&district=kestel",
                 "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=40.198&lon=29.212",
                 app.kestelim.web.source.PrayerPage.URL, app.kestelim.web.source.QuakeSource.url(kotlinx.datetime.LocalDate(2026, 12, 21)),
+                app.kestelim.web.source.BursaOpenData.MARKETS,
             ),
             asked.toSet(),
         )

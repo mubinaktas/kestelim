@@ -173,6 +173,7 @@ internal object Routes {
     const val QUAKES = "w/quakes"
     const val QUICK_EDIT = "w/quick"
     const val EMERGENCY = "w/emergency"
+    const val MARKETS = "w/markets"
     const val GALLERY = "w/gallery"
     const val SAVED = "w/saved"
     const val ABOUT = "w/about"
@@ -187,7 +188,7 @@ internal object Routes {
 
     /** Pages that are a form, an embedded service or a video list on the site: only its own page can show them. */
     private val SITE_ONLY = listOf(
-        "/iletisim", "/bilgiedinme", "/sayfa/nobetci-zabita-listesi",
+        "/iletisim", "/bilgiedinme",
         "/videolar", "/yararli-linkler/",
     )
 
@@ -250,7 +251,7 @@ internal object Routes {
         WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT, MY_PLACE -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, EMERGENCY -> WebTab.SERVICES
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, EMERGENCY, MARKETS -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
@@ -261,7 +262,7 @@ private fun pageTab(url: String): WebTab = when {
     // An event, an animal, a care article or the library's rules.
     !url.startsWith(WebSources.SITE) -> WebTab.SERVICES
     listOf("/haberler/", "/duyurular/", "/ihale", "/imarplani/").any { it in url } -> WebTab.NEWS
-    listOf("/faaliyet", "/yararli", "basvuru", "islemleri", "asker", "banka-hesap").any { it in url } -> WebTab.SERVICES
+    listOf("/faaliyet", "/yararli", "basvuru", "islemleri", "asker", "banka-hesap", "zabita").any { it in url } -> WebTab.SERVICES
     else -> WebTab.MUNICIPALITY
 }
 
@@ -404,10 +405,11 @@ private fun WebNav(
                         val events = viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }
                         val prayers = viewModel(key = "prayers") { WebContentViewModel(clock) { content.prayerTimes() } }
                         val quakes = viewModel(key = "quakes") { WebContentViewModel(clock) { content.quakes() } }
+                        val markets = viewModel(key = "markets") { WebContentViewModel(clock) { content.markets() } }
                         val chosen by content.quick.keys.collectAsStateWithLifecycle()
                         val mine by content.myPlace.place.collectAsStateWithLifecycle()
-                        HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, quick = quickItems(chosen), mine = mine, onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh() }) {
-                            TodayStrip(weather, duty, events, prayers, quakes, clock, open = { open(Target.Screen(it)) })
+                        HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, quick = quickItems(chosen), mine = mine, onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh(); markets.refresh() }) {
+                            TodayStrip(weather, duty, events, prayers, quakes, markets, clock, open = { open(Target.Screen(it)) })
                         }
                     }
                     screen(Routes.WEATHER) { WeatherScreen(viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }, clock) }
@@ -416,6 +418,7 @@ private fun WebNav(
                     screen(Routes.MY_PLACE) { MyPlaceScreen(content.myPlace, onDone = { nav.popBackStack() }) }
                     screen(Routes.QUICK_EDIT) { QuickEditScreen(content.quick) }
                     screen(Routes.EMERGENCY) { EmergencyScreen() }
+                    screen(Routes.MARKETS) { MarketsScreen(viewModel(key = "markets") { WebContentViewModel(clock) { content.markets() } }, clock) }
                     screen(Routes.NEWS, arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 })) { e ->
                         val tenders = viewModel(key = "ten") { WebContentViewModel(clock) { content.page(WebSources.TENDERS) } }
                         val plans = viewModel(key = "plans") { WebContentViewModel(clock) { content.zoningPlans() } }
@@ -461,7 +464,8 @@ private fun WebNav(
                     }
                     screen(Routes.AFAD) {
                         val afad = viewModel(key = "afad") { WebContentViewModel(clock) { content.assemblyAreas() } }
-                        AssemblyAreasScreen(afad, stringResource(Res.string.web_item_afad))
+                        val more = viewModel(key = "areas") { WebContentViewModel(clock) { content.openAreas() } }
+                        AssemblyAreasScreen(afad, stringResource(Res.string.web_item_afad), more = more)
                     }
                     screen(Routes.DIRECTORATES) {
                         val directorates = viewModel(key = "dir") { WebContentViewModel(clock) { content.directorates() } }
@@ -671,6 +675,9 @@ private val GUIDE = listOf(
     MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS)),
     MenuItem(Res.string.web_home_projects, WebIcons.Construction, Target.Page(ExternalSites.PROJECTS)),
     MenuItem(Res.string.web_item_application_guides, WebIcons.Guide, Target.Page("${ExternalSites.SITE}/sayfa/basvuru-klavuzlari")),
+    MenuItem(Res.string.web_marriage, Art.Rings, Target.Page(ExternalSites.MARRIAGE)),
+    MenuItem(Res.string.web_funeral, WebIcons.Document, Target.Page(ExternalSites.FUNERAL)),
+    MenuItem(Res.string.web_soldier_aid, WebIcons.Shield, Target.Page(ExternalSites.SOLDIER_AID)),
     MenuItem(Res.string.web_item_hall, Art.Hall, Target.Page(ExternalSites.HALL)),
     MenuItem(Res.string.web_quick_hall, Art.Hall, Target.Page(ExternalSites.HALL_BOOKING)),
     MenuItem(Res.string.web_sports, WebIcons.Ticket, Target.Screen(Routes.SPORTS)),
@@ -689,6 +696,7 @@ private val ONLINE = listOf(
     MenuItem(Res.string.web_quick_emunicipality, WebIcons.Document, Target.Payment),
     MenuItem(Res.string.web_item_adopt, WebIcons.Pets, Target.Page(ExternalSites.ADOPT)),
     MenuItem(Res.string.web_item_jobs, WebIcons.Work, Target.Page(ExternalSites.JOBS)),
+    MenuItem(Res.string.web_social_support, WebIcons.Handshake, Target.Page(ExternalSites.SOCIAL_SUPPORT)),
     MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Page(ExternalSites.LIBRARY)),
     MenuItem(Res.string.web_item_zoning_status, WebIcons.Place, Target.Page(ExternalSites.ZONING_STATUS)),
     MenuItem(Res.string.web_item_building_permit, WebIcons.Construction, Target.Page(ExternalSites.BUILDING_PERMIT)),
@@ -755,8 +763,9 @@ private fun items(vararg titles: StringResource) = titles.map(::item)
 
 private val EMERGENCY = MenuItem(Res.string.web_emergency, WebIcons.Emergency, Target.Screen(Routes.EMERGENCY), Tone.RED)
 
-/** What changes by the day; not on the municipality's site (K-216, K-217). */
+/** What changes by the day; not on the municipality's site (K-216, K-217, K-230). */
 private val DAILY = listOf(
+    MenuItem(Res.string.web_markets, WebIcons.Market, Target.Screen(Routes.MARKETS), Tone.GREEN),
     MenuItem(Res.string.web_weather, WebIcons.Sun, Target.Screen(Routes.WEATHER), Tone.BLUE),
     MenuItem(Res.string.web_prayers, WebIcons.Mosque, Target.Screen(Routes.PRAYERS), Tone.GREEN),
     MenuItem(Res.string.web_quakes, WebIcons.Quake, Target.Screen(Routes.QUAKES), Tone.AMBER),
@@ -819,6 +828,7 @@ private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
         Res.string.web_item_events, Res.string.web_quick_hall, Res.string.web_sports, Res.string.web_item_adopt,
         Res.string.web_item_jobs, Res.string.web_item_bus_pass, Res.string.web_quick_city_guide,
     ),
+    Res.string.web_group_family to items(Res.string.web_marriage, Res.string.web_funeral, Res.string.web_social_support, Res.string.web_soldier_aid),
     Res.string.web_group_daily to DAILY,
     Res.string.web_group_library to listOf(
         MenuItem(Res.string.web_library_desk, WebIcons.Calendar, Target.Page(ExternalSites.LIBRARY_BOOKING)),
@@ -857,12 +867,39 @@ private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
     ),
 )
 
+/** What people type for an entry instead of its name (K-230). */
+private val OTHER_WORDS = mapOf(
+    Res.string.web_marriage to "nikah düğün evlenme nikah günü",
+    Res.string.web_funeral to "defin ölüm vefat mezar mezarlık",
+    Res.string.web_soldier_aid to "asker maaşı aile yardımı",
+    Res.string.web_social_support to "yardım yoksul gıda erzak",
+    Res.string.web_markets to "pazar yeri kurulur salı cuma çarşamba",
+    Res.string.web_emergency to "su kesintisi elektrik kesintisi arıza ambulans polis itfaiye jandarma 112 buski uedaş doğalgaz",
+    Res.string.web_quick_payment to "emlak vergisi çöp vergisi çtv ödeme su faturası",
+    Res.string.web_item_request to "şikayet şikâyet çöp yol asfalt kaldırım park ilaçlama talep",
+    Res.string.web_item_pharmacy to "ilaç",
+    Res.string.web_item_adopt to "kedi köpek barınak hayvan veteriner",
+    Res.string.web_item_jobs to "iş ilanı iş arama kariyer personel alımı",
+    Res.string.web_item_afad to "deprem güvenli alan",
+    Res.string.web_item_guard to "zabıta",
+    Res.string.web_prayers to "ezan imsak iftar cuma namazı cami",
+    Res.string.web_sports to "spor salonu yüzme havuz halı saha fitness tenis futbol",
+    Res.string.web_bookings to "tenis kort salon masa rezervasyon",
+    Res.string.web_item_bank_accounts to "iban",
+    Res.string.web_item_library to "kitap ders çalışma",
+    Res.string.web_quick_zoning to "arsa parsel ada",
+    Res.string.web_item_bus_pass to "öğrenci otobüs kart abonman ulaşım",
+    Res.string.web_item_events to "konser tiyatro sinema",
+    Res.string.web_weather to "yağmur sıcaklık",
+)
+
 /** Every entry of the menus with its name, so the search box finds "Muhtarlıklar" or "Borç Ödeme" at once and offline (K-200). */
 @Composable
 internal fun menuEntries(open: (Target) -> Unit): List<MenuEntry> =
     ALL_ITEMS.map { item ->
         val target = item.titled()
-        MenuEntry(stringResource(item.title), item.icon, item.external) { open(target) }
+        val title = stringResource(item.title)
+        MenuEntry(title, item.icon, item.external, words = "$title ${OTHER_WORDS[item.title].orEmpty()}") { open(target) }
     }
 
 /** Side menu with the site's whole menu; each group opens and closes like the site's own phone menu. */
@@ -1216,7 +1253,7 @@ private fun ContactContent(open: (Target) -> Unit, modifier: Modifier = Modifier
         padded { SectionTitle(stringResource(Res.string.web_social)) }
         padded {
             RowGroup(listOf("Facebook" to ExternalSites.FACEBOOK, "Instagram" to ExternalSites.INSTAGRAM, "X (Twitter)" to ExternalSites.X, "YouTube" to ExternalSites.YOUTUBE)) { (name, url) ->
-                MenuRow(name, if (name == "YouTube") WebIcons.Video else WebIcons.Share, external = true, onClick = { browser.open(url) })
+                MenuRow(name, when (url) { ExternalSites.FACEBOOK -> Art.Facebook; ExternalSites.INSTAGRAM -> Art.Instagram; ExternalSites.X -> Art.X; else -> Art.YouTube }, external = true, onClick = { browser.open(url) })
             }
         }
         padded { Text(stringResource(Res.string.web_contact_source), style = MaterialTheme.typography.bodySmall) }
