@@ -23,6 +23,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         // News and announcement alerts (K-203): the background task and the tap on a notification.
         IosNewsAlerts.shared.launch(apiBaseUrl: ApiConfig.baseUrl)
+        if let url = launchOptions?[.url] as? URL { openLink(url.absoluteString, from: "launch") }
+        #if DEBUG
+        NSLog("kestelim-link start %@", String(describing: launchOptions))
+        #endif
         return true
     }
 

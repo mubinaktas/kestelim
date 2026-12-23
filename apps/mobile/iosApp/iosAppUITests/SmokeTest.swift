@@ -126,24 +126,33 @@ final class SmokeTest: XCTestCase {
         shot("17-geri-kaydirma")
     }
 
-    /// The addresses a long press on the app's icon opens. Runs after testWalkThrough (XCTest goes by name), which needs a fresh app.
+    /// kestelim:// while the app is running, asked of iOS itself as Safari or another app would.
+    @available(iOS 16.4, *)
     func testZAddresses() {
+        passIntro()
+        for (address, label, name) in [("emergency", "Telefon Rehberi", "15-kisayol"), ("library", "Kitap Ara", "18-kutuphane"), ("events", "Etkinlikler", "19-etkinlikler")] {
+            XCUIDevice.shared.system.open(URL(string: "kestelim://\(address)")!)
+            // iOS may ask first: "Open in KESTELİM?"
+            let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(NSPredicate(format: "label IN {'Open', 'Aç'}")).firstMatch
+            if ask.waitForExistence(timeout: 4) { ask.tap() }
+            _ = element(label, timeout: 30)
+            sleep(5)
+            shot(name)
+        }
+    }
+
+    /// The same with the app closed: `open` starts it anew with the address.
+    @available(iOS 16.4, *)
+    func testZAddressStartsTheApp() {
+        passIntro()
+        app.open(URL(string: "kestelim://emergency")!)
+        _ = element("Telefon Rehberi", timeout: 30)
+        shot("20-adresle-acilis")
+    }
+
+    private func passIntro() {
         let skip = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Atla")).firstMatch
         if skip.waitForExistence(timeout: 5) { tap("Atla") }
         _ = element("Hızlı İşlemler")
-        if #available(iOS 16.4, *) {
-            app.open(URL(string: "kestelim://emergency")!)
-            _ = element("Telefon Rehberi")
-            sleep(4)
-            shot("15-kisayol")
-            app.open(URL(string: "kestelim://library")!)
-            _ = element("Kitap Ara")
-            sleep(4)
-            shot("18-kutuphane")
-            app.open(URL(string: "kestelim://events")!)
-            _ = element("Etkinlikler")
-            sleep(6)
-            shot("19-etkinlikler")
-        }
     }
 }
