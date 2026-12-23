@@ -2177,3 +2177,6 @@ Yan menünün sonunda: sürüm, "resmî uygulama değildir" notu, bilgilerin kay
 
 ### K-204 — Soldan kaydırınca geri ✅
 - İç sayfalarda ekranın sol kenarından kaydırmak bir önceki sayfaya döner; yan menüyü kaydırarak açmak yalnız beş ana sekmede çalışır. Menü düğmesi her sayfada durur.
+
+### K-205 — Haberde yazı boyutu düğmesi ✅
+- "Sesli dinle"nin yanındaki düğme haber metnini iki adımda büyütür, üçüncü dokunuşta normale döner. Telefonun kendi yazı boyutunun üstüne eklenir (toplam en çok 2,2 kat) ve telefonda hatırlanır.

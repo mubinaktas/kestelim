@@ -30,6 +30,9 @@ class KestelWebContent(
     /** Pages the user kept (K-199). */
     val saved = SavedPages(cache)
 
+    /** The text size the user chose for articles (K-205). */
+    val readingSize = ReadingSize(cache)
+
     /** What is new since the last visit (K-200). */
     val marks = NewMarks(cache, clock)
 
@@ -99,6 +102,7 @@ class KestelWebContent(
     fun forget() {
         saved.clear()
         marks.clear()
+        readingSize.clear()
         (KEYS + (1..MAX_NEWS_PAGES).map { "news.$it" }).forEach { cache.remove("web.$it") }
         cache.remove(PAGES)
     }

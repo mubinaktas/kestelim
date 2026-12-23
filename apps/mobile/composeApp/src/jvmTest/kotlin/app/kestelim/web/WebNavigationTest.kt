@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -20,13 +21,13 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.swipeRight
 import app.kestelim.a11y.A11yHost
 import app.kestelim.core.deeplink.DeepLinks
 import app.kestelim.core.deeplink.PendingDeepLink
@@ -242,6 +243,22 @@ class WebNavigationTest {
         onAllNodesWithText("Muhtarlıklar").onFirst().tap() // the other one is in the closed side menu
         waitForIdle()
         assertEquals(true, asked.any { it.endsWith("/muhtarliklar") })
+    }
+
+    @Test
+    fun theArticlesTextGrowsWithTheButton() = app {
+        onAllNodesWithText("Bakan Ziyareti", substring = true).onFirst().tap()
+        waitForIdle()
+        val title = "Örnek haber: Park yenileme çalışması tamamlandı"
+        fun height(): Float {
+            onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(title))
+            return onNodeWithText(title).fetchSemanticsNode().size.height.toFloat()
+        }
+        val before = height()
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasContentDescription("Yazı boyutu"))
+        onNodeWithContentDescription("Yazı boyutu").tap()
+        waitForIdle()
+        assertEquals(true, height() > before)
     }
 
     @Test

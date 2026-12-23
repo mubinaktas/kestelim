@@ -833,4 +833,8 @@
     <string name="web_alert_news">New news item</string>
     <string name="web_alert_announcement">New announcement</string>
     <string name="web_alert_many">%1$s new news items and announcements</string>
+    <string name="web_text_size">Text size</string>
+    <string name="web_text_size_normal">Normal</string>
+    <string name="web_text_size_large">Large</string>
+    <string name="web_text_size_largest">Largest</string>
 </resources>

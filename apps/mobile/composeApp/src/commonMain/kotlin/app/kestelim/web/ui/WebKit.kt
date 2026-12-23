@@ -104,6 +104,7 @@ import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.brand.BrandAssets
 import app.kestelim.web.source.NewsItem
+import app.kestelim.web.source.ReadingSize
 import app.kestelim.web.source.SavedPages
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -175,6 +176,8 @@ internal fun NewBadge(modifier: Modifier = Modifier) {
 }
 
 /** The pages the user kept; null where a screen is drawn alone. */
+/** The text size the user chose for articles (K-205). */
+val LocalReadingSize = staticCompositionLocalOf { ReadingSize(null) }
 val LocalSavedPages = staticCompositionLocalOf<SavedPages?> { null }
 
 val LocalWebActions = staticCompositionLocalOf { WebActions() }

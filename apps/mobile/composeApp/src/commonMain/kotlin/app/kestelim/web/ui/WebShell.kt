@@ -312,7 +312,7 @@ private fun WebNav(
         }
     }
 
-    CompositionLocalProvider(LocalWebActions provides actions, LocalSavedPages provides content.saved, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
+    CompositionLocalProvider(LocalWebActions provides actions, LocalSavedPages provides content.saved, LocalReadingSize provides content.readingSize, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
         ModalNavigationDrawer(
             modifier = modifier,
             drawerState = drawer,

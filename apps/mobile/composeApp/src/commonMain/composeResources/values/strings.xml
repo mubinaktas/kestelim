@@ -890,4 +890,8 @@
     <string name="web_alert_news">Yeni haber</string>
     <string name="web_alert_announcement">Yeni duyuru</string>
     <string name="web_alert_many">%1$s yeni haber ve duyuru</string>
+    <string name="web_text_size">Yazı boyutu</string>
+    <string name="web_text_size_normal">Normal</string>
+    <string name="web_text_size_large">Büyük</string>
+    <string name="web_text_size_largest">En büyük</string>
 </resources>

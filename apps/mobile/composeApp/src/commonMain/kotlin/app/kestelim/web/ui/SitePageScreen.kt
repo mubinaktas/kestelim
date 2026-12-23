@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -32,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,11 +46,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.resources.Res
@@ -62,6 +67,10 @@ import app.kestelim.resources.web_saved_empty
 import app.kestelim.resources.web_saved_on
 import app.kestelim.resources.web_saved_title
 import app.kestelim.resources.web_share
+import app.kestelim.resources.web_text_size
+import app.kestelim.resources.web_text_size_large
+import app.kestelim.resources.web_text_size_largest
+import app.kestelim.resources.web_text_size_normal
 import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
@@ -69,6 +78,7 @@ import app.kestelim.web.source.PageLink
 import app.kestelim.web.source.PagePerson
 import app.kestelim.web.source.PagePlace
 import app.kestelim.web.source.PageTable
+import app.kestelim.web.source.ReadingSize
 import app.kestelim.web.source.SavedPage
 import app.kestelim.web.source.SavedPages
 import app.kestelim.web.source.SitePage
@@ -98,7 +108,7 @@ internal fun LazyListScope.sitePageBody(page: SitePage, heading: String? = null,
     if (page.images.isNotEmpty()) { padded("image") { PageImage(page.images, 0) } }
     if (speaker != null && page.blocks.isNotEmpty()) padded("listen") { ListenButton(speaker, heading, page.blocks) }
     if (heading != null || page.blocks.isNotEmpty()) {
-        padded("text") { TextCard(heading, dateText, page.blocks) }
+        padded("text") { if (speaker != null) ReadingScale { TextCard(heading, dateText, page.blocks) } else TextCard(heading, dateText, page.blocks) }
     }
     if (shareUrl != null) padded("share") { ArticleActions(SavedPage(heading.orEmpty(), dateText?.takeIf { it.isNotBlank() }, page), shareUrl) }
     if (page.people.isNotEmpty()) people(page.people)
@@ -185,16 +195,54 @@ private fun ListenButton(speaker: Speaker, heading: String?, blocks: List<TextBl
     val state by speaker.state.collectAsStateWithLifecycle()
     val speaking = state == SpeechState.SPEAKING
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        ActionButton(
-            if (speaking) WebIcons.Stop else WebIcons.Listen,
-            stringResource(if (speaking) Res.string.web_listen_stop else Res.string.web_listen),
-            { if (speaking) speaker.stop() else speaker.speak(SpeechText.parts(heading, blocks.map { it.text })) },
-            Modifier.fillMaxWidth(),
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            ActionButton(
+                if (speaking) WebIcons.Stop else WebIcons.Listen,
+                stringResource(if (speaking) Res.string.web_listen_stop else Res.string.web_listen),
+                { if (speaking) speaker.stop() else speaker.speak(SpeechText.parts(heading, blocks.map { it.text })) },
+                Modifier.weight(1f),
+            )
+            TextSizeButton()
+        }
         if (state == SpeechState.NO_VOICE) {
             Text(stringResource(Res.string.web_listen_no_voice), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
     }
+}
+
+/** Each tap shows the article's text one step larger, then normal again (K-205). */
+@Composable
+private fun TextSizeButton() {
+    val size = LocalReadingSize.current
+    val step by size.step.collectAsStateWithLifecycle()
+    val label = stringResource(Res.string.web_text_size)
+    val now = stringResource(
+        when (step) {
+            ReadingSize.Step.NORMAL -> Res.string.web_text_size_normal
+            ReadingSize.Step.LARGE -> Res.string.web_text_size_large
+            ReadingSize.Step.LARGEST -> Res.string.web_text_size_largest
+        },
+    )
+    val on = step != ReadingSize.Step.NORMAL
+    OutlinedButton(
+        onClick = size::next,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.5.dp, KestelWebColors.Main),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = if (on) KestelWebColors.Main else Color.White, contentColor = if (on) Color.White else KestelWebColors.Main),
+        contentPadding = PaddingValues(horizontal = Spacing.m),
+        modifier = Modifier.heightIn(min = 52.dp).widthIn(min = 60.dp).semantics { contentDescription = label; stateDescription = now },
+    ) {
+        Icon(WebIcons.TextSize, null, modifier = Modifier.size(26.dp))
+    }
+}
+
+/** The article in the size chosen with [TextSizeButton], but never past what fits a narrow phone. */
+@Composable
+private fun ReadingScale(content: @Composable () -> Unit) {
+    val step by LocalReadingSize.current.step.collectAsStateWithLifecycle()
+    val density = LocalDensity.current
+    val scale = maxOf(density.fontScale, (density.fontScale * step.factor).coerceAtMost(2.2f))
+    CompositionLocalProvider(LocalDensity provides Density(density.density, scale), content = content)
 }
 
 /** Keep the page on this phone, or hand its title and official address to the phone's own share sheet. */
