@@ -89,7 +89,7 @@ swipe(0.5, 0.8, 0.5, 0.3)
 shot("02-ana-sayfa-alt")
 for link, name in (("pharmacy", "23-nobetci-eczane"),):
     adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", f"kestelim://{link}", package)
-    find("Veri: Eczane Adresi")
+    find(r"Yol tarifi|e-Devlet listesini aç")  # with or without a pharmacy to show
     shot(name)
     back()
 
