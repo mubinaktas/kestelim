@@ -179,8 +179,10 @@ class WebNavigationTest {
     }
 
     @Test
-    fun theHallTileOpensTheCalendarAndADayFiltersItsEntries() = app {
-        onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(hasText("Hızlı İşlemler"))).onFirst().performScrollToNode(hasText("Salon Rezervasyon"))
+    fun theBookingsBoxLeadsToTheHallCalendarAndADayFiltersItsEntries() = app {
+        onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(hasText("Hızlı İşlemler"))).onFirst().performScrollToNode(hasText("Randevu ve Rezervasyon"))
+        onNodeWithText("Randevu ve Rezervasyon").tap()
+        waitForIdle()
         onNodeWithText("Salon Rezervasyon").tap()
         waitForIdle()
         onNodeWithText("Aralık 2026").assertExists()

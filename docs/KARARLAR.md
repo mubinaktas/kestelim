@@ -2232,3 +2232,9 @@ Kullanıcı isteği (23.12.2026): harita daha net olsun, aynı biçimde gelişti
 
 ### K-213 — "İnternet yok" yalnız internet yokken yazılır ✅
 - Sunucu hata yanıtı verdiğinde (404 gibi) ekran "İnternet bağlantısı kurulamadı" diyordu. Artık sayfanın açılamadığını yazar; bulunamayan sayfa arka arkaya yeniden istenmez.
+
+### K-214 — Menüler ihtiyaca göre sıralandı ✅
+Kullanıcı isteği (23.12.2026): çok kullanılanlar üstte olsun, Hizmetler'de haber ve duyuru tekrar etmesin, kütüphane işlemleri eklensin, Belediyemiz de toplu olsun.
+- Ping bir sitenin kullanımını ölçmez; hizmet başına kullanım sayısı yayımlanmıyor. Dayanaklar: belediyenin 2025 Faaliyet Raporu (kütüphaneden ayda ortalama 4.504 kişi yararlanıyor, çevrim içi tahsilat %72,81 artmış, borç ödeme ile şikâyet ve öneri başta sayılıyor) ve diğer belediye uygulamalarında ortak olanlar (nöbetçi eczane, borç, talep). Aralarındaki sıra bizim değerlendirmemizdir.
+- Ana sayfadaki dokuz kutu artık bu sırayı izler. Sitedeki "Hızlı İşlemler" sırasından bilerek ayrılır; E-Belediye ile Borç Ödeme aynı sayfayı açtığı için tek kutudur.
+- Hizmetler ve Belediyemiz: üstte altı kutu, altında konu başlıklarıyla satırlar. Yan menü sitenin menüsünü olduğu gibi korur.

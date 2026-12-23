@@ -630,6 +630,7 @@ private val CONTACT_GROUP = listOf(
 )
 /** Other municipal services linked from the site's header and home page. */
 private val ONLINE = listOf(
+    MenuItem(Res.string.web_quick_emunicipality, WebIcons.Document, Target.Payment),
     MenuItem(Res.string.web_item_adopt, WebIcons.Pets, Target.Page(ExternalSites.ADOPT)),
     MenuItem(Res.string.web_item_jobs, WebIcons.Work, Target.Page(ExternalSites.JOBS)),
     MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Page(ExternalSites.LIBRARY)),
@@ -645,24 +646,20 @@ private val ONLINE = listOf(
     MenuItem(Res.string.web_item_bank_accounts, WebIcons.Payment, Target.Page(ExternalSites.BANK_ACCOUNTS)),
 )
 
-/** The nine boxes of the site's "Hızlı İşlemler", with the same names, order and targets. */
+/**
+ * The nine boxes of the home page, most needed first (K-214): the order rests on the municipality's 2025 activity report
+ * (online payments, requests, 4,504 library users a month) and on what other municipalities' apps put first.
+ */
 private val QUICK = listOf(
-    MenuItem(Res.string.web_quick_emunicipality, WebIcons.Document, Target.Payment, Tone.NAVY),
+    MenuItem(Res.string.web_quick_payment, WebIcons.Payment, Target.Payment, Tone.AMBER),
+    MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES), Tone.RED),
+    MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Screen(Routes.LIBRARY), Tone.NAVY),
+    MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST), Tone.BLUE),
+    MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS), Tone.GREEN),
+    MenuItem(Res.string.web_item_events, WebIcons.Event, Target.Page(ExternalSites.EVENTS), Tone.AMBER),
     MenuItem(Res.string.web_quick_zoning, WebIcons.Place, Target.Page(ExternalSites.ZONING_STATUS), Tone.GREEN),
     MenuItem(Res.string.web_quick_city_guide, WebIcons.Signpost, Target.Page(ExternalSites.CITY_GUIDE), Tone.BLUE),
-    MenuItem(Res.string.web_tab_tenders, WebIcons.Tender, newsTab(NewsTab.TENDERS), Tone.AMBER),
-    MenuItem(Res.string.web_item_reports, WebIcons.Report, Target.Page(ExternalSites.REPORTS), Tone.BLUE),
-    MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST), Tone.RED),
-    MenuItem(Res.string.web_quick_payment, WebIcons.Payment, Target.Payment, Tone.AMBER),
-    MenuItem(Res.string.web_item_events, WebIcons.Event, Target.Page(ExternalSites.EVENTS_CALENDAR), Tone.GREEN),
-    MenuItem(Res.string.web_quick_hall, WebIcons.Ticket, Target.Page(ExternalSites.HALL_BOOKING), Tone.RED),
-)
-
-/** Under the boxes on the home page: what people look for most and the app shows itself (K-210 to K-212). */
-private val DAILY = listOf(
-    MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES)),
-    MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS)),
-    MenuItem(Res.string.web_item_tourism_map, WebIcons.Map, Target.Screen(Routes.TOURISM_MAP)),
+    MenuItem(Res.string.web_tab_tenders, WebIcons.Tender, newsTab(NewsTab.TENDERS), Tone.NAVY),
 )
 
 /** "Hızlı Menü" of the site's search panel. Not the home page's "Hızlı İşlemler". */
@@ -687,17 +684,55 @@ private val SITE_GROUPS = listOf(
     Res.string.web_group_contact to CONTACT_GROUP,
     Res.string.web_group_online to ONLINE,
 )
+/** The menu's own entry for [title], so the two tabs repeat neither addresses nor icons. */
+private fun item(title: StringResource) = (QUICK + SITE_GROUPS.flatMap { it.second }).first { it.title == title }
+private fun items(vararg titles: StringResource) = titles.map(::item)
+
+/** The Services tab, by what people come for (K-214). News and announcements have a tab of their own. The first group is shown as boxes. */
 private val SERVICE_GROUPS = listOf(
-    Res.string.web_group_current to CURRENT,
-    Res.string.web_group_guide to GUIDE,
-    Res.string.web_group_contact to CONTACT_GROUP,
-    Res.string.web_group_online to ONLINE,
+    Res.string.web_group_most to items(
+        Res.string.web_quick_payment, Res.string.web_item_pharmacy, Res.string.web_item_library,
+        Res.string.web_item_request, Res.string.web_bookings, Res.string.web_quick_zoning,
+    ),
+    Res.string.web_group_library to listOf(
+        MenuItem(Res.string.web_library_desk, WebIcons.Calendar, Target.Page(ExternalSites.LIBRARY_BOOKING)),
+        MenuItem(Res.string.web_library_search_title, WebIcons.Search, Target.Screen(Routes.LIBRARY)),
+        MenuItem(Res.string.web_library_account, WebIcons.Person, Target.Page(ExternalSites.LIBRARY_ACCOUNT)),
+        MenuItem(Res.string.web_library_rules, WebIcons.Checklist, Target.Page(ExternalSites.LIBRARY_RULES)),
+    ),
+    Res.string.web_group_life to items(
+        Res.string.web_item_events, Res.string.web_quick_hall, Res.string.web_sports, Res.string.web_item_adopt,
+        Res.string.web_item_jobs, Res.string.web_item_bus_pass, Res.string.web_quick_city_guide,
+    ),
+    Res.string.web_group_safety to items(Res.string.web_item_phones, Res.string.web_item_afad, Res.string.web_item_guard),
+    Res.string.web_group_zoning to items(
+        Res.string.web_form_house_number, Res.string.web_form_business, Res.string.web_item_building_permit, Res.string.web_form_appraisal,
+        Res.string.web_form_inspector, Res.string.web_form_completion, Res.string.web_item_drilling, Res.string.web_item_soil_report,
+    ),
+    Res.string.web_group_info to items(
+        Res.string.web_item_faq, Res.string.web_item_application_guides, Res.string.web_item_hall, Res.string.web_item_bank_accounts,
+        Res.string.web_quick_emunicipality, Res.string.web_item_info_access, Res.string.web_item_useful_links,
+    ),
 )
+
+/** The Municipality tab, people first, documents last (K-214). */
 private val MUNICIPALITY_GROUPS = listOf(
-    Res.string.web_group_mayor to MAYOR,
-    Res.string.web_group_municipality to MUNICIPALITY,
-    Res.string.web_group_kestel to KESTEL_GROUP,
-    Res.string.web_group_plans to PLANS_GROUP,
+    Res.string.web_group_most to items(
+        Res.string.web_mayor_bio, Res.string.web_item_directorates, Res.string.web_item_mukhtars,
+        Res.string.web_item_council_members, Res.string.web_home_projects, Res.string.web_item_tourism_map,
+    ),
+    Res.string.web_group_management to items(
+        Res.string.web_mayor_message, Res.string.web_mayor_photos, Res.string.web_item_vice_mayors, Res.string.web_item_council_decisions,
+        Res.string.web_item_encumen, Res.string.web_item_corporate, Res.string.web_item_org_chart, Res.string.web_item_former_mayors,
+    ),
+    Res.string.web_group_discover to items(
+        Res.string.web_item_kestel_guide, Res.string.web_item_about, Res.string.web_item_gallery,
+        Res.string.web_item_sister_cities, Res.string.web_item_martyrs, Res.string.web_item_mps,
+    ),
+    Res.string.web_group_documents to items(
+        Res.string.web_item_reports, Res.string.web_tab_plans, Res.string.web_item_strategic, Res.string.web_item_performance,
+        Res.string.web_item_internal_control, Res.string.web_item_quality, Res.string.web_item_regulations, Res.string.web_item_kvkk, Res.string.web_item_public_spot,
+    ),
 )
 
 /** Every entry of the menus with its name, so the search box finds "Muhtarlıklar" or "Borç Ödeme" at once and offline (K-200). */
@@ -774,7 +809,7 @@ private fun DrawerLine(title: String, icon: ImageVector, onClick: () -> Unit) {
     }
 }
 
-/** One accent per group, so a long page can be told apart while scrolling. */
+/** Accents of the boxes at the top of a menu page. */
 private val GROUP_TONES = listOf(Tone.NAVY, Tone.GREEN, Tone.AMBER, Tone.BLUE)
 
 @Composable
@@ -785,9 +820,11 @@ private fun MenuPage(title: StringResource, groups: List<Pair<StringResource, Li
             padded {
                 // Right under the page's title, a group of the same name would say it twice.
                 if (g > 0 || stringResource(name) != stringResource(title)) SectionTitle(stringResource(name), Modifier.padding(bottom = Spacing.s))
-                TileGrid(items, wide = 2, inset = 0.dp) { item, m ->
+                // What most people come for as boxes; the rest as rows, so the page stays short.
+                if (g > 0) MenuGroup(items, open)
+                else TileGrid(items, inset = 0.dp) { item, m ->
                     val target = item.titled()
-                    ServiceTile(stringResource(item.title), item.icon, item.external, GROUP_TONES[g % GROUP_TONES.size], { open(target) }, m)
+                    QuickTile(stringResource(item.title), item.icon, onClick = { open(target) }, modifier = m, tone = item.tone.takeIf { it != Tone.NAVY } ?: GROUP_TONES[items.indexOf(item) % GROUP_TONES.size])
                 }
             }
         }
@@ -868,7 +905,6 @@ private fun HomeContent(
                     QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
                 }
             }
-            padded("day") { MenuGroup(DAILY, open) }
             item {
                 SectionHeader(
                     stringResource(Res.string.web_home_latest),
@@ -902,6 +938,10 @@ private fun HomeContent(
             padded {
                 Column(Modifier.padding(top = Spacing.m, bottom = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     PromoCard(stringResource(Res.string.web_item_events), stringResource(Res.string.web_home_events_sub), WebIcons.Event, onClick = { open(Target.Page(ExternalSites.EVENTS)) }, external = false)
+                    PromoCard(
+                        stringResource(Res.string.web_item_tourism_map), stringResource(Res.string.web_home_map_sub), WebIcons.Map,
+                        onClick = { open(Target.Screen(Routes.TOURISM_MAP)) }, colors = listOf(Color(0xFF3B6B14), Color(0xFF0B6B5C)), external = false,
+                    )
                     PromoCard(
                         stringResource(Res.string.web_item_library), stringResource(Res.string.web_home_library_sub), WebIcons.Library,
                         onClick = { open(Target.Screen(Routes.LIBRARY)) }, colors = listOf(Color(0xFF6B3410), Color(0xFF9A5A1E)), external = false,
