@@ -731,7 +731,7 @@ private val SEARCH_MENU = listOf(
 /** The villages and what there is to see in them, also by the other names people know them by (K-222). */
 private fun placeEntries(open: (Target) -> Unit): List<MenuEntry> = TourismMap.ALL.flatMap { p ->
     val go = { open(Target.Screen(Routes.place(p))) }
-    MapGuide.sights(p).map { MenuEntry("${it.name}, ${p.name}", WebIcons.Place, false, place = p, photo = PlacePhotos.of(p, it), onClick = go) } +
+    MapGuide.sights(p).map { MenuEntry("${it.name}, ${p.name}", WebIcons.Place, false, place = p, photo = PlacePhotos.of(p, it) ?: PlacePhotos.of(p).firstOrNull(), onClick = go) } +
         MenuEntry(p.name, WebIcons.Place, false, "${p.name} ${MapGuide.of(p)?.alias.orEmpty()}", p, PlacePhotos.of(p).firstOrNull(), go)
 }
 

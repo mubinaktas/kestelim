@@ -1,5 +1,6 @@
 package app.kestelim.ui.components
 
+import app.kestelim.resources.Res
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -9,6 +10,9 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.size.Size
+
+/** Addresses that start so are pictures that come with the app, in composeResources/files. */
+const val BUNDLED_IMAGES = "places/"
 
 /**
  * A photo from the network (K-137). [description] is read by TalkBack / VoiceOver; pass null only for a
@@ -33,7 +37,7 @@ fun RemoteImage(
     val policy = if (diskCache) CachePolicy.ENABLED else CachePolicy.DISABLED
     AsyncImage(
         model = ImageRequest.Builder(context)
-            .data(url)
+            .data(if (url.startsWith(BUNDLED_IMAGES)) Res.getUri("files/$url") else url)
             .diskCachePolicy(policy)
             .apply { if (fullSize) size(Size.ORIGINAL) }
             .build(),

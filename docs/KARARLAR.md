@@ -2330,3 +2330,10 @@ Kullanıcı isteği (23.12.2026): haritada dokunulan yerin tarihi ve doğal güz
 - Fotoğrafı bulunmayan yerde harita yerine o yere özgü çizilmiş bir manzara durur; başka yerin fotoğrafı konmaz. "Haritada olmayan yerler" bölümü kaldırıldı.
 - Haberde "Sesli dinle" ve yazı boyutu düğmeleri başlığın hemen altındadır; büyük yazıda ekranın dışına kaymaz (Android denetimi yakaladı).
 
+### K-229 — Her köyün ve mahallenin kendi resmi var ✅
+- Kullanıcı isteği: çizilmiş manzara yerine bütün köy ve mahallelerde o yerin gerçek resmi. Serbestçe kullanılabilir yer fotoğrafı bulunmayan 18 yerde köyün uydu görüntüsü durur; altında ne olduğu ve kaynağı yazar.
+- Uydu görüntüleri: EOxCloudless 2016 (Sentinel-2), CC BY 4.0, https://cloudless.eox.at — yalnız 2016 katmanı ticari kısıtsızdır, sonraki yıllar CC BY-NC-SA. Konumlar OpenStreetMap'ten; renkler açıldı, biraz keskinleştirildi.
+- Gözede: Wikimedia Commons "View of Mount Uludağ from Gözede Village" (Sezenkerem, CC BY-SA 3.0). Turan: Haluk Comertel, CC BY 3.0. Sayfiye: İsmail Gültekin, CC BY 3.0. Lütfiye: Ersel.gunes, kamu malı.
+- Bu resimler `composeResources/files/places` altında uygulamayla gelir, internetsiz de görünür.
+- Yeni gezi yerleri: Ümitalan meyve bahçeleri (bursavar.com), Seymen Kızılcıklı Boğazı (kestelyore.com). Turan göl ve ova manzarası (fotoğrafın çekildiği sırt). Lütfiye, Yağmurlu ve üç merkez mahallesi için kaynaklı bir gezi yeri bulunamadı.
+

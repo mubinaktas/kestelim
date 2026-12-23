@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.kestelim.ui.components.BUNDLED_IMAGES
 import app.kestelim.core.ExternalLinks
 import app.kestelim.resources.*
 import app.kestelim.ui.components.RemoteImage
@@ -57,16 +58,32 @@ import app.kestelim.web.source.Sight
 import app.kestelim.web.source.TourismMap
 import org.jetbrains.compose.resources.stringResource
 
+/** Bundled photos from Wikimedia Commons, with the credit their licences ask for. */
+private val COMMONS = mapOf(
+    "${BUNDLED_IMAGES}gozede-uludag.jpg" to "Sezenkerem, Wikimedia Commons, CC BY-SA 3.0",
+    "${BUNDLED_IMAGES}turan-foto.jpg" to "Haluk Comertel, Wikimedia Commons, CC BY 3.0",
+    "${BUNDLED_IMAGES}sayfiye-foto.jpg" to "İsmail Gültekin, Wikimedia Commons, CC BY 3.0",
+    "${BUNDLED_IMAGES}lutfiye-foto.jpg" to "Ersel.gunes, Wikimedia Commons, kamu malı",
+)
+
 /** A photo taken at a place, and what it shows; [sight]: the sight it stands for. [top]: its upper part must stay in sight when it is cut. */
 internal class PlacePhoto(val url: String, val shows: String, val top: Boolean = false, val sight: String = shows) {
-    /** The metropolitan municipality lets its photos be used when it is named as their source. */
-    val credit: String? = if ("fotograf.bursa.com.tr" in url || "belediye-assets" in url) "Fotoğraf: Bursa Büyükşehir Belediyesi" else null
+    /** Named under the photo, as the metropolitan municipality and the licences of the bundled pictures ask. */
+    val credit: String? = when {
+        "fotograf.bursa.com.tr" in url || "belediye-assets" in url -> "Fotoğraf: Bursa Büyükşehir Belediyesi"
+        url in COMMONS -> "Fotoğraf: ${COMMONS[url]}"
+        isFromAbove -> "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0. Renkleri açılmıştır."
+        else -> null
+    }
+
+    /** A satellite picture of the village itself, for places nobody has shared a photo of (K-229). */
+    val isFromAbove: Boolean get() = url.startsWith(BUNDLED_IMAGES) && url !in COMMONS
 }
 
 /**
  * Photos taken at the place itself, loaded at run time from the two municipalities' sites (K-223, K-228): only nature and
  * history, no works and no computer drawings. The first one also stands behind the page's title. A place without a photo of
- * its own gets a drawn landscape, never a photo of another place.
+ * its own is shown from above by a satellite picture that comes with the app (K-229), never by a photo of another place.
  */
 internal object PlacePhotos {
     private const val ARCHIVE = "https://fotograf.bursa.com.tr/galeri/2026/05"
@@ -118,7 +135,30 @@ internal object PlacePhotos {
         "Serme" to listOf(PlacePhoto("$SITE/habergaleri/mWLAqVEUTR4BPX9.webp", "Serme’nin havadan görünüşü")),
         "Kale" to listOf(castle, PlacePhoto("$ARCHIVE/KESTEL-KALESI-1-1024x606.jpg", "Kale ve çevresi")),
         "Vani Mehmet" to listOf(mosque, PlacePhoto("$ARCHIVE/VANI-MEHMED-EFENDI-CAMI-VE-TURBESI-2-1024x683.jpg", "Caminin avlusu ve minaresi")),
-    )
+        "Gözede" to listOf(PlacePhoto("${BUNDLED_IMAGES}gozede-uludag.jpg", "Gözede’den Uludağ", sight = "Uludağ Manzarası")),
+        "Turan" to listOf(PlacePhoto("${BUNDLED_IMAGES}turan-foto.jpg", "Turan sırtlarından göl ve ova", sight = "Göl ve Ova Manzarası")),
+        "Sayfiye" to listOf(PlacePhoto("${BUNDLED_IMAGES}sayfiye-foto.jpg", "Sayfiye’de kış")),
+        "Lütfiye" to listOf(PlacePhoto("${BUNDLED_IMAGES}lutfiye-foto.jpg", "Ormanın içinde Lütfiye")),
+    ) + mapOf(
+        "Seymen" to "seymen",
+        "Ümitalan" to "umitalan",
+        "Yağmurlu" to "yagmurlu",
+        "Osmaniye" to "osmaniye",
+        "Orhaniye" to "orhaniye",
+        "Burhaniye" to "burhaniye",
+        "Çataltepe" to "cataltepe",
+        "Erdoğan" to "erdogan",
+        "Gölcük" to "golcuk",
+        "Kayacık" to "kayacik",
+        "Narlıdere" to "narlidere",
+        "Nüzhetiye" to "nuzhetiye",
+        "Soğuksu" to "soguksu",
+        "Şevketiye" to "sevketiye",
+        "Şükraniye" to "sukraniye",
+        "Ahmet Vefik Paşa" to "ahmet-vefik-pasa",
+        "Esentepe" to "esentepe",
+        "Yeni Mahalle" to "yeni-mahalle",
+    ).mapValues { (name, file) -> listOf(PlacePhoto("$BUNDLED_IMAGES$file.jpg", "$name, gökyüzünden", sight = "")) }
 
     fun of(place: MapPlace): List<PlacePhoto> = all[place.name].orEmpty()
 

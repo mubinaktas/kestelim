@@ -131,11 +131,11 @@ object MapGuide {
             "Kestel’e 19 km. Eski İnegöl yolundan Aksu’yu geçip doğuya devam edin.", "Kazancı",
         ),
         "Turan" to PlaceGuide(
-            "İlçenin iki Boşnak köyünden biridir. Osmanlı’nın ilk döneminde Gazi Timurtaş Paşa’nın vakıf köyüydü; zamanla boşaldı, 1880’lerden sonra Bosna’nın Bihaç yöresinden gelenler yeniden kurdu. Baharda Boşnak böreği “pita” için şenlik yapılır.",
+            "İlçenin iki Boşnak köyünden biridir. Osmanlı’nın ilk döneminde Gazi Timurtaş Paşa’nın vakıf köyüydü; zamanla boşaldı, 1880’lerden sonra Bosna’nın Bihaç yöresinden gelenler yeniden kurdu. Köyde, Çanakkale Savaşı’na giden 36 kişiden 34’ünün şehit düştüğü anlatılır. Baharda Boşnak böreği “pita” için şenlik yapılır.",
             "Ankara yolunun üzerinde, Yenişehir ayrımının yanındadır.",
         ),
         "Ümitalan" to PlaceGuide(
-            "Ankara yoluna tepeden bakan, yamaca yaslanmış bir köydür. 1877-78 savaşından sonra Balkanlar’dan göçenler kurdu.",
+            "Ankara yoluna tepeden bakan, yamaca yaslanmış bir köydür. 1877-78 savaşından sonra Bulgaristan’dan gelen 30 kadar aile kurdu. Meyve bahçeleriyle, en çok da şeftalisiyle bilinir.",
             "Turanköy’den Eskişehir yoluna devam edin; köy bu yolun batı yanındadır.",
         ),
         "Yağmurlu" to PlaceGuide(
@@ -229,5 +229,8 @@ object MapGuide {
         ("Şevketiye" to "Çelebi Yaylası") to SightGuide("Aceli Konağı ve Eğrikar’dan sonra varılan, yaklaşık 2.000 metredeki yayladır.", "Zorlu bir dağ yürüyüşüdür; yolu bilen biriyle gidin."),
         ("Soğuksu" to "Soğuk Pınar") to SightGuide("Köye adını veren pınardır. Eskiden kutsal sayılan bu tür pınarların çevresi mesire yeriydi."),
         ("Şükraniye" to "Kazancı Geçidi") to SightGuide("Roma döneminden beri kullanılan geçittir; bölgeden eski Roma kaldırımı geçer. Kurtuluş Savaşı’nda Bursa savunmasının önemli hatlarından biriydi.", "Köyün yakınındaki Kazancı Bayırı’dır."),
+        ("Ümitalan" to "Meyve Bahçeleri") to SightGuide("Köyün çevresi meyve bahçeleriyle kaplıdır; en çok şeftali yetişir. Bahçeler ilkbaharda çiçek açar.", "Köyün çevresindedir. Bahçeler köylülerindir; sahibine sormadan girmeyin."),
+        ("Seymen" to "Kızılcıklı Boğazı") to SightGuide("Bursa’dan Yenişehir’e geçilen eski boğazdır; adını bir zamanlar çevresini kaplayan kızılcık ağaçlarından alır.", "Bursa-Yenişehir yolunda, köyün yanındadır."),
+        ("Turan" to "Göl ve Ova Manzarası") to SightGuide("Köyün yakınındaki çamlık sırttan Gölbaşı Göleti, ova ve arkasındaki dağlar birlikte görünür."),
     )
 }

@@ -56,12 +56,12 @@ object TourismMap {
         MapPlace("Nüzhetiye", 615f, 806f, nature("Gölcük-Kayacık Yürüyüşü") + history("Eski Yerleşim Yeri")),
         MapPlace("Orhaniye", 456f, 1125f, nature("Deliçay Vadisi", "Uludağ Yürüyüş Yolu")),
         MapPlace("Sayfiye", 599f, 1199f, nature("Baydın Yaylası", "Aktaş Tepe")),
-        MapPlace("Seymen", 711f, 945f),
+        MapPlace("Seymen", 711f, 945f, nature("Kızılcıklı Boğazı")),
         MapPlace("Soğuksu", 768f, 982f, nature("Soğuk Pınar")),
         MapPlace("Şevketiye", 594f, 1148f, nature("Aceli Konağı", "Çelebi Yaylası")),
         MapPlace("Şükraniye", 627f, 1104f, history("Kazancı Geçidi")),
-        MapPlace("Turan", 622f, 980f),
-        MapPlace("Ümitalan", 645f, 1072f),
+        MapPlace("Turan", 622f, 980f, nature("Göl ve Ova Manzarası")),
+        MapPlace("Ümitalan", 645f, 1072f, nature("Meyve Bahçeleri")),
         MapPlace("Yağmurlu", 733f, 1018f),
     )
 

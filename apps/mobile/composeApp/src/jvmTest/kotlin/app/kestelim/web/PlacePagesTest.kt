@@ -1,7 +1,9 @@
 package app.kestelim.web
 
 import app.kestelim.data.cache.JsonCache
+import app.kestelim.resources.Res
 import app.kestelim.testing.InMemoryKeyValueStore
+import app.kestelim.ui.components.BUNDLED_IMAGES
 import app.kestelim.web.source.MukhtarItem
 import app.kestelim.web.source.MyPlace
 import app.kestelim.web.source.TourismMap
@@ -12,6 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 class PlacePagesTest {
     /** The names as the municipality's list has them (seen 2026-12-23). */
@@ -31,8 +34,12 @@ class PlacePagesTest {
         val alacam = TourismMap.PLACES.first { it.name == "Alaçam" }
         assertEquals("Alaçam Şelalesi", PlacePhotos.of(alacam, alacam.sights.first { it.name == "Alaçam Şelalesi" })?.shows)
         assertNull(PlacePhotos.of(alacam, alacam.sights.first { it.name == "Cami" }))
-        // As many places with a photo as the table has entries: no name there is misspelt.
-        assertEquals(14, TourismMap.ALL.count { PlacePhotos.of(it).isNotEmpty() })
+        // Every village and neighbourhood has a picture of its own; the bundled ones are really there (K-229).
+        TourismMap.ALL.forEach { place ->
+            val photo = PlacePhotos.of(place).firstOrNull()
+            assertTrue(photo != null, place.name)
+            if (photo.url.startsWith(BUNDLED_IMAGES)) assertTrue(runBlocking { Res.readBytes("files/${photo.url}") }.size > 5_000 && photo.credit != null, place.name)
+        }
         val golbasi = TourismMap.PLACES.first { it.name == "Gölbaşı" }
         assertEquals("Fotoğraf: Bursa Büyükşehir Belediyesi", PlacePhotos.of(golbasi).first().credit)
     }
