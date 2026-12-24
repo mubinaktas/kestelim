@@ -40,9 +40,6 @@ private val CENTRES = listOf(
     ),
 )
 
-/** The adult education centre of the Ministry of Education. */
-private const val PUBLIC_EDUCATION = "https://kestelhem.meb.k12.tr"
-
 /** "Kurslar": the free courses of the municipality, and where else to learn something in Kestel (K-240). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -76,7 +73,7 @@ fun CoursesScreen(modifier: Modifier = Modifier, onSports: () -> Unit = {}) {
             PromoCard(stringResource(Res.string.web_sports), stringResource(Res.string.web_sports_sub), WebIcons.Ticket, onClick = onSports, external = false)
         }
         padded("public") {
-            PromoCard(stringResource(Res.string.web_public_education), stringResource(Res.string.web_public_education_sub), WebIcons.Guide, onClick = { browser.open(PUBLIC_EDUCATION) })
+            PromoCard(stringResource(Res.string.web_public_education), stringResource(Res.string.web_public_education_sub), WebIcons.Guide, onClick = { browser.open(ExternalSites.PUBLIC_EDUCATION) })
         }
     }
 }

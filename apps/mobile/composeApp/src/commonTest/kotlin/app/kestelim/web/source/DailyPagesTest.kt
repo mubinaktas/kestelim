@@ -59,6 +59,7 @@ class DailyPagesTest {
         assertEquals("Hafta içi: 08.00 - 22.00\nHafta sonu: 09.00 - 20.00", c.hours)
         assertEquals("0224 000 00 00", c.phone)
         assertEquals(listOf("Fitness", "Yüzme"), c.services)
+        assertEquals(listOf(SportsBranch("Fitness", "Örnek açıklama."), SportsBranch("Türk Okçuluğu (Işık)", "İkinci açıklama.")), c.branches)
         assertEquals("0224 372 10 01", readable("+902243721001"))
     }
 

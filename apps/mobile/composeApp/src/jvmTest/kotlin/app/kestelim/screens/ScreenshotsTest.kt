@@ -182,6 +182,8 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("49-son-depremler", "Son Depremler", "AFAD", WebTab.HOME) { app.kestelim.web.ui.QuakesScreen(vm(app.kestelim.web.source.QuakeSource.parse(WebFixtures.QUAKES)!!), clock, {}, it) },
         shot("50-hizli-islemleri-duzenle", "Hızlı İşlemleri Düzenle", "uygulamanın kendi ekranı", WebTab.HOME) { app.kestelim.web.ui.QuickEditScreen(app.kestelim.web.source.QuickChoice(JsonCache(InMemoryKeyValueStore(), clock)), it) },
         shot("55-kurslar", "Ücretsiz Kurslar", "$SITE/haberler", WebTab.SERVICES) { app.kestelim.web.ui.CoursesScreen(it) },
+        shot("56-destek", "Destek ve Yardım", "$SITE/haberler", WebTab.SERVICES) { app.kestelim.web.ui.SupportScreen(it) },
+        shot("57-istihdam", "İstihdam Merkezi", "istihdam.kestel.bel.tr", WebTab.SERVICES) { app.kestelim.web.ui.JobsScreen(it) },
         shot("52-ulasim", "Ulaşım ve Otobüsler", "$SITE/sayfa/toplu-tasima", WebTab.SERVICES) { app.kestelim.web.ui.TransportScreen(it) },
         shot("53-semt-pazarlari", "Semt Pazarları", "Bursa Büyükşehir açık verisi", WebTab.SERVICES) { app.kestelim.web.ui.MarketsScreen(vm(app.kestelim.web.source.BursaOpenData.markets(WebFixtures.MARKETS)!!), evening, it) },
         shot("54-gezi-rotalari", "Gezi Rotaları", "uygulamanın kendi ekranı", WebTab.MUNICIPALITY) { app.kestelim.web.ui.ToursScreen(it) },

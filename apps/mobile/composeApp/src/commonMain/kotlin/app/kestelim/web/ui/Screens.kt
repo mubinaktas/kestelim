@@ -31,12 +31,12 @@ internal fun bannerOf(route: String, url: String = ""): Banner = when (route) {
     Routes.AFAD, Routes.EMERGENCY, Routes.PHARMACIES -> TOWN_BANNER
     Routes.PROJECTS, Routes.PUBLIC_SPOTS, Routes.SPORTS -> PARK_BANNER
     Routes.TRANSPORT -> TOWN_BANNER
-    Routes.COURSES -> COURSES_BANNER
+    Routes.COURSES, Routes.JOBS -> COURSES_BANNER
     Routes.MARKETS -> BAZAAR_BANNER
     Routes.MUKHTARS, Routes.MY_PLACE, Routes.VISITED -> VILLAGE_BANNER
     Routes.ANIMALS, Routes.SAVED -> TREES_BANNER
     // Of the municipality itself.
-    Routes.HALLS, Routes.REQUEST, Routes.PHONES, Routes.FAQ, Routes.BOOKINGS -> SQUARE_BANNER
+    Routes.HALLS, Routes.REQUEST, Routes.PHONES, Routes.FAQ, Routes.BOOKINGS, Routes.SUPPORT -> SQUARE_BANNER
     else -> when {
         url == ExternalSites.FUNERAL -> TREES_BANNER
         url == ExternalSites.ABOUT -> TOWN_BANNER

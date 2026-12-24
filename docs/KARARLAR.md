@@ -2404,3 +2404,11 @@ Kullanıcı bildirdi (24.12.2026). Büyükşehir'in açık verisi hâlâ eski ye
 - **Düzen:** kart fotoğrafları aynı kenar ve köşeyle durur (`cardPhoto`); yol tarifi düğmesi her yerde yeşildir; hata ekranının düğmesi diğerleriyle aynıdır (`LoadError`); alt menünün beş yazısı aynı boydadır; kurumsal sayfaların listeleri ok yerine konusunun simgesini taşır.
 - **Büyük yazı:** kelimeler, telefonlar ve mahalle adları ortadan bölünmez; kutular gerekirse bir sütun azalır, hava ve eczane kartları alt alta geçer.
 - Salon takvimi yalnız bugünden sonraki kayıtları listeler. Ekranlardaki son kaynak satırları kalktı (hepsi "Uygulama Hakkında"da).
+
+### K-242 — Belediyenin bütün siteleri: destek, istihdam ve spor ✅
+- Belediyenin resmî siteleri tek tek gezildi; uygulamada karşılığı olmayan hizmetler eklendi.
+- **Destek ve Yardım:** hasta nakil ambulansı, evde sağlık, alışveriş kartı ve gıda, ücretsiz ekmek, Hoş Geldin Bebek, glütensiz gıda kolisi, yaralı sokak hayvanı. Kaynak: belediyenin 2026 haberleri ve 2025 faaliyet raporu (sağlık birimi hattı ve adresi rapordan). Koşulu yazılmayan destek için "arayıp öğrenin" denir, koşul uydurulmaz. e-Devlet başvurusu bu sayfanın içindedir.
+- **İstihdam Merkezi:** iş, staj ve işveren başvurusu ile başvuru sorgulama. Formlar T.C. kimlik numarası ve sağlık bilgisi istediği için belediyenin sayfasında açılır; uygulama yalnız neyin hazırlanacağını söyler.
+- **Spor:** paket satın alma, üye girişi ve branşların açıklamaları. Kulübün sitesindeki fotoğraflar yapay zekâ üretimi olduğu için alınmadı.
+- **Ölü düğmeler:** "Sefer saatlerine bak" ve "Halk Eğitimi Merkezi" adresleri izin listesinde olmadığından hiçbir şey açmıyordu. `ButtonAddressesTest` bundan sonra her düğmenin adresini denetler.
+- **Gezilmeyenler:** `rezervasyon`, `sahiplen` ve `kesteledeger.com` robots.txt ile otomatik taramayı istemez. `etkinlik` sitesi sunucu hatası veriyor.

@@ -78,6 +78,8 @@ class WebThemeAndLinksTest {
         listOf(
             ExternalSites.APPRAISAL, ExternalSites.INSPECTOR_VISIT, ExternalSites.COMPLETION_VISIT, ExternalSites.HOUSE_NUMBER, ExternalSites.BUSINESS_LICENCE,
             ExternalSites.PHARMACIES_STATE, ExternalSites.PHARMACIES_SOURCE, app.kestelim.web.source.SportsPages.REGISTER,
+            app.kestelim.web.source.SportsPages.BUY, app.kestelim.web.source.SportsPages.MEMBER, ExternalSites.PUBLIC_EDUCATION, ExternalSites.SOCIAL_SUPPORT, ExternalSites.BUS_PASS,
+            ExternalSites.JOB_SEEK, ExternalSites.JOB_INTERN, ExternalSites.JOB_HIRE,
             ExternalSites.PHARMACIES, ExternalSites.GUARD, ExternalSites.ABOUT, ExternalSites.KVKK, ExternalSites.INFO_ACCESS,
             ExternalSites.EVENTS, ExternalSites.HALL, ExternalSites.ADOPT, ExternalSites.ZONING_STATUS, ExternalSites.JOBS,
             ExternalSites.LIBRARY, ExternalSites.EVENTS_CALENDAR, ExternalSites.PROJECTS, ExternalSites.CITY_GUIDE,

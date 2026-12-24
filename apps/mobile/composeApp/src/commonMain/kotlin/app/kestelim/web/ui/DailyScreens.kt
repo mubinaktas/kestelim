@@ -1,5 +1,15 @@
 package app.kestelim.web.ui
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import app.kestelim.web.source.SportsBranch
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.height
@@ -119,6 +129,28 @@ internal fun readable(phone: String): String {
     return if (d.length == 10) "0${d.take(3)} ${d.substring(3, 6)} ${d.substring(6, 8)} ${d.drop(8)}" else phone
 }
 
+/** What is taught at a centre; opens to say what each is good for (K-242). */
+@Composable
+private fun Branches(branches: List<SportsBranch>) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val state = stringResource(if (open) Res.string.web_expanded else Res.string.web_collapsed)
+    Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { open = !open }.semantics(mergeDescendants = true) { stateDescription = state }.heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("${stringResource(Res.string.web_sports_branches)} (${branches.size})", style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, modifier = Modifier.weight(1f))
+            Icon(WebIcons.ExpandMore, null, tint = KestelWebColors.Main, modifier = Modifier.rotate(if (open) 180f else 0f))
+        }
+        if (open) branches.forEach { b ->
+            Column {
+                Text(b.name, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Teal)
+                Text(b.about, style = MaterialTheme.typography.bodyMedium)
+            }
+        } else FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { branches.forEach { Chip(it.name) } }
+    }
+}
+
 // ---------- Randevu ve rezervasyon (K-211) ----------
 
 /** Everything the municipality takes bookings for, in one place. Its own pages do the booking. */
@@ -168,14 +200,23 @@ private val FORMS = listOf(
 fun SportsScreen(viewModel: WebContentViewModel<List<SportsCentre>>, modifier: Modifier = Modifier) {
     val browser = LocalInAppBrowser.current
     WebContent(viewModel, "${SportsPages.SITE}/", modifier, title = stringResource(Res.string.web_sports)) { centres ->
-        padded("register") { NavyButton(stringResource(Res.string.web_sports_register), onClick = { browser.open(SportsPages.REGISTER) }, icon = WebIcons.OpenInNew) }
+        padded("register") {
+            WebCard(onClick = null) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    NavyButton(stringResource(Res.string.web_sports_register), onClick = { browser.open(SportsPages.REGISTER) }, icon = WebIcons.OpenInNew)
+                    NavyButton(stringResource(Res.string.web_sports_buy), onClick = { browser.open(SportsPages.BUY) }, icon = WebIcons.Payment)
+                    NavyButton(stringResource(Res.string.web_sports_member), onClick = { browser.open(SportsPages.MEMBER) }, icon = WebIcons.Person)
+                    Text(stringResource(Res.string.web_sports_child), style = MaterialTheme.typography.bodySmall, color = Grey)
+                }
+            }
+        }
         rows(centres, key = { it.name }) { c ->
             WebCard(onClick = null, modifier = Modifier.pageSide()) {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     Text(c.name, style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy)
                     c.hours?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                     c.address?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Grey) }
-                    if (c.services.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { c.services.forEach { Chip(it) } }
+                    if (c.branches.isNotEmpty()) Branches(c.branches) else if (c.services.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { c.services.forEach { Chip(it) } }
                     CallAndGo(c.phone, c.name, c.address)
                 }
             }

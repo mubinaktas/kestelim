@@ -29,6 +29,9 @@ object ExternalSites {
         "kesteledeger.com",
         "www.kesteledeger.com",
         "www.kestelbelediyespor.com", // the municipality's sports club
+        "iot.bulutgym.com", // the club's members sign in here, linked from its site (K-242)
+        "kestelhem.meb.k12.tr", // the adult education centre of the Ministry of Education
+        "www.bursakart.com.tr", // bus times (K-237)
         "eczaneadresi.com", // named as the source on the duty pharmacy screen (K-210)
         "www.turkiye.gov.tr", // e-Devlet: the state's own list of pharmacies on duty
         "www.buski.gov.tr", // water cuts (K-216)
@@ -114,6 +117,10 @@ object ExternalSites {
     const val ADOPT = "https://sahiplen.kestel.bel.tr/tr"
     const val ZONING_STATUS = "https://keos.kestel.bel.tr:444/imardurumu/"
     const val JOBS = "https://istihdam.kestel.bel.tr"
+    const val JOB_SEEK = "$JOBS/is-basvurusu-olustur"
+    const val JOB_INTERN = "$JOBS/staj-basvurusu-olustur"
+    const val JOB_HIRE = "$JOBS/is-ilani-olustur"
+    const val PUBLIC_EDUCATION = "https://kestelhem.meb.k12.tr"
     const val LIBRARY = "https://kutuphane.kestel.bel.tr"
     /** Desk booking: the municipality's own sign-in with identity number stays on its own page. */
     const val LIBRARY_BOOKING = "$LIBRARY/rezervasyon/"

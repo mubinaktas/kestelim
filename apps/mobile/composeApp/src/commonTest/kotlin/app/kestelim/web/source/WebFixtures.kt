@@ -371,7 +371,10 @@ $('#chart-container').orgchart({ 'data': parentData, 'x': [1] });</script>"""
 <div class="facility-info-box"><div class="facility-info-title">Çalışma Saatleri</div><p class="facility-info-text">Hafta içi: 08.00 - 22.00<br>Hafta sonu: 09.00 - 20.00</p></div>
 <div class="facility-info-box"><div class="facility-info-title">Adres</div><p class="facility-info-text">Örnek Mah. Örnek Sok. No:1</p></div>
 <div class="facility-info-box"><div class="facility-info-title">İletişim</div><p class="facility-info-text">0224 000 00 00</p></div>
-<span class="service-tag">Fitness</span><span class="service-tag">Yüzme</span></div>"""
+<span class="service-tag">Fitness</span><span class="service-tag">Yüzme</span></div>
+<a class="svc-card-link"><h3 class="font-serif" data-col="service1_title" style="x">FİTNESS</h3><p data-col="service1_text">Örnek açıklama.</p><span class="facility-badge"><i class="fa"></i> Örnek Spor T.</span></a>
+<a class="svc-card-link"><h3 class="font-serif" data-col="service2_title" style="x">KARATE (IŞIK)</h3><p data-col="service2_text">Başka bir yerde.</p><span class="facility-badge"><i class="fa"></i> Başka Tesis</span></a>
+<a class="svc-card-link"><h3 class="font-serif" data-col="service3_title" style="x">TÜRK OKÇULUĞU (IŞIK)</h3><p data-col="service3_text">İkinci açıklama.</p><span class="facility-badge"><i class="fa"></i> Örnek Spor T.</span></a>"""
 
     /** Invented names; the site's own are not repeated here. */
     val MARTYRS = SitePage("Şehitlerimiz", emptyList(), emptyList(), listOf(PagePerson("Örnek Bir", "1974-01-01", null), PagePerson("Örnek İki", "2017-11-02", null), PagePerson("Örnek Üç", null, null)), emptyList(), emptyList(), emptyList(), emptyList(), null, "https://www.kestel.bel.tr/sehitlerimiz", 0)
