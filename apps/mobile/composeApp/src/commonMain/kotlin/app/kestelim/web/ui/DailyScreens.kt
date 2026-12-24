@@ -99,7 +99,7 @@ private fun at(ms: Long) = savedAtText(Instant.fromEpochMilliseconds(ms)).let { 
 
 /** Call, and directions: to the point when it is known, else by address. */
 @Composable
-private fun CallAndGo(phone: String?, name: String, address: String?, lat: Double? = null, lng: Double? = null) {
+internal fun CallAndGo(phone: String?, name: String, address: String?, lat: Double? = null, lng: Double? = null) {
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         if (phone != null) NavyButton(stringResource(Res.string.web_call) + ": " + readable(phone), onClick = { runCatching { uri.openUri(ExternalLinks.tel(phone)) } }, icon = WebIcons.Call)

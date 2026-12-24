@@ -15,6 +15,7 @@ private val FLEET_BANNER = Banner(ExternalSites.FLEET_PHOTO)
 private val NATURE_BANNER = Banner("$HISTORY/SIdf2eBe5sjnhen.webp")
 
 private val TOWN_BANNER = Banner(TOWN_PHOTO)
+private val COURSES_BANNER = Banner(COURSES_PHOTO)
 private val PARK_BANNER = Banner(PARK_PHOTO)
 private val VILLAGE_BANNER = Banner(VILLAGE_PHOTO)
 private val TREES_BANNER = Banner(PLANE_ROAD_PHOTO)
@@ -30,6 +31,7 @@ internal fun bannerOf(route: String, url: String = ""): Banner = when (route) {
     Routes.AFAD, Routes.EMERGENCY, Routes.PHARMACIES -> TOWN_BANNER
     Routes.PROJECTS, Routes.PUBLIC_SPOTS, Routes.SPORTS -> PARK_BANNER
     Routes.TRANSPORT -> TOWN_BANNER
+    Routes.COURSES -> COURSES_BANNER
     Routes.MARKETS -> BAZAAR_BANNER
     Routes.MUKHTARS, Routes.MY_PLACE, Routes.VISITED -> VILLAGE_BANNER
     Routes.ANIMALS, Routes.SAVED -> TREES_BANNER

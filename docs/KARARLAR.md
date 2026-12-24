@@ -2393,3 +2393,7 @@ Kullanıcı bildirdi (24.12.2026). Büyükşehir'in açık verisi hâlâ eski ye
 ### K-239 — Katlı otoparklar ve hastane ✅
 - "Otopark" araması boş, "hastane" araması ilgisizdi. Ulaşım sayfasına üç katlı otopark yol tarifiyle eklendi: Vani Mehmet (30.05.2025'te açıldı, 1 Haziran 2026'dan beri ücretli), Ahmet Vefik Paşa Bursa Caddesi (Büyükşehir, 2021) ve Kale Mah. Cuma Cad. No:21. "Hastane" araması Kestel Devlet Hastanesi'ne yol tarifi verir.
 - Cuma pazarının Vani Mehmet'teki binada olduğunu Bursa Valiliği'nin açılış haberi de söyler (K-236). Çarşamba pazarının da aynı binada olduğunu proje sahibi doğruladı (24.12.2026). Kaynaklar otoparkın araç sayısında çelişir (264 / 300), bu yüzden sayı yazılmaz.
+
+### K-240 — Ücretsiz Kurslar sayfası ✅
+- Hizmetler → Yaşam ve Etkinlik altında: KAGEM (kadınlara özel, 14 yaş üstü, beş kurs) ve Dahi Çocuk Akademisi (7-10 yaş, beş atölye); altında spor tesisleri ve Halk Eğitimi Merkezi. Kaynak: belediyenin 25.09, 21.10 ve 20.12.2026 tarihli haberleri. Akademinin adresi yayımlanmadığı için yazılmadı; kayıt için belediye aranır.
+- **Eklenmedi:** Kazancı Mesire Alanı (belediyenin sayfası "sunulmuştur" der ama durumu "planlanan" olarak geçer, görseli çizimdir), Engelsiz Yaşam Merkezi ve Hüma Hatun Akademisi (yalnız çizim, açılış haberi yok).

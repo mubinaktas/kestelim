@@ -1129,4 +1129,18 @@
     <string name="web_transport_source">Bus lines: Otobüs Ne Zaman</string>
     <string name="web_parking">Multi-storey car parks</string>
     <string name="web_parking_note">The Vani Mehmet car park has charged since 1 June 2026 and offers subscriptions. The Wednesday and Friday markets are held there.</string>
+    <string name="web_courses">Free Courses</string>
+    <string name="web_kagem">KAGEM</string>
+    <string name="web_kagem_about">The Women, Family and Child Development Centre, where the municipality runs its courses for women.</string>
+    <string name="web_kagem_who">Women aged 14 and over</string>
+    <string name="web_kagem_courses">Wire embroidery, Illumination, Handicrafts, Fashion design and sewing, Fashion design and clothing</string>
+    <string name="web_academy">Dahi Çocuk Children’s Academy</string>
+    <string name="web_academy_about">Children learn and find out what they are good at in five workshops. The latest term began in October 2026.</string>
+    <string name="web_academy_who">Ages 7 to 10</string>
+    <string name="web_academy_courses">Painting, Drama, English, Mental arithmetic, Storytelling</string>
+    <string name="web_courses_news">Read the municipality’s news</string>
+    <string name="web_courses_note">The courses are free. Enrolment dates change, so call the municipality to ask about the next term and free places.</string>
+    <string name="web_courses_more">Where else can I learn?</string>
+    <string name="web_public_education">Public Education Centre</string>
+    <string name="web_public_education_sub">Courses by the Ministry of Education in Kestel.</string>
 </resources>

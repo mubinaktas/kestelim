@@ -167,6 +167,7 @@ internal object Routes {
     const val PHARMACIES = "w/pharmacies"
     const val BOOKINGS = "w/bookings"
     const val SPORTS = "w/sports"
+    const val COURSES = "w/courses"
     const val TOURISM_MAP = "w/map"
     const val TOURS = "w/tours"
     const val TRANSPORT = "w/transport"
@@ -259,7 +260,7 @@ internal object Routes {
         WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT, MY_PLACE -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, EMERGENCY, MARKETS, TRANSPORT -> WebTab.SERVICES
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, EMERGENCY, MARKETS, TRANSPORT -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, TOURS, QUIZ, VISITED, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
@@ -510,6 +511,7 @@ private fun WebNav(
                     screen(Routes.SPORTS) { SportsScreen(viewModel(key = "sports") { WebContentViewModel(clock) { content.sportsCentres() } }) }
                     screen(Routes.QUIZ) { QuizScreen(content.visited, onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.VISITED) { VisitedScreen(content.visited, onPlace = { go(Routes.place(it)) }) }
+                    screen(Routes.COURSES) { CoursesScreen(onSports = { go(Routes.SPORTS) }) }
                     screen(Routes.TRANSPORT) { TransportScreen(onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.TOURS) { ToursScreen(onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.TOURISM_MAP) { TourismMapScreen(onPlace = { go(Routes.place(it)) }, onTours = { go(Routes.TOURS) }) }
@@ -703,6 +705,7 @@ private val GUIDE = listOf(
     MenuItem(Res.string.web_item_hall, Art.Hall, Target.Page(ExternalSites.HALL)),
     MenuItem(Res.string.web_quick_hall, Art.Hall, Target.Page(ExternalSites.HALL_BOOKING)),
     MenuItem(Res.string.web_sports, WebIcons.Ticket, Target.Screen(Routes.SPORTS)),
+    MenuItem(Res.string.web_courses, WebIcons.Guide, Target.Screen(Routes.COURSES), Tone.AMBER),
     MenuItem(Res.string.web_item_bus_pass, WebIcons.Bus, Target.Page(ExternalSites.BUS_PASS)),
 )
 private val CONTACT_GROUP = listOf(
@@ -867,7 +870,7 @@ private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
         Res.string.web_item_request, Res.string.web_bookings, Res.string.web_quick_zoning,
     ),
     Res.string.web_group_life to items(
-        Res.string.web_item_events, Res.string.web_quick_hall, Res.string.web_sports, Res.string.web_item_adopt,
+        Res.string.web_item_events, Res.string.web_courses, Res.string.web_quick_hall, Res.string.web_sports, Res.string.web_item_adopt,
         Res.string.web_item_jobs, Res.string.web_item_bus_pass, Res.string.web_quick_city_guide,
     ),
     Res.string.web_group_family to items(Res.string.web_marriage, Res.string.web_funeral, Res.string.web_social_support, Res.string.web_soldier_aid),
@@ -930,6 +933,7 @@ private val OTHER_WORDS = mapOf(
     Res.string.web_item_guard to "zabıta",
     Res.string.web_prayers to "ezan imsak iftar cuma namazı cami",
     Res.string.web_sports to "spor salonu yüzme havuz halı saha fitness tenis futbol",
+    Res.string.web_courses to "kagem kadın aile çocuk gelişim merkezi dahi çocuk akademisi halk eğitim ücretsiz kurs dikiş tezhip tel kırma el sanatları ingilizce resim drama mental aritmetik atölye",
     Res.string.web_bookings to "tenis kort salon masa rezervasyon",
     Res.string.web_item_bank_accounts to "iban",
     Res.string.web_item_library to "kitap ders çalışma",

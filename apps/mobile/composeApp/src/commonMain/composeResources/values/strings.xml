@@ -1186,4 +1186,18 @@
     <string name="web_transport_source">Otobüs hatları: Otobüs Ne Zaman</string>
     <string name="web_parking">Katlı otoparklar</string>
     <string name="web_parking_note">Vani Mehmet Katlı Otopark 1 Haziran 2026’dan beri ücretlidir, abonelik yapılır. Çarşamba ve cuma günleri pazar kurulur.</string>
+    <string name="web_courses">Ücretsiz Kurslar</string>
+    <string name="web_kagem">KAGEM</string>
+    <string name="web_kagem_about">Kadın, Aile ve Çocuk Gelişim Merkezi. Kestel Belediyesi’nin kadınlara özel kursları burada verilir.</string>
+    <string name="web_kagem_who">14 yaş ve üzeri kadınlar</string>
+    <string name="web_kagem_courses">Tel kırma, Tezhip, El sanatları, Moda tasarım ve dikiş, Moda tasarım ve giyim</string>
+    <string name="web_academy">Dahi Çocuk Akademisi</string>
+    <string name="web_academy_about">Çocuklar beş atölyede hem öğrenir hem de yeteneklerini keşfeder. Son dönem Ekim 2026’da başladı.</string>
+    <string name="web_academy_who">7-10 yaş</string>
+    <string name="web_academy_courses">Resim, Drama, İngilizce, Mental aritmetik, Masal</string>
+    <string name="web_courses_news">Belediyenin haberini oku</string>
+    <string name="web_courses_note">Kurslar ücretsizdir. Kayıt dönemleri değişir; yeni dönemi ve boş yeri belediyeyi arayarak öğrenin.</string>
+    <string name="web_courses_more">Başka nerede öğrenebilirim?</string>
+    <string name="web_public_education">Halk Eğitimi Merkezi</string>
+    <string name="web_public_education_sub">Millî Eğitim’in Kestel’deki kursları.</string>
 </resources>
