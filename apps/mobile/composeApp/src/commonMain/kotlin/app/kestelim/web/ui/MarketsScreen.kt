@@ -93,7 +93,7 @@ fun MarketsScreen(viewModel: WebContentViewModel<List<Market>>, clock: Clock, mo
                     if (m.goods.isNotBlank()) Chip(stringResource(Res.string.web_market_goods, m.goods))
                     NavyButton(
                         stringResource(Res.string.web_directions),
-                        onClick = { runCatching { uri.openUri(if (m.lat != null && m.lng != null) ExternalLinks.directions(m.lat, m.lng, m.name) else ExternalLinks.directionsTo("${m.name}, ${m.address}, Kestel Bursa")) } },
+                        onClick = { runCatching { uri.openUri(if (m.lat != null && m.lng != null) ExternalLinks.directions(m.lat, m.lng, m.name) else ExternalLinks.directionsTo("${m.address}, Kestel, Bursa")) } },
                         icon = WebIcons.Directions,
                     )
                 }

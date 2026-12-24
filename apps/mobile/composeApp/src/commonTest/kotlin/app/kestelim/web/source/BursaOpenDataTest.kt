@@ -17,7 +17,7 @@ class BursaOpenDataTest {
     fun onlyTheMarketsOfKestelInTheOrderOfTheWeek() {
         assertEquals(listOf(2, 3, 7), markets.map { it.day })
         assertEquals(listOf("Salı Pazarı", "Çarşamba Pazarı", "Yeni Mahalle Kapalı Pazar Alanı"), markets.map { it.name })
-        assertEquals(listOf("Ahmet Vefik Paşa Mah. Fevzi Çakmak Cad.", "Vani Mehmet Mah. Eğitim Cad.", "Yeni Mahalle"), markets.map { it.address })
+        assertEquals(listOf("Ahmet Vefik Paşa Mah. Fevzi Çakmak Cad.", "Vani Mehmet Mah. Katlı Otopark ve Pazar Alanı", "Yeni Mahalle"), markets.map { it.address })
         assertNull(markets[1].lat)
     }
 

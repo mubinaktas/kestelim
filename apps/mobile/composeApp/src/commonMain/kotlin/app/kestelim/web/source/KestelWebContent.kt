@@ -114,7 +114,7 @@ class KestelWebContent(
         single("quakes", QuakeSource.url(KestelTime.date(clock.now())), ListSerializer(Quake.serializer()), 5.minutes) { json, _, _ -> QuakeSource.parse(json) }
 
     /** Street markets (K-230). The list changes about once a year. */
-    suspend fun markets(): CachedResult<List<Market>> = single("markets", BursaOpenData.MARKETS, ListSerializer(Market.serializer()), 3.days) { json, _, _ -> BursaOpenData.markets(json)?.ifEmpty { null } }
+    suspend fun markets(): CachedResult<List<Market>> = single("markets2", BursaOpenData.MARKETS, ListSerializer(Market.serializer()), 3.days) { json, _, _ -> BursaOpenData.markets(json)?.ifEmpty { null } }
 
     /** Assembly areas of the metropolitan municipality's list; the page of the town's own site has about half of them. */
     suspend fun openAreas(): CachedResult<List<OpenArea>> = single("areas", BursaOpenData.ASSEMBLY, ListSerializer(OpenArea.serializer()), 15.days) { json, _, _ -> BursaOpenData.assembly(json)?.ifEmpty { null } }
@@ -241,6 +241,6 @@ class KestelWebContent(
         const val MAX_NEWS_PAGES = 50
 
         /** Every key given to [list] and [single]; the test of [forget] fails when one is missing. */
-        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty", "sports", "weather", "photos", "prayers", "quakes", "markets", "areas")
+        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty", "sports", "weather", "photos", "prayers", "quakes", "markets", "markets2", "areas")
     }
 }
