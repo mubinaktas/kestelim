@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_open_data_source
 import app.kestelim.resources.web_weather_source
+import app.kestelim.resources.web_photo_source
 import app.kestelim.resources.web_prayer_source
 import app.kestelim.resources.web_quakes_source
 import app.kestelim.resources.web_satellite_source
@@ -107,6 +108,7 @@ fun AboutScreen(version: String?, onForget: () -> Unit, modifier: Modifier = Mod
 }
 
 private val SOURCES = listOf(
+    Triple(Res.string.web_photo_source, WebIcons.Landscape, "https://fotograf.bursa.com.tr/kategori/kestel/"),
     Triple(Res.string.web_duty_source, WebIcons.Pharmacy, ExternalSites.PHARMACIES_SOURCE),
     Triple(Res.string.web_weather_source, WebIcons.Sun, WEATHER_PAGE),
     Triple(Res.string.web_prayer_source, WebIcons.Mosque, PrayerPage.URL),

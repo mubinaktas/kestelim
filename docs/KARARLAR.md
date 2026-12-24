@@ -2359,3 +2359,17 @@ Kullanıcı isteği (24.12.2026): "uygulamayı baştan sona tara, eksik bilgi va
 - Arama kutusu müdürlükleri (sayfası açılır), muhtarları ve telefon rehberindeki kurumları (numarası aranır) bulur. Sitenin kendi araması bunları getirmez.
 - Hava, namaz, deprem ekranlarının altındaki "Veri: …" satırları kalktı; bütün kaynaklar bağlantılarıyla "Uygulama Hakkında"dadır. Uydu görüntüsünün altında kısa ad ve lisans kalır, tam metin oradadır (CC BY 4.0).
 - "Kestel Hakkında" satırlarında konusuna uygun simge durur.
+
+### K-233 — Her bölüme kendi fotoğrafı, konularına göre galeri, Günün Fotoğrafı ✅
+Kullanıcı isteği (24.12.2026): "hep yeni şeyler, görüntüler bul, ekle".
+- **Kaynak:** Bursa Büyükşehir Belediyesi Fotoğraf Arşivi (kaynak göstermek koşuluyla açık). Fotoğraflar çalışma anında oradan yüklenir, depoya girmez. Kaynak "Uygulama Hakkında"da ve köy sayfalarında yazar; adı bilinen fotoğrafçı da anılır.
+- Köy sayfalarına yeni kareler: Saitabat kanyonu, Geyikli Baba Türbesi, Alaçam sonbaharı, Aksu köy müzesi, Dudaklı Çınarlı Yol, Gölbaşı, Kale, Vani Mehmet Efendi. Şantiye fotoğrafları ve bilgisayar çizimleri alınmadı. İlk fotoğraf büyük, ötekiler ikişerli durur.
+- **Galeri:** Doğa, Tarih, Köy yaşamı, Şehir. Belediyenin sitesi yanıt vermese de açılır; sitenin albümü altındadır. Uydu görüntüsü galeriye girmez.
+- **Üst fotoğraf** sayfanın konusuna göredir (`bannerOf`): muhtarlıklar köy, pazarlar meydan, acil durum şehir görünümü. Aynı iki fotoğraf her sayfada durmaz.
+- **Günün Fotoğrafı:** ana sayfada her gün başka bir kare; herkes aynı günde aynı kareyi görür.
+
+### K-234 — Gezi Rotaları ve Sayılarla Kestel ✅
+- **Gezi Rotaları:** uygulamada zaten anlatılan yerlerden beş hazır gün: şelaleler, göl ve çınarlar, çarşıda tarih, tarihî köyler, köy konakları. Her durak köyün sayfasını açar; "Rotayı haritada aç" bütün durakları tek yolda verir. Apple Haritalar durak almadığı için Google Haritalar adresi kullanılır. Narlıdere Kanyonu tehlikeli olduğu için rotaya konmadı.
+- Durağın kendi fotoğrafı yoksa köyün gökyüzünden görüntüsü, o da yoksa yalnız numarası görünür; başka yerin fotoğrafı konmaz.
+- **Sayılarla Kestel:** "Kestel Hakkında"nın altında 2025 nüfusu (77.374; 38.566 kadın, 38.808 erkek) ve mahalle sayısı. Kaynak: Bursa Büyükşehir Belediyesi açık verisi.
+- **Arama:** adı tam tutan sonuç en üstte durur ("aksu" önce köyü, sonra muhtarını ve gezi yerlerini gösterir).

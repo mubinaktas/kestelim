@@ -131,7 +131,7 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
             }
         }
         padded("field") { SearchField(state.query, viewModel::type, stringResource(Res.string.web_search_hint), focus = focus) }
-        val entries = if (state.query.trim().length < WebSearchViewModel.MIN_LENGTH) emptyList() else menu.filter { SearchText.matches(it.words, state.query) }.take(5)
+        val entries = if (state.query.trim().length < WebSearchViewModel.MIN_LENGTH) emptyList() else menu.filter { SearchText.matches(it.words, state.query) }.sortedBy { SearchText.rank(it.title, state.query) }.take(6)
         if (entries.isNotEmpty()) {
             padded("menuTitle") { SectionTitle(stringResource(Res.string.web_search_menu)) }
             padded("menu") { RowGroup(entries) { e ->

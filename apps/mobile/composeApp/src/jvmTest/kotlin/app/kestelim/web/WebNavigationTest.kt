@@ -219,8 +219,9 @@ class WebNavigationTest {
         waitForIdle()
         onNodeWithText("Galeri").tap()
         waitForIdle()
-        onNodeWithText("Kestel’den Fotoğraflar").assertExists()
+        onNodeWithText("Köy yaşamı").assertExists()
         // The videos stand below the photos, outside the test's small window.
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Kestel’den Fotoğraflar"))
         onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Kestel Turizm Tanıtım Filmi"))
     }
 

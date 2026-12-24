@@ -44,11 +44,32 @@ class PlacePagesTest {
         assertEquals("Fotoğraf: Bursa Büyükşehir Belediyesi", PlacePhotos.of(golbasi).first().credit)
     }
 
+    /** The gallery shows each photo once and none taken by a satellite; every day has a photo, before 1970 too (K-233). */
+    @Test
+    fun theGalleryHasEveryPhotoOnce() {
+        val shown = PlacePhotos.gallery
+        assertTrue(shown.size > 40)
+        assertEquals(shown.size, shown.map { it.first.url }.toSet().size)
+        assertTrue(shown.none { it.first.isFromAbove })
+        app.kestelim.web.ui.Album.entries.forEach { a -> assertTrue(shown.any { it.first.album == a }, a.name) }
+        assertEquals(shown.size, (-5L until shown.size - 5L).map { PlacePhotos.ofDay(it).first.url }.toSet().size)
+        TourismMap.ALL.forEach { p -> assertEquals(PlacePhotos.of(p).size, PlacePhotos.of(p).map { it.url }.toSet().size, p.name) }
+    }
+
+    /** Every stop has something to tell, no photo of it is another sight's, and the map gets them all in order (K-234). */
+    @Test
+    fun theToursAreWhole() = app.kestelim.web.ui.TOURS.forEach { tour ->
+        assertTrue(tour.stops.size in 3..5)
+        tour.stops.forEach { (place, sight) -> assertTrue(app.kestelim.web.source.MapGuide.of(place, sight) != null, "${place.name}: ${sight.name}") }
+        assertTrue("waypoints=&" !in tour.url && "Manzaras" !in tour.url)
+        assertTrue(' ' !in tour.url)
+    }
+
     /** The search opens these before the home page has reached its photos: each must load first in a fresh app (K-229). */
     @Test
     fun thePhotosLoadInAnyOrder() {
         val path = System.getProperty("java.class.path").split(java.io.File.pathSeparator).map { java.io.File(it).toURI().toURL() }.toTypedArray()
-        listOf("PlacePhotos", "PlaceScreenKt", "PlacePhoto").forEach { first ->
+        listOf("PlacePhotos", "PlaceScreenKt", "PlacePhoto", "KestelAlbumKt", "ScreensKt").forEach { first ->
             java.net.URLClassLoader(path, ClassLoader.getPlatformClassLoader()).use { Class.forName("app.kestelim.web.ui.$first", true, it) }
         }
     }

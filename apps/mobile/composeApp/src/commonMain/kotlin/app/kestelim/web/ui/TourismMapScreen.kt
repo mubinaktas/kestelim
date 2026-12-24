@@ -102,7 +102,7 @@ private const val ORIGINAL = "https://www.kestel.bel.tr/upload/icerikler/1669199
 
 /** The municipality's history and tourism map as a drawing that stays sharp, with what there is to see at each place. */
 @Composable
-fun TourismMapScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {}) {
+fun TourismMapScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {}, onTours: () -> Unit = {}) {
     var chosen by rememberSaveable { mutableIntStateOf(0) }
     val list = rememberScreenListState()
     val scope = rememberCoroutineScope()
@@ -116,6 +116,7 @@ fun TourismMapScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit 
         item { CompositionLocalProvider(LocalSiteBanner provides Banner("$HISTORY/4VCCzc4fgiv7Txj.webp")) { PageHeader(stringResource(Res.string.web_item_tourism_map)) } }
         padded("map") { MapCard(chosen, onChoose = { choose(TourismMap.PLACES[it]) }) }
         padded("place") { PlaceCard(TourismMap.PLACES[chosen], onOpen = { onPlace(TourismMap.PLACES[chosen]) }) }
+        padded("tours") { NavyButton(stringResource(Res.string.web_item_tours), onClick = onTours, icon = WebIcons.Directions, container = Way) }
         val (sights, villages) = TourismMap.PLACES.partition { MapGuide.sights(it).isNotEmpty() }
         padded("t1") { SectionTitle(stringResource(Res.string.web_map_sights)) }
         padded("sights") { RowGroup(sights, inset = 98.dp) { p -> PlaceRow(p, onClick = { onPlace(p) }) } }
@@ -248,7 +249,7 @@ private fun MapCard(chosen: Int, onChoose: (Int) -> Unit) {
     }
 }
 
-internal fun MapPlace.address() = if (name.startsWith("Kestel")) "Kestel, Bursa" else if (this in TourismMap.HOODS && !name.endsWith("Mahalle")) "$name Mahallesi, Kestel, Bursa" else "$name, Kestel, Bursa"
+internal fun MapPlace.address() = if (name.startsWith("Kestel")) "Kestel, Bursa" else if (name == "Turan") "Turanköy, Kestel, Bursa" else if (this in TourismMap.HOODS && !name.endsWith("Mahalle")) "$name Mahallesi, Kestel, Bursa" else "$name, Kestel, Bursa"
 
 /** What there is to know about the chosen place, what to see there and how to go (K-221). */
 @Composable

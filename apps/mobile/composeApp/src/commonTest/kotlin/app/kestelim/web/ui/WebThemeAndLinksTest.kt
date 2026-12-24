@@ -149,4 +149,11 @@ class WebThemeAndLinksTest {
         // K-183: flips to true only after the municipality's written permission; the placeholder monogram is used.
         assertFalse(BrandAssets.OFFICIAL_LOGO_ALLOWED)
     }
+
+    /** "aksu" shows the village before its headman and its sights (K-234). */
+    @Test
+    fun theNameAskedForComesFirst() = assertEquals(
+        listOf("Aksu", "Aksu Köprüsü", "Köprü, Aksu"),
+        listOf("Köprü, Aksu", "Aksu Köprüsü", "Aksu").sortedBy { SearchText.rank(it, " AKSU ") },
+    )
 }

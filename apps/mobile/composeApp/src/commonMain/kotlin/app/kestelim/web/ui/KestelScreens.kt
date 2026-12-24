@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,8 +48,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.core.ExternalLinks
 import app.kestelim.resources.Res
+import app.kestelim.resources.lf_call
 import app.kestelim.resources.web_director_contact
 import app.kestelim.resources.web_director_none
 import app.kestelim.resources.web_gallery_all_videos
@@ -58,7 +62,6 @@ import app.kestelim.resources.web_item_kestel_guide
 import app.kestelim.resources.web_item_martyrs
 import app.kestelim.resources.web_martyrs_line
 import app.kestelim.resources.web_martyrs_motto
-import app.kestelim.resources.lf_call
 import app.kestelim.resources.web_video_opens
 import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.theme.Spacing
@@ -66,10 +69,10 @@ import app.kestelim.web.source.KestelVideos
 import app.kestelim.web.source.PagePerson
 import app.kestelim.web.source.SitePage
 import app.kestelim.web.source.VideoItem
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import org.jetbrains.compose.resources.stringResource
 
 /* Screens about Kestel itself (K-215): its martyrs, its photos and videos; and whom to reach at a directorate. */
 
@@ -173,12 +176,18 @@ internal fun publishedDate(text: String): String {
 
 // ---------- Galeri ----------
 
+/** Every photo of Kestel in the app by subject, then the site's own album and the videos (K-233). The first part does not wait for the site. */
 @Composable
 fun GalleryScreen(photos: WebContentViewModel<List<String>>, modifier: Modifier = Modifier) {
     val browser = LocalInAppBrowser.current
     val actions = LocalWebActions.current
     val places = stringResource(Res.string.web_item_kestel_guide)
-    WebContent(photos, ExternalSites.ALBUM, modifier, title = stringResource(Res.string.web_item_gallery)) { images ->
+    val images = photos.state.collectAsStateWithLifecycle().value.content.orEmpty()
+    var album by rememberSaveable { mutableStateOf<Album?>(null) }
+    LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        item(key = "header") { PageHeader(stringResource(Res.string.web_item_gallery)) }
+        kestelAlbum(album) { album = it }
+        padded("places") { NavyButton(places, onClick = { actions.open(ExternalSites.PLACES, places, null) }, icon = WebIcons.Landscape) }
         if (images.isNotEmpty()) {
             padded("photosTitle") { SectionTitle(stringResource(Res.string.web_gallery_photos)) }
             padded("photo0") { GalleryPhoto(images, 0, Modifier.fillMaxWidth().aspectRatio(1.6f)) }
@@ -190,7 +199,6 @@ fun GalleryScreen(photos: WebContentViewModel<List<String>>, modifier: Modifier 
                 }
             }
         }
-        padded("places") { NavyButton(places, onClick = { actions.open(ExternalSites.PLACES, places, null) }, icon = WebIcons.Landscape) }
         padded("videosTitle") { SectionTitle(stringResource(Res.string.web_gallery_videos)) }
         videoCards(KestelVideos.ALL)
         padded("channel") { NavyButton(stringResource(Res.string.web_gallery_all_videos), onClick = { browser.open(ExternalSites.YOUTUBE) }, icon = WebIcons.OpenInNew) }

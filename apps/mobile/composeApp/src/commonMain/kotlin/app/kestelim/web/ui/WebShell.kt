@@ -167,6 +167,7 @@ internal object Routes {
     const val BOOKINGS = "w/bookings"
     const val SPORTS = "w/sports"
     const val TOURISM_MAP = "w/map"
+    const val TOURS = "w/tours"
     const val PLACE = "w/place/{place}"
     const val MY_PLACE = "w/my-place"
     const val MARTYRS = "w/martyrs"
@@ -254,7 +255,7 @@ internal object Routes {
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
         WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, EMERGENCY, MARKETS -> WebTab.SERVICES
-        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
+        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, TOURS, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
     }
@@ -442,6 +443,7 @@ private fun WebNav(
                         val kind = articleTitle(url)
                         SitePageScreen(page, url, kind?.let { stringResource(it) } ?: arg("title").ifBlank { stringResource(Res.string.web_tab_plans) }, article = kind != null, dateText = arg("date")) {
                             if ("/haberler/" in url) otherNews(news, url)
+                            if (url == ExternalSites.ABOUT) kestelNumbers()
                             if ("/mudurlukler/" in url) padded("contact") { DirectorateContact(ownPublished = page.state.value.content?.people.orEmpty().any { it.detail != null }) }
                             if (ServicePages.isAnimal(url)) padded("adopt") { AdoptButton() }
                         }
@@ -501,7 +503,8 @@ private fun WebNav(
                     }
                     screen(Routes.BOOKINGS) { BookingsScreen(openHalls = { open(Target.Screen(Routes.HALLS)) }, openSports = { open(Target.Screen(Routes.SPORTS)) }) }
                     screen(Routes.SPORTS) { SportsScreen(viewModel(key = "sports") { WebContentViewModel(clock) { content.sportsCentres() } }) }
-                    screen(Routes.TOURISM_MAP) { TourismMapScreen(onPlace = { go(Routes.place(it)) }) }
+                    screen(Routes.TOURS) { ToursScreen(onPlace = { go(Routes.place(it)) }) }
+                    screen(Routes.TOURISM_MAP) { TourismMapScreen(onPlace = { go(Routes.place(it)) }, onTours = { go(Routes.TOURS) }) }
                     screen(Routes.PLACE, arguments = listOf(navArgument("place") { type = NavType.IntType })) { e ->
                         val place = TourismMap.ALL.getOrElse(e.arguments?.let { a -> a.read { getInt("place") } } ?: 0) { TourismMap.ALL[0] }
                         val mukhtars = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }
@@ -658,6 +661,7 @@ private val KESTEL_GROUP = listOf(
     MenuItem(Res.string.web_item_sister_cities, WebIcons.Handshake, Target.Page("${ExternalSites.SITE}/kardes-sehirlerimiz")),
     MenuItem(Res.string.web_item_martyrs, WebIcons.Flag, Target.Screen(Routes.MARTYRS)),
     MenuItem(Res.string.web_item_tourism_map, WebIcons.Map, Target.Screen(Routes.TOURISM_MAP)),
+    MenuItem(Res.string.web_item_tours, WebIcons.Directions, Target.Screen(Routes.TOURS)),
     MenuItem(Res.string.web_item_kestel_guide, WebIcons.Landscape, Target.Page(ExternalSites.PLACES)),
     MenuItem(Res.string.web_item_gallery, WebIcons.Photos, Target.Screen(Routes.GALLERY)),
 )
@@ -881,7 +885,7 @@ private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
         Res.string.web_item_encumen, Res.string.web_item_corporate, Res.string.web_item_org_chart, Res.string.web_item_former_mayors,
     ),
     Res.string.web_group_discover to items(
-        Res.string.web_item_kestel_guide, Res.string.web_item_about, Res.string.web_item_gallery,
+        Res.string.web_item_tours, Res.string.web_item_kestel_guide, Res.string.web_item_about, Res.string.web_item_gallery,
         Res.string.web_item_sister_cities, Res.string.web_item_martyrs, Res.string.web_item_mps,
     ),
     Res.string.web_group_documents to items(
@@ -893,6 +897,7 @@ private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
 /** What people type for an entry instead of its name (K-230). */
 private val OTHER_WORDS = mapOf(
     Res.string.web_marriage to "nikah düğün evlenme nikah günü",
+    Res.string.web_item_tours to "gezi rota tur gezilecek yerler hafta sonu piknik doğa yürüyüş",
     Res.string.web_funeral to "defin ölüm vefat mezar mezarlık",
     Res.string.web_soldier_aid to "asker maaşı aile yardımı",
     Res.string.web_social_support to "yardım yoksul gıda erzak",
@@ -1157,6 +1162,7 @@ private fun HomeContent(
                     NavyButton(stringResource(Res.string.web_home_all_ann), onClick = { open(newsTab(NewsTab.ANNOUNCEMENTS)) })
                 }
             }
+            padded("photoOfDay") { PhotoOfDay(day.toEpochDays().toLong(), onClick = { open(Target.Screen(Routes.GALLERY)) }, Modifier.padding(top = Spacing.m)) }
             item(key = "exploreTitle") {
                 SectionHeader(stringResource(Res.string.web_explore), Modifier.padding(top = Spacing.m), stringResource(Res.string.web_home_map_sub), onSeeAll = { open(Target.Screen(Routes.TOURISM_MAP)) })
             }

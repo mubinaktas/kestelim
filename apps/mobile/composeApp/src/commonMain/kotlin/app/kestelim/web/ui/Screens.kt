@@ -14,11 +14,32 @@ internal val SQUARE_BANNER = Banner(ExternalSites.SQUARE_PHOTO, BiasAlignment(0f
 private val FLEET_BANNER = Banner(ExternalSites.FLEET_PHOTO)
 private val NATURE_BANNER = Banner("$HISTORY/SIdf2eBe5sjnhen.webp")
 
-/** The photo at the top of a page that brings none of its own: what the page is about, not the castle on every one (K-227). */
-internal fun bannerOf(route: String, url: String = ""): Banner = when {
-    route == Routes.GALLERY || route == Routes.WEATHER -> NATURE_BANNER
-    Routes.tabOf(route, url) == WebTab.SERVICES -> FLEET_BANNER
-    else -> SQUARE_BANNER
+private val TOWN_BANNER = Banner(TOWN_PHOTO)
+private val PARK_BANNER = Banner(PARK_PHOTO)
+private val VILLAGE_BANNER = Banner(VILLAGE_PHOTO)
+private val TREES_BANNER = Banner(PLANE_ROAD_PHOTO)
+private val AUTUMN_BANNER = Banner(ALACAM_AUTUMN_PHOTO)
+private val LAKE_BANNER = Banner(LAKE_PHOTO)
+private val BAZAAR_BANNER = Banner(VANI_SQUARE_PHOTO)
+
+/** The photo at the top of a page that brings none of its own: what the page is about, not the same one everywhere (K-227, K-233). */
+internal fun bannerOf(route: String, url: String = ""): Banner = when (route) {
+    Routes.WEATHER -> NATURE_BANNER
+    Routes.GALLERY, Routes.TOURS -> LAKE_BANNER
+    Routes.QUAKES, Routes.ABOUT -> AUTUMN_BANNER
+    Routes.AFAD, Routes.EMERGENCY, Routes.PHARMACIES -> TOWN_BANNER
+    Routes.PROJECTS, Routes.PUBLIC_SPOTS, Routes.SPORTS -> PARK_BANNER
+    Routes.MARKETS -> BAZAAR_BANNER
+    Routes.MUKHTARS, Routes.MY_PLACE -> VILLAGE_BANNER
+    Routes.ANIMALS, Routes.SAVED -> TREES_BANNER
+    // Of the municipality itself.
+    Routes.HALLS, Routes.REQUEST, Routes.PHONES, Routes.FAQ, Routes.BOOKINGS -> SQUARE_BANNER
+    else -> when {
+        url == ExternalSites.FUNERAL -> TREES_BANNER
+        url == ExternalSites.ABOUT -> TOWN_BANNER
+        Routes.tabOf(route, url) == WebTab.SERVICES -> FLEET_BANNER
+        else -> SQUARE_BANNER
+    }
 }
 
 /** A screen of the app under its own [bannerOf]. */

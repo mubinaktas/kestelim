@@ -62,10 +62,11 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 /** A photo taken at a place, and what it shows; [sight]: the sight it stands for. [top]: its upper part must stay in sight when it is cut. */
-internal class PlacePhoto(val url: String, val shows: String, val top: Boolean = false, val sight: String = shows) {
+/** [by]: the photographer, where the archive names one. [album]: where it stands in the gallery. */
+internal class PlacePhoto(val url: String, val shows: String, val top: Boolean = false, val sight: String = shows, val by: String? = null, val album: Album = Album.NATURE) {
     /** Named under the photo, as the metropolitan municipality and the licences of the bundled pictures ask. */
     val credit: String? = when {
-        "fotograf.bursa.com.tr" in url || "belediye-assets" in url -> "Fotoğraf: Bursa Büyükşehir Belediyesi"
+        "fotograf.bursa.com.tr" in url || "belediye-assets" in url -> "Fotoğraf: ${by?.let { "$it, " }.orEmpty()}Bursa Büyükşehir Belediyesi"
         url in COMMONS -> "Fotoğraf: ${COMMONS[url]}"
         isFromAbove -> "Uydu görüntüsü: EOX, CC BY 4.0" // in full, with the link, in "Uygulama Hakkında"
         else -> null
@@ -97,53 +98,75 @@ internal object PlacePhotos {
     private const val SITE = "https://www.kestel.bel.tr/upload"
     private const val PROJECTS = "https://kesteledeger.com/storage//images/projects"
 
-    private val castle = PlacePhoto("$ARCHIVE/KESTEL-KALESI-2-1024x675.jpg", "Kestel Kalesi")
-    private val mosque = PlacePhoto("$ARCHIVE/VANI-MEHMET-1024x683.jpg", "Vani Mehmet Camii")
+    private val castle = PlacePhoto("$ARCHIVE/KESTEL-KALESI-2-1024x675.jpg", "Kestel Kalesi", album = Album.HISTORY)
+    private val mosque = PlacePhoto("$ARCHIVE/VANI-MEHMET-1024x683.jpg", "Vani Mehmet Camii", album = Album.HISTORY)
+    private val square = PlacePhoto(VANI_SQUARE_PHOTO, "Vani Mehmet Camii’nin meydanı", album = Album.TOWN)
 
     private val all: Map<String, List<PlacePhoto>> = mapOf(
-        "Kestel Merkez" to listOf(castle, mosque),
+        "Kestel Merkez" to listOf(castle, mosque, square),
         "Saitabat" to listOf(
             PlacePhoto("$ARCHIVE/SAITABAT-SELALESI-3-1024x683.jpg", "Saitabat Şelalesi"),
             PlacePhoto("$HISTORY/4VCCzc4fgiv7Txj.webp", "Şelalenin aşağısındaki dere"),
+            PlacePhoto("$HOUSES/2017/11/SAITABAT-SELALESI-3-1024x683.jpg", "Kanyonun içinden şelale"),
+            PlacePhoto("$HOUSES/2017/11/SAITABAT-SELALESI-1-1024x683.jpg", "Çınarların altındaki çardaklar", album = Album.VILLAGE),
         ),
         "Babasultan" to listOf(
             PlacePhoto("$ARCHIVE/Kestel-babasultan_cinar-1024x624.jpg", "Babasultan Çınarı", sight = "Çınar"),
-            PlacePhoto(ExternalSites.BABA_SULTAN_MOSQUE_PHOTO, "Baba Sultan Camisi", top = true, sight = "Cami"),
-            PlacePhoto("$ROTA/6aedccda41107.webp", "Geyikli Baba Türbesi", sight = "Türbe"),
+            PlacePhoto(ExternalSites.BABA_SULTAN_MOSQUE_PHOTO, "Baba Sultan Camisi", top = true, sight = "Cami", album = Album.HISTORY),
+            PlacePhoto("$ROTA/6aedccda41107.webp", "Geyikli Baba Türbesi", sight = "Türbe", album = Album.HISTORY),
+            PlacePhoto("$ARCHIVE/Keles-Geyikli-Baba--1024x683.jpg", "Türbedeki geyik boynuzları", album = Album.HISTORY),
         ),
         "Derekızık" to listOf(
             PlacePhoto("$ARCHIVE/Kureklidere-Selalesi1-1024x768.jpg", "Küreklidere Şelalesi"),
             PlacePhoto("$HISTORY/SIdf2eBe5sjnhen.webp", "Küreklidere"),
+            PlacePhoto("$ARCHIVE/Kurekli-Dere-Selalesi--803x1024.jpg", "Şelalenin döküldüğü yer"),
         ),
         "Alaçam" to listOf(
             PlacePhoto("$ARCHIVE/ALACAM-SELALESI-1-1024x683.jpg", "Alaçam Şelalesi"),
             PlacePhoto("$ARCHIVE/Kestel-Alacam10-1024x683.jpg", "Şelalenin altındaki doğal havuz"),
+            PlacePhoto(ALACAM_AUTUMN_PHOTO, "Alaçam’da sis ve renkler", by = "Hayri Yıldırım"),
+            PlacePhoto("$HOUSES/2012/01/Mustafa-DOGAN-Alacam-Selalesi-1024x683.jpg", "Sonbaharda şelale", by = "Mustafa Doğan"),
+            PlacePhoto("$ARCHIVE/ALACAM-SELALESI-2-1024x576.jpg", "Havadan Alaçam Şelalesi"),
         ),
         "Aksu" to listOf(
-            PlacePhoto("$ROTA/6b000dd4bd2d2.webp", "Köy meydanı ve çınar", sight = "Çınar"),
-            PlacePhoto("$ARCHIVE/DSC00394-683x1024.jpg", "Meydan çeşmesi", sight = "Çeşmeler"),
-            PlacePhoto("$ARCHIVE/Kestel-Muze-2-1024x683.jpg", "Eski hamamdaki köy müzesi", sight = "Hamam"),
+            PlacePhoto("$ROTA/6b000dd4bd2d2.webp", "Köy meydanı ve çınar", sight = "Çınar", album = Album.VILLAGE),
+            PlacePhoto("$ARCHIVE/DSC00394-683x1024.jpg", "Meydan çeşmesi", sight = "Çeşmeler", album = Album.HISTORY),
+            PlacePhoto("$ARCHIVE/Kestel-Muze-2-1024x683.jpg", "Eski hamamdaki köy müzesi", sight = "Hamam", album = Album.VILLAGE),
+            PlacePhoto("$ARCHIVE/Kestel-Muze-4-1024x683.jpg", "Müzede köy odası", album = Album.VILLAGE),
+            PlacePhoto("$ARCHIVE/Kestel-Muze-3-1024x683.jpg", "Müzedeki bakır sofra", album = Album.VILLAGE),
+            PlacePhoto("$ARCHIVE/Kestel-Muze-1-1024x683.jpg", "Köyün eski fotoğrafları", album = Album.VILLAGE),
+            PlacePhoto("$ARCHIVE/Kestel-Aksu-Kutuphanesi--1024x683.jpg", "Köy kütüphanesinin konağı", album = Album.VILLAGE),
         ),
         "Dudaklı" to listOf(
             PlacePhoto("$ARCHIVE/Kestek-Dudakli-1-1024x683.jpg", "Çınarlı Yol"),
             PlacePhoto("$ARCHIVE/Kestek-Dudakli-4-1024x576.jpg", "Çınarların arasında yürüyüş"),
             PlacePhoto("$ARCHIVE/Kestel-Dudakli-Yol--1024x555.jpg", "Sonbaharda Çınarlı Yol ve bahçeler"),
+            PlacePhoto(PLANE_ROAD_PHOTO, "Yazın Çınarlı Yol"),
+            PlacePhoto("$HOUSES/2017/11/dudakli-1024x683.jpg", "Çınarların arasından güneş"),
         ),
         "Gölbaşı" to listOf(
             PlacePhoto("$ARCHIVE/Kestel-Golbasi-Goleti--1024x576.jpg", "Gölbaşı Göleti"),
             PlacePhoto("$ARCHIVE/Kestel-Golbasi--1024x683.jpg", "Gölet ve Uludağ etekleri"),
             PlacePhoto("$ROTA/685ee6605c5a6.webp", "Piknik alanının çınarlı yolu", sight = "Gölbaşı Piknik Alanı"),
+            PlacePhoto("$HOUSES/GOLBASI-1-1024x682.jpg", "Havadan Gölbaşı"),
+            PlacePhoto("$HOUSES/GOLBASI-1024x680.jpg", "Göletin kıyısı"),
+            PlacePhoto("$HOUSES/GOLBASI-PIKNIK-ALANI-DUZENLEME-1024x682.jpg", "Çamların altında piknik masaları"),
         ),
-        "Barakfakih" to listOf(PlacePhoto("$HOUSES/BARAKFAKIH-TARIHI-KONAK-6-1024x682.jpg", "Tarihî Konak")),
-        "Ağlaşan" to listOf(PlacePhoto(ExternalSites.AGLASAN_MOSQUE_PHOTO, "Ağlaşan Camii")),
-        "Kozluören" to listOf(PlacePhoto("$PROJECTS/vlcsnap-2026-11-26-10h10m39s853pngppu.jpg", "Kozluören Yağlı Güreşleri", sight = "Er Meydanı")),
-        "Serme" to listOf(PlacePhoto("$SITE/habergaleri/mWLAqVEUTR4BPX9.webp", "Serme’nin havadan görünüşü")),
-        "Kale" to listOf(castle, PlacePhoto("$ARCHIVE/KESTEL-KALESI-1-1024x606.jpg", "Kale ve çevresi")),
-        "Vani Mehmet" to listOf(mosque, PlacePhoto("$ARCHIVE/VANI-MEHMED-EFENDI-CAMI-VE-TURBESI-2-1024x683.jpg", "Caminin avlusu ve minaresi")),
+        "Barakfakih" to listOf(PlacePhoto("$HOUSES/BARAKFAKIH-TARIHI-KONAK-6-1024x682.jpg", "Tarihî Konak", album = Album.HISTORY)),
+        "Ağlaşan" to listOf(PlacePhoto(ExternalSites.AGLASAN_MOSQUE_PHOTO, "Ağlaşan Camii", album = Album.HISTORY)),
+        "Kozluören" to listOf(PlacePhoto("$PROJECTS/vlcsnap-2026-11-26-10h10m39s853pngppu.jpg", "Kozluören Yağlı Güreşleri", sight = "Er Meydanı", album = Album.VILLAGE)),
+        "Serme" to listOf(PlacePhoto(VILLAGE_PHOTO, "Serme’nin havadan görünüşü", album = Album.VILLAGE)),
+        "Kale" to listOf(castle, PlacePhoto("$ARCHIVE/KESTEL-KALESI-1-1024x606.jpg", "Kale ve çevresi", album = Album.HISTORY), PlacePhoto("$ARCHIVE/KESTEL-KALESI-3-1024x683.jpg", "Kaleye çıkan merdivenler", album = Album.HISTORY)),
+        "Vani Mehmet" to listOf(
+            mosque, PlacePhoto("$ARCHIVE/VANI-MEHMED-EFENDI-CAMI-VE-TURBESI-2-1024x683.jpg", "Caminin avlusu ve minaresi", album = Album.HISTORY),
+            PlacePhoto("$ARCHIVE/VANI-MEHMED-EFENDI-CAMI-VE-TURBESI-3-1024x683.jpg", "Vani Mehmet Efendi Türbesi", album = Album.HISTORY),
+            PlacePhoto("$ARCHIVE/VANI-MEHMED-EFENDI-CAMI-VE-TURBESI-6-1024x683.jpg", "Avludaki şadırvan", album = Album.HISTORY),
+            square,
+        ),
         "Gözede" to listOf(PlacePhoto("${BUNDLED_IMAGES}gozede-uludag.jpg", "Gözede’den Uludağ", sight = "Uludağ Manzarası")),
         "Turan" to listOf(PlacePhoto("${BUNDLED_IMAGES}turan-foto.jpg", "Turan sırtlarından göl ve ova", sight = "Göl ve Ova Manzarası")),
-        "Sayfiye" to listOf(PlacePhoto("${BUNDLED_IMAGES}sayfiye-foto.jpg", "Sayfiye’de kış")),
-        "Lütfiye" to listOf(PlacePhoto("${BUNDLED_IMAGES}lutfiye-foto.jpg", "Ormanın içinde Lütfiye")),
+        "Sayfiye" to listOf(PlacePhoto("${BUNDLED_IMAGES}sayfiye-foto.jpg", "Sayfiye’de kış", album = Album.VILLAGE)),
+        "Lütfiye" to listOf(PlacePhoto("${BUNDLED_IMAGES}lutfiye-foto.jpg", "Ormanın içinde Lütfiye", album = Album.VILLAGE)),
     ) + mapOf(
         "Seymen" to "seymen",
         "Ümitalan" to "umitalan",
@@ -164,6 +187,22 @@ internal object PlacePhotos {
         "Esentepe" to "esentepe",
         "Yeni Mahalle" to "yeni-mahalle",
     ).mapValues { (name, file) -> listOf(PlacePhoto("$BUNDLED_IMAGES$file.jpg", "$name, gökyüzünden", sight = "")) }
+
+    /** Photos of the town that belong to no single neighbourhood's page. */
+    private val town = listOf(
+        PlacePhoto(PARK_PHOTO, "Havadan Kestel Parkı", album = Album.TOWN),
+        PlacePhoto(TOWN_PHOTO, "Kestel Parkı ve çevresi", album = Album.TOWN),
+        PlacePhoto("$HOUSES/2011/08/BURSARAY-KESTEL-HATTI-HAZIRAN-2014-2-1024x576.jpg", "BursaRay’ın Kestel hattı, 2014", album = Album.TOWN),
+    )
+
+    /** The gallery (K-233): every photo taken on the ground, with the place it was taken at. One village after another, so that neighbours differ. */
+    val gallery: List<Pair<PlacePhoto, MapPlace?>> by lazy {
+        val byPlace = TourismMap.ALL.map { p -> of(p).filter { !it.isFromAbove }.map { it to p as MapPlace? } } + listOf(town.map { it to null })
+        (0 until byPlace.maxOf { it.size }).flatMap { i -> byPlace.mapNotNull { it.getOrNull(i) } }.distinctBy { it.first.url }
+    }
+
+    /** One photo for each day, the same for everyone. */
+    fun ofDay(epochDay: Long): Pair<PlacePhoto, MapPlace?> = gallery[(epochDay.mod(gallery.size.toLong())).toInt()]
 
     fun of(place: MapPlace): List<PlacePhoto> = all[place.name].orEmpty()
 
@@ -291,17 +330,10 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
                 }
                 if (photos.isNotEmpty()) {
                     padded("photosTitle") { SectionTitle(stringResource(Res.string.web_place_photos)) }
-                    photos.forEachIndexed { i, p ->
-                        padded("photo$i") {
-                            WebCard(onClick = null, padding = PaddingValues(0.dp)) {
-                                EnlargeableImage(photos.map { it.url }, i, Modifier.fillMaxWidth().aspectRatio(1.6f)) {
-                                    NewsPhoto(p.url, Modifier.fillMaxSize(), alignment = if (p.top) Alignment.TopCenter else Alignment.Center)
-                                }
-                                Column(Modifier.padding(Spacing.m)) {
-                                    Text(p.shows, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
-                                    PhotoCredit(p)
-                                }
-                            }
+                    padded("photo0") { PhotoCard(photos, 0, Modifier.fillMaxWidth(), 1.6f) }
+                    photos.indices.drop(1).chunked(2).forEach { row ->
+                        padded("photo${row.first()}") {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) { row.forEach { PhotoCard(photos, it, Modifier.weight(1f), if (row.size == 1) 1.6f else 1.1f) } }
                         }
                     }
                 }
@@ -340,6 +372,20 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
         else TourismMap.PLACES.filter { it != place }.sortedBy { (Offset(it.x, it.y) - Offset(place.x, place.y)).getDistanceSquared() }.take(4)
         padded("nearTitle") { SectionTitle(stringResource(if (place in TourismMap.HOODS) Res.string.web_map_hoods else Res.string.web_place_near)) }
         padded("near") { RowGroup(near, inset = 98.dp) { p -> PlaceRow(p, onClick = { onPlace(p) }) } }
+    }
+}
+
+@Composable
+private fun PhotoCard(photos: List<PlacePhoto>, index: Int, modifier: Modifier, ratio: Float) {
+    val p = photos[index]
+    WebCard(onClick = null, modifier = modifier, padding = PaddingValues(0.dp)) {
+        EnlargeableImage(photos.map { it.url }, index, Modifier.fillMaxWidth().aspectRatio(ratio)) {
+            NewsPhoto(p.url, Modifier.fillMaxSize(), alignment = if (p.top) Alignment.TopCenter else Alignment.Center)
+        }
+        Column(Modifier.padding(Spacing.m)) {
+            Text(p.shows, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+            PhotoCredit(p)
+        }
     }
 }
 
