@@ -990,7 +990,7 @@
     <string name="web_weather_days">Önümüzdeki günler</string>
     <string name="web_weather_wind">Rüzgâr: %1$s km/sa</string>
     <string name="web_weather_old">Güncel hava durumu alınamadı. İnternet bağlantınızı denetleyip sayfayı aşağı çekerek yenileyin.</string>
-    <string name="web_weather_source">Veri: MET Norway (CC BY 4.0)</string>
+    <string name="web_weather_source">Hava durumu: MET Norway (CC BY 4.0)</string>
     <string name="web_sky_sun">Açık</string>
     <string name="web_sky_part">Parçalı bulutlu</string>
     <string name="web_sky_cloud">Bulutlu</string>
@@ -1032,7 +1032,7 @@
     <string name="web_prayers">Namaz Vakitleri</string>
     <string name="web_prayer_next">%1$s %2$s · %3$s sonra</string>
     <string name="web_prayer_left">%1$s sonra</string>
-    <string name="web_prayer_source">Veri: Diyanet İşleri Başkanlığı</string>
+    <string name="web_prayer_source">Namaz vakitleri: Diyanet İşleri Başkanlığı</string>
     <string name="web_span_min">%1$s dk</string>
     <string name="web_span_hour">%1$s sa %2$s dk</string>
     <string name="web_ago">%1$s önce</string>
@@ -1043,7 +1043,7 @@
     <string name="web_quakes_strong">3 ve üzeri</string>
     <string name="web_quakes_none">Bu ölçülere uyan deprem yok.</string>
     <string name="web_quake_line">%1$s · %2$s km uzakta · derinlik %3$s km</string>
-    <string name="web_quakes_source">Veri: AFAD</string>
+    <string name="web_quakes_source">Depremler: AFAD</string>
     <string name="web_group_daily">Günlük Bilgiler</string>
     <string name="web_quick_edit">Düzenle</string>
     <string name="web_quick_edit_title">Hızlı İşlemleri Düzenle</string>
@@ -1122,4 +1122,5 @@
     <string name="web_iban_note">Ödemeden önce alıcının Kestel Belediye Başkanlığı olduğunu bankanızın ekranında kontrol edin. Açıklamaya ne için ödediğinizi yazın.</string>
     <string name="web_place_areas">Toplanma alanları</string>
     <string name="web_place_areas_all">Bütün toplanma alanları</string>
+    <string name="web_satellite_source">Köylerin uydu görüntüleri: EOxCloudless, EOX IT Services GmbH (2016-2017 değiştirilmiş Copernicus Sentinel verisi içerir), CC BY 4.0. Renkleri açılmıştır.</string>
 </resources>

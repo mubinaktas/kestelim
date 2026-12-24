@@ -267,13 +267,11 @@ fun WeatherScreen(viewModel: WebContentViewModel<Weather>, clock: Clock, modifie
                     }
                 }
             }
-            // The licence of the data asks for its name with a link (CC BY 4.0).
-            padded("source") { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_weather_source), WebIcons.Link, external = true, onClick = { runCatching { uri.openUri(WEATHER_PAGE) } }) } }
         }
     }
 }
 
-private const val WEATHER_PAGE = "https://www.met.no/en"
+internal const val WEATHER_PAGE = "https://www.met.no/en"
 
 @Composable
 private fun NowCard(now: WeatherHour) {

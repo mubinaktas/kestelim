@@ -124,7 +124,6 @@ fun PrayerScreen(viewModel: WebContentViewModel<PrayerTimes>, clock: Clock, modi
                     }
                 }
             }
-            padded("source") { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_prayer_source), WebIcons.Link, external = true, onClick = { runCatching { uri.openUri(PrayerPage.URL) } }) } }
         }
     }
 }
@@ -149,7 +148,7 @@ private fun Mosques() {
     }
 }
 
-private const val AFAD_PAGE = "https://deprem.afad.gov.tr/last-earthquakes.html"
+internal const val AFAD_PAGE = "https://deprem.afad.gov.tr/last-earthquakes.html"
 
 @Composable
 fun QuakesScreen(viewModel: WebContentViewModel<List<Quake>>, clock: Clock, openAssembly: () -> Unit, modifier: Modifier = Modifier) {
@@ -177,7 +176,6 @@ fun QuakesScreen(viewModel: WebContentViewModel<List<Quake>>, clock: Clock, open
             }
         }
         padded("assembly") { NavyButton(stringResource(Res.string.web_item_afad), onClick = openAssembly, icon = WebIcons.Assembly) }
-        padded("source") { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_quakes_source), WebIcons.Link, external = true, onClick = { runCatching { uri.openUri(AFAD_PAGE) } }) } }
     }
 }
 

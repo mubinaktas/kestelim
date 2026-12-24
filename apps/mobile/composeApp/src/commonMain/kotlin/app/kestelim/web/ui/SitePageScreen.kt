@@ -418,11 +418,19 @@ private fun PlaceCard(place: PagePlace) {
     }
 }
 
+/** The pages under "Kestel Hakkında" and their like, by what they are about; the site's arrow for the rest. */
+private fun pageIcon(title: String): ImageVector = PAGE_ICONS.firstOrNull { (word, _) -> SearchText.matches(title, word) }?.second ?: WebIcons.SubArrow
+
+private val PAGE_ICONS = listOf(
+    "tarih" to WebIcons.History, "iklim" to WebIcons.Landscape, "cografya" to WebIcons.Landscape, "ekonomi" to WebIcons.Trend,
+    "kultur" to WebIcons.Event, "tasima" to WebIcons.Bus, "ulasim" to WebIcons.Bus,
+)
+
 @Composable
 private fun LinkRows(links: List<PageLink>, icon: androidx.compose.ui.graphics.vector.ImageVector) {
     val actions = LocalWebActions.current
     RowGroup(links) { link ->
-        MenuRow(link.label, icon, external = Routes.forUrl(link.url, link.title) == null, onClick = { actions.open(link.url, link.title, null) })
+        MenuRow(link.label, if (icon == WebIcons.SubArrow) pageIcon(link.label) else icon, external = Routes.forUrl(link.url, link.title) == null, onClick = { actions.open(link.url, link.title, null) })
     }
 }
 

@@ -22,6 +22,7 @@ object ExternalSites {
         "kutuphane.kestel.bel.tr",
         "keos.kestel.bel.tr",
         "bulutkbs.gov.tr", // Kent Rehberi: the state's city guide the site links to since December 2026
+        "cloudless.eox.at", // the satellite pictures of the villages (K-229)
         "acikyesil.bursa.bel.tr", // the licence of the metropolitan municipality's open data (K-230)
         "etkinlik.kestel.bel.tr",
         "canli.belediye.gov.tr", // E-Belediye / Borç Ödeme: the state's municipal payment system linked from the site
@@ -106,6 +107,7 @@ object ExternalSites {
     const val MARRIAGE = "$SITE/sayfa/evlilik-islemleri"
     const val FUNERAL = "$SITE/sayfa/cenaze-islemleri"
     const val SOLDIER_AID = "$SITE/sayfa/asker-ayligi"
+    const val SATELLITE = "https://cloudless.eox.at"
     const val OPEN_DATA_LICENCE = "https://acikyesil.bursa.bel.tr/license"
     const val PHARMACIES_SOURCE = "https://eczaneadresi.com"
     const val BANK_ACCOUNTS = "$SITE/sayfa/banka-hesap-numaralarimiz"

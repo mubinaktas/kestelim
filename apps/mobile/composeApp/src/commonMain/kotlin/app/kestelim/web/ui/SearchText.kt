@@ -5,7 +5,14 @@ internal object SearchText {
     fun matches(text: String, query: String): Boolean {
         val words = fold(query).split(' ').filter { it.isNotEmpty() }
         val folded = fold(text)
-        return words.isNotEmpty() && words.all { it in folded }
+        return words.isNotEmpty() && words.all { it in folded || softened(it)?.let(folded::contains) == true }
+    }
+
+    /** "müftülük" is written "müftülüğü" with an ending, "kitap" "kitabı", "sokak" "sokağı" (K-232). Letters are already folded. */
+    private fun softened(word: String): String? {
+        if (word.length < 4) return null
+        val soft = when (word.last()) { 'k' -> 'g'; 'p' -> 'b'; 't' -> 'd'; else -> return null }
+        return word.dropLast(1) + soft
     }
 
     fun fold(text: String): String = buildString(text.length) {

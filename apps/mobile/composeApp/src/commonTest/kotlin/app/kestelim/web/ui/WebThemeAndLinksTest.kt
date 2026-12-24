@@ -108,6 +108,8 @@ class WebThemeAndLinksTest {
         assertTrue(SearchText.matches("İhale İlanları", "ihale ilan"))
         assertTrue(SearchText.matches("Muhtarlıklar", "MUHTARLIK"))
         assertTrue(SearchText.matches("Şehitlerimiz", "sehit"))
+        assertTrue(SearchText.matches("Kestel Müftülüğü", "müftülük"))
+        assertTrue(SearchText.matches("Kestel Kaymakamlığı", "kaymakamlık"))
         assertFalse(SearchText.matches("Müdürlükler", "muhtar"))
         assertFalse(SearchText.matches("Müdürlükler", "  "))
     }

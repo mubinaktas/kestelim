@@ -27,6 +27,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_open_data_source
+import app.kestelim.resources.web_weather_source
+import app.kestelim.resources.web_prayer_source
+import app.kestelim.resources.web_quakes_source
+import app.kestelim.resources.web_satellite_source
+import app.kestelim.web.source.PrayerPage
+import androidx.compose.ui.platform.LocalUriHandler
 import app.kestelim.resources.web_about_forget
 import app.kestelim.resources.web_about_forget_body
 import app.kestelim.resources.web_about_forget_done
@@ -50,6 +56,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun AboutScreen(version: String?, onForget: () -> Unit, modifier: Modifier = Modifier) {
     val browser = LocalInAppBrowser.current
+    val uri = LocalUriHandler.current
     var asking by rememberSaveable { mutableStateOf(false) }
     var done by rememberSaveable { mutableStateOf(false) }
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -71,10 +78,10 @@ fun AboutScreen(version: String?, onForget: () -> Unit, modifier: Modifier = Mod
                 NavyButton(stringResource(Res.string.web_about_open_site), onClick = { browser.open(WebSources.SITE) }, icon = WebIcons.OpenInNew)
             }
         }
-        // The licence of the pharmacy data asks for its name with a link (CC BY 4.0).
-        padded { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_duty_source), WebIcons.Pharmacy, external = true, onClick = { browser.open(ExternalSites.PHARMACIES_SOURCE) }) } }
-        // So does the licence of the metropolitan municipality's open data (K-230).
-        padded { RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_open_data_source), WebIcons.Market, external = true, onClick = { browser.open(ExternalSites.OPEN_DATA_LICENCE) }) } }
+        // Every source in one place, none under the screens themselves (K-232). The licences ask for a name with a link.
+        padded {
+            RowGroup(SOURCES) { (title, icon, url) -> MenuRow(stringResource(title), icon, external = true, onClick = { if (!browser.open(url)) runCatching { uri.openUri(url) } }) }
+        }
         padded {
             AboutCard(WebIcons.Shield, stringResource(Res.string.web_about_privacy), stringResource(Res.string.web_about_privacy_body)) {
                 if (done) {
@@ -98,6 +105,15 @@ fun AboutScreen(version: String?, onForget: () -> Unit, modifier: Modifier = Mod
         )
     }
 }
+
+private val SOURCES = listOf(
+    Triple(Res.string.web_duty_source, WebIcons.Pharmacy, ExternalSites.PHARMACIES_SOURCE),
+    Triple(Res.string.web_weather_source, WebIcons.Sun, WEATHER_PAGE),
+    Triple(Res.string.web_prayer_source, WebIcons.Mosque, PrayerPage.URL),
+    Triple(Res.string.web_quakes_source, WebIcons.Quake, AFAD_PAGE),
+    Triple(Res.string.web_open_data_source, WebIcons.Market, ExternalSites.OPEN_DATA_LICENCE),
+    Triple(Res.string.web_satellite_source, WebIcons.Landscape, ExternalSites.SATELLITE),
+)
 
 @Composable
 private fun AboutCard(icon: ImageVector, title: String, body: String, action: (@Composable () -> Unit)? = null) {

@@ -126,6 +126,8 @@ import app.kestelim.web.source.MayorProfile
 import app.kestelim.web.source.QuickChoice
 import app.kestelim.web.source.KestelWebFetcher
 import app.kestelim.web.source.LinkItem
+import app.kestelim.web.source.MukhtarItem
+import app.kestelim.web.source.PhoneEntry
 import app.kestelim.web.source.NewsAlerts
 import app.kestelim.web.source.NewsItem
 import app.kestelim.web.source.PageLink
@@ -451,7 +453,11 @@ private fun WebNav(
                     }
                     screen(WebTab.CONTACT.route) { ContactContent(open) }
                     screen(Routes.SEARCH) {
-                        WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open) + placeEntries(open), recent = content.searches) { MenuGroup(SEARCH_MENU, open) }
+                        // The site's own search knows neither its directorates nor the numbers of its directory (K-232).
+                        val offices = viewModel(key = "mud") { WebContentViewModel(clock) { content.directorates() } }.state.collectAsStateWithLifecycle().value.content.orEmpty()
+                        val heads = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }.state.collectAsStateWithLifecycle().value.content.orEmpty()
+                        val numbers = viewModel(key = "tel") { WebContentViewModel(clock) { content.phoneDirectory() } }.state.collectAsStateWithLifecycle().value.content.orEmpty()
+                        WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open) + contactEntries(offices, heads, numbers) + placeEntries(open), recent = content.searches) { MenuGroup(SEARCH_MENU, open) }
                     }
                     screen(Routes.REQUEST) { RequestScreen(submitter) }
                     screen(Routes.PHONES) {
@@ -745,6 +751,21 @@ private fun placeEntries(open: (Target) -> Unit): List<MenuEntry> = TourismMap.A
         MenuEntry(p.name, WebIcons.Place, false, "${p.name} ${MapGuide.of(p)?.alias.orEmpty()}", p, PlacePhotos.of(p).firstOrNull(), go)
 }
 
+/** A number that is not broken at the end of a line. */
+private fun whole(phone: String) = readable(phone).replace(' ', '\u00A0')
+
+/** The directorates open their page; the headmen and the numbers of the directory are called. */
+@Composable
+internal fun contactEntries(offices: List<LinkItem>, heads: List<MukhtarItem>, numbers: List<PhoneEntry>): List<MenuEntry> {
+    val actions = LocalWebActions.current
+    val uri = LocalUriHandler.current
+    fun call(number: String) { runCatching { uri.openUri(ExternalLinks.tel(number)) } }
+    return offices.map { o -> MenuEntry(o.title, directorateIcon(o.title), false) { actions.open(o.url, o.title, null) } } +
+        heads.mapNotNull { m -> m.phone?.let { p -> MenuEntry("${m.name} · ${m.neighborhood} · ${whole(p)}", Art.Mukhtar, false, "${m.name} ${m.neighborhood} muhtarı") { call(p) } } } +
+        // The directory lists the headmen once more.
+        numbers.filter { "Muhtar" !in it.name }.mapNotNull { n -> n.phones.firstOrNull()?.let { p -> MenuEntry("${n.name} · ${whole(p)}", WebIcons.Phonebook, false, n.name + " telefon") { call(p) } } }
+}
+
 /** The quick menu alone, for tests and previews. */
 @Composable
 internal fun SearchQuickMenu() = MenuGroup(SEARCH_MENU) {}
@@ -902,7 +923,11 @@ internal fun menuEntries(open: (Target) -> Unit): List<MenuEntry> =
         val target = item.titled()
         val title = stringResource(item.title)
         MenuEntry(title, item.icon, item.external, words = "$title ${OTHER_WORDS[item.title].orEmpty()}") { open(target) }
-    }
+    } + listOf(
+        // The app's own screens, which the site's menu does not have.
+        Triple(Res.string.web_saved_title, WebIcons.BookmarkOn, Routes.SAVED), Triple(Res.string.web_my_place, WebIcons.Home, Routes.MY_PLACE),
+        Triple(Res.string.web_quick_edit_title, WebIcons.Edit, Routes.QUICK_EDIT), Triple(Res.string.web_about_title, WebIcons.InfoAccess, Routes.ABOUT),
+    ).map { (title, icon, route) -> MenuEntry(stringResource(title), icon, false) { open(Target.Screen(route)) } }
 
 /** Side menu with the site's whole menu; each group opens and closes like the site's own phone menu. */
 @Composable

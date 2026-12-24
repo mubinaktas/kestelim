@@ -2354,3 +2354,8 @@ Kullanıcı isteği (24.12.2026): "uygulamayı baştan sona tara, eksik bilgi va
 ### K-231 — Mahalle sayfasında günlük bilgiler ✅
 - Mahallenin sayfasında o mahallenin semt pazarı (günüyle) ve en çok beş toplanma alanı (yol tarifiyle) görünür. Kaynak K-230'daki açık veridir; eşleşme yoksa bölüm hiç çıkmaz.
 - Serme: coğrafi işaretli Bursa Santa Maria armudu (kureansiklopedi.com, tescil belgesindeki yetiştirme alanı). Esentepe, Yeni Mahalle ve Yağmurlu için kaynaklı yeni bir tarih bilgisi bulunamadı; uydurulmadı.
+
+### K-232 — Arama kişileri ve müdürlükleri de bulur; kaynaklar tek yerde ✅
+- Arama kutusu müdürlükleri (sayfası açılır), muhtarları ve telefon rehberindeki kurumları (numarası aranır) bulur. Sitenin kendi araması bunları getirmez.
+- Hava, namaz, deprem ekranlarının altındaki "Veri: …" satırları kalktı; bütün kaynaklar bağlantılarıyla "Uygulama Hakkında"dadır. Uydu görüntüsünün altında kısa ad ve lisans kalır, tam metin oradadır (CC BY 4.0).
+- "Kestel Hakkında" satırlarında konusuna uygun simge durur.

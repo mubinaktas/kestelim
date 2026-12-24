@@ -933,7 +933,7 @@
     <string name="web_weather_days">The coming days</string>
     <string name="web_weather_wind">Wind: %1$s km/h</string>
     <string name="web_weather_old">The current weather could not be read. Check your connection and pull down to refresh.</string>
-    <string name="web_weather_source">Data: MET Norway (CC BY 4.0)</string>
+    <string name="web_weather_source">Weather: MET Norway (CC BY 4.0)</string>
     <string name="web_sky_sun">Clear</string>
     <string name="web_sky_part">Partly cloudy</string>
     <string name="web_sky_cloud">Cloudy</string>
@@ -975,7 +975,7 @@
     <string name="web_prayers">Prayer Times</string>
     <string name="web_prayer_next">%1$s %2$s · in %3$s</string>
     <string name="web_prayer_left">in %1$s</string>
-    <string name="web_prayer_source">Data: Presidency of Religious Affairs</string>
+    <string name="web_prayer_source">Prayer times: Diyanet İşleri Başkanlığı</string>
     <string name="web_span_min">%1$s min</string>
     <string name="web_span_hour">%1$s h %2$s min</string>
     <string name="web_ago">%1$s ago</string>
@@ -986,7 +986,7 @@
     <string name="web_quakes_strong">3 and above</string>
     <string name="web_quakes_none">No earthquake matches.</string>
     <string name="web_quake_line">%1$s · %2$s km away · depth %3$s km</string>
-    <string name="web_quakes_source">Data: AFAD</string>
+    <string name="web_quakes_source">Earthquakes: AFAD</string>
     <string name="web_group_daily">Daily Information</string>
     <string name="web_quick_edit">Edit</string>
     <string name="web_quick_edit_title">Edit Quick Actions</string>
@@ -1065,4 +1065,5 @@
     <string name="web_iban_note">Before paying, check on your bank’s screen that the recipient is Kestel Belediye Başkanlığı. Write what the payment is for in the description.</string>
     <string name="web_place_areas">Assembly areas</string>
     <string name="web_place_areas_all">All assembly areas</string>
+    <string name="web_satellite_source">Satellite pictures of the villages: EOxCloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 &amp; 2017), CC BY 4.0. Colours were brightened.</string>
 </resources>

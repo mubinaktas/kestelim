@@ -198,7 +198,7 @@ fun NewsList(
 enum class LinkStyle { ROW, ANNOUNCEMENT, PLAN }
 
 /** What a directorate does, as a picture; the plain building when its name says nothing we know. */
-private fun directorateIcon(title: String): ImageVector = DIRECTORATE_ICONS.firstOrNull { (words, _) -> words.any { SearchText.matches(title, it) } }?.second ?: WebIcons.Building
+internal fun directorateIcon(title: String): ImageVector = DIRECTORATE_ICONS.firstOrNull { (words, _) -> words.any { SearchText.matches(title, it) } }?.second ?: WebIcons.Building
 
 private val DIRECTORATE_ICONS = listOf(
     listOf("afet") to WebIcons.Emergency, listOf("bilgi işlem") to WebIcons.Apps, listOf("destek") to WebIcons.Handshake,

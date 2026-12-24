@@ -67,7 +67,7 @@ internal class PlacePhoto(val url: String, val shows: String, val top: Boolean =
     val credit: String? = when {
         "fotograf.bursa.com.tr" in url || "belediye-assets" in url -> "Fotoğraf: Bursa Büyükşehir Belediyesi"
         url in COMMONS -> "Fotoğraf: ${COMMONS[url]}"
-        isFromAbove -> "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0. Renkleri açılmıştır."
+        isFromAbove -> "Uydu görüntüsü: EOX, CC BY 4.0" // in full, with the link, in "Uygulama Hakkında"
         else -> null
     }
 
