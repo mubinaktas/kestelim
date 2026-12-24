@@ -26,11 +26,11 @@ private val BAZAAR_BANNER = Banner(VANI_SQUARE_PHOTO)
 internal fun bannerOf(route: String, url: String = ""): Banner = when (route) {
     Routes.WEATHER -> NATURE_BANNER
     Routes.GALLERY, Routes.TOURS -> LAKE_BANNER
-    Routes.QUAKES, Routes.ABOUT -> AUTUMN_BANNER
+    Routes.QUAKES, Routes.ABOUT, Routes.QUIZ -> AUTUMN_BANNER
     Routes.AFAD, Routes.EMERGENCY, Routes.PHARMACIES -> TOWN_BANNER
     Routes.PROJECTS, Routes.PUBLIC_SPOTS, Routes.SPORTS -> PARK_BANNER
     Routes.MARKETS -> BAZAAR_BANNER
-    Routes.MUKHTARS, Routes.MY_PLACE -> VILLAGE_BANNER
+    Routes.MUKHTARS, Routes.MY_PLACE, Routes.VISITED -> VILLAGE_BANNER
     Routes.ANIMALS, Routes.SAVED -> TREES_BANNER
     // Of the municipality itself.
     Routes.HALLS, Routes.REQUEST, Routes.PHONES, Routes.FAQ, Routes.BOOKINGS -> SQUARE_BANNER

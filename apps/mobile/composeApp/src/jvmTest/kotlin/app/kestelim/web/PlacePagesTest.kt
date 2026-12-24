@@ -65,6 +65,32 @@ class PlacePagesTest {
         assertTrue(' ' !in tour.url)
     }
 
+    /** Ten different places; the answer is among four different ones, and the two that show one lake never stand together (K-235). */
+    @Test
+    fun thePhotoGameIsFair() = repeat(200) { seed ->
+        val round = app.kestelim.web.ui.PhotoQuiz.round(kotlin.random.Random(seed))
+        assertEquals(app.kestelim.web.ui.PhotoQuiz.LENGTH, round.map { it.answer }.toSet().size)
+        round.forEach { q ->
+            assertEquals(4, q.choices.toSet().size)
+            assertTrue(q.answer in q.choices && q.photo in PlacePhotos.of(q.answer) && !q.photo.isFromAbove)
+            assertFalse((q.answer.name == "Turan" || q.answer.name == "Gölbaşı") && q.choices.map { it.name }.containsAll(listOf("Turan", "Gölbaşı")))
+        }
+    }
+
+    /** Kept over a restart; only a better score replaces the best one. */
+    @Test
+    fun theVisitedPlacesAreKept() {
+        val cache = JsonCache(InMemoryKeyValueStore(), kotlin.time.Clock.System)
+        val aksu = TourismMap.PLACES.first { it.name == "Aksu" }
+        app.kestelim.web.source.Visited(cache).run { toggle(aksu); scored(7); scored(5) }
+        val again = app.kestelim.web.source.Visited(cache)
+        assertEquals(setOf("Aksu") to 7, again.names.value to again.best.value)
+        again.toggle(aksu)
+        assertTrue(app.kestelim.web.source.Visited(cache).names.value.isEmpty())
+        again.clear()
+        assertEquals(0, app.kestelim.web.source.Visited(cache).best.value)
+    }
+
     /** The search opens these before the home page has reached its photos: each must load first in a fresh app (K-229). */
     @Test
     fun thePhotosLoadInAnyOrder() {

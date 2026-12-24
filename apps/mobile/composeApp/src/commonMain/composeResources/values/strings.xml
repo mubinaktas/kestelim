@@ -1151,4 +1151,27 @@
     <string name="web_stat_places">Mahalle ve köy</string>
     <string name="web_stat_women">Kadın</string>
     <string name="web_stat_men">Erkek</string>
+    <string name="web_item_quiz">Burası Neresi?</string>
+    <string name="web_home_quiz_sub">Fotoğrafa bakın, köyü bulun.</string>
+    <string name="web_quiz_number">Soru %1$s / %2$s</string>
+    <string name="web_quiz_points">%1$s doğru</string>
+    <string name="web_quiz_photo">Kestel’den bir yerin fotoğrafı</string>
+    <string name="web_quiz_no_photo">Fotoğraf yüklenemedi. İnternet bağlantınıza bakın ya da sıradaki soruya geçin.</string>
+    <string name="web_quiz_next">Sıradaki soru</string>
+    <string name="web_quiz_finish">Sonucu gör</string>
+    <string name="web_quiz_right">Doğru, burası %1$s</string>
+    <string name="web_quiz_wrong">Burası %1$s</string>
+    <string name="web_quiz_place">%1$s sayfasını aç</string>
+    <string name="web_quiz_top">Kestel’i avucunuzun içi gibi biliyorsunuz!</string>
+    <string name="web_quiz_good">Çok iyi! Birkaç köy daha gezerseniz tamam.</string>
+    <string name="web_quiz_more">Daha keşfedecek çok yer var. Bir daha deneyin.</string>
+    <string name="web_quiz_best">En iyi sonucunuz: %1$s</string>
+    <string name="web_quiz_again">Yeniden oyna</string>
+    <string name="web_item_visited">Gezdiğim Yerler</string>
+    <string name="web_visited_none">Gittiğiniz köy ve mahalleleri işaretleyin. Bu liste yalnız telefonunuzda durur.</string>
+    <string name="web_visited_some">yer gezdiniz. Sırada hangisi var?</string>
+    <string name="web_visited_all">Kestel’in her yerini gezdiniz. Tebrikler!</string>
+    <string name="web_visited_mark">%1$s: gezdim</string>
+    <string name="web_visited_add">Buraya gittim</string>
+    <string name="web_visited_yes">Buraya gittiniz</string>
 </resources>

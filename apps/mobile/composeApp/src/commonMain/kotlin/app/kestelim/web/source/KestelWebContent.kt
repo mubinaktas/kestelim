@@ -49,6 +49,7 @@ class KestelWebContent(
     val readingSize = ReadingSize(cache)
     val quick = QuickChoice(cache)
     val myPlace = MyPlace(cache)
+    val visited = Visited(cache)
     val searches = RecentSearches(cache)
 
     /** Pictures of the announcements (K-206). */
@@ -188,6 +189,7 @@ class KestelWebContent(
         readingSize.clear()
         quick.clear()
         myPlace.set(null)
+        visited.clear()
         searches.clear()
         covers.clear()
         (KEYS + (1..MAX_NEWS_PAGES).map { "news.$it" }).forEach { cache.remove("web.$it") }

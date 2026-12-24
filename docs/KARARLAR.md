@@ -2373,3 +2373,7 @@ Kullanıcı isteği (24.12.2026): "hep yeni şeyler, görüntüler bul, ekle".
 - Durağın kendi fotoğrafı yoksa köyün gökyüzünden görüntüsü, o da yoksa yalnız numarası görünür; başka yerin fotoğrafı konmaz.
 - **Sayılarla Kestel:** "Kestel Hakkında"nın altında 2025 nüfusu (77.374; 38.566 kadın, 38.808 erkek) ve mahalle sayısı. Kaynak: Bursa Büyükşehir Belediyesi açık verisi.
 - **Arama:** adı tam tutan sonuç en üstte durur ("aksu" önce köyü, sonra muhtarını ve gezi yerlerini gösterir).
+
+### K-235 — Burası Neresi? ve Gezdiğim Yerler ✅
+- **Burası Neresi?:** on fotoğraf, dört seçenek. Sorular köy sayfalarındaki gerçek fotoğraflardan üretilir; elle yazılmış bilgi sorusu yoktur. Aynı göleti gösteren Gölbaşı ile Turan bir soruda birlikte çıkmaz. Fotoğraf yüklenmezse soru geçilir. En iyi sonuç telefonda durur.
+- **Gezdiğim Yerler:** 35 mahalle ve köyden gidilenler elle işaretlenir; konum okunmaz, hiçbir yere gönderilmez. "Uygulama Hakkında"daki silme düğmesi bunları da siler.

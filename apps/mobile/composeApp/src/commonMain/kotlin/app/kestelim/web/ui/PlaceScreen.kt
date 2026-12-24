@@ -58,11 +58,14 @@ import app.kestelim.web.source.MukhtarItem
 import app.kestelim.web.source.MyPlace
 import app.kestelim.web.source.Sight
 import app.kestelim.web.source.TourismMap
+import app.kestelim.web.source.Visited
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
-/** A photo taken at a place, and what it shows; [sight]: the sight it stands for. [top]: its upper part must stay in sight when it is cut. */
-/** [by]: the photographer, where the archive names one. [album]: where it stands in the gallery. */
+/**
+ * A photo taken at a place, and what it shows; [sight]: the sight it stands for. [top]: its upper part must stay in sight when it is cut.
+ * [by]: the photographer, where the archive names one. [album]: where it stands in the gallery.
+ */
 internal class PlacePhoto(val url: String, val shows: String, val top: Boolean = false, val sight: String = shows, val by: String? = null, val album: Album = Album.NATURE) {
     /** Named under the photo, as the metropolitan municipality and the licences of the bundled pictures ask. */
     val credit: String? = when {
@@ -276,7 +279,7 @@ private enum class PlaceTab { ABOUT, SIGHTS, WAY, MUKHTAR }
 
 /** Everything on one village or neighbourhood, in tabs: what it is, what to see, how to go, whom to call (K-223). */
 @Composable
-internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<MukhtarItem>>, modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {}, onMukhtars: () -> Unit = {}, mine: MyPlace? = null, markets: WebContentViewModel<List<Market>>? = null, areas: WebContentViewModel<List<OpenArea>>? = null, onMarkets: () -> Unit = {}, onAreas: () -> Unit = {}) {
+internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<MukhtarItem>>, modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {}, onMukhtars: () -> Unit = {}, mine: MyPlace? = null, markets: WebContentViewModel<List<Market>>? = null, areas: WebContentViewModel<List<OpenArea>>? = null, onMarkets: () -> Unit = {}, onAreas: () -> Unit = {}, visited: Visited? = null) {
     val guide = MapGuide.of(place)
     val photos = PlacePhotos.of(place)
     val actions = LocalWebActions.current
@@ -309,6 +312,10 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
                     val chosen by mine.place.collectAsStateWithLifecycle()
                     if (chosen == place) Chip(stringResource(Res.string.web_my_place_is), icon = WebIcons.Check)
                     else NavyButton(stringResource(Res.string.web_my_place_set), onClick = { mine.set(place) }, icon = WebIcons.Home, container = KestelWebColors.Teal)
+                }
+                if (visited != null && place in MyPlace.CHOICES) padded("visited") {
+                    val seen = place.name in visited.names.collectAsStateWithLifecycle().value
+                    NavyButton(stringResource(if (seen) Res.string.web_visited_yes else Res.string.web_visited_add), onClick = { visited.toggle(place) }, icon = if (seen) WebIcons.Check else WebIcons.Add, container = if (seen) Color(0xFF12873A) else KestelWebColors.Navy)
                 }
                 padded("about") {
                     WebCard(onClick = null) {
