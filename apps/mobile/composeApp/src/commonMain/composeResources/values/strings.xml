@@ -661,11 +661,8 @@
     <string name="web_nav_services">Hizmetler</string>
     <string name="web_nav_municipality">Belediyemiz</string>
     <string name="web_nav_contact">İletişim</string>
-    <string name="web_home_title">KESTELİM</string>
-    <string name="web_home_subtitle">Kestel Belediyesi web sitesindeki bilgilerle</string>
     <string name="web_home_quick">Hızlı İşlemler</string>
     <string name="web_home_latest">Son Haberler</string>
-    <string name="web_home_loading">Haberler yükleniyor…</string>
     <string name="web_home_news_unavailable">Haberler şu an alınamadı. İnternet bağlantınızı kontrol edin.</string>
     <string name="web_tab_news">Haberler</string>
     <string name="web_tab_announcements">Duyurular</string>
@@ -693,17 +690,13 @@
     <string name="web_item_about">Kestel Hakkında</string>
     <string name="web_item_kvkk">KVKK</string>
     <string name="web_contact_center">İletişim Merkezi</string>
-    <string name="web_contact_phone">Telefon</string>
     <string name="web_contact_email">E-posta</string>
     <string name="web_contact_address">Belediye Adresi</string>
     <string name="web_contact_fax">Faks</string>
     <string name="web_contact_whatsapp">WhatsApp Hattımız</string>
-    <string name="web_contact_source">Bilgiler Kestel Belediyesi web sitesinin alt bölümünden alınmıştır.</string>
     <string name="web_request_emergency">Acil durumlarda bu formu değil, 112’yi arayın.</string>
     <string name="web_request_intro">İstek ve önerilerinizi Kestel Belediyesi’nin kendi başvuru sayfasından iletirsiniz. Düğmeye dokununca belediyenin sayfası açılır.</string>
     <string name="web_request_fields">Sitedeki formda istenen bilgiler</string>
-    <string name="web_request_required">Zorunlu</string>
-    <string name="web_request_optional">İsteğe bağlı</string>
     <string name="web_request_privacy">Bu uygulama formdaki hiçbir bilgiyi (kimlik no, doğum tarihi, telefon, metin) toplamaz, saklamaz ya da göndermez. Form belediyenin sistemine doğrudan sizin tarafınızdan doldurulur.</string>
     <string name="web_request_open">Formu Kestel Belediyesi sayfasında aç</string>
     <string name="web_field_national_id">Kimlik No</string>
@@ -729,12 +722,7 @@
     <string name="web_cd_search">Ara</string>
     <string name="web_read_more">Devamını Oku</string>
     <string name="web_see_all">Tümünü gör</string>
-    <string name="web_hero_title">Kestel Belediyesi</string>
-    <string name="web_hero_subtitle">kestel.bel.tr</string>
     <string name="web_home_announcements">Duyurular</string>
-    <string name="web_item_afad_short">AFAD Toplanma Alanları</string>
-    <string name="web_item_faq_short">Sık Sorulan Sorular</string>
-    <string name="web_item_guard_short">Nöbetçi Zabıta</string>
     <string name="web_item_corporate">Kurumsal Yapı</string>
     <string name="web_item_vice_mayors">Başkan Yardımcıları</string>
     <string name="web_item_council_members">Meclis Üyeleri</string>
@@ -769,7 +757,6 @@
     <string name="web_home_news_sub">Kestel Belediyesi’nin sitesindeki son haberler.</string>
     <string name="web_home_ann_sub">Güncel duyuruları buradan takip edebilirsiniz.</string>
     <string name="web_home_all_ann">Tüm Duyurular</string>
-    <string name="web_home_events_sub">Güncel etkinlikleri buradan takip edebilirsiniz.</string>
     <string name="web_home_projects">Projeler</string>
     <string name="web_home_projects_sub">Güncel projeleri buradan takip edebilirsiniz.</string>
     <string name="web_quick_emunicipality">E-Belediye</string>
@@ -786,7 +773,6 @@
     <string name="web_show_on_map">Haritada göster</string>
     <string name="web_call">Ara</string>
     <string name="web_call_112">112’yi ara</string>
-    <string name="web_write">Yaz</string>
     <string name="web_social">Sosyal Medya</string>
     <string name="web_form_title">İstek - Öneri</string>
     <string name="web_form_legend">* işaretli alanlar zorunludur.</string>
@@ -795,10 +781,8 @@
     <string name="web_opens_site">Belediyenin sayfasında açılır</string>
     <string name="web_expanded">Açık</string>
     <string name="web_collapsed">Kapalı</string>
-    <string name="web_contact_map">Haritada gör</string>
     <string name="web_brand_line">Hemşehri uygulaması</string>
     <string name="web_news_page">Haber %1$s / %2$s</string>
-    <string name="web_refreshing">Yenileniyor</string>
     <string name="web_tender">İhale</string>
     <string name="web_page_unreadable">Bu sayfa uygulama içinde gösterilemiyor.</string>
     <string name="web_open_on_site">Belediyenin sayfasında aç</string>
@@ -934,7 +918,6 @@
     <string name="web_duty_source">Nöbetçi eczane verisi: Eczane Adresi (CC BY 4.0)</string>
     <string name="web_directions">Yol tarifi</string>
     <string name="web_bookings">Randevu ve Rezervasyon</string>
-    <string name="web_bookings_reserve">Rezervasyon</string>
     <string name="web_bookings_forms">Randevu ve başvuru formları</string>
     <string name="web_bookings_note">Formlar belediyenin kendi sayfasında açılır. Uygulama kimlik bilgilerinizi istemez ve görmez.</string>
     <string name="web_bookings_hall_sub">Salonların dolu günlerini görün.</string>
@@ -946,7 +929,6 @@
     <string name="web_sports">Spor Tesisleri</string>
     <string name="web_sports_sub">Kestel Belediyespor tesisleri, saatleri ve branşları.</string>
     <string name="web_sports_register">Spor okuluna çevrim içi kayıt</string>
-    <string name="web_sports_source">Bilgiler Kestel Belediyespor sitesinden okunur.</string>
     <string name="web_tennis">Tenis kortu</string>
     <string name="web_tennis_note">Belediyenin sitelerinde tenis kortu ya da çevrim içi kort randevusu yer almıyor. Güncel bilgi için çağrı merkezini arayabilirsiniz.</string>
     <string name="web_tennis_call">Çağrı merkezini ara</string>
@@ -988,7 +970,7 @@
     <string name="web_weather_place">Kestel</string>
     <string name="web_weather_hours">Saat saat</string>
     <string name="web_weather_days">Önümüzdeki günler</string>
-    <string name="web_weather_wind">Rüzgâr: %1$s km/sa</string>
+    <string name="web_weather_wind">Rüzgâr: %1$s km/sa</string>
     <string name="web_weather_old">Güncel hava durumu alınamadı. İnternet bağlantınızı denetleyip sayfayı aşağı çekerek yenileyin.</string>
     <string name="web_weather_source">Hava durumu: MET Norway (CC BY 4.0)</string>
     <string name="web_sky_sun">Açık</string>
@@ -1042,7 +1024,7 @@
     <string name="web_quakes_all">Tümü</string>
     <string name="web_quakes_strong">3 ve üzeri</string>
     <string name="web_quakes_none">Bu ölçülere uyan deprem yok.</string>
-    <string name="web_quake_line">%1$s · %2$s km uzakta · derinlik %3$s km</string>
+    <string name="web_quake_line">%1$s · %2$s km uzakta · derinlik %3$s km</string>
     <string name="web_quakes_source">Depremler: AFAD</string>
     <string name="web_group_daily">Günlük Bilgiler</string>
     <string name="web_quick_edit">Düzenle</string>

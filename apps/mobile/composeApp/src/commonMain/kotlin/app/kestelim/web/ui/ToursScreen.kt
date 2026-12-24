@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -101,7 +100,7 @@ fun ToursScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {})
 private fun TourCard(tour: Tour, onPlace: (MapPlace) -> Unit) {
     val uri = LocalUriHandler.current
     WebCard(onClick = null, padding = PaddingValues(0.dp)) {
-        tour.stops.firstNotNullOfOrNull { (p, s) -> PlacePhotos.of(p, s) }?.let { NewsPhoto(it.url, Modifier.fillMaxWidth().aspectRatio(1.9f)) }
+        tour.stops.firstNotNullOfOrNull { (p, s) -> PlacePhotos.of(p, s) }?.let { NewsPhoto(it.url, Modifier.cardPhoto(1.9f)) }
         Column(Modifier.padding(start = Spacing.l, end = Spacing.l, top = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(stringResource(tour.title), style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy)
             Text(stringResource(if (tour.onFoot) Res.string.web_tour_on_foot else Res.string.web_tour_by_car, "${tour.stops.size}"), style = MaterialTheme.typography.labelLarge, color = Way)

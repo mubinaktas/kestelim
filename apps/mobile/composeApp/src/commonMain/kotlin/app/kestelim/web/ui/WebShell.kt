@@ -1,5 +1,7 @@
 package app.kestelim.web.ui
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import app.kestelim.web.source.MyPlace
 import androidx.compose.runtime.key
 import app.kestelim.web.source.TourismMap
@@ -591,6 +593,9 @@ fun WebBottomBar(selected: WebTab?, onSelect: (WebTab) -> Unit, newItems: Int = 
     val news = pluralNew(newItems)
     Column {
         HorizontalDivider(color = Color(0xFFDDE4EB))
+        // All five labels in one size: only as large as the longest one fits its fifth of the screen.
+        val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+        val labelScale = (width / 5 / 70.dp).coerceIn(0.9f, 1.15f)
         NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
             WebTab.entries.forEach { tab ->
                 NavigationBarItem(
@@ -604,7 +609,7 @@ fun WebBottomBar(selected: WebTab?, onSelect: (WebTab) -> Unit, newItems: Int = 
                         }
                     },
                     label = {
-                        CappedFontScale(1.15f) {
+                        CappedFontScale(labelScale) {
                             // "Belediyemiz" fills its fifth of a narrow phone: shrink a little rather than cut a letter.
                             val style = MaterialTheme.typography.labelSmall
                             Text(stringResource(tab.label), maxLines = 1, softWrap = false, style = style, autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize))
@@ -1318,7 +1323,6 @@ private fun ContactContent(open: (Target) -> Unit, modifier: Modifier = Modifier
                 MenuRow(name, when (url) { ExternalSites.FACEBOOK -> Art.Facebook; ExternalSites.INSTAGRAM -> Art.Instagram; ExternalSites.X -> Art.X; else -> Art.YouTube }, external = true, onClick = { browser.open(url) })
             }
         }
-        padded { Text(stringResource(Res.string.web_contact_source), style = MaterialTheme.typography.bodySmall) }
         padded { IndependentNotice() }
     }
 }
@@ -1391,7 +1395,7 @@ private fun FormOutline() {
                     Text(
                         buildAnnotatedString {
                             append(stringResource(f.label))
-                            if (f.required) withStyle(SpanStyle(color = Color(0xFFC4121F))) { append(" *") }
+                            if (f.required) withStyle(SpanStyle(color = Color(0xFFC4121F))) { append("\u00A0*") }
                         },
                         style = MaterialTheme.typography.bodyLarge,
                     )

@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
@@ -57,7 +55,7 @@ fun CoursesScreen(modifier: Modifier = Modifier, onSports: () -> Unit = {}) {
             padded(c.news) {
                 val name = stringResource(c.name)
                 WebCard(onClick = null, padding = PaddingValues(0.dp)) {
-                    NewsPhoto(c.photo, Modifier.fillMaxWidth().aspectRatio(1.8f))
+                    NewsPhoto(c.photo, Modifier.cardPhoto(1.8f))
                     Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                         Text(name, style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy)
                         Text(stringResource(c.about), style = MaterialTheme.typography.bodyMedium)

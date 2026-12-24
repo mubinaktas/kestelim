@@ -264,7 +264,8 @@ fun HallCalendarScreen(viewModel: WebContentViewModel<HallCalendars>, today: Loc
         val hall = calendars.halls.getOrElse(hallIndex) { calendars.halls.first() }
         val first = LocalDate(today.year, today.month, 1).plus(month, DateTimeUnit.MONTH)
         val inMonth = hall.bookings.filter { it.date.year == first.year && it.date.month == first.month }
-        val shown = inMonth.filter { day == 0 || it.date.day == day }
+        // Without a chosen day, what is still to come: a wedding of last week helps nobody.
+        val shown = inMonth.filter { if (day == 0) it.date >= today else it.date.day == day }
 
         padded("halls") {
             HallPicker(calendars.halls, hall) { hallIndex = it; day = 0 }
@@ -294,7 +295,7 @@ fun HallCalendarScreen(viewModel: WebContentViewModel<HallCalendars>, today: Loc
                     Column(Modifier.weight(1f)) {
                         Text(c.title, style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560))
                         c.name?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                        Text(readable(c.phone.orEmpty()), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+                        FitLine(readable(c.phone.orEmpty()), MaterialTheme.typography.titleMedium, KestelWebColors.Navy)
                     }
                     CallButton(c.phone.orEmpty())
                 }
@@ -414,7 +415,7 @@ private fun BookingRow(booking: HallBooking, monthName: String) {
         IconBadge(WebIcons.Calendar, size = 50.dp)
         Column(Modifier.weight(1f)) {
             Text("${booking.date.day} $monthName ${booking.date.year}", style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
-            Text("${booking.kind} · ${booking.from} – ${booking.to}", style = MaterialTheme.typography.bodyMedium, color = KestelWebColors.Text)
+            Text("${booking.kind} · ${booking.from}\u00A0–\u00A0${booking.to}", style = MaterialTheme.typography.bodyMedium, color = KestelWebColors.Text)
         }
     }
 }

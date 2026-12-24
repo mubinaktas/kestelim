@@ -397,7 +397,7 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
 private fun PhotoCard(photos: List<PlacePhoto>, index: Int, modifier: Modifier, ratio: Float) {
     val p = photos[index]
     WebCard(onClick = null, modifier = modifier, padding = PaddingValues(0.dp)) {
-        EnlargeableImage(photos.map { it.url }, index, Modifier.fillMaxWidth().aspectRatio(ratio)) {
+        EnlargeableImage(photos.map { it.url }, index, Modifier.cardPhoto(ratio)) {
             NewsPhoto(p.url, Modifier.fillMaxSize(), alignment = if (p.top) Alignment.TopCenter else Alignment.Center)
         }
         Column(Modifier.padding(Spacing.m)) {
@@ -420,7 +420,7 @@ private fun SightCard(place: MapPlace, sight: Sight, onDirections: () -> Unit) {
     val guide = MapGuide.of(place, sight)
     val photo = PlacePhotos.of(place, sight)
     WebCard(onClick = null, padding = PaddingValues(0.dp)) {
-        if (photo != null) NewsPhoto(photo.url, Modifier.fillMaxWidth().aspectRatio(1.9f), alignment = if (photo.top) Alignment.TopCenter else Alignment.Center)
+        if (photo != null) NewsPhoto(photo.url, Modifier.cardPhoto(1.9f), alignment = if (photo.top) Alignment.TopCenter else Alignment.Center)
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Text(sight.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
             Text(stringResource(sight.kind.label), style = MaterialTheme.typography.bodySmall, color = sight.kind.color)
@@ -447,7 +447,7 @@ internal fun ExploreGrid(onOpen: (MapPlace) -> Unit) {
     val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     TileGrid(HIGHLIGHTS, wide = if (window > 600.dp) 3 else 2) { (place, title, photo), m ->
         WebCard(onClick = { onOpen(place) }, modifier = m, padding = PaddingValues(0.dp)) {
-            NewsPhoto(photo.url, Modifier.fillMaxWidth().aspectRatio(1.45f))
+            NewsPhoto(photo.url, Modifier.cardPhoto(1.45f))
             Column(Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
                 Text(place.name, style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560))

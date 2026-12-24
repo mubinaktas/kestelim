@@ -48,7 +48,6 @@ import app.kestelim.resources.web_offline_notice
 import app.kestelim.resources.web_open_on_site
 import app.kestelim.resources.web_page_unavailable
 import app.kestelim.resources.web_page_unreadable
-import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.InfoBanner
 import app.kestelim.ui.components.StatusTone
 import app.kestelim.ui.components.apiErrorMessage
@@ -102,7 +101,7 @@ fun <T> WebContent(
                             ApiError.Kind.SERVER -> stringResource(Res.string.web_page_unavailable)
                             else -> state.error?.let { apiErrorMessage(it) }.orEmpty()
                         }
-                        ErrorState(message = message, onRetry = viewModel::refresh)
+                        LoadError(message = message, onRetry = viewModel::refresh)
                         NavyButton(
                             stringResource(Res.string.web_open_on_site),
                             onClick = { browser.open(sourceUrl) },

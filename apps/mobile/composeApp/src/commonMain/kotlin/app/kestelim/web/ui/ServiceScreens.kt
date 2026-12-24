@@ -85,7 +85,6 @@ import app.kestelim.resources.web_library_search_hint
 import app.kestelim.resources.web_library_search_title
 import app.kestelim.resources.web_library_shelf
 import app.kestelim.resources.web_library_start
-import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.components.apiErrorMessage
 import app.kestelim.ui.theme.Spacing
@@ -135,12 +134,12 @@ fun LibraryScreen(search: WebSearchViewModel<BookItem>, copies: suspend (BookIte
             }
         }
         padded("title") { SectionTitle(stringResource(Res.string.web_library_search_title), Modifier.padding(top = Spacing.s)) }
-        padded("field") { SearchField(state.query, search::type, stringResource(Res.string.web_library_search_hint)) }
+        padded("field") { SearchField(search.text, search::type, stringResource(Res.string.web_library_search_hint)) }
         val books = state.hits
         val error = state.error
         when {
             state.loading -> items(3) { SkeletonCard(Modifier.pageSide(), 96.dp) }
-            error != null -> item { ErrorState(message = apiErrorMessage(error), onRetry = search::retry) }
+            error != null -> item { LoadError(message = apiErrorMessage(error), onRetry = search::retry) }
             books == null -> padded("start") { Text(stringResource(Res.string.web_library_start), style = MaterialTheme.typography.bodyMedium, color = Muted) }
             books.isEmpty() -> padded("none") {
                 Text(stringResource(Res.string.web_library_none), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -214,7 +213,7 @@ private fun Copies(book: BookItem, load: suspend (BookItem) -> ApiResult<List<Bo
         HorizontalDivider(color = Color(0xFFE6EBF0))
         when (val r = result) {
             null -> SkeletonCard(Modifier.padding(Spacing.m), 64.dp)
-            is ApiResult.Failure -> ErrorState(message = apiErrorMessage(r.error), onRetry = { result = null; tries++ })
+            is ApiResult.Failure -> LoadError(message = apiErrorMessage(r.error), onRetry = { result = null; tries++ })
             is ApiResult.Success -> Column(Modifier.padding(Spacing.m).semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 Text(stringResource(if (r.value.isEmpty()) Res.string.web_library_no_copies else Res.string.web_library_copies), style = MaterialTheme.typography.labelLarge, color = KestelWebColors.Main)
                 r.value.forEach { copy ->

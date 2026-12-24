@@ -1,5 +1,6 @@
 package app.kestelim.web.ui
 
+import androidx.compose.ui.platform.LocalDensity
 import kotlin.math.hypot
 import kotlin.math.abs
 import app.kestelim.web.source.OpenArea
@@ -267,7 +268,7 @@ internal fun MukhtarCard(m: MukhtarItem, modifier: Modifier = Modifier) {
             Column(Modifier.weight(1f)) {
                 Text(m.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
                 Text(stringResource(Res.string.web_mukhtar_hood, m.neighborhood), style = MaterialTheme.typography.bodyMedium)
-                m.phone?.let { Text(readable(it), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF56616C)) }
+                m.phone?.let { FitLine(readable(it), MaterialTheme.typography.bodyMedium, Color(0xFF56616C)) }
             }
             m.phone?.let { CallButton(it) }
         }
@@ -380,7 +381,7 @@ fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: Str
                     IconBadge(WebIcons.Assembly, size = 48.dp, container = Color(0xFFE2F2EE), tint = KestelWebColors.Teal)
                     Column(Modifier.weight(1f)) {
                         Text(area.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
-                        if (area.place.isNotBlank()) Text(area.place, style = MaterialTheme.typography.bodyMedium)
+                        if (area.place.isNotBlank()) AreaPlace(area.place)
                     }
                     if (area.lat != null && area.lng != null) {
                         RoundAction(
@@ -453,4 +454,11 @@ internal data class AssemblyPoint(val name: String, val place: String, val lat: 
             return "${m.groupValues[1]}.${m.groupValues[2]}${m.groupValues[3]}".toDoubleOrNull()?.takeIf { it in around }
         }
     }
+}
+
+/** "AHMETVEFİKPAŞA · KESTEL": the long names do not fit beside the buttons in large type, so each part takes a line of its own there. */
+@Composable
+private fun AreaPlace(place: String) {
+    val style = MaterialTheme.typography.bodyMedium
+    if (LocalDensity.current.fontScale > 1.15f) place.split(" · ").forEach { FitLine(it, style, KestelWebColors.Text) } else Text(place, style = style)
 }

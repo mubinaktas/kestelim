@@ -102,7 +102,7 @@ private fun at(ms: Long) = savedAtText(Instant.fromEpochMilliseconds(ms)).let { 
 internal fun CallAndGo(phone: String?, name: String, address: String?, lat: Double? = null, lng: Double? = null) {
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        if (phone != null) NavyButton(stringResource(Res.string.web_call) + ": " + readable(phone), onClick = { runCatching { uri.openUri(ExternalLinks.tel(phone)) } }, icon = WebIcons.Call)
+        if (phone != null) NavyButton(stringResource(Res.string.web_call) + ": " + readable(phone), onClick = { runCatching { uri.openUri(ExternalLinks.tel(phone)) } }, icon = WebIcons.Call, oneLine = true)
         if (lat != null && lng != null || !address.isNullOrBlank()) {
             NavyButton(
                 stringResource(Res.string.web_directions),
@@ -155,7 +155,7 @@ fun BookingsScreen(openHalls: () -> Unit, openSports: () -> Unit, modifier: Modi
 }
 
 private val FORMS = listOf(
-    Triple(Res.string.web_item_hall, WebIcons.Ticket, ExternalSites.HALL),
+    Triple(Res.string.web_item_hall, Art.Hall, ExternalSites.HALL),
     Triple(Res.string.web_form_inspector, WebIcons.Checklist, ExternalSites.INSPECTOR_VISIT),
     Triple(Res.string.web_form_completion, WebIcons.Verified, ExternalSites.COMPLETION_VISIT),
     Triple(Res.string.web_form_appraisal, WebIcons.Trend, ExternalSites.APPRAISAL),
@@ -180,6 +180,5 @@ fun SportsScreen(viewModel: WebContentViewModel<List<SportsCentre>>, modifier: M
                 }
             }
         }
-        padded("source") { Text(stringResource(Res.string.web_sports_source), style = MaterialTheme.typography.bodySmall, color = Grey) }
     }
 }

@@ -235,14 +235,14 @@ class WebNavigationTest {
         onNodeWithText("Aralık 2026").assertExists()
         onNodeWithContentDescription("26 Aralık, 2 kayıt").tap()
         waitForIdle()
-        onNodeWithText("Kına · 19:00 – 23:00").assertExists()
+        onNodeWithText("Kına · 19:00\u00A0–\u00A023:00").assertExists()
         onNodeWithText("5 Aralık 2026").assertDoesNotExist()
         onNodeWithContentDescription("Sonraki ay").tap()
         waitForIdle()
         onNodeWithText("Takvimde kayıt yok.").assertExists()
         onNodeWithText("Konutlar Salon").tap()
         waitForIdle()
-        onNodeWithText("Nişan · 12:00 – 16:00").assertExists()
+        onNodeWithText("Nişan · 12:00\u00A0–\u00A016:00").assertExists()
     }
 
     @Test

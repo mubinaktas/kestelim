@@ -102,7 +102,7 @@ private fun Caption(text: String, modifier: Modifier) {
 internal fun PhotoOfDay(epochDay: Long, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val (photo, place) = PlacePhotos.ofDay(epochDay)
     WebCard(onClick = onClick, modifier = modifier, padding = PaddingValues(0.dp)) {
-        NewsPhoto(photo.url, Modifier.fillMaxWidth().aspectRatio(1.6f), alignment = if (photo.top) Alignment.TopCenter else Alignment.Center)
+        NewsPhoto(photo.url, Modifier.cardPhoto(1.6f), alignment = if (photo.top) Alignment.TopCenter else Alignment.Center)
         Column(Modifier.padding(14.dp)) {
             Text(stringResource(Res.string.web_photo_of_day), style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Teal)
             Text(title(photo, place), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)

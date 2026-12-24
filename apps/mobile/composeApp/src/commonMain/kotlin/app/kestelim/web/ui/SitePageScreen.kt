@@ -129,7 +129,7 @@ private fun EmptyPage() {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Text(stringResource(Res.string.web_page_empty), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
             Text(stringResource(Res.string.web_page_empty_sub), style = MaterialTheme.typography.bodyMedium)
-            NavyButton(stringResource(Res.string.web_call) + ": " + KestelContact.PHONE, onClick = { runCatching { uri.openUri(ExternalLinks.tel(KestelContact.PHONE)) } }, icon = WebIcons.Call)
+            NavyButton(stringResource(Res.string.web_call) + ": " + KestelContact.PHONE, onClick = { runCatching { uri.openUri(ExternalLinks.tel(KestelContact.PHONE)) } }, icon = WebIcons.Call, oneLine = true)
         }
     }
 }
@@ -419,11 +419,15 @@ private fun PlaceCard(place: PagePlace) {
 }
 
 /** The pages under "Kestel Hakkında" and their like, by what they are about; the site's arrow for the rest. */
-private fun pageIcon(title: String): ImageVector = PAGE_ICONS.firstOrNull { (word, _) -> SearchText.matches(title, word) }?.second ?: WebIcons.SubArrow
+private fun pageIcon(title: String): ImageVector = if (SearchText.matches(title, "müdürlüğü")) directorateIcon(title) else PAGE_ICONS.firstOrNull { (word, _) -> SearchText.matches(title, word) }?.second ?: WebIcons.SubArrow
 
 private val PAGE_ICONS = listOf(
     "tarih" to WebIcons.History, "iklim" to WebIcons.Landscape, "cografya" to WebIcons.Landscape, "ekonomi" to WebIcons.Trend,
     "kultur" to WebIcons.Event, "tasima" to WebIcons.Bus, "ulasim" to WebIcons.Bus,
+    "zabita" to WebIcons.Police, "banka" to WebIcons.Payment, "mali" to WebIcons.Report, "faaliyet" to WebIcons.Report, "misyon" to WebIcons.Flag,
+    "ic kontrol" to WebIcons.Checklist, "strateji" to WebIcons.Trend, "logo" to WebIcons.Photos, "afad" to WebIcons.Assembly, "risk" to WebIcons.Shield,
+    "kalite" to WebIcons.Verified, "ihale" to WebIcons.Tender, "iletisim" to WebIcons.Call, "link" to WebIcons.Link,
+    "evlilik" to Art.Rings, "cenaze" to WebIcons.Document, "asker" to WebIcons.Shield,
 )
 
 @Composable

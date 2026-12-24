@@ -1,5 +1,9 @@
 package app.kestelim.web.ui
 
+import app.kestelim.resources.action_retry
+import app.kestelim.resources.error_state_title
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -405,9 +409,12 @@ fun <T> RowGroup(items: List<T>, modifier: Modifier = Modifier, inset: Dp = 70.d
     }
 }
 
+/** The photo at the top of a card: set in from its edges with its own round corners, the same on every page (K-241). */
+internal fun Modifier.cardPhoto(ratio: Float): Modifier = padding(start = 8.dp, top = 8.dp, end = 8.dp).fillMaxWidth().aspectRatio(ratio).clip(RoundedCornerShape(12.dp))
+
 /** The site's wide navy button ("TÜM DUYURULAR"). */
 @Composable
-fun NavyButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, container: Color = Main, busy: Boolean = false) {
+fun NavyButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, container: Color = Main, busy: Boolean = false, oneLine: Boolean = false) {
     Button(
         onClick = onClick,
         enabled = !busy,
@@ -422,7 +429,7 @@ fun NavyButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
             Icon(icon, null, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        if (oneLine) FitLine(text, MaterialTheme.typography.labelLarge, Color.White) else Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
 
@@ -551,16 +558,25 @@ fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: M
     }
 }
 
-/** Tiles in equal-width rows; fewer columns at large font sizes so labels do not break mid-word (CLAUDE.md §9). */
+private val WORD = 72.dp
+
+/**
+ * Tiles in equal-width rows; fewer columns when the letters are large for the width, so that labels do not break
+ * mid-word (CLAUDE.md §9). [WORD] is the longest word of the menus, "Rezervasyon" (K-241).
+ */
 @Composable
 fun <T> TileGrid(items: List<T>, modifier: Modifier = Modifier, wide: Int = 3, inset: Dp = Spacing.l, tile: @Composable (T, Modifier) -> Unit) {
-    val columns = if (LocalDensity.current.fontScale > 1.3f) wide - 1 else wide
-    Column(if (inset > 0.dp) modifier.pageSide() else modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items.chunked(columns).forEach { row ->
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { tile(it, Modifier.weight(1f).fillMaxHeight()) }
-                // One box left over in a two-column page fills its row; in the home grid it keeps its size.
-                if (columns > 2) repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+    val scale = LocalDensity.current.fontScale
+    BoxWithConstraints(if (inset > 0.dp) modifier.pageSide() else modifier.fillMaxWidth()) {
+        val each = (maxWidth - 10.dp * (wide - 1)) / wide
+        val columns = if (scale > 1.3f || wide > 2 && each < 12.dp + WORD * scale) wide - 1 else wide
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items.chunked(columns).forEach { row ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { tile(it, Modifier.weight(1f).fillMaxHeight()) }
+                    // One box left over in a two-column page fills its row; in the home grid it keeps its size.
+                    if (columns > 2) repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
             }
         }
     }
@@ -769,5 +785,15 @@ fun WebSplash(modifier: Modifier = Modifier) {
             Text(stringResource(Res.string.web_brand_line), style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.86f))
         }
         CircularProgressIndicator(Modifier.align(Alignment.BottomCenter).padding(bottom = 110.dp).size(38.dp), color = Color.White, strokeWidth = 3.dp)
+    }
+}
+
+/** A page or a list that could not be read, with the same button as everywhere else. */
+@Composable
+internal fun LoadError(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().padding(Spacing.l).semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        Text(stringResource(Res.string.error_state_title), style = MaterialTheme.typography.titleLarge, color = Main, modifier = Modifier.semantics { heading() })
+        Text(message, style = MaterialTheme.typography.bodyLarge)
+        NavyButton(stringResource(Res.string.action_retry), onClick = onRetry)
     }
 }

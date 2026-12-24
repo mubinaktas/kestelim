@@ -249,7 +249,7 @@ internal fun DirectorateContact(ownPublished: Boolean) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Text(stringResource(Res.string.web_director_contact), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Main, modifier = Modifier.semantics { heading() })
             if (!ownPublished) Text(stringResource(Res.string.web_director_none), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A5560))
-            NavyButton(stringResource(Res.string.lf_call, KestelContact.PHONE), onClick = { runCatching { uri.openUri(ExternalLinks.tel(KestelContact.PHONE)) } }, icon = WebIcons.Call)
+            NavyButton(stringResource(Res.string.lf_call, KestelContact.PHONE), onClick = { runCatching { uri.openUri(ExternalLinks.tel(KestelContact.PHONE)) } }, icon = WebIcons.Call, oneLine = true)
             NavyButton(KestelContact.EMAIL, onClick = { runCatching { uri.openUri("mailto:" + KestelContact.EMAIL) } }, icon = WebIcons.Mail, container = Color(0xFF0B6B5C))
         }
     }

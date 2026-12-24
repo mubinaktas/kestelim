@@ -259,7 +259,7 @@ private fun PlaceCard(place: MapPlace, onOpen: () -> Unit) {
     val guide = MapGuide.of(place)
     fun go(address: String) { runCatching { uri.openUri(ExternalLinks.directionsTo(address)) } }
     WebCard(onClick = null, padding = PaddingValues(0.dp)) {
-        PlacePicture(place, Modifier.fillMaxWidth().aspectRatio(1.9f))
+        PlacePicture(place, Modifier.cardPhoto(1.9f))
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(place.name, style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -52,7 +51,7 @@ fun TransportScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit =
         item(key = "header") { PageHeader(stringResource(Res.string.web_transport)) }
         padded("metro") {
             WebCard(onClick = null, padding = PaddingValues(0.dp)) {
-                NewsPhoto(METRO_PHOTO, Modifier.fillMaxWidth().aspectRatio(1.9f))
+                NewsPhoto(METRO_PHOTO, Modifier.cardPhoto(1.9f))
                 Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                         LineBadge("M2", Metro)

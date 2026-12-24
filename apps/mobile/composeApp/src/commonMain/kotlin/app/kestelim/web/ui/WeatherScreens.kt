@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -136,8 +137,10 @@ internal fun TodayStrip(
         val dutyCard: (@Composable (Modifier) -> Unit)? = onDuty.firstOrNull()?.let { p -> { m -> DutyCard(p, onDuty.size - 1, now, { open(Routes.PHARMACIES) }, m) } }
         val cards = listOfNotNull(skyCard, dutyCard)
         // Side by side, unless the user reads in large letters.
-        if (LocalDensity.current.fontScale > 1.35f) cards.forEach { it(Modifier.fillMaxWidth()) }
-        else if (cards.isNotEmpty()) Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) { cards.forEach { it(Modifier.weight(1f).fillMaxHeight()) } }
+        if (cards.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (maxWidth < 276.dp * LocalDensity.current.fontScale + Spacing.m) Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) { cards.forEach { it(Modifier.fillMaxWidth()) } }
+            else Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) { cards.forEach { it(Modifier.weight(1f).fillMaxHeight()) } }
+        }
         val lines = listOfNotNull<@Composable () -> Unit>(
             quake?.let { q -> { TodayLine(WebIcons.Quake, Tone.RED, stringResource(Res.string.web_today_quake, ago(now - q.ms), q.distanceKm.toString()), "${magnitude(q.magnitude)} · ${q.place}") { open(Routes.QUAKES) } } },
             prayer?.let { (i, at) -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), stringResource(Res.string.web_prayer_next, prayerName(i), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now))) { open(Routes.PRAYERS) } } },
@@ -401,7 +404,7 @@ fun EmergencyScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
-        padded("hall") { NavyButton(stringResource(Res.string.web_line_hall, KestelContact.PHONE), onClick = { call(KestelContact.PHONE) }, icon = WebIcons.Support) }
+        padded("hall") { NavyButton(stringResource(Res.string.web_line_hall, KestelContact.PHONE), onClick = { call(KestelContact.PHONE) }, icon = WebIcons.Support, oneLine = true) }
         padded("funeral") {
             val actions = LocalWebActions.current
             val title = stringResource(Res.string.web_funeral)

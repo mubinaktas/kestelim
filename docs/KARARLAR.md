@@ -2397,3 +2397,10 @@ Kullanıcı bildirdi (24.12.2026). Büyükşehir'in açık verisi hâlâ eski ye
 ### K-240 — Ücretsiz Kurslar sayfası ✅
 - Hizmetler → Yaşam ve Etkinlik altında: KAGEM (kadınlara özel, 14 yaş üstü, beş kurs) ve Dahi Çocuk Akademisi (7-10 yaş, beş atölye); altında spor tesisleri ve Halk Eğitimi Merkezi. Kaynak: belediyenin 25.09, 21.10 ve 20.12.2026 tarihli haberleri. Akademinin adresi yayımlanmadığı için yazılmadı; kayıt için belediye aranır.
 - **Eklenmedi:** Kazancı Mesire Alanı (belediyenin sayfası "sunulmuştur" der ama durumu "planlanan" olarak geçer, görseli çizimdir), Engelsiz Yaşam Merkezi ve Hüma Hatun Akademisi (yalnız çizim, açılış haberi yok).
+
+### K-241 — Baştan sona gözden geçirme ✅
+- 55 ekran üç ayrı düzende (320 dp ve %130 yazı, 360 dp ve %120 yazı, İngilizce) çizildi; menüdeki 50 sayfa gerçek içerikle gezildi.
+- **Arama kutusu:** hızlı yazınca harfler yer değiştiriyordu ("sahiplen" → "sahipenl"), çünkü yazılan metin ekrana akış üzerinden bir an geç dönüyordu. Metin artık doğrudan tutulur (`WebSearchViewModel.text`). **Kural:** yazı kutusunun değeri `StateFlow`'dan okunmaz.
+- **Düzen:** kart fotoğrafları aynı kenar ve köşeyle durur (`cardPhoto`); yol tarifi düğmesi her yerde yeşildir; hata ekranının düğmesi diğerleriyle aynıdır (`LoadError`); alt menünün beş yazısı aynı boydadır; kurumsal sayfaların listeleri ok yerine konusunun simgesini taşır.
+- **Büyük yazı:** kelimeler, telefonlar ve mahalle adları ortadan bölünmez; kutular gerekirse bir sütun azalır, hava ve eczane kartları alt alta geçer.
+- Salon takvimi yalnız bugünden sonraki kayıtları listeler. Ekranlardaki son kaynak satırları kalktı (hepsi "Uygulama Hakkında"da).

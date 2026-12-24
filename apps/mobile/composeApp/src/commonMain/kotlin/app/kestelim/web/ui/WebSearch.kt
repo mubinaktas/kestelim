@@ -50,7 +50,6 @@ import app.kestelim.resources.web_search_menu
 import app.kestelim.resources.web_search_none
 import app.kestelim.resources.web_search_quick_menu
 import app.kestelim.resources.web_search_site
-import app.kestelim.ui.components.ErrorState
 import app.kestelim.ui.components.apiErrorMessage
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.source.SearchHit
@@ -73,9 +72,13 @@ data class SearchState<T>(val query: String = "", val loading: Boolean = false, 
 class WebSearchViewModel<T>(initial: SearchState<T> = SearchState(), private val search: suspend (String) -> ApiResult<List<T>>) : ViewModel() {
     private val mutable = MutableStateFlow(initial)
     val state: StateFlow<SearchState<T>> = mutable.asStateFlow()
+    /** What stands in the box. Read directly, not through [state]: a flow answers a moment late, and in quick typing the cursor then jumps between the letters. */
+    var text by mutableStateOf(initial.query)
+        private set
     private var job: Job? = null
 
     fun type(text: String) {
+        this.text = text
         val same = text.trim() == mutable.value.query.trim()
         mutable.update { it.copy(query = text) }
         if (!same) ask(PAUSE_MS)
@@ -130,7 +133,7 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
                 Text(stringResource(Res.string.web_search), style = MaterialTheme.typography.headlineSmall, color = KestelWebColors.Main, modifier = Modifier.weight(1f).semantics { heading() })
             }
         }
-        padded("field") { SearchField(state.query, viewModel::type, stringResource(Res.string.web_search_hint), focus = focus) }
+        padded("field") { SearchField(viewModel.text, viewModel::type, stringResource(Res.string.web_search_hint), focus = focus) }
         val entries = if (state.query.trim().length < WebSearchViewModel.MIN_LENGTH) emptyList() else menu.filter { SearchText.matches(it.words, state.query) }.sortedBy { SearchText.rank(it.title, state.query) }.take(6)
         if (entries.isNotEmpty()) {
             padded("menuTitle") { SectionTitle(stringResource(Res.string.web_search_menu)) }
@@ -151,7 +154,7 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
                     NavyButton(stringResource(Res.string.action_retry), onClick = viewModel::retry)
                 }
             }
-            error != null -> item { ErrorState(message = apiErrorMessage(error), onRetry = viewModel::retry) }
+            error != null -> item { LoadError(message = apiErrorMessage(error), onRetry = viewModel::retry) }
             hits == null -> {
                 if (recent != null && words.isNotEmpty()) {
                     item(key = "recentTitle") { SectionHeader(stringResource(Res.string.web_search_recent), action = stringResource(Res.string.web_search_recent_clear), onSeeAll = recent::clear) }
