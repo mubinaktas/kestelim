@@ -309,7 +309,7 @@ fun PhoneDirectoryScreen(viewModel: WebContentViewModel<List<PhoneEntry>>, title
                         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
                     ) {
                         IconBadge(WebIcons.Call, size = 34.dp)
-                        Text(p, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Main, modifier = Modifier.weight(1f))
+                        FitLine(p, MaterialTheme.typography.titleMedium, KestelWebColors.Main, Modifier.weight(1f))
                     }
                 }
             }

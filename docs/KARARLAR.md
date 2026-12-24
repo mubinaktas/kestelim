@@ -2385,3 +2385,7 @@ Kullanıcı bildirdi (24.12.2026). Büyükşehir'in açık verisi hâlâ eski ye
 - "Otobüs", "metro" ve "toplu taşıma" aramaları sonuç vermiyordu; belediyenin sayfası da yalnız bir bağlantıydı. Yeni sayfa BursaRay'ı, şehir içi ve çevre hatlarını ve 29 yere giden otobüsleri gösterir. Köyün sayfasında da "Buraya giden otobüsler" vardır; "d19" araması sayfayı bulur. Mahallesini seçenler hattını ana sayfadaki "Mahallem" kartında da görür.
 - **Kaynak:** otobusnezaman.com'daki durak listeleri (24.12.2026; site otomatik okumaya izin verir). Köyün içinde durmayan, yalnız yol ayrımından geçen hat yazılmaz. Gölbaşı'na giden hat bulunamadı, bu yüzden orada bölüm çıkmaz.
 - Hatların Bursa ucundaki son durağı kaynaklarda çelişkili olduğu için yazılmadı. **Sefer saatleri** sık değiştiği için uygulamada tutulmaz; belediyenin verdiği BursaKart sayfası açılır.
+
+### K-238 — Küçük telefonda büyük yazı ✅
+- 54 ekran, 320 dp genişlikte ve %170 yazı boyuyla çizilip tek tek incelendi. Düzeltilenler: Şehitlerimiz'de ay-yıldızın üstüne binen yazı, Semt Pazarları'nda harf harf alt alta düşen "Paz", ortadan bölünen telefon numarası ve tarihler, heceye uymadan kırılan "Kütüphane", "Çarşamba", "Rezervasyon", "Başkan'a Mesaj".
+- **Kural:** telefon numarası ve tarih ikiye bölünmez, sığana kadar küçülür (`FitLine`). Dar satırdaki başlık yazı büyütmesini sınırlı alır (`CappedFontScale`); okuma metinleri tam büyür.

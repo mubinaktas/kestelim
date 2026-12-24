@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -107,12 +106,13 @@ fun MarketsScreen(viewModel: WebContentViewModel<List<Market>>, clock: Clock, mo
 @Composable
 private fun Week(days: Set<Int>, today: Int) {
     val names = stringArrayResource(Res.array.web_weekdays_short)
-    Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         names.forEachIndexed { i, name ->
             val open = i + 1 in days
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.widthIn(min = 38.dp).clip(RoundedCornerShape(10.dp)).background(if (open) Color.White else Color.White.copy(alpha = 0.14f)).padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                    CappedFontScale(1.1f) { Text(name, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = if (open) Color(0xFF0B6B5C) else Color.White) }
+            // An equal share each: on a 320 dp phone the last day was squeezed into a column of letters.
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (open) Color.White else Color.White.copy(alpha = 0.14f)).padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                    CappedFontScale(1.1f) { Text(name, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = if (open) Color(0xFF0B6B5C) else Color.White, maxLines = 1, softWrap = false) }
                 }
                 Box(Modifier.size(6.dp).background(if (i + 1 == today) Color.White else Color.Transparent, CircleShape))
             }

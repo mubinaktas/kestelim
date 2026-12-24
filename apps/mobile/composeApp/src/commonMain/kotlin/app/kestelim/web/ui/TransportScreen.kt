@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.kestelim.resources.*
 import app.kestelim.ui.theme.Spacing
@@ -62,9 +63,9 @@ fun TransportScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit =
         padded("times") { NavyButton(stringResource(Res.string.web_transport_times), onClick = { browser.open(BUS_TIMES) }, icon = WebIcons.OpenInNew) }
         padded("townTitle") { SectionTitle(stringResource(Res.string.web_transport_town)) }
         padded("town") {
-            RowGroup(BusLines.TOWN) { (line, to) ->
+            RowGroup(BusLines.TOWN, inset = 92.dp) { (line, to) ->
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = Spacing.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    LineBadge(line)
+                    LineBadge(line, min = 64.dp)
                     Text(to, style = MaterialTheme.typography.bodyLarge, color = KestelWebColors.Navy, modifier = Modifier.weight(1f))
                 }
             }
@@ -90,8 +91,8 @@ fun TransportScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit =
 }
 
 @Composable
-private fun LineBadge(line: String, color: Color = Bus) {
-    Box(Modifier.background(color, RoundedCornerShape(8.dp)).widthIn(min = 52.dp).padding(horizontal = 9.dp, vertical = 5.dp), contentAlignment = Alignment.Center) {
+private fun LineBadge(line: String, color: Color = Bus, min: Dp = 52.dp) {
+    Box(Modifier.background(color, RoundedCornerShape(8.dp)).widthIn(min = min).padding(horizontal = 9.dp, vertical = 5.dp), contentAlignment = Alignment.Center) {
         Text(line, style = MaterialTheme.typography.labelLarge, color = Color.White, maxLines = 1, softWrap = false)
     }
 }

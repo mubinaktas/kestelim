@@ -851,7 +851,7 @@ internal fun QuickEditScreen(choice: QuickChoice, modifier: Modifier = Modifier)
 private fun QuickRow(item: MenuItem, buttons: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(start = 14.dp, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         IconBadge(item.icon, container = item.tone.container, tint = item.tone.tint)
-        Text(stringResource(item.title), style = MaterialTheme.typography.bodyLarge, color = KestelWebColors.Text, modifier = Modifier.weight(1f))
+        Box(Modifier.weight(1f)) { CappedFontScale(1.1f) { Text(stringResource(item.title), style = MaterialTheme.typography.bodyLarge, color = KestelWebColors.Text) } }
         Row { buttons() }
     }
 }

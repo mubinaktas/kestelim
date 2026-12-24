@@ -124,9 +124,9 @@ private fun StopRow(number: Int, place: MapPlace, sight: Sight, onClick: () -> U
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(horizontal = Spacing.l, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
-        Box(Modifier.size(28.dp).background(Way, CircleShape), contentAlignment = Alignment.Center) { Text("$number", style = MaterialTheme.typography.labelLarge, color = Color.White) }
+        Box(Modifier.size(28.dp).background(Way, CircleShape), contentAlignment = Alignment.Center) { CappedFontScale(1.1f) { Text("$number", style = MaterialTheme.typography.labelLarge, color = Color.White) } }
         Column(Modifier.weight(1f)) {
-            Text(sight.name, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+            CappedFontScale(1.15f) { Text(sight.name, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy) }
             Text(place.name, style = MaterialTheme.typography.bodySmall, color = Grey)
         }
         photo?.let { PlacePicture(place, Modifier.size(70.dp, 52.dp).clip(RoundedCornerShape(10.dp)), it) }

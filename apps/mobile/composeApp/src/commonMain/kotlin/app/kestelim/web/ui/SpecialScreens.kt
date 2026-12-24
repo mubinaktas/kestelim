@@ -132,7 +132,7 @@ internal fun MayorBanner(mayor: MayorProfile?, onOpen: () -> Unit, onMessage: ()
                 Surface(onClick = onMessage, shape = RoundedCornerShape(12.dp), color = Color.White, contentColor = KestelWebColors.Main) {
                     Row(Modifier.heightIn(min = 48.dp).padding(horizontal = Spacing.m), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         ArtIcon(WebIcons.Mail, 24.dp, KestelWebColors.Main)
-                        Text(stringResource(Res.string.web_mayor_message), style = MaterialTheme.typography.labelLarge)
+                        CappedFontScale(1.2f) { Text(stringResource(Res.string.web_mayor_message), style = MaterialTheme.typography.labelLarge) }
                     }
                 }
             }

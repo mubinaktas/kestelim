@@ -101,7 +101,7 @@ private fun MartyrsBanner() {
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(FlagRed, DeepRed)))) {
         Canvas(Modifier.matchParentSize()) { folds(); crescentAndStar() }
         Column(
-            Modifier.fillMaxWidth().heightIn(min = 256.dp).padding(Spacing.xl).semantics(mergeDescendants = true) { heading() },
+            Modifier.fillMaxWidth().heightIn(min = 256.dp).padding(start = Spacing.xl, top = 132.dp, end = Spacing.xl, bottom = Spacing.xl).semantics(mergeDescendants = true) { heading() },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.Bottom),
         ) {
@@ -162,7 +162,7 @@ private fun MartyrCard(person: PagePerson, modifier: Modifier) {
             Box(Modifier.fillMaxWidth().background(FlagRed).heightIn(min = 4.dp))
             Column(Modifier.padding(Spacing.m), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(person.name, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy, textAlign = TextAlign.Center)
-                person.detail?.let { Text(publishedDate(it), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A5560)) }
+                person.detail?.let { FitLine(publishedDate(it), MaterialTheme.typography.bodyMedium, Color(0xFF4A5560)) }
             }
         }
     }

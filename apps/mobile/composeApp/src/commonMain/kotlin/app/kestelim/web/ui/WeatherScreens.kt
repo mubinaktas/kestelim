@@ -256,7 +256,7 @@ fun WeatherScreen(viewModel: WebContentViewModel<Weather>, clock: Clock, modifie
                             Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                                 d.sky?.let { SkyGlyph(it, night = false, Modifier.size(36.dp)) }
                                 Column(Modifier.weight(1f)) {
-                                    Text(dayName(d.date), style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+                                    CappedFontScale(1.3f) { Text(dayName(d.date), style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy) }
                                     d.sky?.let { Text(stringResource(it.label()), style = MaterialTheme.typography.bodySmall, color = Grey) }
                                 }
                                 Text(degrees(d.max), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)

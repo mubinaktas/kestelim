@@ -181,6 +181,9 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("48-namaz-vakitleri", "Namaz Vakitleri", "namazvakitleri.diyanet.gov.tr", WebTab.HOME) { app.kestelim.web.ui.PrayerScreen(vm(app.kestelim.web.source.PrayerPage.parse(WebFixtures.PRAYERS, kotlinx.datetime.LocalDate(2026, 12, 21))!!), clock, it) },
         shot("49-son-depremler", "Son Depremler", "AFAD", WebTab.HOME) { app.kestelim.web.ui.QuakesScreen(vm(app.kestelim.web.source.QuakeSource.parse(WebFixtures.QUAKES)!!), clock, {}, it) },
         shot("50-hizli-islemleri-duzenle", "Hızlı İşlemleri Düzenle", "uygulamanın kendi ekranı", WebTab.HOME) { app.kestelim.web.ui.QuickEditScreen(app.kestelim.web.source.QuickChoice(JsonCache(InMemoryKeyValueStore(), clock)), it) },
+        shot("52-ulasim", "Ulaşım ve Otobüsler", "$SITE/sayfa/toplu-tasima", WebTab.SERVICES) { app.kestelim.web.ui.TransportScreen(it) },
+        shot("53-semt-pazarlari", "Semt Pazarları", "Bursa Büyükşehir açık verisi", WebTab.SERVICES) { app.kestelim.web.ui.MarketsScreen(vm(app.kestelim.web.source.BursaOpenData.markets(WebFixtures.MARKETS)!!), evening, it) },
+        shot("54-gezi-rotalari", "Gezi Rotaları", "uygulamanın kendi ekranı", WebTab.MUNICIPALITY) { app.kestelim.web.ui.ToursScreen(it) },
         shot("33-hakkinda", "Uygulama Hakkında", "(uygulama)", null) { AboutScreen("0.1.0", onForget = {}, modifier = it) },
         // The first two entries of the list as if published since the last visit.
         Shot("32-yeni-isareti", "Yeni işareti", "$SITE/duyurular") {
