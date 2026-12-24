@@ -2375,6 +2375,7 @@ Kullanıcı isteği (24.12.2026): "hep yeni şeyler, görüntüler bul, ekle".
 - **Arama:** adı tam tutan sonuç en üstte durur ("aksu" önce köyü, sonra muhtarını ve gezi yerlerini gösterir).
 
 ### K-235 — Burası Neresi? ve Gezdiğim Yerler ✅
+- "Burası Neresi?" K-243 ile kaldırıldı.
 - **Burası Neresi?:** on fotoğraf, dört seçenek. Sorular köy sayfalarındaki gerçek fotoğraflardan üretilir; elle yazılmış bilgi sorusu yoktur. Aynı göleti gösteren Gölbaşı ile Turan bir soruda birlikte çıkmaz. Fotoğraf yüklenmezse soru geçilir. En iyi sonuç telefonda durur.
 - **Gezdiğim Yerler:** 35 mahalle ve köyden gidilenler elle işaretlenir; konum okunmaz, hiçbir yere gönderilmez. "Uygulama Hakkında"daki silme düğmesi bunları da siler.
 
@@ -2412,3 +2413,7 @@ Kullanıcı bildirdi (24.12.2026). Büyükşehir'in açık verisi hâlâ eski ye
 - **Spor:** paket satın alma, üye girişi ve branşların açıklamaları. Kulübün sitesindeki fotoğraflar yapay zekâ üretimi olduğu için alınmadı.
 - **Ölü düğmeler:** "Sefer saatlerine bak" ve "Halk Eğitimi Merkezi" adresleri izin listesinde olmadığından hiçbir şey açmıyordu. `ButtonAddressesTest` bundan sonra her düğmenin adresini denetler.
 - **Gezilmeyenler:** `rezervasyon`, `sahiplen` ve `kesteledeger.com` robots.txt ile otomatik taramayı istemez. `etkinlik` sitesi sunucu hatası veriyor.
+
+### K-243 — "Burası Neresi?" kaldırıldı ✅
+- Fotoğraflı bilgi yarışması belediye uygulamasına yakışmadığı için kullanıcının isteğiyle ana sayfadan, menüden ve aramadan tamamen çıkarıldı. **Kural:** uygulamaya oyun ya da yarışma eklenmez.
+- "Gezdiğim Yerler" duruyor.

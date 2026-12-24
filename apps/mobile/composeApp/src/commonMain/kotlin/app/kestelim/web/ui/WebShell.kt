@@ -175,7 +175,6 @@ internal object Routes {
     const val TOURISM_MAP = "w/map"
     const val TOURS = "w/tours"
     const val TRANSPORT = "w/transport"
-    const val QUIZ = "w/quiz"
     const val VISITED = "w/visited"
     const val PLACE = "w/place/{place}"
     const val MY_PLACE = "w/my-place"
@@ -265,7 +264,7 @@ internal object Routes {
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
         WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, EMERGENCY, MARKETS, TRANSPORT -> WebTab.SERVICES
-        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, TOURS, QUIZ, VISITED, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
+        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, TOURS, VISITED, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
     }
@@ -513,7 +512,6 @@ private fun WebNav(
                     }
                     screen(Routes.BOOKINGS) { BookingsScreen(openHalls = { open(Target.Screen(Routes.HALLS)) }, openSports = { open(Target.Screen(Routes.SPORTS)) }) }
                     screen(Routes.SPORTS) { SportsScreen(viewModel(key = "sports") { WebContentViewModel(clock) { content.sportsCentres() } }) }
-                    screen(Routes.QUIZ) { QuizScreen(content.visited, onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.VISITED) { VisitedScreen(content.visited, onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.JOBS) { JobsScreen(onCourses = { go(Routes.COURSES) }) }
                     screen(Routes.SUPPORT) { SupportScreen(onCourses = { go(Routes.COURSES) }) }
@@ -682,7 +680,6 @@ private val KESTEL_GROUP = listOf(
     MenuItem(Res.string.web_item_tourism_map, WebIcons.Map, Target.Screen(Routes.TOURISM_MAP)),
     MenuItem(Res.string.web_item_tours, WebIcons.Directions, Target.Screen(Routes.TOURS)),
     MenuItem(Res.string.web_item_visited, WebIcons.Checklist, Target.Screen(Routes.VISITED)),
-    MenuItem(Res.string.web_item_quiz, WebIcons.Quiz, Target.Screen(Routes.QUIZ)),
     MenuItem(Res.string.web_item_kestel_guide, WebIcons.Landscape, Target.Page(ExternalSites.PLACES)),
     MenuItem(Res.string.web_item_gallery, WebIcons.Photos, Target.Screen(Routes.GALLERY)),
 )
@@ -912,7 +909,7 @@ private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
         Res.string.web_item_encumen, Res.string.web_item_corporate, Res.string.web_item_org_chart, Res.string.web_item_former_mayors,
     ),
     Res.string.web_group_discover to items(
-        Res.string.web_item_tours, Res.string.web_item_visited, Res.string.web_item_quiz, Res.string.web_item_kestel_guide, Res.string.web_item_about, Res.string.web_item_gallery,
+        Res.string.web_item_tours, Res.string.web_item_visited, Res.string.web_item_kestel_guide, Res.string.web_item_about, Res.string.web_item_gallery,
         Res.string.web_item_sister_cities, Res.string.web_item_martyrs, Res.string.web_item_mps,
     ),
     Res.string.web_group_documents to items(
@@ -925,7 +922,6 @@ private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
 private val OTHER_WORDS = mapOf(
     Res.string.web_marriage to "nikah düğün evlenme nikah günü",
     Res.string.web_transport to "otopark park yeri katlı otopark toplu taşıma otobüs minibüs metro bursaray durak hat sefer saatleri bursakart burulaş ${BusLines.WORDS}",
-    Res.string.web_item_quiz to "oyun yarışma bilgi yarışması bil bakalım fotoğraf",
     Res.string.web_item_visited to "gezdim gittim köyler pasaport",
     Res.string.web_item_tours to "gezi rota tur gezilecek yerler hafta sonu piknik doğa yürüyüş",
     Res.string.web_funeral to "defin ölüm vefat mezar mezarlık",
@@ -1201,10 +1197,6 @@ private fun HomeContent(
             item(key = "explore") { ExploreGrid { open(Target.Screen(Routes.place(it))) } }
             padded {
                 Column(Modifier.padding(top = Spacing.m, bottom = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    PromoCard(
-                        stringResource(Res.string.web_item_quiz), stringResource(Res.string.web_home_quiz_sub), WebIcons.Quiz,
-                        onClick = { open(Target.Screen(Routes.QUIZ)) }, colors = listOf(Color(0xFF24408F), Color(0xFF5A3F9A)), external = false,
-                    )
                     PromoCard(
                         stringResource(Res.string.web_item_library), stringResource(Res.string.web_home_library_sub), WebIcons.Library,
                         onClick = { open(Target.Screen(Routes.LIBRARY)) }, colors = listOf(Color(0xFF6B3410), Color(0xFF9A5A1E)), external = false,
