@@ -221,7 +221,12 @@ for seed in ("7", "21", "42"):
     print(f"monkey {seed}:", r.stdout.strip().splitlines()[-1:])
     if "Events injected: 2000" not in r.stdout or "CRASH" in r.stdout or "NOT RESPONDING" in r.stdout:
         shot(f"failed-monkey-{seed}")
-        sys.exit(r.stdout[-6000:] + r.stderr[-2000:])
+        # Who crashed or stood still, and where its threads were, comes first; the end is only memory figures (K-243).
+        (out / f"failed-monkey-{seed}.txt").write_text(r.stdout + r.stderr, encoding="utf-8")
+        (out / f"failed-monkey-{seed}-log.txt").write_bytes(adb("logcat", "-d", "-t", "4000"))
+        told = [i for i, l in enumerate(r.stdout.splitlines()) if "CRASH" in l or "NOT RESPONDING" in l]
+        start = told[0] if told else 0
+        sys.exit("\n".join(r.stdout.splitlines()[start:start + 80]) + "\n" + r.stdout[-1500:] + r.stderr[-2000:])
 shot("23-rastgele-dokunus")
 # How the frames were drawn since the app started; a number to compare runs with, the emulator has no graphics card.
 print("\n".join(l for l in adb("shell", "dumpsys", "gfxinfo", package).decode(errors="replace").splitlines() if re.search(r"Total frames|Janky frames|percentile", l)))
