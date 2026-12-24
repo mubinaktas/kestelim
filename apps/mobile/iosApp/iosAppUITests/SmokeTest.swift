@@ -75,6 +75,8 @@ final class SmokeTest: XCTestCase {
         if stop.exists { tap("Durdur") }
         drag(from: 0.45, to: 0.7)
 
+        // On a small iPhone the middle of the picture may still lie behind the bottom bar, where a tap cannot reach it.
+        for _ in 0..<5 where element("Görsel 1 / [0-9]+").frame.midY > app.frame.height * 0.75 { drag(from: 0.6, to: 0.4) }
         tap("Görsel 1 / [0-9]+")
         _ = element("Görseli kapat")
         sleep(4)
