@@ -1117,4 +1117,14 @@
     <string name="web_visited_mark">%1$s: seen</string>
     <string name="web_visited_add">I have been here</string>
     <string name="web_visited_yes">You have been here</string>
+    <string name="web_transport">Getting Around</string>
+    <string name="web_transport_metro">BursaRay: Kestel – Üniversite</string>
+    <string name="web_transport_metro_about">Kestel station is one end of the line. It runs by way of Gürsu, Otosansit, Arabayatağı, Şehreküstü and Acemler to Üniversite.</string>
+    <string name="web_transport_times">See the timetables</string>
+    <string name="web_transport_town">In town and nearby</string>
+    <string name="web_transport_villages">The bus to your village</string>
+    <string name="web_transport_note">The lines are as of 24 December 2026 and may change. Check the timetable before you set out.</string>
+    <string name="web_transport_here">Buses that come here</string>
+    <string name="web_transport_more">All lines and timetables</string>
+    <string name="web_transport_source">Bus lines: Otobüs Ne Zaman</string>
 </resources>

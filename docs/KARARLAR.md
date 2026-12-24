@@ -2380,3 +2380,8 @@ Kullanıcı isteği (24.12.2026): "hep yeni şeyler, görüntüler bul, ekle".
 
 ### K-236 — Çarşamba ve Cuma pazarları katlı otoparka taşındı ✅
 Kullanıcı bildirdi (24.12.2026). Büyükşehir'in açık verisi hâlâ eski yeri (Eğitim Cad.) verdiği için uygulama yeni yeri yazar: Vani Mehmet Katlı Otopark ve Pazar Alanı (kesteledeger.com). Veri güncellenince oradaki adres geçerli olur. Yeni yerin koordinatı yayımlanmadığı için yol tarifi adresle açılır.
+
+### K-237 — Ulaşım ve Otobüsler ✅
+- "Otobüs", "metro" ve "toplu taşıma" aramaları sonuç vermiyordu; belediyenin sayfası da yalnız bir bağlantıydı. Yeni sayfa BursaRay'ı, şehir içi ve çevre hatlarını ve 29 yere giden otobüsleri gösterir. Köyün sayfasında da "Buraya giden otobüsler" vardır; "d19" araması sayfayı bulur. Mahallesini seçenler hattını ana sayfadaki "Mahallem" kartında da görür.
+- **Kaynak:** otobusnezaman.com'daki durak listeleri (24.12.2026; site otomatik okumaya izin verir). Köyün içinde durmayan, yalnız yol ayrımından geçen hat yazılmaz. Gölbaşı'na giden hat bulunamadı, bu yüzden orada bölüm çıkmaz.
+- Hatların Bursa ucundaki son durağı kaynaklarda çelişkili olduğu için yazılmadı. **Sefer saatleri** sık değiştiği için uygulamada tutulmaz; belediyenin verdiği BursaKart sayfası açılır.

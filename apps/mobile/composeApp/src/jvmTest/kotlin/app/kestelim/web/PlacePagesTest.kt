@@ -91,6 +91,17 @@ class PlacePagesTest {
         assertEquals(0, app.kestelim.web.source.Visited(cache).best.value)
     }
 
+    /** 29 places with a bus; the one village without a known line shows none rather than a guess (K-237). */
+    @Test
+    fun theBusLinesBelongToRealPlaces() {
+        val lines = app.kestelim.web.source.BusLines
+        assertEquals(29, lines.PLACES.size)
+        assertEquals(listOf("D19"), lines.of(TourismMap.PLACES.first { it.name == "Saitabat" }))
+        assertEquals(listOf("Gölbaşı"), TourismMap.PLACES.filter { it.name != "Kestel Merkez" && lines.of(it).isEmpty() }.map { it.name })
+        assertTrue(lines.PLACES.all { place -> lines.of(place).isNotEmpty() && lines.of(place).distinct() == lines.of(place) })
+        assertTrue("D16B" in lines.WORDS && "Yenişehir" in lines.WORDS)
+    }
+
     /** The search opens these before the home page has reached its photos: each must load first in a fresh app (K-229). */
     @Test
     fun thePhotosLoadInAnyOrder() {

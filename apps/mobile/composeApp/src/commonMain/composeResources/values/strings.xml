@@ -1174,4 +1174,14 @@
     <string name="web_visited_mark">%1$s: gezdim</string>
     <string name="web_visited_add">Buraya gittim</string>
     <string name="web_visited_yes">Buraya gittiniz</string>
+    <string name="web_transport">Ulaşım ve Otobüsler</string>
+    <string name="web_transport_metro">BursaRay: Kestel – Üniversite</string>
+    <string name="web_transport_metro_about">Hattın bir ucu Kestel İstasyonu’dur. Gürsu, Otosansit, Arabayatağı, Şehreküstü ve Acemler üzerinden Üniversite’ye gider.</string>
+    <string name="web_transport_times">Sefer saatlerine bak</string>
+    <string name="web_transport_town">Şehir içi ve çevre</string>
+    <string name="web_transport_villages">Köyünüze giden otobüs</string>
+    <string name="web_transport_note">Hat bilgisi 24 Aralık 2026 tarihlidir ve değişebilir. Yola çıkmadan sefer saatine bakın.</string>
+    <string name="web_transport_here">Buraya giden otobüsler</string>
+    <string name="web_transport_more">Bütün hatlar ve sefer saatleri</string>
+    <string name="web_transport_source">Otobüs hatları: Otobüs Ne Zaman</string>
 </resources>

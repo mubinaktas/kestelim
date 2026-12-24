@@ -123,6 +123,7 @@ import app.kestelim.web.request.RequestField
 import app.kestelim.web.request.RequestSubmitter
 import app.kestelim.web.source.KestelWebContent
 import app.kestelim.web.source.MayorProfile
+import app.kestelim.web.source.BusLines
 import app.kestelim.web.source.QuickChoice
 import app.kestelim.web.source.KestelWebFetcher
 import app.kestelim.web.source.LinkItem
@@ -168,6 +169,7 @@ internal object Routes {
     const val SPORTS = "w/sports"
     const val TOURISM_MAP = "w/map"
     const val TOURS = "w/tours"
+    const val TRANSPORT = "w/transport"
     const val QUIZ = "w/quiz"
     const val VISITED = "w/visited"
     const val PLACE = "w/place/{place}"
@@ -230,6 +232,7 @@ internal object Routes {
             path == "/sayfa/afad" -> AFAD
             path == "/sayfa/nobetci-eczaneler" -> PHARMACIES
             path == "/sayfa/kestel-tarih-ve-turizm-haritasi" -> TOURISM_MAP
+            path == "/sayfa/toplu-tasima" -> TRANSPORT
             else -> "w/page?url=${enc(url)}&title=${enc(title)}&date=${enc(date.orEmpty())}"
         }
     }
@@ -256,7 +259,7 @@ internal object Routes {
         WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT, MY_PLACE -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, EMERGENCY, MARKETS -> WebTab.SERVICES
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, EMERGENCY, MARKETS, TRANSPORT -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, TOURS, QUIZ, VISITED, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
@@ -507,6 +510,7 @@ private fun WebNav(
                     screen(Routes.SPORTS) { SportsScreen(viewModel(key = "sports") { WebContentViewModel(clock) { content.sportsCentres() } }) }
                     screen(Routes.QUIZ) { QuizScreen(content.visited, onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.VISITED) { VisitedScreen(content.visited, onPlace = { go(Routes.place(it)) }) }
+                    screen(Routes.TRANSPORT) { TransportScreen(onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.TOURS) { ToursScreen(onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.TOURISM_MAP) { TourismMapScreen(onPlace = { go(Routes.place(it)) }, onTours = { go(Routes.TOURS) }) }
                     screen(Routes.PLACE, arguments = listOf(navArgument("place") { type = NavType.IntType })) { e ->
@@ -515,7 +519,7 @@ private fun WebNav(
                         // From one village to the next the same screen stays: its tab and its place in the list must not.
                         key(place.name) { PlaceScreen(place, mukhtars, onPlace = { go(Routes.place(it)) }, onMukhtars = { go(Routes.MUKHTARS) }, mine = content.myPlace,
                             markets = viewModel(key = "markets") { WebContentViewModel(clock) { content.markets() } }, areas = viewModel(key = "areas") { WebContentViewModel(clock) { content.openAreas() } },
-                            onMarkets = { go(Routes.MARKETS) }, onAreas = { go(Routes.AFAD) }, visited = content.visited) }
+                            onMarkets = { go(Routes.MARKETS) }, onAreas = { go(Routes.AFAD) }, visited = content.visited, onTransport = { go(Routes.TRANSPORT) }) }
                     }
                     screen(Routes.MARTYRS) { MartyrsScreen(viewModel(key = "martyrs") { WebContentViewModel(clock) { content.page(ExternalSites.MARTYRS) } }) }
                     screen(Routes.GALLERY) { GalleryScreen(viewModel(key = "photos") { WebContentViewModel(clock) { content.photos() } }) }
@@ -798,6 +802,7 @@ private val EMERGENCY = MenuItem(Res.string.web_emergency, WebIcons.Emergency, T
 
 /** What changes by the day; not on the municipality's site (K-216, K-217, K-230). */
 private val DAILY = listOf(
+    MenuItem(Res.string.web_transport, WebIcons.Bus, Target.Screen(Routes.TRANSPORT), Tone.BLUE),
     MenuItem(Res.string.web_markets, WebIcons.Market, Target.Screen(Routes.MARKETS), Tone.GREEN),
     MenuItem(Res.string.web_weather, WebIcons.Sun, Target.Screen(Routes.WEATHER), Tone.BLUE),
     MenuItem(Res.string.web_prayers, WebIcons.Mosque, Target.Screen(Routes.PRAYERS), Tone.GREEN),
@@ -903,6 +908,7 @@ private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
 /** What people type for an entry instead of its name (K-230). */
 private val OTHER_WORDS = mapOf(
     Res.string.web_marriage to "nikah düğün evlenme nikah günü",
+    Res.string.web_transport to "toplu taşıma otobüs minibüs metro bursaray durak hat sefer saatleri bursakart burulaş ${BusLines.WORDS}",
     Res.string.web_item_quiz to "oyun yarışma bilgi yarışması bil bakalım fotoğraf",
     Res.string.web_item_visited to "gezdim gittim köyler pasaport",
     Res.string.web_item_tours to "gezi rota tur gezilecek yerler hafta sonu piknik doğa yürüyüş",
@@ -1129,6 +1135,7 @@ private fun HomeContent(
                     mine, annState.content.orEmpty().filter { a -> mine != null && MyPlace.isAbout(a.title, mine) }.take(2),
                     onOpen = { open(Target.Screen(if (mine == null) Routes.MY_PLACE else Routes.place(mine))) },
                     onChange = { open(Target.Screen(Routes.MY_PLACE)) },
+                    onTransport = { open(Target.Screen(Routes.TRANSPORT)) },
                 )
             }
             if (shownEvents.isNotEmpty()) {

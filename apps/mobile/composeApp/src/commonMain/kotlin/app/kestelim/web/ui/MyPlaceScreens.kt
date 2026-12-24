@@ -36,13 +36,14 @@ import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.source.LinkItem
 import app.kestelim.web.source.MapGuide
 import app.kestelim.web.source.MapPlace
+import app.kestelim.web.source.BusLines
 import app.kestelim.web.source.MyPlace
 import app.kestelim.ui.components.EmptyState
 import org.jetbrains.compose.resources.stringResource
 
 /** On the home page: the user's own neighbourhood with the municipality's announcements about it, or the offer to choose one (K-226). */
 @Composable
-internal fun MyPlaceCard(place: MapPlace?, about: List<LinkItem>, onOpen: () -> Unit, onChange: () -> Unit) {
+internal fun MyPlaceCard(place: MapPlace?, about: List<LinkItem>, onOpen: () -> Unit, onChange: () -> Unit, onTransport: () -> Unit = {}) {
     val actions = LocalWebActions.current
     WebCard(onClick = null, padding = PaddingValues(0.dp)) {
         Row(
@@ -58,6 +59,18 @@ internal fun MyPlaceCard(place: MapPlace?, about: List<LinkItem>, onOpen: () -> 
             }
             if (place == null) Icon(WebIcons.Chevron, null, tint = KestelWebColors.Teal)
             else TextButton(onClick = onChange, modifier = Modifier.heightIn(min = Sizes.minTouchTarget)) { Text(stringResource(Res.string.web_my_place_change), style = MaterialTheme.typography.labelLarge) }
+        }
+        val lines = place?.let { BusLines.of(it) }.orEmpty()
+        if (lines.isNotEmpty()) {
+            HorizontalDivider(color = Color(0xFFE6EBF0))
+            Row(
+                Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onTransport).heightIn(min = Sizes.minTouchTarget).padding(horizontal = 14.dp, vertical = Spacing.s),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            ) {
+                Icon(WebIcons.Bus, stringResource(Res.string.web_transport_here), tint = KestelWebColors.Teal, modifier = Modifier.size(24.dp))
+                LineBadges(lines, Modifier.weight(1f))
+                Icon(WebIcons.Chevron, null, tint = KestelWebColors.Teal)
+            }
         }
         about.forEach { a ->
             HorizontalDivider(color = Color(0xFFE6EBF0))

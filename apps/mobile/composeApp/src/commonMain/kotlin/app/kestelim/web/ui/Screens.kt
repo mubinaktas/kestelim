@@ -29,6 +29,7 @@ internal fun bannerOf(route: String, url: String = ""): Banner = when (route) {
     Routes.QUAKES, Routes.ABOUT, Routes.QUIZ -> AUTUMN_BANNER
     Routes.AFAD, Routes.EMERGENCY, Routes.PHARMACIES -> TOWN_BANNER
     Routes.PROJECTS, Routes.PUBLIC_SPOTS, Routes.SPORTS -> PARK_BANNER
+    Routes.TRANSPORT -> TOWN_BANNER
     Routes.MARKETS -> BAZAAR_BANNER
     Routes.MUKHTARS, Routes.MY_PLACE, Routes.VISITED -> VILLAGE_BANNER
     Routes.ANIMALS, Routes.SAVED -> TREES_BANNER

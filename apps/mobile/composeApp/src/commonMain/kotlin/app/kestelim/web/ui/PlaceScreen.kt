@@ -50,6 +50,7 @@ import app.kestelim.core.ExternalLinks
 import app.kestelim.resources.*
 import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.theme.Spacing
+import app.kestelim.web.source.BusLines
 import app.kestelim.web.source.Market
 import app.kestelim.web.source.OpenArea
 import app.kestelim.web.source.MapGuide
@@ -195,7 +196,7 @@ internal object PlacePhotos {
     private val town = listOf(
         PlacePhoto(PARK_PHOTO, "Havadan Kestel Parkı", album = Album.TOWN),
         PlacePhoto(TOWN_PHOTO, "Kestel Parkı ve çevresi", album = Album.TOWN),
-        PlacePhoto("$HOUSES/2011/08/BURSARAY-KESTEL-HATTI-HAZIRAN-2014-2-1024x576.jpg", "BursaRay’ın Kestel hattı, 2014", album = Album.TOWN),
+        PlacePhoto(METRO_PHOTO, "BursaRay’ın Kestel hattı, 2014", album = Album.TOWN),
     )
 
     /** The gallery (K-233): every photo taken on the ground, with the place it was taken at. One village after another, so that neighbours differ. */
@@ -279,7 +280,7 @@ private enum class PlaceTab { ABOUT, SIGHTS, WAY, MUKHTAR }
 
 /** Everything on one village or neighbourhood, in tabs: what it is, what to see, how to go, whom to call (K-223). */
 @Composable
-internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<MukhtarItem>>, modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {}, onMukhtars: () -> Unit = {}, mine: MyPlace? = null, markets: WebContentViewModel<List<Market>>? = null, areas: WebContentViewModel<List<OpenArea>>? = null, onMarkets: () -> Unit = {}, onAreas: () -> Unit = {}, visited: Visited? = null) {
+internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<MukhtarItem>>, modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {}, onMukhtars: () -> Unit = {}, mine: MyPlace? = null, markets: WebContentViewModel<List<Market>>? = null, areas: WebContentViewModel<List<OpenArea>>? = null, onMarkets: () -> Unit = {}, onAreas: () -> Unit = {}, visited: Visited? = null, onTransport: () -> Unit = {}) {
     val guide = MapGuide.of(place)
     val photos = PlacePhotos.of(place)
     val actions = LocalWebActions.current
@@ -355,6 +356,16 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
             }
             PlaceTab.WAY -> {
                 guide?.let { padded("way") { WayBox(it.way) } }
+                val lines = BusLines.of(place)
+                if (lines.isNotEmpty()) padded("bus") {
+                    WebCard(onClick = onTransport) {
+                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                            Text(stringResource(Res.string.web_transport_here), style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+                            LineBadges(lines)
+                            Text(stringResource(Res.string.web_transport_more), style = MaterialTheme.typography.bodySmall, color = KestelWebColors.Teal)
+                        }
+                    }
+                }
                 padded("go") { NavyButton(stringResource(Res.string.web_directions), onClick = { go(place.address()) }, icon = WebIcons.Directions, container = Way) }
                 if (place in TourismMap.PLACES) padded("map") {
                     WebCard(onClick = null, padding = PaddingValues(0.dp)) {

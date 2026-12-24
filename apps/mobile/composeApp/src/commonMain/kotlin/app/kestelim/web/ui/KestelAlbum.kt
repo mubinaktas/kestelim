@@ -53,6 +53,7 @@ internal const val LAKE_PHOTO = "$BURSA/2026/05/Kestel-Golbasi-Goleti--1024x576.
 internal const val VANI_SQUARE_PHOTO = "$BURSA/2026/05/VANI-MEHMED-EFENDI-CAMI-VE-TURBESI-5-1024x662.jpg"
 internal const val PARK_PHOTO = "$BURSA/2016/06/KESTEL-PARKI-HAZIRAN-2016-1-1024x576.jpg"
 internal const val TOWN_PHOTO = "$BURSA/2016/06/KESTEL-PARKI-HAZIRAN-2016-2-1024x540.jpg"
+internal const val METRO_PHOTO = "$BURSA/2011/08/BURSARAY-KESTEL-HATTI-HAZIRAN-2014-2-1024x576.jpg"
 internal const val VILLAGE_PHOTO = "https://www.kestel.bel.tr/upload/habergaleri/mWLAqVEUTR4BPX9.webp"
 
 private fun title(photo: PlacePhoto, place: MapPlace?): String = if (place == null || place.name in photo.shows || place.name.startsWith("Kestel")) photo.shows else "${photo.shows}, ${place.name}"
