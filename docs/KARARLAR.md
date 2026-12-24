@@ -2389,3 +2389,7 @@ Kullanıcı bildirdi (24.12.2026). Büyükşehir'in açık verisi hâlâ eski ye
 ### K-238 — Küçük telefonda büyük yazı ✅
 - 54 ekran, 320 dp genişlikte ve %170 yazı boyuyla çizilip tek tek incelendi. Düzeltilenler: Şehitlerimiz'de ay-yıldızın üstüne binen yazı, Semt Pazarları'nda harf harf alt alta düşen "Paz", ortadan bölünen telefon numarası ve tarihler, heceye uymadan kırılan "Kütüphane", "Çarşamba", "Rezervasyon", "Başkan'a Mesaj".
 - **Kural:** telefon numarası ve tarih ikiye bölünmez, sığana kadar küçülür (`FitLine`). Dar satırdaki başlık yazı büyütmesini sınırlı alır (`CappedFontScale`); okuma metinleri tam büyür.
+
+### K-239 — Katlı otoparklar ve hastane ✅
+- "Otopark" araması boş, "hastane" araması ilgisizdi. Ulaşım sayfasına üç katlı otopark yol tarifiyle eklendi: Vani Mehmet (30.05.2025'te açıldı, 1 Haziran 2026'dan beri ücretli), Ahmet Vefik Paşa Bursa Caddesi (Büyükşehir, 2021) ve Kale Mah. Cuma Cad. No:21. "Hastane" araması Kestel Devlet Hastanesi'ne yol tarifi verir.
+- Cuma pazarının Vani Mehmet'teki binada olduğunu Bursa Valiliği'nin açılış haberi de söyler (K-236). Çarşamba pazarının da aynı binada olduğunu proje sahibi doğruladı (24.12.2026). Kaynaklar otoparkın araç sayısında çelişir (264 / 300), bu yüzden sayı yazılmaz.

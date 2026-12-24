@@ -1127,4 +1127,6 @@
     <string name="web_transport_here">Buses that come here</string>
     <string name="web_transport_more">All lines and timetables</string>
     <string name="web_transport_source">Bus lines: Otobüs Ne Zaman</string>
+    <string name="web_parking">Multi-storey car parks</string>
+    <string name="web_parking_note">The Vani Mehmet car park has charged since 1 June 2026 and offers subscriptions. The Wednesday and Friday markets are held there.</string>
 </resources>

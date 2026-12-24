@@ -26,9 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.kestelim.core.ExternalLinks
 import app.kestelim.resources.*
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.source.BusLines
@@ -45,6 +47,7 @@ private val Bus = Color(0xFF0B6B5C)
 @Composable
 fun TransportScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit = {}) {
     val browser = LocalInAppBrowser.current
+    val uri = LocalUriHandler.current
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item(key = "header") { PageHeader(stringResource(Res.string.web_transport)) }
         padded("metro") {
@@ -86,6 +89,23 @@ fun TransportScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit =
                 }
             }
         }
+        padded("parkingTitle") { SectionTitle(stringResource(Res.string.web_parking)) }
+        padded("parking") {
+            RowGroup(BusLines.PARKING) { (name, address) ->
+                Row(
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) { runCatching { uri.openUri(ExternalLinks.directionsTo("$address, Kestel, Bursa")) } }.heightIn(min = 68.dp).padding(horizontal = 14.dp, vertical = Spacing.s),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    LineBadge("P", KestelWebColors.Main, min = 40.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+                        Text(address, style = MaterialTheme.typography.bodySmall, color = Grey)
+                    }
+                    Icon(WebIcons.Directions, stringResource(Res.string.web_directions), tint = Bus)
+                }
+            }
+        }
+        padded("parkingNote") { Text(stringResource(Res.string.web_parking_note), style = MaterialTheme.typography.bodySmall, color = Grey) }
         padded("note") { Text(stringResource(Res.string.web_transport_note), style = MaterialTheme.typography.bodySmall, color = Grey) }
     }
 }

@@ -28,6 +28,13 @@ object BusLines {
         "38D2" to "Bursa Terminali", "91" to "Bursa Terminali", "501" to "Yenişehir", "601" to "İnegöl", "80T" to "Yenişehir Havaalanı",
     )
 
+    /** The multi-storey car parks: name and address (K-239). */
+    val PARKING = listOf(
+        "Vani Mehmet Katlı Otopark" to "Vani Mehmet Mah. Katlı Otopark ve Pazar Alanı",
+        "Ahmet Vefik Paşa Katlı Otopark" to "Ahmet Vefik Paşa Mah. Bursa Cad. Katlı Otopark",
+        "Kale Katlı Otopark" to "Kale Mah. Cuma Cad. No:21",
+    )
+
     /** For the search: "d19" and "terminal" are found too. */
     val WORDS: String = (TOWN.flatMap { listOf(it.first, it.second) } + VILLAGES.values.flatten().distinct()).joinToString(" ")
 }

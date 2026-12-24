@@ -777,8 +777,12 @@ internal fun contactEntries(offices: List<LinkItem>, heads: List<MukhtarItem>, n
     return offices.map { o -> MenuEntry(o.title, directorateIcon(o.title), false) { actions.open(o.url, o.title, null) } } +
         heads.mapNotNull { m -> m.phone?.let { p -> MenuEntry("${m.name} · ${m.neighborhood} · ${whole(p)}", Art.Mukhtar, false, "${m.name} ${m.neighborhood} muhtarı") { call(p) } } } +
         // The directory lists the headmen once more.
-        numbers.filter { "Muhtar" !in it.name }.mapNotNull { n -> n.phones.firstOrNull()?.let { p -> MenuEntry("${n.name} · ${whole(p)}", WebIcons.Phonebook, false, n.name + " telefon") { call(p) } } }
+        numbers.filter { "Muhtar" !in it.name }.mapNotNull { n -> n.phones.firstOrNull()?.let { p -> MenuEntry("${n.name} · ${whole(p)}", WebIcons.Phonebook, false, n.name + " telefon") { call(p) } } } +
+        // Not in the directory, but what people look for first.
+        MenuEntry("$HOSPITAL · ${stringResource(Res.string.web_directions)}", WebIcons.Directions, false, "$HOSPITAL doktor acil servis") { runCatching { uri.openUri(ExternalLinks.directionsTo("$HOSPITAL, Bursa")) } }
 }
+
+private const val HOSPITAL = "Kestel Devlet Hastanesi"
 
 /** The quick menu alone, for tests and previews. */
 @Composable
@@ -908,7 +912,7 @@ private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
 /** What people type for an entry instead of its name (K-230). */
 private val OTHER_WORDS = mapOf(
     Res.string.web_marriage to "nikah düğün evlenme nikah günü",
-    Res.string.web_transport to "toplu taşıma otobüs minibüs metro bursaray durak hat sefer saatleri bursakart burulaş ${BusLines.WORDS}",
+    Res.string.web_transport to "otopark park yeri katlı otopark toplu taşıma otobüs minibüs metro bursaray durak hat sefer saatleri bursakart burulaş ${BusLines.WORDS}",
     Res.string.web_item_quiz to "oyun yarışma bilgi yarışması bil bakalım fotoğraf",
     Res.string.web_item_visited to "gezdim gittim köyler pasaport",
     Res.string.web_item_tours to "gezi rota tur gezilecek yerler hafta sonu piknik doğa yürüyüş",

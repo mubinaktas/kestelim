@@ -1184,4 +1184,6 @@
     <string name="web_transport_here">Buraya giden otobüsler</string>
     <string name="web_transport_more">Bütün hatlar ve sefer saatleri</string>
     <string name="web_transport_source">Otobüs hatları: Otobüs Ne Zaman</string>
+    <string name="web_parking">Katlı otoparklar</string>
+    <string name="web_parking_note">Vani Mehmet Katlı Otopark 1 Haziran 2026’dan beri ücretlidir, abonelik yapılır. Çarşamba ve cuma günleri pazar kurulur.</string>
 </resources>
