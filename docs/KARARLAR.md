@@ -2378,5 +2378,5 @@ Kullanıcı isteği (24.12.2026): "hep yeni şeyler, görüntüler bul, ekle".
 - **Burası Neresi?:** on fotoğraf, dört seçenek. Sorular köy sayfalarındaki gerçek fotoğraflardan üretilir; elle yazılmış bilgi sorusu yoktur. Aynı göleti gösteren Gölbaşı ile Turan bir soruda birlikte çıkmaz. Fotoğraf yüklenmezse soru geçilir. En iyi sonuç telefonda durur.
 - **Gezdiğim Yerler:** 35 mahalle ve köyden gidilenler elle işaretlenir; konum okunmaz, hiçbir yere gönderilmez. "Uygulama Hakkında"daki silme düğmesi bunları da siler.
 
-### K-236 — Çarşamba pazarı katlı otoparka taşındı ✅
+### K-236 — Çarşamba ve Cuma pazarları katlı otoparka taşındı ✅
 Kullanıcı bildirdi (24.12.2026). Büyükşehir'in açık verisi hâlâ eski yeri (Eğitim Cad.) verdiği için uygulama yeni yeri yazar: Vani Mehmet Katlı Otopark ve Pazar Alanı (kesteledeger.com). Veri güncellenince oradaki adres geçerli olur. Yeni yerin koordinatı yayımlanmadığı için yol tarifi adresle açılır.

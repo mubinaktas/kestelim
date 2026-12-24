@@ -21,6 +21,15 @@ class BursaOpenDataTest {
         assertNull(markets[1].lat)
     }
 
+    /** Both markets of the old street are in the car park now; an address the source changes itself is kept (K-236). */
+    @Test
+    fun theMarketsOfTheOldStreetHaveMoved() {
+        fun friday(street: String) = BursaOpenData.markets("""[{"adi":"CUMA PAZARI","ilce":"KESTEL","adres":"VANİMEHMET MH. $street","gunu":"CUMA","turu":"SEBZE","geometryWkt":"POINT (433164.0 4451679.0)"}]""")!!.single()
+        assertEquals("Vani Mehmet Mah. Katlı Otopark ve Pazar Alanı" to null, friday("EĞİTİM CD.").run { address to lat })
+        assertEquals("Vani Mehmet Mah. Bursa Cad.", friday("BURSA CD.").address)
+        assertNotNull(friday("BURSA CD.").lat)
+    }
+
     @Test
     fun theGridBecomesTheCoordinatesOfAPhonesMap() {
         // Checked with the EPSG definitions of 2320 and 4326: within three metres.

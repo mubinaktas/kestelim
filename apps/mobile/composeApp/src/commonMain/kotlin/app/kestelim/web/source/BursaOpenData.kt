@@ -34,11 +34,11 @@ internal object BursaOpenData {
     }?.map(::moved)?.sortedBy { it.day }
 
     /**
-     * The Wednesday market has moved into the multi-storey car park, but the source still gives the old street (K-236).
+     * The Wednesday and Friday markets have moved into the multi-storey car park, but the source still gives the old street (K-236).
      * Once the source names another address, that one counts. The new place's coordinates are not published.
      */
     private fun moved(m: Market): Market =
-        if (m.day == 3 && "Eğitim Cad" in m.address) m.copy(address = "Vani Mehmet Mah. Katlı Otopark ve Pazar Alanı", lat = null, lng = null) else m
+        if ((m.day == 3 || m.day == 5) && "Eğitim Cad" in m.address) m.copy(address = "Vani Mehmet Mah. Katlı Otopark ve Pazar Alanı", lat = null, lng = null) else m
 
     fun assembly(json: String): List<OpenArea>? = decode { ApiJson.decodeFromString(Areas.serializer(), json) }?.features?.filter { it.properties.ilce == TOWN }?.mapNotNull { f ->
         val ring = points(f.geometry.coordinates)
