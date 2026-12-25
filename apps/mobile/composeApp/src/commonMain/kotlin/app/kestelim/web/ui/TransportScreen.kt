@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import app.kestelim.core.ExternalLinks
 import app.kestelim.resources.*
 import app.kestelim.ui.theme.Spacing
+import app.kestelim.web.source.BursaOpenData
 import app.kestelim.web.source.BusLines
 import app.kestelim.web.source.MapPlace
 import org.jetbrains.compose.resources.stringResource
@@ -92,7 +93,7 @@ fun TransportScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit =
         padded("parking") {
             RowGroup(BusLines.PARKING) { (name, address) ->
                 Row(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button) { runCatching { uri.openUri(ExternalLinks.directionsTo("$address, Kestel, Bursa")) } }.heightIn(min = 68.dp).padding(horizontal = 14.dp, vertical = Spacing.s),
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) { runCatching { uri.openUri(parkingLink(address)) } }.heightIn(min = 68.dp).padding(horizontal = 14.dp, vertical = Spacing.s),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     LineBadge("P", KestelWebColors.Main, min = 40.dp)
@@ -121,3 +122,6 @@ private fun LineBadge(line: String, color: Color = Bus, min: Dp = 52.dp) {
 internal fun LineBadges(lines: List<String>, modifier: Modifier = Modifier) {
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { lines.forEach { LineBadge(it) } }
 }
+
+internal fun parkingLink(address: String): String =
+    if (address == BursaOpenData.VANI_MEHMET) ExternalLinks.googleSearch(BursaOpenData.VANI_MEHMET_ON_GOOGLE) else ExternalLinks.directionsTo("$address, Kestel, Bursa")

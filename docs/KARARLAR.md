@@ -2417,3 +2417,6 @@ Kullanıcı bildirdi (24.12.2026). Büyükşehir'in açık verisi hâlâ eski ye
 ### K-243 — "Burası Neresi?" kaldırıldı ✅
 - Fotoğraflı bilgi yarışması belediye uygulamasına yakışmadığı için kullanıcının isteğiyle ana sayfadan, menüden ve aramadan tamamen çıkarıldı. **Kural:** uygulamaya oyun ya da yarışma eklenmez.
 - "Gezdiğim Yerler" duruyor.
+
+### K-244 — Çarşamba ve Cuma pazarının yol tarifi ✅
+- Adresle arama başka bir pazarı (Pazar günü kurulanı) açıyordu; kullanıcı bildirdi (25.12.2026). İki pazar artık her telefonda Google Haritalar'da "Kestel Pazar Alanı" diye aranır; doğru yerin bu adla çıktığını kullanıcı söyledi. Apple Haritalar adı bilmeyebileceği için iPhone'da da Google açılır. Koordinat bulunursa onun yerine geçer. Adres satırına kullanıcının Google Haritalar'dan gönderdiği sokak eklendi: Vani Sok. Ulaşım sayfasındaki Vani Mehmet otoparkı da aynı yeri açar.

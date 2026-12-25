@@ -2,7 +2,9 @@ package app.kestelim.web.source
 
 import app.kestelim.web.ui.AssemblyPoint
 import app.kestelim.web.ui.daysFrom
+import app.kestelim.web.ui.mapLink
 import app.kestelim.web.ui.nextMarkets
+import app.kestelim.web.ui.parkingLink
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,7 +19,7 @@ class BursaOpenDataTest {
     fun onlyTheMarketsOfKestelInTheOrderOfTheWeek() {
         assertEquals(listOf(2, 3, 7), markets.map { it.day })
         assertEquals(listOf("Salı Pazarı", "Çarşamba Pazarı", "Yeni Mahalle Kapalı Pazar Alanı"), markets.map { it.name })
-        assertEquals(listOf("Ahmet Vefik Paşa Mah. Fevzi Çakmak Cad.", "Vani Mehmet Mah. Katlı Otopark ve Pazar Alanı", "Yeni Mahalle"), markets.map { it.address })
+        assertEquals(listOf("Ahmet Vefik Paşa Mah. Fevzi Çakmak Cad.", "Vani Mehmet Mah. Vani Sok. Katlı Otopark ve Pazar Alanı", "Yeni Mahalle"), markets.map { it.address })
         assertNull(markets[1].lat)
     }
 
@@ -25,9 +27,13 @@ class BursaOpenDataTest {
     @Test
     fun theMarketsOfTheOldStreetHaveMoved() {
         fun friday(street: String) = BursaOpenData.markets("""[{"adi":"CUMA PAZARI","ilce":"KESTEL","adres":"VANİMEHMET MH. $street","gunu":"CUMA","turu":"SEBZE","geometryWkt":"POINT (433164.0 4451679.0)"}]""")!!.single()
-        assertEquals("Vani Mehmet Mah. Katlı Otopark ve Pazar Alanı" to null, friday("EĞİTİM CD.").run { address to lat })
+        assertEquals("Vani Mehmet Mah. Vani Sok. Katlı Otopark ve Pazar Alanı" to null, friday("EĞİTİM CD.").run { address to lat })
         assertEquals("Vani Mehmet Mah. Bursa Cad.", friday("BURSA CD.").address)
         assertNotNull(friday("BURSA CD.").lat)
+        assertEquals("https://www.google.com/maps/search/?api=1&query=Kestel%20Pazar%20Alan%C4%B1", friday("EĞİTİM CD.").mapLink())
+        assertNull(friday("BURSA CD.").onGoogle)
+        // The car park's row on the transport page leads to the same place, and only that row.
+        assertEquals(listOf(friday("EĞİTİM CD.").mapLink()), BusLines.PARKING.map { parkingLink(it.second) }.filter { "Pazar%20Alan" in it })
     }
 
     @Test

@@ -92,7 +92,7 @@ fun MarketsScreen(viewModel: WebContentViewModel<List<Market>>, clock: Clock, mo
                     if (m.goods.isNotBlank()) Chip(stringResource(Res.string.web_market_goods, m.goods))
                     NavyButton(
                         stringResource(Res.string.web_directions),
-                        onClick = { runCatching { uri.openUri(if (m.lat != null && m.lng != null) ExternalLinks.directions(m.lat, m.lng, m.name) else ExternalLinks.directionsTo("${m.address}, Kestel, Bursa")) } },
+                        onClick = { runCatching { uri.openUri(m.mapLink()) } },
                         icon = WebIcons.Directions, container = Color(0xFF0B6B5C),
                     )
                 }
@@ -100,6 +100,12 @@ fun MarketsScreen(viewModel: WebContentViewModel<List<Market>>, clock: Clock, mo
         }
         padded("advice") { Text(stringResource(Res.string.web_market_advice), style = MaterialTheme.typography.bodyMedium, color = Grey) }
     }
+}
+
+internal fun Market.mapLink(): String = when {
+    onGoogle != null -> ExternalLinks.googleSearch(onGoogle)
+    lat != null && lng != null -> ExternalLinks.directions(lat, lng, name)
+    else -> ExternalLinks.directionsTo("$address, Kestel, Bursa")
 }
 
 /** Seven days, those with a market filled in. The cards below say the same in words. */

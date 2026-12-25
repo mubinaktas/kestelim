@@ -30,7 +30,7 @@ object BusLines {
 
     /** The multi-storey car parks: name and address (K-239). */
     val PARKING = listOf(
-        "Vani Mehmet Katlı Otopark" to "Vani Mehmet Mah. Katlı Otopark ve Pazar Alanı",
+        "Vani Mehmet Katlı Otopark" to BursaOpenData.VANI_MEHMET,
         "Ahmet Vefik Paşa Katlı Otopark" to "Ahmet Vefik Paşa Mah. Bursa Cad. Katlı Otopark",
         "Kale Katlı Otopark" to "Kale Mah. Cuma Cad. No:21",
     )

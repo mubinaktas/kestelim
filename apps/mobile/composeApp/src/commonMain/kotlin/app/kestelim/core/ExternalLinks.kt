@@ -14,6 +14,9 @@ object ExternalLinks {
     /** Looks an address up in the phone's map app, for places whose coordinates are not published. */
     fun mapSearch(address: String): String = platformMapSearchUri(percentEncode(address))
 
+    /** For a place that only Google's map knows by its name; the same page on every phone. */
+    fun googleSearch(name: String): String = "https://www.google.com/maps/search/?api=1&query=${percentEncode(name)}"
+
     /** The way from where the phone is to a place known by its name. */
     fun directionsTo(address: String): String = platformDirectionsToUri(percentEncode(address))
 
