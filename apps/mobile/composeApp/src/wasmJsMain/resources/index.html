@@ -62,6 +62,7 @@ html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 
         return new Response('', { status: 404 });
       }
       const pack = await (packs[file] ||= json(file));
+      if (url.startsWith('https://eczaneadresi.com/') && !(pack[url].match(/"dutyEnd":"[^"]+"/g) || []).some(t => Date.parse(t.slice(11, -1)) > Date.now())) window.kestelimNote('Önizlemedeki eczane listesi eski; güncel nöbetçi, telefona kurulan uygulamada görünür');
       if (file.startsWith('page')) return new Response(pack[url], { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       return new Response(Uint8Array.from(atob(pack[url]), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'image/jpeg' } });
     }
