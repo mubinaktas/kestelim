@@ -52,6 +52,12 @@ Bu PNG'ler Android emülatörü olmadan, Compose'un JVM'de Skia ile çizdiği 10
 | 48-namaz-vakitleri.png | Namaz Vakitleri | namazvakitleri.diyanet.gov.tr |
 | 49-son-depremler.png | Son Depremler | AFAD |
 | 50-hizli-islemleri-duzenle.png | Hızlı İşlemleri Düzenle | uygulamanın kendi ekranı |
+| 55-kurslar.png | Ücretsiz Kurslar | https://www.kestel.bel.tr/haberler |
+| 56-destek.png | Destek ve Yardım | https://www.kestel.bel.tr/haberler |
+| 57-istihdam.png | İstihdam Merkezi | istihdam.kestel.bel.tr |
+| 52-ulasim.png | Ulaşım ve Otobüsler | https://www.kestel.bel.tr/sayfa/toplu-tasima |
+| 53-semt-pazarlari.png | Semt Pazarları | Bursa Büyükşehir açık verisi |
+| 54-gezi-rotalari.png | Gezi Rotaları | uygulamanın kendi ekranı |
 | 33-hakkinda.png | Uygulama Hakkında | (uygulama) |
 | 32-yeni-isareti.png | Yeni işareti | https://www.kestel.bel.tr/duyurular |
 | 17-yan-menu.png | Yan menü | https://www.kestel.bel.tr/ (ana menü) |

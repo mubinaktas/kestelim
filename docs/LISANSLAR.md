@@ -20,6 +20,7 @@ Yeni bağımlılık eklerken bu tabloya ekleyin.
 | AndroidX Browser (Custom Tabs) | Apache-2.0 | belediye sayfaları uygulama içinde açılır, K-191 |
 | PT Sans (yazı tipi) | SIL OFL 1.1, ayrılmış adlı | değiştirilmeden; metin: `apps/mobile/docs/lisanslar/PT-Sans-OFL.txt`, K-189 |
 | Material Icons (`WebIcons.kt`) | Apache-2.0 | Google; yalnız kullanılan simgelerin çizim yolları, K-189 |
+| Tabler Icons (`Art.kt`) | MIT | Paweł Kuna; yalnız kullanılan simgelerin çizim yolları; metin: `apps/mobile/docs/lisanslar/Tabler-Icons-MIT.txt`, K-245 |
 
 ## API (`apps/api`) — seçilerek eklenenler
 | Kütüphane | Lisans | Not |

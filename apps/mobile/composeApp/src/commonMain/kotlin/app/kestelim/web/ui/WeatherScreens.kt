@@ -142,8 +142,8 @@ internal fun TodayStrip(
             else Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) { cards.forEach { it(Modifier.weight(1f).fillMaxHeight()) } }
         }
         val lines = listOfNotNull<@Composable () -> Unit>(
-            quake?.let { q -> { TodayLine(WebIcons.Quake, Tone.RED, stringResource(Res.string.web_today_quake, ago(now - q.ms), q.distanceKm.toString()), "${magnitude(q.magnitude)} · ${q.place}") { open(Routes.QUAKES) } } },
-            prayer?.let { (i, at) -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), stringResource(Res.string.web_prayer_next, prayerName(i), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now))) { open(Routes.PRAYERS) } } },
+            quake?.let { q -> { TodayLine(WebIcons.Quake, stringResource(Res.string.web_today_quake, ago(now - q.ms), q.distanceKm.toString()), "${magnitude(q.magnitude)} · ${q.place}") { open(Routes.QUAKES) } } },
+            prayer?.let { (i, at) -> { TodayLine(WebIcons.Mosque, stringResource(Res.string.web_prayers), stringResource(Res.string.web_prayer_next, prayerName(i), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now))) { open(Routes.PRAYERS) } } },
             event?.let { (e, date) -> { EventLine(e, date, today) } },
         )
         if (lines.isNotEmpty()) RowGroup(lines) { it() }
@@ -158,7 +158,7 @@ internal fun MarketLine(markets: WebContentViewModel<List<Market>>, clock: Clock
     val today = KestelTime.date(Instant.fromEpochMilliseconds(now)).dayOfWeek.isoDayNumber
     val next = nextMarkets(markets.state.collectAsStateWithLifecycle().value.content.orEmpty(), today)
     if (next.isEmpty() || next.first().daysFrom(today) > 1) return
-    RowGroup(listOf(next)) { l -> TodayLine(WebIcons.Market, Tone.GREEN, stringResource(Res.string.web_market_line, marketDay(l.first(), today)), l.joinToString(" · ") { it.name }, onClick) }
+    RowGroup(listOf(next)) { l -> TodayLine(WebIcons.Market, stringResource(Res.string.web_market_line, marketDay(l.first(), today)), l.joinToString(" · ") { it.name }, onClick) }
 }
 
 @Composable
@@ -210,16 +210,16 @@ private fun EventLine(event: EventItem, date: LocalDate, today: LocalDate) {
         1 -> stringResource(Res.string.web_tomorrow)
         else -> dayName(date)
     }
-    TodayLine(WebIcons.Event, Tone.AMBER, stringResource(Res.string.web_today_event, day), event.title) { actions.open(event.url, event.title, "${event.day} ${event.month}".trim()) }
+    TodayLine(WebIcons.Event, stringResource(Res.string.web_today_event, day), event.title) { actions.open(event.url, event.title, "${event.day} ${event.month}".trim()) }
 }
 
 @Composable
-private fun TodayLine(icon: ImageVector, tone: Tone, label: String, text: String, onClick: () -> Unit) {
+private fun TodayLine(icon: ImageVector, label: String, text: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 62.dp).padding(horizontal = 14.dp, vertical = Spacing.s),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        IconBadge(icon, container = tone.container, tint = tone.tint)
+        IconBadge(icon)
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = Grey)
             Text(text, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy, maxLines = 2, overflow = TextOverflow.Ellipsis)
