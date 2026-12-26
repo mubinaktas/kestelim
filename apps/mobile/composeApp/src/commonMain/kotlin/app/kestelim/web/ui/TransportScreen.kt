@@ -59,7 +59,7 @@ fun TransportScreen(modifier: Modifier = Modifier, onPlace: (MapPlace) -> Unit =
                         Text(stringResource(Res.string.web_transport_metro), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
                     }
                     Text(stringResource(Res.string.web_transport_metro_about), style = MaterialTheme.typography.bodyMedium)
-                    Text("Fotoğraf: Bursa Büyükşehir Belediyesi", style = MaterialTheme.typography.labelSmall, color = Grey)
+                    Text("Fotoğraf: Kestel Belediyesi", style = MaterialTheme.typography.labelSmall, color = Grey)
                 }
             }
         }
