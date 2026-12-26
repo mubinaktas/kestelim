@@ -170,6 +170,7 @@ internal object Routes {
     const val JOBS = "w/jobs"
     const val SUPPORT = "w/support"
     const val TOURISM_MAP = "w/map"
+    const val CITY_MAP = "w/city"
     const val TOURS = "w/tours"
     const val TRANSPORT = "w/transport"
     const val VISITED = "w/visited"
@@ -261,7 +262,7 @@ internal object Routes {
         WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT, MY_PLACE -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, EMERGENCY, MARKETS, DAYS, TRANSPORT -> WebTab.SERVICES
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, EMERGENCY, MARKETS, DAYS, TRANSPORT, CITY_MAP -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, TOURS, VISITED, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
@@ -524,6 +525,13 @@ private fun WebNav(
                     screen(Routes.TRANSPORT) { TransportScreen(onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.TOURS) { ToursScreen(onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.TOURISM_MAP) { TourismMapScreen(onPlace = { go(Routes.place(it)) }, onTours = { go(Routes.TOURS) }) }
+                    screen(Routes.CITY_MAP) {
+                        CityMapScreen(
+                            viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } }, viewModel(key = "areas") { WebContentViewModel(clock) { content.openAreas() } },
+                            viewModel(key = "markets") { WebContentViewModel(clock) { content.markets() } }, clock.now().toEpochMilliseconds(),
+                            myPlace = content.myPlace.place.collectAsStateWithLifecycle().value?.name, onPlace = { go(Routes.place(it)) },
+                        )
+                    }
                     screen(Routes.PLACE, arguments = listOf(navArgument("place") { type = NavType.IntType })) { e ->
                         val place = TourismMap.ALL.getOrElse(e.arguments?.let { a -> a.read { getInt("place") } } ?: 0) { TourismMap.ALL[0] }
                         val mukhtars = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }
@@ -814,9 +822,10 @@ private val SITE_GROUPS = listOf(
     Res.string.web_group_online to ONLINE,
 )
 /** The menu's own entry for [title], so the two tabs repeat neither addresses nor icons. */
-private fun item(title: StringResource) = (QUICK + SITE_GROUPS.flatMap { it.second }).first { it.title == title }
+private fun item(title: StringResource) = (QUICK + CITY_MAP + SITE_GROUPS.flatMap { it.second }).first { it.title == title }
 private fun items(vararg titles: StringResource) = titles.map(::item)
 
+private val CITY_MAP get() = MenuItem(Res.string.web_city_map, WebIcons.Map, Target.Screen(Routes.CITY_MAP), Tone.GREEN)
 private val EMERGENCY = MenuItem(Res.string.web_emergency, WebIcons.Emergency, Target.Screen(Routes.EMERGENCY), Tone.RED)
 
 /** What changes by the day; not on the municipality's site (K-216, K-217, K-230). */
@@ -830,7 +839,7 @@ private val DAILY = listOf(
 )
 
 /** Everything the menus hold, each once. */
-private val ALL_ITEMS get() = (QUICK + DAILY + EMERGENCY + SITE_GROUPS.flatMap { it.second }).distinctBy { it.title }
+private val ALL_ITEMS get() = (QUICK + DAILY + CITY_MAP + EMERGENCY + SITE_GROUPS.flatMap { it.second }).distinctBy { it.title }
 
 /** The user's own boxes; an entry a later version no longer has is passed over. */
 private fun quickItems(keys: List<String>?): List<MenuItem> =
@@ -880,11 +889,11 @@ private fun QuickRow(item: MenuItem, buttons: @Composable () -> Unit) {
 private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
     null to items(
         Res.string.web_quick_payment, Res.string.web_item_pharmacy, Res.string.web_item_library,
-        Res.string.web_item_request, Res.string.web_bookings, Res.string.web_quick_zoning,
+        Res.string.web_item_request, Res.string.web_bookings, Res.string.web_city_map,
     ),
     Res.string.web_group_life to items(
         Res.string.web_item_events, Res.string.web_courses, Res.string.web_quick_hall, Res.string.web_sports, Res.string.web_item_adopt,
-        Res.string.web_item_jobs, Res.string.web_item_bus_pass, Res.string.web_quick_city_guide,
+        Res.string.web_item_jobs, Res.string.web_item_bus_pass, Res.string.web_quick_zoning, Res.string.web_quick_city_guide,
     ),
     Res.string.web_group_family to items(Res.string.web_social_support, Res.string.web_marriage, Res.string.web_funeral, Res.string.web_grave, Res.string.web_soldier_aid),
     Res.string.web_group_daily to DAILY,
@@ -951,6 +960,7 @@ private val OTHER_WORDS = mapOf(
     Res.string.web_bookings to "tenis kort salon masa rezervasyon",
     Res.string.web_item_bank_accounts to "iban",
     Res.string.web_item_library to "kitap ders çalışma",
+    Res.string.web_city_map to "cbs harita mahalle sınırı parsel park okul cami toplanma",
     Res.string.web_quick_zoning to "arsa parsel ada",
     Res.string.web_item_bus_pass to "öğrenci otobüs kart abonman ulaşım",
     Res.string.web_item_events to "konser tiyatro sinema",

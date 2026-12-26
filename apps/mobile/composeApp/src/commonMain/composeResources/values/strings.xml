@@ -1090,6 +1090,39 @@
     <string name="web_iban_note">Ödemeden önce alıcının Kestel Belediye Başkanlığı olduğunu bankanızın ekranında kontrol edin. Açıklamaya ne için ödediğinizi yazın.</string>
     <string name="web_place_areas">Toplanma alanları</string>
     <string name="web_place_areas_all">Bütün toplanma alanları</string>
+    <string name="web_osm_source">Kent Haritası: yollar, göller ve yerler © OpenStreetMap katkıcıları (ODbL); mahalle sınırları Bursa Büyükşehir Belediyesi açık verisi.</string>
+    <string name="web_city_map">Kent Haritası</string>
+    <string name="web_city_description">Kestel’in mahalle sınırlarını, yollarını ve önemli yerlerini gösteren harita</string>
+    <string name="web_city_hint">Bir mahalleye ya da noktaya dokunun. İki parmakla ya da + düğmesiyle yaklaşın.</string>
+    <string name="web_city_pharmacy">Nöbetçi eczane</string>
+    <string name="web_city_assembly">Toplanma alanı</string>
+    <string name="web_city_market">Pazar yeri</string>
+    <string name="web_city_worship">Cami</string>
+    <string name="web_city_school">Okul</string>
+    <string name="web_city_health">Sağlık</string>
+    <string name="web_city_park">Park</string>
+    <string name="web_city_sport">Spor</string>
+    <string name="web_city_trip">Gezi</string>
+    <string name="web_city_inside">%1$s içinde</string>
+    <string name="web_city_near">En yakındakiler</string>
+    <string name="web_city_official">İmar ve parsel</string>
+    <string name="web_city_zoning">İmar durumu sorgula</string>
+    <string name="web_city_parcel">Tapu parsel sorgu</string>
+    <string name="web_city_note">Sınırlar bilgi içindir; resmî işlemlerde belediyenin ve tapunun kayıtları geçerlidir. Mesafeler kuş uçuşudur.</string>
+    <string name="web_city_area">%1$s km² yüzölçümü</string>
+    <string name="web_city_open">Mahalle sayfasını aç</string>
+    <string name="web_city_way">Yol tarifi</string>
+    <string name="web_city_metres">%1$s m</string>
+    <string name="web_city_km">%1$s km</string>
+    <string-array name="web_city_days">
+        <item>Pazartesi</item>
+        <item>Salı</item>
+        <item>Çarşamba</item>
+        <item>Perşembe</item>
+        <item>Cuma</item>
+        <item>Cumartesi</item>
+        <item>Pazar</item>
+    </string-array>
     <string name="web_satellite_source">Köylerin uydu görüntüleri: EOxCloudless, EOX IT Services GmbH (2016-2017 değiştirilmiş Copernicus Sentinel verisi içerir), CC BY 4.0. Renkleri açılmış, bir bölümü üç boyutlu araziye giydirilmiştir. Yükseklik verisi: SRTM ve GMTED2010 (USGS), ETOPO1 (NOAA), Terrain Tiles üzerinden.</string>
     <string name="web_album_all">Tümü</string>
     <string name="web_album_nature">Doğa</string>

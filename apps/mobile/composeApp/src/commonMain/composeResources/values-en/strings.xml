@@ -1033,6 +1033,39 @@
     <string name="web_iban_note">Before paying, check on your bank’s screen that the recipient is Kestel Belediye Başkanlığı. Write what the payment is for in the description.</string>
     <string name="web_place_areas">Assembly areas</string>
     <string name="web_place_areas_all">All assembly areas</string>
+    <string name="web_osm_source">City Map: roads, lakes and places © OpenStreetMap contributors (ODbL); neighbourhood borders are open data of Bursa Metropolitan Municipality.</string>
+    <string name="web_city_map">City Map</string>
+    <string name="web_city_description">A map of Kestel’s neighbourhood borders, roads and important places</string>
+    <string name="web_city_hint">Tap a neighbourhood or a spot. Zoom with two fingers or the + button.</string>
+    <string name="web_city_pharmacy">Pharmacy on duty</string>
+    <string name="web_city_assembly">Assembly area</string>
+    <string name="web_city_market">Street market</string>
+    <string name="web_city_worship">Mosque</string>
+    <string name="web_city_school">School</string>
+    <string name="web_city_health">Health</string>
+    <string name="web_city_park">Park</string>
+    <string name="web_city_sport">Sports</string>
+    <string name="web_city_trip">Outings</string>
+    <string name="web_city_inside">In %1$s</string>
+    <string name="web_city_near">Nearest</string>
+    <string name="web_city_official">Zoning and parcels</string>
+    <string name="web_city_zoning">Look up zoning status</string>
+    <string name="web_city_parcel">Land registry parcel search</string>
+    <string name="web_city_note">Borders are for information; the records of the municipality and the land registry are the official ones. Distances are as the crow flies.</string>
+    <string name="web_city_area">%1$s km² in area</string>
+    <string name="web_city_open">Open the neighbourhood’s page</string>
+    <string name="web_city_way">Directions</string>
+    <string name="web_city_metres">%1$s m</string>
+    <string name="web_city_km">%1$s km</string>
+    <string-array name="web_city_days">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
     <string name="web_satellite_source">Satellite pictures of the villages: EOxCloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 &amp; 2017), CC BY 4.0. Colours were brightened. Some are laid over the terrain in 3D. Elevation: SRTM and GMTED2010 (USGS), ETOPO1 (NOAA), via Terrain Tiles.</string>
     <string name="web_album_all">All</string>
     <string name="web_album_nature">Nature</string>

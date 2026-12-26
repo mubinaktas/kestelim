@@ -2453,3 +2453,13 @@ Kullanıcı isteği (26.12.2026): vatandaş siteye yönlendirilmesin; önce form
 - **E-posta:** tarayıcı önizlemesinde "E-postayla gönder" boş sekme açıyordu (`mailto:` bağlantısı başka bir sayfanın içinde çalışmıyor). Artık hazır mesaj ekranda görünür; "Gmail'de aç" ve "Metni kopyala" düğmeleri vardır, mesajın henüz gönderilmediği yazılır. Telefondaki uygulama kendi e-posta ekranını açar; orada posta uygulaması açılamazsa aynı kutu görünür.
 - **Kapaklar:** belediyenin 180 haberi tek tek tarandı. Seymen, Yağmurlu, Osmaniye, Orhaniye, Burhaniye, Erdoğan, Gölcük, Kayacık, Soğuksu, Şevketiye, Ümitalan ve Esentepe için güncel, izinli ve o yere ait bir manzara fotoğrafı bulunamadı; Burhaniye ve Şevketiye'nin haber fotoğrafları kepçe ve şantiye olduğu için kullanılmadı.
 - **Yerine:** düz uydu resmi yerine köyün kendi arazisinin Uludağ'a doğru üç boyutlu görünümü. EOxCloudless 2016 görüntüsü (CC BY 4.0) ile Terrain Tiles yükseklik verisinden üretildi. Fotoğraf gibi sunulmaz; altında "üç boyutlu arazi görünümü" yazar, kaynağı Hakkında sayfasındadır. Köyden fotoğraf gelirse onun yerine geçer.
+
+### K-250 — Kent Haritası (CBS) ✅
+Kullanıcı isteği (26.12.2026): uygulamada bir CBS bölümü de olsun. Hizmetler'in ilk kutularına eklendi; İmar Durumu "Yaşam ve Etkinlik" altına indi.
+- **Ne var:** 37 mahallenin gerçek sınırı, yollar, göletler; açılıp kapanan katmanlar (nöbetçi eczane, toplanma alanı, pazar, cami, okul, sağlık, park, spor, gezi). Mahalleye dokununca yüzölçümü, içindeki yerler ve en yakınlar; noktaya dokununca yol tarifi.
+- **Veri:** sınırlar Büyükşehir'in açık verisi (Bursa Açık Veri Lisansı, ED50 / TM30'dan çevrildi); yol, su ve yerler OpenStreetMap (ODbL, haritanın köşesinde ve Hakkında'da yazar). Hepsi uygulamanın içindedir, harita internetsiz açılır. Nöbetçi eczane, toplanma alanı ve pazar canlı kaynaktan gelir.
+- **Yenileme:** `CityMapData.kt` elle yazılmaz; Aralık 2026 verisinden üretildi.
+- **Konum izni istenmez** (K-195); "en yakın" seçilen mahalleden kuş uçuşu ölçülür.
+- **Resmî sorgular:** imar durumu belediyenin KEOS'unda, parsel TKGM'de açılır. Uygulama imar bilgisi üretmez; "bilgi içindir" uyarısı vardır.
+- **Sonraki adım (belediyenin verisiyle):** imar planı katmanı, altyapı ve kazı çalışmaları, şikâyetin haritada işaretlenmesi, yönetim panelinde şikâyet yoğunluğu.
+- Büyükşehir'in su kesintisi servisi boş döndüğü için eklenmedi.

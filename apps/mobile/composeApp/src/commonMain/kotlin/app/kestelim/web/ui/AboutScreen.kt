@@ -32,6 +32,7 @@ import app.kestelim.resources.web_weather_source
 import app.kestelim.resources.web_photo_source
 import app.kestelim.resources.web_prayer_source
 import app.kestelim.resources.web_quakes_source
+import app.kestelim.resources.web_osm_source
 import app.kestelim.resources.web_satellite_source
 import app.kestelim.web.source.PrayerPage
 import androidx.compose.ui.platform.LocalUriHandler
@@ -116,6 +117,7 @@ private val SOURCES = listOf(
     Triple(Res.string.web_prayer_source, WebIcons.Mosque, PrayerPage.URL),
     Triple(Res.string.web_quakes_source, WebIcons.Quake, AFAD_PAGE),
     Triple(Res.string.web_open_data_source, WebIcons.Market, ExternalSites.OPEN_DATA_LICENCE),
+    Triple(Res.string.web_osm_source, WebIcons.Map, ExternalSites.OSM_LICENCE),
     Triple(Res.string.web_satellite_source, WebIcons.Landscape, ExternalSites.SATELLITE),
 )
 

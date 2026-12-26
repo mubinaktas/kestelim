@@ -1,0 +1,38 @@
+package app.kestelim.web.source
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class CityMapTest {
+    @Test
+    fun villagesLieInsideTheirOwnBorders() {
+        val known = mapOf("Seymen" to (40.21912 to 29.39672), "Osmaniye" to (40.14776 to 29.25418), "Ümitalan" to (40.16656 to 29.35905), "Kayacık" to (40.2598 to 29.3113), "Yağmurlu" to (40.1884 to 29.4045))
+        known.forEach { (name, at) -> assertEquals(name, CityMap.hoodAt(CityMap.point(at.first, at.second))?.name) }
+        assertNull(CityMap.hoodAt(CityMap.point(40.19, 29.06)), "Bursa's centre is not in Kestel")
+    }
+
+    @Test
+    fun everyHoodHasItsLabelInsideAndOnlyTheIndustrialZonesHaveNoPage() {
+        assertEquals(37, CityMap.hoods.size)
+        CityMap.hoods.forEach { assertTrue(it.contains(it.label), it.name) }
+        assertEquals(listOf("Barakfakih OSB", "Kestel OSB"), CityMap.hoods.filter { it.place == null }.map { it.name }.sorted())
+    }
+
+    @Test
+    fun everySpotIsInKestelAndTheDrawingIsNotEmpty() {
+        assertTrue(CityMap.spots.size > 30)
+        CityMap.spots.forEach { assertNotNull(it.hood, it.name) }
+        assertTrue(CityMap.mainRoads.isNotEmpty() && CityMap.roads.isNotEmpty() && CityMap.smallRoads.isNotEmpty() && CityMap.waters.isNotEmpty())
+    }
+
+    @Test
+    fun pointsGoThereAndBack() {
+        val p = CityMap.point(40.2008, 29.2124)
+        assertEquals(40.2008, CityMap.lat(p), 0.0001)
+        assertEquals(29.2124, CityMap.lng(p), 0.0001)
+        assertEquals(1110, CityMap.metres(p, CityMap.point(40.2108, 29.2124)), "a hundredth of a degree")
+    }
+}

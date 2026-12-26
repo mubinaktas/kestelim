@@ -22,6 +22,8 @@ object ExternalSites {
         "kutuphane.kestel.bel.tr",
         "keos.kestel.bel.tr",
         "bulutkbs.gov.tr", // Kent Rehberi: the state's city guide the site links to since December 2026
+        "parselsorgu.tkgm.gov.tr", // the land registry's own parcel map (K-250)
+        "www.openstreetmap.org", // the licence of the city map's roads and spots (K-250)
         "cloudless.eox.at", // the satellite pictures of the villages (K-229)
         "acikyesil.bursa.bel.tr", // the licence of the metropolitan municipality's open data (K-230)
         "etkinlik.kestel.bel.tr",
@@ -68,6 +70,8 @@ object ExternalSites {
     const val EVENTS_CALENDAR = "https://etkinlik.kestel.bel.tr/"
     const val PROJECTS = "https://www.kesteledeger.com/tr/projelerimiz"
     const val CITY_GUIDE = "https://bulutkbs.gov.tr/Rehber/#/app?37598870"
+    const val PARCEL = "https://parselsorgu.tkgm.gov.tr/"
+    const val OSM_LICENCE = "https://www.openstreetmap.org/copyright"
     const val HALL_BOOKING = "$SITE/rezervasyon"
     const val ORG_CHART = "$SITE/organizasyonsemasi"
     const val PUBLIC_SPOTS = "$SITE/videolar/kamu-spotu/1"

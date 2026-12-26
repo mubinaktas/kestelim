@@ -90,7 +90,7 @@ internal fun EnlargeableImage(images: List<String>, index: Int, modifier: Modifi
 }
 
 /** How far the current picture is enlarged and moved; [size] is the space it is shown in. */
-internal class ZoomState {
+internal class ZoomState(private val max: Float = MAX) {
     var scale by mutableFloatStateOf(1f)
         private set
     var offset by mutableStateOf(Offset.Zero)
@@ -99,7 +99,7 @@ internal class ZoomState {
 
     /** Scales around [centroid], so the point between the fingers stays under them, and never leaves the picture. */
     fun transform(size: Size, centroid: Offset, pan: Offset, zoom: Float) {
-        val next = (scale * zoom).coerceIn(1f, MAX)
+        val next = (scale * zoom).coerceIn(1f, max)
         val fromCenter = centroid - Offset(size.width / 2, size.height / 2)
         val moved = (offset - fromCenter) * (next / scale) + fromCenter + pan
         val limit = Offset(size.width, size.height) * ((next - 1f) / 2)
