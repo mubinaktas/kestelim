@@ -50,9 +50,9 @@ class ReportTest {
         val deleted = mutableListOf<ReportFile>()
         val mails = mutableListOf<List<Any>>()
         override val canAttach = true
-        override suspend fun pick(max: Int) = answers.removeFirst()
-        override suspend fun photo() = answers.removeFirst()
-        override suspend fun video() = answers.removeFirst()
+        override suspend fun pick(max: Int) = answers.removeAt(0)
+        override suspend fun photo() = answers.removeAt(0)
+        override suspend fun video() = answers.removeAt(0)
         override fun delete(files: List<ReportFile>) { deleted += files }
         override suspend fun mail(to: String, subject: String, body: String, files: List<ReportFile>): SendResult { mails += listOf(to, body, files.size); return SendResult.MAIL_OPEN }
     }
