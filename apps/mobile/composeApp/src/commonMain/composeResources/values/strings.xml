@@ -748,7 +748,6 @@
     <string name="web_home_projects_sub">Güncel projeleri buradan takip edebilirsiniz.</string>
     <string name="web_quick_emunicipality">E-Belediye</string>
     <string name="web_quick_zoning">İmar Durumu</string>
-    <string name="web_quick_city_guide">Kent Rehberi</string>
     <string name="web_quick_payment">Borç Ödeme</string>
     <string name="web_quick_hall">Salon Rezervasyon</string>
     <string name="web_load_more">Daha fazla haber</string>
@@ -788,7 +787,7 @@
     <string name="web_intro_news_title">Kestel’de ne oluyor?</string>
     <string name="web_intro_news_body">Haberler, duyurular, ihaleler ve imar planları tek yerde. Son okuduklarınız internet yokken de açılır.</string>
     <string name="web_intro_services_title">Belediye hizmetleri elinizin altında</string>
-    <string name="web_intro_services_body">Borç ödeme, nöbetçi eczaneler, kent rehberi ve öteki hizmetlere tek dokunuşla ulaşın.</string>
+    <string name="web_intro_services_body">Borç ödeme, nöbetçi eczaneler, kent haritası ve öteki hizmetlere tek dokunuşla ulaşın.</string>
     <string name="web_intro_request_title">İstek ve şikâyetinizi iletin</string>
     <string name="web_intro_request_body">Formu doldurun, fotoğraf ya da video ekleyin; e-postanız belediyenin resmî adresine hazır açılsın.</string>
     <string name="web_group_mayor">Başkan</string>
@@ -1098,7 +1097,7 @@
     <string name="web_report_marked_at">Yer işaretlendi: %1$s yakını</string>
     <string name="web_report_marked">Yer haritada işaretlendi</string>
     <string name="web_report_unmark">İşareti kaldır</string>
-    <string name="web_osm_source">Kent Haritası: yollar, göller ve yerler © OpenStreetMap katkıcıları (ODbL); mahalle sınırları Bursa Büyükşehir Belediyesi açık verisi.</string>
+    <string name="web_osm_source">Kent Haritası: yollar, göller ve yerler © OpenStreetMap katkıcıları (ODbL), bazı yerler Overture Maps Foundation (CDLA Permissive 2.0) ve Foursquare (Apache 2.0); mahalle sınırları Bursa Büyükşehir Belediyesi açık verisi.</string>
     <string name="web_city_map">Kent Haritası</string>
     <string name="web_city_description">Kestel’in mahalle sınırlarını, yollarını ve önemli yerlerini gösteren harita</string>
     <string name="web_city_hint">Bir mahalleye ya da noktaya dokunun. İki parmakla ya da + düğmesiyle yaklaşın.</string>

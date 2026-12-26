@@ -136,6 +136,7 @@ class WebThemeAndLinksTest {
         assertEquals(Routes.AFAD, Routes.forUrl("$site/sayfa/afad"))
         assertEquals(Routes.PHARMACIES, Routes.forUrl(ExternalSites.PHARMACIES))
         assertEquals(Routes.TOURISM_MAP, Routes.forUrl(ExternalSites.TOURISM_MAP))
+        assertEquals(Routes.CITY_MAP, Routes.forUrl(ExternalSites.CITY_GUIDE))
         assertEquals(Routes.news(NewsTab.TENDERS), Routes.forUrl("$site/ihale-kategorileri"))
         for (route in listOf(Routes.LIBRARY, Routes.EVENTS, Routes.ANIMALS)) assertEquals(WebTab.SERVICES, Routes.tabOf(route))
         assertEquals(WebTab.SERVICES, Routes.tabOf(Routes.PAGE, "https://sahiplen.kestel.bel.tr/tr/bilgilendirmeler/ornek"))

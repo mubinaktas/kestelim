@@ -2457,7 +2457,7 @@ Kullanıcı isteği (26.12.2026): vatandaş siteye yönlendirilmesin; önce form
 ### K-250 — Kent Haritası (CBS) ✅
 Kullanıcı isteği (26.12.2026): uygulamada bir CBS bölümü de olsun. Hizmetler'in ilk kutularına eklendi; İmar Durumu "Yaşam ve Etkinlik" altına indi.
 - **Ne var:** 37 mahallenin gerçek sınırı, yollar, göletler; açılıp kapanan katmanlar (nöbetçi eczane, toplanma alanı, pazar, cami, okul, sağlık, park, spor, gezi). Mahalleye dokununca yüzölçümü, içindeki yerler ve en yakınlar; noktaya dokununca yol tarifi.
-- **Veri:** sınırlar Büyükşehir'in açık verisi (Bursa Açık Veri Lisansı, ED50 / TM30'dan çevrildi); yol, su ve yerler OpenStreetMap (ODbL, haritanın köşesinde ve Hakkında'da yazar). Hepsi uygulamanın içindedir, harita internetsiz açılır. Nöbetçi eczane, toplanma alanı ve pazar canlı kaynaktan gelir.
+- **Veri:** sınırlar Büyükşehir'in açık verisi (Bursa Açık Veri Lisansı; çevirisi K-252'de düzeltildi); yol, su ve yerler OpenStreetMap (ODbL, haritanın köşesinde ve Hakkında'da yazar). Hepsi uygulamanın içindedir, harita internetsiz açılır. Nöbetçi eczane, toplanma alanı ve pazar canlı kaynaktan gelir.
 - **Yenileme:** `CityMapData.kt` elle yazılmaz; Aralık 2026 verisinden üretildi.
 - **Konum izni istenmez** (K-195); "en yakın" seçilen mahalleden kuş uçuşu ölçülür.
 - **Resmî sorgular:** imar durumu belediyenin KEOS'unda, parsel TKGM'de açılır. Uygulama imar bilgisi üretmez; "bilgi içindir" uyarısı vardır.
@@ -2468,3 +2468,17 @@ Kullanıcı isteği (26.12.2026): uygulamada bir CBS bölümü de olsun. Hizmetl
 - **Kent Haritası:** 322 isimli sokak (OpenStreetMap) yaklaşınca görünür. Arama kutusu mahalle, sokak ve yerleri bulur; seçilen, haritanın ortasına gelir.
 - **İstek ve Şikâyet:** "Haritada işaretle" ile yer haritaya dokunarak seçilir. Konum izni istenmez. Mahalle kendiliğinden dolar; mesaja noktanın Google Haritalar bağlantısı eklenir. İşaret zorunlu değildir, saklanmaz.
 - **Sınır:** OpenStreetMap'te her sokak yoktur; bulunamazsa yer tarifi elle yazılır.
+
+### K-252 — Haritadaki okullar, camiler, sağlık yerleri ve sınır düzeltmesi ✅
+Kullanıcı isteği (26.12.2026): köyler dahil bütün okullar, camiler, sağlık ocakları ve hastaneler haritada olsun.
+- **Sınır düzeltmesi:** Büyükşehir'in mahalle sınırı dosyası kendini EPSG:2320 diye tanıtır, oysa koordinatları EPSG:5254'tür. Sınırlar 180 m güneyde duruyordu. Resmî adresi bilinen 44 noktanın 30'u doğru mahalledeydi, şimdi 43'ü (kalan biri sınırın hemen dışında). Pazar verisi gerçekten 2320'dir, ona dokunulmadı.
+- **Okullar:** yerleri her okulun kendi MEB sitesindeki haritadan; MEB sitesi bulunamayan altısı OpenStreetMap ve Overture'dan.
+- **Sağlık:** Kestel Devlet Hastanesi ve 5 aile sağlığı merkezi (OpenStreetMap, Overture, merkezlerin ve sağlık rehberlerinin sayfaları).
+- **Camiler:** OpenStreetMap ve Overture; adlar İlçe Müftülüğü'nün listesiyle karşılaştırıldı. Burhaniye, Gölcük, Kayacık ve Nüzhetiye'nin yeri uydu görüntüsünden bulundu.
+- **Konmayanlar:** Gözede, Serme, Kozluören, Dudaklı ve Narlıdere ilkokulları (açık olduklarını gösteren güncel MEB sayfası bulunamadı); Gölbaşı camisi (yeri kesin değil).
+
+### K-253 — Tek kent haritası, web'e giden Kent Rehberi kalktı ✅
+Kullanıcı isteği (26.12.2026): birden fazla "Kent Rehberi" vardı, ikisi web'e atıyordu.
+- Ana sayfadaki kutu artık uygulamadaki Kent Haritası'nı açar. Hizmetler'deki ve haritanın altındaki dış bağlantılar kaldırıldı.
+- Belediye sayfalarının içindeki Kent Rehberi bağlantıları da uygulamadaki haritaya gider. Aramada "kent rehberi" yazan haritayı bulur.
+- Harita açılırken okul, cami ve sağlık noktaları da görünür.

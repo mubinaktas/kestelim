@@ -96,7 +96,7 @@ private val LAYERS = listOf(
     Layer(SpotKind.SPORT, Res.string.web_city_sport, WebIcons.Flag, Color(0xFF1565C0)),
     Layer(SpotKind.TRIP, Res.string.web_city_trip, WebIcons.Place, Color(0xFF7A4B13)),
 )
-private val OPEN_AT_START = setOf(SpotKind.PHARMACY, SpotKind.ASSEMBLY, SpotKind.MARKET, SpotKind.TRIP)
+private val OPEN_AT_START = listOf(SpotKind.PHARMACY, SpotKind.MARKET, SpotKind.WORSHIP, SpotKind.SCHOOL, SpotKind.HEALTH, SpotKind.TRIP)
 private fun layerOf(kind: SpotKind) = LAYERS.first { it.kind == kind }
 
 /** Quiet fills, so that neighbours differ. */
@@ -205,7 +205,7 @@ fun CityMapScreen(
         padded("officialTitle") { SectionTitle(stringResource(Res.string.web_city_official)) }
         padded("official") {
             val browser = LocalInAppBrowser.current
-            RowGroup(listOf(Triple(Res.string.web_city_zoning, WebIcons.Construction, ExternalSites.ZONING_STATUS), Triple(Res.string.web_city_parcel, WebIcons.Landscape, ExternalSites.PARCEL), Triple(Res.string.web_quick_city_guide, WebIcons.Signpost, ExternalSites.CITY_GUIDE))) { (title, icon, url) ->
+            RowGroup(listOf(Triple(Res.string.web_city_zoning, WebIcons.Construction, ExternalSites.ZONING_STATUS), Triple(Res.string.web_city_parcel, WebIcons.Landscape, ExternalSites.PARCEL))) { (title, icon, url) ->
                 MenuRow(stringResource(title), icon, external = true, onClick = { browser.open(url) })
             }
         }
@@ -320,8 +320,8 @@ internal fun CityCanvas(
                 spot?.let { label(it.name, view.of(it.at) + Offset(0f, dot * 1.5f + 11.dp.toPx()), bold = true, always = true) }
                 hood?.let { label(it.name, view.of(it.label), bold = true, always = spot == null) }
                 CityMap.hoods.sortedByDescending { it.km2 }.forEach { if (it != hood) label(it.name, view.of(it.label), bold = false, always = false) }
-                if (zoom.scale > 14f) CityMap.streets.forEach { label(it.name, view.of(it.label), bold = false, always = false) }
                 if (zoom.scale > 9f) spots.forEach { s -> if (s !== spot) label(s.name, view.of(s.at) + Offset(0f, dot + 10.dp.toPx()), bold = false, always = false) }
+                if (zoom.scale > 14f) CityMap.streets.forEach { label(it.name, view.of(it.label), bold = false, always = false) }
             }
             Column(Modifier.align(Alignment.TopEnd).padding(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 val around = { spot?.at ?: hood?.label ?: TOWN }

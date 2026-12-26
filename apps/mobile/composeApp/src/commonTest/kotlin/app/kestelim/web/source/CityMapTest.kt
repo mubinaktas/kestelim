@@ -14,6 +14,18 @@ class CityMapTest {
         assertNull(CityMap.hoodAt(CityMap.point(40.19, 29.06)), "Bursa's centre is not in Kestel")
     }
 
+    /** The official addresses of schools close to a border: a shifted outline puts them next door (K-252). */
+    @Test
+    fun townSchoolsLieInTheNeighbourhoodOfTheirAddress() {
+        fun hoodOf(school: String) = CityMap.spots.first { it.kind == SpotKind.SCHOOL && it.name == school }.hood?.name
+        assertEquals("Yeni Mahalle", hoodOf("Hasan Coşkun Anadolu Lisesi"))
+        assertEquals("Yeni Mahalle", hoodOf("Hasan Aslanoba Anadolu Lisesi"))
+        assertEquals("Vani Mehmet", hoodOf("Yunus Emre İlkokulu"))
+        assertEquals("Vani Mehmet", hoodOf("Mustafa Tunalı İmam Hatip Ortaokulu"))
+        assertEquals("Ahmet Vefik Paşa", hoodOf("Şehit Mustafa Kurt Ortaokulu"))
+        assertEquals("Kale", hoodOf("Nuri Erbak Anaokulu"))
+    }
+
     @Test
     fun everyHoodHasItsLabelInsideAndOnlyTheIndustrialZonesHaveNoPage() {
         assertEquals(37, CityMap.hoods.size)

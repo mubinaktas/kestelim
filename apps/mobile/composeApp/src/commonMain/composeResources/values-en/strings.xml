@@ -691,7 +691,6 @@
     <string name="web_home_projects_sub">Follow current projects here.</string>
     <string name="web_quick_emunicipality">E-Municipality</string>
     <string name="web_quick_zoning">Zoning status</string>
-    <string name="web_quick_city_guide">City guide</string>
     <string name="web_quick_payment">Pay a debt</string>
     <string name="web_quick_hall">Hall booking</string>
     <string name="web_load_more">More news</string>
@@ -731,7 +730,7 @@
     <string name="web_intro_news_title">What’s happening in Kestel?</string>
     <string name="web_intro_news_body">News, announcements, tenders and zoning plans in one place. What you read last also opens without internet.</string>
     <string name="web_intro_services_title">Municipal services at hand</string>
-    <string name="web_intro_services_body">Reach payments, duty pharmacies, the city guide and other services with one tap.</string>
+    <string name="web_intro_services_body">Reach payments, duty pharmacies, the city map and other services with one tap.</string>
     <string name="web_intro_request_title">Send your requests and complaints</string>
     <string name="web_intro_request_body">Fill in the form, add a photo or video, and an e-mail to the municipality’s official address opens ready to send.</string>
     <string name="web_group_mayor">Mayor</string>
@@ -1041,7 +1040,7 @@
     <string name="web_report_marked_at">Marked: near %1$s</string>
     <string name="web_report_marked">Marked on the map</string>
     <string name="web_report_unmark">Remove the mark</string>
-    <string name="web_osm_source">City Map: roads, lakes and places © OpenStreetMap contributors (ODbL); neighbourhood borders are open data of Bursa Metropolitan Municipality.</string>
+    <string name="web_osm_source">City Map: roads, lakes and places © OpenStreetMap contributors (ODbL), some places Overture Maps Foundation (CDLA Permissive 2.0) and Foursquare (Apache 2.0); neighbourhood borders are open data of Bursa Metropolitan Municipality.</string>
     <string name="web_city_map">City Map</string>
     <string name="web_city_description">A map of Kestel’s neighbourhood borders, roads and important places</string>
     <string name="web_city_hint">Tap a neighbourhood or a spot. Zoom with two fingers or the + button.</string>
