@@ -2421,7 +2421,5 @@ Kullanıcı bildirdi (24.12.2026). Büyükşehir'in açık verisi hâlâ eski ye
 ### K-244 — Çarşamba ve Cuma pazarının yol tarifi ✅
 - Adresle arama başka bir pazarı (Pazar günü kurulanı) açıyordu; kullanıcı bildirdi (25.12.2026). İki pazar artık her telefonda Google Haritalar'da "Kestel Pazar Alanı" diye aranır; doğru yerin bu adla çıktığını kullanıcı söyledi. Apple Haritalar adı bilmeyebileceği için iPhone'da da Google açılır. Koordinat bulunursa onun yerine geçer. Adres satırına kullanıcının Google Haritalar'dan gönderdiği sokak eklendi: Vani Sok. Ulaşım sayfasındaki Vani Mehmet otoparkı da aynı yeri açar.
 
-### K-245 — Menü ve kutu simgeleri: ciddi, tek takım ✅
-- Kullanıcı renkli çizimleri çocuksu buldu (Üsküdar Belediyesi uygulamasını örnek gösterdi, "Kestel'in logosuna ve renklerine bağlı kal, yalnız simgeleri değiştir" dedi). K-218'in renkli resimleri kalktı.
-- Simgeler ince çizgidir (Tabler Icons, MIT): sitenin laciverti, bir parçası amblemin yeşili. Kutuların zemini beyaz, simge açık mavi dairede durur; gruplara göre değişen pastel renkler (`Tone`) kalktı.
-- Nöbetçi eczane: kırmızı çerçevede kırmızı E. Ambulansın artısı da kırmızıdır; başka simgede kırmızı kullanılmaz.
+### K-245 — Menü simgeleri: renkli resimler kalıyor ✅
+- Çizgi simgeler (Tabler) denendi, renkli iki seçeneği de gösterildi; kullanıcı eski hâlini seçti (26.12.2026). K-218'in renkli resimleri ve kutuların zemini olduğu gibi durur.

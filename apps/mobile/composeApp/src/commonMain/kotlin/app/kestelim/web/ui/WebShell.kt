@@ -639,7 +639,7 @@ internal sealed interface Target {
     data object Payment : Target
 }
 
-private data class MenuItem(val title: StringResource, val icon: ImageVector, val target: Target) {
+private data class MenuItem(val title: StringResource, val icon: ImageVector, val target: Target, val tone: Tone = Tone.NAVY) {
     /** The target with the menu's words, which head the page while it loads. */
     @Composable
     fun titled(): Target = if (target is Target.Page) target.copy(title = stringResource(title)) else target
@@ -711,7 +711,7 @@ private val GUIDE = listOf(
     MenuItem(Res.string.web_item_hall, Art.Hall, Target.Page(ExternalSites.HALL)),
     MenuItem(Res.string.web_quick_hall, Art.Hall, Target.Page(ExternalSites.HALL_BOOKING)),
     MenuItem(Res.string.web_sports, WebIcons.Ticket, Target.Screen(Routes.SPORTS)),
-    MenuItem(Res.string.web_courses, WebIcons.Guide, Target.Screen(Routes.COURSES)),
+    MenuItem(Res.string.web_courses, WebIcons.Guide, Target.Screen(Routes.COURSES), Tone.AMBER),
     MenuItem(Res.string.web_item_bus_pass, WebIcons.Bus, Target.Page(ExternalSites.BUS_PASS)),
 )
 private val CONTACT_GROUP = listOf(
@@ -727,7 +727,7 @@ private val ONLINE = listOf(
     MenuItem(Res.string.web_quick_emunicipality, WebIcons.Document, Target.Payment),
     MenuItem(Res.string.web_item_adopt, WebIcons.Pets, Target.Page(ExternalSites.ADOPT)),
     MenuItem(Res.string.web_item_jobs, WebIcons.Work, Target.Screen(Routes.JOBS)),
-    MenuItem(Res.string.web_social_support, WebIcons.Handshake, Target.Screen(Routes.SUPPORT)),
+    MenuItem(Res.string.web_social_support, WebIcons.Handshake, Target.Screen(Routes.SUPPORT), Tone.RED),
     MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Page(ExternalSites.LIBRARY)),
     MenuItem(Res.string.web_item_zoning_status, WebIcons.Place, Target.Page(ExternalSites.ZONING_STATUS)),
     MenuItem(Res.string.web_item_building_permit, WebIcons.Construction, Target.Page(ExternalSites.BUILDING_PERMIT)),
@@ -746,15 +746,15 @@ private val ONLINE = listOf(
  * (online payments, requests, 4,504 library users a month) and on what other municipalities' apps put first.
  */
 private val QUICK = listOf(
-    MenuItem(Res.string.web_quick_payment, WebIcons.Payment, Target.Payment),
-    MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES)),
+    MenuItem(Res.string.web_quick_payment, WebIcons.Payment, Target.Payment, Tone.AMBER),
+    MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES), Tone.RED),
     MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Screen(Routes.LIBRARY)),
-    MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST)),
-    MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS)),
-    MenuItem(Res.string.web_item_events, WebIcons.Event, Target.Page(ExternalSites.EVENTS)),
-    MenuItem(Res.string.web_quick_zoning, WebIcons.Place, Target.Page(ExternalSites.ZONING_STATUS)),
-    MenuItem(Res.string.web_quick_city_guide, WebIcons.Signpost, Target.Page(ExternalSites.CITY_GUIDE)),
-    MenuItem(Res.string.web_tab_tenders, WebIcons.Tender, newsTab(NewsTab.TENDERS)),
+    MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST), Tone.BLUE),
+    MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS), Tone.GREEN),
+    MenuItem(Res.string.web_item_events, WebIcons.Event, Target.Page(ExternalSites.EVENTS), Tone.AMBER),
+    MenuItem(Res.string.web_quick_zoning, WebIcons.Place, Target.Page(ExternalSites.ZONING_STATUS), Tone.GREEN),
+    MenuItem(Res.string.web_quick_city_guide, WebIcons.Signpost, Target.Page(ExternalSites.CITY_GUIDE), Tone.BLUE),
+    MenuItem(Res.string.web_tab_tenders, WebIcons.Tender, newsTab(NewsTab.TENDERS), Tone.NAVY),
 )
 
 /** "Hızlı Menü" of the site's search panel. Not the home page's "Hızlı İşlemler". */
@@ -811,15 +811,15 @@ private val SITE_GROUPS = listOf(
 private fun item(title: StringResource) = (QUICK + SITE_GROUPS.flatMap { it.second }).first { it.title == title }
 private fun items(vararg titles: StringResource) = titles.map(::item)
 
-private val EMERGENCY = MenuItem(Res.string.web_emergency, WebIcons.Emergency, Target.Screen(Routes.EMERGENCY))
+private val EMERGENCY = MenuItem(Res.string.web_emergency, WebIcons.Emergency, Target.Screen(Routes.EMERGENCY), Tone.RED)
 
 /** What changes by the day; not on the municipality's site (K-216, K-217, K-230). */
 private val DAILY = listOf(
-    MenuItem(Res.string.web_transport, WebIcons.Bus, Target.Screen(Routes.TRANSPORT)),
-    MenuItem(Res.string.web_markets, WebIcons.Market, Target.Screen(Routes.MARKETS)),
-    MenuItem(Res.string.web_weather, WebIcons.Sun, Target.Screen(Routes.WEATHER)),
-    MenuItem(Res.string.web_prayers, WebIcons.Mosque, Target.Screen(Routes.PRAYERS)),
-    MenuItem(Res.string.web_quakes, WebIcons.Quake, Target.Screen(Routes.QUAKES)),
+    MenuItem(Res.string.web_transport, WebIcons.Bus, Target.Screen(Routes.TRANSPORT), Tone.BLUE),
+    MenuItem(Res.string.web_markets, WebIcons.Market, Target.Screen(Routes.MARKETS), Tone.GREEN),
+    MenuItem(Res.string.web_weather, WebIcons.Sun, Target.Screen(Routes.WEATHER), Tone.BLUE),
+    MenuItem(Res.string.web_prayers, WebIcons.Mosque, Target.Screen(Routes.PRAYERS), Tone.GREEN),
+    MenuItem(Res.string.web_quakes, WebIcons.Quake, Target.Screen(Routes.QUAKES), Tone.AMBER),
 )
 
 /** Everything the menus hold, each once. */
@@ -863,7 +863,7 @@ internal fun QuickEditScreen(choice: QuickChoice, modifier: Modifier = Modifier)
 @Composable
 private fun QuickRow(item: MenuItem, buttons: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(start = 14.dp, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        IconBadge(item.icon)
+        IconBadge(item.icon, container = item.tone.container, tint = item.tone.tint)
         Box(Modifier.weight(1f)) { CappedFontScale(1.1f) { Text(stringResource(item.title), style = MaterialTheme.typography.bodyLarge, color = KestelWebColors.Text) } }
         Row { buttons() }
     }
@@ -1027,6 +1027,9 @@ private fun DrawerLine(title: String, icon: ImageVector, onClick: () -> Unit) {
     }
 }
 
+/** Accents of the boxes at the top of a menu page. */
+private val GROUP_TONES = listOf(Tone.NAVY, Tone.GREEN, Tone.AMBER, Tone.BLUE)
+
 @Composable
 private fun MenuPage(title: StringResource, groups: List<Pair<StringResource?, List<MenuItem>>>, open: (Target) -> Unit, modifier: Modifier = Modifier, mayor: MayorProfile? = null) {
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -1043,7 +1046,7 @@ private fun MenuPage(title: StringResource, groups: List<Pair<StringResource?, L
                 if (g > 0) MenuGroup(items, open)
                 else TileGrid(items, inset = 0.dp) { item, m ->
                     val target = item.titled()
-                    QuickTile(stringResource(item.title), item.icon, onClick = { open(target) }, modifier = m)
+                    QuickTile(stringResource(item.title), item.icon, onClick = { open(target) }, modifier = m, tone = item.tone.takeIf { it != Tone.NAVY } ?: GROUP_TONES[items.indexOf(item) % GROUP_TONES.size])
                 }
             }
         }
@@ -1136,7 +1139,7 @@ private fun HomeContent(
             item {
                 TileGrid(quick) { q, m ->
                     val target = q.titled()
-                    QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment)
+                    QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
                 }
             }
             padded("market") { market() }

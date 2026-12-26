@@ -90,7 +90,7 @@ private fun PharmacyCard(p: DutyPharmacy, onDuty: Boolean) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             PharmacyFront(p.name, open = onDuty, Modifier.fillMaxWidth().height(158.dp).clip(RoundedCornerShape(12.dp)))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                IconBadge(WebIcons.Pharmacy, size = 52.dp)
+                IconBadge(WebIcons.Pharmacy, size = 52.dp, container = if (onDuty) Color(0xFFFBE4E2) else KestelWebColors.Tint, tint = if (onDuty) Color(0xFFB3261E) else KestelWebColors.Main)
                 Column(Modifier.weight(1f)) {
                     Text(p.name, style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy)
                     Text(

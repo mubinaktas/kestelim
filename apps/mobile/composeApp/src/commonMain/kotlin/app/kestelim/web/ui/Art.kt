@@ -15,93 +15,523 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The line icons of menus and boxes (K-245): Tabler Icons (MIT, docs/LISANSLAR.md), 24 x 24, in the navy of the site
- * with one part in the green of the emblem. The pharmacy sign and the wedding rings are the app's own. [of] gives the
- * icon that goes with a plain [WebIcons] glyph, so a screen names only the glyph; small controls (back, search, tabs)
- * keep the plain one.
+ * The app's own coloured pictures for menus and boxes (K-218), drawn for Kestel: its castle, the sign of a Turkish
+ * pharmacy, the mukhtar's house. 48 x 48, one palette. [of] gives the picture that goes with a plain [WebIcons] glyph,
+ * so a screen names only the glyph; small controls (back, search, tabs) keep the plain one.
  */
 object Art {
-    private const val NAVY = 0xFF1A3F6A
-    private const val GREEN = 0xFF0A7A45
-    private const val RED = 0xFFD0202E
+    val Payment: ImageVector by art(
+        Shape(0xFF2F7FC4, "M8 11h26a4 4 0 0 1 4 4v15a4 4 0 0 1 -4 4h-26a4 4 0 0 1 -4 -4v-15a4 4 0 0 1 4 -4z"),
+        Shape(0xFF1A3F6A, "M4 16h34v5h-34z"),
+        Shape(0xFFBFE0F5, "M9 26h7a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-7a1 1 0 0 1 -1 -1v-1a1 1 0 0 1 1 -1z"),
+        Shape(0xFFF2952B, "M24 33a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z"),
+        Shape(0xFFFFDDA6, "M26.7 33a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0 -14.6 0z"),
+        Shape(0xFF1A3F6A, "M32.6 28v10c3.2 0 5-2 5-4.8M30 32.6l6.4-2.4M30 35.4l6.4-2.4", 2.1f),
+    )
+    val Pharmacy: ImageVector by art(
+        Shape(0xFF8FA6BE, "M21 3h6v5h-6z"),
+        Shape(0xFFD6323F, "M14 7h20a8 8 0 0 1 8 8v20a8 8 0 0 1 -8 8h-20a8 8 0 0 1 -8 -8v-20a8 8 0 0 1 8 -8z"),
+        Shape(0xFFF05A64, "M14.5 10h19a5.5 5.5 0 0 1 5.5 5.5v19a5.5 5.5 0 0 1 -5.5 5.5h-19a5.5 5.5 0 0 1 -5.5 -5.5v-19a5.5 5.5 0 0 1 5.5 -5.5z"),
+        Shape(0xFFFFFFFF, "M31 17H18.5v14H31M18.5 24h10", 5f),
+    )
+    val Library: ImageVector by art(
+        Shape(0xFF0B8A74, "M8 8h5a2 2 0 0 1 2 2v29a2 2 0 0 1 -2 2h-5a2 2 0 0 1 -2 -2v-29a2 2 0 0 1 2 -2z"),
+        Shape(0xFFA9E2D4, "M8.5 13h4v3h-4z"),
+        Shape(0xFFA9E2D4, "M8.5 32h4v3h-4z"),
+        Shape(0xFFF2952B, "M18 12h4a2 2 0 0 1 2 2v25a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-25a2 2 0 0 1 2 -2z"),
+        Shape(0xFFFFDDA6, "M19 17h2a1 1 0 0 1 1 1v9a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-9a1 1 0 0 1 1 -1z"),
+        Shape(0xFF1A3F6A, "M26.5 12.6l7.6-2.2a1.8 1.8 0 0 1 2.2 1.2l7.4 25.5a1.8 1.8 0 0 1-1.2 2.2l-7.6 2.2a1.8 1.8 0 0 1-2.2-1.2l-7.4-25.5a1.8 1.8 0 0 1 1.2-2.2z"),
+        Shape(0xFFBFE0F5, "M29.6 18l5.2-1.5M33.6 33l5.2-1.5", 2.2f),
+        Shape(0xFF8FA6BE, "M5.5 41h37a1.5 1.5 0 0 1 1.5 1.5v0a1.5 1.5 0 0 1 -1.5 1.5h-37a1.5 1.5 0 0 1 -1.5 -1.5v0a1.5 1.5 0 0 1 1.5 -1.5z"),
+    )
+    val RequestIcon: ImageVector by art(
+        Shape(0xFFBFE0F5, "M9 7h26a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H20l-8.5 8v-8H9a5 5 0 0 1-5-5V12a5 5 0 0 1 5-5z"),
+        Shape(0xFF2F7FC4, "M11 15h20M11 21.5h12", 2.8f),
+        Shape(0xFFF2952B, "M37.8 17.6l5.6 5.6-14.2 14.2-7.2 1.6 1.6-7.2z"),
+        Shape(0xFF1A3F6A, "M23.6 31.8l5.6 5.6-7.2 1.6z"),
+        Shape(0xFFD6323F, "M37.8 17.6l1.9-1.9a2.4 2.4 0 0 1 3.4 0l2.2 2.2a2.4 2.4 0 0 1 0 3.4l-1.9 1.9z"),
+    )
+    val Calendar: ImageVector by art(
+        Shape(0xFFFFFFFF, "M10 9h24a5 5 0 0 1 5 5v22a5 5 0 0 1 -5 5h-24a5 5 0 0 1 -5 -5v-22a5 5 0 0 1 5 -5z"),
+        Shape(0xFFDCE6F0, "M10 9h24a5 5 0 0 1 5 5v22a5 5 0 0 1 -5 5h-24a5 5 0 0 1 -5 -5v-22a5 5 0 0 1 5 -5z"),
+        Shape(0xFFFFFFFF, "M11 18h22a3 3 0 0 1 3 3v14a3 3 0 0 1 -3 3h-22a3 3 0 0 1 -3 -3v-14a3 3 0 0 1 3 -3z"),
+        Shape(0xFF0B8A74, "M10 9h24a5 5 0 0 1 5 5v4H5v-4a5 5 0 0 1 5-5z"),
+        Shape(0xFF1A3F6A, "M14 5h0a2 2 0 0 1 2 2v5a2 2 0 0 1 -2 2h0a2 2 0 0 1 -2 -2v-5a2 2 0 0 1 2 -2z"),
+        Shape(0xFF1A3F6A, "M30 5h0a2 2 0 0 1 2 2v5a2 2 0 0 1 -2 2h0a2 2 0 0 1 -2 -2v-5a2 2 0 0 1 2 -2z"),
+        Shape(0xFFA9E2D4, "M12.2 22h2.1a1.2 1.2 0 0 1 1.2 1.2v2.1a1.2 1.2 0 0 1 -1.2 1.2h-2.1a1.2 1.2 0 0 1 -1.2 -1.2v-2.1a1.2 1.2 0 0 1 1.2 -1.2z"),
+        Shape(0xFFA9E2D4, "M19.2 22h2.1a1.2 1.2 0 0 1 1.2 1.2v2.1a1.2 1.2 0 0 1 -1.2 1.2h-2.1a1.2 1.2 0 0 1 -1.2 -1.2v-2.1a1.2 1.2 0 0 1 1.2 -1.2z"),
+        Shape(0xFFA9E2D4, "M26.2 22h2.1a1.2 1.2 0 0 1 1.2 1.2v2.1a1.2 1.2 0 0 1 -1.2 1.2h-2.1a1.2 1.2 0 0 1 -1.2 -1.2v-2.1a1.2 1.2 0 0 1 1.2 -1.2z"),
+        Shape(0xFFA9E2D4, "M12.2 29h2.1a1.2 1.2 0 0 1 1.2 1.2v2.1a1.2 1.2 0 0 1 -1.2 1.2h-2.1a1.2 1.2 0 0 1 -1.2 -1.2v-2.1a1.2 1.2 0 0 1 1.2 -1.2z"),
+        Shape(0xFFA9E2D4, "M19.2 29h2.1a1.2 1.2 0 0 1 1.2 1.2v2.1a1.2 1.2 0 0 1 -1.2 1.2h-2.1a1.2 1.2 0 0 1 -1.2 -1.2v-2.1a1.2 1.2 0 0 1 1.2 -1.2z"),
+        Shape(0xFFA9E2D4, "M26.2 29h2.1a1.2 1.2 0 0 1 1.2 1.2v2.1a1.2 1.2 0 0 1 -1.2 1.2h-2.1a1.2 1.2 0 0 1 -1.2 -1.2v-2.1a1.2 1.2 0 0 1 1.2 -1.2z"),
+        Shape(0xFFF2952B, "M25.5 34a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0z"),
+        Shape(0xFFFFFFFF, "M30.6 34.3l3.2 3.2 6-6.6", 3f),
+    )
+    /** A stage: open curtains, a star in the light (K-224). */
+    val Event: ImageVector by art(
+        Shape(0xFF1A3F6A, "M6 9h36v29H6z"),
+        Shape(0xFF2F7FC4, "M24 11l11 25H13z"),
+        Shape(0xFFFFC857, "M24 16.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"),
+        Shape(0xFFD6323F, "M5 9h11c0 10-2.5 17-8 21v8H5z"),
+        Shape(0xFFD6323F, "M43 9H32c0 10 2.5 17 8 21v8h3z"),
+        Shape(0xFFA8202C, "M10.5 14c0 6-1 10.5-3 14M37.5 14c0 6 1 10.5 3 14", 1.8f),
+        Shape(0xFFF2952B, "M5 5h38a2 2 0 0 1 2 2v3c0 2.7-6 2.7-6 0 0 2.7-7.5 2.7-7.5 0 0 2.7-7.5 2.7-7.5 0 0 2.7-7.5 2.7-7.5 0 0 2.7-7.5 2.7-7.5 0 0 2.7-6 2.7-6 0V7a2 2 0 0 1 2-2z"),
+        Shape(0xFF8A5A2B, "M5 37h38a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z"),
+    )
+    val Place: ImageVector by art(
+        Shape(0xFFA9E2D4, "M4 17l13-5v27l-13 5z"),
+        Shape(0xFFBFE0F5, "M17 12l14 5v27l-14-5z"),
+        Shape(0xFFA9E2D4, "M31 17l13-5v27l-13 5z"),
+        Shape(0xFFFFFFFF, "M4 30l13-5 14 5 13-5M10.5 15v26", 2f),
+        Shape(0xFFD6323F, "M30 4a10 10 0 0 1 10 10c0 7-10 16-10 16S20 21 20 14A10 10 0 0 1 30 4z"),
+        Shape(0xFFFFFFFF, "M26 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"),
+    )
+    val Signpost: ImageVector by art(
+        Shape(0xFF8FA6BE, "M23.5 4h1a2 2 0 0 1 2 2v36a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-36a2 2 0 0 1 2 -2z"),
+        Shape(0xFF2F7FC4, "M10 8h24l6 5.5-6 5.5H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"),
+        Shape(0xFF0B8A74, "M38 22H16l-6 5.5 6 5.5h22a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2z"),
+        Shape(0xFFFFFFFF, "M14 13.5h14M20 27.5h14", 2.4f),
+        Shape(0xFFA9E2D4, "M15 41h18a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-18a2 2 0 0 1 -2 -2v0a2 2 0 0 1 2 -2z"),
+    )
+    val Tender: ImageVector by art(
+        Shape(0xFFDCE6F0, "M12 4h18a4 4 0 0 1 4 4v28a4 4 0 0 1 -4 4h-18a4 4 0 0 1 -4 -4v-28a4 4 0 0 1 4 -4z"),
+        Shape(0xFF8FA6BE, "M14 12h14M14 18h14M14 24h7", 2.4f),
+        Shape(0xFFF2952B, "M25.5 23.2l5-5 11 11-5 5z"),
+        Shape(0xFF1A3F6A, "M31 31.5l-9 9", 4f),
+        Shape(0xFF1A3F6A, "M23.8 25l8.5-8.5M35 36l8.5-8.5", 3.4f),
+        Shape(0xFF1A3F6A, "M29 41h13a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-13a2 2 0 0 1 -2 -2v0a2 2 0 0 1 2 -2z"),
+    )
+    val Badge: ImageVector by art(
+        Shape(0xFF1A3F6A, "M24 5l19 10v4H5v-4z"),
+        Shape(0xFFF2952B, "M21.2 13a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0z"),
+        Shape(0xFFBFE0F5, "M8 19h32v18h-32z"),
+        Shape(0xFFFFFFFF, "M11 21h3a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z"),
+        Shape(0xFFFFFFFF, "M19 21h3a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z"),
+        Shape(0xFFFFFFFF, "M26.5 21h3a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z"),
+        Shape(0xFFFFFFFF, "M34 21h3a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z"),
+        Shape(0xFF2F7FC4, "M5 37h38v3.5h-38z"),
+        Shape(0xFF1A3F6A, "M4 40.5h40a1 1 0 0 1 1 1v1.5a1 1 0 0 1 -1 1h-40a1 1 0 0 1 -1 -1v-1.5a1 1 0 0 1 1 -1z"),
+    )
+    val Building: ImageVector by art(
+        Shape(0xFF8FA6BE, "M23 3h2v9h-2z"),
+        Shape(0xFFD6323F, "M25 3.5h9l-2.5 2.7L34 9h-9z"),
+        Shape(0xFF1A3F6A, "M24 10l17 9v3H7v-3z"),
+        Shape(0xFFBFE0F5, "M9 22h30v18h-30z"),
+        Shape(0xFF2F7FC4, "M13 24h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-12a1 1 0 0 1 1 -1z"),
+        Shape(0xFF2F7FC4, "M20 24h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-12a1 1 0 0 1 1 -1z"),
+        Shape(0xFF2F7FC4, "M26 24h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-12a1 1 0 0 1 1 -1z"),
+        Shape(0xFF2F7FC4, "M33 24h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-12a1 1 0 0 1 1 -1z"),
+        Shape(0xFF1A3F6A, "M6.5 40h35a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1 -1.5 1.5h-35a1.5 1.5 0 0 1 -1.5 -1.5v-1a1.5 1.5 0 0 1 1.5 -1.5z"),
+    )
+    val Mukhtar: ImageVector by art(
+        Shape(0xFFD6323F, "M24 6L44 22l-2.6 3.2L24 11.3 6.6 25.2 4 22z"),
+        Shape(0xFFFFDDA6, "M10 23l14-11.3L38 23v19H10z"),
+        Shape(0xFF1A3F6A, "M21.5 29h5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1 -1.5 1.5h-5a1.5 1.5 0 0 1 -1.5 -1.5v-10a1.5 1.5 0 0 1 1.5 -1.5z"),
+        Shape(0xFF2F7FC4, "M14 27h3a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1z"),
+        Shape(0xFF2F7FC4, "M31 27h3a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1z"),
+        Shape(0xFFFFFFFF, "M20.4 21a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0z"),
+        Shape(0xFFD6323F, "M22 21a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"),
+        Shape(0xFF0B8A74, "M7.5 41h33a1.5 1.5 0 0 1 1.5 1.5v0a1.5 1.5 0 0 1 -1.5 1.5h-33a1.5 1.5 0 0 1 -1.5 -1.5v0a1.5 1.5 0 0 1 1.5 -1.5z"),
+    )
+    val Groups: ImageVector by art(
+        Shape(0xFFFFDDA6, "M7.58 17a3.42 3.42 0 1 0 6.84 0a3.42 3.42 0 1 0 -6.84 0z"),
+        Shape(0xFF0B8A74, "M5.3 29.35v-2.38a5.7 5.7 0 0 1 11.4 0v2.38z"),
+        Shape(0xFFFFDDA6, "M33.58 17a3.42 3.42 0 1 0 6.84 0a3.42 3.42 0 1 0 -6.84 0z"),
+        Shape(0xFF2F7FC4, "M31.3 29.35v-2.38a5.7 5.7 0 0 1 11.4 0v2.38z"),
+        Shape(0xFFFFDDA6, "M19.5 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0z"),
+        Shape(0xFF1A3F6A, "M16.5 28.25v-3.12a7.5 7.5 0 0 1 15 0v3.12z"),
+        Shape(0xFFF2952B, "M6 33h36a2 2 0 0 1 2 2.3l-1 6.7H5l-1-6.7A2 2 0 0 1 6 33z"),
+        Shape(0xFFFFDDA6, "M21.5 35.5h5a1 1 0 0 1 1 1v1.5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-1.5a1 1 0 0 1 1 -1z"),
+    )
+    val Person: ImageVector by art(
+        Shape(0xFFBFE0F5, "M4 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z"),
+        Shape(0xFFFFDDA6, "M16.5 18a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0z"),
+        Shape(0xFF1A3F6A, "M10.5 38.8a14 14 0 0 1 27 0A20 20 0 0 1 24 44a20 20 0 0 1-13.5-5.2z"),
+        Shape(0xFFFFFFFF, "M20.5 28.2L24 33l3.5-4.8z"),
+        Shape(0xFFD6323F, "M22.8 31.5h2.4l1.3 7.5L24 41.5 21.5 39z"),
+    )
+    val Construction: ImageVector by art(
+        Shape(0xFFF2952B, "M12 6h5v36h-5z"),
+        Shape(0xFFFFDDA6, "M12.5 14l4 5M12.5 22l4 5M12.5 30l4 5", 1.8f),
+        Shape(0xFFF2952B, "M6 9h35a1 1 0 0 1 1 1v2.5a1 1 0 0 1 -1 1h-35a1 1 0 0 1 -1 -1v-2.5a1 1 0 0 1 1 -1z"),
+        Shape(0xFF1A3F6A, "M12 9l2.5-6L17 9z"),
+        Shape(0xFF8FA6BE, "M6 13.5h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1z"),
+        Shape(0xFF1A3F6A, "M36 13v7", 1.8f),
+        Shape(0xFFD6323F, "M32.2 20h7.6a1.2 1.2 0 0 1 1.2 1.2v4.6a1.2 1.2 0 0 1 -1.2 1.2h-7.6a1.2 1.2 0 0 1 -1.2 -1.2v-4.6a1.2 1.2 0 0 1 1.2 -1.2z"),
+        Shape(0xFF2F7FC4, "M26 30h15a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-15a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1z"),
+        Shape(0xFFBFE0F5, "M28 33h4v3.5h-4z"),
+        Shape(0xFFBFE0F5, "M35 33h4v3.5h-4z"),
+        Shape(0xFF1A3F6A, "M5.5 41h37a1.5 1.5 0 0 1 1.5 1.5v0.5a1.5 1.5 0 0 1 -1.5 1.5h-37a1.5 1.5 0 0 1 -1.5 -1.5v-0.5a1.5 1.5 0 0 1 1.5 -1.5z"),
+    )
+    val Map: ImageVector by art(
+        Shape(0xFFFFDDA6, "M31 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z"),
+        Shape(0xFFA9E2D4, "M2 38l12-20 9 12 6-7 17 15z"),
+        Shape(0xFF0B8A74, "M2 38l12-20 4 5.3L13 38z"),
+        Shape(0xFF1A3F6A, "M9 24h4v3h4v-3h4v3h6v-3h4v3h4v-3h4v18H9z"),
+        Shape(0xFF2F7FC4, "M13 17h3v2.5h3V17h3v2.5V42H13zM29 17h3v2.5h3V17h3v25h-9z"),
+        Shape(0xFFFFDDA6, "M21 42v-6a3.5 3.5 0 0 1 7 0v6z"),
+        Shape(0xFFFFDDA6, "M17.4 26h0.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-0.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4z"),
+        Shape(0xFFFFDDA6, "M33.4 26h0.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-0.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4z"),
+        Shape(0xFF0B8A74, "M4.5 41h39a1.5 1.5 0 0 1 1.5 1.5v0.5a1.5 1.5 0 0 1 -1.5 1.5h-39a1.5 1.5 0 0 1 -1.5 -1.5v-0.5a1.5 1.5 0 0 1 1.5 -1.5z"),
+    )
+    val Landscape: ImageVector by art(
+        Shape(0xFFF2952B, "M30.5 12a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0z"),
+        Shape(0xFF0B8A74, "M2 38L16 14l14 24z"),
+        Shape(0xFFFFFFFF, "M16 14l5 8.6-3 2-2-2-2.5 2-2.3-2.2z"),
+        Shape(0xFF2F7FC4, "M20 38l12-18 14 18z"),
+        Shape(0xFFA9E2D4, "M2 36c8-4 14 2 22 0s14-3 22 0v8H2z"),
+        Shape(0xFFFFFFFF, "M10 41c5-2 9 1 14 0", 2f),
+    )
+    val Photos: ImageVector by art(
+        Shape(0xFF8FA6BE, "M14 5h25a4 4 0 0 1 4 4v19a4 4 0 0 1 -4 4h-25a4 4 0 0 1 -4 -4v-19a4 4 0 0 1 4 -4z"),
+        Shape(0xFFFFFFFF, "M9 11h26a4 4 0 0 1 4 4v22a4 4 0 0 1 -4 4h-26a4 4 0 0 1 -4 -4v-22a4 4 0 0 1 4 -4z"),
+        Shape(0xFFBFE0F5, "M10.5 14h23a2.5 2.5 0 0 1 2.5 2.5v19a2.5 2.5 0 0 1 -2.5 2.5h-23a2.5 2.5 0 0 1 -2.5 -2.5v-19a2.5 2.5 0 0 1 2.5 -2.5z"),
+        Shape(0xFFF2952B, "M25.8 20.5a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0z"),
+        Shape(0xFF0B8A74, "M8 35.5l9-11 8 9.5 4-4 7 6v-.5a2.5 2.5 0 0 1-2.5 2.5h-23A2.5 2.5 0 0 1 8 35.5z"),
+    )
+    val Handshake: ImageVector by art(
+        Shape(0xFFA9E2D4, "M4 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z"),
+        Shape(0xFF2F7FC4, "M4 18h9v14H5.5A20 20 0 0 1 4 18z"),
+        Shape(0xFF1A3F6A, "M44 18h-9v14h7.5A20 20 0 0 0 44 18z"),
+        Shape(0xFFFFDDA6, "M13 19.5l8-2 5 1.5-6 5.5c2 2.5 5 2 7.5 0L35 31l-3 3-3 1.5-3 1-3-.5-10-6z"),
+        Shape(0xFFF2952B, "M35 19.5l-7-2.5-4 1-5 5.5c1.5 3 5.5 2.5 8.5 0L35 30z"),
+    )
+    val Flag: ImageVector by art(
+        Shape(0xFF8FA6BE, "M7.7 4h0.1a1.7 1.7 0 0 1 1.7 1.7v37.6a1.7 1.7 0 0 1 -1.7 1.7h-0.1a1.7 1.7 0 0 1 -1.7 -1.7v-37.6a1.7 1.7 0 0 1 1.7 -1.7z"),
+        Shape(0xFFD6323F, "M9.5 6C18 2 24 11 33 8c4-1.3 7-2.5 10-1.5v22c-3-1-6 .2-10 1.5-9 3-15-6-23.5-2z"),
+        Shape(0xFFFFFFFF, "M15.3 17.5a6.2 6.2 0 1 0 12.4 0a6.2 6.2 0 1 0 -12.4 0z"),
+        Shape(0xFFD6323F, "M18.3 17.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z"),
+        Shape(0xFFFFFFFF, "M32.5 13.7l1 2.9 3-.1-2.4 1.8.9 2.9-2.5-1.7-2.5 1.7.9-2.9-2.4-1.8 3 .1z"),
+    )
+    val Pets: ImageVector by art(
+        Shape(0xFFD6323F, "M24 43S6 33 6 19.5A9.5 9.5 0 0 1 24 15a9.5 9.5 0 0 1 18 4.5C42 33 24 43 24 43z"),
+        Shape(0xFFFFFFFF, "M24 22c4 0 8 4.5 8 8 0 2.5-2 3.5-4 3-1.5-.4-2.5-.8-4-.8s-2.5.4-4 .8c-2 .5-4-.5-4-3 0-3.5 4-8 8-8z"),
+        Shape(0xFFFFFFFF, "M12.8 21.5a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0z"),
+        Shape(0xFFFFFFFF, "M29.8 21.5a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0z"),
+        Shape(0xFFFFFFFF, "M18.1 17.5a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0z"),
+        Shape(0xFFFFFFFF, "M24.5 17.5a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0z"),
+    )
+    val Work: ImageVector by art(
+        Shape(0xFF1A3F6A, "M17 14v-3a3.5 3.5 0 0 1 3.5-3.5h7A3.5 3.5 0 0 1 31 11v3", 3.4f),
+        Shape(0xFFF2952B, "M9 13h30a5 5 0 0 1 5 5v18a5 5 0 0 1 -5 5h-30a5 5 0 0 1 -5 -5v-18a5 5 0 0 1 5 -5z"),
+        Shape(0xFFD97B16, "M4 24h40v12a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"),
+        Shape(0xFF1A3F6A, "M22 21h4a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2z"),
+    )
+    val Bus: ImageVector by art(
+        Shape(0xFF2F7FC4, "M12 6h24a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z"),
+        Shape(0xFFBFE0F5, "M12 14h24a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-24a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2z"),
+        Shape(0xFF1A3F6A, "M18.5 8.5h11a1.5 1.5 0 0 1 1.5 1.5v0a1.5 1.5 0 0 1 -1.5 1.5h-11a1.5 1.5 0 0 1 -1.5 -1.5v0a1.5 1.5 0 0 1 1.5 -1.5z"),
+        Shape(0xFF2F7FC4, "M24 14v12", 2f),
+        Shape(0xFFFFDDA6, "M10.5 31.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0z"),
+        Shape(0xFFFFDDA6, "M32.5 31.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0z"),
+        Shape(0xFF1A3F6A, "M12 38h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2z"),
+        Shape(0xFF1A3F6A, "M34 38h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2z"),
+        Shape(0xFFFFFFFF, "M20.5 30h7a1.5 1.5 0 0 1 1.5 1.5v0.5a1.5 1.5 0 0 1 -1.5 1.5h-7a1.5 1.5 0 0 1 -1.5 -1.5v-0.5a1.5 1.5 0 0 1 1.5 -1.5z"),
+    )
+    val Ticket: ImageVector by art(
+        Shape(0xFFF2952B, "M5 24a19 19 0 1 0 38 0a19 19 0 1 0 -38 0z"),
+        Shape(0xFF1A3F6A, "M24 5v38M5 24h38M10.5 10.5c7 7 7 20 0 27M37.5 10.5c-7 7-7 20 0 27", 2.6f),
+    )
+    val Police: ImageVector by art(
+        Shape(0xFF1A3F6A, "M24 4l17 6v13c0 11-7 18-17 21C14 41 7 34 7 23V10z"),
+        Shape(0xFF2F7FC4, "M24 8l13 4.6V23c0 8.5-5 14-13 16.7z"),
+        Shape(0xFFF2952B, "M24 14l3 6.3 7 .9-5.1 4.8 1.3 6.9-6.2-3.4-6.2 3.4 1.3-6.9-5.1-4.8 7-.9z"),
+    )
+    val Shield: ImageVector by art(
+        Shape(0xFF0B8A74, "M24 4l17 6v13c0 11-7 18-17 21C14 41 7 34 7 23V10z"),
+        Shape(0xFFA9E2D4, "M24 8l13 4.6V23c0 8.5-5 14-13 16.7z"),
+        Shape(0xFFFFFFFF, "M18.5 22h11a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1 -2.5 2.5h-11a2.5 2.5 0 0 1 -2.5 -2.5v-7a2.5 2.5 0 0 1 2.5 -2.5z"),
+        Shape(0xFFFFFFFF, "M19 22v-3.5a5 5 0 0 1 10 0V22", 3f),
+        Shape(0xFF1A3F6A, "M21.7 28a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0z"),
+    )
+    val Assembly: ImageVector by art(
+        Shape(0xFF0B8A74, "M11 4h26a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-26a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7z"),
+        Shape(0xFFFFFFFF, "M8 8h9l-3 3 4 4-3 3-4-4-3 3zM40 8h-9l3 3-4 4 3 3 4-4 3 3zM8 40h9l-3-3 4-4-3-3-4 4-3-3zM40 40h-9l3-3-4-4 3-3 4 4 3-3z"),
+        Shape(0xFFFFDDA6, "M20.7 18.5a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0z"),
+        Shape(0xFFFFDDA6, "M18.5 31v-3a5.5 5.5 0 0 1 11 0v3z"),
+    )
+    val Phonebook: ImageVector by art(
+        Shape(0xFF1A3F6A, "M14 4h21a5 5 0 0 1 5 5v30a5 5 0 0 1 -5 5h-21a5 5 0 0 1 -5 -5v-30a5 5 0 0 1 5 -5z"),
+        Shape(0xFF2F7FC4, "M19 4h16a5 5 0 0 1 5 5v30a5 5 0 0 1 -5 5h-16a5 5 0 0 1 -5 -5v-30a5 5 0 0 1 5 -5z"),
+        Shape(0xFFFFFFFF, "M21 9h12a3 3 0 0 1 3 3v24a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-24a3 3 0 0 1 3 -3z"),
+        Shape(0xFFF2952B, "M6.5 12h6M6.5 20h6M6.5 28h6M6.5 36h6", 2.6f),
+        Shape(0xFF0B8A74, "M31.5 28.5l-3-1.2-1.8 1.8a13 13 0 0 1-5-5l1.8-1.8-1.2-3a1.2 1.2 0 0 0-1.4-.8c-1.3.2-1.9 1-1.8 2.3a13.5 13.5 0 0 0 11.1 11.1c1.3.1 2.1-.5 2.3-1.8a1.3 1.3 0 0 0-1-1.6z"),
+    )
+    val Emergency: ImageVector by art(
+        Shape(0xFFFFC9CB, "M13 34V23a11 11 0 0 1 22 0v11z"),
+        Shape(0xFFD6323F, "M15 34V23a9 9 0 0 1 18 0v11z"),
+        Shape(0xFFFF8A90, "M19 30v-7a5 5 0 0 1 5-5v3a2 2 0 0 0-2 2v7z"),
+        Shape(0xFF1A3F6A, "M11 34h26a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-26a3 3 0 0 1 -3 -3v-2a3 3 0 0 1 3 -3z"),
+        Shape(0xFFF2952B, "M24 4v4M8.5 10.5l3 3M39.5 10.5l-3 3M3 24h4M41 24h4", 3f),
+    )
+    val Sun: ImageVector by art(
+        Shape(0xFFF2952B, "M10.5 18a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0z"),
+        Shape(0xFFF2952B, "M19 3v3M4 18h3M8.4 7.4l2.1 2.1M29.6 7.4l-2.1 2.1M8.4 28.6l2.1-2.1", 3f),
+        Shape(0xFFBFE0F5, "M17 42a8 8 0 0 1-.5-16 11 11 0 0 1 20.5 1.5A7.5 7.5 0 0 1 36.5 42z"),
+        Shape(0xFFFFFFFF, "M20 38a5 5 0 0 1 0-9.8c1.3-3.7 4.5-5.4 8-4.7-3.5 1.5-5 4-5 7-1.8 1.5-2.7 4-1.5 7.5z"),
+    )
+    val Mosque: ImageVector by art(
+        Shape(0xFF0B8A74, "M5 16h5v26h-5z"),
+        Shape(0xFF0B8A74, "M38 16h5v26h-5z"),
+        Shape(0xFF1A3F6A, "M4 16l3.5-8 3.5 8zM37 16l3.5-8 3.5 8z"),
+        Shape(0xFF0B8A74, "M12 28a12 12 0 0 1 24 0z"),
+        Shape(0xFFF2952B, "M25.5 6.2a4.2 4.2 0 1 0 0 7.6 5 5 0 0 1 0-7.6z"),
+        Shape(0xFF8FA6BE, "M23.2 13h1.6v4h-1.6z"),
+        Shape(0xFFA9E2D4, "M11 28h26v14h-26z"),
+        Shape(0xFF1A3F6A, "M20 42v-6a4 4 0 0 1 8 0v6z"),
+        Shape(0xFFFFFFFF, "M15.7 32h0.1a1.7 1.7 0 0 1 1.7 1.7v2.1a1.7 1.7 0 0 1 -1.7 1.7h-0.1a1.7 1.7 0 0 1 -1.7 -1.7v-2.1a1.7 1.7 0 0 1 1.7 -1.7z"),
+        Shape(0xFFFFFFFF, "M32.2 32h0.1a1.7 1.7 0 0 1 1.7 1.7v2.1a1.7 1.7 0 0 1 -1.7 1.7h-0.1a1.7 1.7 0 0 1 -1.7 -1.7v-2.1a1.7 1.7 0 0 1 1.7 -1.7z"),
+        Shape(0xFF1A3F6A, "M4.5 41h39a1.5 1.5 0 0 1 1.5 1.5v0.5a1.5 1.5 0 0 1 -1.5 1.5h-39a1.5 1.5 0 0 1 -1.5 -1.5v-0.5a1.5 1.5 0 0 1 1.5 -1.5z"),
+    )
+    val Quake: ImageVector by art(
+        Shape(0xFF1A3F6A, "M9 7h30a5 5 0 0 1 5 5v24a5 5 0 0 1 -5 5h-30a5 5 0 0 1 -5 -5v-24a5 5 0 0 1 5 -5z"),
+        Shape(0xFF0F2A4A, "M10 10h28a3 3 0 0 1 3 3v22a3 3 0 0 1 -3 3h-28a3 3 0 0 1 -3 -3v-22a3 3 0 0 1 3 -3z"),
+        Shape(0xFF33597F, "M7 17h34M7 24h34M7 31h34", 1.2f),
+        Shape(0xFFF2952B, "M8 24h7l3-7 4 15 4.5-19 4 16 2.5-5h7", 2.8f),
+    )
+    val Newspaper: ImageVector by art(
+        Shape(0xFF8FA6BE, "M37 14h4a3 3 0 0 1 3 3v22a3 3 0 0 1 -3 3h-4a3 3 0 0 1 -3 -3v-22a3 3 0 0 1 3 -3z"),
+        Shape(0xFFFFFFFF, "M8 6h26a4 4 0 0 1 4 4v28a4 4 0 0 1 -4 4h-26a4 4 0 0 1 -4 -4v-28a4 4 0 0 1 4 -4z"),
+        Shape(0xFFDCE6F0, "M8 6h26a4 4 0 0 1 4 4v28a4 4 0 0 1 -4 4h-26a4 4 0 0 1 -4 -4v-28a4 4 0 0 1 4 -4z"),
+        Shape(0xFF1A3F6A, "M10 11h22a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-22a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1z"),
+        Shape(0xFF2F7FC4, "M10.5 20h8a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1 -1.5 1.5h-8a1.5 1.5 0 0 1 -1.5 -1.5v-7a1.5 1.5 0 0 1 1.5 -1.5z"),
+        Shape(0xFF8FA6BE, "M23.5 21h9M23.5 25h9M23.5 29h9M9.5 34.5h23M9.5 38h15", 2.4f),
+    )
+    val Campaign: ImageVector by art(
+        Shape(0xFF1A3F6A, "M14 26h1a3 3 0 0 1 3 3v9a3 3 0 0 1 -3 3h-1a3 3 0 0 1 -3 -3v-9a3 3 0 0 1 3 -3z"),
+        Shape(0xFFD6323F, "M8 16h12v14H8a5 5 0 0 1-5-5v-4a5 5 0 0 1 5-5z"),
+        Shape(0xFFF2952B, "M20 16L36 7v32L20 30z"),
+        Shape(0xFF1A3F6A, "M37 6h0a2 2 0 0 1 2 2v30a2 2 0 0 1 -2 2h0a2 2 0 0 1 -2 -2v-30a2 2 0 0 1 2 -2z"),
+        Shape(0xFF2F7FC4, "M43 17.5c2 3 2 8 0 11", 3f),
+    )
+    val Mail: ImageVector by art(
+        Shape(0xFF2F7FC4, "M9 9h30a5 5 0 0 1 5 5v20a5 5 0 0 1 -5 5h-30a5 5 0 0 1 -5 -5v-20a5 5 0 0 1 5 -5z"),
+        Shape(0xFFBFE0F5, "M4.5 36.5L18 24h12l13.5 12.5A5 5 0 0 1 39 39H9a5 5 0 0 1-4.5-2.5z"),
+        Shape(0xFF1A3F6A, "M4.5 12A5 5 0 0 1 9 9h30a5 5 0 0 1 4.5 3L26.5 26a4 4 0 0 1-5 0z"),
+    )
+    val Link: ImageVector by art(
+        Shape(0xFFBFE0F5, "M4 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z"),
+        Shape(0xFF1A3F6A, "M21 27l6-6M23 16.5l3.5-3.5a6 6 0 0 1 8.5 8.5L31.5 25M25 31.5L21.5 35a6 6 0 0 1-8.5-8.5l3.5-3.5", 4f),
+    )
+    val Quiz: ImageVector by art(
+        Shape(0xFFF2952B, "M9 5h24a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H18l-8 7v-7H9a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5z"),
+        Shape(0xFFFFFFFF, "M17 13.5a4.2 4.2 0 1 1 6 4c-1.5.7-2 1.5-2 2.8", 3.4f),
+        Shape(0xFFFFFFFF, "M19.1 24.3a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0z"),
+        Shape(0xFF1A3F6A, "M41 20a4 4 0 0 1 3 4v11a4 4 0 0 1-4 4v5l-6-5H22a4 4 0 0 1-3.5-2.5L22 33h12a7 7 0 0 0 7-7z"),
+    )
+    val InfoAccess: ImageVector by art(
+        Shape(0xFF1A3F6A, "M6 38h36a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-36a2 2 0 0 1 -2 -2v-1a2 2 0 0 1 2 -2z"),
+        Shape(0xFFBFE0F5, "M11 8h26a4 4 0 0 1 4 4v22a4 4 0 0 1 -4 4h-26a4 4 0 0 1 -4 -4v-22a4 4 0 0 1 4 -4z"),
+        Shape(0xFFFFFFFF, "M13 12h22a2 2 0 0 1 2 2v18a2 2 0 0 1 -2 2h-22a2 2 0 0 1 -2 -2v-18a2 2 0 0 1 2 -2z"),
+        Shape(0xFF2F7FC4, "M15 23a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z"),
+        Shape(0xFFFFFFFF, "M24 22.5v5.5", 3.2f),
+        Shape(0xFFFFFFFF, "M22.1 18.2a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0z"),
+    )
+    val Document: ImageVector by art(
+        Shape(0xFFBFE0F5, "M12 4h16l10 10v26a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"),
+        Shape(0xFF2F7FC4, "M28 4l10 10H31a3 3 0 0 1-3-3z"),
+        Shape(0xFF1A3F6A, "M14.5 21h17M14.5 27.5h17M14.5 34h10", 2.6f),
+    )
+    val Report: ImageVector by art(
+        Shape(0xFF1A3F6A, "M12 4h24a5 5 0 0 1 5 5v30a5 5 0 0 1 -5 5h-24a5 5 0 0 1 -5 -5v-30a5 5 0 0 1 5 -5z"),
+        Shape(0xFFFFFFFF, "M13 8h22a2 2 0 0 1 2 2v28a2 2 0 0 1 -2 2h-22a2 2 0 0 1 -2 -2v-28a2 2 0 0 1 2 -2z"),
+        Shape(0xFF2F7FC4, "M16 26h2.5a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-2.5a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1z"),
+        Shape(0xFF0B8A74, "M23 20h2.5a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2.5a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z"),
+        Shape(0xFFF2952B, "M30 14h2.5a1 1 0 0 1 1 1v20a1 1 0 0 1 -1 1h-2.5a1 1 0 0 1 -1 -1v-20a1 1 0 0 1 1 -1z"),
+    )
+    val Trend: ImageVector by art(
+        Shape(0xFFBFE0F5, "M6 30h5a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-5a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z"),
+        Shape(0xFF2F7FC4, "M18 23h5a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-5a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2z"),
+        Shape(0xFF1A3F6A, "M30 16h5a2 2 0 0 1 2 2v23a2 2 0 0 1 -2 2h-5a2 2 0 0 1 -2 -2v-23a2 2 0 0 1 2 -2z"),
+        Shape(0xFFF2952B, "M5 20l12-9 8 4L40 5", 3.6f),
+        Shape(0xFFF2952B, "M33 3h11v11z"),
+    )
+    val Checklist: ImageVector by art(
+        Shape(0xFF1A3F6A, "M13 6h22a5 5 0 0 1 5 5v28a5 5 0 0 1 -5 5h-22a5 5 0 0 1 -5 -5v-28a5 5 0 0 1 5 -5z"),
+        Shape(0xFFFFFFFF, "M14 11h20a2 2 0 0 1 2 2v25a2 2 0 0 1 -2 2h-20a2 2 0 0 1 -2 -2v-25a2 2 0 0 1 2 -2z"),
+        Shape(0xFFF2952B, "M20 3h8a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-2a3 3 0 0 1 3 -3z"),
+        Shape(0xFF0B8A74, "M15.5 19l2 2 3.5-4M15.5 28l2 2 3.5-4", 2.8f),
+        Shape(0xFF8FA6BE, "M25 19.5h7.5M25 28.5h7.5M16 35.5h16.5", 2.6f),
+    )
+    val Verified: ImageVector by art(
+        Shape(0xFF1A3F6A, "M17 28l-5 16 7-3 5 4V30zM31 28l5 16-7-3-5 4V30z"),
+        Shape(0xFFF2952B, "M9.5 18a14.5 14.5 0 1 0 29 0a14.5 14.5 0 1 0 -29 0z"),
+        Shape(0xFFFFDDA6, "M13.5 18a10.5 10.5 0 1 0 21 0a10.5 10.5 0 1 0 -21 0z"),
+        Shape(0xFF0B8A74, "M18.5 18.3l4 4 7.5-8", 3.6f),
+    )
+    val Tree: ImageVector by art(
+        Shape(0xFF1A3F6A, "M18.5 5h11a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1 -2.5 2.5h-11a2.5 2.5 0 0 1 -2.5 -2.5v-5a2.5 2.5 0 0 1 2.5 -2.5z"),
+        Shape(0xFF8FA6BE, "M24 15v8M9 31v-5.5A2.5 2.5 0 0 1 11.5 23h25a2.5 2.5 0 0 1 2.5 2.5V31M24 23v8", 2.6f),
+        Shape(0xFF0B8A74, "M5.5 31h7a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-5a2.5 2.5 0 0 1 2.5 -2.5z"),
+        Shape(0xFF2F7FC4, "M20.5 31h7a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-5a2.5 2.5 0 0 1 2.5 -2.5z"),
+        Shape(0xFFF2952B, "M35.5 31h7a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-5a2.5 2.5 0 0 1 2.5 -2.5z"),
+    )
+    val Policy: ImageVector by art(
+        Shape(0xFFF2952B, "M24 6v34M8 12h32", 3f),
+        Shape(0xFFF2952B, "M20.8 7a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0z"),
+        Shape(0xFF2F7FC4, "M2 27l7-14 7 14a7 7 0 0 1-14 0z"),
+        Shape(0xFF2F7FC4, "M32 27l7-14 7 14a7 7 0 0 1-14 0z"),
+        Shape(0xFF1A3F6A, "M14 39h20a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-20a2 2 0 0 1 -2 -2v-1a2 2 0 0 1 2 -2z"),
+    )
+    val Gavel: ImageVector by art(
+        Shape(0xFFF2952B, "M14 14l9-9 14 14-9 9z"),
+        Shape(0xFF1A3F6A, "M22 21L7 36", 4.5f),
+        Shape(0xFF1A3F6A, "M11.5 15.5L24.5 2.5M26.5 30.5l13-13", 4f),
+        Shape(0xFF1A3F6A, "M24.5 38h17a2.5 2.5 0 0 1 2.5 2.5v1a2.5 2.5 0 0 1 -2.5 2.5h-17a2.5 2.5 0 0 1 -2.5 -2.5v-1a2.5 2.5 0 0 1 2.5 -2.5z"),
+    )
+    val History: ImageVector by art(
+        Shape(0xFFF2952B, "M10 6h28a4 4 0 0 1 4 4v28a4 4 0 0 1 -4 4h-28a4 4 0 0 1 -4 -4v-28a4 4 0 0 1 4 -4z"),
+        Shape(0xFFFFDDA6, "M12 10h24a2 2 0 0 1 2 2v24a2 2 0 0 1 -2 2h-24a2 2 0 0 1 -2 -2v-24a2 2 0 0 1 2 -2z"),
+        Shape(0xFF8FA6BE, "M19 20a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z"),
+        Shape(0xFF1A3F6A, "M14 38v-3a10 10 0 0 1 20 0v3z"),
+    )
+    val Guide: ImageVector by art(
+        Shape(0xFF1A3F6A, "M3 10c8-3 15-2 21 2 6-4 13-5 21-2v30c-8-3-15-2-21 2-6-4-13-5-21-2z"),
+        Shape(0xFFFFFFFF, "M7 12.8c6-1.6 11-.8 15.3 2V36.5c-4.5-2-9.5-2.5-15.3-1.3zM41 12.8c-6-1.6-11-.8-15.3 2V36.5c4.5-2 9.5-2.5 15.3-1.3z"),
+        Shape(0xFF8FA6BE, "M10.5 19c3-.4 6 0 8.5 1.2M10.5 25c3-.4 6 0 8.5 1.2", 2f),
+        Shape(0xFFD6323F, "M31 11.6l5-.3v14l-2.5-2.3L31 25.5z"),
+    )
+    val Video: ImageVector by art(
+        Shape(0xFF1A3F6A, "M10 9h28a6 6 0 0 1 6 6v18a6 6 0 0 1 -6 6h-28a6 6 0 0 1 -6 -6v-18a6 6 0 0 1 6 -6z"),
+        Shape(0xFF2F7FC4, "M11 13h26a3 3 0 0 1 3 3v16a3 3 0 0 1 -3 3h-26a3 3 0 0 1 -3 -3v-16a3 3 0 0 1 3 -3z"),
+        Shape(0xFFFFFFFF, "M20 17l11 7-11 7z"),
+    )
+    val City: ImageVector by art(
+        Shape(0xFF2F7FC4, "M6 18h10a2 2 0 0 1 2 2v22a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-22a2 2 0 0 1 2 -2z"),
+        Shape(0xFF1A3F6A, "M18 6h12a2 2 0 0 1 2 2v34a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-34a2 2 0 0 1 2 -2z"),
+        Shape(0xFF0B8A74, "M32 22h10a2 2 0 0 1 2 2v18a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-18a2 2 0 0 1 2 -2z"),
+        Shape(0xFFFFDDA6, "M20.3 11h1.9a0.8 0.8 0 0 1 0.8 0.8v2.4a0.8 0.8 0 0 1 -0.8 0.8h-1.9a0.8 0.8 0 0 1 -0.8 -0.8v-2.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+        Shape(0xFFFFDDA6, "M20.3 18h1.9a0.8 0.8 0 0 1 0.8 0.8v2.4a0.8 0.8 0 0 1 -0.8 0.8h-1.9a0.8 0.8 0 0 1 -0.8 -0.8v-2.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+        Shape(0xFFFFDDA6, "M20.3 25h1.9a0.8 0.8 0 0 1 0.8 0.8v2.4a0.8 0.8 0 0 1 -0.8 0.8h-1.9a0.8 0.8 0 0 1 -0.8 -0.8v-2.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+        Shape(0xFFFFDDA6, "M20.3 32h1.9a0.8 0.8 0 0 1 0.8 0.8v2.4a0.8 0.8 0 0 1 -0.8 0.8h-1.9a0.8 0.8 0 0 1 -0.8 -0.8v-2.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+        Shape(0xFFFFDDA6, "M25.8 11h1.9a0.8 0.8 0 0 1 0.8 0.8v2.4a0.8 0.8 0 0 1 -0.8 0.8h-1.9a0.8 0.8 0 0 1 -0.8 -0.8v-2.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+        Shape(0xFFFFDDA6, "M25.8 18h1.9a0.8 0.8 0 0 1 0.8 0.8v2.4a0.8 0.8 0 0 1 -0.8 0.8h-1.9a0.8 0.8 0 0 1 -0.8 -0.8v-2.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+        Shape(0xFFFFDDA6, "M25.8 25h1.9a0.8 0.8 0 0 1 0.8 0.8v2.4a0.8 0.8 0 0 1 -0.8 0.8h-1.9a0.8 0.8 0 0 1 -0.8 -0.8v-2.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+        Shape(0xFFFFDDA6, "M25.8 32h1.9a0.8 0.8 0 0 1 0.8 0.8v2.4a0.8 0.8 0 0 1 -0.8 0.8h-1.9a0.8 0.8 0 0 1 -0.8 -0.8v-2.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+        Shape(0xFFBFE0F5, "M8.3 23h5.4a0.8 0.8 0 0 1 0.8 0.8v1.4a0.8 0.8 0 0 1 -0.8 0.8h-5.4a0.8 0.8 0 0 1 -0.8 -0.8v-1.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+        Shape(0xFFBFE0F5, "M8.3 29h5.4a0.8 0.8 0 0 1 0.8 0.8v1.4a0.8 0.8 0 0 1 -0.8 0.8h-5.4a0.8 0.8 0 0 1 -0.8 -0.8v-1.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+        Shape(0xFFBFE0F5, "M8.3 35h5.4a0.8 0.8 0 0 1 0.8 0.8v1.4a0.8 0.8 0 0 1 -0.8 0.8h-5.4a0.8 0.8 0 0 1 -0.8 -0.8v-1.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+        Shape(0xFFA9E2D4, "M34.3 27h5.4a0.8 0.8 0 0 1 0.8 0.8v1.4a0.8 0.8 0 0 1 -0.8 0.8h-5.4a0.8 0.8 0 0 1 -0.8 -0.8v-1.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+        Shape(0xFFA9E2D4, "M34.3 33h5.4a0.8 0.8 0 0 1 0.8 0.8v1.4a0.8 0.8 0 0 1 -0.8 0.8h-5.4a0.8 0.8 0 0 1 -0.8 -0.8v-1.4a0.8 0.8 0 0 1 0.8 -0.8z"),
+    )
+    val Water: ImageVector by art(
+        Shape(0xFF2F7FC4, "M24 4s14 15 14 25a14 14 0 0 1-28 0C10 19 24 4 24 4z"),
+        Shape(0xFFBFE0F5, "M16.5 29a8 8 0 0 0 6.5 8", 3f),
+    )
+    val Bolt: ImageVector by art(
+        Shape(0xFFFFDDA6, "M4 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z"),
+        Shape(0xFFF2952B, "M27 6L12 27h10l-2 15 16-22H26z"),
+    )
+    val Search: ImageVector by art(
+        Shape(0xFF1A3F6A, "M4 20a16 16 0 1 0 32 0a16 16 0 1 0 -32 0z"),
+        Shape(0xFFBFE0F5, "M8.5 20a11.5 11.5 0 1 0 23 0a11.5 11.5 0 1 0 -23 0z"),
+        Shape(0xFFF2952B, "M32.5 32.5l9 9", 6f),
+        Shape(0xFFFFFFFF, "M13.5 20a6.5 6.5 0 0 1 6.5-6.5", 2.6f),
+    )
+    val Chat: ImageVector by art(
+        Shape(0xFF0B8A74, "M9 6h30a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H22l-10 9v-9H9a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z"),
+        Shape(0xFFFFFFFF, "M12.3 20a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0z"),
+        Shape(0xFFFFFFFF, "M21.3 20a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0z"),
+        Shape(0xFFFFFFFF, "M30.3 20a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0z"),
+    )
+    val Apps: ImageVector by art(
+        Shape(0xFF1A3F6A, "M9 8h30a4 4 0 0 1 4 4v17a4 4 0 0 1 -4 4h-30a4 4 0 0 1 -4 -4v-17a4 4 0 0 1 4 -4z"),
+        Shape(0xFFBFE0F5, "M11 12h26a2 2 0 0 1 2 2v13a2 2 0 0 1 -2 2h-26a2 2 0 0 1 -2 -2v-13a2 2 0 0 1 2 -2z"),
+        Shape(0xFF2F7FC4, "M20 17l-4 3.5 4 3.5M28 17l4 3.5-4 3.5", 2.6f),
+        Shape(0xFF8FA6BE, "M20 33h8v6h-8z"),
+        Shape(0xFF1A3F6A, "M15 38h18a2 2 0 0 1 2 2v0.5a2 2 0 0 1 -2 2h-18a2 2 0 0 1 -2 -2v-0.5a2 2 0 0 1 2 -2z"),
+    )
+    val Deputies: ImageVector by art(
+        Shape(0xFFA9E2D4, "M4 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z"),
+        Shape(0xFFFFDDA6, "M11.3 19a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0 -10.4 0z"),
+        Shape(0xFF2F7FC4, "M7 35a9.5 9.5 0 0 1 19 0v3H7z"),
+        Shape(0xFFFFDDA6, "M25 17a6 6 0 1 0 12 0a6 6 0 1 0 -12 0z"),
+        Shape(0xFF1A3F6A, "M20 35.5a11 11 0 0 1 22 0V38H20z"),
+        Shape(0xFFFFFFFF, "M28 25l3 4.5 3-4.5z"),
+        Shape(0xFFD6323F, "M30 28h2l1.2 6.5L31 37l-2.2-2.5z"),
+    )
+    /** A market stall under its striped awning. */
+    val Market: ImageVector by art(
+        Shape(0xFF9A5A1E, "M8 18h3v26H8zM37 18h3v26h-3z"),
+        Shape(0xFFFFDDA6, "M6 30h36v5H6z"),
+        Shape(0xFFF2952B, "M8 35h32v9H8z"),
+        Shape(0xFFD6323F, "M12.5 27.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM18 28a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"),
+        Shape(0xFF0B8A74, "M25 28a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM30 27.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"),
+        Shape(0xFFFFFFFF, "M8 5h32l4 11v2a4 4 0 0 1-8 0a4 4 0 0 1-8 0a4 4 0 0 1-8 0a4 4 0 0 1-8 0a4 4 0 0 1-8 0v-2z"),
+        Shape(0xFFD6323F, "M8 5h6.4L12 16v2a4 4 0 0 1-8 0v-2zM20.8 5h6.4L28 16v2a4 4 0 0 1-8 0v-2zM33.6 5H40l4 11v2a4 4 0 0 1-8 0v-2z"),
+    )
+    val Facebook: ImageVector by art(
+        Shape(0xFF1877F2, "M4 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z"),
+        Shape(0xFFFFFFFF, "M27 43.8V27h5.6l1-6.5H27v-4.2c0-1.9.9-3.3 3.6-3.3h3.2V7.4c-1-.2-2.6-.4-4.3-.4-5.4 0-8.7 3-8.7 8.9v4.6H15V27h5.8v16.8z"),
+    )
+    val Instagram: ImageVector by art(
+        Shape(0xFFD62F7F, "M14 4h20a10 10 0 0 1 10 10v20a10 10 0 0 1 -10 10h-20a10 10 0 0 1 -10 -10v-20a10 10 0 0 1 10 -10z"),
+        Shape(0xFFF2952B, "M4 30v4a10 10 0 0 0 10 10h14A32 32 0 0 0 4 30z"),
+        Shape(0xFFFFFFFF, "M17 11.5h14a5.5 5.5 0 0 1 5.5 5.5v14a5.5 5.5 0 0 1 -5.5 5.5h-14a5.5 5.5 0 0 1 -5.5 -5.5v-14a5.5 5.5 0 0 1 5.5 -5.5z", 3f),
+        Shape(0xFFFFFFFF, "M18 24a6 6 0 1 0 12 0a6 6 0 1 0 -12 0z", 3f),
+        Shape(0xFFFFFFFF, "M29.8 16.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"),
+    )
+    val X: ImageVector by art(
+        Shape(0xFF14171A, "M4 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z"),
+        Shape(0xFFFFFFFF, "M14 13h6l14 22h-6z"),
+        Shape(0xFFFFFFFF, "M33 13.5L25.5 22M22 26.5L14.8 34.8", 2.6f),
+    )
+    val YouTube: ImageVector by art(
+        Shape(0xFFD6323F, "M12 9h24a8 8 0 0 1 8 8v14a8 8 0 0 1 -8 8h-24a8 8 0 0 1 -8 -8v-14a8 8 0 0 1 8 -8z"),
+        Shape(0xFFFFFFFF, "M20 17l12 7-12 7z"),
+    )
+    /** Two wedding rings. */
+    val Rings: ImageVector by art(
+        Shape(0xFFF2952B, "M6 29a11 11 0 1 0 22 0a11 11 0 1 0 -22 0z", 4f),
+        Shape(0xFFFFC65C, "M20 29a11 11 0 1 0 22 0a11 11 0 1 0 -22 0z", 4f),
+        Shape(0xFF2F7FC4, "M27 7h8l3 4-7 7-7-7z"),
+        Shape(0xFFBFE0F5, "M29 11h4l-2 5z"),
+    )
+    val Hall: ImageVector by art(
+        Shape(0xFF1A3F6A, "M7 5h34a3 3 0 0 1 3 3v30a3 3 0 0 1 -3 3h-34a3 3 0 0 1 -3 -3v-30a3 3 0 0 1 3 -3z"),
+        Shape(0xFFFFDDA6, "M7 9h34v28h-34z"),
+        Shape(0xFFD6323F, "M7 9h34v5c-3 3-5.7 3-8.5 0-2.8 3-5.7 3-8.5 0-2.8 3-5.7 3-8.5 0-2.8 3-5.5 3-8.5 0z"),
+        Shape(0xFFD6323F, "M7 14c4 6 5 14 2 23H7zM41 14c-4 6-5 14-2 23h2z"),
+        Shape(0xFFF2952B, "M16 37v-6h16v6z"),
+        Shape(0xFF1A3F6A, "M21 25a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"),
+        Shape(0xFF1A3F6A, "M24 28v5", 2f),
+        Shape(0xFF8FA6BE, "M5 37h38a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-38a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2z"),
+    )
+    val Bookmark: ImageVector by art(
+        Shape(0xFF1A3F6A, "M13 4h22a5 5 0 0 1 5 5v30a5 5 0 0 1 -5 5h-22a5 5 0 0 1 -5 -5v-30a5 5 0 0 1 5 -5z"),
+        Shape(0xFF2F7FC4, "M17 4h18a5 5 0 0 1 5 5v30a5 5 0 0 1 -5 5h-18a5 5 0 0 1 -5 -5v-30a5 5 0 0 1 5 -5z"),
+        Shape(0xFFF2952B, "M20 4h12v24l-6-5-6 5z"),
+    )
+    val Call: ImageVector by art(
+        Shape(0xFF0B8A74, "M4 24a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z"),
+        Shape(0xFFFFFFFF, "M33.5 28.5l-4.2-1.6-2.5 2.5a19 19 0 0 1-8-8l2.5-2.5-1.6-4.3a1.6 1.6 0 0 0-1.8-1c-2 .3-3 1.5-2.9 3.4a19.5 19.5 0 0 0 16.1 16.1c1.9.1 3.1-.9 3.4-2.8a1.7 1.7 0 0 0-1-1.8z"),
+    )
+    val Fax: ImageVector by art(
+        Shape(0xFF8FA6BE, "M14 4h20a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-20a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"),
+        Shape(0xFF1A3F6A, "M9 15h30a5 5 0 0 1 5 5v14a5 5 0 0 1 -5 5h-30a5 5 0 0 1 -5 -5v-14a5 5 0 0 1 5 -5z"),
+        Shape(0xFFFFFFFF, "M14 27h20a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-20a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z"),
+        Shape(0xFF8FA6BE, "M16 32.5h16M16 37.5h10", 2.2f),
+        Shape(0xFFF2952B, "M34.8 21.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0z"),
+        Shape(0xFFA9E2D4, "M28.3 21.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0z"),
+    )
+    val Support: ImageVector by art(
+        Shape(0xFF1A3F6A, "M8 27v-4a16 16 0 0 1 32 0v4", 4f),
+        Shape(0xFF2F7FC4, "M8 24h1a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-1a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4z"),
+        Shape(0xFF2F7FC4, "M39 24h1a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-1a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4z"),
+        Shape(0xFF1A3F6A, "M39 38c0 3-3 5-8 5h-4", 2.6f),
+        Shape(0xFFF2952B, "M22.5 40h3a2.5 2.5 0 0 1 2.5 2.5v0.5a2.5 2.5 0 0 1 -2.5 2.5h-3a2.5 2.5 0 0 1 -2.5 -2.5v-0.5a2.5 2.5 0 0 1 2.5 -2.5z"),
+        Shape(0xFFBFE0F5, "M16 24a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z"),
+        Shape(0xFF1A3F6A, "M19.2 24a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"),
+        Shape(0xFF1A3F6A, "M25.6 24a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"),
+    )
 
-    /** The sign of a Turkish pharmacy: a red E in a red frame. */
-    val Pharmacy: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
-        builder().apply {
-            addPath(addPathNodes("M2.5 2.5h19v19h-19z"), fill = SolidColor(Color.White), stroke = SolidColor(Color(RED)), strokeLineWidth = 1.6f, strokeLineJoin = StrokeJoin.Round)
-            addPath(addPathNodes("M7.2 6h9.8v3.1h-6v1.5h5.3v2.8H11v1.5h6V18H7.2z"), fill = SolidColor(Color(RED)))
-        }.build()
-    }
-    val Payment: ImageVector by art("M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8M7 15l.01 0M11 15l2 0", green = "M3 10l18 0")
-    val Library: ImageVector by art("M5 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14M5 8h4M9 16h4M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041M14 9l4 -1M16 16l3.923 -.98", green = "M9 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14")
-    val RequestIcon: ImageVector by art("M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1", green = "M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415M16 5l3 3")
-    val Calendar: ImageVector by art("M11.5 21h-5.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6M16 3v4M8 3v4M4 11h16", green = "M15 19l2 2l4 -4")
-    val Event: ImageVector by art("M13.192 9h6.616a2 2 0 0 1 1.992 2.183l-.567 6.182a4 4 0 0 1 -3.983 3.635h-1.5a4 4 0 0 1 -3.983 -3.635l-.567 -6.182a2 2 0 0 1 1.992 -2.183M15 13h.01M18 13h.01M15 16.5c1 .667 2 .667 3 0", green = "M8.632 15.982a4.037 4.037 0 0 1 -.382 .018h-1.5a4 4 0 0 1 -3.983 -3.635l-.567 -6.182a2 2 0 0 1 1.992 -2.183h6.616a2 2 0 0 1 2 2M6 8h.01M9 8h.01M6 12c.764 -.51 1.528 -.63 2.291 -.36")
-    val Place: ImageVector by art("M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0", green = "M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0")
-    val Signpost: ImageVector by art("M12 21v-4M12 13v-4M12 5v-2M10 21h4M8 5v4h11l2 -2l-2 -2l-11 0", green = "M14 13v4h-8l-2 -2l2 -2l8 0")
-    val Tender: ImageVector by art("M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385M6 9l4 4M13 10l-4 -4M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0", green = "M3 21h7")
-    val Badge: ImageVector by art("M7 12h3v4h-3l0 -4M10 6h-6a1 1 0 0 0 -1 1v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1 -1v-12a1 1 0 0 0 -1 -1h-6M14 16h2M14 12h4", green = "M10 4a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3")
-    val Building: ImageVector by art("M3 21l18 0M3 10l18 0M5 6l7 -3l7 3M4 10l0 11M20 10l0 11", green = "M8 14l0 3M12 14l0 3M16 14l0 3")
-    val Mukhtar: ImageVector by art("M19.258 10.258l-7.258 -7.258l-9 9h2v7a2 2 0 0 0 2 2h4M9 21v-6a2 2 0 0 1 2 -2h1.5", green = "M17.8 20.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138")
-    val Groups: ImageVector by art("M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0M17 10h2a2 2 0 0 1 2 2v1M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0M3 13v-1a2 2 0 0 1 2 -2h2", green = "M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1")
-    val Person: ImageVector by art("M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2")
-    val Construction: ImageVector by art("M6 21h6M9 21v-18l-6 6h18M9 3l10 6", green = "M17 9v4a2 2 0 1 1 -2 2")
-    val Map: ImageVector by art("M12 18.5l-3 -1.5l-6 3v-13l6 -3l6 3l6 -3v7.5M9 4v13M15 7v5.5", green = "M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879M19 18v.01")
-    val Landscape: ImageVector by art("M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612", green = "M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2")
-    val Photos: ImageVector by art("M15 8h.01M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12", green = "M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3")
-    val Handshake: ImageVector by art("M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572", green = "M12 6l-3.293 3.293a1 1 0 0 0 0 1.414l.543 .543c.69 .69 1.81 .69 2.5 0l1 -1a3.182 3.182 0 0 1 4.5 0l2.25 2.25M12.5 15.5l2 2M15 13l2 2")
-    val Flag: ImageVector by art("M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9", green = "M5 21v-7")
-    val Pets: ImageVector by art("M20.188 8.082a1.039 1.039 0 0 0 -.406 -.082h-.015c-.735 .012 -1.56 .75 -1.993 1.866c-.519 1.335 -.28 2.7 .538 3.052c.129 .055 .267 .082 .406 .082c.739 0 1.575 -.742 2.011 -1.866c.516 -1.335 .273 -2.7 -.54 -3.052l-.001 0M9.474 9c.055 0 .109 0 .163 -.011c.944 -.128 1.533 -1.346 1.32 -2.722c-.203 -1.297 -1.047 -2.267 -1.932 -2.267c-.055 0 -.109 0 -.163 .011c-.944 .128 -1.533 1.346 -1.32 2.722c.204 1.293 1.048 2.267 1.933 2.267M16.456 6.733c.214 -1.376 -.375 -2.594 -1.32 -2.722a1.164 1.164 0 0 0 -.162 -.011c-.885 0 -1.728 .97 -1.93 2.267c-.214 1.376 .375 2.594 1.32 2.722c.054 .007 .108 .011 .162 .011c.885 0 1.73 -.974 1.93 -2.267M5.69 12.918c.816 -.352 1.054 -1.719 .536 -3.052c-.436 -1.124 -1.271 -1.866 -2.009 -1.866c-.14 0 -.277 .027 -.407 .082c-.816 .352 -1.054 1.719 -.536 3.052c.436 1.124 1.271 1.866 2.009 1.866c.14 0 .277 -.027 .407 -.082", green = "M14.7 13.5c-1.1 -2 -1.441 -2.5 -2.7 -2.5c-1.259 0 -1.736 .755 -2.836 2.747c-.942 1.703 -2.846 1.845 -3.321 3.291c-.097 .265 -.145 .677 -.143 .962c0 1.176 .787 2 1.8 2c1.259 0 3 -1 4.5 -1s3.241 1 4.5 1c1.013 0 1.8 -.823 1.8 -2c0 -.285 -.049 -.697 -.146 -.962c-.475 -1.451 -2.512 -1.835 -3.454 -3.538")
-    val Work: ImageVector by art("M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9M12 12l0 .01M3 13a20 20 0 0 0 18 0", green = "M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2")
-    val Bus: ImageVector by art("M4 17h-2v-11a1 1 0 0 1 1 -1h14a5 7 0 0 1 5 7v5h-2m-4 0h-8M16 5l1.5 7l4.5 0M2 10l15 0M7 5l0 5M12 5l0 5", green = "M4 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M16 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0")
-    val Ticket: ImageVector by art("M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-3a2 2 0 0 0 0 -4v-3a2 2 0 0 1 2 -2", green = "M15 5l0 2M15 11l0 2M15 17l0 2")
-    val Police: ImageVector by art("M11.143 20.743a12 12 0 0 1 -7.643 -14.743a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3c.504 1.716 .614 3.505 .343 5.237", green = "M17.8 20.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138")
-    val Shield: ImageVector by art("M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06", green = "M15 19l2 2l4 -4")
-    val Assembly: ImageVector by art("M10.828 9.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829M8 7l0 .01", green = "M18.828 17.828a4 4 0 1 0 -5.656 0l2.828 2.829l2.828 -2.829M16 15l0 .01")
-    val Phonebook: ImageVector by art("M20 6v12a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2M10 16h6M4 8h3M4 12h3M4 16h3", green = "M11 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0")
-    val Emergency: ImageVector by art("M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 17h-2v-11a1 1 0 0 1 1 -1h9v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5", red = "M6 10h4m-2 -2v4")
-    val Sun: ImageVector by art("M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7")
-    val Mosque: ImageVector by art("M3 21h7v-2a2 2 0 1 1 4 0v2h7M4 21v-10M20 21v-10M4 16h3v-3h10v3h3M21 10.5c0 -.329 -.077 -.653 -.224 -.947l-.776 -1.553l-.776 1.553a2.118 2.118 0 0 0 -.224 .947a.5 .5 0 0 0 .5 .5h1a.5 .5 0 0 0 .5 -.5M5 10.5c0 -.329 -.077 -.653 -.224 -.947l-.776 -1.553l-.776 1.553a2.118 2.118 0 0 0 -.224 .947a.5 .5 0 0 0 .5 .5h1a.5 .5 0 0 0 .5 -.5", green = "M17 13a5 5 0 0 0 -10 0M12 2a2 2 0 1 0 2 2M12 6v2")
-    val Quake: ImageVector by art("M3 12h4l3 8l4 -16l3 8h4")
-    val Newspaper: ImageVector by art("M16 6h3a1 1 0 0 1 1 1v11a2 2 0 0 1 -4 0v-13a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1v12a3 3 0 0 0 3 3h11", green = "M8 8l4 0M8 12l4 0M8 16l4 0")
-    val Campaign: ImageVector by art("M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8", green = "M18 8a3 3 0 0 1 0 6")
-    val Mail: ImageVector by art("M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10", green = "M3 7l9 6l9 -6")
-    val Link: ImageVector by art("M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463", green = "M9 15l6 -6")
-    val Quiz: ImageVector by art("M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0", green = "M12 16v.01M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483")
-    val InfoAccess: ImageVector by art("M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0", green = "M12 9h.01M11 12h1v4h1")
-    val Document: ImageVector by art("M14 3v4a1 1 0 0 0 1 1h4M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2", green = "M9 9l1 0M9 13l6 0M9 17l6 0")
-    val Report: ImageVector by art("M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2", green = "M9 17v-5M12 17v-1M15 17v-3")
-    val Trend: ImageVector by art("M3 17l6 -6l4 4l8 -8", green = "M14 7l7 0l0 7")
-    val Checklist: ImageVector by art("M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8M9 8h4M9 12h2", green = "M14 19l2 2l4 -4")
-    val Verified: ImageVector by art("M10 19h-5a2 2 0 0 1 -2 -2v-10c0 -1.1 .9 -2 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -1 1.73M6 9l12 0M6 12l3 0M6 15l2 0", green = "M12 15a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M13 17.5v4.5l2 -1.5l2 1.5v-4.5")
-    /** The organisation chart. */
-    val Tree: ImageVector by art("M3 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2M15 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1M12 9l0 3", green = "M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2")
-    val Policy: ImageVector by art("M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11", green = "M9 7l4 0M9 11l4 0")
-    val Gavel: ImageVector by art("M7 20l10 0M6 6l6 -1l6 1M12 3l0 17", green = "M9 12l-3 -6l-3 6a3 3 0 0 0 6 0M21 12l-3 -6l-3 6a3 3 0 0 0 6 0")
-    val History: ImageVector by art("M13 20.94a9 9 0 1 0 -4.087 -.49M4 21h5v-5", green = "M12 7v5l3 3")
-    val Guide: ImageVector by art("M22 9l-10 -4l-10 4l10 4l10 -4v6", green = "M6 10.6v5.4a6 3 0 0 0 12 0v-5.4")
-    val Video: ImageVector by art("M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4", green = "M3 8a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -8")
-    val City: ImageVector by art("M8 9l5 5v7h-5v-4m0 4h-5v-7l5 -5m1 1v-6a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v17h-8", green = "M13 7l0 .01M17 7l0 .01M17 11l0 .01M17 15l0 .01")
-    val Market: ImageVector by art("M3 21l18 0M5 21l0 -10.15M19 21l0 -10.15M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4", green = "M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4")
-    val Water: ImageVector by art("M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546")
-    val Bolt: ImageVector by art("M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11")
-    val Search: ImageVector by art("M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0", green = "M21 21l-6 -6")
-    val Chat: ImageVector by art("M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1")
-    val Apps: ImageVector by art("M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4", green = "M14 7l6 0M17 4l0 6")
-    val Bookmark: ImageVector by art("M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4")
-    val Call: ImageVector by art("M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2")
-    val Fax: ImageVector by art("M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4", green = "M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2l0 -4")
-    val Support: ImageVector by art("M4 14v-3a8 8 0 1 1 16 0v3M18 19c0 1.657 -2.686 3 -6 3", green = "M4 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3M15 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3")
-    val Bell: ImageVector by art("M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6", green = "M9 17v1a3 3 0 0 0 6 0v-1")
-    val Home: ImageVector by art("M5 12l-2 0l9 -9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7", green = "M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6")
-    val Deputies: ImageVector by art("M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2", green = "M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0 -3 -3.85")
-    val Hall: ImageVector by art("M3 21l18 0M4 21v-15a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v15M9 21v-8a3 3 0 0 1 6 0v8")
-    val Rings: ImageVector by art("M3 15.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M12.6 11.3a5.5 5.5 0 1 1 -.2 8.6", green = "M6.6 6.2l1.9 -2.2l1.9 2.2l-1.9 2.6z")
-    val Facebook: ImageVector by art("M7 10v4h3v7h4v-7h3l1 -4h-4v-2a1 1 0 0 1 1 -1h3v-4h-3a5 5 0 0 0 -5 5v2h-3")
-    val Instagram: ImageVector by art("M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10M8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 0 0 -7 0M17 7v.01")
-    val X: ImageVector by art("M4 4l11.733 16h4.267l-11.733 -16l-4.267 0M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772")
-    val YouTube: ImageVector by art("M2 8a4 4 0 0 1 4 -4h12a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-12a4 4 0 0 1 -4 -4v-8M10 9l5 3l-5 3l0 -6")
+    val Bell: ImageVector by art(
+        Shape(0xFFF2952B, "M24 5a13 13 0 0 1 13 13v10l4 7H7l4-7V18A13 13 0 0 1 24 5z"),
+        Shape(0xFFFFDDA6, "M17 28V18a7 7 0 0 1 7-7", 2.6f),
+        Shape(0xFF1A3F6A, "M18 38h12a6 6 0 0 1-12 0z"),
+    )
 
+    // Compared by identity: a vector's own equals and hashCode walk through all its paths.
     private val pairs: List<Pair<ImageVector, ImageVector>> by lazy(LazyThreadSafetyMode.NONE) {
         listOf(
             WebIcons.Payment to Payment,
@@ -164,28 +594,29 @@ object Art {
             WebIcons.Fax to Fax,
             WebIcons.Support to Support,
             WebIcons.Bell to Bell,
-            WebIcons.Home to Home,
-            Mukhtar to Mukhtar, Deputies to Deputies, Hall to Hall, Rings to Rings, Facebook to Facebook, Instagram to Instagram, X to X, YouTube to YouTube,
+            Mukhtar to Mukhtar, Deputies to Deputies, Hall to Hall, Rings to Rings, Facebook to Facebook, YouTube to YouTube, Instagram to Instagram, X to X,
         )
     }
 
-    /** The line icon for [icon], or null when there is none. A line icon stands for itself. */
+    /** The picture for [icon], or null when there is none. A picture stands for itself. */
     fun of(icon: ImageVector): ImageVector? = pairs.firstOrNull { it.first === icon }?.second
 
-    private fun builder() = ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+    private class Shape(val color: Long, val path: String, val stroke: Float = 0f)
 
-    private fun art(navy: String, green: String? = null, red: String? = null): Lazy<ImageVector> = lazy(LazyThreadSafetyMode.NONE) {
-        builder().apply {
-            listOf(navy to NAVY, green to GREEN, red to RED).forEach { (path, color) ->
-                if (path != null) addPath(addPathNodes(path), stroke = SolidColor(Color(color)), strokeLineWidth = 1.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)
+    private fun art(vararg shapes: Shape): Lazy<ImageVector> = lazy(LazyThreadSafetyMode.NONE) {
+        ImageVector.Builder(defaultWidth = 48.dp, defaultHeight = 48.dp, viewportWidth = 48f, viewportHeight = 48f).apply {
+            shapes.forEach { s ->
+                val color = SolidColor(Color(s.color))
+                if (s.stroke == 0f) addPath(addPathNodes(s.path), fill = color)
+                else addPath(addPathNodes(s.path), stroke = color, strokeLineWidth = s.stroke, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)
             }
         }.build()
     }
 }
 
-/** The line icon for [icon]; all white on a dark ground, and the glyph itself in [tint] when there is none. Decorative: the words stand next to it. */
+/** The coloured picture for [icon], or the glyph itself in [tint]. Decorative: the words stand next to it. */
 @Composable
 internal fun ArtIcon(icon: ImageVector, size: Dp, tint: Color, modifier: Modifier = Modifier) {
     val art = Art.of(icon)
-    if (art != null && tint != Color.White) Image(art, null, modifier.size(size)) else Icon(art ?: icon, null, modifier.size(size), tint = tint)
+    if (art != null) Image(art, null, modifier.size(size)) else Icon(icon, null, modifier.size(size * 0.8f), tint = tint)
 }

@@ -378,7 +378,7 @@ fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: Str
             val area = AssemblyPoint.of(table.headers, row)
             WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(14.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(WebIcons.Assembly, size = 48.dp)
+                    IconBadge(WebIcons.Assembly, size = 48.dp, container = Color(0xFFE2F2EE), tint = KestelWebColors.Teal)
                     Column(Modifier.weight(1f)) {
                         Text(area.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
                         if (area.place.isNotBlank()) AreaPlace(area.place)
@@ -406,7 +406,7 @@ fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: Str
         rows(others, key = { "other-${it.name}-${it.lat}" }) { a ->
             WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(14.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(WebIcons.Assembly, size = 48.dp)
+                    IconBadge(WebIcons.Assembly, size = 48.dp, container = Color(0xFFE2F2EE), tint = KestelWebColors.Teal)
                     Column(Modifier.weight(1f)) {
                         Text(a.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
                         if (a.district.isNotBlank()) Text(a.district, style = MaterialTheme.typography.bodyMedium)

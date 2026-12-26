@@ -368,7 +368,8 @@ internal fun Modifier.softShadow(radius: Dp = 10.dp, shape: RoundedCornerShape =
 @Composable
 fun IconBadge(icon: ImageVector, modifier: Modifier = Modifier, size: Dp = 42.dp, container: Color = KestelWebColors.Tint, tint: Color = Main) {
     Box(modifier.size(size).background(container, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-        ArtIcon(icon, size * 0.62f, tint)
+        // White on a dark surface stays a plain glyph; elsewhere the app's own picture (K-218).
+        if (tint == Color.White) Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.55f)) else ArtIcon(icon, size * 0.7f, tint)
     }
 }
 
@@ -484,6 +485,41 @@ fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifie
     )
 }
 
+/**
+ * Accents that tell groups of services apart; icons only, the words next to them say the same (WCAG 1.4.1).
+ * Navy and green are the site's; amber and red come from the emblem.
+ */
+enum class Tone(val container: Color, val tint: Color) {
+    NAVY(Color(0xFFE3ECF7), Color(0xFF1A3F6A)),
+    GREEN(Color(0xFFDDF1EC), Color(0xFF0B7A66)),
+    BLUE(Color(0xFFDDF1F7), Color(0xFF0F6F89)),
+    AMBER(Color(0xFFFCEBD9), Color(0xFFA34E07)),
+    RED(Color(0xFFFBE3E5), Color(0xFFB4182A)),
+}
+
+/** Box of the Hizmetler and Belediyemiz pages: name at the bottom left, icon in a circle at the top right. */
+@Composable
+fun ServiceTile(title: String, icon: ImageVector, external: Boolean, tone: Tone, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val opens = stringResource(Res.string.web_opens_site)
+    Card(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 118.dp).softShadow().semantics { if (external) stateDescription = opens },
+        shape = CardShape,
+        colors = CardDefaults.cardColors(containerColor = Color.White, contentColor = KestelWebColors.Text),
+    ) {
+        Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                if (external) Icon(WebIcons.OpenInNew, null, tint = Color(0xFF8796A6), modifier = Modifier.size(17.dp))
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.size(50.dp).background(tone.container, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = tone.tint, modifier = Modifier.size(27.dp))
+                }
+            }
+            Text(title, style = MaterialTheme.typography.titleSmall, color = Navy, modifier = Modifier.padding(top = Spacing.s))
+        }
+    }
+}
+
 // ---------- Home ----------
 
 /** Looks like the site's search box and opens the search page. */
@@ -498,9 +534,9 @@ fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** Quick service box: a line icon in a pale circle over a short label (K-245). */
+/** Quick service box: the app's own picture over a short label. */
 @Composable
-fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false) {
+fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, tone: Tone = Tone.NAVY) {
     Card(
         onClick = onClick,
         modifier = modifier.heightIn(min = 116.dp).softShadow(7.dp, CardShape),
@@ -509,11 +545,11 @@ fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: M
         border = BorderStroke(1.dp, Color(0xFFE9EEF3)),
     ) {
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 6.dp).padding(top = 12.dp, bottom = 8.dp),
+            Modifier.fillMaxSize().background(Brush.verticalGradient(0f to tone.container, 0.62f to Color.White)).padding(horizontal = 6.dp).padding(top = 12.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(Modifier.size(58.dp).background(KestelWebColors.Tint, CircleShape), contentAlignment = Alignment.Center) {
-                if (busy) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp) else ArtIcon(icon, 32.dp, Main)
+            Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+                if (busy) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp) else ArtIcon(icon, 54.dp, tone.tint)
             }
             Box(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp), contentAlignment = Alignment.Center) {
                 Text(label, style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Text, textAlign = TextAlign.Center)

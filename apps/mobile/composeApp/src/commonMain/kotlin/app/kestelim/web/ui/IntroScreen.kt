@@ -149,11 +149,11 @@ private fun Picture(page: IntroPage) {
         Box(Modifier.size(232.dp).background(Color.White.copy(alpha = 0.08f), CircleShape))
         Box(Modifier.size(170.dp).background(Color.White.copy(alpha = 0.12f), CircleShape))
         Box(Modifier.size(112.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-            ArtIcon(page.main, 58.dp, KestelWebColors.Main)
+            Icon(page.main, null, tint = KestelWebColors.Main, modifier = Modifier.size(58.dp))
         }
-        page.around.zip(listOf(Alignment.TopEnd, Alignment.CenterStart, Alignment.BottomEnd)).forEach { (icon, place) ->
-            Box(Modifier.align(place).padding(Spacing.s).size(58.dp).background(KestelWebColors.Tint, CircleShape), contentAlignment = Alignment.Center) {
-                ArtIcon(icon, 30.dp, KestelWebColors.Main)
+        page.around.zip(listOf(Alignment.TopEnd to Tone.AMBER, Alignment.CenterStart to Tone.GREEN, Alignment.BottomEnd to Tone.RED)).forEach { (icon, place) ->
+            Box(Modifier.align(place.first).padding(Spacing.s).size(58.dp).background(place.second.container, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = place.second.tint, modifier = Modifier.size(30.dp))
             }
         }
     }
