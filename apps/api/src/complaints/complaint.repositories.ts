@@ -99,6 +99,23 @@ export interface ReportRow {
   supportCount: number;
 }
 
+/** One complaint on the panel's map: its title (as in the inbox), never its text or who wrote it. */
+export interface MapRow {
+  id: string;
+  trackingNo: string;
+  title: string;
+  status: ComplaintStatus;
+  priority: ComplaintRecord['priority'];
+  categoryId: string;
+  unitId: string | null;
+  neighborhoodId: string | null;
+  lat: number | null;
+  lng: number | null;
+  supportCount: number;
+  slaDueAt: Date;
+  createdAt: Date;
+}
+
 export interface CitizenContact {
   fullName: string | null;
   phoneE164: string;
@@ -213,6 +230,8 @@ export abstract class ComplaintRepository {
 
   /** Non-hidden complaints created in the scope's window, oldest first, at most `take`. */
   abstract reportRows(scope: ReportScope, take: number): Promise<ReportRow[]>;
+  /** For the panel's map: reviewed or clean complaints in the scope's window, without merged duplicates, newest first. */
+  abstract mapRows(scope: ReportScope, take: number): Promise<MapRow[]>;
   abstract lookupNames(ids: {
     categoryIds: string[];
     unitIds: string[];

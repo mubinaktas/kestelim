@@ -60,6 +60,7 @@ import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.request.Report
 import app.kestelim.web.source.CityMap
+import app.kestelim.web.source.MapPoint
 import app.kestelim.web.source.MyPlace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -130,11 +131,11 @@ class ReportViewModel(private val scope: CoroutineScope? = null) : ViewModel() {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace: String? = null, onOfficial: () -> Unit = {}) {
+fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace: String? = null, markedAt: String? = null, onOfficial: () -> Unit = {}) {
     val kit = rememberReportFiles()
     val uri = LocalUriHandler.current
     var topic by rememberSaveable { mutableStateOf("") }
-    var place by rememberSaveable { mutableStateOf(myPlace.orEmpty()) }
+    var place by rememberSaveable { mutableStateOf(markedAt?.let(::pointOf)?.let { CityMap.hoodAt(it)?.place?.name } ?: myPlace.orEmpty()) }
     var where by rememberSaveable { mutableStateOf("") }
     var text by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
@@ -142,7 +143,7 @@ fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace:
     // Mistakes are named only after the first try to send.
     var tried by rememberSaveable { mutableStateOf(false) }
     // The spot marked on the map, as "latitude,longitude".
-    var spot by rememberSaveable { mutableStateOf("") }
+    var spot by rememberSaveable { mutableStateOf(markedAt?.takeIf { pointOf(it) != null }.orEmpty()) }
     var marking by rememberSaveable { mutableStateOf(false) }
     val report = Report(topic, place, where, text, name, phone, spot)
     val missing = if (tried) report.missing else emptyList()
@@ -257,10 +258,13 @@ private fun Choice(label: String, chosen: Boolean, onClick: () -> Unit) {
     ) { Text(label, style = MaterialTheme.typography.labelLarge, color = if (chosen) Color.White else KestelWebColors.Main) }
 }
 
+/** "latitude,longitude" as a point of the map. */
+private fun pointOf(spot: String): MapPoint? = spot.split(',').mapNotNull { it.toDoubleOrNull() }.takeIf { it.size == 2 }?.let { (lat, lng) -> CityMap.point(lat, lng) }
+
 /** The spot of the report on the app's own map (K-251): no permission is asked for, the user taps where it is. */
 @Composable
 private fun MapMark(spot: String, place: String, open: Boolean, onMarking: (Boolean) -> Unit, onSpot: (String, String?) -> Unit) {
-    val at = spot.split(',').mapNotNull { it.toDoubleOrNull() }.takeIf { it.size == 2 }?.let { (lat, lng) -> CityMap.point(lat, lng) }
+    val at = pointOf(spot)
     if (at != null) {
         val street = remember(spot) { CityMap.streetNear(at)?.name }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -273,21 +277,17 @@ private fun MapMark(spot: String, place: String, open: Boolean, onMarking: (Bool
         }
     }
     NavyButton(
-        stringResource(if (open) Res.string.web_report_map_close else if (at != null) Res.string.web_report_map_change else Res.string.web_report_map),
-        onClick = { onMarking(!open) }, icon = WebIcons.Map, container = KestelWebColors.Teal,
+        stringResource(if (at != null) Res.string.web_report_map_change else Res.string.web_report_map),
+        onClick = { onMarking(true) }, icon = WebIcons.Map, container = KestelWebColors.Teal,
     )
     if (open) {
         val hood = CityMap.hoods.firstOrNull { it.name == place }
-        // The map opens on the chosen neighbourhood once; a tap must not move it.
-        val focus = remember { at ?: hood?.label ?: CityMap.point(40.2008, 29.2124) }
-        CityCanvas(emptyList(), null, null, onHood = {}, onSpot = {}, focus = focus, pin = at, onPin = { p ->
-            onSpot("${fixed(CityMap.lat(p))},${fixed(CityMap.lng(p))}", CityMap.hoodAt(p)?.place?.name)
+        SpotPicker(at ?: hood?.label ?: TOWN, if (at != null) 2.5f else if (hood != null) 0.7f else TOWN_ZOOM, onClose = { onMarking(false) }, onPick = { p ->
+            onSpot("${MapLink.fixed(CityMap.lat(p))},${MapLink.fixed(CityMap.lng(p))}", CityMap.hoodAt(p)?.place?.name)
+            onMarking(false)
         })
     }
 }
-
-/** Five decimals: about a metre. */
-private fun fixed(v: Double): String = (v * 100_000 + 0.5).toInt().let { "${it / 100_000}.${(it % 100_000).toString().padStart(5, '0')}" }
 
 @Composable
 private fun PlaceChoice(value: String, wrong: Boolean, onChange: (String) -> Unit) {

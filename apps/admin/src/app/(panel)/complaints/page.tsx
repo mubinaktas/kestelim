@@ -40,6 +40,9 @@ export default async function ComplaintsPage({ searchParams }: { searchParams: P
           <p className="mt-2 text-base text-on-surface-variant">{t.lead}</p>
         </div>
         <div className="flex flex-wrap gap-3">
+          <Link href="/complaints/map" className={pager}>
+            {t.links.map}
+          </Link>
           <Link href="/complaints/reports" className={pager}>
             {t.links.reports}
           </Link>

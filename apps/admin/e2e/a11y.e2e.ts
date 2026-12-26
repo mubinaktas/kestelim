@@ -16,7 +16,7 @@ import { startPanel } from './panel.ts';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright') as typeof import('playwright');
 
-const EXTRA = ['/appointments/manage', '/appointments/phone', '/complaints/new', '/complaints/reports', '/complaints/templates', '/reports/satisfaction', '/library/resources', '/library/rules', '/library/events/lev-a11y', '/staff/new', '/change-password'];
+const EXTRA = ['/appointments/manage', '/appointments/phone', '/complaints/new', '/complaints/map', '/complaints/reports', '/complaints/templates', '/reports/satisfaction', '/library/resources', '/library/rules', '/library/events/lev-a11y', '/staff/new', '/change-password'];
 const PAGES = [...MENU.map((m) => m.href), ...EXTRA.filter((p) => p !== '/change-password')];
 
 describe('accessibility audit', { concurrency: false }, () => {

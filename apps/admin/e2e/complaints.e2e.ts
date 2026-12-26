@@ -11,6 +11,7 @@ import type { Browser, Page } from 'playwright';
 import { startFakeApi, type FakeApi } from './fake-api.ts';
 import { login, TEST_SECRET } from './helpers.ts';
 import { startPanel } from './panel.ts';
+import { tr } from '../src/messages/tr.ts';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright') as typeof import('playwright');
@@ -277,5 +278,67 @@ describe('complaints as unit manager', { concurrency: false }, () => {
     await row.getByRole('button', { name: 'Evet, devam et' }).click();
     await row.waitFor({ state: 'detached' });
     assert.equal(api.replyTemplates.at(-1)?.active, false);
+  });
+});
+
+describe('complaint map', { concurrency: false }, () => {
+  let api: FakeApi;
+  let panel: { url: string; stop(): Promise<void> };
+  let browser: Browser;
+  let page: Page;
+
+  before(async () => {
+    ({ api, panel, browser, page } = await setUp('STAFF'));
+    // Two in the middle of the town, side by side; one filed only with its neighbourhood; one without a place.
+    Object.assign(api.complaints[0], { lat: 40.198, lng: 29.2125 });
+    Object.assign(api.complaints[1], { lat: 40.1981, lng: 29.2126, status: 'RESOLVED' });
+    api.neighborhoods.push({ id: 'n-aksu', name: 'Aksu' });
+    Object.assign(api.complaints[2], { neighborhoodId: 'n-aksu' });
+  });
+  after(async () => {
+    await browser?.close();
+    await panel?.stop();
+    await api?.close();
+  });
+
+  test('counts, filters, views, a click on the map and the way to a complaint', async () => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(`${panel.url}/complaints`);
+    await page.getByRole('link', { name: tr.complaints.links.map }).click();
+    await page.locator('canvas[data-ready]').waitFor();
+    // Own unit only, without the flagged one.
+    await page.getByRole('heading', { name: 'Kayıtlar (3)' }).waitFor();
+    await page.getByText('3 kayıttan 1 tanesinde yer işaretlenmemiş', { exact: false }).waitFor();
+    assert.equal(await page.getByText('[ÖRNEK] Başka birimin işi').count(), 0);
+
+    const rank = page.getByRole('region', { name: tr.complaints.map.rankTitle });
+    await rank.getByRole('button', { name: 'Aksu' }).click();
+    await page.getByRole('heading', { name: 'Kayıtlar (1)' }).waitFor();
+    await page.getByRole('button', { name: tr.complaints.map.clear }).click();
+    await page.getByLabel(tr.complaints.map.state, { exact: true }).selectOption('done');
+    await page.getByRole('heading', { name: 'Kayıtlar (1)' }).waitFor();
+    await page.getByRole('button', { name: tr.complaints.map.clear }).click();
+
+    for (const m of ['heat', 'hoods', 'points'] as const) {
+      const button = page.getByRole('button', { name: tr.complaints.map.modes[m], exact: true });
+      await button.click();
+      assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    }
+
+    // The two in town are one mark at first: a click lists both. The map starts at (1650, 7300) with 0.33 px a unit.
+    await page.reload();
+    const canvas = page.locator('canvas[data-ready]');
+    await canvas.waitFor();
+    await canvas.scrollIntoViewIfNeeded();
+    const box = (await canvas.boundingBox())!;
+    const x = box.x + box.width / 2 + ((29.2125 - 29.18) * 42505 - 1650) * 0.33;
+    const y = box.y + box.height / 2 + ((40.33 - 40.198) * 55525 - 7300) * 0.33;
+    await page.mouse.click(x, y);
+    await page.getByRole('heading', { name: 'Seçilen (2)' }).waitFor();
+    await page.getByRole('button', { name: tr.complaints.map.showAll }).click();
+    await page.getByRole('link', { name: '[ÖRNEK] Kaldırımda çukur', exact: true }).click();
+    await page.waitForURL(/\/complaints\/c-1$/);
+    assert.deepEqual(errors, []);
   });
 });

@@ -2482,3 +2482,21 @@ Kullanıcı isteği (26.12.2026): birden fazla "Kent Rehberi" vardı, ikisi web'
 - Ana sayfadaki kutu artık uygulamadaki Kent Haritası'nı açar. Hizmetler'deki ve haritanın altındaki dış bağlantılar kaldırıldı.
 - Belediye sayfalarının içindeki Kent Rehberi bağlantıları da uygulamadaki haritaya gider. Aramada "kent rehberi" yazan haritayı bulur.
 - Harita açılırken okul, cami ve sağlık noktaları da görünür.
+
+### K-254 — Harita baştan yapıldı ✅
+Kullanıcı isteği (26.12.2026): yakınlaştırmak zordu; Google Haritalar gibi kullanışlı ve profesyonel olsun.
+- **Kullanım:** harita tam ekran. Parmakla kaydırınca akıp gider; iki parmak, çift dokunma, çift dokunup sürükleme, + ve − ile yakınlaşır. Üstte arama ve yer türleri, altta yukarı çekilen bilgi kartı var. Boş bir yere basılı tutunca "Sorun bildir" o noktayı şikâyet formuna taşır.
+- **Zemin:** 12.738 bina, ara sokaklar, park, orman, su, demiryolu ve arazi gölgesi. Kareler hâlinde arka planda çizilir (`MapTiles`); harita kayarken yalnızca hazır resimler taşınır.
+- **Veri:** `files/city/base.txt` ve `relief.jpg`. OpenStreetMap ve Microsoft ML Buildings (ODbL), ESA WorldCover (CC BY 4.0), Terrain Tiles. Uygulamanın içindedir, internetsiz açılır; kaynaklar Hakkında'da yazar.
+- **Yeni noktalar:** resmî kurumlar, BursaRay istasyonu, otobüs durakları.
+- **Çarşamba ve Cuma pazarı:** yeni yerin koordinatı yayımlanmadığı için Vani Sokak üzerinde "yeri yaklaşık" notuyla durur; yol tarifi Google'daki "Kestel Pazar Alanı"na gider.
+- **Diğer ekranlar:** eczane, pazar, toplanma alanı ve mahalle sayfalarından "Haritada göster" bu haritayı açar.
+- **Konum izni istenmez** (K-195).
+
+### K-255 — Yönetim panelinde şikâyet haritası ✅
+Kullanıcı isteği (26.12.2026): kapsamlı ve profesyonel bir şikâyet haritası.
+- **Ekran:** `/complaints/map`. Üç görünüm: noktalar (yakın olanlar sayıyla toplanır), yoğunluk, mahalleler. Durum, konu, öncelik, birim, mahalle ve tarih süzgeçleri; özet sayılar, kayıt listesi, mahalle sıralaması. İşarete tıklayınca kayıtlar listede açılır, oradan kaydın kendisine gidilir.
+- **Erişilebilirlik:** durumlar renk ve şekille ayrılır (üçgen, daire, kare); haritadaki her şey listede ve tabloda da vardır; harita klavyeyle gezilir.
+- **API:** `GET /admin/complaint-reports/map`. Yetki gelen kutusuyla aynıdır (birim personeli yalnızca kendi birimini görür). Açıklama metni ve vatandaş bilgisi dönmez; incelemedeki, gizlenen ve birleştirilen kayıtlar çıkmaz. En çok 5.000 kayıt; fazlası varsa ekranda yazar.
+- **Harita verisi:** mobil haritanın aynısı; `node scripts/admin-map-data.mjs` ile kopyalanır.
+- **Sınır:** mobil uygulama şikâyeti şu an e-postayla gönderiyor. Panel haritası, API bir sunucuda çalışıp uygulama ona bağlanınca dolar.

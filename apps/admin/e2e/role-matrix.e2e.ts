@@ -23,6 +23,7 @@ const SCREENS: Array<{ path: string; may: (role: Role) => boolean }> = [
   { path: '/appointments/manage', may: canManageAppointments },
   { path: '/appointments/phone', may: (r) => canAccess(r, 'appointments') },
   { path: '/complaints/new', may: (r) => canAccess(r, 'complaints') },
+  { path: '/complaints/map', may: (r) => canAccess(r, 'complaints') },
   { path: '/complaints/reports', may: (r) => canAccess(r, 'complaints') },
   { path: '/complaints/templates', may: canManageComplaints },
   { path: '/library/resources', may: (r) => canAccess(r, 'library') },

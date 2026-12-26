@@ -171,6 +171,9 @@ internal object Routes {
     const val SUPPORT = "w/support"
     const val TOURISM_MAP = "w/map"
     const val CITY_MAP = "w/city"
+    /** The map with something already chosen, see [MapLink]. */
+    const val CITY_MAP_AT = "w/city-at/{show}"
+    const val REQUEST_AT = "w/request-at/{spot}"
     const val TOURS = "w/tours"
     const val TRANSPORT = "w/transport"
     const val VISITED = "w/visited"
@@ -193,6 +196,11 @@ internal object Routes {
 
     /** The page of a village or neighbourhood. */
     fun place(place: MapPlace) = "w/place/${TourismMap.ALL.indexOf(place)}"
+
+    fun cityMap(show: String) = "w/city-at/${enc(show)}"
+
+    /** The report form with its spot, "latitude,longitude", already marked. */
+    fun requestAt(spot: String) = "w/request-at/${enc(spot)}"
 
     fun news(tab: NewsTab) = "w/news?tab=${tab.ordinal}"
 
@@ -264,7 +272,7 @@ internal object Routes {
         WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT, MY_PLACE -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, EMERGENCY, MARKETS, DAYS, TRANSPORT, CITY_MAP -> WebTab.SERVICES
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, EMERGENCY, MARKETS, DAYS, TRANSPORT, CITY_MAP, CITY_MAP_AT, REQUEST_AT -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, TOURS, VISITED, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
@@ -369,6 +377,7 @@ private fun WebNav(
         WebActions(
             back = { nav.popBackStack() },
             open = { url, title, date -> content.marks.opened(url); Routes.forUrl(url, title, date)?.let(::go) ?: browser.open(url) },
+            map = { go(Routes.cityMap(it)) },
         )
     }
 
@@ -401,6 +410,8 @@ private fun WebNav(
                 // The tab the user is already on: back to the top of its page.
                 onTab = { if (route != null && Routes.isTabRoot(route, it)) topTaps.tryEmit(Unit) else openTab(it) },
                 newItems = content.marks.new.collectAsStateWithLifecycle().value.size,
+                // The map has its own search field and needs the room.
+                bare = route == Routes.CITY_MAP || route == Routes.CITY_MAP_AT,
             ) { padding ->
                 NavHost(
                     nav,
@@ -475,8 +486,12 @@ private fun WebNav(
                         val numbers = viewModel(key = "tel") { WebContentViewModel(clock) { content.phoneDirectory() } }.state.collectAsStateWithLifecycle().value.content.orEmpty()
                         WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open) + contactEntries(offices, heads, numbers) + placeEntries(open), recent = content.searches) { MenuGroup(SEARCH_MENU, open) }
                     }
+                    val report: @Composable (String?) -> Unit = { spot ->
+                        ReportScreen(viewModel { ReportViewModel() }, myPlace = content.myPlace.place.collectAsStateWithLifecycle().value?.name, markedAt = spot, onOfficial = { browser.open(ExternalSites.REQUEST_AND_SUGGESTION) })
+                    }
+                    screen(Routes.REQUEST_AT, arguments = listOf(navArgument("spot") { type = NavType.StringType })) { e -> report(e.arguments?.let { a -> a.read { getStringOrNull("spot") } }) }
                     screen(Routes.REQUEST) {
-                        ReportScreen(viewModel { ReportViewModel() }, myPlace = content.myPlace.place.collectAsStateWithLifecycle().value?.name, onOfficial = { browser.open(ExternalSites.REQUEST_AND_SUGGESTION) })
+                        report(null)
                     }
                     screen(Routes.PHONES) {
                         val phones = viewModel(key = "tel") { WebContentViewModel(clock) { content.phoneDirectory() } }
@@ -527,13 +542,16 @@ private fun WebNav(
                     screen(Routes.TRANSPORT) { TransportScreen(onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.TOURS) { ToursScreen(onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.TOURISM_MAP) { TourismMapScreen(onPlace = { go(Routes.place(it)) }, onTours = { go(Routes.TOURS) }) }
-                    screen(Routes.CITY_MAP) {
+                    val cityMap: @Composable (String?) -> Unit = { show ->
                         CityMapScreen(
                             viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } }, viewModel(key = "areas") { WebContentViewModel(clock) { content.openAreas() } },
                             viewModel(key = "markets") { WebContentViewModel(clock) { content.markets() } }, clock.now().toEpochMilliseconds(),
-                            myPlace = content.myPlace.place.collectAsStateWithLifecycle().value?.name, onPlace = { go(Routes.place(it)) },
+                            myPlace = content.myPlace.place.collectAsStateWithLifecycle().value?.name, show = show,
+                            onPlace = { go(Routes.place(it)) }, onReport = { go(Routes.requestAt(it)) },
                         )
                     }
+                    screen(Routes.CITY_MAP) { cityMap(null) }
+                    screen(Routes.CITY_MAP_AT, arguments = listOf(navArgument("show") { type = NavType.StringType })) { e -> cityMap(e.arguments?.let { a -> a.read { getStringOrNull("show") } }) }
                     screen(Routes.PLACE, arguments = listOf(navArgument("place") { type = NavType.IntType })) { e ->
                         val place = TourismMap.ALL.getOrElse(e.arguments?.let { a -> a.read { getInt("place") } } ?: 0) { TourismMap.ALL[0] }
                         val mukhtars = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }
@@ -586,6 +604,8 @@ fun WebFrame(
     onTab: (WebTab) -> Unit = {},
     /** How many news items and announcements the user has not seen yet; a dot on their tab. */
     newItems: Int = 0,
+    /** Without the bar at the top. */
+    bare: Boolean = false,
     body: @Composable (Modifier) -> Unit,
 ) {
     Scaffold(
@@ -593,7 +613,7 @@ fun WebFrame(
         containerColor = KestelWebColors.Page,
         contentColor = KestelWebColors.Text,
         contentWindowInsets = WindowInsets(0),
-        topBar = { WebTopBar(onMenu, onSearch) },
+        topBar = { if (!bare) WebTopBar(onMenu, onSearch) },
         bottomBar = { WebBottomBar(selected, onTab, newItems) },
     ) { padding ->
         // Pages reach both edges; their content keeps clear of a camera cut-out by itself (pageSide).

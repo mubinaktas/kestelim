@@ -167,6 +167,11 @@ describe('Complaint panel API (e2e, in-memory persistence)', () => {
     expect((summary.body as { total: number }).total).toBeGreaterThan(0);
     await http().get('/api/v1/admin/complaint-reports/summary?from=2026-12-07&to=2026-12-01').set('Authorization', staffA).expect(400);
 
+    await http().get('/api/v1/admin/complaint-reports/map').set('Authorization', editor).expect(403);
+    const map = await http().get('/api/v1/admin/complaint-reports/map').set('Authorization', staffA).expect(200);
+    expect(map.headers['cache-control']).toBe('private, no-store');
+    expect((map.body as { items: unknown[] }).items.length).toBeGreaterThan(0);
+
     const csv = await http().get('/api/v1/admin/complaint-reports/export.csv').set('Authorization', staffA).expect(200);
     expect(csv.headers['content-type']).toContain('text/csv');
     expect(csv.headers['content-disposition']).toContain('kestelim-sikayetler-2026-11-08_2026-12-07.csv');

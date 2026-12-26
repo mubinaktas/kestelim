@@ -50,6 +50,7 @@ import app.kestelim.core.ExternalLinks
 import app.kestelim.resources.*
 import app.kestelim.ui.components.RemoteImage
 import app.kestelim.ui.theme.Spacing
+import app.kestelim.web.source.CityMap
 import app.kestelim.web.source.BusLines
 import app.kestelim.web.source.Market
 import app.kestelim.web.source.OpenArea
@@ -333,6 +334,7 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
                         Text(guide?.about.orEmpty(), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
+                if (CityMap.hoods.any { it.name == place.name }) padded("map") { MapButton(MapLink.hood(place.name)) }
                 // What is there every day: the street market and where to gather after an earthquake (K-231).
                 if (marketsHere.isNotEmpty()) padded("markets") {
                     RowGroup(marketsHere) { m -> MenuRow(m.name + " · " + weekdays.getOrElse(m.day - 1) { "" }, WebIcons.Market, external = false, onClick = onMarkets) }
@@ -341,7 +343,7 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
                     padded("areasTitle") { SectionTitle(stringResource(Res.string.web_place_areas)) }
                     padded("areas") {
                         RowGroup(areasHere.take(AREAS)) { a ->
-                            MenuRow(a.name, WebIcons.Directions, external = true, onClick = { runCatching { uri.openUri(ExternalLinks.directions(a.lat, a.lng, a.name)) } })
+                            MenuRow(a.name, WebIcons.Map, external = false, onClick = { actions.map(MapLink.point(a.lat, a.lng, a.name)) })
                         }
                     }
                     padded("areasAll") { NavyButton(stringResource(Res.string.web_place_areas_all), onClick = onAreas, icon = WebIcons.Assembly) }

@@ -537,6 +537,19 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
         satisfaction: { count: 2, average: 4.5, distribution: { '1': 0, '2': 0, '3': 0, '4': 1, '5': 1 } },
       });
     }
+    if (path === 'admin/complaint-reports/map') {
+      if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
+      const q = new URL(req.url ?? '', 'http://x').searchParams;
+      const open = ['RECEIVED', 'TRIAGED', 'ASSIGNED', 'IN_PROGRESS', 'REOPENED'];
+      const items = api.complaints
+        .filter((c) => (isAdmin() || (c.unitId !== null && staff.unitIds.includes(c.unitId))) && c.duplicateOfId === null && ['CLEAN', 'APPROVED'].includes(c.moderationStatus))
+        .map((c) => ({
+          id: c.id, trackingNo: c.trackingNo, title: c.title, status: c.status, priority: c.priority, categoryId: c.categoryId, categoryName: c.categoryName, unitId: c.unitId, unitName: c.unitName,
+          neighborhoodId: c.neighborhoodId, neighborhoodName: api.neighborhoods.find((n) => n.id === c.neighborhoodId)?.name ?? null, lat: c.lat, lng: c.lng, supportCount: c.supportCount,
+          slaDueAt: c.slaDueAt, overdue: open.includes(c.status) && Date.parse(c.slaDueAt) < Date.now(), createdAt: c.createdAt,
+        }));
+      return send(200, { from: q.get('from'), to: q.get('to'), truncated: false, items });
+    }
     if (path === 'admin/complaint-reports/export.csv') {
       if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
       res.writeHead(200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="sikayetler.csv"' });

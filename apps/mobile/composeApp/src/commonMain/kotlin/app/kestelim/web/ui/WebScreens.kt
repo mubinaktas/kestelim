@@ -367,7 +367,7 @@ internal fun FoldCard(title: String, modifier: Modifier = Modifier, content: @Co
 @Composable
 fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: String, modifier: Modifier = Modifier, more: WebContentViewModel<List<OpenArea>>? = null) {
     val listed = more?.state?.collectAsStateWithLifecycle()?.value?.content.orEmpty()
-    val uri = LocalUriHandler.current
+    val actions = LocalWebActions.current
     var query by rememberSaveable { mutableStateOf("") }
     WebContent(viewModel, "${WebSources.SITE}/sayfa/afad", modifier, title = title) { table ->
         val rows = if (query.isBlank()) table.rows else table.rows.filter { row -> AssemblyPoint.of(table.headers, row).let { SearchText.matches("${it.name} ${it.place}", query) } }
@@ -385,9 +385,9 @@ fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: Str
                     }
                     if (area.lat != null && area.lng != null) {
                         RoundAction(
-                            WebIcons.Directions,
+                            WebIcons.Map,
                             stringResource(Res.string.web_show_on_map) + ": " + area.name,
-                            onClick = { runCatching { uri.openUri(ExternalLinks.directions(area.lat, area.lng, area.name)) } },
+                            onClick = { actions.map(MapLink.point(area.lat, area.lng, area.name)) },
                         )
                     }
                 }
@@ -411,7 +411,7 @@ fun AssemblyAreasScreen(viewModel: WebContentViewModel<TableContent>, title: Str
                         Text(a.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
                         if (a.district.isNotBlank()) Text(a.district, style = MaterialTheme.typography.bodyMedium)
                     }
-                    RoundAction(WebIcons.Directions, stringResource(Res.string.web_show_on_map) + ": " + a.name, onClick = { runCatching { uri.openUri(ExternalLinks.directions(a.lat, a.lng, a.name)) } })
+                    RoundAction(WebIcons.Map, stringResource(Res.string.web_show_on_map) + ": " + a.name, onClick = { actions.map(MapLink.point(a.lat, a.lng, a.name)) })
                 }
             }
         }

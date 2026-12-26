@@ -3,16 +3,33 @@ import { hasAllUnitsAccess, Principal, unitFilter } from '../../authz';
 import { ApiError } from '../../common/api-error';
 import { Clock } from '../../common/clock';
 import { istanbulDate, istanbulDayBounds } from '../../common/istanbul-time';
-import { ComplaintRepository, ReportRow } from '../complaint.repositories';
-import { computeComplaintStats, ComplaintStats } from './complaint-stats';
+import { ComplaintRepository, MapRow, ReportRow, ReportScope } from '../complaint.repositories';
+import { computeComplaintStats, ComplaintStats, isOpenStatus } from './complaint-stats';
 import { toCsv } from './csv';
 
 export const MAX_REPORT_DAYS = 366;
 export const MAX_EXPORT_ROWS = 50_000;
 
+/** The map shows at most this many, the newest; more would not be readable. */
+export const MAX_MAP_ROWS = 5_000;
+
 export interface ReportRange {
   from: string;
   to: string;
+}
+
+export interface ComplaintMapItem extends MapRow {
+  categoryName: string | null;
+  unitName: string | null;
+  neighborhoodName: string | null;
+  /** Still open after its SLA. */
+  overdue: boolean;
+}
+
+export interface ComplaintMap extends ReportRange {
+  items: ComplaintMapItem[];
+  /** True when the window holds more than MAX_MAP_ROWS and the oldest were left out. */
+  truncated: boolean;
 }
 
 const STATUS_TR: Record<ReportRow['status'], string> = {
@@ -70,6 +87,26 @@ export class ComplaintReportService {
     return { filename: `kestelim-sikayetler-${r.from}_${r.to}.csv`, csv };
   }
 
+  /** Where the complaints of the window are (K-255): scoped like the inbox, no text and nobody's name. */
+  async map(p: Principal, range: Partial<ReportRange>): Promise<ComplaintMap> {
+    const r = this.range(range);
+    const found = await this.repo.mapRows(this.scope(p, r), MAX_MAP_ROWS + 1);
+    const rows = found.slice(0, MAX_MAP_ROWS);
+    const names = await this.names(rows);
+    const now = this.clock.now();
+    return {
+      ...r,
+      truncated: found.length > rows.length,
+      items: rows.map((row) => ({
+        ...row,
+        categoryName: names.categories.get(row.categoryId) ?? null,
+        unitName: row.unitId ? (names.units.get(row.unitId) ?? null) : null,
+        neighborhoodName: row.neighborhoodId ? (names.neighborhoods.get(row.neighborhoodId) ?? null) : null,
+        overdue: isOpenStatus(row.status) && row.slaDueAt < now,
+      })),
+    };
+  }
+
   /** Default: the last 30 Istanbul days including today. */
   private range(range: Partial<ReportRange>): ReportRange {
     const today = istanbulDate(this.clock.now());
@@ -82,15 +119,19 @@ export class ComplaintReportService {
   }
 
   private rows(p: Principal, r: ReportRange, take: number): Promise<ReportRow[]> {
-    const start = istanbulDayBounds(r.from)!.start;
-    const end = istanbulDayBounds(r.to)!.end;
-    return this.repo.reportRows(
-      { unitIds: unitFilter(p), includeUnassigned: hasAllUnitsAccess(p), createdFrom: start, createdTo: end },
-      take,
-    );
+    return this.repo.reportRows(this.scope(p, r), take);
   }
 
-  private names(rows: ReportRow[]) {
+  private scope(p: Principal, r: ReportRange): ReportScope {
+    return {
+      unitIds: unitFilter(p),
+      includeUnassigned: hasAllUnitsAccess(p),
+      createdFrom: istanbulDayBounds(r.from)!.start,
+      createdTo: istanbulDayBounds(r.to)!.end,
+    };
+  }
+
+  private names(rows: Pick<ReportRow, 'categoryId' | 'unitId' | 'neighborhoodId'>[]) {
     const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => x !== null))];
     return this.repo.lookupNames({
       categoryIds: uniq(rows.map((r) => r.categoryId)),

@@ -28,22 +28,42 @@ class Hood(val name: String, val km2: Double, val label: MapPoint, val rings: Li
 /** A point of the city map, in units of two metres; y grows to the south. */
 data class MapPoint(val x: Float, val y: Float)
 
-enum class SpotKind { PHARMACY, ASSEMBLY, MARKET, WORSHIP, SCHOOL, HEALTH, PARK, SPORT, TRIP }
+enum class SpotKind { PHARMACY, HEALTH, OFFICE, SCHOOL, WORSHIP, MARKET, TRIP, ASSEMBLY, PARK, SPORT, TRANSIT }
 
-class Spot(val kind: SpotKind, val name: String, val lat: Double, val lng: Double, val note: String = "") {
+/** [onGoogle] is the name Google's map finds the place by, where the point itself is only near. */
+class Spot(val kind: SpotKind, val name: String, val lat: Double, val lng: Double, val note: String = "", val onGoogle: String? = null) {
     val at = CityMap.point(lat, lng)
     val hood: Hood? by lazy { CityMap.hoodAt(at) }
 }
 
-/** A named street; [drawn] when it is already among the roads. */
-class Street(val name: String, val drawn: Boolean, val lines: List<List<MapPoint>>) {
+/** A named street with its parts. */
+class Street(val name: String, val lines: List<List<MapPoint>>) {
+    private val longest = lines.maxBy { l -> l.zipWithNext(::apart).sum() }
+    val length: Float = longest.zipWithNext(::apart).sum()
     /** The middle of its longest part. */
-    val label: MapPoint = lines.maxBy { l -> l.zipWithNext { a, b -> kotlin.math.hypot(a.x - b.x, a.y - b.y) }.sum() }.let { it[it.size / 2] }
+    val label: MapPoint = at(length / 2)
+    /** Where its name may stand, the middle first: how far along (0 to 1), and the point there. */
+    val places: List<Pair<Float, MapPoint>> by lazy { listOf(8, 4, 12, 2, 6, 10, 14, 1, 3, 5, 7, 9, 11, 13, 15).map { it / 16f }.map { it to at(length * it) } }
+
+    /** The point [way] map units along the longest part. */
+    fun at(way: Float): MapPoint {
+        var left = way
+        for (i in 1 until longest.size) {
+            val a = longest[i - 1]
+            val b = longest[i]
+            val d = apart(a, b)
+            if (left <= d && d > 0f) return MapPoint(a.x + (b.x - a.x) * left.coerceAtLeast(0f) / d, a.y + (b.y - a.y) * left.coerceAtLeast(0f) / d)
+            left -= d
+        }
+        return longest.last()
+    }
 }
 
+private fun apart(a: MapPoint, b: MapPoint) = kotlin.math.hypot(a.x - b.x, a.y - b.y)
+
 /**
- * The city map (K-250): the borders are the metropolitan municipality's open data, the roads, waters and most spots
- * OpenStreetMap's. All of it lies in the app, so the map opens without a connection and nobody learns what is looked at.
+ * The city map (K-250): the borders are the metropolitan municipality's open data, the streets' names and most spots
+ * OpenStreetMap's; the ground beneath is [BaseMap]. All of it lies in the app, so the map opens without a connection and nobody learns what is looked at.
  */
 object CityMap {
     private const val WEST = 29.18
@@ -64,16 +84,10 @@ object CityMap {
             Hood(name, km2.toDouble(), line(label).single(), rings.split('/').map(::line))
         }
     }
-    val mainRoads by lazy { CityMapData.MAIN_ROADS.flatMap(::lines) }
-    val roads by lazy { CityMapData.ROADS.flatMap(::lines) }
-    val smallRoads by lazy { CityMapData.SMALL_ROADS.flatMap(::lines) }
-    val waters by lazy { CityMapData.WATERS.flatMap(::lines) }
-
-    val lanes by lazy { CityMapData.LANES.flatMap(::lines) }
     val streets by lazy {
         CityMapData.STREETS.map { row ->
-            val (drawn, name, lines) = row.split('|')
-            Street(name, drawn == "1", lines(lines))
+            val (_, name, lines) = row.split('|')
+            Street(name, lines(lines))
         }
     }
 
@@ -96,6 +110,21 @@ object CityMap {
         CityMapData.SPOTS.map { row ->
             val (kind, lat, lng, name) = row.split('|')
             Spot(SpotKind.valueOf(kind), name, lat.toDouble(), lng.toDouble())
+        }
+    }
+
+    /**
+     * The weekly markets. Those that moved into the car park on Vani Sokak have an address but no published point: they stand
+     * on that street, side by side, and [near] says that this is not exact (K-254).
+     */
+    fun markets(all: List<Market>, days: List<String>, near: String): List<Spot> {
+        val street = streets.firstOrNull { it.name == "Vani Sokak" }
+        val moved = all.filter { it.onGoogle != null }
+        return all.mapNotNull { m ->
+            val day = days.getOrElse(m.day - 1) { "" }
+            if (m.onGoogle == null) return@mapNotNull Spot(SpotKind.MARKET, m.name, m.lat ?: return@mapNotNull null, m.lng ?: return@mapNotNull null, day)
+            val at = street?.run { at(length * (moved.indexOf(m) + 1) / (moved.size + 1)) } ?: return@mapNotNull null
+            Spot(SpotKind.MARKET, m.name, lat(at), lng(at), "$day · $near", m.onGoogle)
         }
     }
 

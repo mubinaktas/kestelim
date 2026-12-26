@@ -107,6 +107,13 @@ private fun PharmacyCard(p: DutyPharmacy, onDuty: Boolean) {
 
 private fun at(ms: Long) = savedAtText(Instant.fromEpochMilliseconds(ms)).let { it.take(5) + it.drop(10) }
 
+/** Leads to the place on the app's own map. */
+@Composable
+internal fun MapButton(link: String) {
+    val actions = LocalWebActions.current
+    NavyButton(stringResource(Res.string.web_show_on_map), onClick = { actions.map(link) }, icon = WebIcons.Map, container = Color(0xFF3A5B7E))
+}
+
 /** Call, and directions: to the point when it is known, else by address. */
 @Composable
 internal fun CallAndGo(phone: String?, name: String, address: String?, lat: Double? = null, lng: Double? = null) {
@@ -120,6 +127,7 @@ internal fun CallAndGo(phone: String?, name: String, address: String?, lat: Doub
                 icon = WebIcons.Directions, container = Color(0xFF0B6B5C),
             )
         }
+        if (lat != null && lng != null) MapButton(MapLink.point(lat, lng, name))
     }
 }
 

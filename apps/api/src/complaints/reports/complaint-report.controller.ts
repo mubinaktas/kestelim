@@ -1,5 +1,5 @@
 import { Controller, Get, Header, Query, Res, StreamableFile } from '@nestjs/common';
-import { ApiOperation, ApiPropertyOptional, ApiProduces, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiPropertyOptional, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { IsOptional, Matches } from 'class-validator';
 import type { Response } from 'express';
 import { Audit } from '../../audit/audit.interceptor';
@@ -7,6 +7,7 @@ import { CurrentPrincipal, Principal, StaffAuth } from '../../authz';
 import { download } from '../../common/download';
 import { COMPLAINT_STAFF_ROLES } from '../complaint-admin.service';
 import type { ComplaintStats } from './complaint-stats';
+import { ComplaintMapDto } from './complaint-map.dto';
 import { ComplaintReportService, ReportRange } from './complaint-report.service';
 
 class ReportRangeDto {
@@ -32,6 +33,14 @@ export class ComplaintReportController {
   @ApiOperation({ summary: 'Özet rapor: durum/konu/birim/mahalle dağılımı, çözüm süresi, SLA uyumu, memnuniyet' })
   summary(@CurrentPrincipal() p: Principal, @Query() q: ReportRangeDto): Promise<ReportRange & ComplaintStats> {
     return this.reports.stats(p, q);
+  }
+
+  @Get('map')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOkResponse({ type: ComplaintMapDto })
+  @ApiOperation({ summary: 'Şikayet haritası: dönemdeki bildirimlerin yeri, durumu ve konusu (açıklama ve kişi bilgisi içermez)' })
+  map(@CurrentPrincipal() p: Principal, @Query() q: ReportRangeDto): Promise<ComplaintMapDto> {
+    return this.reports.map(p, q);
   }
 
   @Get('export.csv')

@@ -149,6 +149,8 @@ describeDb('IDOR sweep on real PostgreSQL', () => {
 
       const report = await http().get(api('/admin/complaint-reports/summary')).set(managerB.auth).expect(200);
       expect(report.body).toMatchObject({ total: 1 });
+      const map = await http().get(api('/admin/complaint-reports/map')).set(managerB.auth).expect(200);
+      expect((map.body as { items: { id: string }[] }).items.map((i) => i.id)).toEqual([caseB.id]);
       const csv = await http().get(api('/admin/complaint-reports/export.csv')).set(managerB.auth).expect(200);
       expect(csv.text).not.toContain(c.trackingNo);
       expect(csv.text).toContain(caseB.trackingNo);

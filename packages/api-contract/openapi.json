@@ -5370,6 +5370,60 @@
         ]
       }
     },
+    "/api/v1/admin/complaint-reports/map": {
+      "get": {
+        "operationId": "ComplaintReportController_map",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul day, inclusive (default: 29 days before `to`)",
+            "schema": {
+              "example": "2026-11-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Istanbul day, inclusive (default: today); at most 366 days",
+            "schema": {
+              "example": "2026-12-07",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintMapDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Şikayet haritası: dönemdeki bildirimlerin yeri, durumu ve konusu (açıklama ve kişi bilgisi içermez)",
+        "tags": [
+          "admin · complaints"
+        ]
+      }
+    },
     "/api/v1/admin/complaint-reports/export.csv": {
       "get": {
         "operationId": "ComplaintReportController_export",
@@ -15740,6 +15794,142 @@
             "description": "false = archive"
           }
         }
+      },
+      "ComplaintMapItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "trackingNo": {
+            "type": "string",
+            "example": "KST-2026-000123"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RECEIVED",
+              "TRIAGED",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED",
+              "REJECTED",
+              "REOPENED"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "unitName": {
+            "type": "string",
+            "nullable": true
+          },
+          "neighborhoodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "neighborhoodName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when the citizen did not mark a place"
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "supportCount": {
+            "type": "number"
+          },
+          "slaDueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Still open after its SLA"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "trackingNo",
+          "title",
+          "status",
+          "priority",
+          "categoryId",
+          "categoryName",
+          "unitId",
+          "unitName",
+          "neighborhoodId",
+          "neighborhoodName",
+          "lat",
+          "lng",
+          "supportCount",
+          "slaDueAt",
+          "overdue",
+          "createdAt"
+        ]
+      },
+      "ComplaintMapDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-11-08"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-07"
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when only the newest 5000 are listed"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplaintMapItemDto"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "truncated",
+          "items"
+        ]
       },
       "MarketInfoDto": {
         "type": "object",

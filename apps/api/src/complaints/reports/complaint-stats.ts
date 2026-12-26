@@ -25,6 +25,7 @@ export interface ComplaintStats {
 }
 
 const OPEN = new Set<ComplaintStatus>(['RECEIVED', 'TRIAGED', 'ASSIGNED', 'IN_PROGRESS', 'REOPENED']);
+export const isOpenStatus = (s: ComplaintStatus): boolean => OPEN.has(s);
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 function countBy(rows: ReportRow[], key: (r: ReportRow) => string | null, names: Map<string, string>): CountByKey[] {

@@ -57,6 +57,22 @@ describe('ComplaintReportService', () => {
     }
   });
 
+  it('maps the caller’s complaints without text, flagged ones and merged duplicates', async () => {
+    const mine = (await file(catA, '[ÖRNEK] Komşum Ayşe 0532 111 22 33 hep gürültü yapıyor')).complaint;
+    await file(catB);
+    for (const change of [{ moderationStatus: 'FLAGGED' }, { moderationStatus: 'HIDDEN' }, { duplicateOfId: mine.id }]) {
+      const { id } = (await file(catA)).complaint;
+      Object.assign(repo.complaints.find((c) => c.id === id)!, change);
+    }
+    Object.assign(repo.complaints.find((c) => c.id === mine.id)!, { moderationStatus: 'APPROVED', lat: 40.198, lng: 29.212, slaDueAt: new Date('2026-12-01T00:00:00Z') });
+
+    const map = await reports.map(staffA, {});
+    expect(map).toMatchObject({ from: '2026-11-07', to: '2026-12-06', truncated: false });
+    expect(map.items).toEqual([expect.objectContaining({ id: mine.id, lat: 40.198, lng: 29.212, overdue: true, categoryName: '[ÖRNEK] A konusu', unitName: '[ÖRNEK] A' })]);
+    expect(JSON.stringify(map)).not.toMatch(/0532|Ayşe|contact|userId|description/);
+    expect((await reports.map(admin, {})).items).toHaveLength(2);
+  });
+
   it('exports CSV without complaint text or personal data', async () => {
     await file(catA, '[ÖRNEK] Komşum Ayşe 0532 111 22 33 hep gürültü yapıyor');
     const { filename, csv } = await reports.exportCsv(admin, { from: '2026-12-06', to: '2026-12-06' });

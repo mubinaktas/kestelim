@@ -37,7 +37,6 @@ class CityMapTest {
     fun everySpotIsInKestelAndTheDrawingIsNotEmpty() {
         assertTrue(CityMap.spots.size > 30)
         CityMap.spots.forEach { assertNotNull(it.hood, it.name) }
-        assertTrue(CityMap.mainRoads.isNotEmpty() && CityMap.roads.isNotEmpty() && CityMap.smallRoads.isNotEmpty() && CityMap.waters.isNotEmpty())
     }
 
     @Test

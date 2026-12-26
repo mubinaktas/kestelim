@@ -9,6 +9,7 @@ import {
   NearbyComplaint,
   NearbyQuery,
   NewComplaint,
+  MapRow,
   ReportRow,
   ReportScope,
   ReplyTemplateRecord,
@@ -441,17 +442,8 @@ export class PrismaComplaintRepository extends ComplaintRepository {
   }
 
   reportRows(scope: ReportScope, take: number): Promise<ReportRow[]> {
-    const unitScope: Prisma.ComplaintWhereInput[] = [];
-    if (scope.unitIds === null) unitScope.push({ unitId: { not: null } });
-    else if (scope.unitIds.length > 0) unitScope.push({ unitId: { in: [...scope.unitIds] } });
-    if (scope.includeUnassigned) unitScope.push({ unitId: null });
     return this.prisma.complaint.findMany({
-      where: {
-        deletedAt: null,
-        moderationStatus: { not: 'HIDDEN' },
-        createdAt: { gte: scope.createdFrom, lt: scope.createdTo },
-        OR: unitScope.length > 0 ? unitScope : [{ id: { in: [] } }],
-      },
+      where: { ...scopeWhere(scope), moderationStatus: { not: 'HIDDEN' } },
       select: {
         trackingNo: true,
         status: true,
@@ -466,6 +458,29 @@ export class PrismaComplaintRepository extends ComplaintRepository {
         supportCount: true,
       },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take,
+    });
+  }
+
+  mapRows(scope: ReportScope, take: number): Promise<MapRow[]> {
+    return this.prisma.complaint.findMany({
+      where: { ...scopeWhere(scope), moderationStatus: { in: ['CLEAN', 'APPROVED'] }, duplicateOfId: null },
+      select: {
+        id: true,
+        trackingNo: true,
+        title: true,
+        status: true,
+        priority: true,
+        categoryId: true,
+        unitId: true,
+        neighborhoodId: true,
+        lat: true,
+        lng: true,
+        supportCount: true,
+        slaDueAt: true,
+        createdAt: true,
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take,
     });
   }
@@ -523,4 +538,17 @@ export class PrismaReplyTemplateRepository extends ReplyTemplateRepository {
   ): Promise<ReplyTemplateRecord> {
     return this.prisma.complaintReplyTemplate.update({ where: { id }, data: patch, select: templateSelect });
   }
+}
+
+/** Complaints of the scope's units (and those without one, if included) created in its window. */
+function scopeWhere(scope: ReportScope): Prisma.ComplaintWhereInput {
+  const units: Prisma.ComplaintWhereInput[] = [];
+  if (scope.unitIds === null) units.push({ unitId: { not: null } });
+  else if (scope.unitIds.length > 0) units.push({ unitId: { in: [...scope.unitIds] } });
+  if (scope.includeUnassigned) units.push({ unitId: null });
+  return {
+    deletedAt: null,
+    createdAt: { gte: scope.createdFrom, lt: scope.createdTo },
+    OR: units.length > 0 ? units : [{ id: { in: [] } }],
+  };
 }

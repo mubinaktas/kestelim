@@ -163,6 +163,8 @@ class WebActions(
      * sheet. [title] and [dateText] are what the list showed; the site's detail pages do not repeat the date.
      */
     val open: (url: String, title: String, dateText: String?) -> Unit = { _, _, _ -> },
+    /** Shows a place on the app's own map; what is made by [MapLink]. */
+    val map: (String) -> Unit = {},
 )
 
 /** Addresses of the news and announcements that are new to the user (K-200). */

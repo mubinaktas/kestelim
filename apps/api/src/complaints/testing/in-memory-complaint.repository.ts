@@ -6,6 +6,7 @@ import {
   NearbyComplaint,
   NearbyQuery,
   NewComplaint,
+  MapRow,
   ReportRow,
   ReportScope,
   ReplyTemplateRecord,
@@ -331,6 +332,37 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
           slaDueAt: c.slaDueAt,
           satisfactionScore: c.satisfactionScore,
           supportCount: c.supportCount,
+        })),
+    );
+  }
+
+  mapRows(scope: ReportScope, take: number): Promise<MapRow[]> {
+    return Promise.resolve(
+      this.complaints
+        .filter(
+          (c) =>
+            (c.moderationStatus === 'CLEAN' || c.moderationStatus === 'APPROVED') &&
+            c.duplicateOfId === null &&
+            c.createdAt >= scope.createdFrom &&
+            c.createdAt < scope.createdTo &&
+            (c.unitId === null ? scope.includeUnassigned : scope.unitIds === null || scope.unitIds.includes(c.unitId)),
+        )
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        .slice(0, take)
+        .map((c) => ({
+          id: c.id,
+          trackingNo: c.trackingNo,
+          title: c.title,
+          status: c.status,
+          priority: c.priority,
+          categoryId: c.categoryId,
+          unitId: c.unitId,
+          neighborhoodId: c.neighborhoodId,
+          lat: c.lat,
+          lng: c.lng,
+          supportCount: c.supportCount,
+          slaDueAt: c.slaDueAt,
+          createdAt: c.createdAt,
         })),
     );
   }
