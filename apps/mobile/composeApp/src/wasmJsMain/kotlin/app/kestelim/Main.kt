@@ -1,6 +1,9 @@
 package app.kestelim
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.window.ComposeViewport
 import app.kestelim.core.PlatformInfo
 import app.kestelim.core.photo.BlobStore
@@ -22,9 +25,33 @@ fun main() {
         platformInfo = PlatformInfo(platform = "WEB", appVersion = "web", model = null),
         complaintPhotoStore = NoBlobs,
     )
-    ComposeViewport(viewportContainerId = "app") { KestelimRoot(container) }
+    ComposeViewport(viewportContainerId = "app") {
+        CompositionLocalProvider(LocalUriHandler provides BrowserLinks) { KestelimRoot(container) }
+    }
     ready()
 }
+
+/**
+ * Pages open in a new tab. Mail and phone links do nothing, or leave an empty tab, where the app runs inside another
+ * page (K-249), so the address or number is also shown and copied.
+ */
+private object BrowserLinks : UriHandler {
+    override fun openUri(uri: String) {
+        val contact = uri.startsWith("mailto:") || uri.startsWith("tel:")
+        if (contact) openContact(uri, uri.substringAfter(':').substringBefore('?')) else openPage(uri)
+    }
+}
+
+private fun openPage(url: String): Unit =
+    js("{ const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }")
+
+private fun openContact(url: String, contact: String): Unit = js(
+    """{
+    const note = (t) => window.kestelimNote && window.kestelimNote(t);
+    navigator.clipboard.writeText(contact).then(() => note(contact + ' kopyalandı'), () => note(contact));
+    if (window.self === window.top) { const a = document.createElement('a'); a.href = url; document.body.appendChild(a); a.click(); a.remove(); }
+    }""",
+)
 
 private fun ready(): Unit = js("window.kestelimReady && window.kestelimReady()")
 

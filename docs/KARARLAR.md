@@ -2448,3 +2448,8 @@ Kullanıcı isteği (26.12.2026): vatandaş siteye yönlendirilmesin; önce form
 - **Uydu görüntüsü kalan yerler:** Seymen, Yağmurlu, Osmaniye, Orhaniye, Burhaniye, Erdoğan, Gölcük, Kayacık, Soğuksu, Şevketiye, Ümitalan, Esentepe. Güncel ve izinli fotoğraf bulunamadı; bulunanlar şantiye, moloz sahası, ziyaret fotoğrafı ya da izinsiz kullanılamayan kişisel fotoğraflar.
 - **Tarayıcı önizlemesi:** fotoğraf çek, video çek ve galeriden seç düğmeleri tarayıcının dosya seçicisiyle çalışır.
 - **Canlı kamera eklenmedi:** Büyükşehir şehir kameralarını KVKK duyurusu üzerine 24.06.2026'da kapattı; Kestel Belediyesi'nin herkese açık yayını yok.
+
+### K-249 — E-posta düğmesi ve fotoğrafsız köylerin kapağı ✅
+- **E-posta:** tarayıcı önizlemesinde "E-postayla gönder" boş sekme açıyordu (`mailto:` bağlantısı başka bir sayfanın içinde çalışmıyor). Artık hazır mesaj ekranda görünür; "Gmail'de aç" ve "Metni kopyala" düğmeleri vardır, mesajın henüz gönderilmediği yazılır. Telefondaki uygulama kendi e-posta ekranını açar; orada posta uygulaması açılamazsa aynı kutu görünür.
+- **Kapaklar:** belediyenin 180 haberi tek tek tarandı. Seymen, Yağmurlu, Osmaniye, Orhaniye, Burhaniye, Erdoğan, Gölcük, Kayacık, Soğuksu, Şevketiye, Ümitalan ve Esentepe için güncel, izinli ve o yere ait bir manzara fotoğrafı bulunamadı; Burhaniye ve Şevketiye'nin haber fotoğrafları kepçe ve şantiye olduğu için kullanılmadı.
+- **Yerine:** düz uydu resmi yerine köyün kendi arazisinin Uludağ'a doğru üç boyutlu görünümü. EOxCloudless 2016 görüntüsü (CC BY 4.0) ile Terrain Tiles yükseklik verisinden üretildi. Fotoğraf gibi sunulmaz; altında "üç boyutlu arazi görünümü" yazar, kaynağı Hakkında sayfasındadır. Köyden fotoğraf gelirse onun yerine geçer.

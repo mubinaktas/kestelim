@@ -6,6 +6,7 @@ import app.kestelim.web.ui.ReportFiles
 import app.kestelim.web.ui.ReportViewModel
 import app.kestelim.web.ui.SendResult
 import app.kestelim.web.ui.mailLink
+import app.kestelim.web.ui.webMailLink
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -44,6 +45,14 @@ class ReportTest {
         assertTrue(link.startsWith("mailto:ornek@example.com?subject="))
         assertFalse(" " in link || "Çöp" in link || "& " in link)
         assertTrue(link.endsWith("bir%0D%0Aiki"))
+    }
+
+    @Test
+    fun webMailCarriesAddressSubjectAndText() {
+        val link = webMailLink("ornek@example.com", "Çöp & su", "bir\niki")
+        assertTrue(link.startsWith("https://mail.google.com/mail/?view=cm&fs=1&to=ornek%40example.com&su=%C3%87"), link)
+        assertTrue(link.endsWith("&body=bir%0Aiki"), link)
+        assertFalse(" " in link)
     }
 
     private class Fake(val answers: MutableList<PickedFiles>) : ReportFiles {

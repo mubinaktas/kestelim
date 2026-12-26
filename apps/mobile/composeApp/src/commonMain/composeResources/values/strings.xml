@@ -1090,7 +1090,7 @@
     <string name="web_iban_note">Ödemeden önce alıcının Kestel Belediye Başkanlığı olduğunu bankanızın ekranında kontrol edin. Açıklamaya ne için ödediğinizi yazın.</string>
     <string name="web_place_areas">Toplanma alanları</string>
     <string name="web_place_areas_all">Bütün toplanma alanları</string>
-    <string name="web_satellite_source">Köylerin uydu görüntüleri: EOxCloudless, EOX IT Services GmbH (2016-2017 değiştirilmiş Copernicus Sentinel verisi içerir), CC BY 4.0. Renkleri açılmıştır.</string>
+    <string name="web_satellite_source">Köylerin uydu görüntüleri: EOxCloudless, EOX IT Services GmbH (2016-2017 değiştirilmiş Copernicus Sentinel verisi içerir), CC BY 4.0. Renkleri açılmış, bir bölümü üç boyutlu araziye giydirilmiştir. Yükseklik verisi: SRTM ve GMTED2010 (USGS), ETOPO1 (NOAA), Terrain Tiles üzerinden.</string>
     <string name="web_album_all">Tümü</string>
     <string name="web_album_nature">Doğa</string>
     <string name="web_album_history">Tarih</string>
@@ -1272,6 +1272,11 @@
     <string name="web_report_too_big">Bu dosya sığmadı: e-postaya toplam 17 MB ve 5 dosya eklenebilir. Daha kısa bir video deneyin.</string>
     <string name="web_report_mail_open">E-postanız hazır. Göndermek için açılan ekranda “Gönder”e basın. Alıcı: %1$s</string>
     <string name="web_report_mail_no_files">E-postanız açıldı. Fotoğraf ya da video seçtiyseniz e-postaya kendiniz ekleyin, sonra “Gönder”e basın. Alıcı: %1$s</string>
+    <string name="web_report_mail_written">Mesajınız hazır, ama henüz gönderilmedi. Gmail’de açıp gönderin ya da metni kopyalayıp e-posta uygulamanıza yapıştırın. Alıcı: %1$s</string>
+    <string name="web_report_gmail">Gmail’de aç</string>
+    <string name="web_report_copy">Metni kopyala</string>
+    <string name="web_report_copied">Kopyalandı</string>
+    <string name="web_report_add_files">Seçtiğiniz fotoğraf ve videoları açılan e-postaya ataç düğmesiyle ekleyin.</string>
     <string name="web_report_share_open">Bir e-posta uygulaması seçin. Alıcı boş gelirse şu adresi yazın: %1$s</string>
     <string name="web_report_mail_failed">E-posta uygulaması bulunamadı. Şu adrese yazabilir ya da WhatsApp’ı kullanabilirsiniz: %1$s</string>
     <string-array name="web_report_topics">

@@ -1033,7 +1033,7 @@
     <string name="web_iban_note">Before paying, check on your bank’s screen that the recipient is Kestel Belediye Başkanlığı. Write what the payment is for in the description.</string>
     <string name="web_place_areas">Assembly areas</string>
     <string name="web_place_areas_all">All assembly areas</string>
-    <string name="web_satellite_source">Satellite pictures of the villages: EOxCloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 &amp; 2017), CC BY 4.0. Colours were brightened.</string>
+    <string name="web_satellite_source">Satellite pictures of the villages: EOxCloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 &amp; 2017), CC BY 4.0. Colours were brightened. Some are laid over the terrain in 3D. Elevation: SRTM and GMTED2010 (USGS), ETOPO1 (NOAA), via Terrain Tiles.</string>
     <string name="web_album_all">All</string>
     <string name="web_album_nature">Nature</string>
     <string name="web_album_history">History</string>
@@ -1215,6 +1215,11 @@
     <string name="web_report_too_big">This file did not fit: an e-mail takes 17 MB and 5 files in total. Try a shorter video.</string>
     <string name="web_report_mail_open">Your e-mail is ready. Press “Send” on the screen that opened. To: %1$s</string>
     <string name="web_report_mail_no_files">Your e-mail is open. If you chose a photo or video, attach it yourself, then press “Send”. To: %1$s</string>
+    <string name="web_report_mail_written">Your message is ready but not sent yet. Open it in Gmail and send it, or copy the text into your mail app. To: %1$s</string>
+    <string name="web_report_gmail">Open in Gmail</string>
+    <string name="web_report_copy">Copy the text</string>
+    <string name="web_report_copied">Copied</string>
+    <string name="web_report_add_files">Attach the photos and videos you chose to the e-mail that opens.</string>
     <string name="web_report_share_open">Choose an e-mail app. If the recipient is empty, enter this address: %1$s</string>
     <string name="web_report_mail_failed">No e-mail app was found. You can write to this address or use WhatsApp: %1$s</string>
     <string-array name="web_report_topics">

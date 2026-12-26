@@ -34,8 +34,8 @@ private object BrowserReportFiles : ReportFiles {
             shareFiles(files.joinToString(";") { it.path }, subject, "$to\n\n$body") { if (cont.isActive) cont.resume(it) }
         }
         if (shared) return SendResult.SHARE_OPEN
-        openMail(mailLink(to, subject, body))
-        return SendResult.MAIL_WITHOUT_FILES
+        // Links to a mail app end in an empty page wherever the page runs inside another one.
+        return SendResult.WRITTEN
     }
 }
 
@@ -80,6 +80,3 @@ private fun shareFiles(ids: String, title: String, text: String, done: (Boolean)
     else navigator.share(data).then(() => done(true), (e) => done(e.name === 'AbortError'));
     }""",
 )
-
-private fun openMail(url: String): Unit =
-    js("{ const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }")

@@ -23,6 +23,9 @@ enum class SendResult {
     /** Mail is open but this device cannot put files into it. */
     MAIL_WITHOUT_FILES,
     FAILED,
+
+    /** Nothing could be opened from here: the finished message is shown on the page, to be opened in web mail or copied. */
+    WRITTEN,
 }
 
 /**
@@ -54,6 +57,10 @@ internal class NoReportFiles(private val open: (String) -> Boolean) : ReportFile
     override suspend fun mail(to: String, subject: String, body: String, files: List<ReportFile>): SendResult =
         if (open(mailLink(to, subject, body))) SendResult.MAIL_WITHOUT_FILES else SendResult.FAILED
 }
+
+/** The finished message in Gmail on the web, for those without a mail app. */
+internal fun webMailLink(to: String, subject: String, body: String): String =
+    "https://mail.google.com/mail/?view=cm&fs=1&to=${app.kestelim.core.ExternalLinks.percentEncode(to)}&su=${app.kestelim.core.ExternalLinks.percentEncode(subject)}&body=${app.kestelim.core.ExternalLinks.percentEncode(body)}"
 
 internal fun mailLink(to: String, subject: String, body: String): String =
     "mailto:$to?subject=${app.kestelim.core.ExternalLinks.percentEncode(subject)}&body=${app.kestelim.core.ExternalLinks.percentEncode(body.replace("\n", "\r\n"))}"

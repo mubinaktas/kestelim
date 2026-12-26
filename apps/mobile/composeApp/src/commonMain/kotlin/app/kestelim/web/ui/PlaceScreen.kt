@@ -200,7 +200,7 @@ internal object PlacePhotos {
         "Kayacık" to "kayacik",
         "Soğuksu" to "soguksu",
         "Şevketiye" to "sevketiye",
-    ).mapValues { (name, file) -> listOf(PlacePhoto("$BUNDLED_IMAGES$file.jpg", "$name, gökyüzünden", sight = "")) }
+    ).mapValues { (name, file) -> listOf(PlacePhoto("$BUNDLED_IMAGES$file.jpg", "$name, üç boyutlu arazi görünümü", sight = "")) }
 
     /** Photos of the town that belong to no single neighbourhood's page. */
     private val town = listOf(
