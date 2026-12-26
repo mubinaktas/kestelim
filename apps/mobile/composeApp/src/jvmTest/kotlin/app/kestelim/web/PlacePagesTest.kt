@@ -115,4 +115,11 @@ class PlacePagesTest {
         assertTrue(MyPlace.isAbout("KALE MAHALLESİ'nde yol çalışması", kale))
         assertTrue(MyPlace.isAbout("Turanköy Mahallesi imar planı", MyPlace.CHOICES.first { it.name == "Turan" }))
     }
+
+    /** A photo taken on the ground must not be hidden by the satellite picture of the same place (K-247). */
+    @Test
+    fun aGroundPhotoComesBeforeTheSatellitePicture() {
+        val place = app.kestelim.web.source.TourismMap.ALL.first { it.name == "Ümitalan" }
+        kotlin.test.assertEquals(listOf(false, true), app.kestelim.web.ui.PlacePhotos.of(place).map { it.isFromAbove })
+    }
 }
