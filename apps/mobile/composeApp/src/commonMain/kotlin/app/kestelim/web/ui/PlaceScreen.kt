@@ -70,7 +70,7 @@ import org.jetbrains.compose.resources.stringResource
 internal class PlacePhoto(val url: String, val shows: String, val top: Boolean = false, val sight: String = shows, val by: String? = null, val album: Album = Album.NATURE) {
     /** Named under the photo, as the metropolitan municipality and the licences of the bundled pictures ask. */
     val credit: String? = when {
-        "fotograf.bursa.com.tr" in url || "belediye-assets" in url -> "Fotoğraf: ${by?.let { "$it, " }.orEmpty()}Bursa Büyükşehir Belediyesi"
+        "fotograf.bursa.com.tr" in url || "www.bursa.bel.tr" in url || "belediye-assets" in url -> "Fotoğraf: ${by?.let { "$it, " }.orEmpty()}Bursa Büyükşehir Belediyesi"
         url in COMMONS -> "Fotoğraf: ${COMMONS[url]}"
         isFromAbove -> "Uydu görüntüsü: EOX, CC BY 4.0" // in full, with the link, in "Uygulama Hakkında"
         else -> null
@@ -98,6 +98,8 @@ internal class PlacePhoto(val url: String, val shows: String, val top: Boolean =
 internal object PlacePhotos {
     private const val ARCHIVE = "https://fotograf.bursa.com.tr/galeri/2026/05"
     private const val HOUSES = "https://fotograf.bursa.com.tr/galeri"
+    /** The news pages of the metropolitan municipality, which name the neighbourhood (K-248). */
+    private const val NEWS = "https://www.bursa.bel.tr/storage/medya/haber"
     private const val ROTA = "https://belediye-assets.s3.eu-central-1.amazonaws.com/public/files/places/images"
     private const val SITE = "https://www.kestel.bel.tr/upload"
     private const val PROJECTS = "https://kesteledeger.com/storage//images/projects"
@@ -111,8 +113,6 @@ internal object PlacePhotos {
         "Saitabat" to listOf(
             PlacePhoto("$ARCHIVE/SAITABAT-SELALESI-3-1024x683.jpg", "Saitabat Şelalesi"),
             PlacePhoto("$HISTORY/4VCCzc4fgiv7Txj.webp", "Şelalenin aşağısındaki dere"),
-            PlacePhoto("$HOUSES/2017/11/SAITABAT-SELALESI-3-1024x683.jpg", "Kanyonun içinden şelale"),
-            PlacePhoto("$HOUSES/2017/11/SAITABAT-SELALESI-1-1024x683.jpg", "Çınarların altındaki çardaklar", album = Album.VILLAGE),
         ),
         "Babasultan" to listOf(
             PlacePhoto("$ARCHIVE/Kestel-babasultan_cinar-1024x624.jpg", "Babasultan Çınarı", sight = "Çınar"),
@@ -127,9 +127,6 @@ internal object PlacePhotos {
         ),
         "Alaçam" to listOf(
             PlacePhoto("$ARCHIVE/ALACAM-SELALESI-1-1024x683.jpg", "Alaçam Şelalesi"),
-            PlacePhoto("$ARCHIVE/Kestel-Alacam10-1024x683.jpg", "Şelalenin altındaki doğal havuz"),
-            PlacePhoto(ALACAM_AUTUMN_PHOTO, "Alaçam’da sis ve renkler", by = "Hayri Yıldırım"),
-            PlacePhoto("$HOUSES/2012/01/Mustafa-DOGAN-Alacam-Selalesi-1024x683.jpg", "Sonbaharda şelale", by = "Mustafa Doğan"),
             PlacePhoto("$ARCHIVE/ALACAM-SELALESI-2-1024x576.jpg", "Havadan Alaçam Şelalesi"),
         ),
         "Aksu" to listOf(
@@ -146,15 +143,10 @@ internal object PlacePhotos {
             PlacePhoto("$ARCHIVE/Kestek-Dudakli-4-1024x576.jpg", "Çınarların arasında yürüyüş"),
             PlacePhoto("$ARCHIVE/Kestel-Dudakli-Yol--1024x555.jpg", "Sonbaharda Çınarlı Yol ve bahçeler"),
             PlacePhoto(PLANE_ROAD_PHOTO, "Yazın Çınarlı Yol"),
-            PlacePhoto("$HOUSES/2017/11/dudakli-1024x683.jpg", "Çınarların arasından güneş"),
         ),
         "Gölbaşı" to listOf(
             PlacePhoto("$ARCHIVE/Kestel-Golbasi-Goleti--1024x576.jpg", "Gölbaşı Göleti"),
-            PlacePhoto("$ARCHIVE/Kestel-Golbasi--1024x683.jpg", "Gölet ve Uludağ etekleri"),
             PlacePhoto("$ROTA/685ee6605c5a6.webp", "Piknik alanının çınarlı yolu", sight = "Gölbaşı Piknik Alanı"),
-            PlacePhoto("$HOUSES/GOLBASI-1-1024x682.jpg", "Havadan Gölbaşı"),
-            PlacePhoto("$HOUSES/GOLBASI-1024x680.jpg", "Göletin kıyısı"),
-            PlacePhoto("$HOUSES/GOLBASI-PIKNIK-ALANI-DUZENLEME-1024x682.jpg", "Çamların altında piknik masaları"),
         ),
         "Barakfakih" to listOf(PlacePhoto("$HOUSES/BARAKFAKIH-TARIHI-KONAK-6-1024x682.jpg", "Tarihî Konak", album = Album.HISTORY)),
         "Ağlaşan" to listOf(PlacePhoto(ExternalSites.AGLASAN_MOSQUE_PHOTO, "Ağlaşan Camii", album = Album.HISTORY)),
@@ -167,36 +159,54 @@ internal object PlacePhotos {
             PlacePhoto("$ARCHIVE/VANI-MEHMED-EFENDI-CAMI-VE-TURBESI-6-1024x683.jpg", "Avludaki şadırvan", album = Album.HISTORY),
             square,
         ),
-        "Ümitalan" to listOf(PlacePhoto("$HOUSES/UMITALAN-KOYU-COCUK-OYUN-PARKI-1024x682.jpg", "Ümitalan köy parkı", album = Album.VILLAGE), PlacePhoto("${BUNDLED_IMAGES}umitalan.jpg", "Ümitalan, gökyüzünden", sight = "")),
+        "Yeni Mahalle" to listOf(
+            PlacePhoto("$PROJECTS/kestel-belediyesinden-yeni-mahalle-minibus-duragina-modern-dokunuswebp4Z3.jpg", "Yeni Mahalle minibüs durağı", album = Album.TOWN),
+            PlacePhoto("${BUNDLED_IMAGES}yeni-mahalle.jpg", "Yeni Mahalle, gökyüzünden", sight = ""),
+        ),
+        "Ahmet Vefik Paşa" to listOf(
+            PlacePhoto("$SITE/habergaleri/NTh01njunaa7f3B.webp", "Aile Parkı, Eylül 2026", album = Album.TOWN),
+            PlacePhoto("${BUNDLED_IMAGES}ahmet-vefik-pasa.jpg", "Ahmet Vefik Paşa, gökyüzünden", sight = ""),
+        ),
+        "Şükraniye" to listOf(
+            PlacePhoto("$SITE/slaytlar/FqPhQFKiNI.webp", "Kazancı’da gölet ve karlı Uludağ"),
+            PlacePhoto("${BUNDLED_IMAGES}sukraniye.jpg", "Şükraniye, gökyüzünden", sight = ""),
+        ),
+        "Nüzhetiye" to listOf(
+            PlacePhoto("$NEWS/2026/37014-mty5yzm4zw-913f7f.jpg", "Narlıdere ile Nüzhetiye arasındaki vadi, 2026", album = Album.VILLAGE),
+            PlacePhoto("${BUNDLED_IMAGES}nuzhetiye.jpg", "Nüzhetiye, gökyüzünden", sight = ""),
+        ),
+        "Narlıdere" to listOf(
+            PlacePhoto("$NEWS/2026/37014-mty5yzm4zw-913f7f.jpg", "Narlıdere ile Nüzhetiye arasındaki vadi, 2026", album = Album.VILLAGE),
+            PlacePhoto("${BUNDLED_IMAGES}narlidere.jpg", "Narlıdere, gökyüzünden", sight = ""),
+        ),
+        "Çataltepe" to listOf(
+            PlacePhoto("$PROJECTS/cataltepe-muhtarlik-binasi-6ac7922b785e0.jpg", "Çataltepe muhtarlığı ve sağlık evi", album = Album.VILLAGE),
+            PlacePhoto("${BUNDLED_IMAGES}cataltepe.jpg", "Çataltepe, gökyüzünden", sight = ""),
+        ),
         "Gözede" to listOf(PlacePhoto("${BUNDLED_IMAGES}gozede-uludag.jpg", "Gözede’den Uludağ", sight = "Uludağ Manzarası")),
         "Turan" to listOf(PlacePhoto("${BUNDLED_IMAGES}turan-foto.jpg", "Turan sırtlarından göl ve ova", sight = "Göl ve Ova Manzarası")),
         "Sayfiye" to listOf(PlacePhoto("${BUNDLED_IMAGES}sayfiye-foto.jpg", "Sayfiye’de kış", album = Album.VILLAGE)),
         "Lütfiye" to listOf(PlacePhoto("${BUNDLED_IMAGES}lutfiye-foto.jpg", "Ormanın içinde Lütfiye", album = Album.VILLAGE)),
     ) + mapOf(
         "Seymen" to "seymen",
+        "Ümitalan" to "umitalan",
+        "Esentepe" to "esentepe",
         "Yağmurlu" to "yagmurlu",
         "Osmaniye" to "osmaniye",
         "Orhaniye" to "orhaniye",
         "Burhaniye" to "burhaniye",
-        "Çataltepe" to "cataltepe",
         "Erdoğan" to "erdogan",
         "Gölcük" to "golcuk",
         "Kayacık" to "kayacik",
-        "Narlıdere" to "narlidere",
-        "Nüzhetiye" to "nuzhetiye",
         "Soğuksu" to "soguksu",
         "Şevketiye" to "sevketiye",
-        "Şükraniye" to "sukraniye",
-        "Ahmet Vefik Paşa" to "ahmet-vefik-pasa",
-        "Esentepe" to "esentepe",
-        "Yeni Mahalle" to "yeni-mahalle",
     ).mapValues { (name, file) -> listOf(PlacePhoto("$BUNDLED_IMAGES$file.jpg", "$name, gökyüzünden", sight = "")) }
 
     /** Photos of the town that belong to no single neighbourhood's page. */
     private val town = listOf(
-        PlacePhoto(PARK_PHOTO, "Havadan Kestel Parkı", album = Album.TOWN),
-        PlacePhoto(TOWN_PHOTO, "Kestel Parkı ve çevresi", album = Album.TOWN),
-        PlacePhoto(METRO_PHOTO, "BursaRay’ın Kestel hattı, 2014", album = Album.TOWN),
+        PlacePhoto(TOWN_PHOTO, "Meydan Kestel", album = Album.TOWN),
+        PlacePhoto(PARK_PHOTO, "Meydandaki ay yıldız", album = Album.TOWN),
+        PlacePhoto(METRO_PHOTO, "Kestel istasyonunda BursaRay", album = Album.TOWN),
     )
 
     /** The gallery (K-233): every photo taken on the ground, with the place it was taken at. One village after another, so that neighbours differ. */

@@ -19,7 +19,8 @@ private val COURSES_BANNER = Banner(COURSES_PHOTO)
 private val PARK_BANNER = Banner(PARK_PHOTO)
 private val VILLAGE_BANNER = Banner(VILLAGE_PHOTO)
 private val TREES_BANNER = Banner(PLANE_ROAD_PHOTO)
-private val AUTUMN_BANNER = Banner(ALACAM_AUTUMN_PHOTO)
+private val WINTER_BANNER = Banner("https://www.kestel.bel.tr/upload/slaytlar/kZ6QMdHQhX.webp")
+private val METRO_BANNER = Banner(METRO_PHOTO)
 private val LAKE_BANNER = Banner(LAKE_PHOTO)
 private val BAZAAR_BANNER = Banner(VANI_SQUARE_PHOTO)
 
@@ -27,10 +28,10 @@ private val BAZAAR_BANNER = Banner(VANI_SQUARE_PHOTO)
 internal fun bannerOf(route: String, url: String = ""): Banner = when (route) {
     Routes.WEATHER -> NATURE_BANNER
     Routes.GALLERY, Routes.TOURS -> LAKE_BANNER
-    Routes.QUAKES, Routes.ABOUT -> AUTUMN_BANNER
+    Routes.QUAKES, Routes.ABOUT -> WINTER_BANNER
     Routes.AFAD, Routes.EMERGENCY, Routes.PHARMACIES -> TOWN_BANNER
     Routes.PROJECTS, Routes.PUBLIC_SPOTS, Routes.SPORTS -> PARK_BANNER
-    Routes.TRANSPORT -> TOWN_BANNER
+    Routes.TRANSPORT -> METRO_BANNER
     Routes.COURSES, Routes.JOBS -> COURSES_BANNER
     Routes.MARKETS, Routes.DAYS -> BAZAAR_BANNER
     Routes.MUKHTARS, Routes.MY_PLACE, Routes.VISITED -> VILLAGE_BANNER

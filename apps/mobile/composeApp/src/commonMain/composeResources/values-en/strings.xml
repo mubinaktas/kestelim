@@ -1195,7 +1195,7 @@
     <string name="web_report_a_photo">Photo</string>
     <string name="web_report_a_video">Video</string>
     <string name="web_report_files_note">Up to %1$s files. A video can be at most %2$s seconds long. The location stored in photos is removed.</string>
-    <string name="web_report_files_web">Photos and videos are added in the app on your phone. Here you can attach them yourself to the e-mail that opens.</string>
+    <string name="web_report_files_web">This preview runs in a browser and cannot always put files into the e-mail. In the installed app they are already attached.</string>
     <string name="web_report_name">Full name</string>
     <string name="web_report_phone">Phone (optional)</string>
     <string name="web_report_mail">Send by e-mail</string>
@@ -1214,6 +1214,7 @@
     <string name="web_report_unread">One of the chosen files could not be read.</string>
     <string name="web_report_too_big">This file did not fit: an e-mail takes 17 MB and 5 files in total. Try a shorter video.</string>
     <string name="web_report_mail_open">Your e-mail is ready. Press “Send” on the screen that opened. To: %1$s</string>
+    <string name="web_report_mail_no_files">Your e-mail is open. If you chose a photo or video, attach it yourself, then press “Send”. To: %1$s</string>
     <string name="web_report_share_open">Choose an e-mail app. If the recipient is empty, enter this address: %1$s</string>
     <string name="web_report_mail_failed">No e-mail app was found. You can write to this address or use WhatsApp: %1$s</string>
     <string-array name="web_report_topics">

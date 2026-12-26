@@ -2439,4 +2439,12 @@ Kullanıcı isteği (26.12.2026): vatandaş siteye yönlendirilmesin; önce form
 - **Takip numarası** isteyen için belediyenin kendi formu ekranın altında tek satır olarak durur.
 - **Ana sayfa:** "Önemli Günler" satırı Hızlı İşlemler'in altına indi; üstündeyken küçük telefonda onları ekrandan itiyordu (CI'daki emülatör turu yakaladı).
 - **Mezar Yeri Sorgulama:** Büyükşehir'in e-Devlet'teki sayfası; Kütahya ve Alanya belediyelerinin uygulamalarındaki vefat hizmetlerinden esinlenildi.
-- **Fotoğraf:** Ümitalan'ın yer fotoğrafı Büyükşehir'in arşivinde bulundu. Kalan 17 yer için serbest ya da resmî bir manzara fotoğrafı yok; bulunanlar inşaat, mezarlık ya da ziyaret fotoğrafıydı, konmadı.
+- **Fotoğraf:** Ümitalan'ın yer fotoğrafı Büyükşehir'in arşivinde bulundu.
+
+### K-248 — Güncel fotoğraflar, önizlemede fotoğraf/video düğmeleri ✅
+- **Eski fotoğraf yok:** kullanıcı eski dönemin fotoğraflarını istemedi. Dosyaların içindeki çekim tarihine bakıldı; 2008–2017 arası olanlar (Ümitalan parkı, Kestel Parkı, Gölbaşı ve Saitabat'ın eskileri, 2014 metro hattı …) çıkarıldı. Güncel karşılığı bulunmadığı için iki istisna kaldı: Barakfakih Tarihî Konak (2010) ve Babasultan Çınarı (2013).
+- **Eski başkanların dönemi yok:** Büyükşehir haberlerinden yalnızca Nisan 2024 sonrası alınır.
+- **Yeni kapaklar:** Şükraniye/Kazancı (belediyenin ana sayfası), Narlıdere ve Nüzhetiye (aradaki vadi, Büyükşehir haberi, Mart 2026), Ahmet Vefik Paşa (Aile Parkı, Eylül 2026), Çataltepe (muhtarlık), Yeni Mahalle (minibüs durağı).
+- **Uydu görüntüsü kalan yerler:** Seymen, Yağmurlu, Osmaniye, Orhaniye, Burhaniye, Erdoğan, Gölcük, Kayacık, Soğuksu, Şevketiye, Ümitalan, Esentepe. Güncel ve izinli fotoğraf bulunamadı; bulunanlar şantiye, moloz sahası, ziyaret fotoğrafı ya da izinsiz kullanılamayan kişisel fotoğraflar.
+- **Tarayıcı önizlemesi:** fotoğraf çek, video çek ve galeriden seç düğmeleri tarayıcının dosya seçicisiyle çalışır.
+- **Canlı kamera eklenmedi:** Büyükşehir şehir kameralarını KVKK duyurusu üzerine 24.06.2026'da kapattı; Kestel Belediyesi'nin herkese açık yayını yok.

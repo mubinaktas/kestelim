@@ -184,6 +184,7 @@ fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace:
                         FileRow(f, label) { model.remove(kit, f) }
                     }
                     Text(stringResource(Res.string.web_report_files_note, Report.MAX_FILES.toString(), Report.VIDEO_SECONDS.toString()), style = MaterialTheme.typography.bodySmall, color = Grey)
+                    if (!kit.attachesToMail) Text(stringResource(Res.string.web_report_files_web), style = MaterialTheme.typography.bodyMedium)
                     model.note?.let { Mistake(it) }
                 } else {
                     Text(stringResource(Res.string.web_report_files_web), style = MaterialTheme.typography.bodyMedium)
@@ -320,7 +321,7 @@ private fun Sent(result: SendResult) {
         when (result) {
             SendResult.MAIL_OPEN -> Res.string.web_report_mail_open
             SendResult.SHARE_OPEN -> Res.string.web_report_share_open
-            SendResult.MAIL_WITHOUT_FILES -> Res.string.web_report_mail_open
+            SendResult.MAIL_WITHOUT_FILES -> Res.string.web_report_mail_no_files
             SendResult.FAILED -> Res.string.web_report_mail_failed
         },
         KestelContact.EMAIL,

@@ -31,6 +31,9 @@ enum class SendResult {
  */
 interface ReportFiles {
     val canAttach: Boolean
+
+    /** Whether the chosen files are put into the message by themselves; a browser cannot always do that. */
+    val attachesToMail: Boolean get() = canAttach
     suspend fun pick(max: Int): PickedFiles
     suspend fun photo(): PickedFiles
     suspend fun video(): PickedFiles
@@ -41,7 +44,7 @@ interface ReportFiles {
 @Composable
 internal expect fun rememberReportFiles(): ReportFiles
 
-/** Where neither a camera nor files are at hand. */
+/** Where neither a camera nor files are at hand: the tests. */
 internal class NoReportFiles(private val open: (String) -> Boolean) : ReportFiles {
     override val canAttach = false
     override suspend fun pick(max: Int): PickedFiles = PickedFiles.Unavailable

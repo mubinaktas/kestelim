@@ -1252,7 +1252,7 @@
     <string name="web_report_a_photo">Fotoğraf</string>
     <string name="web_report_a_video">Video</string>
     <string name="web_report_files_note">En çok %1$s dosya. Video en fazla %2$s saniye çekilir. Fotoğraflardaki konum bilgisi silinir.</string>
-    <string name="web_report_files_web">Fotoğraf ve video, telefondaki uygulamada eklenir. Burada açılan e-postaya kendiniz ekleyebilirsiniz.</string>
+    <string name="web_report_files_web">Tarayıcıda çalışan bu önizleme dosyayı e-postaya her zaman kendisi koyamaz. Telefona kurulan uygulamada seçtikleriniz ekte hazır gelir.</string>
     <string name="web_report_name">Ad soyad</string>
     <string name="web_report_phone">Telefon (isteğe bağlı)</string>
     <string name="web_report_mail">E-postayla gönder</string>
@@ -1271,6 +1271,7 @@
     <string name="web_report_unread">Seçilen dosyalardan biri okunamadı.</string>
     <string name="web_report_too_big">Bu dosya sığmadı: e-postaya toplam 17 MB ve 5 dosya eklenebilir. Daha kısa bir video deneyin.</string>
     <string name="web_report_mail_open">E-postanız hazır. Göndermek için açılan ekranda “Gönder”e basın. Alıcı: %1$s</string>
+    <string name="web_report_mail_no_files">E-postanız açıldı. Fotoğraf ya da video seçtiyseniz e-postaya kendiniz ekleyin, sonra “Gönder”e basın. Alıcı: %1$s</string>
     <string name="web_report_share_open">Bir e-posta uygulaması seçin. Alıcı boş gelirse şu adresi yazın: %1$s</string>
     <string name="web_report_mail_failed">E-posta uygulaması bulunamadı. Şu adrese yazabilir ya da WhatsApp’ı kullanabilirsiniz: %1$s</string>
     <string-array name="web_report_topics">

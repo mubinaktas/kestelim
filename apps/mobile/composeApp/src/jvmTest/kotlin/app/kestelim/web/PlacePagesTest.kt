@@ -119,7 +119,7 @@ class PlacePagesTest {
     /** A photo taken on the ground must not be hidden by the satellite picture of the same place (K-247). */
     @Test
     fun aGroundPhotoComesBeforeTheSatellitePicture() {
-        val place = app.kestelim.web.source.TourismMap.ALL.first { it.name == "Ümitalan" }
+        val place = app.kestelim.web.source.TourismMap.ALL.first { it.name == "Nüzhetiye" }
         kotlin.test.assertEquals(listOf(false, true), app.kestelim.web.ui.PlacePhotos.of(place).map { it.isFromAbove })
     }
 }
