@@ -167,6 +167,7 @@ internal object PlacePhotos {
             PlacePhoto("$ARCHIVE/VANI-MEHMED-EFENDI-CAMI-VE-TURBESI-6-1024x683.jpg", "Avludaki şadırvan", album = Album.HISTORY),
             square,
         ),
+        "Ümitalan" to listOf(PlacePhoto("$HOUSES/UMITALAN-KOYU-COCUK-OYUN-PARKI-1024x682.jpg", "Ümitalan’da köy meydanı", album = Album.VILLAGE)),
         "Gözede" to listOf(PlacePhoto("${BUNDLED_IMAGES}gozede-uludag.jpg", "Gözede’den Uludağ", sight = "Uludağ Manzarası")),
         "Turan" to listOf(PlacePhoto("${BUNDLED_IMAGES}turan-foto.jpg", "Turan sırtlarından göl ve ova", sight = "Göl ve Ova Manzarası")),
         "Sayfiye" to listOf(PlacePhoto("${BUNDLED_IMAGES}sayfiye-foto.jpg", "Sayfiye’de kış", album = Album.VILLAGE)),

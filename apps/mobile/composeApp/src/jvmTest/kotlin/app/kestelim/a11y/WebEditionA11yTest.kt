@@ -7,7 +7,8 @@ import androidx.compose.ui.test.runComposeUiTest
 import app.kestelim.data.cache.CachedResult
 import app.kestelim.testing.FakeClock
 import app.kestelim.testing.instant
-import app.kestelim.web.request.InAppBrowserSubmitter
+import app.kestelim.web.ui.ReportScreen
+import app.kestelim.web.ui.ReportViewModel
 import app.kestelim.web.source.FaqItem
 import app.kestelim.web.source.NewsItem
 import app.kestelim.web.source.PhoneEntry
@@ -19,7 +20,6 @@ import app.kestelim.web.ui.KestelWebTheme
 import app.kestelim.web.ui.LocalInAppBrowser
 import app.kestelim.web.ui.NewsList
 import app.kestelim.web.ui.PhoneDirectoryScreen
-import app.kestelim.web.ui.RequestScreen
 import app.kestelim.web.ui.WebContactScreen
 import app.kestelim.web.ui.WebContentViewModel
 import app.kestelim.web.ui.WebServicesScreen
@@ -49,7 +49,7 @@ class WebEditionA11yTest {
     }
 
     @Test
-    fun requestScreen() = run { RequestScreen(InAppBrowserSubmitter { true }) }
+    fun requestScreen() = run { ReportScreen(ReportViewModel()) }
 
     @Test
     fun introduction() = shots("26")

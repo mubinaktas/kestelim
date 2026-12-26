@@ -12,7 +12,8 @@ import app.kestelim.data.remote.ApiResult
 import app.kestelim.testing.FakeClock
 import app.kestelim.testing.InMemoryKeyValueStore
 import app.kestelim.testing.instant
-import app.kestelim.web.request.InAppBrowserSubmitter
+import app.kestelim.web.ui.ReportScreen
+import app.kestelim.web.ui.ReportViewModel
 import app.kestelim.web.source.KestelWebContent
 import app.kestelim.web.source.NewsAlerts
 import app.kestelim.web.source.NoAlertScheduler
@@ -44,7 +45,6 @@ import app.kestelim.web.ui.NewsAndAnnouncementsScreen
 import app.kestelim.web.ui.NewsTab
 import app.kestelim.web.ui.OrgChartScreen
 import app.kestelim.web.ui.PhoneDirectoryScreen
-import app.kestelim.web.ui.RequestScreen
 import app.kestelim.web.ui.SearchQuickMenu
 import app.kestelim.web.ui.SearchState
 import app.kestelim.web.ui.SitePageScreen
@@ -142,7 +142,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("06-mudurlukler", "Müdürlükler", "$SITE/mudurlukler", WebTab.MUNICIPALITY) { LinkList(dirs, "$SITE/mudurlukler", it, title = "Müdürlükler") },
         shot("07-muhtarliklar", "Muhtarlıklar", "$SITE/muhtarliklar", WebTab.MUNICIPALITY) { MukhtarsScreen(muh, "Muhtarlıklar", it) },
         shot("08-telefon-rehberi", "Telefon Rehberi", "$SITE/sayfa/telefon-rehberi", WebTab.SERVICES) { PhoneDirectoryScreen(tel, "Telefon Rehberi", it) },
-        shot("09-istek-oneri", "İstek ve Öneri", "$SITE/istekveoneri", WebTab.SERVICES) { RequestScreen(InAppBrowserSubmitter { true }, it) },
+        shot("09-istek-oneri", "İstek ve Şikâyet", "$SITE/istekveoneri", WebTab.SERVICES) { ReportScreen(ReportViewModel(), it, myPlace = "Vanimehmet") },
         shot("10-sss", "Sıkça Sorulan Sorular", "$SITE/sss", WebTab.SERVICES) { FaqScreen(faq, "Sıkça Sorulan Sorular", it) },
         shot("11-afad-toplanma-alanlari", "AFAD Toplanma Alanları", "$SITE/sayfa/afad", WebTab.SERVICES) { AssemblyAreasScreen(afad, "AFAD Acil Toplanma Alanları", it) },
         shot("12-iletisim", "İletişim", "$SITE/iletisim", WebTab.CONTACT) { WebContactScreen({}, it) },

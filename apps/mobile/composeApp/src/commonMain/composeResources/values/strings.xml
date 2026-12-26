@@ -676,7 +676,7 @@
     <string name="web_item_guard">Nöbetçi Zabıta Listesi</string>
     <string name="web_item_afad">AFAD Acil Toplanma Alanları</string>
     <string name="web_item_events">Etkinlikler</string>
-    <string name="web_item_request">İstek ve Öneri</string>
+    <string name="web_item_request">İstek ve Şikâyet</string>
     <string name="web_item_phones">Telefon Rehberi</string>
     <string name="web_item_faq">Sıkça Sorulan Sorular</string>
     <string name="web_item_info_access">Bilgi Edinme</string>
@@ -695,19 +695,6 @@
     <string name="web_contact_fax">Faks</string>
     <string name="web_contact_whatsapp">WhatsApp Hattımız</string>
     <string name="web_request_emergency">Acil durumlarda bu formu değil, 112’yi arayın.</string>
-    <string name="web_request_intro">İstek ve önerilerinizi Kestel Belediyesi’nin kendi başvuru sayfasından iletirsiniz. Düğmeye dokununca belediyenin sayfası açılır.</string>
-    <string name="web_request_fields">Sitedeki formda istenen bilgiler</string>
-    <string name="web_request_privacy">Bu uygulama formdaki hiçbir bilgiyi (kimlik no, doğum tarihi, telefon, metin) toplamaz, saklamaz ya da göndermez. Form belediyenin sistemine doğrudan sizin tarafınızdan doldurulur.</string>
-    <string name="web_request_open">Formu Kestel Belediyesi sayfasında aç</string>
-    <string name="web_field_national_id">Kimlik No</string>
-    <string name="web_field_birth_date">Doğum Tarihi</string>
-    <string name="web_field_first_name">Ad</string>
-    <string name="web_field_last_name">Soyad</string>
-    <string name="web_field_mobile">Cep Telefonu</string>
-    <string name="web_field_email">Email</string>
-    <string name="web_field_text">Başvuru Metni</string>
-    <string name="web_field_hide_info">Kişi Bilgilerimi Gizle</string>
-    <string name="web_field_image_check">Resimdekileri yazın (güvenlik doğrulaması)</string>
     <string name="web_independent_title">Resmî uygulama değildir</string>
     <string name="web_independent_body">KESTELİM bağımsız bir hemşehri uygulamasıdır; Kestel Belediyesi’nin resmî uygulaması değildir. Bilgiler herkese açık www.kestel.bel.tr sitesinden alınır; güncel ve bağlayıcı bilgi için sitenin kendisine bakın.</string>
     <string name="web_offline_notice">Güncel bilgi alınamadı; en son kaydedilen bilgi gösteriliyor (%1$s).</string>
@@ -774,8 +761,6 @@
     <string name="web_call">Ara</string>
     <string name="web_call_112">112’yi ara</string>
     <string name="web_social">Sosyal Medya</string>
-    <string name="web_form_title">İstek - Öneri</string>
-    <string name="web_form_legend">* işaretli alanlar zorunludur.</string>
     <string name="web_search_quick_menu">Hızlı Menü</string>
     <string name="web_search_clear">Aramayı temizle</string>
     <string name="web_opens_site">Belediyenin sayfasında açılır</string>
@@ -804,8 +789,8 @@
     <string name="web_intro_news_body">Haberler, duyurular, ihaleler ve imar planları tek yerde. Son okuduklarınız internet yokken de açılır.</string>
     <string name="web_intro_services_title">Belediye hizmetleri elinizin altında</string>
     <string name="web_intro_services_body">Borç ödeme, nöbetçi eczaneler, kent rehberi ve öteki hizmetlere tek dokunuşla ulaşın.</string>
-    <string name="web_intro_request_title">İstek ve önerinizi iletin</string>
-    <string name="web_intro_request_body">Belediyenin başvuru sayfasına, telefonlarına ve sık sorulan sorulara buradan ulaşın.</string>
+    <string name="web_intro_request_title">İstek ve şikâyetinizi iletin</string>
+    <string name="web_intro_request_body">Formu doldurun, fotoğraf ya da video ekleyin; e-postanız belediyenin resmî adresine hazır açılsın.</string>
     <string name="web_group_mayor">Başkan</string>
     <string name="web_mayor_bio">Başkan’ın Özgeçmişi</string>
     <string name="web_mayor_message">Başkan’a Mesaj</string>
@@ -855,7 +840,7 @@
     <string name="web_about_source_body">Haber, duyuru, ihale, takvim ve diğer bilgiler, siz açtıkça doğrudan www.kestel.bel.tr sitesinden ve belediyenin diğer sitelerinden okunur. Nöbetçi eczaneler Eczane Adresi’nden, hava durumu MET Norway’den, namaz vakitleri ile dinî günler Diyanet’ten, depremler AFAD’dan, semt pazarları Bursa Büyükşehir Belediyesi’nin açık verisinden gelir. Site değişirse uygulamada görünen de değişir.</string>
     <string name="web_about_open_site">Belediyenin sitesini aç</string>
     <string name="web_about_privacy">Gizlilik</string>
-    <string name="web_about_privacy_body">Uygulama hesap istemez; adınızı, numaranızı ya da konumunuzu toplamaz. Kaydettikleriniz, son okuduğunuz sayfalar ve “Yeni” işaretleri yalnız bu telefonda durur. Bildirimleri açarsanız telefonunuz günde birkaç kez belediyenin haber ve duyuru sayfasına bakar. Açtığınız her sayfada olduğu gibi, belediyenin sitesi ve görselin ya da videonun yayımlandığı site bağlantınızı görür. Hava durumu, eczane, namaz vakti ve deprem servislerine yalnız “Kestel” sorulur. Aramaya yazdığınız sözcük belediyenin sitesine gider.</string>
+    <string name="web_about_privacy_body">Uygulama hesap istemez; adınızı, numaranızı ya da konumunuzu toplamaz. Kaydettikleriniz, son okuduğunuz sayfalar ve “Yeni” işaretleri yalnız bu telefonda durur. Bildirimleri açarsanız telefonunuz günde birkaç kez belediyenin haber ve duyuru sayfasına bakar. Açtığınız her sayfada olduğu gibi, belediyenin sitesi ve görselin ya da videonun yayımlandığı site bağlantınızı görür. Hava durumu, eczane, namaz vakti ve deprem servislerine yalnız “Kestel” sorulur. Aramaya yazdığınız sözcük belediyenin sitesine gider. İstek ve şikâyet formuna yazdıklarınız ile eklediğiniz fotoğraf ve videolar uygulamada saklanmaz; kendi e-postanızdan ya da WhatsApp’ınızdan, siz “Gönder”e basınca belediyeye gider.</string>
     <string name="web_about_forget">Bu telefondaki verileri sil</string>
     <string name="web_about_forget_question">Veriler silinsin mi?</string>
     <string name="web_about_forget_body">Kaydettikleriniz ve internetsiz okunan metinler bu telefondan silinir. Geri alınamaz.</string>
@@ -1092,6 +1077,7 @@
     <string name="web_assembly_more_sub">Bursa Büyükşehir Belediyesi’nin listesinde olup yukarıda bulunmayan alanlar.</string>
     <string name="web_open_data_source">Pazar ve toplanma alanı verisi: Bursa Büyükşehir Belediyesi (Bursa Açık Veri Lisansı)</string>
     <string name="web_marriage">Evlilik İşlemleri</string>
+    <string name="web_grave">Mezar Yeri Sorgulama</string>
     <string name="web_funeral">Cenaze İşlemleri</string>
     <string name="web_soldier_aid">Asker Aylığı</string>
     <string name="web_social_support">Destek ve Yardım</string>
@@ -1252,4 +1238,51 @@
     <string name="web_day_tax_first">Emlak Vergisi 1. Taksit</string>
     <string name="web_day_tax_second">Emlak Vergisi 2. Taksit</string>
     <string name="web_day_tax_note">Son günden sonra ödenen vergiye gecikme zammı eklenir.</string>
+    <string name="web_report_topic">Konu nedir?</string>
+    <string name="web_report_what">Nerede, ne oldu?</string>
+    <string name="web_report_files">Fotoğraf veya video ekleyin</string>
+    <string name="web_report_who">Size nasıl ulaşılsın?</string>
+    <string name="web_report_place">Mahalle</string>
+    <string name="web_report_where">Yer tarifi (isteğe bağlı)</string>
+    <string name="web_report_where_hint">Sokak, kapı no, yakındaki bir yer</string>
+    <string name="web_report_text">Açıklama</string>
+    <string name="web_report_photo">Fotoğraf çek</string>
+    <string name="web_report_video">Video çek</string>
+    <string name="web_report_gallery">Galeriden seç</string>
+    <string name="web_report_a_photo">Fotoğraf</string>
+    <string name="web_report_a_video">Video</string>
+    <string name="web_report_files_note">En çok %1$s dosya. Video en fazla %2$s saniye çekilir. Fotoğraflardaki konum bilgisi silinir.</string>
+    <string name="web_report_files_web">Fotoğraf ve video, telefondaki uygulamada eklenir. Burada açılan e-postaya kendiniz ekleyebilirsiniz.</string>
+    <string name="web_report_name">Ad soyad</string>
+    <string name="web_report_phone">Telefon (isteğe bağlı)</string>
+    <string name="web_report_mail">E-postayla gönder</string>
+    <string name="web_report_whatsapp">WhatsApp’tan yaz</string>
+    <string name="web_report_how">E-posta, belediyenin sitesindeki resmî adrese yazılır: %1$s. Fotoğraf ve videolar e-postanın ekinde hazır gelir; siz “Gönder”e basınca gider. WhatsApp’ta belediyenin hattı (%2$s) açılır; fotoğraf veya videoyu oradaki ataç düğmesiyle ekleyin.</string>
+    <string name="web_report_privacy">Yazdıklarınız bu uygulamada saklanmaz, bize de gelmez. Mesaj, kendi e-postanızdan veya WhatsApp’ınızdan doğrudan belediyeye gider.</string>
+    <string name="web_report_official">Belediyenin kendi başvuru formu</string>
+    <string name="web_report_need_topic">Bir konu seçin.</string>
+    <string name="web_report_need_place">Mahallenizi seçin.</string>
+    <string name="web_report_need_text">Ne olduğunu birkaç sözcükle yazın.</string>
+    <string name="web_report_need_name">Adınızı ve soyadınızı yazın.</string>
+    <string name="web_report_need_phone">Telefon numarası eksik ya da fazla.</string>
+    <string name="web_report_missing">Yukarıda eksik kalan yerler var.</string>
+    <string name="web_report_denied">Kamera izni kapalı. Telefonun ayarlarından açabilir ya da galeriden seçebilirsiniz.</string>
+    <string name="web_report_no_camera">Kamera açılamadı. Galeriden seçebilirsiniz.</string>
+    <string name="web_report_unread">Seçilen dosyalardan biri okunamadı.</string>
+    <string name="web_report_too_big">Bu dosya sığmadı: e-postaya toplam 17 MB ve 5 dosya eklenebilir. Daha kısa bir video deneyin.</string>
+    <string name="web_report_mail_open">E-postanız hazır. Göndermek için açılan ekranda “Gönder”e basın. Alıcı: %1$s</string>
+    <string name="web_report_share_open">Bir e-posta uygulaması seçin. Alıcı boş gelirse şu adresi yazın: %1$s</string>
+    <string name="web_report_mail_failed">E-posta uygulaması bulunamadı. Şu adrese yazabilir ya da WhatsApp’ı kullanabilirsiniz: %1$s</string>
+    <string-array name="web_report_topics">
+        <item>Yol ve kaldırım</item>
+        <item>Çöp ve temizlik</item>
+        <item>Park ve bahçe</item>
+        <item>Sokak hayvanları</item>
+        <item>Zabıta</item>
+        <item>İmar ve yapı</item>
+        <item>İlaçlama</item>
+        <item>Öneri</item>
+        <item>Teşekkür</item>
+        <item>Diğer</item>
+    </string-array>
 </resources>

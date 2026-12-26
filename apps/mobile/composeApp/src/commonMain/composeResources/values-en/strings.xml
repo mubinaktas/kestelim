@@ -619,7 +619,7 @@
     <string name="web_item_guard">Municipal police on duty</string>
     <string name="web_item_afad">AFAD emergency assembly areas</string>
     <string name="web_item_events">Events</string>
-    <string name="web_item_request">Requests and suggestions</string>
+    <string name="web_item_request">Requests and complaints</string>
     <string name="web_item_phones">Phone directory</string>
     <string name="web_item_faq">Frequently asked questions</string>
     <string name="web_item_info_access">Right to information</string>
@@ -638,19 +638,6 @@
     <string name="web_contact_fax">Fax</string>
     <string name="web_contact_whatsapp">Our WhatsApp line</string>
     <string name="web_request_emergency">In an emergency call 112, do not use this form.</string>
-    <string name="web_request_intro">You send requests and suggestions on the municipality’s own application page. Tapping the button opens that page.</string>
-    <string name="web_request_fields">Information the website form asks for</string>
-    <string name="web_request_privacy">This app does not collect, store or send anything from the form (ID number, birth date, phone, text). You fill in the form yourself, directly in the municipality’s system.</string>
-    <string name="web_request_open">Open the form on the Kestel Municipality page</string>
-    <string name="web_field_national_id">ID number</string>
-    <string name="web_field_birth_date">Date of birth</string>
-    <string name="web_field_first_name">First name</string>
-    <string name="web_field_last_name">Last name</string>
-    <string name="web_field_mobile">Mobile phone</string>
-    <string name="web_field_email">Email</string>
-    <string name="web_field_text">Request text</string>
-    <string name="web_field_hide_info">Hide my personal information</string>
-    <string name="web_field_image_check">Type what you see in the picture (security check)</string>
     <string name="web_independent_title">Not an official app</string>
     <string name="web_independent_body">KESTELİM is an independent citizens’ app and is not the official app of Kestel Municipality. Information comes from the public www.kestel.bel.tr website; see the website for current and binding information.</string>
     <string name="web_offline_notice">Current information could not be loaded; showing the last saved information (%1$s).</string>
@@ -717,8 +704,6 @@
     <string name="web_call">Call</string>
     <string name="web_call_112">Call 112</string>
     <string name="web_social">Social media</string>
-    <string name="web_form_title">Request - Suggestion</string>
-    <string name="web_form_legend">Fields marked * are required.</string>
     <string name="web_search_quick_menu">Quick menu</string>
     <string name="web_search_clear">Clear search</string>
     <string name="web_opens_site">Opens on the municipality’s page</string>
@@ -747,8 +732,8 @@
     <string name="web_intro_news_body">News, announcements, tenders and zoning plans in one place. What you read last also opens without internet.</string>
     <string name="web_intro_services_title">Municipal services at hand</string>
     <string name="web_intro_services_body">Reach payments, duty pharmacies, the city guide and other services with one tap.</string>
-    <string name="web_intro_request_title">Send your requests and suggestions</string>
-    <string name="web_intro_request_body">Reach the municipality’s application page, phone numbers and frequently asked questions from here.</string>
+    <string name="web_intro_request_title">Send your requests and complaints</string>
+    <string name="web_intro_request_body">Fill in the form, add a photo or video, and an e-mail to the municipality’s official address opens ready to send.</string>
     <string name="web_group_mayor">Mayor</string>
     <string name="web_mayor_bio">Mayor’s biography</string>
     <string name="web_mayor_message">Message to the Mayor</string>
@@ -798,7 +783,7 @@
     <string name="web_about_source_body">News, announcements, tenders, calendars and everything else are read directly from www.kestel.bel.tr and the municipality’s other sites as you open them. Pharmacies on duty come from Eczane Adresi, the weather from MET Norway, prayer times and religious days from Diyanet, earthquakes from AFAD and street markets from the open data of the Bursa Metropolitan Municipality. When the site changes, the app shows the change.</string>
     <string name="web_about_open_site">Open the municipality’s website</string>
     <string name="web_about_privacy">Privacy</string>
-    <string name="web_about_privacy_body">The app needs no account and does not collect your name, number or location. Saved items, recently read pages and “New” marks stay on this phone only. If you turn on notifications, your phone looks at the municipality’s news and announcements pages a few times a day. As with any page you open, the municipality’s website and the site hosting a picture or video can see your connection. The weather, pharmacy, prayer time and earthquake services are asked for “Kestel” only. Words you search for are sent to the municipality’s website.</string>
+    <string name="web_about_privacy_body">The app needs no account and does not collect your name, number or location. Saved items, recently read pages and “New” marks stay on this phone only. If you turn on notifications, your phone looks at the municipality’s news and announcements pages a few times a day. As with any page you open, the municipality’s website and the site hosting a picture or video can see your connection. The weather, pharmacy, prayer time and earthquake services are asked for “Kestel” only. Words you search for are sent to the municipality’s website. What you write in the request form, and the photos and videos you add, are not kept in the app; they go to the municipality from your own e-mail or WhatsApp when you press “Send”.</string>
     <string name="web_about_forget">Delete the data on this phone</string>
     <string name="web_about_forget_question">Delete the data?</string>
     <string name="web_about_forget_body">Saved items and offline copies are deleted from this phone. This cannot be undone.</string>
@@ -1035,6 +1020,7 @@
     <string name="web_assembly_more_sub">Areas on the Bursa Metropolitan Municipality’s list that are not above.</string>
     <string name="web_open_data_source">Market and assembly area data: Bursa Metropolitan Municipality (Bursa Open Data Licence)</string>
     <string name="web_marriage">Getting Married</string>
+    <string name="web_grave">Find a grave</string>
     <string name="web_funeral">Funerals</string>
     <string name="web_soldier_aid">Aid for Soldiers’ Families</string>
     <string name="web_social_support">Help and Support</string>
@@ -1195,4 +1181,51 @@
     <string name="web_day_tax_first">Property Tax, First Instalment</string>
     <string name="web_day_tax_second">Property Tax, Second Instalment</string>
     <string name="web_day_tax_note">A late charge is added after the last day.</string>
+    <string name="web_report_topic">What is it about?</string>
+    <string name="web_report_what">Where, and what happened?</string>
+    <string name="web_report_files">Add a photo or video</string>
+    <string name="web_report_who">How can they reach you?</string>
+    <string name="web_report_place">Neighbourhood</string>
+    <string name="web_report_where">Directions (optional)</string>
+    <string name="web_report_where_hint">Street, door number, something nearby</string>
+    <string name="web_report_text">Description</string>
+    <string name="web_report_photo">Take a photo</string>
+    <string name="web_report_video">Record a video</string>
+    <string name="web_report_gallery">From gallery</string>
+    <string name="web_report_a_photo">Photo</string>
+    <string name="web_report_a_video">Video</string>
+    <string name="web_report_files_note">Up to %1$s files. A video can be at most %2$s seconds long. The location stored in photos is removed.</string>
+    <string name="web_report_files_web">Photos and videos are added in the app on your phone. Here you can attach them yourself to the e-mail that opens.</string>
+    <string name="web_report_name">Full name</string>
+    <string name="web_report_phone">Phone (optional)</string>
+    <string name="web_report_mail">Send by e-mail</string>
+    <string name="web_report_whatsapp">Write on WhatsApp</string>
+    <string name="web_report_how">The e-mail goes to the official address on the municipality’s site: %1$s. Your photos and videos are already attached; it leaves when you press “Send”. On WhatsApp the municipality’s line (%2$s) opens; add the photo or video there with the paperclip button.</string>
+    <string name="web_report_privacy">What you write is not kept in this app and does not come to us. The message goes straight to the municipality from your own e-mail or WhatsApp.</string>
+    <string name="web_report_official">The municipality’s own form</string>
+    <string name="web_report_need_topic">Choose a topic.</string>
+    <string name="web_report_need_place">Choose your neighbourhood.</string>
+    <string name="web_report_need_text">Describe what happened in a few words.</string>
+    <string name="web_report_need_name">Enter your full name.</string>
+    <string name="web_report_need_phone">The phone number is too short or too long.</string>
+    <string name="web_report_missing">Some answers above are missing.</string>
+    <string name="web_report_denied">Camera access is off. You can turn it on in the phone’s settings, or choose from the gallery.</string>
+    <string name="web_report_no_camera">The camera could not be opened. You can choose from the gallery.</string>
+    <string name="web_report_unread">One of the chosen files could not be read.</string>
+    <string name="web_report_too_big">This file did not fit: an e-mail takes 17 MB and 5 files in total. Try a shorter video.</string>
+    <string name="web_report_mail_open">Your e-mail is ready. Press “Send” on the screen that opened. To: %1$s</string>
+    <string name="web_report_share_open">Choose an e-mail app. If the recipient is empty, enter this address: %1$s</string>
+    <string name="web_report_mail_failed">No e-mail app was found. You can write to this address or use WhatsApp: %1$s</string>
+    <string-array name="web_report_topics">
+        <item>Roads and pavements</item>
+        <item>Rubbish and cleaning</item>
+        <item>Parks and gardens</item>
+        <item>Street animals</item>
+        <item>Municipal police</item>
+        <item>Building and zoning</item>
+        <item>Pest control</item>
+        <item>Suggestion</item>
+        <item>Thanks</item>
+        <item>Other</item>
+    </string-array>
 </resources>

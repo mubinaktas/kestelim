@@ -2429,3 +2429,14 @@ Kullanıcı bildirdi (24.12.2026). Büyükşehir'in açık verisi hâlâ eski ye
 - **Kaynak:** Diyanet'in 2027 dinî günler ve resmî tatiller listeleri (vakithesaplama.diyanet.gov.tr); emlak vergisi 1319 sayılı kanun, madde 30. İlan ve reklam vergisinin ayı belediyeye göre değiştiği, Kestel'in kendi kurtuluş günü doğrulanamadığı için yazılmadı.
 - **Bakım:** 2028 listesi yıl bitmeden `ImportantDays.kt` dosyasına eklenir.
 - Kütüphane sayfasının üst fotoğrafı okunamazsa çizim yerine meydan fotoğrafı gösterilir (`Banner.fallback`).
+
+### K-247 — İstek ve şikâyet uygulamanın içinde ✅
+Kullanıcı isteği (26.12.2026): vatandaş siteye yönlendirilmesin; önce formu doldursun, telefonuyla fotoğraf ya da video çekip belediyenin resmî adresine göndersin. K-182'nin yalnız siteyi açan ekranı kalktı.
+- **Form:** konu, mahalle, yer tarifi, açıklama, ad soyad, isteğe bağlı telefon. T.C. kimlik numarası ve doğum tarihi sorulmaz.
+- **Ek:** en çok 5 dosya ve toplam 17 MB (e-posta sunucularının 25 MB sınırı, eklerin kodlanınca büyümesi hesaba katılarak). Video 20 saniyeyle sınırlı. Fotoğraf yeniden kodlanır; konum ve cihaz bilgisi silinir.
+- **Gönderim:** mesaj telefonun kendi e-posta uygulamasında alıcısı, konusu ve ekleriyle hazır açılır; kullanıcı orada "Gönder"e basar. Uygulama kendisi hiçbir şey göndermez ve saklamaz, sunucu gerekmez. Adres belediyenin iletişim sayfasındaki `belediye@kestel.bel.tr`dir; ayrı bir ihbar adresi sitede yayımlanmıyor.
+- **WhatsApp:** belediyenin hattı metinle açılır; bağlantı dosya taşıyamadığı için fotoğrafı kullanıcı orada ekler.
+- **Takip numarası** isteyen için belediyenin kendi formu ekranın altında tek satır olarak durur.
+- **Ana sayfa:** "Önemli Günler" satırı Hızlı İşlemler'in altına indi; üstündeyken küçük telefonda onları ekrandan itiyordu (CI'daki emülatör turu yakaladı).
+- **Mezar Yeri Sorgulama:** Büyükşehir'in e-Devlet'teki sayfası; Kütahya ve Alanya belediyelerinin uygulamalarındaki vefat hizmetlerinden esinlenildi.
+- **Fotoğraf:** Ümitalan'ın yer fotoğrafı Büyükşehir'in arşivinde bulundu. Kalan 17 yer için serbest ya da resmî bir manzara fotoğrafı yok; bulunanlar inşaat, mezarlık ya da ziyaret fotoğrafıydı, konmadı.

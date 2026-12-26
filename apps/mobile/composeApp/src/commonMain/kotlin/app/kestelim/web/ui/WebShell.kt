@@ -120,9 +120,6 @@ import app.kestelim.resources.web_saved_title
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.brand.BrandAssets
-import app.kestelim.web.request.InAppBrowserSubmitter
-import app.kestelim.web.request.RequestField
-import app.kestelim.web.request.RequestSubmitter
 import app.kestelim.web.source.KestelWebContent
 import app.kestelim.web.source.MayorProfile
 import app.kestelim.web.source.BusLines
@@ -315,7 +312,7 @@ fun WebApp(
         }
         CompositionLocalProvider(LocalInAppBrowser provides browser) {
             Box(modifier) {
-                WebNav(content, clock, InAppBrowserSubmitter(browser), navController, links, version, alerts, Modifier.fillMaxSize())
+                WebNav(content, clock, navController, links, version, alerts, Modifier.fillMaxSize())
                 val introOpen = intro?.open?.collectAsStateWithLifecycle()?.value == true
                 AnimatedVisibility(visible = introOpen, enter = fadeIn(), exit = fadeOut(tween(300))) { IntroScreen(onDone = { intro?.finish() }) }
                 AnimatedVisibility(visible = splash, enter = fadeIn(), exit = fadeOut(tween(400))) { WebSplash() }
@@ -328,7 +325,6 @@ fun WebApp(
 private fun WebNav(
     content: KestelWebContent,
     clock: kotlin.time.Clock,
-    submitter: RequestSubmitter,
     nav: NavHostController,
     links: PendingDeepLink?,
     version: String?,
@@ -421,7 +417,12 @@ private fun WebNav(
                         val markets = viewModel(key = "markets") { WebContentViewModel(clock) { content.markets() } }
                         val chosen by content.quick.keys.collectAsStateWithLifecycle()
                         val mine by content.myPlace.place.collectAsStateWithLifecycle()
-                        HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, quick = quickItems(chosen), mine = mine, onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh(); markets.refresh() }, market = { MarketLine(markets, clock) { open(Target.Screen(Routes.MARKETS)) } }) {
+                        HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, quick = quickItems(chosen), mine = mine, onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh(); markets.refresh() }, market = {
+                            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                                MarketLine(markets, clock) { open(Target.Screen(Routes.MARKETS)) }
+                                ImportantDayLine(clock) { open(Target.Screen(Routes.DAYS)) }
+                            }
+                        }) {
                             TodayStrip(weather, duty, events, prayers, quakes, clock, open = { open(Target.Screen(it)) })
                         }
                     }
@@ -471,7 +472,9 @@ private fun WebNav(
                         val numbers = viewModel(key = "tel") { WebContentViewModel(clock) { content.phoneDirectory() } }.state.collectAsStateWithLifecycle().value.content.orEmpty()
                         WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open) + contactEntries(offices, heads, numbers) + placeEntries(open), recent = content.searches) { MenuGroup(SEARCH_MENU, open) }
                     }
-                    screen(Routes.REQUEST) { RequestScreen(submitter) }
+                    screen(Routes.REQUEST) {
+                        ReportScreen(viewModel { ReportViewModel() }, myPlace = content.myPlace.place.collectAsStateWithLifecycle().value?.name, onOfficial = { browser.open(ExternalSites.REQUEST_AND_SUGGESTION) })
+                    }
                     screen(Routes.PHONES) {
                         val phones = viewModel(key = "tel") { WebContentViewModel(clock) { content.phoneDirectory() } }
                         PhoneDirectoryScreen(phones, stringResource(Res.string.web_item_phones))
@@ -709,6 +712,7 @@ private val GUIDE = listOf(
     MenuItem(Res.string.web_item_application_guides, WebIcons.Guide, Target.Page("${ExternalSites.SITE}/sayfa/basvuru-klavuzlari")),
     MenuItem(Res.string.web_marriage, Art.Rings, Target.Page(ExternalSites.MARRIAGE)),
     MenuItem(Res.string.web_funeral, WebIcons.Document, Target.Page(ExternalSites.FUNERAL)),
+    MenuItem(Res.string.web_grave, WebIcons.Place, Target.Page(ExternalSites.GRAVE)),
     MenuItem(Res.string.web_soldier_aid, WebIcons.Shield, Target.Page(ExternalSites.SOLDIER_AID)),
     MenuItem(Res.string.web_item_hall, Art.Hall, Target.Page(ExternalSites.HALL)),
     MenuItem(Res.string.web_quick_hall, Art.Hall, Target.Page(ExternalSites.HALL_BOOKING)),
@@ -882,7 +886,7 @@ private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
         Res.string.web_item_events, Res.string.web_courses, Res.string.web_quick_hall, Res.string.web_sports, Res.string.web_item_adopt,
         Res.string.web_item_jobs, Res.string.web_item_bus_pass, Res.string.web_quick_city_guide,
     ),
-    Res.string.web_group_family to items(Res.string.web_social_support, Res.string.web_marriage, Res.string.web_funeral, Res.string.web_soldier_aid),
+    Res.string.web_group_family to items(Res.string.web_social_support, Res.string.web_marriage, Res.string.web_funeral, Res.string.web_grave, Res.string.web_soldier_aid),
     Res.string.web_group_daily to DAILY,
     Res.string.web_group_library to listOf(
         MenuItem(Res.string.web_library_desk, WebIcons.Calendar, Target.Page(ExternalSites.LIBRARY_BOOKING)),
@@ -928,6 +932,7 @@ private val OTHER_WORDS = mapOf(
     Res.string.web_item_visited to "gezdim gittim köyler pasaport",
     Res.string.web_item_tours to "gezi rota tur gezilecek yerler hafta sonu piknik doğa yürüyüş",
     Res.string.web_funeral to "defin ölüm vefat mezar mezarlık",
+    Res.string.web_grave to "mezarlık kabir defin vefat ölüm e-devlet",
     Res.string.web_soldier_aid to "asker maaşı aile yardımı",
     Res.string.web_social_support to "sosyal yardım yoksul gıda erzak alışveriş kartı market kartı ücretsiz ekmek sıcak yemek aşevi hasta nakil ambulansı evde bakım evde sağlık pansuman serum iğne tansiyon psikolog hoş geldin bebek doğum çölyak glütensiz kırtasiye okul kıyafeti engelli yaşlı yaralı hayvan sokak köpeği",
     Res.string.web_markets to "pazar yeri kurulur salı cuma çarşamba",
@@ -1353,61 +1358,8 @@ private fun ContactRow(icon: ImageVector, label: String, value: String, wrap: Bo
     }
 }
 
-/** "İstek ve Öneri": shows what the site's form asks, then opens that form on the municipality's own page (K-182). */
 @Composable
-fun RequestScreen(submitter: RequestSubmitter, modifier: Modifier = Modifier) {
-    val uri = LocalUriHandler.current
-    Column(modifier.fillMaxSize()) {
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            item { PageHeader(stringResource(Res.string.web_item_request)) }
-            padded { Text(stringResource(Res.string.web_request_intro), style = MaterialTheme.typography.bodyLarge) }
-            padded { EmergencyStrip { runCatching { uri.openUri(ExternalLinks.tel("112")) } } }
-            padded { SectionTitle(stringResource(Res.string.web_request_fields)) }
-            padded { FormOutline() }
-            padded {
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    Icon(WebIcons.Shield, null, tint = KestelWebColors.Teal)
-                    Text(stringResource(Res.string.web_request_privacy), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                }
-            }
-            padded { IndependentNotice() }
-        }
-        // Always in reach, however long the page is.
-        Surface(color = Color.White, shadowElevation = 10.dp) {
-            NavyButton(stringResource(Res.string.web_request_open), onClick = { submitter.start() }, icon = WebIcons.OpenInNew, modifier = Modifier.pageSide().padding(vertical = Spacing.m))
-        }
-    }
-}
-
-/** The form's fields in the site's order, framed like its form. A list, not inputs: nothing can be typed here (K-182). */
-@Composable
-private fun FormOutline() {
-    WebCard(onClick = null, padding = PaddingValues(0.dp)) {
-        Text(
-            stringResource(Res.string.web_form_title),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.fillMaxWidth().background(Color(0xFFEFF2F5)).padding(horizontal = Spacing.l, vertical = Spacing.m),
-        )
-        Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) {
-            RequestField.entries.forEach { f ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    Icon(WebIcons.Check, null, tint = KestelWebColors.Main, modifier = Modifier.size(20.dp))
-                    Text(
-                        buildAnnotatedString {
-                            append(stringResource(f.label))
-                            if (f.required) withStyle(SpanStyle(color = Color(0xFFC4121F))) { append("\u00A0*") }
-                        },
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
-            }
-            Text(stringResource(Res.string.web_form_legend), style = MaterialTheme.typography.bodySmall, color = Color(0xFF56616C), modifier = Modifier.padding(vertical = Spacing.s))
-        }
-    }
-}
-
-@Composable
-private fun EmergencyStrip(onCall: () -> Unit) {
+internal fun EmergencyStrip(onCall: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().background(Color(0xFFFDECEC), RoundedCornerShape(15.dp)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -9,6 +9,6 @@
     <string name="widget_description">Bugünkü nöbetçi eczaneler ve semt pazarı</string>
     <!-- Long press on the icon (K-200) -->
     <string name="shortcut_announcements">Duyurular</string>
-    <string name="shortcut_request">İstek ve Öneri</string>
+    <string name="shortcut_request">İstek ve Şikâyet</string>
     <string name="shortcut_phones">Telefon Rehberi</string>
 </resources>

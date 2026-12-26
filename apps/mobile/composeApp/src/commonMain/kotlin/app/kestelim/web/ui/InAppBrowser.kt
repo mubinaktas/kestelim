@@ -108,6 +108,8 @@ object ExternalSites {
     /** Social support is asked for at the state's own door; the site links to it from its home page. */
     const val SOCIAL_SUPPORT = "https://www.turkiye.gov.tr/icisleri-sosyal-yardim-talebinde-bulunma-ve-talebi-sorgulama-4671"
     const val MARRIAGE = "$SITE/sayfa/evlilik-islemleri"
+    /** The metropolitan municipality's cemetery records, on the state's portal. */
+    const val GRAVE = "https://www.turkiye.gov.tr/bursa-buyuksehir-belediyesi-mezar-yeri-sorgulama"
     const val FUNERAL = "$SITE/sayfa/cenaze-islemleri"
     const val SOLDIER_AID = "$SITE/sayfa/asker-ayligi"
     const val SATELLITE = "https://cloudless.eox.at"

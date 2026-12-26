@@ -132,8 +132,7 @@ internal fun TodayStrip(
     val prayer = prayers.state.collectAsStateWithLifecycle().value.content?.next(now)
     // Only one that people around here will have felt.
     val quake = quakes.state.collectAsStateWithLifecycle().value.content?.firstOrNull { it.magnitude >= 4 && now - it.ms in 0..24 * 3_600_000L }
-    val special = ImportantDays.soon(today)
-    if (sky == null && onDuty.isEmpty() && event == null && prayer == null && quake == null && special == null) return
+    if (sky == null && onDuty.isEmpty() && event == null && prayer == null && quake == null) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         val skyCard: (@Composable (Modifier) -> Unit)? = sky?.let { s -> { m -> SkyCard(s, { open(Routes.WEATHER) }, m) } }
         val dutyCard: (@Composable (Modifier) -> Unit)? = onDuty.firstOrNull()?.let { p -> { m -> DutyCard(p, onDuty.size - 1, now, { open(Routes.PHARMACIES) }, m) } }
@@ -146,11 +145,19 @@ internal fun TodayStrip(
         val lines = listOfNotNull<@Composable () -> Unit>(
             quake?.let { q -> { TodayLine(WebIcons.Quake, Tone.RED, stringResource(Res.string.web_today_quake, ago(now - q.ms), q.distanceKm.toString()), "${magnitude(q.magnitude)} · ${q.place}") { open(Routes.QUAKES) } } },
             prayer?.let { (i, at) -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), stringResource(Res.string.web_prayer_next, prayerName(i), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now))) { open(Routes.PRAYERS) } } },
-            special?.let { d -> { TodayLine(WebIcons.Calendar, Tone.AMBER, whenText(d, today), stringResource(d.name)) { open(Routes.DAYS) } } },
             event?.let { (e, date) -> { EventLine(e, date, today) } },
         )
         if (lines.isNotEmpty()) RowGroup(lines) { it() }
     }
+}
+
+/** An important day less than a week away (K-246), under the quick boxes like the market. */
+@Composable
+internal fun ImportantDayLine(clock: Clock, onClick: () -> Unit) {
+    val now by rememberNow(clock)
+    val today = KestelTime.date(Instant.fromEpochMilliseconds(now))
+    val day = ImportantDays.soon(today) ?: return
+    RowGroup(listOf(day)) { d -> TodayLine(WebIcons.Calendar, Tone.AMBER, whenText(d, today), stringResource(d.name), onClick) }
 }
 
 /** The street market, on its day and the day before (K-230). Under the quick boxes: above them it pushed them off a small phone's screen. */

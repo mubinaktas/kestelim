@@ -78,7 +78,7 @@
 			<key>UIApplicationShortcutItemType</key>
 			<string>kestelim://complaints</string>
 			<key>UIApplicationShortcutItemTitle</key>
-			<string>İstek ve Öneri</string>
+			<string>İstek ve Şikâyet</string>
 			<key>UIApplicationShortcutItemIconSymbolName</key>
 			<string>square.and.pencil</string>
 		</dict>
@@ -94,7 +94,9 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Şikayetinize sorunu gösteren bir fotoğraf eklemek için kamera yalnızca siz istediğinizde açılır. Fotoğraftaki konum ve cihaz bilgileri gönderilmeden önce silinir.</string>
+	<string>İstek veya şikâyetinize fotoğraf ya da video eklemek için kamera yalnızca siz istediğinizde açılır. Fotoğraftaki konum ve cihaz bilgileri gönderilmeden önce silinir.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Belediyeye göndereceğiniz videoyu sesli çekebilmeniz için mikrofon yalnızca video çekerken kullanılır.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Şikayetinizin yerini belediyeye iletmek ve yakındaki benzer bildirimleri göstermek için konumunuz yalnızca siz istediğinizde kullanılır.</string>
 	<key>NSCalendarsUsageDescription</key>

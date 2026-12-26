@@ -38,7 +38,7 @@ sitesinden türetilir (API gerekmez). Eski API tabanlı ekranlar `AppEdition.LEG
 ```
 composeApp/src/commonMain/kotlin/app/kestelim/web/
 ├── source/   HtmlScan, WebParsers, KestelWebFetcher (1 istek/sn, yalnız www.kestel.bel.tr), KestelWebContent (15 dk taze, çevrimdışı kopya)
-├── request/  RequestSubmitter: varsayılan = sitenin kendi sayfasını açar; DirectSubmitter devre dışı (TODO(İZİN), K-182)
+├── request/  Report: istek ve şikâyet formunun metni ve sınırları; mesaj telefonun kendi e-posta uygulamasından gider (K-247)
 ├── brand/    BrandAssets: logo yer tutucusu (izin yok, K-183)
 └── ui/       WebTheme (site CSS jetonları), WebShell (5 sekme), WebScreens, ExternalSites/InAppBrowser (izin listesi)
 ```

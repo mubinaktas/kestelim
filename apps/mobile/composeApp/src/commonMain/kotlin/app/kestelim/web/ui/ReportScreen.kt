@@ -1,0 +1,331 @@
+package app.kestelim.web.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.kestelim.core.ExternalLinks
+import app.kestelim.resources.*
+import app.kestelim.resources.Res
+import app.kestelim.ui.theme.Sizes
+import app.kestelim.ui.theme.Spacing
+import app.kestelim.web.request.Report
+import app.kestelim.web.source.MyPlace
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+
+/** Holds the chosen files while the camera turns the phone; nothing is written to the app's storage. */
+class ReportViewModel(private val scope: CoroutineScope? = null) : ViewModel() {
+    val files = mutableStateListOf<ReportFile>()
+    var note by mutableStateOf<StringResource?>(null)
+        private set
+    var sent by mutableStateOf<SendResult?>(null)
+        private set
+    private var job: Job? = null
+    private var kit: ReportFiles? = null
+
+    val bytes: Long get() = files.sumOf { it.bytes }
+
+    fun add(kit: ReportFiles, choose: suspend ReportFiles.() -> PickedFiles) {
+        if (job?.isActive == true) return
+        this.kit = kit
+        job = (scope ?: viewModelScope).launch {
+            note = null
+            when (val picked = kit.choose()) {
+                PickedFiles.None -> Unit
+                PickedFiles.Denied -> note = Res.string.web_report_denied
+                PickedFiles.Unavailable -> note = Res.string.web_report_no_camera
+                is PickedFiles.Some -> {
+                    if (picked.failed > 0) note = Res.string.web_report_unread
+                    picked.files.forEach { f ->
+                        if (files.size < Report.MAX_FILES && bytes + f.bytes <= Report.MAX_BYTES) {
+                            files += f
+                        } else {
+                            note = Res.string.web_report_too_big
+                            kit.delete(listOf(f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun remove(kit: ReportFiles, file: ReportFile) {
+        files -= file
+        note = null
+        kit.delete(listOf(file))
+    }
+
+    fun send(kit: ReportFiles, report: Report) {
+        if (job?.isActive == true) return
+        this.kit = kit
+        job = (scope ?: viewModelScope).launch {
+            sent = kit.mail(KestelContact.EMAIL, report.subject, report.body(files.count { !it.isVideo }, files.count { it.isVideo }), files.toList())
+        }
+    }
+
+    override fun onCleared() {
+        // The mail app may still be reading a file that was just handed over: the system clears those with the cache.
+        if (sent == null) kit?.delete(files.toList())
+    }
+}
+
+/**
+ * "İstek ve Şikâyet" (K-247): the form is filled in here, photos and a short video are added, and the message opens ready in
+ * the phone's own mail app, addressed to the municipality's published address. The app itself sends and keeps nothing.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace: String? = null, onOfficial: () -> Unit = {}) {
+    val kit = rememberReportFiles()
+    val uri = LocalUriHandler.current
+    var topic by rememberSaveable { mutableStateOf("") }
+    var place by rememberSaveable { mutableStateOf(myPlace.orEmpty()) }
+    var where by rememberSaveable { mutableStateOf("") }
+    var text by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var phone by rememberSaveable { mutableStateOf("") }
+    // Mistakes are named only after the first try to send.
+    var tried by rememberSaveable { mutableStateOf(false) }
+    val report = Report(topic, place, where, text, name, phone)
+    val missing = if (tried) report.missing else emptyList()
+    val list = rememberScreenListState()
+    val topics = stringArrayResource(Res.array.web_report_topics)
+    // The words that go to the municipality are Turkish in either language.
+    val turkish = REPORT_TOPICS
+
+    fun check(then: () -> Unit) { tried = true; if (report.missing.isEmpty()) then() }
+
+    LazyColumn(modifier.fillMaxSize().imePadding(), state = list, contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        item(key = "header") { PageHeader(stringResource(Res.string.web_item_request)) }
+        padded("emergency") { EmergencyStrip { runCatching { uri.openUri(ExternalLinks.tel("112")) } } }
+        padded("topic") {
+            FormCard(1, stringResource(Res.string.web_report_topic)) {
+                FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    topics.forEachIndexed { i, label ->
+                        val value = turkish.getOrElse(i) { label }
+                        Choice(label, value == topic) { topic = value }
+                    }
+                }
+                if (Report.Field.TOPIC in missing) Mistake(Res.string.web_report_need_topic)
+            }
+        }
+        padded("text") {
+            FormCard(2, stringResource(Res.string.web_report_what)) {
+                PlaceChoice(place, Report.Field.NEIGHBOURHOOD in missing) { place = it }
+                Field(where, { where = it }, stringResource(Res.string.web_report_where), hint = stringResource(Res.string.web_report_where_hint))
+                Field(text, { text = it }, stringResource(Res.string.web_report_text), lines = 4, mistake = Res.string.web_report_need_text.takeIf { Report.Field.TEXT in missing })
+            }
+        }
+        padded("files") {
+            FormCard(3, stringResource(Res.string.web_report_files)) {
+                if (kit.canAttach) {
+                    if (model.files.size < Report.MAX_FILES) Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        AddFile(WebIcons.Photos, stringResource(Res.string.web_report_photo), Modifier.weight(1f)) { model.add(kit) { photo() } }
+                        AddFile(WebIcons.Video, stringResource(Res.string.web_report_video), Modifier.weight(1f)) { model.add(kit) { video() } }
+                        AddFile(WebIcons.Add, stringResource(Res.string.web_report_gallery), Modifier.weight(1f)) { model.add(kit) { pick(Report.MAX_FILES - model.files.size) } }
+                    }
+                    var photos = 0
+                    var videos = 0
+                    model.files.forEach { f ->
+                        val label = if (f.isVideo) "${stringResource(Res.string.web_report_a_video)} ${++videos}" else "${stringResource(Res.string.web_report_a_photo)} ${++photos}"
+                        FileRow(f, label) { model.remove(kit, f) }
+                    }
+                    Text(stringResource(Res.string.web_report_files_note, Report.MAX_FILES.toString(), Report.VIDEO_SECONDS.toString()), style = MaterialTheme.typography.bodySmall, color = Grey)
+                    model.note?.let { Mistake(it) }
+                } else {
+                    Text(stringResource(Res.string.web_report_files_web), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        padded("who") {
+            FormCard(4, stringResource(Res.string.web_report_who)) {
+                Field(name, { name = it }, stringResource(Res.string.web_report_name), single = true, words = true, mistake = Res.string.web_report_need_name.takeIf { Report.Field.NAME in missing })
+                Field(phone, { phone = it }, stringResource(Res.string.web_report_phone), single = true, type = KeyboardType.Phone, mistake = Res.string.web_report_need_phone.takeIf { Report.Field.PHONE in missing })
+            }
+        }
+        padded("send") {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                if (missing.isNotEmpty()) Mistake(Res.string.web_report_missing)
+                NavyButton(stringResource(Res.string.web_report_mail), onClick = { check { model.send(kit, report) } }, icon = WebIcons.Mail)
+                NavyButton(
+                    stringResource(Res.string.web_report_whatsapp),
+                    onClick = { check { runCatching { uri.openUri(KestelContact.WHATSAPP + "?text=" + ExternalLinks.percentEncode(report.subject + "\n\n" + report.body())) } } },
+                    icon = WebIcons.Chat, container = Color(0xFF0B6B5C),
+                )
+                model.sent?.let { Sent(it) }
+                Text(stringResource(Res.string.web_report_how, KestelContact.EMAIL, KestelContact.PHONE), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        padded("privacy") {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                Icon(WebIcons.Shield, null, tint = KestelWebColors.Teal)
+                Text(stringResource(Res.string.web_report_privacy), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            }
+        }
+        padded("official") {
+            RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_report_official), WebIcons.Document, external = true, onClick = onOfficial) }
+        }
+        padded("notice") { IndependentNotice() }
+    }
+}
+
+/** What goes into the message, in the order of the string array "web_report_topics". */
+internal val REPORT_TOPICS = listOf("Yol ve kaldırım", "Çöp ve temizlik", "Park ve bahçe", "Sokak hayvanları", "Zabıta", "İmar ve yapı", "İlaçlama", "Öneri", "Teşekkür", "Diğer")
+
+@Composable
+private fun FormCard(number: Int, title: String, content: @Composable () -> Unit) {
+    WebCard(onClick = null) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Text("$number. $title", style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+            content()
+        }
+    }
+}
+
+@Composable
+private fun Choice(label: String, chosen: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.clip(RoundedCornerShape(12.dp)).background(if (chosen) KestelWebColors.Main else KestelWebColors.Tint)
+            .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick).heightIn(min = Sizes.minTouchTarget).padding(horizontal = 14.dp, vertical = Spacing.s),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, style = MaterialTheme.typography.labelLarge, color = if (chosen) Color.White else KestelWebColors.Main) }
+}
+
+@Composable
+private fun PlaceChoice(value: String, wrong: Boolean, onChange: (String) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val label = stringResource(Res.string.web_report_place)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(1.dp, if (wrong) WRONG else FRAME, RoundedCornerShape(12.dp))
+                    .clickable(role = Role.DropdownList) { open = true }.heightIn(min = 56.dp).padding(horizontal = Spacing.l, vertical = Spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(label, style = if (value.isEmpty()) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodySmall, color = Grey)
+                    if (value.isNotEmpty()) Text(value, style = MaterialTheme.typography.bodyLarge)
+                }
+                Icon(WebIcons.Down, null, tint = KestelWebColors.Main)
+            }
+            DropdownMenu(open, onDismissRequest = { open = false }, containerColor = Color.White, modifier = Modifier.heightIn(max = 380.dp)) {
+                MyPlace.CHOICES.map { it.name }.sortedBy { SearchText.fold(it) }.forEach { p ->
+                    DropdownMenuItem(text = { Text(p, style = MaterialTheme.typography.bodyLarge) }, onClick = { onChange(p); open = false })
+                }
+            }
+        }
+        if (wrong) Mistake(Res.string.web_report_need_place)
+    }
+}
+
+private val WRONG = Color(0xFFB3121E)
+private val FRAME = Color(0xFF8796A6)
+
+@Composable
+private fun Field(
+    value: String, onChange: (String) -> Unit, label: String, hint: String? = null, lines: Int = 1, single: Boolean = false, words: Boolean = false,
+    type: KeyboardType = KeyboardType.Text, mistake: StringResource? = null,
+) {
+    val wrong = mistake?.let { stringResource(it) }
+    OutlinedTextField(
+        value, onChange, label = { Text(label) }, placeholder = hint?.let { { Text(it) } }, singleLine = single, minLines = lines, shape = RoundedCornerShape(12.dp), isError = wrong != null,
+        supportingText = wrong?.let { { Text(it) } },
+        keyboardOptions = KeyboardOptions(capitalization = if (words) KeyboardCapitalization.Words else KeyboardCapitalization.Sentences, keyboardType = type, imeAction = if (single) ImeAction.Next else ImeAction.Default),
+        colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = FRAME, errorBorderColor = WRONG, errorSupportingTextColor = WRONG, errorLabelColor = WRONG),
+        modifier = Modifier.fillMaxWidth().semantics { if (wrong != null) error(wrong) },
+    )
+}
+
+@Composable
+private fun AddFile(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.clip(RoundedCornerShape(12.dp)).background(KestelWebColors.Tint).clickable(role = Role.Button, onClick = onClick).heightIn(min = 84.dp).padding(horizontal = 4.dp, vertical = Spacing.s),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+    ) {
+        Icon(icon, null, tint = KestelWebColors.Main, modifier = Modifier.size(28.dp))
+        CappedFontScale(1.15f) { Text(label, style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Main, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+    }
+}
+
+@Composable
+private fun FileRow(file: ReportFile, label: String, onRemove: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        Icon(if (file.isVideo) WebIcons.Video else WebIcons.Photos, null, tint = KestelWebColors.Teal)
+        val tenths = (file.bytes * 10 / (1024 * 1024)).coerceAtLeast(1)
+        Text("$label · ${tenths / 10},${tenths % 10} MB", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        IconButton(onClick = onRemove, modifier = Modifier.size(Sizes.minTouchTarget)) { Icon(WebIcons.Remove, stringResource(Res.string.web_quick_remove, label), tint = WRONG) }
+    }
+}
+
+@Composable
+private fun Mistake(text: StringResource) =
+    Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = WRONG, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+
+@Composable
+private fun Sent(result: SendResult) {
+    val text = stringResource(
+        when (result) {
+            SendResult.MAIL_OPEN -> Res.string.web_report_mail_open
+            SendResult.SHARE_OPEN -> Res.string.web_report_share_open
+            SendResult.MAIL_WITHOUT_FILES -> Res.string.web_report_mail_open
+            SendResult.FAILED -> Res.string.web_report_mail_failed
+        },
+        KestelContact.EMAIL,
+    )
+    Box(Modifier.fillMaxWidth().background(if (result == SendResult.FAILED) Color(0xFFFDECEC) else Color(0xFFDDF1EC), RoundedCornerShape(12.dp)).padding(14.dp)) {
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }
+}

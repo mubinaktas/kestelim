@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only the camera's temporary file is shared, and only with the camera app (K-068). -->
+<!-- Only the camera's temporary file and the files of a report are shared, and only with the camera or mail app the user opens (K-068, K-247). -->
 <paths>
     <cache-path name="camera" path="camera/" />
+    <cache-path name="report" path="report/" />
 </paths>
