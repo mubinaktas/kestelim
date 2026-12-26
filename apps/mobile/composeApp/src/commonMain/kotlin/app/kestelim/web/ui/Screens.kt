@@ -37,7 +37,7 @@ internal fun bannerOf(route: String, url: String = ""): Banner = when (route) {
     Routes.MUKHTARS, Routes.MY_PLACE, Routes.VISITED -> VILLAGE_BANNER
     Routes.ANIMALS, Routes.SAVED -> TREES_BANNER
     // Of the municipality itself.
-    Routes.HALLS, Routes.REQUEST, Routes.PHONES, Routes.FAQ, Routes.BOOKINGS, Routes.SUPPORT -> SQUARE_BANNER
+    Routes.HALLS, Routes.REQUEST, Routes.SENT, Routes.PHONES, Routes.FAQ, Routes.BOOKINGS, Routes.SUPPORT -> SQUARE_BANNER
     else -> when {
         url == ExternalSites.FUNERAL -> TREES_BANNER
         url == ExternalSites.ABOUT -> TOWN_BANNER

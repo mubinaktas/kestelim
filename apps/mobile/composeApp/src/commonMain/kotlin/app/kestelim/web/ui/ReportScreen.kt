@@ -111,11 +111,13 @@ class ReportViewModel(private val scope: CoroutineScope? = null) : ViewModel() {
         kit.delete(listOf(file))
     }
 
-    fun send(kit: ReportFiles, report: Report) {
+    /** [onSent] runs when the message was handed to an app that can send it. */
+    fun send(kit: ReportFiles, report: Report, onSent: (Report) -> Unit = {}) {
         if (job?.isActive == true) return
         this.kit = kit
         job = (scope ?: viewModelScope).launch {
             sent = kit.mail(KestelContact.EMAIL, report.subject, report.body(files.count { !it.isVideo }, files.count { it.isVideo }), files.toList())
+            if (sent != SendResult.WRITTEN && sent != SendResult.FAILED) onSent(report)
         }
     }
 
@@ -131,7 +133,7 @@ class ReportViewModel(private val scope: CoroutineScope? = null) : ViewModel() {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace: String? = null, markedAt: String? = null, onOfficial: () -> Unit = {}) {
+fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace: String? = null, markedAt: String? = null, sentBefore: Int = 0, onSent: (Report) -> Unit = {}, onList: () -> Unit = {}, onOfficial: () -> Unit = {}) {
     val kit = rememberReportFiles()
     val uri = LocalUriHandler.current
     var topic by rememberSaveable { mutableStateOf("") }
@@ -156,6 +158,7 @@ fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace:
 
     LazyColumn(modifier.fillMaxSize().imePadding(), state = list, contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item(key = "header") { PageHeader(stringResource(Res.string.web_item_request)) }
+        if (sentBefore > 0) padded("sent") { RowGroup(listOf(Unit)) { MenuRow("${stringResource(Res.string.web_sent_title)} ($sentBefore)", WebIcons.Checklist, external = false, onClick = onList) } }
         padded("emergency") { EmergencyStrip { runCatching { uri.openUri(ExternalLinks.tel("112")) } } }
         padded("topic") {
             FormCard(1, stringResource(Res.string.web_report_topic)) {
@@ -210,15 +213,15 @@ fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace:
         padded("send") {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 if (missing.isNotEmpty()) Mistake(Res.string.web_report_missing)
-                NavyButton(stringResource(Res.string.web_report_mail), onClick = { check { model.send(kit, report) } }, icon = WebIcons.Mail)
+                NavyButton(stringResource(Res.string.web_report_mail), onClick = { check { model.send(kit, report, onSent) } }, icon = WebIcons.Mail)
                 NavyButton(
                     stringResource(Res.string.web_report_whatsapp),
-                    onClick = { check { runCatching { uri.openUri(KestelContact.WHATSAPP + "?text=" + ExternalLinks.percentEncode(report.subject + "\n\n" + report.body())) } } },
+                    onClick = { check { runCatching { uri.openUri(KestelContact.WHATSAPP + "?text=" + ExternalLinks.percentEncode(report.subject + "\n\n" + report.body())) }.onSuccess { onSent(report) } } },
                     icon = WebIcons.Chat, container = Color(0xFF0B6B5C),
                 )
                 model.sent?.let {
                     Sent(it)
-                    if (it == SendResult.WRITTEN || it == SendResult.FAILED) WrittenMail(report, model.files.isNotEmpty())
+                    if (it == SendResult.WRITTEN || it == SendResult.FAILED) WrittenMail(report.subject, report.body(), model.files.isNotEmpty()) { onSent(report) }
                 }
                 Text(stringResource(Res.string.web_report_how, KestelContact.EMAIL, KestelContact.PHONE), style = MaterialTheme.typography.bodyMedium)
             }
@@ -362,20 +365,19 @@ private fun Mistake(text: StringResource) =
 /** The finished message, where no mail app opens by itself (K-249). */
 @Suppress("DEPRECATION") // The newer clipboard takes a different kind of entry on every platform.
 @Composable
-private fun WrittenMail(report: Report, hasFiles: Boolean) {
+internal fun WrittenMail(subject: String, body: String, hasFiles: Boolean, onTaken: () -> Unit = {}) {
     val uri = LocalUriHandler.current
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-    val body = report.body()
     var copied by remember(body) { mutableStateOf(false) }
     WebCard(onClick = null) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Text(KestelContact.EMAIL, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
-            Text(report.subject + "\n\n" + body, style = MaterialTheme.typography.bodyMedium)
+            Text(subject + "\n\n" + body, style = MaterialTheme.typography.bodyMedium)
             if (hasFiles) Text(stringResource(Res.string.web_report_add_files), style = MaterialTheme.typography.bodyMedium, color = KestelWebColors.Navy)
-            NavyButton(stringResource(Res.string.web_report_gmail), onClick = { runCatching { uri.openUri(webMailLink(KestelContact.EMAIL, report.subject, body)) } }, icon = WebIcons.OpenInNew)
+            NavyButton(stringResource(Res.string.web_report_gmail), onClick = { runCatching { uri.openUri(webMailLink(KestelContact.EMAIL, subject, body)) }.onSuccess { onTaken() } }, icon = WebIcons.OpenInNew)
             NavyButton(
                 stringResource(if (copied) Res.string.web_report_copied else Res.string.web_report_copy),
-                onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(KestelContact.EMAIL + "\n" + report.subject + "\n\n" + body)); copied = true },
+                onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(KestelContact.EMAIL + "\n" + subject + "\n\n" + body)); copied = true; onTaken() },
                 icon = if (copied) WebIcons.Check else WebIcons.Document, container = KestelWebColors.Teal,
             )
         }

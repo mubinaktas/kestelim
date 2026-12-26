@@ -2500,3 +2500,16 @@ Kullanıcı isteği (26.12.2026): kapsamlı ve profesyonel bir şikâyet haritas
 - **API:** `GET /admin/complaint-reports/map`. Yetki gelen kutusuyla aynıdır (birim personeli yalnızca kendi birimini görür). Açıklama metni ve vatandaş bilgisi dönmez; incelemedeki, gizlenen ve birleştirilen kayıtlar çıkmaz. En çok 5.000 kayıt; fazlası varsa ekranda yazar.
 - **Harita verisi:** mobil haritanın aynısı; `node scripts/admin-map-data.mjs` ile kopyalanır.
 - **Sınır:** mobil uygulama şikâyeti şu an e-postayla gönderiyor. Panel haritası, API bir sunucuda çalışıp uygulama ona bağlanınca dolar.
+
+### K-256 — Başvurularım ✅
+Neden: istek ve şikâyet gönderildikten sonra vatandaşın elinde hiçbir iz kalmıyordu.
+- **Liste:** belediyeye yazılan her mesaj tarihiyle durur; kaç gündür cevap beklediği yazar, 30 günü geçince kırmızı olur (3071 sayılı Kanun, md. 7).
+- **İşlemler:** "Sonucunu e-postayla sor" hazır bir hatırlatma mesajı açar; belediyeyi ara; haritada göster; sonuçlandı olarak işaretle; listeden sil.
+- **Gizlilik:** konu, mahalle, yer ve açıklama yalnız telefonda durur. Ad, telefon numarası ve fotoğraflar kaydedilmez. Hakkında'daki "verileri sil" bunu da siler.
+- **Sınır:** uygulama mesajın gerçekten gönderildiğini ve belediyenin cevabını göremez; ekranda böyle yazar, sonucu kullanıcı işaretler.
+- **Yeri:** yan menü, arama ve İstek ve Şikâyet sayfasının üstü.
+
+### K-257 — Sunucu paketlerinde güvenlik düzeltmesi ✅
+- `mysql2` 3.27.0'a sabitlendi (`package.json` → `overrides`; yüksek önemde SQL enjeksiyonu uyarısı, prisma aracının alt paketi). Yüksek önemde açık kalmadı.
+- `bullmq` içindeki orta önemde uyarılar duruyor: düzeltme büyük sürüm geçişi ister.
+- `staff-admin.int.spec.ts`: ara sıra 401 veren test, saniye sınırına bağlı olmaktan çıkarıldı.

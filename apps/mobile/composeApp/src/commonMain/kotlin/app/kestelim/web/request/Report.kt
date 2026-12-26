@@ -32,7 +32,7 @@ data class Report(
         appendLine("Konu: $topic")
         appendLine("Mahalle: ${neighbourhood.trim()}")
         if (where.isNotBlank()) appendLine("Yer tarifi: ${where.trim()}")
-        if (spot.isNotEmpty()) appendLine("Haritadaki yeri: https://www.google.com/maps/search/?api=1&query=$spot")
+        if (spot.isNotEmpty()) appendLine("Haritadaki yeri: ${mapAddress(spot)}")
         appendLine()
         appendLine(text.trim())
         val files = listOfNotNull(photos.takeIf { it > 0 }?.let { "$it fotoğraf" }, videos.takeIf { it > 0 }?.let { "$it video" })
@@ -46,6 +46,8 @@ data class Report(
     }.trimEnd()
 
     companion object {
+        fun mapAddress(spot: String) = "https://www.google.com/maps/search/?api=1&query=$spot"
+
         const val MIN_TEXT = 10
 
         /** Mail services refuse a message of more than about 25 MB once the files are encoded for it. */

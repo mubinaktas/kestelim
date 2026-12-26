@@ -1,0 +1,79 @@
+package app.kestelim.web.source
+
+import app.kestelim.data.cache.JsonCache
+import app.kestelim.web.request.Report
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+
+/** One message to the municipality as it is remembered here: without the writer's name and number, without the photos. */
+@Serializable
+data class SentReport(
+    val id: Int,
+    val topic: String,
+    val neighbourhood: String,
+    val where: String,
+    val spot: String,
+    val text: String,
+    /** The day it was handed to the mail app or WhatsApp. */
+    val day: LocalDate,
+    val done: Boolean = false,
+) {
+    fun daysWaiting(today: LocalDate): Int = day.daysUntil(today).coerceAtLeast(0)
+
+    val subject: String get() = "Başvurumun sonucu: $topic – $neighbourhood"
+
+    /** Asks what became of it; in Turkish whatever the phone's language: the municipality reads it. */
+    fun reminder(dayText: String): String = buildString {
+        appendLine("Kestel Belediyesi’ne,")
+        appendLine()
+        appendLine("$dayText tarihinde aşağıdaki başvuruyu göndermiştim. Sonucu hakkında bilgi verilmesini rica ederim.")
+        appendLine()
+        appendLine("Konu: $topic")
+        appendLine("Mahalle: $neighbourhood")
+        if (where.isNotEmpty()) appendLine("Yer tarifi: $where")
+        if (spot.isNotEmpty()) appendLine("Haritadaki yeri: ${Report.mapAddress(spot)}")
+        appendLine()
+        appendLine(text)
+    }.trimEnd()
+}
+
+/** "Başvurularım" (K-256): what the user wrote to the municipality, newest first, on this phone only. */
+class SentReports(private val cache: JsonCache) {
+    private val serializer = ListSerializer(SentReport.serializer())
+    private val _items = MutableStateFlow(cache.read(KEY, serializer)?.value.orEmpty())
+    val items: StateFlow<List<SentReport>> = _items.asStateFlow()
+
+    /** The same message handed over again (first by mail, then on WhatsApp) stays one entry. */
+    fun add(report: Report, today: LocalDate) {
+        val now = _items.value
+        val new = SentReport(
+            (now.maxOfOrNull { it.id } ?: 0) + 1, report.topic, report.neighbourhood.trim(), report.where.trim(), report.spot, report.text.trim(), today,
+        )
+        if (now.any { it.copy(id = new.id) == new }) return
+        set((listOf(new) + now).take(MAX))
+    }
+
+    fun setDone(id: Int, done: Boolean) = set(_items.value.map { if (it.id == id) it.copy(done = done) else it })
+
+    fun remove(id: Int) = set(_items.value.filter { it.id != id })
+
+    internal fun clear() = set(emptyList())
+
+    private fun set(items: List<SentReport>) {
+        _items.value = items
+        if (items.isEmpty()) cache.remove(KEY) else cache.write(KEY, serializer, items)
+    }
+
+    companion object {
+        private const val KEY = "web.reports"
+        private const val MAX = 100
+
+        /** Law no. 3071, article 7: a petition is answered within thirty days at the latest. */
+        const val ANSWER_DAYS = 30
+    }
+}

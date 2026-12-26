@@ -177,6 +177,7 @@ internal object Routes {
     const val TOURS = "w/tours"
     const val TRANSPORT = "w/transport"
     const val VISITED = "w/visited"
+    const val SENT = "w/sent"
     const val PLACE = "w/place/{place}"
     const val MY_PLACE = "w/my-place"
     const val MARTYRS = "w/martyrs"
@@ -272,7 +273,7 @@ internal object Routes {
         WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT, MY_PLACE -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, EMERGENCY, MARKETS, DAYS, TRANSPORT, CITY_MAP, CITY_MAP_AT, REQUEST_AT -> WebTab.SERVICES
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, EMERGENCY, MARKETS, DAYS, TRANSPORT, CITY_MAP, CITY_MAP_AT, REQUEST_AT, SENT -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, TOURS, VISITED, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
@@ -487,9 +488,12 @@ private fun WebNav(
                         WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open) + contactEntries(offices, heads, numbers) + placeEntries(open), recent = content.searches) { MenuGroup(SEARCH_MENU, open) }
                     }
                     val report: @Composable (String?) -> Unit = { spot ->
-                        ReportScreen(viewModel { ReportViewModel() }, myPlace = content.myPlace.place.collectAsStateWithLifecycle().value?.name, markedAt = spot, onOfficial = { browser.open(ExternalSites.REQUEST_AND_SUGGESTION) })
+                        val sent by content.reports.items.collectAsStateWithLifecycle()
+                        ReportScreen(viewModel { ReportViewModel() }, myPlace = content.myPlace.place.collectAsStateWithLifecycle().value?.name, markedAt = spot,
+                            sentBefore = sent.size, onSent = { content.reports.add(it, KestelTime.date(clock.now())) }, onList = { go(Routes.SENT) }, onOfficial = { browser.open(ExternalSites.REQUEST_AND_SUGGESTION) })
                     }
                     screen(Routes.REQUEST_AT, arguments = listOf(navArgument("spot") { type = NavType.StringType })) { e -> report(e.arguments?.let { a -> a.read { getStringOrNull("spot") } }) }
+                    screen(Routes.SENT) { SentReportsScreen(content.reports, KestelTime.date(clock.now()), onNew = { go(Routes.REQUEST) }) }
                     screen(Routes.REQUEST) {
                         report(null)
                     }
@@ -1001,6 +1005,7 @@ internal fun menuEntries(open: (Target) -> Unit): List<MenuEntry> =
     } + listOf(
         // The app's own screens, which the site's menu does not have.
         Triple(Res.string.web_saved_title, WebIcons.BookmarkOn, Routes.SAVED), Triple(Res.string.web_my_place, WebIcons.Home, Routes.MY_PLACE),
+        Triple(Res.string.web_sent_title, WebIcons.RequestIcon, Routes.SENT),
         Triple(Res.string.web_quick_edit_title, WebIcons.Edit, Routes.QUICK_EDIT), Triple(Res.string.web_about_title, WebIcons.InfoAccess, Routes.ABOUT),
     ).map { (title, icon, route) -> MenuEntry(stringResource(title), icon, false) { open(Target.Screen(route)) } }
 
@@ -1024,6 +1029,8 @@ internal fun WebDrawer(alerts: NewsAlerts? = null, onOpen: (Target) -> Unit) {
             }
             val saved = Target.Screen(Routes.SAVED)
             DrawerLine(stringResource(Res.string.web_saved_title), WebIcons.Bookmark) { onOpen(saved) }
+            val sent = Target.Screen(Routes.SENT)
+            DrawerLine(stringResource(Res.string.web_sent_title), WebIcons.RequestIcon) { onOpen(sent) }
             if (alerts != null) AlertsLine(alerts)
             HorizontalDivider(color = Color(0xFFE6EBF0))
             SITE_GROUPS.forEachIndexed { i, (title, items) ->

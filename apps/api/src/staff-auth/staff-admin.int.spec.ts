@@ -76,7 +76,8 @@ describeDb('Panel user & role management on real PostgreSQL', () => {
     await http().post(`/api/v1/admin/staff/${otherAdminId}/reset-password`).set(admin.auth).expect(403);
     await http().patch(`/api/v1/admin/staff/${otherAdminId}`).set(admin.auth).send({ status: 'SUSPENDED' }).expect(403);
 
-    await db.prisma.staffCredential.create({ data: { userId: superAdmin.id, email: 'sa@example.org', passwordHash: 'x', passwordChangedAt: new Date() } });
+    // Before the token was issued: "now" can fall in the next second, and the token would then be refused as too old (401).
+    await db.prisma.staffCredential.create({ data: { userId: superAdmin.id, email: 'sa@example.org', passwordHash: 'x', passwordChangedAt: new Date(Date.now() - 60_000) } });
     await http().patch(`/api/v1/admin/staff/${superAdmin.id}`).set(superAdmin.auth).send({ role: 'STAFF' }).expect(403);
 
     const staff = await actor('STAFF');
