@@ -185,6 +185,7 @@ internal object Routes {
     const val QUICK_EDIT = "w/quick"
     const val EMERGENCY = "w/emergency"
     const val MARKETS = "w/markets"
+    const val DAYS = "w/days"
     const val GALLERY = "w/gallery"
     const val SAVED = "w/saved"
     const val ABOUT = "w/about"
@@ -263,7 +264,7 @@ internal object Routes {
         WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT, MY_PLACE -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, EMERGENCY, MARKETS, TRANSPORT -> WebTab.SERVICES
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, EMERGENCY, MARKETS, DAYS, TRANSPORT -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, TOURS, VISITED, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
@@ -515,6 +516,7 @@ private fun WebNav(
                     screen(Routes.VISITED) { VisitedScreen(content.visited, onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.JOBS) { JobsScreen(onCourses = { go(Routes.COURSES) }) }
                     screen(Routes.SUPPORT) { SupportScreen(onCourses = { go(Routes.COURSES) }) }
+                    screen(Routes.DAYS) { ImportantDaysScreen(KestelTime.date(clock.now()), onPay = { open(Target.Payment) }) }
                     screen(Routes.COURSES) { CoursesScreen(onSports = { go(Routes.SPORTS) }) }
                     screen(Routes.TRANSPORT) { TransportScreen(onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.TOURS) { ToursScreen(onPlace = { go(Routes.place(it)) }) }
@@ -817,6 +819,7 @@ private val EMERGENCY = MenuItem(Res.string.web_emergency, WebIcons.Emergency, T
 private val DAILY = listOf(
     MenuItem(Res.string.web_transport, WebIcons.Bus, Target.Screen(Routes.TRANSPORT), Tone.BLUE),
     MenuItem(Res.string.web_markets, WebIcons.Market, Target.Screen(Routes.MARKETS), Tone.GREEN),
+    MenuItem(Res.string.web_days, WebIcons.Calendar, Target.Screen(Routes.DAYS), Tone.AMBER),
     MenuItem(Res.string.web_weather, WebIcons.Sun, Target.Screen(Routes.WEATHER), Tone.BLUE),
     MenuItem(Res.string.web_prayers, WebIcons.Mosque, Target.Screen(Routes.PRAYERS), Tone.GREEN),
     MenuItem(Res.string.web_quakes, WebIcons.Quake, Target.Screen(Routes.QUAKES), Tone.AMBER),
@@ -928,6 +931,7 @@ private val OTHER_WORDS = mapOf(
     Res.string.web_soldier_aid to "asker maaşı aile yardımı",
     Res.string.web_social_support to "sosyal yardım yoksul gıda erzak alışveriş kartı market kartı ücretsiz ekmek sıcak yemek aşevi hasta nakil ambulansı evde bakım evde sağlık pansuman serum iğne tansiyon psikolog hoş geldin bebek doğum çölyak glütensiz kırtasiye okul kıyafeti engelli yaşlı yaralı hayvan sokak köpeği",
     Res.string.web_markets to "pazar yeri kurulur salı cuma çarşamba",
+    Res.string.web_days to "takvim resmi tatil dini gün kandil bayram ramazan oruç arife kurban miraç berat kadir gecesi mevlid regaib aşure emlak vergisi taksit son ödeme",
     Res.string.web_emergency to "su kesintisi elektrik kesintisi arıza ambulans polis itfaiye jandarma 112 buski uedaş doğalgaz",
     Res.string.web_quick_payment to "emlak vergisi çöp vergisi çtv ödeme su faturası",
     Res.string.web_item_request to "şikayet şikâyet çöp yol asfalt kaldırım park ilaçlama talep",

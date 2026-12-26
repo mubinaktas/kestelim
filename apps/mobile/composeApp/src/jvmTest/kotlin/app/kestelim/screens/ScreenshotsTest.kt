@@ -182,6 +182,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("49-son-depremler", "Son Depremler", "AFAD", WebTab.HOME) { app.kestelim.web.ui.QuakesScreen(vm(app.kestelim.web.source.QuakeSource.parse(WebFixtures.QUAKES)!!), clock, {}, it) },
         shot("50-hizli-islemleri-duzenle", "Hızlı İşlemleri Düzenle", "uygulamanın kendi ekranı", WebTab.HOME) { app.kestelim.web.ui.QuickEditScreen(app.kestelim.web.source.QuickChoice(JsonCache(InMemoryKeyValueStore(), clock)), it) },
         shot("55-kurslar", "Ücretsiz Kurslar", "$SITE/haberler", WebTab.SERVICES) { app.kestelim.web.ui.CoursesScreen(it) },
+        shot("58-onemli-gunler", "Önemli Günler", "Diyanet 2027 listeleri", WebTab.SERVICES) { app.kestelim.web.ui.ImportantDaysScreen(kotlinx.datetime.LocalDate(2026, 12, 26), it) },
         shot("56-destek", "Destek ve Yardım", "$SITE/haberler", WebTab.SERVICES) { app.kestelim.web.ui.SupportScreen(it) },
         shot("57-istihdam", "İstihdam Merkezi", "istihdam.kestel.bel.tr", WebTab.SERVICES) { app.kestelim.web.ui.JobsScreen(it) },
         shot("52-ulasim", "Ulaşım ve Otobüsler", "$SITE/sayfa/toplu-tasima", WebTab.SERVICES) { app.kestelim.web.ui.TransportScreen(it) },

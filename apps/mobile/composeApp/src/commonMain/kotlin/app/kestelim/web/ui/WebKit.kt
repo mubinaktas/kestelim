@@ -276,6 +276,8 @@ internal class Banner(
     val tall: Boolean = false,
     /** Drawn instead of the photo at [url]. */
     val picture: (@Composable (Modifier) -> Unit)? = null,
+    /** Shown when [url] cannot be read. */
+    val fallback: String? = null,
 )
 
 /** The banner photo of the site's inner pages. Loaded at run time, never shipped (K-197). */
@@ -288,7 +290,7 @@ internal fun SiteBanner(modifier: Modifier = Modifier) {
     Box(modifier) {
         when {
             banner.picture != null -> banner.picture.invoke(Modifier.matchParentSize())
-            banner.url != null -> NewsPhoto(banner.url, Modifier.matchParentSize(), banner.alignment)
+            banner.url != null -> NewsPhoto(banner.url, Modifier.matchParentSize(), banner.alignment, fallback = banner.fallback)
             else -> Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(KestelWebColors.Teal, Main))))
         }
         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(Color(0x384DA7A0), Color(0x4D3370B6)))))
@@ -628,9 +630,9 @@ fun HeroPager(items: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modif
 
 /** A news photo over the drawn scene, so a slow or failed picture never leaves an empty box. */
 @Composable
-fun NewsPhoto(url: String?, modifier: Modifier = Modifier, alignment: Alignment = Alignment.Center, sharp: Boolean = false) {
+fun NewsPhoto(url: String?, modifier: Modifier = Modifier, alignment: Alignment = Alignment.Center, sharp: Boolean = false, fallback: String? = null) {
     // [sharp]: the full photo behind the site's small copy, and the copy itself when that cannot be read.
-    val sources = remember(url, sharp) { listOfNotNull(url?.takeIf { sharp }?.let(SitePhotos::original), url) }
+    val sources = remember(url, sharp, fallback) { listOfNotNull(url?.takeIf { sharp }?.let(SitePhotos::original), url, fallback) }
     var tried by remember(sources) { mutableIntStateOf(0) }
     Box(modifier) {
         KestelScene(Modifier.matchParentSize())

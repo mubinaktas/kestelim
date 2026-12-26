@@ -119,7 +119,7 @@ fun LibraryScreen(search: WebSearchViewModel<BookItem>, copies: suspend (BookIte
         onPauseOrDispose { reading.cancel() }
     }
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        item { CompositionLocalProvider(LocalSiteBanner provides Banner(ExternalSites.LIBRARY_BANNER, tall = true)) { PageHeader(stringResource(Res.string.web_item_library)) } }
+        item { CompositionLocalProvider(LocalSiteBanner provides Banner(ExternalSites.LIBRARY_BANNER, tall = true, fallback = ExternalSites.SQUARE_PHOTO)) { PageHeader(stringResource(Res.string.web_item_library)) } }
         padded("desk") {
             PromoCard(
                 stringResource(Res.string.web_library_desk), stringResource(Res.string.web_library_desk_sub), WebIcons.Calendar,

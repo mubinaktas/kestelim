@@ -2423,3 +2423,9 @@ Kullanıcı bildirdi (24.12.2026). Büyükşehir'in açık verisi hâlâ eski ye
 
 ### K-245 — Menü simgeleri: renkli resimler kalıyor ✅
 - Çizgi simgeler (Tabler) denendi, renkli iki seçeneği de gösterildi; kullanıcı eski hâlini seçti (26.12.2026). K-218'in renkli resimleri ve kutuların zemini olduğu gibi durur.
+
+### K-246 — Önemli Günler ✅
+- Hizmetler → günlük bilgiler altında yeni sayfa: 2027'nin dinî günleri, resmî tatilleri ve emlak vergisi taksit dönemleri. Geçen gün listeden düşer. Bir haftadan az kalan gün ana sayfada tek satır olarak görünür; vergi dönemi yalnız son on gününde görünür.
+- **Kaynak:** Diyanet'in 2027 dinî günler ve resmî tatiller listeleri (vakithesaplama.diyanet.gov.tr); emlak vergisi 1319 sayılı kanun, madde 30. İlan ve reklam vergisinin ayı belediyeye göre değiştiği, Kestel'in kendi kurtuluş günü doğrulanamadığı için yazılmadı.
+- **Bakım:** 2028 listesi yıl bitmeden `ImportantDays.kt` dosyasına eklenir.
+- Kütüphane sayfasının üst fotoğrafı okunamazsa çizim yerine meydan fotoğrafı gösterilir (`Banner.fallback`).

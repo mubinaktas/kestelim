@@ -62,6 +62,7 @@ import app.kestelim.web.source.DutyList
 import app.kestelim.web.source.DutyPharmacy
 import app.kestelim.web.source.EventDates
 import app.kestelim.web.source.EventItem
+import app.kestelim.web.source.ImportantDays
 import app.kestelim.web.source.Market
 import app.kestelim.web.source.PrayerTimes
 import app.kestelim.web.source.Quake
@@ -131,7 +132,8 @@ internal fun TodayStrip(
     val prayer = prayers.state.collectAsStateWithLifecycle().value.content?.next(now)
     // Only one that people around here will have felt.
     val quake = quakes.state.collectAsStateWithLifecycle().value.content?.firstOrNull { it.magnitude >= 4 && now - it.ms in 0..24 * 3_600_000L }
-    if (sky == null && onDuty.isEmpty() && event == null && prayer == null && quake == null) return
+    val special = ImportantDays.soon(today)
+    if (sky == null && onDuty.isEmpty() && event == null && prayer == null && quake == null && special == null) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         val skyCard: (@Composable (Modifier) -> Unit)? = sky?.let { s -> { m -> SkyCard(s, { open(Routes.WEATHER) }, m) } }
         val dutyCard: (@Composable (Modifier) -> Unit)? = onDuty.firstOrNull()?.let { p -> { m -> DutyCard(p, onDuty.size - 1, now, { open(Routes.PHARMACIES) }, m) } }
@@ -144,6 +146,7 @@ internal fun TodayStrip(
         val lines = listOfNotNull<@Composable () -> Unit>(
             quake?.let { q -> { TodayLine(WebIcons.Quake, Tone.RED, stringResource(Res.string.web_today_quake, ago(now - q.ms), q.distanceKm.toString()), "${magnitude(q.magnitude)} · ${q.place}") { open(Routes.QUAKES) } } },
             prayer?.let { (i, at) -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), stringResource(Res.string.web_prayer_next, prayerName(i), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now))) { open(Routes.PRAYERS) } } },
+            special?.let { d -> { TodayLine(WebIcons.Calendar, Tone.AMBER, whenText(d, today), stringResource(d.name)) { open(Routes.DAYS) } } },
             event?.let { (e, date) -> { EventLine(e, date, today) } },
         )
         if (lines.isNotEmpty()) RowGroup(lines) { it() }
