@@ -37,6 +37,8 @@ class ReportTest {
         val plain = full.copy(where = "", phone = "0224 000 00 00").body()
         assertFalse("Ek:" in plain || "Yer tarifi" in plain)
         assertTrue(plain.endsWith("Telefon: 0224 000 00 00"))
+        assertFalse("maps" in plain)
+        assertTrue("\nHaritadaki yeri: https://www.google.com/maps/search/?api=1&query=40.20080,29.21240\n" in full.copy(spot = "40.20080,29.21240").body())
     }
 
     @Test

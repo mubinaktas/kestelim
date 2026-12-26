@@ -29,6 +29,14 @@ class CityMapTest {
     }
 
     @Test
+    fun findsTheStreetNextToASpot() {
+        assertTrue(CityMap.streets.size > 300)
+        val s = CityMap.streets.first { it.name == "Manolya Sokağı" }
+        assertEquals("Manolya Sokağı", CityMap.streetNear(s.label)?.name)
+        assertNull(CityMap.streetNear(CityMap.point(40.10, 29.27)), "the mountain has no streets")
+    }
+
+    @Test
     fun pointsGoThereAndBack() {
         val p = CityMap.point(40.2008, 29.2124)
         assertEquals(40.2008, CityMap.lat(p), 0.0001)

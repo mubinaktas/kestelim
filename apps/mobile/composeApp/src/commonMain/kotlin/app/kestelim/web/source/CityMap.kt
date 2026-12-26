@@ -35,6 +35,12 @@ class Spot(val kind: SpotKind, val name: String, val lat: Double, val lng: Doubl
     val hood: Hood? by lazy { CityMap.hoodAt(at) }
 }
 
+/** A named street; [drawn] when it is already among the roads. */
+class Street(val name: String, val drawn: Boolean, val lines: List<List<MapPoint>>) {
+    /** The middle of its longest part. */
+    val label: MapPoint = lines.maxBy { l -> l.zipWithNext { a, b -> kotlin.math.hypot(a.x - b.x, a.y - b.y) }.sum() }.let { it[it.size / 2] }
+}
+
 /**
  * The city map (K-250): the borders are the metropolitan municipality's open data, the roads, waters and most spots
  * OpenStreetMap's. All of it lies in the app, so the map opens without a connection and nobody learns what is looked at.
@@ -62,6 +68,28 @@ object CityMap {
     val roads by lazy { CityMapData.ROADS.flatMap(::lines) }
     val smallRoads by lazy { CityMapData.SMALL_ROADS.flatMap(::lines) }
     val waters by lazy { CityMapData.WATERS.flatMap(::lines) }
+
+    val lanes by lazy { CityMapData.LANES.flatMap(::lines) }
+    val streets by lazy {
+        CityMapData.STREETS.map { row ->
+            val (drawn, name, lines) = row.split('|')
+            Street(name, drawn == "1", lines(lines))
+        }
+    }
+
+    /** The named street closest to [p], if one is within [within] metres. */
+    fun streetNear(p: MapPoint, within: Int = 60): Street? =
+        streets.minByOrNull { away(p, it) }?.takeIf { away(p, it) * METRES <= within }
+
+    private fun away(p: MapPoint, s: Street): Float = s.lines.minOf { l -> if (l.size == 1) kotlin.math.hypot(p.x - l[0].x, p.y - l[0].y) else l.zipWithNext { a, b -> toSegment(p, a, b) }.min() }
+
+    private fun toSegment(p: MapPoint, a: MapPoint, b: MapPoint): Float {
+        val dx = b.x - a.x
+        val dy = b.y - a.y
+        val length = dx * dx + dy * dy
+        val t = if (length == 0f) 0f else (((p.x - a.x) * dx + (p.y - a.y) * dy) / length).coerceIn(0f, 1f)
+        return kotlin.math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
+    }
 
     /** Spots that do not change by the day. */
     val spots by lazy {

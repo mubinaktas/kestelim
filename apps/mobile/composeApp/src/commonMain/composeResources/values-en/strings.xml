@@ -1033,6 +1033,14 @@
     <string name="web_iban_note">Before paying, check on your bank’s screen that the recipient is Kestel Belediye Başkanlığı. Write what the payment is for in the description.</string>
     <string name="web_place_areas">Assembly areas</string>
     <string name="web_place_areas_all">All assembly areas</string>
+    <string name="web_city_pin_hint">Tap the spot on the map. Use the + button to zoom in.</string>
+    <string name="web_city_find">Search a neighbourhood, street or place</string>
+    <string name="web_report_map">Mark on the map</string>
+    <string name="web_report_map_close">Close the map</string>
+    <string name="web_report_map_change">Change the mark</string>
+    <string name="web_report_marked_at">Marked: near %1$s</string>
+    <string name="web_report_marked">Marked on the map</string>
+    <string name="web_report_unmark">Remove the mark</string>
     <string name="web_osm_source">City Map: roads, lakes and places © OpenStreetMap contributors (ODbL); neighbourhood borders are open data of Bursa Metropolitan Municipality.</string>
     <string name="web_city_map">City Map</string>
     <string name="web_city_description">A map of Kestel’s neighbourhood borders, roads and important places</string>

@@ -8,6 +8,8 @@ data class Report(
     val text: String,
     val name: String,
     val phone: String,
+    /** Marked on the map, as "latitude,longitude"; empty when it was not. */
+    val spot: String = "",
 ) {
     /** What is missing, in the order of the form. */
     val missing: List<Field>
@@ -30,6 +32,7 @@ data class Report(
         appendLine("Konu: $topic")
         appendLine("Mahalle: ${neighbourhood.trim()}")
         if (where.isNotBlank()) appendLine("Yer tarifi: ${where.trim()}")
+        if (spot.isNotEmpty()) appendLine("Haritadaki yeri: https://www.google.com/maps/search/?api=1&query=$spot")
         appendLine()
         appendLine(text.trim())
         val files = listOfNotNull(photos.takeIf { it > 0 }?.let { "$it fotoğraf" }, videos.takeIf { it > 0 }?.let { "$it video" })

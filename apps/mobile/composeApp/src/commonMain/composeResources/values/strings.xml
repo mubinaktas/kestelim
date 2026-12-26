@@ -1090,6 +1090,14 @@
     <string name="web_iban_note">Ödemeden önce alıcının Kestel Belediye Başkanlığı olduğunu bankanızın ekranında kontrol edin. Açıklamaya ne için ödediğinizi yazın.</string>
     <string name="web_place_areas">Toplanma alanları</string>
     <string name="web_place_areas_all">Bütün toplanma alanları</string>
+    <string name="web_city_pin_hint">Haritada istediğiniz yere dokunun. Yaklaşmak için + düğmesini kullanın.</string>
+    <string name="web_city_find">Mahalle, sokak veya yer ara</string>
+    <string name="web_report_map">Haritada işaretle</string>
+    <string name="web_report_map_close">Haritayı kapat</string>
+    <string name="web_report_map_change">İşareti değiştir</string>
+    <string name="web_report_marked_at">Yer işaretlendi: %1$s yakını</string>
+    <string name="web_report_marked">Yer haritada işaretlendi</string>
+    <string name="web_report_unmark">İşareti kaldır</string>
     <string name="web_osm_source">Kent Haritası: yollar, göller ve yerler © OpenStreetMap katkıcıları (ODbL); mahalle sınırları Bursa Büyükşehir Belediyesi açık verisi.</string>
     <string name="web_city_map">Kent Haritası</string>
     <string name="web_city_description">Kestel’in mahalle sınırlarını, yollarını ve önemli yerlerini gösteren harita</string>

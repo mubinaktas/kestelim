@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -114,6 +115,7 @@ private class CityPaths {
     val roads = together(CityMap.roads, false)
     val small = together(CityMap.smallRoads, false)
     val waters = together(CityMap.waters, true)
+    val lanes = together(CityMap.lanes + CityMap.streets.filter { !it.drawn }.flatMap { it.lines }, false)
     val bounds = Rect(CityMap.hoods.minOf { it.left } - EDGE, CityMap.hoods.minOf { it.top } - EDGE, CityMap.hoods.maxOf { it.right } + EDGE, CityMap.hoods.maxOf { it.bottom } + EDGE)
 }
 
@@ -154,9 +156,27 @@ fun CityMapScreen(
     var hoodName by rememberSaveable { mutableStateOf(myPlace) }
     val hood = CityMap.hoods.firstOrNull { it.name == hoodName }
     var spot by remember { mutableStateOf<Spot?>(null) }
+    var focus by remember { mutableStateOf<MapPoint?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
     val visible = spots.filter { it.kind in kinds }
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item { PageHeader(stringResource(Res.string.web_city_map)) }
+        padded("find") { SearchField(query, { query = it }, stringResource(Res.string.web_city_find)) }
+        if (query.trim().length > 1) {
+            val found = found(query, spots)
+            padded("found") {
+                if (found.isEmpty()) Text(stringResource(Res.string.web_search_none), style = MaterialTheme.typography.bodyMedium)
+                else RowGroup(found) { f ->
+                    MenuRow(listOfNotNull(f.name, f.hood?.name?.takeIf { it != f.name }).joinToString(", "), f.icon, external = false, onClick = {
+                        query = ""
+                        spot = f.spot
+                        f.spot?.let { shown = (kinds + it.kind).joinToString(",") { k -> k.name } }
+                        hoodName = f.hood?.name
+                        focus = f.at
+                    })
+                }
+            }
+        }
         padded("layers") {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 offered.forEach { l ->
@@ -165,7 +185,7 @@ fun CityMapScreen(
             }
         }
         padded("map") {
-            CityCanvas(visible, hood, spot, onHood = { hoodName = it?.name; spot = null }, onSpot = { spot = it; hoodName = it.hood?.name })
+            CityCanvas(visible, hood, spot, onHood = { hoodName = it?.name; spot = null }, onSpot = { spot = it; hoodName = it.hood?.name }, focus = focus)
         }
         spot?.let { s -> padded("spot") { SpotCard(s) } }
         if (hood != null) {
@@ -193,6 +213,15 @@ fun CityMapScreen(
     }
 }
 
+private class Found(val name: String, val icon: ImageVector, val at: MapPoint, val hood: Hood?, val spot: Spot? = null)
+
+private const val MOST_FOUND = 6
+
+private fun found(query: String, spots: List<Spot>): List<Found> =
+    (CityMap.hoods.filter { SearchText.matches(it.name, query) }.map { Found(it.name, WebIcons.City, it.label, it) } +
+        CityMap.streets.filter { SearchText.matches(it.name, query) }.map { Found(it.name, WebIcons.Road, it.label, CityMap.hoodAt(it.label)) } +
+        spots.filter { SearchText.matches(it.name, query) }.map { Found(it.name, layerOf(it.kind).icon, it.at, it.hood, it) }).take(MOST_FOUND)
+
 @Composable
 private fun LayerChip(layer: Layer, on: Boolean, onChange: (Boolean) -> Unit) {
     Row(
@@ -206,10 +235,17 @@ private fun LayerChip(layer: Layer, on: Boolean, onChange: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun CityCanvas(spots: List<Spot>, hood: Hood?, spot: Spot?, onHood: (Hood?) -> Unit, onSpot: (Spot) -> Unit) {
+internal fun CityCanvas(
+    spots: List<Spot>, hood: Hood?, spot: Spot?, onHood: (Hood?) -> Unit, onSpot: (Spot) -> Unit,
+    focus: MapPoint? = null, pin: MapPoint? = null, onPin: ((MapPoint) -> Unit)? = null,
+) {
     val paths = remember { CityPaths() }
-    val zoom = remember { ZoomState(max = 40f) }
+    val zoom = remember { ZoomState(max = 60f) }
     var canvas by remember { mutableStateOf(Size.Zero) }
+    val pinned by rememberUpdatedState(onPin)
+    LaunchedEffect(focus, canvas != Size.Zero) {
+        if (focus != null && canvas != Size.Zero) { zoom.reset(); zoom.show(canvas, View(canvas, paths.bounds, zoom).of(focus), if (pinned != null && CityMap.hoodAt(focus)?.label == focus) 9f else 26f) }
+    }
     val measurer = rememberTextMeasurer(cacheSize = 96)
     val name = MaterialTheme.typography.labelMedium.copy(color = KestelWebColors.Navy)
     val description = stringResource(Res.string.web_city_description)
@@ -221,6 +257,7 @@ private fun CityCanvas(spots: List<Spot>, hood: Hood?, spot: Spot?, onHood: (Hoo
                     .pointerInput(Unit) {
                         detectTapGestures(onDoubleTap = { zoom.transform(size.toSize(), it, Offset.Zero, 2.5f) }) { tap ->
                             val view = View(size.toSize(), paths.bounds, zoom)
+                            pinned?.let { put -> view.back(tap).let { if (CityMap.hoodAt(it) != null) put(it) }; return@detectTapGestures }
                             val near = now.minByOrNull { (view.of(it.at) - tap).getDistance() }
                             if (near != null && (view.of(near.at) - tap).getDistance() < 24.dp.toPx()) onSpot(near) else onHood(CityMap.hoodAt(view.back(tap)))
                         }
@@ -248,6 +285,7 @@ private fun CityCanvas(spots: List<Spot>, hood: Hood?, spot: Spot?, onHood: (Hoo
                 }) {
                     CityMap.hoods.forEachIndexed { i, h -> drawPath(paths.hoods.getValue(h), if (h == hood) Color(0xFFFFE08A) else FILLS[i % FILLS.size]) }
                     drawPath(paths.waters, Water)
+                    if (zoom.scale > 5f) drawPath(paths.lanes, Color(0xFFA9A294), style = line(if (zoom.scale > 14f) 2.4f else 1f))
                     if (zoom.scale > 2.5f) drawPath(paths.small, Color(0xFFBDB6A6), style = line(1f))
                     drawPath(paths.roads, Color(0xFF9A9488), style = line(if (zoom.scale > 3f) 2f else 1f))
                     drawPath(paths.main, Color(0xFFB98412), style = line(3.2f))
@@ -262,7 +300,14 @@ private fun CityCanvas(spots: List<Spot>, hood: Hood?, spot: Spot?, onHood: (Hoo
                     drawCircle(Color.White, r + 1.5.dp.toPx(), at)
                     drawCircle(layerOf(s.kind).color, r, at)
                 }
+                pin?.let { p ->
+                    val at = view.of(p)
+                    drawCircle(Color(0xFFB3261E).copy(alpha = 0.22f), 20.dp.toPx(), at)
+                    drawCircle(Color.White, 9.dp.toPx(), at)
+                    drawCircle(Color(0xFFB3261E), 7.dp.toPx(), at)
+                }
                 val taken = mutableListOf<Rect>()
+                pin?.let { taken += Rect(view.of(it), 12.dp.toPx()) }
                 fun label(text: String, at: Offset, bold: Boolean, always: Boolean) {
                     if (at.x < 0 || at.y < 0 || at.x > size.width || at.y > size.height) return
                     val laid = measurer.measure(text, if (bold) name.copy(fontWeight = FontWeight.Bold) else name, softWrap = false, maxLines = 1)
@@ -275,6 +320,7 @@ private fun CityCanvas(spots: List<Spot>, hood: Hood?, spot: Spot?, onHood: (Hoo
                 spot?.let { label(it.name, view.of(it.at) + Offset(0f, dot * 1.5f + 11.dp.toPx()), bold = true, always = true) }
                 hood?.let { label(it.name, view.of(it.label), bold = true, always = spot == null) }
                 CityMap.hoods.sortedByDescending { it.km2 }.forEach { if (it != hood) label(it.name, view.of(it.label), bold = false, always = false) }
+                if (zoom.scale > 14f) CityMap.streets.forEach { label(it.name, view.of(it.label), bold = false, always = false) }
                 if (zoom.scale > 9f) spots.forEach { s -> if (s !== spot) label(s.name, view.of(s.at) + Offset(0f, dot + 10.dp.toPx()), bold = false, always = false) }
             }
             Column(Modifier.align(Alignment.TopEnd).padding(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -294,7 +340,7 @@ private fun CityCanvas(spots: List<Spot>, hood: Hood?, spot: Spot?, onHood: (Hoo
                 modifier = Modifier.align(Alignment.BottomEnd).background(Color.White.copy(alpha = 0.75f)).padding(horizontal = 6.dp, vertical = 2.dp),
             )
         }
-        Text(stringResource(Res.string.web_city_hint), style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560), modifier = Modifier.padding(Spacing.m))
+        Text(stringResource(if (onPin != null) Res.string.web_city_pin_hint else Res.string.web_city_hint), style = MaterialTheme.typography.bodySmall, color = Color(0xFF4A5560), modifier = Modifier.padding(Spacing.m))
     }
 }
 

@@ -109,6 +109,12 @@ internal class ZoomState(private val max: Float = MAX) {
 
     fun toggle(size: Size = Size.Zero, at: Offset = Offset.Zero) = if (zoomed) reset() else transform(size, at, Offset.Zero, STEP)
 
+    /** Puts [at], a point of the whole picture on a canvas of [size], into the middle at [scale]. */
+    fun show(size: Size, at: Offset, scale: Float) {
+        reset()
+        transform(size, at, Offset(size.width / 2, size.height / 2) - at, scale)
+    }
+
     fun reset() {
         scale = 1f
         offset = Offset.Zero

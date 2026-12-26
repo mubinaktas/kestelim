@@ -2463,3 +2463,8 @@ Kullanıcı isteği (26.12.2026): uygulamada bir CBS bölümü de olsun. Hizmetl
 - **Resmî sorgular:** imar durumu belediyenin KEOS'unda, parsel TKGM'de açılır. Uygulama imar bilgisi üretmez; "bilgi içindir" uyarısı vardır.
 - **Sonraki adım (belediyenin verisiyle):** imar planı katmanı, altyapı ve kazı çalışmaları, şikâyetin haritada işaretlenmesi, yönetim panelinde şikâyet yoğunluğu.
 - Büyükşehir'in su kesintisi servisi boş döndüğü için eklenmedi.
+
+### K-251 — Sokaklar, arama ve şikâyette haritadan işaretleme ✅
+- **Kent Haritası:** 322 isimli sokak (OpenStreetMap) yaklaşınca görünür. Arama kutusu mahalle, sokak ve yerleri bulur; seçilen, haritanın ortasına gelir.
+- **İstek ve Şikâyet:** "Haritada işaretle" ile yer haritaya dokunarak seçilir. Konum izni istenmez. Mahalle kendiliğinden dolar; mesaja noktanın Google Haritalar bağlantısı eklenir. İşaret zorunlu değildir, saklanmaz.
+- **Sınır:** OpenStreetMap'te her sokak yoktur; bulunamazsa yer tarifi elle yazılır.
