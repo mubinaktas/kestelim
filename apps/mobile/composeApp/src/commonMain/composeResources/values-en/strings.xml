@@ -792,7 +792,7 @@
     <string name="web_about_licences">Licences</string>
     <string name="web_about_photos">Photos</string>
     <string name="web_about_photos_body">Photos are loaded from the sites of Bursa Metropolitan Municipality, Kestel Municipality, Bursa Hakimiyet, Bursada Bugün, Bursaport, Yeni Dönem, Kestel Online, Şehir Medya (İHA), Türkiye Today (Anadolu Agency), Gezgin Aile, Kamping Türkiye, Uludağ Dağcılık Spor Kulübü and Esentepe Konutları. From Wikimedia Commons:</string>
-    <string name="web_about_licences_body">Font: PT Sans (SIL Open Font License 1.1). Icons: Google Material Icons (Apache License 2.0).</string>
+    <string name="web_about_licences_body">Font: PT Sans, Baloo 2, Dancing Script (SIL Open Font License 1.1). Icons: Google Material Icons (Apache License 2.0).</string>
     <string name="web_listen">Listen</string>
     <string name="web_listen_stop">Stop</string>
     <string name="web_listen_no_voice">No Turkish voice was found on your phone. Install one in the phone’s text-to-speech settings and try again.</string>

@@ -1,9 +1,5 @@
 package app.kestelim.web.ui
 
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
@@ -56,6 +53,10 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -258,7 +259,9 @@ private fun Examples(questions: List<String>, onAsk: (String) -> Unit) = FlowRow
 private fun AskBar(onAsk: (String) -> Unit) {
     val field = rememberTextFieldState()
     val hint = stringResource(Res.string.web_ask_hint)
-    fun send() { if (field.text.isNotBlank()) { onAsk(field.text.toString()); field.clearText() } }
+    val focus = LocalFocusManager.current
+    // The keyboard goes with the question: the answer needs the room.
+    fun send() { if (field.text.isNotBlank()) { onAsk(field.text.toString()); field.clearText() }; focus.clearFocus() }
     Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = Spacing.m, vertical = Spacing.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         OutlinedTextField(
             state = field, placeholder = { Text(hint) }, lineLimits = TextFieldLineLimits.SingleLine, shape = RoundedCornerShape(24.dp),

@@ -58,7 +58,8 @@ import app.kestelim.web.ui.WebMunicipalityScreen
 import app.kestelim.web.ui.WebSearchScreen
 import app.kestelim.web.ui.WebSearchViewModel
 import app.kestelim.web.ui.WebServicesScreen
-import app.kestelim.web.ui.WebSplash
+import app.kestelim.web.ui.OPENING_MS
+import app.kestelim.web.ui.OpeningScene
 import app.kestelim.web.ui.WebTab
 import app.kestelim.web.ui.menuEntries
 import java.io.File
@@ -133,7 +134,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
     fun shot(file: String, title: String, page: String, tab: WebTab?, body: @Composable (androidx.compose.ui.Modifier) -> Unit) =
         Shot(file, title, page) { WebFrame(tab, body = body) }
     return listOf(
-        Shot("00-acilis", "Açılış (splash)", "$SITE/ (renk ve marka alanı)") { WebSplash() },
+        Shot("00-acilis", "Açılış (splash)", "$SITE/ (renk ve marka alanı)") { OpeningScene({ OPENING_MS }) },
         shot("01-ana-sayfa", "Ana Sayfa", "$SITE/", WebTab.HOME) { WebHomeScreen(news, ann, events, kotlinx.datetime.LocalDate(2026, 12, 21), onOpen = {}, modifier = it) { app.kestelim.web.ui.TodayStrip(vm(weather), vm(app.kestelim.web.source.DutyPharmacies.parse(WebFixtures.DUTY)!!), events, vm(app.kestelim.web.source.PrayerPage.parse(WebFixtures.PRAYERS, kotlinx.datetime.LocalDate(2026, 12, 21))!!), vm(app.kestelim.web.source.QuakeSource.parse(WebFixtures.QUAKES)!!), evening, {}) } },
         shot("02-hizmetler-menu", "Hizmetler (menü)", "$SITE/ (alt menü)", WebTab.SERVICES) { WebServicesScreen({}, it) },
         shot("03-belediyemiz-menu", "Belediyemiz (menü)", "$SITE/sayfa/kurumsal-yapi", WebTab.MUNICIPALITY) { WebMunicipalityScreen({}, it, app.kestelim.web.source.MayorProfile("Örnek Başkan", "Kestel Belediye Başkanı", null, emptyList(), emptyList(), emptyList())) },

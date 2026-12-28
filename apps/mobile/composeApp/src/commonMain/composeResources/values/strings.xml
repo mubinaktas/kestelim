@@ -849,7 +849,7 @@
     <string name="web_about_licences">Lisanslar</string>
     <string name="web_about_photos">Fotoğraflar</string>
     <string name="web_about_photos_body">Fotoğraflar Bursa Büyükşehir Belediyesi, Kestel Belediyesi, Bursa Hakimiyet, Bursada Bugün, Bursaport, Yeni Dönem, Kestel Online, Şehir Medya (İHA), Türkiye Today (Anadolu Ajansı), Gezgin Aile, Kamping Türkiye, Uludağ Dağcılık Spor Kulübü ve Esentepe Konutları sitelerinden yüklenir. Wikimedia Commons’tan alınanlar:</string>
-    <string name="web_about_licences_body">Yazı tipi: PT Sans (SIL Open Font License 1.1). Simgeler: Google Material Icons (Apache License 2.0).</string>
+    <string name="web_about_licences_body">Yazı tipi: PT Sans, Baloo 2, Dancing Script (SIL Open Font License 1.1). Simgeler: Google Material Icons (Apache License 2.0).</string>
     <string name="web_listen">Sesli dinle</string>
     <string name="web_listen_stop">Durdur</string>
     <string name="web_listen_no_voice">Telefonunuzda Türkçe ses bulunamadı. Telefonun metin okuma ayarlarından Türkçe sesi yükleyip yeniden deneyin.</string>

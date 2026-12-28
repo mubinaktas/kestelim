@@ -778,7 +778,7 @@ fun PromoCard(title: String, subtitle: String, icon: ImageVector, onClick: () ->
     }
 }
 
-// ---------- Loading, splash ----------
+// ---------- Loading ----------
 
 /** Loading placeholder: pulsing card instead of a lone spinner. */
 @Composable
@@ -788,20 +788,6 @@ fun SkeletonCard(modifier: Modifier = Modifier, height: Dp = 120.dp) {
         animationSpec = infiniteRepeatable(tween(850), RepeatMode.Reverse), label = "alpha",
     )
     Box(modifier.fillMaxWidth().height(height).alpha(pulse).background(Color(0xFFDFE6EE), CardShape))
-}
-
-/** Splash, like the site's own loading page: navy, brand in the middle, spinner below. */
-@Composable
-fun WebSplash(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().background(Main), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            BrandAssets.Logo(size = 112.dp)
-            Spacer(Modifier.height(20.dp))
-            Text("KESTELİM", style = MaterialTheme.typography.displaySmall, color = Color.White)
-            Text(stringResource(Res.string.web_brand_line), style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.86f))
-        }
-        CircularProgressIndicator(Modifier.align(Alignment.BottomCenter).padding(bottom = 110.dp).size(38.dp), color = Color.White, strokeWidth = 3.dp)
-    }
 }
 
 /** A page or a list that could not be read, with the same button as everywhere else. */

@@ -1,35 +1,18 @@
 package app.kestelim.web.ui
 
-import androidx.compose.runtime.derivedStateOf
-import app.kestelim.web.source.Occasion
-import app.kestelim.web.source.Occasions
-import kotlin.time.Instant
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.platform.LocalWindowInfo
-import app.kestelim.web.source.MyPlace
-import androidx.compose.runtime.key
-import app.kestelim.web.source.TourismMap
-import app.kestelim.web.source.MapPlace
-import app.kestelim.web.source.MapGuide
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.scaleIn
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,10 +21,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -53,6 +38,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -60,6 +46,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,14 +62,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
-import kotlinx.datetime.LocalDate
-import app.kestelim.web.source.EventDates
-import app.kestelim.web.source.EventItem
-import app.kestelim.resources.web_events_past
-import app.kestelim.resources.web_events_coming
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -91,9 +75,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -103,6 +95,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -124,33 +117,45 @@ import app.kestelim.resources.Res
 import app.kestelim.resources.action_retry
 import app.kestelim.resources.web_about_title
 import app.kestelim.resources.web_event
-import app.kestelim.resources.web_project
+import app.kestelim.resources.web_events_coming
+import app.kestelim.resources.web_events_past
 import app.kestelim.resources.web_home_adopt_sub
 import app.kestelim.resources.web_home_library_sub
 import app.kestelim.resources.web_item_adopt
 import app.kestelim.resources.web_library_rules
 import app.kestelim.resources.web_new_count
 import app.kestelim.resources.web_other_news
+import app.kestelim.resources.web_project
 import app.kestelim.resources.web_saved_title
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.brand.BrandAssets
 import app.kestelim.web.request.ReportSender
-import app.kestelim.web.source.KestelWebContent
-import app.kestelim.web.source.MayorProfile
 import app.kestelim.web.source.BusLines
-import app.kestelim.web.source.QuickChoice
+import app.kestelim.web.source.EventDates
+import app.kestelim.web.source.EventItem
+import app.kestelim.web.source.KestelWebContent
 import app.kestelim.web.source.KestelWebFetcher
 import app.kestelim.web.source.LinkItem
+import app.kestelim.web.source.MapGuide
+import app.kestelim.web.source.MapPlace
+import app.kestelim.web.source.MayorProfile
 import app.kestelim.web.source.MukhtarItem
-import app.kestelim.web.source.PhoneEntry
+import app.kestelim.web.source.MyPlace
 import app.kestelim.web.source.NewsAlerts
 import app.kestelim.web.source.NewsItem
+import app.kestelim.web.source.Occasion
+import app.kestelim.web.source.Occasions
 import app.kestelim.web.source.PageLink
+import app.kestelim.web.source.PhoneEntry
+import app.kestelim.web.source.QuickChoice
 import app.kestelim.web.source.ServicePages
-import kotlinx.coroutines.delay
+import app.kestelim.web.source.TourismMap
+import kotlin.math.abs
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -336,18 +341,12 @@ fun WebApp(
         val browser = rememberSystemInAppBrowser()
         // Saveable: rotating the phone does not show the splash again.
         var splash by rememberSaveable { mutableStateOf(showSplash) }
-        LaunchedEffect(Unit) {
-            if (splash) {
-                delay(900)
-                splash = false
-            }
-        }
         CompositionLocalProvider(LocalInAppBrowser provides browser) {
             Box(modifier) {
                 WebNav(content, clock, navController, links, version, alerts, sender, Modifier.fillMaxSize())
                 val introOpen = intro?.open?.collectAsStateWithLifecycle()?.value == true
                 AnimatedVisibility(visible = introOpen, enter = fadeIn(), exit = fadeOut(tween(300))) { IntroScreen(onDone = { intro?.finish() }) }
-                AnimatedVisibility(visible = splash, enter = fadeIn(), exit = fadeOut(tween(400))) { WebSplash() }
+                AnimatedVisibility(visible = splash, enter = EnterTransition.None, exit = fadeOut(tween(400)) + scaleOut(tween(400), 1.08f)) { Opening(onDone = { splash = false }) }
             }
         }
     }
@@ -661,8 +660,15 @@ fun WebFrame(
     body: @Composable (Modifier) -> Unit,
 ) {
     var bubble by remember(selected) { mutableStateOf(true) }
+    val focus = LocalFocusManager.current
     val scroll = remember(selected) {
         object : NestedScrollConnection {
+            // An iPhone's keyboard has no key that closes it: moving the page does, as in the phone's own apps.
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && abs(available.y) > 1f) focus.clearFocus()
+                return Offset.Zero
+            }
+
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
                 if (consumed.y < -2f) bubble = false else if (consumed.y > 2f) bubble = true
                 return Offset.Zero
@@ -671,7 +677,8 @@ fun WebFrame(
     }
     Scaffold(
         floatingActionButton = { AskBubble(shown = onAsk != null && bubble, onClick = { onAsk?.invoke() }) },
-        modifier = modifier,
+        // So does a touch beside the field.
+        modifier = modifier.pointerInput(Unit) { detectTapGestures { focus.clearFocus() } },
         containerColor = KestelWebColors.Page,
         contentColor = KestelWebColors.Text,
         contentWindowInsets = WindowInsets(0),
@@ -679,7 +686,9 @@ fun WebFrame(
         bottomBar = { WebBottomBar(selected, { bubble = true; onTab(it) }, newItems) },
     ) { padding ->
         // Pages reach both edges; their content keeps clear of a camera cut-out by itself (pageSide).
-        body(Modifier.padding(padding).nestedScroll(scroll))
+        // The keyboard covers the bar at the bottom: pages that make room for it must not leave room for the bar as well.
+        val bar = PaddingValues(bottom = padding.calculateBottomPadding())
+        body(Modifier.padding(padding).consumeWindowInsets(bar).nestedScroll(scroll))
     }
 }
 

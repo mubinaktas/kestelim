@@ -2693,3 +2693,16 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 - **Kötüye kullanım:** dosya okunmadan önce adres sınırı ve 20 MB denetimi, telefon başına günlük sınır, metin denetimi ve virüs taraması (var olan düzen).
 - **Uygulama:** sunucu adresi verilmişse ilk düğme “Belediyeye gönder”dir; takip numarası, durum ve belediyenin yanıtı “Başvurularım”da görünür. E-posta ve WhatsApp ikinci yol olarak kalır. Adres `.invalid` ise (bugünkü sürümler) yalnız o iki yol görünür.
 - **Yayından önce gereken:** sunucu, KVKK aydınlatma metni (`TODO(HUKUK)`) ve hangi konunun hangi müdürlüğe gideceğinin panelden seçilmesi.
+
+## K-280 — Açılış canlandırması (28 Aralık 2026)
+
+- **Kullanıcı isteği:** Yenişehir Belediyesi uygulamasındaki gibi bir giriş efekti, Kestel için.
+- **Sahne:** Kestel Kalesi yerden yükselir, surlar açılır, arkada Uludağ, ağaçlar ve bayrak çıkar; “Kestelim” harf harf düşer, altına “Uludağ’ın eteğinde” yazılır. 2,7 saniye. Çizim özgündür, başka uygulamadan parça alınmadı.
+- **Teknik:** tamamı vektördür (`Opening.kt`, `OpeningArt.kt`), resim ve ek yazı tipi yüklenmez. Harf çizgileri Baloo 2 ve Dancing Script’ten (OFL 1.1).
+- **Bekletmez:** dokununca geçer. Telefonda “hareketi azalt” açıksa yalnız bitmiş resim kısa süre görünür. “Hemşehri uygulaması” yazısı durur.
+
+## K-281 — Klavye kapanır, üstünde boşluk kalmaz (28 Aralık 2026)
+
+- **Kullanıcı bildirimi (iPhone):** klavye kapatılamıyor; yazı alanı ile klavye arasında tıklanmayan bir boşluk kalıyor.
+- **Neden:** iPhone klavyesinde kapatma tuşu yoktur ve uygulama da kapatmıyordu. Boşluk, klavyenin örttüğü alt menünün payının ikinci kez eklenmesiydi.
+- **Çözüm (`WebFrame`, bütün sayfalar):** alanın dışına dokunmak veya sayfayı kaydırmak klavyeyi kapatır; “Kestelim’e Sor”da soru gönderilince de kapanır. Alt menünün payı klavye payından düşülür.
