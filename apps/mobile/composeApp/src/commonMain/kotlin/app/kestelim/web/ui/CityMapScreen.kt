@@ -201,7 +201,8 @@ fun CityMapScreen(
         link = ""
         info = false
         if (k == null) return
-        val near = spots.filter { it.kind == k }.sortedBy { CityMap.metres(it.at, MapPoint(camera.x, camera.y)) }.take(8).map { it.at }
+        // Outings lie all over the district; of the others the nearest are wanted.
+        val near = spots.filter { it.kind == k }.sortedBy { CityMap.metres(it.at, MapPoint(camera.x, camera.y)) }.take(if (k == SpotKind.TRIP) Int.MAX_VALUE else 8).map { it.at }
         if (near.isNotEmpty()) camera.show(scope, Rect(near.minOf { it.x } - 50, near.minOf { it.y } - 50, near.maxOf { it.x } + 50, near.maxOf { it.y } + 50))
     }
     fun closeSearch() { searching = false; query = ""; focus.clearFocus() }
@@ -363,7 +364,7 @@ private const val MOST_FOUND = 25
 
 private fun found(query: String, spots: List<Spot>): List<Found> =
     (CityMap.hoods.filter { SearchText.matches(it.name, query) }.map { Found(it.name, null, WebIcons.City, KestelWebColors.Main, MapChoice.OfHood(it)) } +
-        spots.filter { SearchText.matches("${it.name} ${it.hood?.name.orEmpty()}", query) }.map { Found(it.name, it.hood?.name, layerOf(it.kind).icon, layerOf(it.kind).color, MapChoice.OfSpot(it)) } +
+        spots.filter { SearchText.matches("${it.name} ${it.where.orEmpty()}", query) }.map { Found(it.name, it.where, layerOf(it.kind).icon, layerOf(it.kind).color, MapChoice.OfSpot(it)) } +
         CityMap.streets.filter { SearchText.matches(it.name, query) }.map { Found(it.name, CityMap.hoodAt(it.label)?.name, WebIcons.Road, Color(0xFF55606C), MapChoice.OfStreet(it)) }).take(MOST_FOUND)
 
 @Composable
@@ -451,7 +452,7 @@ private fun Near(at: MapPoint, spots: List<Spot>, except: Spot?, onSpot: (Spot) 
 @Composable
 private fun SpotCard(spot: Spot, spots: List<Spot>, onReport: (String) -> Unit, onPlace: (MapPlace) -> Unit, onSpot: (Spot) -> Unit) {
     val layer = layerOf(spot.kind)
-    CardHead(spot.name, listOfNotNull(stringResource(layer.title), spot.hood?.name).joinToString(" · "), layer.icon, layer.color)
+    CardHead(spot.name, listOfNotNull(stringResource(layer.title), spot.where).joinToString(" · "), layer.icon, layer.color)
     if (spot.note.isNotBlank()) Text(spot.note, style = MaterialTheme.typography.bodyLarge)
     spot.guide?.let { g ->
         Text(g.about, style = MaterialTheme.typography.bodyLarge)
@@ -497,7 +498,7 @@ private fun KindList(kind: SpotKind, spots: List<Spot>, camera: MapCamera, onSpo
     Column {
         rows.forEachIndexed { i, s ->
             if (i > 0) HorizontalDivider(Modifier.padding(start = 68.dp), color = Color(0xFFE6EBF0))
-            ResultRow(s.name, listOfNotNull(s.hood?.name, s.note.takeIf { it.isNotBlank() }).joinToString(" · "), layer.icon, layer.color) { onSpot(s) }
+            ResultRow(s.name, listOfNotNull(s.where, s.note.takeIf { it.isNotBlank() }).joinToString(" · "), layer.icon, layer.color) { onSpot(s) }
         }
     }
 }

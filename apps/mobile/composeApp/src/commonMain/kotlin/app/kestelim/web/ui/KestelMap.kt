@@ -76,9 +76,9 @@ internal val MAP_LAYERS = listOf(
     MapLayer(SpotKind.HEALTH, Res.string.web_city_health, WebIcons.Emergency, Color(0xFFAD1457)),
     MapLayer(SpotKind.SCHOOL, Res.string.web_city_school, WebIcons.Guide, Color(0xFF6A3FA0), 0.06f),
     MapLayer(SpotKind.WORSHIP, Res.string.web_city_worship, WebIcons.Mosque, Color(0xFF2E6B4F), 0.06f),
+    MapLayer(SpotKind.TRIP, Res.string.web_city_trip, WebIcons.Place, Color(0xFF7A4B13)),
     MapLayer(SpotKind.MARKET, Res.string.web_city_market, WebIcons.Market, Color(0xFFB45F06)),
     MapLayer(SpotKind.OFFICE, Res.string.web_city_office, WebIcons.Building, Color(0xFF1A3F6A), 0.06f),
-    MapLayer(SpotKind.TRIP, Res.string.web_city_trip, WebIcons.Place, Color(0xFF7A4B13)),
     MapLayer(SpotKind.SPORT, Res.string.web_city_sport, WebIcons.Flag, Color(0xFF1565C0), 0.8f),
     MapLayer(SpotKind.ASSEMBLY, Res.string.web_city_assembly, WebIcons.Assembly, Color(0xFF0B7A66), 1.1f),
 )

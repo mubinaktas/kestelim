@@ -39,6 +39,8 @@ class Spot(
     val near: Boolean = false, private val sight: Pair<String, String>? = null,
 ) {
     val page: MapPlace? get() = sight?.let { (place, _) -> TourismMap.ALL.firstOrNull { it.name == place } }
+    /** The village it is known by, else the one whose land it lies on. */
+    val where: String? get() = page?.name ?: hood?.name
     val guide: SightGuide? get() = page?.let { p -> p.sights.firstOrNull { it.name == sight?.second }?.let { MapGuide.of(p, it) } }
     val at = CityMap.point(lat, lng)
     val hood: Hood? by lazy { CityMap.hoodAt(at) }
