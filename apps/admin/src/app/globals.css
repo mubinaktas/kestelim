@@ -126,6 +126,8 @@ html {
 }
 
 body {
+  /* Nothing pushes the page sideways: a file field's own button and text can be wider than a phone. */
+  overflow-x: clip;
   background: var(--kt-background);
   color: var(--kt-on-background);
   font-family: var(--font-sans);
@@ -162,4 +164,13 @@ main :where(h1, h2, h3).text-on-surface {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+fieldset {
+  min-width: 0;
+}
+
+input[type='file'] {
+  max-width: 100%;
+  min-width: 0;
 }
