@@ -7,6 +7,8 @@ import app.kestelim.data.cache.EarlyCopy
 import app.kestelim.data.remote.ApiError
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,10 +44,20 @@ open class CachedContentViewModel<D, T>(
         refresh()
     }
 
+    private var job: Job? = null
+
+    /** Asked again while the answer is on its way (an impatient second tap), it does nothing. */
     fun refresh() {
+        if (job?.isActive == true) return
         _state.update { it.copy(isLoading = true, error = null) }
-        viewModelScope.launch {
-            val result = withContext(EarlyCopy(::showEarly)) { load() }
+        job = viewModelScope.launch {
+            val result = try {
+                withContext(EarlyCopy(::showEarly)) { load() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                CachedResult(null, null, ApiError(ApiError.Kind.UNKNOWN)) // a mistake of ours is a screen with "Tekrar dene", not a closed app
+            }
             val content = result.value?.let { runCatching { map(it) }.getOrNull() }
             _state.update {
                 if (content == null) {

@@ -2576,6 +2576,15 @@ Kullanıcı isteği: Kara Göl, Aynalı Göl, Buzlu Göl ve Kilimli Göl gezilec
 - **Yükseklikler:** Kara 2.270, Aynalı 2.310, Kilimli 2.330, Buzlu 2.390 m; kaynaklar küçük farklar verdiği için "yaklaşık" yazar.
 - **Yol tarifi:** kent haritasında kesin noktası olan yerlerde artık adla aramak yerine o noktaya gider.
 
+### K-266 — Uygulamanın sağlamlığı: çökmesin, donmasın, siteleri yormasın ✅
+Kullanıcı isteği (28 Aralık): "10 binlerce kişi kullanabilir bu uygulamayı, çökmemesi lazım".
+- **Bozuk sayfa testi** (`BrokenPagesTest`): 21 örnek sayfa 12'şer kez rastgele bozulup (yarım, karışık, tekrarlı) bütün ekranların okuyucularına verilir. Uygulama ne kapanmalı ne donmalı. Bulduğu hata: kapanmamış binlerce etiketli sayfa uygulamayı dakikalarca oyalıyordu; artık milisaniyeler.
+- **Yoğunluk:** site "çok istek var" ya da "hizmet veremiyorum" derse o site istediği süre kadar, yoksa en az 30 saniye rahat bırakılır; süreye rastgele pay eklenir ki binlerce telefon aynı saniyede geri dönmesin. Aynı sayfayı aynı anda isteyen iki ekran siteye tek kez sorar.
+- **Telefonun saati yanlışsa:** ileri tarihli kayıt "taze" sayılmaz (haftalar önceki nöbetçi eczane gösterilebilirdi); saat geri alınınca istekler günlerce beklemez.
+- **Dolu telefon:** kayıt yazılamazsa sayfa yine gösterilir. **Dev sayfa:** 8 MB üstü okunmaz. **Dev fotoğraf:** en çok 3072 piksel açılır (48 megapiksellik dosya küçük telefonda uygulamayı kapatırdı).
+- **Hızlı yazma:** arama kutularında ve şikâyet formunda harfler yer değiştiriyordu ("yeni mhallea"); metin artık kutunun kendisinde durur (`TypedText.kt`).
+- **Sınır:** uygulama bilgiyi doğrudan belediyenin sitelerinden okur; kalabalıkta hız o sunuculara bağlıdır. Canlı sitelere yük testi yapılmadı. Gerçek yayında araya kendi sunucumuzun önbelleği konmalı.
+
 ### K-267 — Yönetim paneli: yeni görünüm, çalışan ana sayfa, doğru sıralı gelen kutusu ✅
 Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce kişi kullanabilir".
 - **Renk:** panel, uygulamanın lacivert ve turkuazına geçti (yeşil tema kalktı). Sol menü lacivert. Kontrast testi açık ve koyu temada geçiyor.

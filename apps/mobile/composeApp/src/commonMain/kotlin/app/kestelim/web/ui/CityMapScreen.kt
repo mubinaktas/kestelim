@@ -39,8 +39,9 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -101,9 +102,9 @@ import app.kestelim.web.source.Market
 import app.kestelim.web.source.OpenArea
 import app.kestelim.web.source.Spot
 import app.kestelim.web.source.SpotKind
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
 private val INK = Color(0xFF1F2A36)
 private val SOFT = Color(0xFF4A5560)
@@ -268,18 +269,19 @@ private fun MapSearch(query: String, onQuery: (String) -> Unit, active: Boolean,
     val actions = LocalWebActions.current
     val hint = stringResource(Res.string.web_city_find)
     val focus = LocalFocusManager.current
+    val field = rememberTypedText(query, onQuery)
     Surface(shape = RoundedCornerShape(28.dp), color = Color.White, shadowElevation = 5.dp, modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp).fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 54.dp)) {
             IconButton(onClick = { if (onBack != null) onBack() else actions.back() }, modifier = Modifier.size(52.dp)) { Icon(WebIcons.Back, stringResource(Res.string.web_city_back), tint = INK) }
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                if (query.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = Color(0xFF5B6672), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (field.text.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = Color(0xFF5B6672), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 BasicTextField(
-                    query, onQuery, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = INK), cursorBrush = SolidColor(KestelWebColors.Main),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+                    field, lineLimits = TextFieldLineLimits.SingleLine, textStyle = MaterialTheme.typography.bodyLarge.copy(color = INK), cursorBrush = SolidColor(KestelWebColors.Main),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), onKeyboardAction = { focus.clearFocus() },
                     modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp).onFocusChanged { if (it.isFocused && !active) onActive(true) }.semantics { contentDescription = hint },
                 )
             }
-            if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }, modifier = Modifier.size(52.dp)) { Icon(WebIcons.Clear, stringResource(Res.string.web_search_clear), tint = SOFT) }
+            if (field.text.isNotEmpty()) IconButton(onClick = { field.clearText() }, modifier = Modifier.size(52.dp)) { Icon(WebIcons.Clear, stringResource(Res.string.web_search_clear), tint = SOFT) }
             else Icon(WebIcons.Search, null, tint = KestelWebColors.Main, modifier = Modifier.padding(horizontal = 14.dp).size(24.dp))
         }
     }

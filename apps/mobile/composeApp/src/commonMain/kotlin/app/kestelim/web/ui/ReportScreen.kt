@@ -21,6 +21,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -329,7 +330,8 @@ private fun Field(
 ) {
     val wrong = mistake?.let { stringResource(it) }
     OutlinedTextField(
-        value, onChange, label = { Text(label) }, placeholder = hint?.let { { Text(it) } }, singleLine = single, minLines = lines, shape = RoundedCornerShape(12.dp), isError = wrong != null,
+        rememberTypedText(value, onChange), label = { Text(label) }, placeholder = hint?.let { { Text(it) } },
+        lineLimits = if (single) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = lines), shape = RoundedCornerShape(12.dp), isError = wrong != null,
         supportingText = wrong?.let { { Text(it) } },
         keyboardOptions = KeyboardOptions(capitalization = if (words) KeyboardCapitalization.Words else KeyboardCapitalization.Sentences, keyboardType = type, imeAction = if (single) ImeAction.Next else ImeAction.Default),
         colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = FRAME, errorBorderColor = WRONG, errorSupportingTextColor = WRONG, errorLabelColor = WRONG),

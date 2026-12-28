@@ -4,6 +4,7 @@ import app.kestelim.data.cache.CachedResult
 import app.kestelim.data.cache.EarlyCopy
 import app.kestelim.data.cache.JsonCache
 import app.kestelim.data.cache.fetchOrCached
+import app.kestelim.data.cache.isFresh
 import app.kestelim.core.ExternalLinks
 import app.kestelim.core.time.KestelTime
 import app.kestelim.data.remote.ApiResult
@@ -157,7 +158,7 @@ class KestelWebContent(
     private suspend fun readPage(url: String): CachedResult<SitePage> {
         val hit = pagesLock.withLock { recentPages() }.firstOrNull { it.sourceUrl == url } ?: saved.find(url)
         val hitAt = hit?.let { Instant.fromEpochMilliseconds(it.fetchedAtMs) }
-        if (hitAt != null && clock.now() - hitAt < freshFor) return CachedResult(hit, hitAt, error = null)
+        if (hitAt != null && clock.isFresh(hitAt, freshFor)) return CachedResult(hit, hitAt, error = null)
         if (hit != null) currentCoroutineContext()[EarlyCopy]?.show?.invoke(hit)
         val result = apiCall {
             SitePageParser.parse(fetcher.get(url), url, clock.now().toEpochMilliseconds()) ?: throw UnrecognisedPageException(url)
@@ -227,15 +228,23 @@ class KestelWebContent(
         parse: (String, String, Long) -> R,
     ): CachedResult<R> = withContext(work) {
         val saved = cache.read(key, serializer)
-        if (saved != null && clock.now() - saved.savedAt < maxAge) {
+        if (saved != null && clock.isFresh(saved.savedAt, maxAge)) {
             return@withContext CachedResult(saved.value, saved.savedAt, error = null)
         }
         if (saved != null) currentCoroutineContext()[EarlyCopy]?.show?.invoke(saved.value as Any)
         val url = if (path.startsWith("https://")) path else WebParsers.BASE + path
-        cache.fetchOrCached(key, serializer, clock) {
-            apiCall { parse(fetcher.get(url), url, clock.now().toEpochMilliseconds()) }
+        lockOf(key).withLock {
+            // Another screen may have read the same page while this one waited: one question to the site is enough (K-266).
+            cache.read(key, serializer)?.takeIf { clock.isFresh(it.savedAt, maxAge) }?.let { return@withLock CachedResult(it.value, it.savedAt, error = null) }
+            cache.fetchOrCached(key, serializer, clock) {
+                apiCall { parse(fetcher.get(url), url, clock.now().toEpochMilliseconds()) }
+            }
         }
     }
+
+    private val locksLock = Mutex()
+    private val locks = mutableMapOf<String, Mutex>()
+    private suspend fun lockOf(key: String): Mutex = locksLock.withLock { locks.getOrPut(key) { Mutex() } }
 
     private companion object {
         const val PAGES = "web.pages"

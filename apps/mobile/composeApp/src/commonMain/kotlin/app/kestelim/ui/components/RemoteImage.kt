@@ -9,6 +9,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import coil3.request.maxBitmapSize
 import coil3.size.Size
 
 /** Addresses that start so are pictures that come with the app, in composeResources/files. */
@@ -39,7 +40,8 @@ fun RemoteImage(
         model = ImageRequest.Builder(context)
             .data(if (url.startsWith(BUNDLED_IMAGES)) Res.getUri("files/$url") else url)
             .diskCachePolicy(policy)
-            .apply { if (fullSize) size(Size.ORIGINAL) }
+            // A camera's 48-megapixel file takes 190 MB when opened and closes the app on a small phone (K-266).
+            .apply { if (fullSize) size(Size.ORIGINAL).maxBitmapSize(Size(3072, 3072)) }
             .build(),
         contentDescription = description,
         modifier = modifier,

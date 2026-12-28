@@ -22,6 +22,8 @@ internal object HtmlScan {
         val open = Regex("<$tag(\\s[^>]*)?>", RegexOption.IGNORE_CASE)
         var from = 0
         val token by lazy(LazyThreadSafetyMode.NONE) { Regex("<(/?)$tag(\\s[^>]*)?>", RegexOption.IGNORE_CASE) }
+        val closes by lazy(LazyThreadSafetyMode.NONE) { closes(html, tag, token, from) }
+        var walked = false
         while (result.size < limit) {
             val m = open.find(html, from) ?: break
             val openTag = m.value
@@ -35,7 +37,9 @@ internal object HtmlScan {
                 from = innerStart
                 continue
             }
-            val end = matchingClose(html, tag, token, innerStart)
+            // The first one is looked for directly; from the second on, one walk over the page answers for all of them.
+            val end = if (!walked || openTag.endsWith("/>")) matchingClose(html, tag, token, innerStart) else closes[innerStart] ?: -1
+            walked = true
             if (end < 0) {
                 from = innerStart
                 continue
@@ -57,13 +61,29 @@ internal object HtmlScan {
     private fun hasClass(openTag: String, cls: String): Boolean =
         attr(openTag, "class")?.split(SPACES)?.contains(cls) == true
 
+    /**
+     * Where each element that opens after [from] is closed. Looking for every end anew costs the square of the number of tags:
+     * a page of twenty thousand unclosed `<li>` held the app for minutes (K-266).
+     */
+    private fun closes(html: String, tag: String, token: Regex, from: Int): Map<Int, Int> {
+        val result = HashMap<Int, Int>()
+        val waiting = ArrayDeque<Int>()
+        var m = token.find(html, from)
+        while (m != null) {
+            if (m.groupValues[1] == "/") waiting.removeLastOrNull()?.let { result[it] = m!!.range.first }
+            else if (!m.value.endsWith("/>")) waiting.addLast(m.range.last + 1)
+            m = token.find(html, m.range.last + 1)
+        }
+        return result
+    }
+
     /** Index of the `</tag>` that closes an element whose content starts at [from], or -1. */
     private fun matchingClose(html: String, tag: String, token: Regex, from: Int): Int {
         var depth = 1
         var pos = from
         while (true) {
             val m = token.find(html, pos) ?: return -1
-            if (m.groups[1]!!.value == "/") {
+            if (m.groupValues[1] == "/") {
                 depth--
                 if (depth == 0) return m.range.first
             } else if (tag !in voidTags && !m.value.endsWith("/>")) {

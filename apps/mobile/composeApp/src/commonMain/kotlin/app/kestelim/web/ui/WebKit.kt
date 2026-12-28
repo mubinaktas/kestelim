@@ -1,9 +1,5 @@
 package app.kestelim.web.ui
 
-import app.kestelim.resources.action_retry
-import app.kestelim.resources.error_state_title
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -45,7 +41,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -84,15 +83,19 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -102,7 +105,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.resources.Res
+import app.kestelim.resources.action_retry
 import app.kestelim.resources.cd_back
+import app.kestelim.resources.error_state_title
 import app.kestelim.resources.web_brand_line
 import app.kestelim.resources.web_cd_menu
 import app.kestelim.resources.web_cd_search
@@ -461,18 +466,22 @@ fun Chip(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null,
 /** Rounded white search field used by the search page and to filter long lists. */
 @Composable
 fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, focus: FocusRequester? = null) {
+    val field = rememberTypedText(value, onChange)
+    val keys = LocalSoftwareKeyboardController.current
     OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
+        state = field,
         placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
+        // The list below is filtered while typing: "Ara" on the keyboard only makes room for it.
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        onKeyboardAction = { keys?.hide() },
         shape = RoundedCornerShape(14.dp),
         leadingIcon = { Icon(WebIcons.Search, null) },
-        trailingIcon = if (value.isEmpty()) {
+        trailingIcon = if (field.text.isEmpty()) {
             null
         } else {
             {
-                IconButton(onClick = { onChange("") }, modifier = Modifier.size(Sizes.minTouchTarget)) {
+                IconButton(onClick = { field.clearText() }, modifier = Modifier.size(Sizes.minTouchTarget)) {
                     Icon(WebIcons.Clear, stringResource(Res.string.web_search_clear))
                 }
             }

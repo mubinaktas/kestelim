@@ -5,6 +5,7 @@ import app.kestelim.data.remote.ApiError
 import app.kestelim.data.remote.ApiResult
 import app.kestelim.data.storage.KeyValueStore
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -18,9 +19,14 @@ import kotlinx.serialization.json.JsonElement
  */
 class JsonCache(private val store: KeyValueStore, private val clock: Clock = Clock.System) {
 
+    /** A phone with no room left keeps nothing; the answer just read is still shown (K-266). */
     fun <T> write(key: String, serializer: KSerializer<T>, value: T) {
-        val envelope = Envelope(clock.now().toEpochMilliseconds(), ApiJson.encodeToJsonElement(serializer, value))
-        store.putString(prefixed(key), ApiJson.encodeToString(Envelope.serializer(), envelope))
+        try {
+            val envelope = Envelope(clock.now().toEpochMilliseconds(), ApiJson.encodeToJsonElement(serializer, value))
+            store.putString(prefixed(key), ApiJson.encodeToString(Envelope.serializer(), envelope))
+        } catch (e: Exception) {
+            // Nothing to tell the user: only the offline copy is missing.
+        }
     }
 
     /** Null when nothing was saved or the saved shape no longer matches (e.g. after an app update). */
@@ -43,6 +49,12 @@ class JsonCache(private val store: KeyValueStore, private val clock: Clock = Clo
 }
 
 data class Cached<T>(val value: T, val savedAt: Instant)
+
+/**
+ * Whether a copy of [savedAt] is younger than [maxAge]. A copy "from the future" (the phone's clock was wrong when it was
+ * saved, or is now) is not: it would count as fresh until that day comes, and a week-old pharmacy would be shown (K-266).
+ */
+fun Clock.isFresh(savedAt: Instant, maxAge: Duration): Boolean = (now() - savedAt).let { it >= Duration.ZERO && it < maxAge }
 
 /**
  * Result of "fetch, fall back to the last saved copy". [error] is set when the network call

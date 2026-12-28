@@ -9,16 +9,21 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.random.Random
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.io.IOException
@@ -223,6 +228,9 @@ class KestelWebContentTest {
 }
 
 class KestelWebFetcherTest {
+    private val clock = FakeClock(instant("2026-12-21T09:00:00Z"))
+    private val cache = JsonCache(InMemoryKeyValueStore(), clock)
+
     @Test
     fun onlyTheOfficialHostOverHttpsIsAllowed() {
         assertTrue(KestelWebFetcher.isAllowed("https://www.kestel.bel.tr/haberler"))
@@ -263,5 +271,69 @@ class KestelWebFetcherTest {
         val client = HttpClient(MockEngine { respond("oops", HttpStatusCode.InternalServerError) })
         val fetcher = KestelWebFetcher(client, FakeClock(instant("2026-12-21T09:00:00Z")))
         assertFailsWith<IOException> { fetcher.get("https://www.kestel.bel.tr/haberler") }
+    }
+
+    /** The phone's clock was a month ahead when the copy was saved (K-266). */
+    @Test
+    fun aCopyFromTheFutureIsReadAgain() = runTest {
+        val fetcher = FakeFetcher { WebFixtures.NEWS }
+        val content = KestelWebContent(fetcher, cache, clock)
+        clock.advance(30.days)
+        content.news(); content.page("https://www.kestel.bel.tr/haberler/x")
+        clock.advance((-30).days)
+        content.news(); content.page("https://www.kestel.bel.tr/haberler/x")
+        assertEquals(4, fetcher.calls)
+    }
+
+    @Test
+    fun twoScreensAskingAtOnceReadThePageOnce() = runTest {
+        var calls = 0
+        val slow = object : WebPageFetcher {
+            override suspend fun get(url: String): String { calls++; delay(500); return WebFixtures.NEWS }
+        }
+        val content = KestelWebContent(slow, cache, clock)
+        val all = List(5) { async { content.news() } }.awaitAll()
+        assertEquals(1, calls)
+        assertTrue(all.all { it.value!!.size == 2 && it.error == null })
+    }
+
+    @Test
+    fun aFullPhoneStillShowsThePage() = runTest {
+        val full = object : KeyValueStore {
+            override fun getString(key: String): String? = null
+            override fun putString(key: String, value: String) = throw IllegalStateException("no space left")
+            override fun remove(key: String) {}
+        }
+        val result = KestelWebContent(FakeFetcher { WebFixtures.NEWS }, JsonCache(full, clock), clock).news()
+        assertEquals(2, result.value!!.size)
+        assertNull(result.error)
+    }
+
+    @Test
+    fun anOverloadedSiteIsLeftAloneForAWhile() = runTest {
+        var requests = 0
+        val client = HttpClient(MockEngine { requests++; if (requests == 1) respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "60")) else respond("ok") })
+        val fetcher = KestelWebFetcher(client, clock, random = Random(1), sleep = {})
+        repeat(5) { assertFailsWith<IOException> { fetcher.get("https://www.kestel.bel.tr/haberler") } }
+        assertEquals(1, requests)
+        clock.advance(91.seconds) // 60 seconds and at most half as much again
+        assertEquals("ok", fetcher.get("https://www.kestel.bel.tr/haberler"))
+        assertEquals(2, requests)
+    }
+
+    @Test
+    fun aClockSetBackDoesNotMakeTheAppWaitForDays() = runTest {
+        val sleeps = mutableListOf<Long>()
+        val fetcher = KestelWebFetcher(HttpClient(MockEngine { respond("ok") }), clock, sleep = { sleeps += it })
+        fetcher.get("https://www.kestel.bel.tr/haberler")
+        clock.advance((-3).days)
+        fetcher.get("https://www.kestel.bel.tr/haberler")
+        assertEquals(listOf(1_000L), sleeps)
+    }
+
+    @Test
+    fun anEndlessPageIsRefused() = runTest {
+        val fetcher = KestelWebFetcher(HttpClient(MockEngine { respond(ByteArray(9 * 1024 * 1024) { 65 }) }), clock)
+        assertFailsWith<PageTooLargeException> { fetcher.get("https://www.kestel.bel.tr/haberler") }
     }
 }
