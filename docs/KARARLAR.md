@@ -2532,3 +2532,12 @@ Kullanıcı isteği (28.12.2026): kapaklardaki uydu görüntülerinin yerine ger
 - **Narlıdere Şelalesi:** köylüler Haziran 2026'da yüzme, piknik, kamp ve gezi için girişin yasak olduğunu duyurdu (Bursa Hakimiyet, 08.06.2026). Yer bilgisi ve yol tarifi var, uyarı da yazar; bu yüzden Şelaleler Rotası'na konmadı.
 - **İzin:** Kamping Türkiye, Bursa Hakimiyet, Kestel Online, Bursada Bugün, Yeni Dönem, Gezgin Aile, Uludağ Dağcılık Spor Kulübü ve Esentepe Konutları fotoğrafları sitelerinden yüklenir, adları altında yazar; depoya konmaz. `TODO(İZİN)`: yayımdan önce bu sitelerden izin alınmalı.
 - **Hâlâ uydu görüntüsü olanlar:** Seymen, Ümitalan, Yağmurlu, Burhaniye, Soğuksu. Bulunan kareler elendi: tanınan kişiler, inşaat, ya da başka köy (Soğuksu diye çıkan havadan görüntü Keles ilçesinden).
+
+### K-261 — Günlük kaynak kontrolü ✅
+Kullanıcı isteği (28.12.2026): uygulamadaki bilgiler kendiliğinden güncel kalsın.
+- **Güncelleme zaten uygulamada:** nöbetçi eczane, haber, duyuru, hava, namaz, deprem gibi bilgiler sayfa açılınca kaynağından okunur; depoya veri yazan bir otomasyon gerekmez.
+- **Kontrol:** `.github/workflows/sources.yml` her gün 10.17 ve 16.43'te uygulamanın kendi koduyla (`DailySourceCheck`) 16 bilgiyi ve köy fotoğraflarını okur. Okunamayan 20 saniye sonra yeniden denenir.
+- **Haber verme:** sorun varsa GitHub'da tek bir kayıt (issue) açar; düzelince kapatır. Kodda ve içerikte hiçbir şey değiştirmez.
+- **Eczane listesi:** devletin listesi bazen öğlene kadar yayımlanmıyor (28.12.2026'da 11.40'ta yoktu); bu yüzden yalnız öğleden sonra şarttır.
+- **Bakılmayanlar:** robots.txt'i programlara kapalı olan `sahiplen.kestel.bel.tr` ve `kesteledeger.com`; kütüphane kataloğu.
+- **Başlaması için:** GitHub zamanlı işleri yalnız ana daldaki dosyadan çalıştırır; dosya `main`'e alınmalıdır.

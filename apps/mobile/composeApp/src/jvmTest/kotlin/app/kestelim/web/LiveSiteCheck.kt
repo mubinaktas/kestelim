@@ -87,10 +87,14 @@ class LiveSiteCheck {
     }
 
     /** The test engine, handing each request on to the network. */
-    private fun network(): MockEngine {
+    internal fun client(): java.net.http.HttpClient {
         val proxy = System.getenv("HTTPS_PROXY")?.let { java.net.URI(it) }
-        val client = java.net.http.HttpClient.newBuilder().followRedirects(java.net.http.HttpClient.Redirect.NORMAL)
+        return java.net.http.HttpClient.newBuilder().followRedirects(java.net.http.HttpClient.Redirect.NORMAL)
             .apply { proxy?.let { proxy(java.net.ProxySelector.of(java.net.InetSocketAddress(it.host, it.port))) } }.build()
+    }
+
+    internal fun network(): MockEngine {
+        val client = client()
         return MockEngine { request ->
             val ask = java.net.http.HttpRequest.newBuilder(java.net.URI(request.url.toString())).header("User-Agent", KestelWebFetcher.USER_AGENT).build()
             val answer = client.send(ask, java.net.http.HttpResponse.BodyHandlers.ofString())
