@@ -2633,3 +2633,13 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 - **Baloncuk:** “Kestelim’e Sor” ana sayfanın ortasındaki karttan çıktı; beş ana sekmede sağ altta yuvarlak düğmedir. Aşağı kaydırınca çekilir, yukarı kaydırınca döner. İç sayfalarda yoktur, çünkü oradaki düğmelerin üstüne gelir.
 - **En büyük yazı, en dar telefon:** yazı, ekran eninin taşıyabildiği kadar büyür (320 dp’de yaklaşık 1,5 kat). Önce sözcükler ortadan bölünüyor, telefon numaralarının sonu kesiliyordu.
 - **`EveryScreenTest`** uygulamanın bütün ekranlarını tek tek açar; `KESTELIM_SHOTS` ile resimlerini de çizer.
+
+## K-273 — Kestelim’e Sor: gündelik hiçbir soru yanıtsız kalmasın (28 Aralık 2026)
+
+- **Kaynak:** vatandaşın kendi soru listesi ile başka şehirlerin asistanlarında ve 311 hatlarında en çok sorulanlar (Atlanta, Toronto, Chicago, Cincinnati; Hollanda’da Gem; Berlin; Melikgazi ve Fatih): toplanmayan çöp, yol, lamba, park eden araç, gürültü, kayıp eşya, taşınma, kimlik, çalışma saati, talep takibi.
+- **Yeni konular:** son ödeme tarihleri, makbuz, imar durumu, talep takibi, çalışma saatleri, tesisler, parklar, yaşlılar, şiddet ve evsizlik, kar, su baskını, sokak lambası, stant ve çekim izni, kurban, kayıp hayvan, bütçe, personel alımı.
+- **Belediyenin olmayan işler** (tapu, trafik cezası, SGK, okul kaydı, seçim, noter) için de kime gidileceği söylenir.
+- **Talep numarası sorgulanmaz:** uygulama belediyenin kayıt sistemine bağlı değildir; bunu açıkça söyler.
+- **Çalışma saati** belediyenin evlilik işlemleri sayfasındaki mesai saatidir (08.00–12.00, 13.00–17.00). İlan ve reklam vergisinin yıllık dönemi yayımlanmadığı için tarih verilmez (2464, madde 16).
+- **Sokak lambası** elektrik dağıtım şirketinindir (Genel Aydınlatma Yönetmeliği); parkın içindeki belediyeye bildirilir.
+- **Ölçü:** `nothingOrdinaryStaysUnanswered` yaklaşık 140 gündelik soruyu dener. Anlamsız veya belediyeyle ilgisiz soruya yine “bilmiyorum” denir.

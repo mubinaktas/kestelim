@@ -63,17 +63,17 @@ class AskTest {
         fun leads(to: String, vararg questions: String) = questions.forEach { q -> ask(q).let { a -> if (a.links.none { it.to.startsWith(to) }) wrong += "$q -> ${a.topic?.key} ${a.links.map { it.to }}, not $to" } }
         topic("evlilik", "Nikâh için ne lazım?", "nikah icin hangi evraklar lazim", "evlenmek istiyorum", "Evlilik başvurusu nasıl yapılır")
         topic("bebek", "bebeğim oldu ne yapmalıyım", "Doğum kaydı nerede yapılır", "yeni doğan bebek çantası")
-        topic("vefat", "Babam vefat etti ne yapacağım", "cenaze işlemleri", "cenaze aracı nasıl istenir", "mezar yeri sorgulama")
+        topic("vefat", "ölüm belgesi", "Babam vefat etti ne yapacağım", "cenaze işlemleri", "cenaze aracı nasıl istenir", "mezar yeri sorgulama")
         topic("ev", "ev aldım belediyeye bildirecek miyim", "Arsa aldım", "tapu aldıktan sonra ne yapılır", "emlak beyannamesi vermek istiyorum")
         topic("tasinma", "Taşındım, ne yapmalıyım?", "adres değişikliği nasıl yapılır", "ikametgahımı nasıl alırım", "su aboneliği nasıl alınır")
-        topic("insaat", "ev yapmak istiyorum", "inşaat ruhsatı nasıl alınır", "tadilat için izin gerekir mi", "imar durumu nereden öğrenilir")
+        topic("insaat", "ev yapmak istiyorum", "inşaat ruhsatı nasıl alınır", "tadilat için izin gerekir mi")
         topic("isyeri", "dükkan açmak istiyorum", "iş yeri ruhsatı", "işyeri açacağım")
         topic("bakim", "annem yatalak evde bakım var mı", "hasta nakil ambulansı", "yaşlı babamı hastaneye götürecek araç", "evde sağlık hizmeti")
         topic("destek", "alışveriş kartı nasıl alınır", "sosyal yardım başvurusu", "maddi yardım istiyorum", "ücretsiz ekmek kime verilir")
         topic("asker", "oğlum askerde yardım var mı", "asker maaşı")
         topic("is", "iş arıyorum", "staj başvurusu", "belediyede iş ilanı var mı")
         topic("hayvan", "yaralı köpek gördüm", "kedi sahiplenmek istiyorum", "barınak nerede")
-        topic("sorun", "sokağımızda çöp toplanmıyor", "yol bozuk", "kaldırım kırık şikayet etmek istiyorum", "sokak lambası yanmıyor", "sinek ilaçlaması istiyorum")
+        topic("sorun", "sokağımızda çöp toplanmıyor", "yol bozuk", "kaldırım kırık şikayet etmek istiyorum")
         topic("kesinti", "su kesintisi var mı", "elektrikler kesildi", "sular yok", "su borusu patladı arıza")
         topic("afet", "deprem toplanma alanı nerede", "afet durumunda ne yapmalıyım")
         leads(Routes.PHARMACIES, "Bugün hangi eczane nöbetçi?", "nobetci eczane", "açık eczane var mı", "pazar günü nöbetçi eczane")
@@ -98,11 +98,11 @@ class AskTest {
         leads("w/place/", "Yağmurlu nasıl bir yer", "Soğuksu", "Gölcük nerede")
         leads("tel:112", "yangın var", "kalp krizi geçiriyor", "trafik kazası oldu", "ambulans çağırın")
         leads("tel:187", "evde gaz kokusu var")
-        topic("evlilik", "hafta sonu nikah kıyılır mı"); topic("vefat", "cenaze için otobüs"); topic("sorun", "kar yağdı yol kapalı", "ruhsatsız iş yeri şikayet", "ağaç devrildi")
+        topic("evlilik", "hafta sonu nikah kıyılır mı"); topic("vefat", "ölüm belgesi", "cenaze için otobüs"); topic("sorun", "kar yağdı yol kapalı", "ruhsatsız iş yeri şikayet", "ağaç devrildi")
         leads("https://www.turkiye.gov.tr/bursa-su", "su faturası ödeme"); leads(Routes.EMERGENCY, "elektrik faturası", "doğalgaz aboneliği")
         leads("tel:199", "kimlik nasıl çıkarılır", "pasaport randevusu"); leads("tel:112", "itfaiye numarası", "polis"); leads(Routes.DAYS, "ramazan ne zaman", "bayram tatili ne zaman")
         leads("w/place/", "Saitabat şelalesi", "Aynalı göl nasıl gidilir"); leads("tel:02240000001", "fen işleri"); leads(Routes.LIBRARY, "sınav için çalışma yeri"); leads(Routes.TOURS, "mangal yapılır mı", "kamp alanı")
-        topic("vefat", "babam öldü"); topic("bebek", "oğlum doğdu")
+        topic("vefat", "ölüm belgesi", "babam öldü"); topic("bebek", "oğlum doğdu")
         leads("tel:112", "köpek ısırdı"); leads(ExternalSites.ABOUT, "Kestel’in nüfusu kaç"); leads(Routes.DAYS, "emlak vergisi son ödeme tarihi", "vergi taksitleri ne zaman ödenir")
         leads("tel:0224 372", "çöpler ne zaman toplanıyor", "moloz attırmak istiyorum", "atık yağ"); leads(Routes.DIRECTORATES, "park ve bahçeler müdürlüğü"); leads(Routes.EVENTS, "yılbaşı etkinliği"); leads("w/place/", "Aksu hamamı"); leads("w/city-at", "Kozluören çınarı", "aksu müzesi", "Barakfakih ilkokulu nerede")
         assertEquals(emptyList(), wrong, wrong.joinToString("\n"))
@@ -136,6 +136,15 @@ class AskTest {
         entry("Engelliler için", "engelli hakları", "tekerlekli sandalye istiyorum")
         entry("Öğrenci desteği, burs ve yurt", "burs veriyor musunuz", "öğrenci yurdu")
         entry("Gürültü", "komşum gürültü yapıyor", "gece yüksek sesle müzik")
+        entry("İmar durumu sorgulama", "imar durumu nereden öğrenilir", "İmar durumu sorgulama nasıl yapılır?")
+        entry("Sinek, fare ve haşere ilaçlaması", "sinek ilaçlaması istiyorum")
+        entry("Yolda ölü hayvan", "yolda ölü köpek var")
+        entry("Sokak lambası", "sokak lambası yanmıyor")
+        entry("Son ödeme tarihleri", "İlan reklam vergisi son ödeme tarihi ne zaman?", "emlak vergisi ne zaman ödenir")
+        entry("Yolda çukur veya bozuk kaldırım", "Yolda çukur var")
+        entry("Yaşlılar için", "Yaşlılara yönelik belediye destekleri neler?")
+        entry("Belediyenin tesisleri", "Sosyal tesislerin konumları nerede?")
+        entry("Kayıp hayvan", "kayıp köpeğim", "kedim kayboldu")
         entry("Kayıp eşya", "cüzdanımı kaybettim", "kayıp eşya bürosu")
         entry("Eski eşya ve mobilya", "eski koltuk atmak istiyorum", "eski eşya alımı", "mobilya attırmak")
         entry("Moloz ve inşaat atığı", "moloz dökme yeri", "hafriyat")
@@ -146,7 +155,8 @@ class AskTest {
         entry("65 yaş üstü ücretsiz ulaşım", "65 yaş kartı", "yaşlılara otobüs ücretsiz mi")
         entry("Mikroçip ve kayıt", "köpeğime mikroçip")
         entry("Saldırgan sokak köpeği", "başıboş köpekler var")
-        entry("Dilekçe ve cevap süresi", "dilekçe nasıl verilir", "başvurum ne oldu", "cimer")
+        entry("Talebimin durumu", "başvurum ne oldu", "12345 numaralı talebimin durumu nedir?", "şikayetim ne oldu", "başvurumu nasıl takip ederim")
+        entry("Dilekçe ve cevap süresi", "dilekçe nasıl verilir", "cimer")
         entry("Meclis toplantıları", "meclis toplantısı ne zaman")
         entry("Bilgi edinme hakkı", "bilgi edinme başvurusu")
         entry("Belediye mi, Büyükşehir mi?", "belediye neye bakar", "ne sorabilirim")
@@ -177,9 +187,39 @@ class AskTest {
         assertEquals("evlilik", ask("nikah", online = false).topic?.key)
     }
 
+    /** The user's own list and what residents ask the assistants of other cities: none of it may end in "I do not know". */
+    @Test
+    fun nothingOrdinaryStaysUnanswered() {
+        val questions = listOf(
+            "Emlak vergisi borcumu nasıl sorgularım?", "Emlak vergisi nasıl öderim?", "Çevre temizlik vergisi son ödeme tarihi ne zaman?", "İlan reklam vergisi son ödeme tarihi ne zaman?",
+            "Emlak vergisi son ödeme tarihi ne zaman?", "Rayiç bedel belgesi nereden alınır?", "Borç yapılandırma başvurusu yapabilir miyim?", "Sokağımızdaki çöp konteyneri dolu",
+            "çöp konteyneri kırık", "Yolda çukur var", "parktaki aydınlatma yanmıyor", "sokak lambası yanmıyor", "12345 numaralı talebimin durumu nedir?", "şikayetim ne oldu",
+            "başvurumu nasıl takip ederim", "Evsel atık toplama gün ve saatleri nelerdir?", "Çöp toplama saatleri", "Nikah işlemleri için hangi belgeler gerekiyor, nasıl randevu alırım?",
+            "İşyeri açma ve çalışma ruhsatı şartları nelerdir?", "İmar durumu sorgulama nasıl yapılır?", "Bugün Kestel'de nöbetçi eczane hangisi?",
+            "Belediyenin çalışma saatleri ve adresi nedir?", "belediye kaçta kapanıyor", "belediye cumartesi açık mı", "Sosyal tesislerin konumları nerede?", "Parkların konumları nerede?",
+            "Spor merkezlerinin konumları nerede?", "Bu hafta ilçede hangi kültür-sanat etkinlikleri var?", "Sosyal yardım başvurusu nasıl yapılır, şartları nelerdir?",
+            "Öğrencilere yönelik belediye destekleri neler?", "Yaşlılara yönelik belediye destekleri neler?", "burs veriyor musunuz", "kütüphane kaçta kapanıyor", "belediye bugün açık mı",
+            "cumartesi belediye açık mı", "makbuzumu nasıl alırım", "çöpümüz alınmadı", "çöpler toplanmıyor", "yolda ölü köpek var", "mazgal tıkandı", "sokağı su bastı", "yollar buz tuttu",
+            "yolumuz kardan kapandı", "garajımın önüne araba park etmiş", "otobüste çantamı unuttum", "cüzdanımı kaybettim", "duvara yazı yazmışlar", "memuru şikayet etmek istiyorum",
+            "rüşvet istediler", "tapu nerede çıkarılır", "trafik cezası nasıl ödenir", "mtv ne zaman ödenir", "sgk nerede", "ne zaman emekli olurum", "çocuğumu okula kaydettirmek istiyorum",
+            "nerede oy kullanacağım", "nöbetçi noter", "ev kiralamak istiyorum", "kiralık dükkan var mı", "bilgilerimi saklıyor musunuz", "kötü koku var", "bacadan duman çıkıyor",
+            "terk edilmiş araç var", "komşum çok gürültü yapıyor", "sivrisinek çok", "fare var ilaçlama", "dilenci var", "kaldırım işgali", "sokakta kavga var", "kocam dövüyor",
+            "evsiz biri var", "parkta içki içiyorlar", "çocuk parkı istiyoruz", "wifi var mı", "elektrikli araç şarj", "otopark ücreti", "minibüs saatleri", "kimliğimi kaybettim",
+            "pasaport nasıl alınır", "adres değiştirme", "ikametgah belgesi", "doğum belgesi", "ölüm belgesi", "boşanma", "evlat edinme", "mezar yeri", "taziye çadırı", "cenaze aracı",
+            "düğün salonu fiyatı", "nikah ücreti ne kadar", "sünnet şöleni", "kermes açmak istiyorum", "stant açmak istiyorum", "film çekimi izni", "drone uçurmak", "havai fişek",
+            "köpek parkı", "kedi kısırlaştırma", "kayıp köpeğim", "arı kovanı", "yılan gördüm", "kurban kesim yeri", "adak nerede kesilir", "kombi bakımı", "su kesintisi",
+            "elektrik ne zaman gelecek", "deprem çantası", "sel uyarısı", "yangın çıktı", "iş arıyorum", "staj yapmak istiyorum", "memur alımı", "yüzme kursu", "satranç kursu",
+            "kuran kursu", "ingilizce kursu", "tiyatro ne zaman", "müze var mı", "otel önerir misin", "nerede yemek yenir", "belediye başkanıyla görüşmek istiyorum",
+            "başkan yardımcıları kim", "meclis ne zaman toplanır", "bütçe", "faaliyet raporu", "ihalelere nasıl katılırım", "askıda ekmek", "halk ekmek", "gıda yardımı", "kömür yardımı",
+            "bebek bezi yardımı", "hoş geldin bebek", "asker yardımı", "şehit yakını", "gazi kartı", "engelli aracı şarj", "tekerlekli sandalye", "belediye otobüsü ücretsiz mi",
+            "teşekkür etmek istiyorum", "önerim var", "canlı destek", "insanla görüşmek istiyorum", "ne yapabilirsin", "neler sorabilirim", "günaydın", "nasılsın",
+        )
+        assertEquals(emptyList(), questions.filter { !ask(it).sure })
+    }
+
     @Test
     fun whatItDoesNotKnowItAdmits() {
-        listOf("dünyanın en uzun nehri hangisi", "asdf qwer", "makarna nasıl pişirilir", "nöbetçi noter", "ev kiralamak istiyorum", "dolar kaç lira", "maç kaç kaç", "bana şiir yaz").forEach { q -> ask(q).let { assertFalse(it.sure, "$q -> ${it.text}") } }
+        listOf("dünyanın en uzun nehri hangisi", "asdf qwer", "makarna nasıl pişirilir", "dolar kaç lira", "maç kaç kaç", "bana şiir yaz").forEach { q -> ask(q).let { assertFalse(it.sure, "$q -> ${it.text}") } }
         assertTrue(ask("asdf").links.any { it.to.startsWith("tel:") })
         assertTrue(ask("   ").text.isNotBlank())
     }

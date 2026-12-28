@@ -119,21 +119,20 @@ internal class Asker(
         simple("iban havale eft|banka hesap", "banka hesap", "Belediyenin banka hesap numaraları burada; numarayı dokunup kopyalayabilirsiniz.", GuideLink("Banka hesapları", ExternalSites.BANK_ACCOUNTS)),
         Intent("eczane nobetci|ilac al|ilac lazim|ilac nere") { w -> if (w.has("zabita noter")) null else pharmacy() },
         simple("|su fatura|su borc|buski", "", "Su faturasına BUSKİ bakar; borcunuzu e-Devlet’teki BUSKİ sayfasından görebilirsiniz.", GuideLink("BUSKİ, e-Devlet’te", "https://www.turkiye.gov.tr/bursa-su-ve-kanalizasyon-idaresi-genel-mudurlugu"), GuideLink("Su arıza: 185", "tel:185")),
-        simple("|elektrik fatura|gaz fatura|dogalgaz fatura|dogalgaz abone|elektrik abone|gaz abone", "", "Elektrik ve doğal gazın aboneliğine ve faturasına kendi şirketleri bakar, belediye bakmaz. Numarası faturanızın üzerindedir. Arıza için elektrikte 186, gazda 187 aranır.", GuideLink("Acil ve arıza hatları", Routes.EMERGENCY)),
+        simple("|elektrik fatura|gaz fatura|dogalgaz fatura|dogalgaz abone|elektrik abone|gaz abone|kombi", "", "Elektrik ve doğal gazın aboneliğine ve faturasına kendi şirketleri bakar, belediye bakmaz. Numarası faturanızın üzerindedir. Arıza için elektrikte 186, gazda 187 aranır.", GuideLink("Acil ve arıza hatları", Routes.EMERGENCY)),
         simple("|nufusu|nufus kac|kac kisi yas", "", "Kestel’in nüfusu ve öteki bilgileri belediyenin tanıtım sayfasında.", GuideLink("Kestel hakkında", ExternalSites.ABOUT)),
         simple("pasaport ehliyet|nufus mudur|nufus kayit|nufus cuzdan|nufus ornek|kimlik cikar|kimlik yenile|kimlik kart|kimligimi|yeni kimlik", "kimlik", "Kimlik, pasaport ve ehliyet işlemleri belediyede değil, nüfus müdürlüğündedir. Randevu Alo 199’dan alınır.", GuideLink("Alo Nüfus: 199", "tel:199")),
         simple("polis jandarma itfaiye|acil hat|acil numara", "", "Polis, jandarma, itfaiye ve ambulans için tek numara 112’dir.", GuideLink("Acil: 112", "tel:112"), GuideLink("Bütün acil hatlar", Routes.EMERGENCY)),
         simple("|e devlet|edevlet", "", "Kestel Belediyesi’nin e-Devlet’teki hizmetleri burada.", GuideLink("Kestel Belediyesi e-Devlet’te", "https://www.turkiye.gov.tr/kestel-belediyesi")),
         simple("|uygulama kim|uygulamayi kim|bu uygulama|uygulama hakk", "", "Kestelim, bağımsız bir hemşehri uygulamasıdır; belediyenin resmî uygulaması değildir. Bilgilerin nereden geldiği burada yazar.", GuideLink("Uygulama hakkında", Routes.ABOUT)),
         Intent("tatil bayram kandil ramazan arife kurban yilbasi berat mirac kadir regaib mevlid asure") { w -> holiday(w) },
-        Intent("hava sicaklik derece firtina ruzgar semsiye|kar yag", "yagmur soguk sicak") { w -> forecast(w) },
+        Intent("hava sicaklik derece firtina ruzgar semsiye|kar yag|sel uyari|meteoroloji|hava uyari", "yagmur soguk sicak") { w -> forecast(w) },
         Intent("namaz ezan imsak iftar sahur imsakiye", "ogle ikindi aksam yatsi vakit") { w -> prayer(w) },
         Intent("pazari pazarlar pazarda pazarin|semt pazar|pazar kur|pazar nere|pazar yer|pazar var|hangi pazar|pazar alan", "pazar") { w -> bazaar(w) },
         Intent("muhtar") { w -> mukhtar(w) },
-        simple("|son odeme|odeme tarih|vergi taksit|ne zaman oden|vergisi ne zaman|vergi ne zaman|taksit tarih", "vergi", "Emlak ve çevre temizlik vergisinin ilk taksiti Mart–Mayıs arasında, ikincisi Kasım’da ödenir.", GuideLink("Önemli günler", Routes.DAYS), GuideLink("Borç öde", PAY)),
-        simple("|cop ne zaman|copler ne zaman|cop saat|cop toplama|cop kacta|cop gun", "cop", "Çöp toplama saatleri mahalleye göre değişir. Sizin sokağınızın saatini çağrı merkezi söyler.", CENTRE, GuideLink("Çöp sorunu bildir", Routes.REQUEST)),
-        simple("borc|vergi odem|vergi oden|vergisi odem|vergisi oden|vergisini ode|vergimi ode|emlak vergisi|cop vergisi|cevre temizlik|ode yap|online ode", "vergi ode", "Emlak ve çevre temizlik vergisi gibi belediye borçlarını e-Belediye sayfasından kartla ödeyebilirsiniz.", GuideLink("Borç öde", PAY), GuideLink("Banka hesapları", ExternalSites.BANK_ACCOUNTS)),
-        simple("kutuphane kitap|ders calis|masa ayir|calisma yer|calisacak yer|calisma masa", "okumak masa odunc sinav", "Kütüphanede kitap arayabilir, doluluğa bakabilir ve çalışma masası ayırtabilirsiniz.", GuideLink("Kütüphane", Routes.LIBRARY)),
+        simple("|atik topla|evsel atik|cop ne zaman|copler ne zaman|cop saat|cop toplama|cop kacta|cop gun", "cop", "Evsel çöpün toplama günü ve saati mahalleye göre değişir; belediyenin yayımladığı bir liste yok. Sokağınızı söylerseniz çağrı merkezi saatini söyler. Çöpü o saate yakın çıkarın; büyük eşya ve moloz için ayrıca haber verin.", CENTRE, GuideLink("Çöp sorunu bildir", Routes.REQUEST)),
+        simple("borc|vergi odem|vergi oden|vergisi odem|vergisi oden|vergisini ode|vergimi ode|emlak vergisi|cop vergisi|cevre temizlik|ode yap|online ode", "vergi ode", "Borcunuzu e-Belediye sayfasında veya e-Devlet’te görebilirsiniz.\n• Kartla: e-Belediye sayfasından.\n• Havaleyle: belediyenin banka hesabına; açıklamaya adınızı ve neyi ödediğinizi yazın.\nSu borcu belediyede değil, BUSKİ’dedir.", GuideLink("Borç öde", PAY), GuideLink("e-Devlet’te borcum", "https://www.turkiye.gov.tr/kestel-belediyesi"), GuideLink("Banka hesapları", ExternalSites.BANK_ACCOUNTS)),
+        simple("kutuphane kitap|ders calis|masa ayir|calisma yer|calisacak yer|calisma masa", "okumak masa odunc sinav", "Kütüphane her gün 08.00–00.00 arasında açıktır; ilk saatte temizlik yapılır. Burada kitap arayabilir, doluluğa bakabilir ve çalışma masası ayırtabilirsiniz.", GuideLink("Kütüphane", Routes.LIBRARY)),
         simple("salon rezervasyon|dugun salon|salon kira|salon tahsis|nikah salon|salon bos", "dugun", "Belediyenin salonlarının boş günleri takvimde. Tahsis için belediyenin formu doldurulur.", GuideLink("Salon takvimi", Routes.HALLS), GuideLink("Salon tahsis formu", ExternalSites.HALL)),
         simple("spor tenis fitness havuz pilates yuzme basketbol voleybol futbol zumba|hali saha|spor salon", "kort", "Spor merkezleri, branşlar ve üyelik bilgileri burada.", GuideLink("Spor merkezleri", Routes.SPORTS), GuideLink("Randevu ve rezervasyon", Routes.BOOKINGS)),
         simple("randevu", "rezervasyon", "Alınabilecek bütün randevular tek ekranda.", GuideLink("Randevu ve rezervasyon", Routes.BOOKINGS)),
@@ -146,16 +145,17 @@ internal class Asker(
         simple("meclis encumen|meclis karar", "", "Meclis üyeleri ve kararları burada.", GuideLink("Meclis kararları", "${ExternalSites.SITE}/mecliskararlari"), GuideLink("Meclis üyeleri", "${ExternalSites.SITE}/meclisuyeleri")),
         Intent("mudurlu birim|mudurluk", "mudur") { w -> phone(w) ?: AskAnswer("Bütün müdürlükler ve görevleri burada.", listOf(GuideLink("Müdürlükler", Routes.DIRECTORATES), CENTRE)) },
         simple("haber duyuru", "guncel", "Belediyenin son haberleri ve duyuruları.", GuideLink("Haberler", Routes.news(NewsTab.NEWS)), GuideLink("Duyurular", Routes.news(NewsTab.ANNOUNCEMENTS))),
-        simple("ihale", "", "Belediyenin ihaleleri burada.", GuideLink("İhaleler", Routes.news(NewsTab.TENDERS))),
+        simple("ihale", "", "Açık ihaleler ve şartları burada. Katılmak için ilanda yazan teminatı ve belgeleri hazırlayıp son günden önce belediyeye verin; şartname ilanda adı geçen müdürlükte görülür.", GuideLink("İhaleler", Routes.news(NewsTab.TENDERS))),
         simple("proje|ne yapiliyor", "yatirim", "Belediyenin projeleri burada.", GuideLink("Projeler", Routes.PROJECTS)),
         Intent("okul ilkokul ortaokul lise liseler anaokul", "") { w -> near(w, SpotKind.SCHOOL, "okul") },
         Intent("cami mescit", "ibadet") { w -> near(w, SpotKind.WORSHIP, "cami") },
         Intent("hastane doktor muayene|saglik oca|saglik evi|saglik merkez|aile hekim|aile sagligi", "saglik") { w -> near(w, SpotKind.HEALTH, "sağlık yeri") },
         simple("gezi gezil gezme gezecek selale golet gol piknik tarihi manzara turizm kale|nere gid|nereye gid|gorulecek yer|hafta sonu ne|hafta sonu gez|kamp yap|kamp alan|mangal|muze", "yuruyus", "Kestel’in şelaleleri, gölleri ve tarihî yerleri haritada; hazır gezi rotaları da var.", GuideLink("Gezi rotaları", Routes.TOURS), GuideLink("Gezilecek yerler", Routes.cityMap(MapLink.kind(SpotKind.TRIP)))),
-        simple("sehit sehitler", "", "Kestel’in şehitleri.", GuideLink("Şehitlerimiz", Routes.MARTYRS)),
+        simple("sehit sehitler", "", "Kestel’in şehitlerinin adları burada.", GuideLink("Şehitlerimiz", Routes.MARTYRS)),
         simple("|deprem oldu|deprem mi|son deprem|sallandi", "", "Çevredeki son sarsıntılar burada. Yaralı veya yangın varsa 112’yi arayın.", GuideLink("Son depremler", Routes.QUAKES), GuideLink("Toplanma alanları", Routes.cityMap(MapLink.kind(SpotKind.ASSEMBLY)))),
-        Intent("whatsapp|belediyenin telefon|belediye telefon|belediyenin numara|belediye nerede|belediyenin adres|cagri merkez|kacta kapan|kacta acil|calisma saat|belediye acik", "telefon numara iletisim mail adres saat") { w ->
-            phone(w) ?: AskAnswer("Belediye: Kale Mah. Cuma Cad. No:1, Kestel. Çağrı merkezi ${KestelContact.PHONE}. Hangi birimin saat kaçta açık olduğunu da oradan öğrenebilirsiniz.", listOf(CENTRE, GuideLink("Telefon rehberi", Routes.PHONES)))
+        Intent("|calisma saat|mesai|kacta kapan|kacta acil|kaca kadar|belediye acik|belediye bugun acik|belediye cumartesi|belediye pazar gunu|belediye hafta sonu|acilis saat|kapanis saat", "saat acik kapali") { w -> if (w.has("eczane kutuphane pazari")) null else hours() },
+        Intent("whatsapp|belediyenin telefon|belediye telefon|belediyenin numara|belediye nerede|belediyenin adres|cagri merkez", "telefon numara iletisim mail adres saat") { w ->
+            phone(w) ?: AskAnswer("Belediye: Kale Mah. Cuma Cad. No:1, Kestel. Çağrı merkezi ${KestelContact.PHONE}. Hafta içi 08.00–12.00 ve 13.00–17.00 arasında açıktır.", listOf(CENTRE, GuideLink("Telefon rehberi", Routes.PHONES)))
         },
     )
 
@@ -179,7 +179,8 @@ internal class Asker(
         place?.let { return of(it) }
         if (w.has("merhaba selam gunaydin iyi|iyi gunler|iyi aksam")) return AskAnswer("Merhaba! Size nasıl yardımcı olabilirim? Dükkân açmak, vergi, inşaat, nikâh, sosyal yardım, çöp, ulaşım gibi belediyeyle ilgili her konuda sorabilirsiniz.")
         if (w.has("tesekkur sagol eyvallah|sag ol")) return AskAnswer("Rica ederim. Başka bir sorunuz olursa buradayım.")
-        if (w.has("robot|sen kim|kimsin|yapay zek|sen nesin")) return AskAnswer("Ben uygulamanın soru kutusuyum. Yapay zekâ değilim: yalnızca uygulamadaki bilgilerden yanıt verir, bilmediğimi de söylerim.")
+        if (w.has("|nasilsin|naber|ne haber")) return AskAnswer("Teşekkür ederim, iyiyim. Belediyeyle ilgili ne öğrenmek istersiniz?")
+        if (w.has("robot|ne yapabilirsin|ne ise yarar|neler biliyor|sen kim|kimsin|yapay zek|sen nesin")) return AskAnswer("Ben uygulamanın soru kutusuyum. Yapay zekâ değilim: yalnızca uygulamadaki bilgilerden yanıt verir, bilmediğimi de söylerim.")
         return AskAnswer("Bunun yanıtını bilmiyorum; yanlış bilgi vermek istemem. Çağrı merkezi yardımcı olur. Başka kelimelerle de sorabilir veya konulara bakabilirsiniz.", listOf(CENTRE, GuideLink("Bütün rehber", Routes.LIFE)), sure = false)
     }
 
@@ -187,7 +188,7 @@ internal class Asker(
     private fun danger(w: AskWords): AskAnswer? {
         if (w.has("|gaz koku|gaz kac")) return AskAnswer("Ateş yakmayın, elektrik düğmelerine dokunmayın. Pencereyi açıp dışarı çıkın ve 187’yi arayın.", listOf(GuideLink("Doğal gaz acil: 187", "tel:187"), GuideLink("Acil: 112", "tel:112")))
         if (w.has("|kopek isir|kopegi isir|kedi isir|kedi tirmal|isirdi|isirildim")) return AskAnswer("Yarayı hemen bol su ve sabunla yıkayın ve beklemeden en yakın sağlık kuruluşuna gidin; kuduz aşısı gerekebilir. Ağır yaralanmada 112’yi arayın.", listOf(GuideLink("Acil: 112", "tel:112"), GuideLink("Sağlık yerleri", Routes.cityMap(MapLink.kind(SpotKind.HEALTH)))))
-        val urgent = "yangin imdat bayildi zehirlen bogul|kalp krizi|nefes al|kaza yap|kaza oldu|trafik kaza|acil yardim|ambulans cagir|ambulans lazim|yaralandi|yarali var|intihar|siddet gor"
+        val urgent = "yangin imdat bayildi zehirlen bogul|kalp krizi|nefes al|kaza yap|kaza oldu|trafik kaza|acil yardim|kavga var|kavga ediyor|silah ses|hirsiz|sel geliyor|ambulans cagir|ambulans lazim|yaralandi|yarali var|intihar"
         if (w.has(urgent) && !w.has("hayvan kopek kedi kopeg")) return AskAnswer("Acil bir durum varsa hemen 112’yi arayın: ambulans, itfaiye, polis ve jandarma aynı numarada.", listOf(GuideLink("Acil: 112", "tel:112"), GuideLink("Bütün acil hatlar", Routes.EMERGENCY)))
         return null
     }
@@ -250,6 +251,15 @@ internal class Asker(
     private fun sky(s: Sky) = when (s) {
         Sky.SUN -> "açık"; Sky.PART -> "parçalı bulutlu"; Sky.CLOUD -> "bulutlu"; Sky.FOG -> "sisli"
         Sky.RAIN -> "yağmurlu"; Sky.SLEET -> "karla karışık yağmurlu"; Sky.SNOW -> "karlı"; Sky.STORM -> "gök gürültülü"
+    }
+
+    /** The hours as the municipality's wedding page gives them; the call centre's number answers at night too (its funeral page). */
+    private fun hours(): AskAnswer {
+        val rest = KestelTime.date(clock.now()).dayOfWeek.isoDayNumber > 5
+        return AskAnswer(
+            (if (rest) "Bugün hafta sonu, belediye kapalı.\n" else "") + "Belediye hafta içi 08.00–12.00 ve 13.00–17.00 arasında açıktır; hafta sonu ve resmî tatillerde kapalıdır. Çağrı merkezi mesai dışında da aranabilir.\nAdres: Kale Mah. Cuma Cad. No:1, Kestel.\nKütüphane ve spor tesisleri hafta sonu da açıktır.",
+            listOf(CENTRE, GuideLink("Belediye haritada", Routes.cityMap(MapLink.kind(SpotKind.OFFICE))), GuideLink("Tesisler", Routes.SPORTS)),
+        )
     }
 
     private suspend fun prayer(w: AskWords): AskAnswer {

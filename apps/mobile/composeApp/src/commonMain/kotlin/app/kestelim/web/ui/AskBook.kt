@@ -6,7 +6,7 @@ import app.kestelim.web.source.SpotKind
 /** The subjects of "Kestelim’e Sor" to leaf through when one does not know what to ask (K-272). [first]: questions other parts answer. */
 internal enum class AskGroup(val title: String, val icon: ImageVector, vararg val first: String) {
     SHOP("Dükkân ve iş yeri", Art.Work, "Dükkân açmak için ne yapmalıyım?"),
-    TAX("Vergi ve borç", Art.Payment, "Emlak vergisi ne zaman ödenir?", "Borcumu nasıl öderim?"),
+    TAX("Vergi ve borç", Art.Payment, "Borcumu nasıl öderim?"),
     BUILD("Ev, imar ve inşaat", Art.Construction, "İnşaat yapacağım, nereden başlamalıyım?", "Ev aldım, ne yapmalıyım?"),
     AID("Yardım ve sağlık", Art.Handshake, "Evde sağlık hizmeti nasıl alınır?", "Oğlum askerde, yardım var mı?"),
     FAMILY("Aile ve nüfus", Art.Rings, "Nikâh için ne lazım?", "Bebeğimiz oldu, ne yapmalıyız?", "Bir yakınım vefat etti, ne yapmalıyım?", "Taşındım, ne yapmalıyım?"),
@@ -14,7 +14,7 @@ internal enum class AskGroup(val title: String, val icon: ImageVector, vararg va
     CLEAN("Temizlik ve çevre", Art.Landscape, "Çöpler ne zaman toplanıyor?"),
     ROAD("Ulaşım ve otopark", Art.Bus, "Bursa’ya hangi otobüs gider?"),
     PETS("Hayvanlar", Art.Pets, "Yaralı bir hayvan gördüm, ne yapmalıyım?"),
-    RIGHTS("Belediye ve haklarım", Art.Building, "Belediyenin telefonu nedir?"),
+    RIGHTS("Belediye ve haklarım", Art.Building, "Belediyenin çalışma saatleri nedir?", "Belediyenin telefonu nedir?"),
     LIFE("Kültür, spor, gezi", Art.Event, "Yaklaşan etkinlikler neler?", "Ücretsiz kurs var mı?", "Yüzme havuzu var mı?", "Kütüphanede yer nasıl ayırtılır?", "Nereye gezmeye gidebilirim?"),
     ;
 
@@ -147,12 +147,30 @@ internal object AskBook {
             links = listOf(GuideLink("Borç öde", Asker.PAY), centre),
         ),
         AskEntry(
-            AskGroup.TAX, "Rayiç değer ve beyan", "Arsanın rayiç değerini nereden öğrenirim?",
-            "Arsa rayiç değeri, emlak beyanınız ve bildirim suretiniz e-Devlet’ten görülür. Tapu, miras veya mahkeme için bir kurum onaylı belge isterse belediyeye başvurun.",
+            AskGroup.TAX, "Rayiç değer ve beyan", "Rayiç bedel belgesi nereden alınır?",
+            "Rayiç bedel belgesi e-Devlet’te “Emlak Vergisi Bildirim Sureti (Rayiç Bedel)” adıyla alınır; belediyeye gitmeniz gerekmez. Orada görünmüyorsa veya tapu, miras ya da mahkeme için onaylı belge isteniyorsa kimliğinizle belediyeye başvurun. Arsanın birim değeri ve beyanınız da e-Devlet’tedir.",
             "rayic|emlak beyan sure|beyan sorgu|bildirim suret|sicil no|sicil numara|emlak degeri", "deger beyan",
-            links = listOf(GuideLink("Arsa rayiç değeri", "$STATE-arsa-rayic-degeri-sorgulama-v2"), GuideLink("Bildirim sureti", "$STATE-emlak-vergisi-bildirim-sureti-sorgu"), GuideLink("Beyan sorgulama", "$STATE-beyan-sorgulama-v2")),
+            links = listOf(GuideLink("Rayiç bedel belgesi", "$STATE-emlak-vergisi-bildirim-sureti-sorgu"), GuideLink("Arsa rayiç değeri", "$STATE-arsa-rayic-degeri-sorgulama-v2"), GuideLink("Beyan sorgulama", "$STATE-beyan-sorgulama-v2")),
+        ),
+        AskEntry(
+            AskGroup.TAX, "Son ödeme tarihleri", "Vergilerin son ödeme tarihi ne zaman?",
+            "• Emlak vergisi: ilk taksit Mart–Mayıs arasında, ikincisi Kasım’da ödenir.\n• Çevre temizlik vergisi: konutlarda su faturasıyla ödenir. İş yerlerinde emlak vergisiyle aynı aylarda, iki taksittir.\n• İlan ve reklam (tabela) vergisi: tabela asılmadan önce beyan edilip ödenir. Her yıl süren tabelaların dönemini belediye belirler; bu yılın tarihini çağrı merkezinden öğrenin.\nTarih geçerse gecikme zammı eklenir.",
+            "|son odeme|odeme tarih|vergi taksit|vergisi taksit|ne zaman oden|vergisi ne zaman|vergi ne zaman|vergiler ne zaman|taksit tarih|son gun|hangi ay oden|vergi hangi ay|vergisi hangi ay", "vergi",
+            links = listOf(GuideLink("Borç öde", Asker.PAY), GuideLink("Önemli günler", Routes.DAYS), centre),
+        ),
+        AskEntry(
+            AskGroup.TAX, "Makbuz ve borcu yoktur yazısı", "Ödediğim verginin makbuzunu nereden alırım?",
+            "e-Devlet’teki Kestel Belediyesi borç işlemleri sayfasında borcunuzu ve ödemelerinizi görürsünüz. Tapu veya ihale için imzalı “borcu yoktur” yazısı istenirse belediyeye başvurun. Yanlış veya fazla ödediğinizi düşünüyorsanız makbuzla birlikte dilekçe verin.",
+            "makbuz dekont|vergi makbuz|verginin makbuz|borcu yoktur|borcu yok yazi|borcu yok kagid|ilisik kes|fazla ode|yanlis ode|parami geri|para iade|vergi iade", "odeme borc",
+            links = listOf(state, centre),
         ),
         // Houses, zoning, building
+        AskEntry(
+            AskGroup.BUILD, "İmar durumu sorgulama", "Arsamın imar durumunu nasıl öğrenirim?",
+            "Belediyenin imar durumu sayfasında mahalleyi, ada ve parsel numarasını yazın; ne yapılabileceği, kat sayısı ve yola çekme mesafesi gibi bilgiler görünür. Ada ve parsel tapunuzda yazar. Bu sayfa bilgi içindir: satın almadan veya proje çizdirmeden önce belediyeden resmî imar durumu belgesi isteyin.",
+            "|imar durum|imari var|imar sorgu|imarli mi|imar var mi|ada parsel|kac kat izin|kac kat cik", "imar arsa parsel",
+            links = listOf(GuideLink("İmar durumu", ExternalSites.ZONING_STATUS), centre, life("insaat", "İnşaatın adımları")),
+        ),
         AskEntry(
             AskGroup.BUILD, "Yapı ruhsatı belgeleri", "Yapı ruhsatı için hangi belgeler gerekir?",
             "Belgeler tamsa belediye ruhsatı en geç 30 gün içinde verir; eksik varsa 15 gün içinde yazıyla bildirir. Ruhsat alınca inşaata iki yıl içinde başlanır ve beş yıl içinde bitirilir. Zemin etüdü ve ruhsat için belediyenin çevrim içi formları var.",
@@ -214,6 +232,18 @@ internal object AskBook {
             "asansor", "", links = listOf(centre),
         ),
         // Aid and health
+        AskEntry(
+            AskGroup.AID, "Yaşlılar için", "Yaşlılara hangi destekler var?",
+            "• Geliri düşük olanlar belediyenin sosyal yardımlarına başvurabilir: gıda, yakacak, tıbbi cihaz, ev temizliği ve kişisel bakım gibi.\n• Muayene, pansuman, iğne ve tansiyon ölçümü evde yapılabilir.\n• Hastaneye gidiş dönüş için ücretsiz hasta nakil aracı vardır.\n• 65 yaşından itibaren şehir içi toplu taşıma ücretsizdir.\n• Tek geliri emekli aylığı olanlar, koşulları taşıyorsa ev vergisinde indirim alır.",
+            "|yaslilara|yaslilar icin|yasliya|yasli destek|yasli yardim|yasli hak|yasliyim|yasli hizmet|huzurevi|huzur evi", "yasli destek",
+            links = listOf(GuideLink("Belediyenin destekleri", Routes.SUPPORT), life("bakim", "Evde sağlık ve hasta nakil"), centre),
+        ),
+        AskEntry(
+            AskGroup.AID, "Zor durumda olanlar", "Şiddet görüyorum, kime başvurabilirim?",
+            "Tehlike anında 112’yi arayın. Kadın, çocuk, yaşlı ve engelliler için danışma ve koruma hattı 183’tür; gün boyu açıktır. Sokakta kalan veya yemek bulamayan birini görürseniz yerini 112’ye ya da belediyeye bildirin.",
+            "siddet evsiz istismar|siddet gor siginma|siginma ev|sokakta kal|sokakta yasayan|dovuyor|tehdit edil", "",
+            links = listOf(GuideLink("Acil: 112", "tel:112"), GuideLink("Sosyal destek: 183", "tel:183"), centre),
+        ),
         AskEntry(
             AskGroup.AID, "Kimler yardım alabilir?", "Belediyeden kimler yardım alabilir?",
             "Kestel’de oturan veya okuyan ve geliri düşük olanlar; engelliler, yaşlılar, öğrenciler, asker ve şehit aileleri ile afet görenler başvurabilir.\nVerilebilen yardımlar: gıda, giysi, yakacak, ev eşyası, kırtasiye, tıbbi cihaz, elektrik, su ve gaz faturası, kira ve barınma, ev onarımı, ev temizliği ve kişisel bakım.\nKoşulları taşımak yardımın kesin verileceği anlamına gelmez; kararı kurul verir.",
@@ -331,7 +361,55 @@ internal object AskBook {
             "fidan|agac dik|hobi bahce|bostan", "",
             links = listOf(GuideLink("Duyurular", Routes.news(NewsTab.ANNOUNCEMENTS)), centre), listed = false,
         ),
+        AskEntry(
+            AskGroup.CLEAN, "Çöpün toplanmaması", "Çöpümüz alınmadı, ne yapmalıyım?",
+            "Önce sokağınızın toplama saatini çağrı merkezinden öğrenin; saatler mahalleye göre değişir. Saat geçtiyse sokağınızı söyleyin veya fotoğrafla bildirin. Çöpü poşetleyip ağzını bağlayın ve saatinden çok önce sokağa bırakmayın.",
+            "|cop alinma|copler alinma|copumuz alin|copumu al|cop toplanma|copler toplanma|copler topla|copumuz|cop birik|copler birik|cop gelme|cop kamyon", "cop",
+            links = listOf(centre, report),
+        ),
+        AskEntry(
+            AskGroup.CLEAN, "Yolda ölü hayvan", "Yolda ölü bir hayvan var, kim alır?",
+            "Dokunmayın; yerini çağrı merkezine bildirin, belediye ekibi alır. Otoyolda veya çevre yolundaysa trafiği tehlikeye attığı için 112’ye de haber verin. Kulağında küpe veya tasma varsa söyleyin.",
+            "|olu |olu bir hayvan|olu hayvan|olu kopek|olu kedi|hayvan olu|kopek olmus|kedi olmus|hayvan lesi|les var", "hayvan",
+            links = listOf(centre, report), listed = false,
+        ),
+        AskEntry(
+            AskGroup.CLEAN, "Su baskını ve tıkalı mazgal", "Yağmurda sokağı su basıyor, kime söylemeliyim?",
+            "Yağmur suyu mazgalı ve kanal için BUSKİ’yi (185) arayın. Su eve giriyorsa veya biri mahsur kaldıysa 112’yi arayın. Elektrik panosuna su değiyorsa yaklaşmayın.",
+            "mazgal logar rogar|su bas|sel bas|sokagi su|su tasi|kanal tas|kanal tik|kanalizasyon tik|gider tik|kanalizasyon", "yagmur kanal",
+            links = listOf(GuideLink("Su ve kanal: 185", "tel:185"), GuideLink("Acil: 112", "tel:112"), centre),
+        ),
+        AskEntry(
+            AskGroup.CLEAN, "Kar ve buzlanma", "Yolumuz kardan kapandı, kime haber vereyim?",
+            "Mahalle içindeki sokaklar için belediyenin çağrı merkezini, ana yollar ve mahalle bağlantı yolları için Büyükşehir’i arayın. Hasta, gebe veya diyaliz hastası varsa bunu ilk söyleyin; acil durumda 112’yi arayın. Kendi kapınızın önündeki kaldırımı temizlemek de düşmeleri önler.",
+            "|kar kure|kardan kapan|kar temiz|yol buz|yollar buz|buzlan|tuzlama|tuz atil|kar yuzunden|kar yolu kapa", "kar yol",
+            links = listOf(centre, GuideLink("Büyükşehir: 0224 444 16 00", "tel:02244441600"), GuideLink("Acil: 112", "tel:112")),
+        ),
+        AskEntry(
+            AskGroup.CLEAN, "Duvar yazısı ve izinsiz afiş", "Duvarımıza yazı yazmışlar, temizlenir mi?",
+            "Fotoğrafını çekip yerini bildirin. İzinsiz afiş ve duvar yazısı yasaktır; yapan bulunursa hem ceza hem temizleme masrafı alınır. Hakaret veya tehdit içeriyorsa polise de haber verin.",
+            "grafiti afis|duvar yazi|duvara yazi|duvarimiza yazi|ilan yapistir", "duvar yazi",
+            links = listOf(report, centre), listed = false,
+        ),
         // Getting around
+        AskEntry(
+            AskGroup.ROAD, "Yolda çukur veya bozuk kaldırım", "Yolda çukur var, nasıl bildiririm?",
+            "Fotoğrafını çekin, yerini haritada işaretleyip gönderin; yol ve kaldırım işine Fen İşleri Müdürlüğü bakar. Araç veya yaya için tehlikeliyse beklemeden çağrı merkezini arayın. Ana cadde ve mahalleler arası yol Büyükşehir’in, su veya kanal kazısından kalan çukur BUSKİ’nindir (185).",
+            "cukur|yol coktu|yol cok|kaldirim kir|kaldirim boz|kaldirim tas|yolda cukur|parke tas", "yol kaldirim",
+            links = listOf(report, centre, life("sorun", "Bildirirken nelere bakılır?")),
+        ),
+        AskEntry(
+            AskGroup.ROAD, "Sokak lambası", "Sokak lambası yanmıyor, kime bildirmeliyim?",
+            "Cadde ve sokak lambalarına elektrik dağıtım şirketi bakar: 186’yı arayın. Direğin üzerindeki numarayı söylerseniz ekip kolay bulur; verilen kayıt numarasını saklayın. Parkın içindeki lamba için belediyeye fotoğraflı bildirim yapın. Açıkta kablo görürseniz yaklaşmayın, hemen 186’yı arayın.",
+            "|sokak lamba|lambasi yan|lamba yan|aydinlatma yan|aydinlatma direg|sokak aydinlat|sokagimiz karanlik|sokak karanlik|parktaki lamba|parktaki aydinlat|direk devril|elektrik direg|acikta kablo", "lamba aydinlatma",
+            links = listOf(GuideLink("Elektrik arıza: 186", "tel:186"), report, centre),
+        ),
+        AskEntry(
+            AskGroup.ROAD, "Hatalı park eden araç", "Garajımın önüne park etmişler, ne yapmalıyım?",
+            "Yolu, kaldırımı veya garaj girişini kapatan araca trafik polisi bakar: 112’yi arayıp plakayı ve yeri söyleyin. Kaldırıma sürekli park ediliyorsa yerini belediyeye de bildirin; duba gibi bir önlem istenebilir.",
+            "|garajimin onu|garaj onu|onume park|onune park|hatali park|yanlis park|kaldirima park|cift sira|aracimi cek|arac cekildi|arabam cekildi|cekici", "park garaj",
+            links = listOf(GuideLink("Trafik: 112", "tel:112"), report),
+        ),
         AskEntry(
             AskGroup.ROAD, "65 yaş üstü ücretsiz ulaşım", "65 yaş üstüne otobüs ücretsiz mi?",
             "Evet. 65 yaş ve üzeri Türk vatandaşları şehir içi otobüs, metro ve tramvaya ücretsiz biner. 60–65 yaş arasında indirim yapılıp yapılmadığı şehre göre değişir. Kart işlemleri Bursa’da Büyükşehir’in ulaşım şirketi Burulaş’tadır; belgeleri oradan sorun.",
@@ -353,7 +431,7 @@ internal object AskBook {
         AskEntry(
             AskGroup.ROAD, "Bisiklet, hız kesici ve trafik işareti", "Sokağımıza hız kesici konabilir mi?",
             "İsteğinizi yeri ve nedeniyle yazın; okul önü gibi bir gerekçe varsa belirtin. Trafik düzenine ve bisiklet yollarına Büyükşehir karar verir, belediye mahalle isteğini oraya iletebilir.",
-            "bisiklet kasis tumsek|hiz kesici|trafik levha|trafik isaret|trafik isigi|trafik lamba|yaya gecidi|ayna istiyoruz", "trafik",
+            "bisiklet tumsek|kasis ist|hiz kesici|trafik levha|trafik isaret|trafik isigi|trafik lamba|yaya gecidi|ayna istiyoruz", "trafik",
             links = listOf(GuideLink("İstek gönder", Routes.REQUEST), GuideLink("Büyükşehir: 0224 444 16 00", "tel:02244441600")),
         ),
         AskEntry(
@@ -388,9 +466,15 @@ internal object AskBook {
         ),
         // The municipality and one's rights
         AskEntry(
+            AskGroup.RIGHTS, "Talebimin durumu", "Gönderdiğim talebin durumunu nasıl öğrenirim?",
+            "Uygulama belediyenin kayıt sistemine bağlı değil, bu yüzden numaranıza bakıp durumunu söyleyemem. Kayıt veya evrak numaranızı çağrı merkezine söyleyin; hangi birimde olduğunu öğrenirsiniz.\n• Uygulamadan yazdıysanız gönderim gününüz ve metniniz “Gönderdiklerim” ekranındadır.\n• CİMER’e yazdıysanız sonucu CİMER’in kendi sayfasında görünür.\n• Cevap için yasal süre 30 gündür.",
+            "talebim|talebin|talebimin|talebim ne|talep durum|numarali talep|numarali basvuru|numarali sikayet|basvurumun durum|basvuru durum|basvurumu nasil takip|basvurum ne|basvurum|basvuru takip|basvuru sorgu|sikayetim ne|sikayetim|sikayetimin|sikayet takip|talep takip|talebim", "durum numarali basvuru talep",
+            links = listOf(centre, GuideLink("Gönderdiklerim", Routes.SENT), GuideLink("CİMER", "https://www.cimer.gov.tr")),
+        ),
+        AskEntry(
             AskGroup.RIGHTS, "Dilekçe ve cevap süresi", "Belediye dilekçeme kaç günde cevap verir?",
             "Dilekçe ve şikâyetlere en geç 30 gün içinde cevap verilir. Adınız, adresiniz ve imzanız bulunmalıdır. Teslim ederken evrak numarasını alın; başvurunuzu bu numarayla sorarsınız.\nCevap gelmezse veya memnun kalmazsanız aynı konuyu CİMER’e de yazabilirsiniz.",
-            "dilekce cimer|kac gunde cevap|cevap gelmedi|cevap vermiyor|cevap sure|basvurum ne oldu|sikayetim ne oldu|evrak takip|evrak numara", "cevap basvuru",
+            "dilekce cimer|kac gunde cevap|cevap gelmedi|cevap vermiyor|cevap sure|evrak takip|evrak numara", "cevap basvuru",
             links = listOf(GuideLink("Gönderdiklerim", Routes.SENT), centre),
         ),
         AskEntry(
@@ -427,6 +511,168 @@ internal object AskBook {
             AskGroup.RIGHTS, "Umumi tuvalet", "Umumi tuvalet nerede?",
             "Uygulamada tuvaletlerin listesi yok; açık olanları çağrı merkezi söyler. Camilerin tuvaletleri de kullanılabilir.",
             "tuvalet wc lavabo", "", links = listOf(centre, GuideLink("Camiler haritada", Routes.cityMap(MapLink.kind(SpotKind.WORSHIP)))), listed = false,
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Personel şikâyeti", "Bir belediye çalışanını nasıl şikâyet ederim?",
+            "Yeri, günü ve olanı yazıp dilekçe verin veya uygulamadan istek ve şikâyet gönderin. Belediyenin kendisi hakkında yazmak isterseniz CİMER’i kullanabilirsiniz. Sizden işiniz için elden para istenirse vermeyin ve hemen bildirin.",
+            "personel memur rusvet calisanini|personeli sikayet|calisanini|memuru|personel sikayet|calisanini sikayet|calisan sikayet|calisani sikayet|memuru sikayet|zabitayi sikayet|rusvet|kotu davran", "sikayet",
+            links = listOf(GuideLink("İstek ve şikâyet", Routes.REQUEST), GuideLink("CİMER", "https://www.cimer.gov.tr"), centre), listed = false,
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Tapu işlemleri", "Tapu işlemleri nerede yapılır?",
+            "Satış, miras ve tapu kaydı belediyede değil, tapu müdürlüğünde yapılır. Bilgi için 181’i arayın; tapularınızı e-Devlet’te görebilirsiniz. Satıştan önce emlak vergisi borcu ve rayiç değer için belediyeye başvurulur, aldıktan sonra da belediyeye emlak bildirimi verilir.",
+            "|tapu mudur|tapu islem|tapu devr|tapu randevu|tapu nere|tapumu|tapu kayd", "tapu",
+            links = listOf(GuideLink("Tapu bilgi: 181", "tel:181"), life("ev", "Ev alınca yapılacaklar")), listed = false,
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Trafik cezası, araç vergisi ve muayene", "Trafik cezamı nereden öderim?",
+            "Bunlar belediyenin işi değil. Trafik cezası ve motorlu taşıtlar vergisi Gelir İdaresi’ne ödenir; ikisi de e-Devlet’ten görülür. Araç muayenesinin randevusu muayene istasyonundan alınır.",
+            "mtv|mtv|trafik ceza|trafik cezam|motorlu tasit|mtv|arac vergi|araba vergi|arac muayene|muayene istasyon|gelir vergi|vergi dairesi", "ceza",
+            links = listOf(GuideLink("e-Devlet", "https://www.turkiye.gov.tr")), listed = false,
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Emeklilik ve sigorta", "Emeklilik işlemleri nerede yapılır?",
+            "Sigorta, emeklilik ve işsizlik işleri Sosyal Güvenlik Kurumu ile İŞKUR’undur. Danışma hattı 170’tir; hizmet dökümü ve emeklilik başvurusu e-Devlet’tedir.",
+            "sgk sigorta emeklilik iskur|emekli olabil|ne zaman emekli|issizlik maas|prim gun|hizmet dokum", "",
+            links = listOf(GuideLink("Danışma: 170", "tel:170"), GuideLink("e-Devlet", "https://www.turkiye.gov.tr")), listed = false,
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Okul kaydı", "Çocuğumu okula nasıl kaydettiririm?",
+            "Okul kaydını belediye değil, okul ve Millî Eğitim yapar. İlkokul ve ortaokul adresinize göre belirlenir; hangi okul olduğu e-Devlet’te görünür. Adresiniz eskiyse önce onu düzeltin. Soru için 444 0 632 aranır.",
+            "kaydettir|okul kayd|okula kayd|okul kayit|okula kayit|okula yazdir|okul nakil|nakil islem", "okul",
+            links = listOf(GuideLink("Millî Eğitim: 444 0 632", "tel:4440632"), GuideLink("Okullar haritada", Routes.cityMap(MapLink.kind(SpotKind.SCHOOL)))), listed = false,
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Seçim ve oy verme", "Nerede oy kullanacağımı nasıl öğrenirim?",
+            "Seçmen kaydını ve sandık yerini Yüksek Seçim Kurulu belirler; ikisi de YSK’nın sayfasında ve e-Devlet’te görünür. Adresiniz güncel değilse nüfus müdürlüğüne bildirin.",
+            "secmen sandik|oy kullan|oy ver|secim ne zaman", "secim",
+            links = listOf(GuideLink("e-Devlet", "https://www.turkiye.gov.tr")), listed = false,
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Noter", "Nöbetçi noter nerede?",
+            "Noterler belediyeye bağlı değildir. Hafta sonu nöbetçi olanları Türkiye Noterler Birliği’nin sayfası gösterir. Vekâlet, araç satışı ve imza onayı noterde yapılır.",
+            "noter vekalet|arac satis|imza onay", "",
+            links = listOf(GuideLink("e-Devlet", "https://www.turkiye.gov.tr"), GuideLink("Telefon rehberi", Routes.PHONES)), listed = false,
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Kiralık yer", "Belediyenin kiralık yeri var mı?",
+            "Uygulamada kiralık ev ilanı yok. Belediye dükkân, arsa ve bina gibi kendi yerlerini ihaleyle kiraya verir veya satar; açık olanlar ihaleler sayfasındadır. Kira yardımı için sosyal yardıma başvurulur.",
+            "kiralik|ev kirala|ev ariyorum|dukkan kirala|kiraya ver|belediyenin arsa|arsa satis|satilik arsa", "kira",
+            links = listOf(GuideLink("İhaleler", Routes.news(NewsTab.TENDERS)), centre), listed = false,
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Kişisel verilerim", "Uygulama bilgilerimi saklıyor mu?",
+            "Sorularınız telefonunuzdan çıkmaz. Uygulama konumunuzu, kimlik numaranızı veya parolanızı istemez. Belediyenin kendi sayfalarında doldurduğunuz formlar için belediyenin aydınlatma metni geçerlidir.",
+            "kvkk gizlilik|kisisel veri|bilgilerimi sakl|verilerim|bilgilerim guvende|konumumu", "",
+            links = listOf(GuideLink("Uygulama hakkında", Routes.ABOUT)), listed = false,
+        ),
+        AskEntry(
+            AskGroup.LIFE, "Belediyenin tesisleri", "Belediyenin tesisleri nerede?",
+            "• Millet Kütüphanesi: her gün 08.00–00.00.\n• 15 Temmuz Şehitleri Spor Salonu: Kale Mah. Kurtuluş Cad. No:59. Hafta içi 08.00–21.00, hafta sonu 08.00–16.00.\n• Çilek Sosyal Yaşam Merkezi (kadınlara): Kale Mah. Cuma Cad. No:21, Katlı Otopark 2. kat. Hafta içi 09.00–21.00, cumartesi 09.00–17.00.\n• 360 Genç Yaşam Merkezi: Vani Mehmet Mah. İmren Sok. No:13. Hafta içi 08.00–22.30, hafta sonu 10.00–18.00.\nGitmeden önce arayın; saatler değişebilir.",
+            "|sosyal tesis|belediye tesis|belediyenin tesis|tesisler nere|tesislerin|genclik merkez|genc merkez|360 genc|cilek sosyal|yasam merkez|spor merkezlerinin|spor merkezleri nere", "tesis",
+            links = listOf(GuideLink("Spor tesisleri", Routes.SPORTS), GuideLink("Kütüphane", Routes.LIBRARY), GuideLink("Haritada spor yerleri", Routes.cityMap(MapLink.kind(SpotKind.SPORT)))),
+        ),
+        AskEntry(
+            AskGroup.LIFE, "Parklar", "Yakınımda hangi park var?",
+            "Haritadaki toplanma alanlarının çoğu mahalle parkıdır; mahallenize yakın olanı orada görüp yol tarifi alabilirsiniz. Merkezde Kent Meydanı, Aile Parkı ve Şehitler Parkı var. Parklarda ateş yakmak ve çöp bırakmak yasaktır; mangal için izinli piknik yerlerini kullanın.",
+            "|parklar|hangi park|yakin park|yakinimda park|park nere|parki nere|millet bahce|yuruyus yol|yuruyus park", "park",
+            links = listOf(GuideLink("Parklar ve toplanma alanları", Routes.cityMap(MapLink.kind(SpotKind.ASSEMBLY))), GuideLink("Gezilecek yerler", Routes.cityMap(MapLink.kind(SpotKind.TRIP)))),
+        ),
+        AskEntry(
+            AskGroup.LIFE, "Hava kalitesi", "Kestel’de hava kirli mi?",
+            "Hava kalitesini Çevre Bakanlığı’nın istasyonları ölçer; uygulamada bu ölçüm yok. Bacadan yoğun duman, koku veya atık yakıldığını görürseniz yerini ve saatini belediyeye ya da 181’e bildirin.",
+            "|hava kalite|hava kirli|baca duman|bacadan|duman var|koku var|kotu koku|pis kok", "kirlilik",
+            links = listOf(GuideLink("Çevre: 181", "tel:181"), report), listed = false,
+        ),
+        AskEntry(
+            AskGroup.GUARD, "Dilenci", "Dilencileri kime bildirebilirim?",
+            "Dilencilik yasaktır; Zabıta bakar. Yerini çağrı merkezine bildirin. Yanında çocuk varsa veya biri zorla dilendiriliyorsa 183’ü ya da 112’yi arayın.",
+            "dilenci|dilenen|dileniyor", "",
+            links = listOf(centre, GuideLink("Sosyal destek: 183", "tel:183")), listed = false,
+        ),
+        AskEntry(
+            AskGroup.CLEAN, "Sinek, fare ve haşere ilaçlaması", "Sokağımızda sinek çok, ilaçlama yapılıyor mu?",
+            "Sokak, park ve su birikintileri için ilaçlama isteğinizi yerini yazarak belediyeye bildirin. Kova, saksı ve lastikte su bırakmamak sivrisineği azaltır. Evin içindeki haşere için izin belgesi olan bir ilaçlama şirketi çağrılır.",
+            "sivrisinek sinek ilacla ilaclama fare hasere hamambocegi|fare var|bocek", "sokak",
+            links = listOf(report, centre), listed = false,
+        ),
+        AskEntry(
+            AskGroup.CLEAN, "Arı ve yılan", "Bahçede yılan gördüm, ne yapmalıyım?",
+            "Yaklaşmayın, öldürmeye çalışmayın; çocukları ve hayvanları uzaklaştırın. Evin içine giren yılan veya kapıya yuva yapan arı için 112’yi arayın. Isırılma veya sokulma sonrası nefes darlığı ya da şişme varsa hemen 112.",
+            "yilan akrep|ari kovan|ari yuva|ari sok|esek ari|yaban ari|domuz", "",
+            links = listOf(GuideLink("Acil: 112", "tel:112"), centre), listed = false,
+        ),
+        AskEntry(
+            AskGroup.FAMILY, "Boşanma ve evlat edinme", "Boşanma işlemi nereden yapılır?",
+            "Belediye yalnız nikâh kıyar. Boşanma davası aile mahkemesinde açılır; avukat tutacak durumunuz yoksa baronun adli yardımına başvurabilirsiniz. Evlat edinme ve koruyucu aile için Aile ve Sosyal Hizmetler Müdürlüğü’ne gidilir; danışma hattı 183’tür.",
+            "bosan nafaka velayet|evlat edin|koruyucu aile", "",
+            links = listOf(GuideLink("Sosyal destek: 183", "tel:183"), GuideLink("Telefon rehberi", Routes.PHONES)), listed = false,
+        ),
+        AskEntry(
+            AskGroup.GUARD, "Stant, kermes ve çekim izni", "Stant açmak için izin gerekir mi?",
+            "Evet. Meydan, park veya kaldırımda stant, kermes, tanıtım ya da çekim için önceden belediyeden yazılı izin alınır. Dilekçeye günü, saati, yeri, amacı ve sorumlu kişiyi yazın. Yardım toplanacaksa ayrıca Kaymakamlığın izni gerekir.",
+            "kermes stant stand cekimi|stant ac|stant icin|film cek|video cek|dizi cek|brosur dagit|el ilani|imza topla|meydanda etkinlik", "izin",
+            links = listOf(centre, GuideLink("Telefon rehberi", Routes.PHONES)), listed = false,
+        ),
+        AskEntry(
+            AskGroup.GUARD, "Drone ve havai fişek", "Havai fişek atmak serbest mi?",
+            "Havai fişek için önceden Kaymakamlıktan izin alınır; izinsiz atılırsa 112’ye bildirilebilir. Drone uçurmak için Sivil Havacılık’ın kayıt ve uçuş izni kuralları geçerlidir. İkisinin de iznini belediye vermez.",
+            "drone|dron uc|havai fisek|havai|fisek at|maytap", "",
+            links = listOf(GuideLink("Telefon rehberi", Routes.PHONES), GuideLink("Acil: 112", "tel:112")), listed = false,
+        ),
+        AskEntry(
+            AskGroup.PETS, "Kurban ve adak", "Kurban nerede kesilir?",
+            "Kurban satış ve kesim yerleri bayramdan önce belirlenir ve belediyenin duyurularında yayımlanır. Sokakta, parkta veya yol kenarında kesim yapılmaz. Adak için kesim yapan izinli bir yere başvurun; yerini çağrı merkezine sorabilirsiniz.",
+            "adak|kurban kes|kurban nere|kurban sat|kurban pazar|kurbanlik|kesim yer|nerede kesilir", "",
+            links = listOf(GuideLink("Duyurular", Routes.news(NewsTab.ANNOUNCEMENTS)), centre), listed = false,
+        ),
+        AskEntry(
+            AskGroup.PETS, "Kayıp hayvan", "Köpeğim kayboldu, ne yapmalıyım?",
+            "Çağrı merkezini arayıp cinsini, rengini ve kaybolduğu yeri söyleyin; belediyenin bakımevine getirilmiş olabilir. Çipi varsa numarasını verin. Uygulamadaki Sahiplen sayfasındaki hayvanlara da bakın.",
+            "|kopegim kay|kedim kay|kopegimi kay|kedimi kay|kayip kopek|kayip kopeg|kayip kedi|kayip kedim", "kopek kedi",
+            links = listOf(centre, GuideLink("Sahiplen", Routes.ANIMALS)), listed = false,
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Bütçe ve faaliyet raporu", "Belediyenin bütçesi nerede yayımlanıyor?",
+            "Belediyenin faaliyet raporları kendi sayfasındadır; bütçeyi Belediye Meclisi karara bağlar. Aradığınız bilgi orada yoksa bilgi edinme başvurusu yapabilirsiniz.",
+            "butce faaliyet stratejik denetim|faaliyet rapor|belediyenin borcu", "rapor",
+            links = listOf(GuideLink("Faaliyet raporları", "${ExternalSites.SITE}/faaliyet-raporlari"), GuideLink("Bilgi edinme", ExternalSites.INFO_ACCESS)), listed = false,
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Belediyede işe girmek", "Belediye personel alıyor mu?",
+            "Memur ve zabıta alımları resmî ilanla ve sınavla yapılır; ilanlar duyurularda çıkar. Ayrıca İstihdam Merkezi’ne özgeçmişinizi bırakabilirsiniz. İşe alım için para isteyen olursa vermeyin ve bildirin.",
+            "|memur al|personel al|zabita al|isci al|belediyede calis|belediyeye gir", "is",
+            links = listOf(GuideLink("Duyurular", Routes.news(NewsTab.ANNOUNCEMENTS)), GuideLink("İş arıyorum", Routes.JOBS)), listed = false,
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Bir görevliyle konuşmak", "Bir insanla görüşmek istiyorum",
+            "Çağrı merkezindeki görevliyle konuşabilir veya aynı numaraya WhatsApp’tan yazabilirsiniz. Yüz yüze görüşmek için hafta içi 08.00–12.00 ve 13.00–17.00 arasında belediyeye gelin.",
+            "temsilci operator|canli destek|insanla|gorevliyle|yetkiliyle|birine baglan|musteri hizmet|gercek kisi", "gorusmek",
+            links = listOf(centre, GuideLink("Telefon rehberi", Routes.PHONES)), listed = false,
+        ),
+        AskEntry(
+            AskGroup.LIFE, "Yemek ve konaklama", "Kestel’de nerede yemek yenir?",
+            "Uygulama işletme önermez; lokanta ve otelleri telefonunuzun haritasında bulabilirsiniz. Gezmeye çıkıyorsanız mahalle sayfalarındaki gezilecek yerlere ve hazır rotalara bakın.",
+            "otel pansiyon konaklama|yemek yen|nerede yemek|nerede yenir|ne yenir|kahvalti|kafe oner|lokanta oner", "",
+            links = listOf(GuideLink("Gezi rotaları", Routes.TOURS), GuideLink("Gezilecek yerler", Routes.cityMap(MapLink.kind(SpotKind.TRIP)))), listed = false,
+        ),
+        AskEntry(
+            AskGroup.LIFE, "Sünnet, şenlik ve toplu etkinlikler", "Belediye sünnet şöleni yapıyor mu?",
+            "Sünnet, toplu iftar ve şenlik gibi etkinlikler her yıl ayrıca duyurulur. Başvuru açıksa duyurularda ve etkinliklerde görünür; görünmüyorsa çağrı merkezine sorun.",
+            "sunnet|toplu iftar|iftar cadir|toplu nikah", "",
+            links = listOf(GuideLink("Duyurular", Routes.news(NewsTab.ANNOUNCEMENTS)), GuideLink("Etkinlikler", Routes.EVENTS), centre), listed = false,
+        ),
+        AskEntry(
+            AskGroup.ROAD, "Elektrikli araç şarjı", "Elektrikli araç nerede şarj edilir?",
+            "Uygulamada şarj istasyonlarının listesi yok; telefonunuzun haritasında “şarj istasyonu” diye arayın. Binanıza kurmak için elektrik dağıtım şirketine ve bina yönetimine başvurulur.",
+            "|sarj istasyon|arac sarj|araba sarj|araci sarj|elektrikli arac|elektrikli araba", "",
+            links = listOf(GuideLink("Ulaşım", Routes.TRANSPORT)), listed = false,
+        ),
+        AskEntry(
+            AskGroup.AID, "Gazi ve şehit yakınları", "Gazi ve şehit yakınlarının hakları neler?",
+            "Şehir içi toplu taşıma ücretsizdir; koşulları taşıyanlar ev vergisinde indirim alır. Belediyenin sosyal yardımlarına şehit aileleri de başvurabilir. Aylık ve kart işlemlerine Aile ve Sosyal Hizmetler Müdürlüğü ile SGK bakar.",
+            "|gazi kart|gaziler|gaziyim|sehit yakin|sehit aile|gazi hak", "",
+            links = listOf(centre, GuideLink("Belediyenin destekleri", Routes.SUPPORT)), listed = false,
         ),
     )
 

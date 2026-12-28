@@ -35,6 +35,7 @@ object ExternalSites {
         "kestelhem.meb.k12.tr", // the adult education centre of the Ministry of Education
         "www.bursakart.com.tr", // bus times (K-237)
         "eczaneadresi.com", // named as the source on the duty pharmacy screen (K-210)
+        "www.cimer.gov.tr", // the state's complaints office, where an answer that never came is asked for (K-273)
         "www.turkiye.gov.tr", // e-Devlet: the state's own list of pharmacies on duty
         "www.buski.gov.tr", // water cuts (K-216)
         "www.uedas.com.tr", // power cuts
