@@ -2555,3 +2555,23 @@ Kullanıcı isteği (28.12.2026): uygulama logosu belediyenin yenilenen logosu o
 - **İbadet:** cemevi ve bir Kur'an kursu eklendi, müftülük listesiyle karşılaştırıldı. Mandıras Camii'nin ve Gölbaşı camisinin yeri doğrulanamadığı için konmadı.
 - **Gezi:** 4 yerden 34 yere çıktı; kartında rehberdeki bilgisi ve mahalle sayfası var.
 - **Yaklaşık işaret:** kesin noktası olmayan yerin kartı bunu söyler ve yol tarifi yeri adıyla arar. Yeri hiç doğrulanamayan (Baydın ve Çelebi yaylaları, Aceli Konağı, Aktaş Tepe, Göz Dede) haritaya konmadı.
+
+## K-264 — Kalan köylerin kapakları gerçek fotoğraf oldu (28 Aralık 2026)
+
+Kullanıcı isteği: Burhaniye, Gölcük, Seymen, Soğuksu, Ümitalan ve Lütfiye'ye manzara fotoğrafı; Yeni Mahalle'de minibüs durağı, Ahmet Vefik Paşa'da parkta gezen başkan görünmesin.
+- **Köyün kendisi:** Soğuksu (köy ve tarlaları, Bursaport, 2024), Seymen (Seymen ile Erdoğan arasındaki çayırlar ve buğday tarlaları, Bursada Bugün, 2019).
+- **Köyün çevresi:** Gölcük (dört köyün arasındaki vadi, Bursa Hakimiyet, Eylül 2026), Burhaniye (köye 1,4 km uzaktaki dere, Wikimedia Commons, Kasım 2026, uygulamanın içinde).
+- **Köyün ürünü:** Lütfiye (ahududu, Ağustos 2025; eski köy fotoğrafı ikinci sırada), Ümitalan (Gürsu ve Kestel yamaçlarında çiçek açan şeftali, Mart 2026). Bu iki fotoğrafın çekildiği köyü haberler yazmıyor; altyazı da köyün adını vermiyor.
+- **Yağmurlu:** kendi fotoğrafı bulunamadı; 3 km ötedeki komşu Seymen'in tarlaları, altında böyle yazar.
+- **Yeni Mahalle:** Naim Süleymanoğlu Parkı'nın havadan görünüşü (Kestel Online, 2021). **Ahmet Vefik Paşa:** Meydan Kestel (belediyenin sitesi; OpenStreetMap'te bu mahallenin içinde).
+- **Kaldırılanlar:** bu yedi yerin uydu ve üç boyutlu arazi görüntüleri. Elenenler: kişilerin öne çıktığı kareler, inşaat, Aile Parkı'nın bilgisayar çizimleri, Gölcük'ün orman yangını.
+- **İzin:** K-260'taki gibi; listeye Bursaport ve Şehir Medya (İHA) eklendi. `TODO(İZİN)`.
+
+## K-265 — Uludağ'ın dört buzul gölü (28 Aralık 2026)
+
+Kullanıcı isteği: Kara Göl, Aynalı Göl, Buzlu Göl ve Kilimli Göl gezilecek yerlere fotoğraflarıyla eklensin.
+- **Nerede:** Alaçam sayfasında dört ayrı yer, Kestel'i Keşfet'te dört kart, Rotalar'da "Uludağ'ın Buzul Gölleri", kent haritasında dört işaret. Eski tek satırlık "Buzul Gölleri" kalktı.
+- **Düzeltme:** eski metin "krater gölü" diyordu; Jeoloji Mühendisleri Odası'na göre Uludağ volkanik değildir, göller buzul aşındırmasıyla oluşmuştur (Anadolu Ajansı, 10.08.2026).
+- **Fotoğraflar:** Anadolu Ajansı, Türkiye Today, Ağustos 2026. Haber hangi karenin hangi göl olduğunu tek tek yazmıyor. Kara, Aynalı ve Kilimli, OpenStreetMap'teki kıyı biçimlerinden tanındı; Buzlu, uydu görüntüsündeki yeri (taşlık yamacın dibi) ve elemeyle. `TODO(İZİN)`: K-260 listesine eklendi.
+- **Yükseklikler:** Kara 2.270, Aynalı 2.310, Kilimli 2.330, Buzlu 2.390 m; kaynaklar küçük farklar verdiği için "yaklaşık" yazar.
+- **Yol tarifi:** kent haritasında kesin noktası olan yerlerde artık adla aramak yerine o noktaya gider.

@@ -1153,7 +1153,7 @@
         <item>Cumartesi</item>
         <item>Pazar</item>
     </string-array>
-    <string name="web_satellite_source">Köylerin uydu görüntüleri: EOxCloudless, EOX IT Services GmbH (2016-2017 değiştirilmiş Copernicus Sentinel verisi içerir), CC BY 4.0. Renkleri açılmış, bir bölümü üç boyutlu araziye giydirilmiştir. Yükseklik verisi: SRTM ve GMTED2010 (USGS), ETOPO1 (NOAA), Terrain Tiles üzerinden.</string>
+    <string name="web_satellite_source">Köylerin uydu görüntüleri: EOxCloudless, EOX IT Services GmbH (2016-2017 değiştirilmiş Copernicus Sentinel verisi içerir), CC BY 4.0. Renkleri açılmıştır.</string>
     <string name="web_album_all">Tümü</string>
     <string name="web_album_nature">Doğa</string>
     <string name="web_album_history">Tarih</string>
@@ -1167,6 +1167,8 @@
     <string name="web_tour_waterfalls_about">Uludağ eteklerinde üç şelale. Kaymayan ayakkabı giyin; yağmurdan sonra kayalar ıslak olur.</string>
     <string name="web_tour_lake">Göl ve Çınarlar Rotası</string>
     <string name="web_tour_lake_about">Çınarların gölgelediği köy yolundan göletin kıyısına, oradan ova manzarasına. Aileyle piknik için uygundur.</string>
+    <string name="web_tour_glacial">Uludağ’ın Buzul Gölleri</string>
+    <string name="web_tour_glacial_about">Zirvenin altında dört buzul gölü. Alaçam’dan başlayan, bütün gün süren zorlu bir dağ yürüyüşüdür; yalnız çıkmayın.</string>
     <string name="web_tour_history">Kestel’in Kalbinde Tarih</string>
     <string name="web_tour_history_about">Çarşının içinde kısa bir yürüyüş: kale, cami ve hamam birbirine yakındır.</string>
     <string name="web_tour_villages">Tarihî Köyler ve Çınarlar</string>

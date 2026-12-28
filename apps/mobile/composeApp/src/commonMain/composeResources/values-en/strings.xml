@@ -1096,7 +1096,7 @@
         <item>Saturday</item>
         <item>Sunday</item>
     </string-array>
-    <string name="web_satellite_source">Satellite pictures of the villages: EOxCloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 &amp; 2017), CC BY 4.0. Colours were brightened. Some are laid over the terrain in 3D. Elevation: SRTM and GMTED2010 (USGS), ETOPO1 (NOAA), via Terrain Tiles.</string>
+    <string name="web_satellite_source">Satellite pictures of the villages: EOxCloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 &amp; 2017), CC BY 4.0. Colours were brightened.</string>
     <string name="web_album_all">All</string>
     <string name="web_album_nature">Nature</string>
     <string name="web_album_history">History</string>
@@ -1110,6 +1110,8 @@
     <string name="web_tour_waterfalls_about">Three waterfalls at the foot of Uludağ. Wear shoes that grip; the rocks are wet after rain.</string>
     <string name="web_tour_lake">Lake and Plane Trees Trip</string>
     <string name="web_tour_lake_about">From the village road under plane trees to the shore of the lake, then to a view over the plain. Good for a family picnic.</string>
+    <string name="web_tour_glacial">Glacial Lakes of Uludağ</string>
+    <string name="web_tour_glacial_about">Four glacial lakes below the summit. A hard mountain walk from Alaçam that takes all day; do not go alone.</string>
     <string name="web_tour_history">History in the Heart of Kestel</string>
     <string name="web_tour_history_about">A short walk in the town centre: the castle, the mosque and the bath are close to each other.</string>
     <string name="web_tour_villages">Historic Villages and Plane Trees</string>

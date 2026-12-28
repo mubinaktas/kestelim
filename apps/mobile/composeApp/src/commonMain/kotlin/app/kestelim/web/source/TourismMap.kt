@@ -35,7 +35,7 @@ object TourismMap {
             listOf(guide("Kestel Kalesi", "kestel-kalesi/1"), guide("Vani Mehmet Efendi Camisi", "vani-mehmet-efendi-camisi/2")),
         ),
         MapPlace("Aksu", 561f, 1066f, history("Köprü", "Hamam", "Han Kapısı", "Konak", "İmam Evi", "Çeşmeler") + faith("Cami", "Çiçek Dede Türbesi", "Şehitlik") + tree("Çınar")),
-        MapPlace("Alaçam", 512f, 1174f, nature("Alaçam Şelalesi", "Buzul Gölleri") + faith("Cami"), listOf(guide("Alaçam Şelalesi ve Kanyonu", "alacam-selalesi-ve-kanyonu/6"))),
+        MapPlace("Alaçam", 512f, 1174f, nature("Alaçam Şelalesi", "Aynalı Göl", "Kara Göl", "Kilimli Göl", "Buzlu Göl") + faith("Cami"), listOf(guide("Alaçam Şelalesi ve Kanyonu", "alacam-selalesi-ve-kanyonu/6"))),
         MapPlace("Babasultan", 662f, 1212f, history("Hamam", "Çeşme") + faith("Cami", "Türbe") + tree("Çınar"), listOf(guide("Baba Sultan Camisi ve Türbesi", "baba-sultan-camisi-ve-turbesi/4"))),
         MapPlace("Barakfakih", 484f, 900f, history("Tarihî Konak") + faith("Barakfakih Türbesi", "Cami") + tree("Barakfakih Çınarı")),
         MapPlace("Derekızık", 370f, 1066f, nature("Küreklidere Şelalesi") + history("Roma Yolu", "Manastır Kalıntısı", "Kaynarca Çeşmesi", "Köprü") + faith("Cami") + tree("Çınar"), listOf(guide("Küreklidere Şelalesi", "kureklidere-selalesi/5"))),

@@ -154,6 +154,9 @@ object MapGuide {
         "Yeni Mahalle" to PlaceGuide("İlçe merkezinin mahallelerindendir.", TOWN_WAY),
     )
 
+    /** The road from Alaçam is about 17 km of dirt road; the other way up starts in Orhaniye (K-265). */
+    private const val LAKES_WAY = "Alaçam’dan yaklaşık 17 km’lik bozuk orman yoluyla ya da Orhaniye tarafından çıkılır. En uygun zaman haziran-eylül arasıdır. Hava çabuk değişir; bilen biriyle ve uygun donanımla çıkın, suya girmeyin."
+
     private val CASTLE = SightGuide(
         "Doğu Roma’nın, doğudan gelecek akınlara karşı yaptığı sınır kalesidir; 1302’de Dimboz Muharebesi’nin ardından Osmanlı’ya geçti. İlçe adını ondan alır. Surları ve yuvarlak burcu ayaktadır.",
         "İlçe merkezinde, yüksekçe bir tepededir. İçini gezmek için önce açık olup olmadığını sorun.",
@@ -171,7 +174,10 @@ object MapGuide {
         ("Aksu" to "Çiçek Dede Türbesi") to SightGuide("Köyü 14. yüzyılda kurduğu anlatılan Horasan erenlerinden Çiçek Dede’nin adını taşır."),
         ("Aksu" to "Çınar") to SightGuide("Atatürk’ün gölgesinde dinlenip köylülerle konuştuğu çınardır. Yaşı 420 dolayında hesaplanmıştır; koruma altındadır.", "Köy meydanındadır."),
         ("Alaçam" to "Alaçam Şelalesi") to SightGuide("Uludağ’ın kar sularıyla beslenir ve yaklaşık 10 metreden dökülür. İlkbaharda ve yaz başında en gürdür. Kanyonu ve patikaları yürüyüşçülerin uğrağıdır.", "Köy meydanından başlayan orman patikasıyla yaklaşık 1,5 km yürünür. Kaymayan ayakkabı giyin."),
-        ("Alaçam" to "Buzul Gölleri") to SightGuide("Uludağ’ın zirvesine yakın krater gölleridir. Aynalıgöl, Kilimligöl ve Buzlugöl’de su bulunur.", "Uzun ve yüksek bir dağ yürüyüşüdür. Hava çabuk değişir; bilen biriyle ve uygun donanımla çıkın."),
+        ("Alaçam" to "Aynalı Göl") to SightGuide("Yaklaşık 2.310 metrede, buzulun oyduğu bir göldür. Kıyısına çayırlık bir burun girer; rüzgârsız havada arkasındaki kayalık yamaç suya yansır.", LAKES_WAY),
+        ("Alaçam" to "Kara Göl") to SightGuide("Yaklaşık 2.270 metrede, neredeyse yuvarlak ve koyu mavi bir buzul gölüdür. Göllerin en büyüğüdür; zirvenin dik yamacı hemen üstünde yükselir.", LAKES_WAY),
+        ("Alaçam" to "Kilimli Göl") to SightGuide("Yaklaşık 2.330 metrede, derinliği 4,5 metre dolayında bir buzul gölüdür. Dibindeki bitkiler yüzünden suyu yer yer yeşil görünür.", LAKES_WAY),
+        ("Alaçam" to "Buzlu Göl") to SightGuide("Yaklaşık 2.390 metreyle dört gölün en yükseğidir; Kilimli Göl’ün az yukarısında, taşlık yamacın dibindedir. Kıyısındaki kar bazı yıllar ağustosta bile erimez.", LAKES_WAY),
         ("Barakfakih" to "Barakfakih Türbesi") to SightGuide("Köye adını veren Burak Fakih’in yatırıdır. Mayısta burada onun için anma yapılır."),
         ("Barakfakih" to "Cami") to SightGuide("Köye 1563’te Bâli Çelebi’nin yaptırdığı cami yıkılınca yerine bugünkü cami yapılmıştır."),
         ("Dudaklı" to "Dudaklı Çınarı") to SightGuide("Köyün simgesi olan ulu çınardır. Gülruh Hatun’un gölgesinde dinlendiği söylenir."),

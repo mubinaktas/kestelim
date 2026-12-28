@@ -42,6 +42,7 @@ class Spot(
     /** The village it is known by, else the one whose land it lies on. */
     val where: String? get() = page?.name ?: hood?.name
     val guide: SightGuide? get() = page?.let { p -> p.sights.firstOrNull { it.name == sight?.second }?.let { MapGuide.of(p, it) } }
+    fun tellsOf(place: MapPlace, s: Sight) = sight == place.name to s.name
     val at = CityMap.point(lat, lng)
     val hood: Hood? by lazy { CityMap.hoodAt(at) }
 }
@@ -116,6 +117,10 @@ object CityMap {
     }
 
     /** Spots that do not change by the day: kind, place and name, then the address (after "~" where the point is only near) and the sight's page. */
+    /** The very point of a [sight] of [place], where the city map has it; "40.07375,29.22872" (K-265). */
+    fun pointOf(place: MapPlace, sight: Sight): String? =
+        spots.firstOrNull { !it.near && it.onGoogle == null && it.tellsOf(place, sight) }?.let { "${it.lat},${it.lng}" }
+
     val spots by lazy {
         CityMapData.SPOTS.map { row ->
             val parts = row.split('|')

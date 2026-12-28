@@ -78,6 +78,9 @@ internal class PlacePhoto(val url: String, val shows: String, val top: Boolean =
         "kestelonline.com" in url -> "Fotoğraf: Kestel Online"
         "bursadabugun.com" in url -> "Fotoğraf: Bursada Bugün"
         "yenidonem.com.tr" in url -> "Fotoğraf: Yeni Dönem"
+        "bursaport.com" in url -> "Fotoğraf: Bursaport"
+        "sehirmedya.com" in url -> "Fotoğraf: İHA, Şehir Medya"
+        "turkiyetoday.com" in url -> "Fotoğraf: Anadolu Ajansı, Türkiye Today"
         "gezginaile.net" in url -> "Fotoğraf: Gezgin Aile"
         "uludak.org" in url -> "Fotoğraf: Uludağ Dağcılık Spor Kulübü"
         "esentepekonutlari.com" in url -> "Fotoğraf: Esentepe Konutları"
@@ -95,6 +98,7 @@ internal class PlacePhoto(val url: String, val shows: String, val top: Boolean =
             "${BUNDLED_IMAGES}turan-foto.jpg" to "Haluk Comertel, Wikimedia Commons, CC BY 3.0",
             "${BUNDLED_IMAGES}sayfiye-foto.jpg" to "İsmail Gültekin, Wikimedia Commons, CC BY 3.0",
             "${BUNDLED_IMAGES}lutfiye-foto.jpg" to "Ersel.gunes, Wikimedia Commons, kamu malı",
+            "${BUNDLED_IMAGES}burhaniye-dere.jpg" to "Zach1055, Wikimedia Commons, CC BY-SA 4.0, kırpıldı ve aydınlatıldı",
         )
     }
 }
@@ -115,6 +119,9 @@ internal object PlacePhotos {
     private const val CAMPING = "https://www.kampingturkiye.com/uploads/products"
     private const val HAKIMIYET = "https://www.bursahakimiyet.com.tr/static/2026/06/08"
     private const val VILLAGE_ROAD = "https://kestelonline.com/wp-content/uploads/2026/09/AW793837_02.jpg"
+    private const val WHEAT = "https://images.bursadabugun.com/haber/2019/12/09/1219077-bursa-kestel-de-hurdacilar-sanayi-sitesini-istenmiyor-ozel-haber-5dedea6205f51.jpeg"
+    private const val FIELDS = "https://www.bursaport.com/static/2024/05/04"
+    private const val LAKES = "https://img.turkiyetoday.com/images/2026/8/10/seven-glacial-lakes-on-uludag-preserve-million-year-geology-3225806_photogallery_20260810164028_"
     private const val PROJECTS = "https://kesteledeger.com/storage//images/projects"
 
     private val castle = PlacePhoto("$ARCHIVE/KESTEL-KALESI-2-1024x675.jpg", "Kestel Kalesi", album = Album.HISTORY)
@@ -141,6 +148,11 @@ internal object PlacePhotos {
         "Alaçam" to listOf(
             PlacePhoto("$ARCHIVE/ALACAM-SELALESI-1-1024x683.jpg", "Alaçam Şelalesi"),
             PlacePhoto("$ARCHIVE/ALACAM-SELALESI-2-1024x576.jpg", "Havadan Alaçam Şelalesi"),
+            // Told apart by the shape of their shores on OpenStreetMap, as the paper does not name them one by one (K-265).
+            PlacePhoto("${LAKES}3.jpg", "Aynalı Göl, Ağustos 2026", sight = "Aynalı Göl"),
+            PlacePhoto("${LAKES}1.jpg", "Kara Göl, Ağustos 2026", sight = "Kara Göl"),
+            PlacePhoto("${LAKES}8.jpg", "Kilimli Göl, Ağustos 2026", sight = "Kilimli Göl"),
+            PlacePhoto("${LAKES}6.jpg", "Buzlu Göl, Ağustos 2026", sight = "Buzlu Göl"),
         ),
         "Aksu" to listOf(
             PlacePhoto("$ROTA/6b000dd4bd2d2.webp", "Köy meydanı ve çınar", sight = "Çınar", album = Album.VILLAGE),
@@ -169,12 +181,11 @@ internal object PlacePhotos {
             square,
         ),
         "Yeni Mahalle" to listOf(
-            PlacePhoto("$PROJECTS/kestel-belediyesinden-yeni-mahalle-minibus-duragina-modern-dokunuswebp4Z3.jpg", "Yeni Mahalle minibüs durağı", album = Album.TOWN),
-            PlacePhoto("${BUNDLED_IMAGES}yeni-mahalle.jpg", "Yeni Mahalle, gökyüzünden", sight = ""),
+            PlacePhoto("https://kestelonline.com/wp-content/uploads/2021/08/6.png", "Naim Süleymanoğlu Parkı ve Toplu Konutlar", album = Album.TOWN),
         ),
         "Ahmet Vefik Paşa" to listOf(
-            PlacePhoto("$SITE/habergaleri/NTh01njunaa7f3B.webp", "Aile Parkı, Eylül 2026", album = Album.TOWN),
-            PlacePhoto("${BUNDLED_IMAGES}ahmet-vefik-pasa.jpg", "Ahmet Vefik Paşa, gökyüzünden", sight = ""),
+            PlacePhoto(TOWN_PHOTO, "Meydan Kestel", album = Album.TOWN),
+            PlacePhoto(PARK_PHOTO, "Meydandaki ay yıldız", album = Album.TOWN),
         ),
         "Şükraniye" to listOf(
             PlacePhoto("$SITE/slaytlar/FqPhQFKiNI.webp", "Kazancı’da gölet ve karlı Uludağ"),
@@ -204,26 +215,33 @@ internal object PlacePhotos {
         "Esentepe" to listOf(PlacePhoto("https://esentepekonutlari.com/images/services/4512967773554-255-cami.png", "Esentepe Konutları ve camisi", album = Album.TOWN)),
         // The article names the four villages whose roads these are, not which one is in the picture; the caption says so.
         "Kayacık" to listOf(PlacePhoto(VILLAGE_ROAD, "Narlıdere, Kayacık, Nüzhetiye ve Gölcük köy yollarından, Eylül 2026", album = Album.VILLAGE)),
-        "Gölcük" to listOf(PlacePhoto(VILLAGE_ROAD, "Narlıdere, Kayacık, Nüzhetiye ve Gölcük köy yollarından, Eylül 2026", album = Album.VILLAGE)),
+        "Gölcük" to listOf(PlacePhoto("https://www.bursahakimiyet.com.tr/static/2026/09/22/bursa-kestel-de-4-mahallenin-yollari-yenilendi-11-5-kilometrelik-calisma-tamamlandi-1790069296-891_large.webp", "Gölcük, Kayacık, Nüzhetiye ve Narlıdere arasındaki vadi, Eylül 2026", album = Album.VILLAGE)),
         "Çataltepe" to listOf(
             PlacePhoto("https://images.bursadabugun.com/haber/2026/09/04/1946884-adi-osmanli-kayitlarinda-cikti-bursa-daki-koyun-bilinmeyen-gecmisi-6a9aaccbd4955.webp", "Bahçelerin arasından Çataltepe", album = Album.VILLAGE),
         ),
         "Gözede" to listOf(PlacePhoto("${BUNDLED_IMAGES}gozede-uludag.jpg", "Gözede’den Uludağ", sight = "Uludağ Manzarası")),
         "Turan" to listOf(PlacePhoto("${BUNDLED_IMAGES}turan-foto.jpg", "Turan sırtlarından göl ve ova", sight = "Göl ve Ova Manzarası")),
         "Sayfiye" to listOf(PlacePhoto("${BUNDLED_IMAGES}sayfiye-foto.jpg", "Sayfiye’de kış", album = Album.VILLAGE)),
-        "Lütfiye" to listOf(PlacePhoto("${BUNDLED_IMAGES}lutfiye-foto.jpg", "Ormanın içinde Lütfiye", album = Album.VILLAGE)),
-    ) + mapOf(
-        "Seymen" to "seymen",
-        "Ümitalan" to "umitalan",
-        "Yağmurlu" to "yagmurlu",
-        "Burhaniye" to "burhaniye",
-        "Soğuksu" to "soguksu",
-    ).mapValues { (name, file) -> listOf(PlacePhoto("$BUNDLED_IMAGES$file.jpg", "$name, üç boyutlu arazi görünümü", sight = "")) }
+        "Lütfiye" to listOf(
+            PlacePhoto("https://www.yenidonem.com.tr/static/2025/08/26/tmp-aw524801-01-1756193625-0-1756193631-751_large.webp", "Köyün geçim kaynağı ahududu, Ağustos 2025"),
+            PlacePhoto("${BUNDLED_IMAGES}lutfiye-foto.jpg", "Ormanın içinde Lütfiye", album = Album.VILLAGE),
+        ),
+        "Seymen" to listOf(
+            PlacePhoto("https://images.bursadabugun.com/editor/haber/09122019/whatsapp-image-2019-12-06-at-17-14-22-1-5dede9cf1a521.jpeg", "Seymen ile Erdoğan arasındaki çayırlardan karlı Uludağ"),
+            PlacePhoto(WHEAT, "Seymen’in buğday tarlaları"),
+        ),
+        "Soğuksu" to listOf(
+            PlacePhoto("$FIELDS/whatsapp-image-2024-04-29-at-20-09-02-1714812779-889-x750.jpeg", "Tarlaların arkasında Soğuksu, 2024", album = Album.VILLAGE),
+            PlacePhoto("$FIELDS/whatsapp-image-2024-04-29-at-20-09-01-1-1714812967-65-x750.jpeg", "Soğuksu’nun ekili tarlaları, 2024"),
+        ),
+        // No photo of these three villages themselves was found; the captions say what the picture shows (K-264).
+        "Burhaniye" to listOf(PlacePhoto("${BUNDLED_IMAGES}burhaniye-dere.jpg", "Burhaniye’nin yakınındaki dere, Kasım 2026")),
+        "Ümitalan" to listOf(PlacePhoto("https://www.sehirmedya.com/static/2026/03/29/aw671485-11-1774770459-452-x750.jpeg", "Yamaçlarda çiçek açan şeftali bahçeleri, Mart 2026", sight = "Meyve Bahçeleri")),
+        "Yağmurlu" to listOf(PlacePhoto(WHEAT, "Komşu köy Seymen’in buğday tarlaları")),
+    )
 
     /** Photos of the town that belong to no single neighbourhood's page. */
     private val town = listOf(
-        PlacePhoto(TOWN_PHOTO, "Meydan Kestel", album = Album.TOWN),
-        PlacePhoto(PARK_PHOTO, "Meydandaki ay yıldız", album = Album.TOWN),
         PlacePhoto(METRO_PHOTO, "Kestel istasyonunda BursaRay", album = Album.TOWN),
     )
 
@@ -381,7 +399,7 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
                 }
             }
             PlaceTab.SIGHTS -> sights.forEachIndexed { i, s ->
-                padded("sight$i") { SightCard(place, s, onDirections = { go("${s.name}, ${place.address()}") }) }
+                padded("sight$i") { SightCard(place, s, onDirections = { go(CityMap.pointOf(place, s) ?: "${s.name}, ${place.address()}") }) }
             }
             PlaceTab.WAY -> {
                 guide?.let { padded("way") { WayBox(it.way) } }
@@ -463,7 +481,8 @@ private fun SightCard(place: MapPlace, sight: Sight, onDirections: () -> Unit) {
 
 /** The sight on the card and its place; the photo is the place's own of it. */
 private val HIGHLIGHTS by lazy {
-    listOf("Saitabat" to "Saitabat Şelalesi", "Dudaklı" to "Çınarlı Yol", "Gölbaşı" to "Gölbaşı Göleti", "Derekızık" to "Küreklidere Şelalesi", "Aksu" to "Çınar", "Babasultan" to "Çınar", "Narlıdere" to "Narlıdere Şelalesi", "Erdoğan" to "Erdoğan Göleti")
+    listOf("Saitabat" to "Saitabat Şelalesi", "Dudaklı" to "Çınarlı Yol", "Gölbaşı" to "Gölbaşı Göleti", "Derekızık" to "Küreklidere Şelalesi", "Aksu" to "Çınar", "Babasultan" to "Çınar", "Narlıdere" to "Narlıdere Şelalesi", "Erdoğan" to "Erdoğan Göleti",
+        "Alaçam" to "Kara Göl", "Alaçam" to "Aynalı Göl", "Alaçam" to "Kilimli Göl", "Alaçam" to "Buzlu Göl")
     .map { (name, sight) ->
         val place = TourismMap.PLACES.first { it.name == name }
         Triple(place, if (sight == "Çınar") "$name Çınarı" else sight, PlacePhotos.of(place).first { it.sight == sight })

@@ -39,6 +39,8 @@ import app.kestelim.resources.web_stats
 import app.kestelim.resources.web_tour_by_car
 import app.kestelim.resources.web_tour_history
 import app.kestelim.resources.web_tour_history_about
+import app.kestelim.resources.web_tour_glacial
+import app.kestelim.resources.web_tour_glacial_about
 import app.kestelim.resources.web_tour_lake
 import app.kestelim.resources.web_tour_lake_about
 import app.kestelim.resources.web_tour_mansions
@@ -51,6 +53,7 @@ import app.kestelim.resources.web_tour_waterfalls
 import app.kestelim.resources.web_tour_waterfalls_about
 import app.kestelim.resources.web_tours_note
 import app.kestelim.ui.theme.Spacing
+import app.kestelim.web.source.CityMap
 import app.kestelim.web.source.MapPlace
 import app.kestelim.web.source.Sight
 import app.kestelim.web.source.TourismMap
@@ -58,18 +61,19 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** A day out (K-234): sights the app already tells about, in the order of the road. */
-internal class Tour(val title: StringResource, val about: StringResource, val onFoot: Boolean, vararg names: Pair<String, String>) {
+internal class Tour(val title: StringResource, val about: StringResource, val onFoot: Boolean, vararg names: Pair<String, String>, private val from: String? = null) {
     val stops: List<Pair<MapPlace, Sight>> = names.map { (village, sight) ->
         val place = TourismMap.PLACES.first { it.name == village }
         place to place.sights.first { it.name == sight }
     }
 
-    /** Every stop in one way, from where the phone is. Google's address, as Apple's map takes no stops; it opens in the app or the browser. */
+    /** Every stop in one way, from where the phone is or, for a walk up the mountain, from the village it starts in ([from]). Google's address, as Apple's map takes no stops; it opens in the app or the browser. */
     val url: String
         get() {
             // One stop the map cannot find spoils the whole way: only names it knows, else the village.
-            val at = stops.map { (p, s) -> if (s.name in ON_MAPS) "${s.name}, ${p.address()}" else p.address() }.distinct().map(ExternalLinks::percentEncode)
-            return "https://www.google.com/maps/dir/?api=1&destination=${at.last()}&waypoints=${at.dropLast(1).joinToString("%7C")}&travelmode=${if (onFoot) "walking" else "driving"}"
+            val at = stops.map { (p, s) -> if (s.name in ON_MAPS) "${s.name}, ${p.address()}" else (if (from != null) CityMap.pointOf(p, s) else null) ?: p.address() }.distinct().map(ExternalLinks::percentEncode)
+            val start = from?.let { "&origin=${ExternalLinks.percentEncode(it)}" }.orEmpty()
+            return "https://www.google.com/maps/dir/?api=1$start&destination=${at.last()}&waypoints=${at.dropLast(1).joinToString("%7C")}&travelmode=${if (onFoot) "walking" else "driving"}"
         }
 }
 
@@ -81,6 +85,7 @@ internal val TOURS by lazy {
     listOf(
         Tour(Res.string.web_tour_waterfalls, Res.string.web_tour_waterfalls_about, false, "Derekızık" to "Küreklidere Şelalesi", "Saitabat" to "Saitabat Şelalesi", "Alaçam" to "Alaçam Şelalesi"),
         Tour(Res.string.web_tour_lake, Res.string.web_tour_lake_about, false, "Dudaklı" to "Çınarlı Yol", "Gölbaşı" to "Gölbaşı Göleti", "Gölbaşı" to "Gölbaşı Piknik Alanı", "Turan" to "Göl ve Ova Manzarası"),
+        Tour(Res.string.web_tour_glacial, Res.string.web_tour_glacial_about, true, "Alaçam" to "Aynalı Göl", "Alaçam" to "Kara Göl", "Alaçam" to "Kilimli Göl", "Alaçam" to "Buzlu Göl", from = "Alaçam, Kestel, Bursa"),
         Tour(Res.string.web_tour_history, Res.string.web_tour_history_about, true, "Kestel Merkez" to "Kestel Kalesi", "Kestel Merkez" to "Vani Mehmet Camii", "Kestel Merkez" to "Vani Mehmet Hamamı"),
         Tour(Res.string.web_tour_villages, Res.string.web_tour_villages_about, false, "Aksu" to "Çınar", "Aksu" to "Hamam", "Babasultan" to "Cami", "Babasultan" to "Türbe", "Babasultan" to "Çınar"),
         Tour(Res.string.web_tour_mansions, Res.string.web_tour_mansions_about, false, "Barakfakih" to "Tarihî Konak", "Kayacık" to "Tarihî Konaklar", "Ağlaşan" to "Ağlaşan Camii"),

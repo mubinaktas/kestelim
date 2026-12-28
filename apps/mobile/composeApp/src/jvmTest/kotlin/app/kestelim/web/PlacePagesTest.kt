@@ -65,6 +65,19 @@ class PlacePagesTest {
         assertTrue(' ' !in tour.url)
     }
 
+    /** Each lake has its photo, its text and its own point for the way there (K-265). */
+    @Test
+    fun theFourGlacialLakesAreWhole() {
+        val alacam = TourismMap.PLACES.first { it.name == "Alaçam" }
+        val lakes = alacam.sights.filter { it.name.endsWith(" Göl") }
+        assertEquals(4, lakes.size)
+        lakes.forEach {
+            assertTrue(PlacePhotos.of(alacam, it) != null && app.kestelim.web.source.MapGuide.of(alacam, it) != null, it.name)
+            assertTrue(app.kestelim.web.source.CityMap.pointOf(alacam, it)!!.matches(Regex("40\\.\\d+,29\\.\\d+")), it.name)
+        }
+        assertEquals(4, lakes.map { PlacePhotos.of(alacam, it)!!.url }.toSet().size)
+    }
+
     /** Kept over a restart. */
     @Test
     fun theVisitedPlacesAreKept() {
