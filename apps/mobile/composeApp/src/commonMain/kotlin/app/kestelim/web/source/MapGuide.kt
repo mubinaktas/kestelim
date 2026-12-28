@@ -223,7 +223,7 @@ object MapGuide {
         ("Nüzhetiye" to "Eski Yerleşim Yeri") to SightGuide("Araştırmacılar köyün çevresinde Yunanca yazıtlar ve tarih öncesinden bir yerleşim yeri belirlemiştir.", "İşaretli bir gezi yeri değildir; yerini köylülere sorun."),
         ("Nüzhetiye" to "Gölcük-Kayacık Yürüyüşü") to SightGuide("Gölcük Göleti’nden gelip Nüzhetiye’den geçerek Kayacık’a uzanan yaklaşık 11 kilometrelik doğa yürüyüşüdür.", "Yürüyüş genellikle Gölcük’ten başlar."),
         ("Ağlaşan" to "Ağlaşan Camii") to SightGuide("Özgün dokusunu koruyan köy camisidir.", "Köyün içindedir."),
-        ("Ağlaşan" to "Ağlaşan Göleti") to SightGuide("Köyün yakınındaki küçük gölettir; çevredeki doğa yürüyüşleri üstündeki sırttan geçer."),
+        ("Ağlaşan" to "Ağlaşan Göleti") to SightGuide("Köyün yakınındaki gölettir; çevredeki doğa yürüyüşleri üstündeki sırttan geçer."),
         ("Sayfiye" to "Baydın Yaylası") to SightGuide("Hacı Ali Konağı denen düzlüğün de bulunduğu yayladır. Yolda küçük bir şelale vardır.", "Köyden yukarı yürünür; yol diktir. Bölgede ayı görüldüğü için yalnız gitmeyin."),
         ("Sayfiye" to "Aktaş Tepe") to SightGuide("Baydın Yaylası’nın üstündeki, geniş manzaralı sırttır.", "Yayladan sonra devam eden dik bir yürüyüşle çıkılır."),
         ("Şevketiye" to "Aceli Konağı") to SightGuide("Yaklaşık 1.740 metrede, yürüyüşçülerin kamp yaptığı orman düzlüğüdür.", "Köyden orman yoluyla çıkılır. Hava çabuk değişir; hazırlıklı gidin."),

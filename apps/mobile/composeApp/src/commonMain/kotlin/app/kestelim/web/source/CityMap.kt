@@ -28,10 +28,18 @@ class Hood(val name: String, val km2: Double, val label: MapPoint, val rings: Li
 /** A point of the city map, in units of two metres; y grows to the south. */
 data class MapPoint(val x: Float, val y: Float)
 
-enum class SpotKind { PHARMACY, HEALTH, OFFICE, SCHOOL, WORSHIP, MARKET, TRIP, ASSEMBLY, PARK, SPORT, TRANSIT }
+enum class SpotKind { PHARMACY, HEALTH, OFFICE, SCHOOL, WORSHIP, MARKET, TRIP, ASSEMBLY, SPORT }
 
-/** [onGoogle] is the name Google's map finds the place by, where the point itself is only near. */
-class Spot(val kind: SpotKind, val name: String, val lat: Double, val lng: Double, val note: String = "", val onGoogle: String? = null) {
+/**
+ * [onGoogle] is the name Google's map finds the place by, where the point itself is only near; [near] says so on the card.
+ * [sight] is the neighbourhood whose page tells of the place, and its name there.
+ */
+class Spot(
+    val kind: SpotKind, val name: String, val lat: Double, val lng: Double, val note: String = "", val onGoogle: String? = null,
+    val near: Boolean = false, private val sight: Pair<String, String>? = null,
+) {
+    val page: MapPlace? get() = sight?.let { (place, _) -> TourismMap.ALL.firstOrNull { it.name == place } }
+    val guide: SightGuide? get() = page?.let { p -> p.sights.firstOrNull { it.name == sight?.second }?.let { MapGuide.of(p, it) } }
     val at = CityMap.point(lat, lng)
     val hood: Hood? by lazy { CityMap.hoodAt(at) }
 }
@@ -105,11 +113,17 @@ object CityMap {
         return kotlin.math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
     }
 
-    /** Spots that do not change by the day. */
+    /** Spots that do not change by the day: kind, place and name, then the address (after "~" where the point is only near) and the sight's page. */
     val spots by lazy {
         CityMapData.SPOTS.map { row ->
-            val (kind, lat, lng, name) = row.split('|')
-            Spot(SpotKind.valueOf(kind), name, lat.toDouble(), lng.toDouble())
+            val parts = row.split('|')
+            val (kind, lat, lng, name) = parts
+            val address = parts.getOrElse(4) { "" }
+            val near = address.startsWith("~")
+            Spot(
+                SpotKind.valueOf(kind), name, lat.toDouble(), lng.toDouble(), address.removePrefix("~"), "$name, Kestel, Bursa".takeIf { near }, near,
+                parts.getOrNull(5)?.split('>')?.let { (place, sight) -> place to sight },
+            )
         }
     }
 

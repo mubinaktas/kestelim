@@ -79,10 +79,8 @@ internal val MAP_LAYERS = listOf(
     MapLayer(SpotKind.MARKET, Res.string.web_city_market, WebIcons.Market, Color(0xFFB45F06)),
     MapLayer(SpotKind.OFFICE, Res.string.web_city_office, WebIcons.Building, Color(0xFF1A3F6A), 0.06f),
     MapLayer(SpotKind.TRIP, Res.string.web_city_trip, WebIcons.Place, Color(0xFF7A4B13)),
-    MapLayer(SpotKind.PARK, Res.string.web_city_park, WebIcons.Landscape, Color(0xFF3B7D23), 0.8f),
     MapLayer(SpotKind.SPORT, Res.string.web_city_sport, WebIcons.Flag, Color(0xFF1565C0), 0.8f),
     MapLayer(SpotKind.ASSEMBLY, Res.string.web_city_assembly, WebIcons.Assembly, Color(0xFF0B7A66), 1.1f),
-    MapLayer(SpotKind.TRANSIT, Res.string.web_city_transit, WebIcons.Bus, Color(0xFF455A64), 1.4f),
 )
 internal fun layerOf(kind: SpotKind) = MAP_LAYERS.first { it.kind == kind }
 
@@ -189,9 +187,8 @@ internal fun KestelMap(
     }
 }
 
-/** Bus stops have no name in the source. */
-internal const val STOP = "Otobüs durağı"
-private val NAMELESS = setOf(STOP, "Park", "Çocuk parkı", "Cami", "Futbol sahası", "Basketbol sahası", "Spor sahası")
+/** What the source gives no name of their own. */
+private val NAMELESS = setOf("Cami", "Futbol sahası", "Basketbol sahası", "Spor sahası")
 private val HOODS_BY_SIZE by lazy { CityMap.hoods.sortedByDescending { it.km2 } }
 
 private fun DrawScope.outline(chosen: MapChoice, camera: MapCamera) {

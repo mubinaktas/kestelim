@@ -1105,7 +1105,6 @@
     <string name="web_report_unmark">İşareti kaldır</string>
     <string name="web_osm_source">Kent Haritası: yollar, sular, binalar ve yerler © OpenStreetMap katkıcıları, binaların çoğu Microsoft ML Buildings (ikisi de ODbL), Overture Maps Foundation üzerinden; bazı yerler Overture (CDLA Permissive 2.0) ve Foursquare (Apache 2.0). Orman ve tarlalar: ESA WorldCover (değiştirilmiş Copernicus Sentinel verisi içerir), CC BY 4.0. Mahalle sınırları: Bursa Büyükşehir Belediyesi açık verisi. Arazi gölgesi: SRTM ve GMTED2010 (USGS), ETOPO1 (NOAA), Terrain Tiles üzerinden.</string>
     <string name="web_city_office">Resmî kurum</string>
-    <string name="web_city_transit">Ulaşım</string>
     <string name="web_city_back">Geri</string>
     <string name="web_city_info">Harita bilgisi ve imar sorgusu</string>
     <string name="web_city_town">Kestel merkeze dön</string>
@@ -1132,11 +1131,11 @@
     <string name="web_city_worship">Cami</string>
     <string name="web_city_school">Okul</string>
     <string name="web_city_health">Sağlık</string>
-    <string name="web_city_park">Park</string>
     <string name="web_city_sport">Spor</string>
     <string name="web_city_trip">Gezi</string>
     <string name="web_city_inside">%1$s içinde</string>
     <string name="web_city_near">En yakındakiler</string>
+    <string name="web_city_near_only">İşaret yaklaşık yerini gösterir. Yol tarifi, yeri adıyla arar.</string>
     <string name="web_city_zoning">İmar durumu sorgula</string>
     <string name="web_city_parcel">Tapu parsel sorgu</string>
     <string name="web_city_note">Sınırlar bilgi içindir; resmî işlemlerde belediyenin ve tapunun kayıtları geçerlidir. Mesafeler kuş uçuşudur.</string>

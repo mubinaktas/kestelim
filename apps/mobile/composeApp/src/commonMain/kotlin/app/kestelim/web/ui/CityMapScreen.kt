@@ -236,7 +236,7 @@ fun CityMapScreen(
 
         val sheet: (@Composable ColumnScope.() -> Unit)? = when {
             info -> ({ MapInfo(camera) })
-            chosen is MapChoice.OfSpot -> ({ SpotCard(chosen.spot, spots, onReport) { choose(MapChoice.OfSpot(it)) } })
+            chosen is MapChoice.OfSpot -> ({ SpotCard(chosen.spot, spots, onReport, onPlace) { choose(MapChoice.OfSpot(it)) } })
             chosen is MapChoice.OfHood -> ({ HoodCard(chosen.hood, spots, onPlace) { choose(MapChoice.OfSpot(it)) } })
             chosen is MapChoice.OfStreet -> ({ PointCard(chosen.street.name, chosen.street.label, spots, onReport) { choose(MapChoice.OfSpot(it)) } })
             chosen is MapChoice.OfPoint -> ({ PointCard(chosen.name, chosen.at, spots, onReport) { choose(MapChoice.OfSpot(it)) } })
@@ -363,7 +363,7 @@ private const val MOST_FOUND = 25
 
 private fun found(query: String, spots: List<Spot>): List<Found> =
     (CityMap.hoods.filter { SearchText.matches(it.name, query) }.map { Found(it.name, null, WebIcons.City, KestelWebColors.Main, MapChoice.OfHood(it)) } +
-        spots.filter { it.name != STOP && SearchText.matches("${it.name} ${it.hood?.name.orEmpty()}", query) }.map { Found(it.name, it.hood?.name, layerOf(it.kind).icon, layerOf(it.kind).color, MapChoice.OfSpot(it)) } +
+        spots.filter { SearchText.matches("${it.name} ${it.hood?.name.orEmpty()}", query) }.map { Found(it.name, it.hood?.name, layerOf(it.kind).icon, layerOf(it.kind).color, MapChoice.OfSpot(it)) } +
         CityMap.streets.filter { SearchText.matches(it.name, query) }.map { Found(it.name, CityMap.hoodAt(it.label)?.name, WebIcons.Road, Color(0xFF55606C), MapChoice.OfStreet(it)) }).take(MOST_FOUND)
 
 @Composable
@@ -435,7 +435,7 @@ private fun far(metres: Int): String = if (metres < 1000) stringResource(Res.str
 @Composable
 private fun Near(at: MapPoint, spots: List<Spot>, except: Spot?, onSpot: (Spot) -> Unit) {
     val near = remember(at, spots) {
-        listOf(SpotKind.PHARMACY, SpotKind.HEALTH, SpotKind.WORSHIP, SpotKind.SCHOOL, SpotKind.PARK, SpotKind.ASSEMBLY, SpotKind.TRANSIT)
+        listOf(SpotKind.PHARMACY, SpotKind.HEALTH, SpotKind.WORSHIP, SpotKind.SCHOOL, SpotKind.ASSEMBLY)
             .mapNotNull { k -> spots.filter { it.kind == k && it !== except }.minByOrNull { CityMap.metres(it.at, at) } }.sortedBy { CityMap.metres(it.at, at) }
     }
     if (near.isEmpty()) return
@@ -443,17 +443,23 @@ private fun Near(at: MapPoint, spots: List<Spot>, except: Spot?, onSpot: (Spot) 
     Column {
         near.forEachIndexed { i, s ->
             if (i > 0) HorizontalDivider(Modifier.padding(start = 68.dp), color = Color(0xFFE6EBF0))
-            ResultRow(s.name, listOfNotNull(stringResource(layerOf(s.kind).title).takeIf { s.name != STOP }, far(CityMap.metres(s.at, at))).joinToString(" · "), layerOf(s.kind).icon, layerOf(s.kind).color) { onSpot(s) }
+            ResultRow(s.name, listOf(stringResource(layerOf(s.kind).title), far(CityMap.metres(s.at, at))).joinToString(" · "), layerOf(s.kind).icon, layerOf(s.kind).color) { onSpot(s) }
         }
     }
 }
 
 @Composable
-private fun SpotCard(spot: Spot, spots: List<Spot>, onReport: (String) -> Unit, onSpot: (Spot) -> Unit) {
+private fun SpotCard(spot: Spot, spots: List<Spot>, onReport: (String) -> Unit, onPlace: (MapPlace) -> Unit, onSpot: (Spot) -> Unit) {
     val layer = layerOf(spot.kind)
-    CardHead(spot.name, listOfNotNull(stringResource(layer.title).takeIf { spot.name != STOP }, spot.hood?.name).joinToString(" · "), layer.icon, layer.color)
+    CardHead(spot.name, listOfNotNull(stringResource(layer.title), spot.hood?.name).joinToString(" · "), layer.icon, layer.color)
     if (spot.note.isNotBlank()) Text(spot.note, style = MaterialTheme.typography.bodyLarge)
+    spot.guide?.let { g ->
+        Text(g.about, style = MaterialTheme.typography.bodyLarge)
+        g.way?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = SOFT) }
+    }
+    if (spot.near) Text(stringResource(Res.string.web_city_near_only), style = MaterialTheme.typography.bodyMedium, color = SOFT)
     Doings(spot.lat, spot.lng, spot.name, onReport, spot.onGoogle)
+    spot.page?.let { p -> NavyButton(stringResource(Res.string.web_city_open), onClick = { onPlace(p) }, icon = WebIcons.Home) }
     Near(spot.at, spots, spot, onSpot)
 }
 
@@ -472,7 +478,7 @@ private fun PointCard(name: String?, at: MapPoint, spots: List<Spot>, onReport: 
 private fun HoodCard(hood: Hood, spots: List<Spot>, onPlace: (MapPlace) -> Unit, onSpot: (Spot) -> Unit) {
     CardHead(hood.name, stringResource(Res.string.web_city_area, (hood.km2 * 10 + 0.5).toInt().let { "${it / 10},${it % 10}" }), WebIcons.City, KestelWebColors.Main)
     hood.place?.let { p -> NavyButton(stringResource(Res.string.web_city_open), onClick = { onPlace(p) }, icon = WebIcons.Home) }
-    val inside = remember(hood, spots) { spots.filter { it.hood == hood && it.kind != SpotKind.TRANSIT }.sortedBy { s -> MAP_LAYERS.indexOfFirst { it.kind == s.kind } } }
+    val inside = remember(hood, spots) { spots.filter { it.hood == hood }.sortedBy { s -> MAP_LAYERS.indexOfFirst { it.kind == s.kind } } }
     if (inside.isEmpty()) return Near(hood.label, spots, null, onSpot)
     Text(stringResource(Res.string.web_city_inside, hood.name), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, modifier = Modifier.semantics { heading() })
     Column {

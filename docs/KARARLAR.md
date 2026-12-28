@@ -2547,3 +2547,11 @@ Kullanıcı isteği (28.12.2026): uygulama logosu belediyenin yenilenen logosu o
 - **Kaynak:** belediyenin kendi sayfası, `https://www.kestel.bel.tr/sayfa/logo` (900×900 PNG). 2026'nın 29 Ekim duyurusunda da aynı mavi logo var; yeşil olan eskiydi.
 - **Değişenler:** uygulama içi logo, Android simgesi, iOS simgesi ve açılış ekranı. Android'in tek renkli temalı simgesi (kale çizimi) aynı kaldı.
 - K-196'daki yayın kapısı sürer: yazılı izin yok, mağazaya gönderilmez.
+
+## K-263 — Kent haritası: ulaşım ve park katmanları kalktı, okullar ve gezi yerleri tamamlandı (28 Aralık 2026)
+
+- **Kalkan katmanlar (kullanıcı isteği):** Ulaşım gereksiz bulundu. Parkların tam ve adlı bir listesi hiçbir resmî kaynakta yok; yarım liste yerine katman kaldırıldı.
+- **Okullar:** İl Millî Eğitim'in resmî okul listesi ve MEB'in özel okul listesiyle tek tek karşılaştırıldı; eksik köy okulları, Kız Anadolu İHL, BİLSEM, RAM ve özel anaokulları eklendi. Aynı binadaki okullar tek işarettir.
+- **İbadet:** cemevi ve bir Kur'an kursu eklendi, müftülük listesiyle karşılaştırıldı. Mandıras Camii'nin ve Gölbaşı camisinin yeri doğrulanamadığı için konmadı.
+- **Gezi:** 4 yerden 34 yere çıktı; kartında rehberdeki bilgisi ve mahalle sayfası var.
+- **Yaklaşık işaret:** kesin noktası olmayan yerin kartı bunu söyler ve yol tarifi yeri adıyla arar. Yeri hiç doğrulanamayan (Baydın ve Çelebi yaylaları, Aceli Konağı, Aktaş Tepe, Göz Dede) haritaya konmadı.

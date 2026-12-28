@@ -39,6 +39,16 @@ class CityMapTest {
         CityMap.spots.forEach { assertNotNull(it.hood, it.name) }
     }
 
+    /** Every row that names a sight must find its page and its text (K-263). */
+    @Test
+    fun outingsTellWhatThereIsToSee() {
+        val trips = CityMap.spots.filter { it.kind == SpotKind.TRIP }
+        assertTrue(trips.size > 30)
+        CityMapData.SPOTS.filter { it.contains('>') }.forEach { row -> assertNotNull(CityMap.spots.first { it.name == row.split('|')[3] && it.kind == SpotKind.TRIP }.guide, row) }
+        CityMap.spots.filter { it.near }.forEach { assertNotNull(it.onGoogle, it.name) }
+        assertEquals(CityMap.spots.size - CityMap.spots.count { it.name in setOf("Cami", "Futbol sahası", "Basketbol sahası") }, CityMap.spots.filter { it.name !in setOf("Cami", "Futbol sahası", "Basketbol sahası") }.distinctBy { it.kind to it.name }.size, "a place is written once")
+    }
+
     @Test
     fun findsTheStreetNextToASpot() {
         assertTrue(CityMap.streets.size > 300)
