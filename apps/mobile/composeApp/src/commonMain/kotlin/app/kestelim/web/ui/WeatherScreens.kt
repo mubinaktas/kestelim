@@ -139,7 +139,11 @@ internal fun TodayStrip(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         val skyCard: (@Composable (Modifier) -> Unit)? = sky?.let { s -> { m -> SkyCard(s, { open(Routes.WEATHER) }, m) } }
         val dutyCard: (@Composable (Modifier) -> Unit)? = onDuty.firstOrNull()?.let { p -> { m -> DutyCard(p, onDuty.size - 1, now, { open(Routes.PHARMACIES) }, m) } }
-        val cards = listOfNotNull(skyCard, dutyCard)
+        val prayerLine = prayer?.let { (i, at) -> stringResource(Res.string.web_prayer_next, prayerName(i, iftar != null), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now)) }
+        // Until the pharmacy is known, the prayer time stands beside the weather: half a row left empty pushed the quick boxes off the screen (K-268).
+        val beside = prayerLine != null && skyCard != null && dutyCard == null
+        val prayerCard: (@Composable (Modifier) -> Unit)? = if (beside) ({ m -> PrayerCard(prayerLine, { open(Routes.PRAYERS) }, m) }) else null
+        val cards = listOfNotNull(skyCard, dutyCard, prayerCard)
         // Side by side, unless the user reads in large letters.
         if (cards.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (maxWidth < 276.dp * LocalDensity.current.fontScale + Spacing.m) Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) { cards.forEach { it(Modifier.fillMaxWidth()) } }
@@ -147,31 +151,42 @@ internal fun TodayStrip(
         }
         val lines = listOfNotNull<@Composable () -> Unit>(
             quake?.let { q -> { TodayLine(WebIcons.Quake, Tone.RED, stringResource(Res.string.web_today_quake, ago(now - q.ms), q.distanceKm.toString()), "${magnitude(q.magnitude)} · ${q.place}") { open(Routes.QUAKES) } } },
-            prayer?.let { (i, at) -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), stringResource(Res.string.web_prayer_next, prayerName(i, iftar != null), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now))) { open(Routes.PRAYERS) } } },
+            prayerLine?.takeIf { !beside }?.let { text -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), text) { open(Routes.PRAYERS) } } },
             event?.let { (e, date) -> { EventLine(e, date, today) } },
         )
         if (lines.isNotEmpty()) RowGroup(lines) { it() }
     }
 }
 
-/** An important day less than a week away (K-246), under the quick boxes like the market. */
+/**
+ * In one card (K-268): the street market, on its day and the day before (K-230), and an important day less than a week away
+ * (K-246). Under the quick boxes: above them they pushed them off a small phone's screen.
+ */
 @Composable
-internal fun ImportantDayLine(clock: Clock, onClick: () -> Unit) {
-    val now by rememberNow(clock)
-    val today = KestelTime.date(Instant.fromEpochMilliseconds(now))
-    val day = ImportantDays.soon(today) ?: return
-    RowGroup(listOf(day)) { d -> TodayLine(WebIcons.Calendar, Tone.AMBER, whenText(d, today), stringResource(d.name), onClick) }
-}
-
-/** The street market, on its day and the day before (K-230). Under the quick boxes: above them it pushed them off a small phone's screen. */
-@Composable
-internal fun MarketLine(markets: WebContentViewModel<List<Market>>, clock: Clock, onClick: () -> Unit) {
+internal fun ComingDays(markets: WebContentViewModel<List<Market>>, clock: Clock, onMarkets: () -> Unit, onDays: () -> Unit) {
     RetryOnReturn(markets)
     val now by rememberNow(clock)
-    val today = KestelTime.date(Instant.fromEpochMilliseconds(now)).dayOfWeek.isoDayNumber
-    val next = nextMarkets(markets.state.collectAsStateWithLifecycle().value.content.orEmpty(), today)
-    if (next.isEmpty() || next.first().daysFrom(today) > 1) return
-    RowGroup(listOf(next)) { l -> TodayLine(WebIcons.Market, Tone.GREEN, stringResource(Res.string.web_market_line, marketDay(l.first(), today)), l.joinToString(" · ") { it.name }, onClick) }
+    val today = KestelTime.date(Instant.fromEpochMilliseconds(now))
+    val weekday = today.dayOfWeek.isoDayNumber
+    val next = nextMarkets(markets.state.collectAsStateWithLifecycle().value.content.orEmpty(), weekday).takeIf { l -> l.isNotEmpty() && l.first().daysFrom(weekday) <= 1 }
+    val lines = listOfNotNull<@Composable () -> Unit>(
+        next?.let { l -> { TodayLine(WebIcons.Market, Tone.GREEN, stringResource(Res.string.web_market_line, marketDay(l.first(), weekday)), l.joinToString(" · ") { it.name }, onMarkets) } },
+        ImportantDays.soon(today)?.let { d -> { TodayLine(WebIcons.Calendar, Tone.AMBER, whenText(d, today), stringResource(d.name), onDays) } },
+    )
+    if (lines.isNotEmpty()) RowGroup(lines) { it() }
+}
+
+/** [line]: "İkindi 15:31 · 1 sa 19 dk sonra", its two halves under each other. */
+@Composable
+private fun PrayerCard(line: String, onClick: () -> Unit, modifier: Modifier) {
+    WebCard(onClick = onClick, modifier = modifier, padding = PaddingValues(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            ArtIcon(WebIcons.Mosque, 30.dp, Tone.GREEN.tint)
+            Text(stringResource(Res.string.web_prayers), style = MaterialTheme.typography.labelMedium, color = Grey)
+        }
+        Text(line.substringBefore(" · "), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+        if (" · " in line) Text(line.substringAfter(" · "), style = MaterialTheme.typography.bodySmall, color = Grey)
+    }
 }
 
 @Composable

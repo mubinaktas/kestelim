@@ -42,6 +42,7 @@ internal fun bannerOf(route: String, url: String = ""): Banner = when (route) {
         url == ExternalSites.FUNERAL -> TREES_BANNER
         url == ExternalSites.ABOUT -> TOWN_BANNER
         Routes.tabOf(route, url) == WebTab.SERVICES -> FLEET_BANNER
+        Routes.tabOf(route, url) == WebTab.CONTACT -> PARK_BANNER
         else -> SQUARE_BANNER
     }
 }

@@ -442,10 +442,7 @@ private fun WebNav(
                         val chosen by content.quick.keys.collectAsStateWithLifecycle()
                         val mine by content.myPlace.place.collectAsStateWithLifecycle()
                         HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, occasion = occasion, onEndTrial = if (trial == null) null else ({ trial = null }), quick = quickItems(chosen), mine = mine, onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh(); markets.refresh() }, market = {
-                            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                                MarketLine(markets, clock) { open(Target.Screen(Routes.MARKETS)) }
-                                ImportantDayLine(clock) { open(Target.Screen(Routes.DAYS)) }
-                            }
+                            ComingDays(markets, clock, onMarkets = { open(Target.Screen(Routes.MARKETS)) }, onDays = { open(Target.Screen(Routes.DAYS)) })
                         }) {
                             TodayStrip(weather, duty, events, prayers, quakes, clock, open = { open(Target.Screen(it)) })
                         }

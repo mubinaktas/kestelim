@@ -2592,3 +2592,9 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 - **Üst arama:** şikâyetle çalışan roller her ekrandan takip numarası ya da konuyla arar.
 - **Hata — gelen kutusu sırası:** liste yalnız son cevap gününe göre sıralanıyordu; kayıt arttıkça ilk sayfalar yıllar önce kapanmış işlerle dolardı. Artık önce açık işler (süresi en yakın olan üstte), sonra bitenler (en yeni üstte). Sayfalar arasında boşluk ya da tekrar olmadığı gerçek veritabanında denendi.
 - **Hata — "Bildirim durduruldu" yazısı** sayfa yenilenince görünmeden kayboluyordu; düzeltildi.
+
+### K-268 — Ana sayfa: hızlı işlemler daha yukarıda, yarım satır yok ✅
+- **Hava ve namaz yan yana:** nöbetçi eczane listesi okunamadığında hava kartı tek başına koca satırı kaplıyordu; yanına sıradaki namaz vakti gelir. Eczane okunduğunda düzen eskisi gibidir.
+- **Küçük telefon:** kısa ekranlarda (700 dp altı) haber fotoğrafı alçalır; hızlı işlemler ekranın üstüne yaklaşır.
+- **Pazar ve önemli gün** iki ayrı kart yerine tek kartta iki satır.
+- **İletişim** sekmesi Belediyemiz ile aynı fotoğrafı gösteriyordu; artık kendi fotoğrafı var.

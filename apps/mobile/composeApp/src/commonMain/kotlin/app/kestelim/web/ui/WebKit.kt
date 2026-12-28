@@ -605,9 +605,9 @@ fun HeroPager(items: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modif
     val news = remember(items) { items.distinctBy { it.url } }
     val pager = rememberPagerState { news.size }
     BoxWithConstraints(modifier.fillMaxWidth().background(Main)) {
-        // On a phone held sideways or a tablet the rest of the page still shows under it.
+        // On a phone held sideways or a tablet the rest of the page still shows under it; on a small phone, the quick boxes (K-268).
         val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-        val photo = (maxWidth / 1.5f).coerceAtMost(if (window > 1.dp) maxOf(window * 0.45f, 160.dp) else 420.dp)
+        val photo = (maxWidth / 1.5f).coerceAtMost(if (window > 1.dp) maxOf(window * (if (window < 700.dp) 0.27f else 0.45f), 160.dp) else 420.dp)
         val lines = if (LocalDensity.current.fontScale > 1.3f) 4 else 2
         HorizontalPager(pager, key = { news[it].url }, verticalAlignment = Alignment.Top) { page ->
             val item = news[page]
