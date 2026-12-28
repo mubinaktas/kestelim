@@ -17,7 +17,7 @@ on:
       runner:
         description: Which Mac builds it (another one when GitHub has none of the usual kind free)
         type: choice
-        options: [macos-15, macos-15-intel, macos-14, macos-26]
+        options: [macos-15, macos-26]
         default: macos-15
       ipa_only:
         description: Only the iPhone file, without the simulator checks
