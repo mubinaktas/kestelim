@@ -76,12 +76,12 @@ internal fun Opening(onDone: () -> Unit, modifier: Modifier = Modifier) {
             at = OPENING_MS
             delay(700)
         } else {
-            // Frames lost while the app starts must not swallow parts of it, nor may a slow phone wait for long.
-            val start = withFrameMillis { it }
-            var last = start
-            while (at < OPENING_MS && last - start < 4_000) {
+            // A long pause while the app starts must not swallow a part of it; otherwise it keeps to the clock, also on a
+            // slow phone, and always reaches the finished picture.
+            var last = withFrameMillis { it }
+            while (at < OPENING_MS) {
                 withFrameMillis { now ->
-                    at += min(now - last, 34L).toFloat()
+                    at = min(at + min(now - last, 120L), OPENING_MS)
                     last = now
                 }
             }
