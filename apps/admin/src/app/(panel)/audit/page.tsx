@@ -4,6 +4,7 @@ import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { errorMessage } from '@/lib/api/errors';
+import { ACTION_LABELS, actionLabel, ENTITY_LABELS, entityLabel, options } from '@/lib/audit/labels';
 import { formatDateTime, istanbulDayBound } from '@/lib/format';
 import { canAccess } from '@/lib/nav/menu';
 import { adminGet, requireMe } from '@/lib/server/me';
@@ -68,21 +69,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       </div>
 
       <form method="get" action="/audit" aria-label={t.filters} className="grid gap-4 rounded-lg border border-outline-variant bg-surface-lowest p-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="actorId" className="text-sm font-semibold text-on-surface">
-            {t.actor}
-          </label>
-          <select id="actorId" name="actorId" defaultValue={filters.actorId} className="min-h-12 rounded-sm border border-outline bg-surface-lowest px-3 text-base text-on-surface">
-            <option value="">{t.anyActor}</option>
-            {staff.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.fullName ?? s.email ?? s.id}
-              </option>
-            ))}
-          </select>
-        </div>
-        <TextField id="action" name="action" label={t.action} hint={t.actionHint} defaultValue={filters.action} />
-        <TextField id="entity" name="entity" label={t.entity} hint={t.entityHint} defaultValue={filters.entity} />
+        <Choice id="actorId" label={t.actor} any={t.anyActor} value={filters.actorId} options={staff.map((x) => [x.id, x.fullName ?? x.email ?? x.id])} />
+        <Choice id="action" label={t.action} any={t.anyAction} value={filters.action} options={options(ACTION_LABELS, filters.action)} />
+        <Choice id="entity" label={t.entity} any={t.anyEntity} value={filters.entity} options={options(ENTITY_LABELS, filters.entity)} />
         <TextField id="entityId" name="entityId" label={t.entityId} defaultValue={filters.entityId} />
         <TextField id="from" name="from" type="date" label={t.from} defaultValue={filters.from} />
         <TextField id="to" name="to" type="date" label={t.to} defaultValue={filters.to} />
@@ -119,9 +108,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                   <tr key={r.id} className="align-top text-on-surface">
                     <td className="px-4 py-3 whitespace-nowrap">{formatDateTime(r.createdAt)}</td>
                     <td className="px-4 py-3">{actorName(r.actorId)}</td>
-                    <td className="px-4 py-3 font-mono text-xs">{r.action}</td>
+                    <td className="px-4 py-3 font-semibold">{actionLabel(r.action)}</td>
                     <td className="px-4 py-3">
-                      <span className="font-mono text-xs">{r.entity}</span>
+                      {entityLabel(r.entity)}
                       {r.entityId ? <span className="block font-mono text-xs break-all text-on-surface-variant">{r.entityId}</span> : null}
                     </td>
                     <td className="px-4 py-3">
@@ -157,6 +146,24 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           </nav>
         </>
       )}
+    </div>
+  );
+}
+
+function Choice({ id, label, any, value, options }: { id: string; label: string; any: string; value: string; options: [code: string, label: string][] }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-semibold text-on-surface">
+        {label}
+      </label>
+      <select id={id} name={id} defaultValue={value} className="min-h-12 rounded-sm border border-outline bg-surface-lowest px-3 text-base text-on-surface">
+        <option value="">{any}</option>
+        {options.map(([code, text]) => (
+          <option key={code} value={code}>
+            {text}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

@@ -124,15 +124,18 @@ describe('staff management', { concurrency: false }, () => {
     await page.goto(`${panel.url}/audit`);
     await page.getByRole('heading', { name: 'Denetim kayıtları' }).waitFor();
     const rows = page.getByRole('row');
-    await rows.filter({ hasText: 'STAFF_2FA_RESET' }).first().waitFor();
+    await rows.filter({ hasText: 'İki adımlı doğrulama sıfırlandı' }).first().waitFor();
     assert.ok(await rows.filter({ hasText: '[ÖRNEK] Bilgi İşlem Yöneticisi' }).count() >= 3);
 
-    await page.getByLabel('İşlem kodu').fill('STAFF_CREATED');
+    await page.getByLabel('İşlem', { exact: true }).selectOption({ label: 'Personel eklendi' });
     await page.getByRole('button', { name: 'Uygula' }).click();
     await page.waitForURL(/action=STAFF_CREATED/);
-    assert.equal(await page.getByRole('row').filter({ hasText: 'STAFF_' }).count(), 1);
+    // The rows stream in after the page: wait for the filtered table, not only for its address.
+    await rows.filter({ hasText: 'İki adımlı doğrulama sıfırlandı' }).first().waitFor({ state: 'detached' });
+    await rows.filter({ hasText: 'Personel eklendi' }).first().waitFor();
+    assert.equal(await rows.count(), 2, 'the heading row and the one entry');
 
-    await page.getByLabel('İşlem kodu').fill('YOK_BOYLE_BIR_ISLEM');
+    await page.getByLabel('İşlem', { exact: true }).selectOption({ label: 'Anket silindi' });
     await page.getByRole('button', { name: 'Uygula' }).click();
     await page.getByText('Bu süzgece uyan kayıt yok.').waitFor();
   });
