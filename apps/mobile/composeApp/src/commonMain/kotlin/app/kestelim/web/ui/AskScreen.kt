@@ -1,5 +1,9 @@
 package app.kestelim.web.ui
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +28,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,14 +39,20 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -100,6 +111,7 @@ internal fun AskScreen(viewModel: AskViewModel, menu: List<MenuEntry>, onLink: (
     val turns by viewModel.turns.collectAsStateWithLifecycle()
     val list = rememberLazyListState()
     val last = turns.lastOrNull()
+    var browse by rememberSaveable { mutableStateOf(false) }
     // The newest question to the top, its answer under it.
     LaunchedEffect(last?.id, last?.answer) { if (last != null) list.animateScrollToItem(HEAD + turns.size - 1) }
     Column(modifier.fillMaxSize().imePadding()) {
@@ -113,13 +125,17 @@ internal fun AskScreen(viewModel: AskViewModel, menu: List<MenuEntry>, onLink: (
             }
             rows(turns, key = { "turn-${it.id}" }) { t -> TurnCard(t, menu, onLink) }
             // What else can be asked: all at first, afterwards what has not been asked yet.
-            val open = Asker.EXAMPLES.filter { e -> turns.none { it.question == e } }
-            if (last == null || last.answer != null) padded("examples") { Examples(if (last == null) open else open.take(3), viewModel::ask) }
+            if (last == null) padded("examples") { Examples(Asker.EXAMPLES, viewModel::ask) }
+            else if (last.answer != null) padded("examples") { Examples(remember(last.id, turns.size) { Asker.next(last.answer, turns.map { it.question }) }, viewModel::ask) }
+            if (last == null || browse) padded("groups") { Groups(onAsk = { browse = false; viewModel.ask(it) }) }
             if (last?.answer != null) padded("clear") {
-                TextButton(onClick = viewModel::clear, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.web_ask_clear), color = Grey) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    if (!browse) TextButton(onClick = { browse = true }) { Text(stringResource(Res.string.web_ask_topics), color = KestelWebColors.Main) }
+                    TextButton(onClick = { browse = false; viewModel.clear() }) { Text(stringResource(Res.string.web_ask_clear), color = Grey) }
+                }
             }
         }
-        AskBar(viewModel::ask)
+        AskBar { browse = false; viewModel.ask(it) }
     }
 }
 
@@ -147,9 +163,9 @@ private fun TurnCard(t: Turn, menu: List<MenuEntry>, onLink: (GuideLink) -> Unit
 
 @Composable
 private fun Answer(question: String, a: AskAnswer, menu: List<MenuEntry>, onLink: (GuideLink) -> Unit) {
-    a.topic?.let { Text(it.title, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, modifier = Modifier.semantics { heading() }) }
-    SelectionContainer { Text(a.text, style = MaterialTheme.typography.bodyLarge) }
-    a.topic?.papers?.ifEmpty { null }?.let { papers ->
+    a.title?.let { Text(it, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, modifier = Modifier.semantics { heading() }) }
+    SelectionContainer { Text(remember(a.text) { stepsInBold(a.text) }, style = MaterialTheme.typography.bodyLarge) }
+    a.papers.ifEmpty { null }?.let { papers ->
         Text(stringResource(Res.string.web_ask_papers), style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { papers.forEach { p ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -166,6 +182,14 @@ private fun Answer(question: String, a: AskAnswer, menu: List<MenuEntry>, onLink
         }
     }
     a.links.forEachIndexed { i, l -> LinkButton(l, first = i == 0, onLink) }
+}
+
+private val STEP = Regex("""^\d+\. .+$""", RegexOption.MULTILINE)
+
+/** "1. …" lines are the names of steps. */
+private fun stepsInBold(text: String): AnnotatedString = buildAnnotatedString {
+    append(text)
+    STEP.findAll(text).forEach { addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = KestelWebColors.Navy), it.range.first, it.range.last + 1) }
 }
 
 /** The first way onward is the filled button, the others are quieter. */
@@ -186,6 +210,37 @@ internal fun LinkButton(link: GuideLink, first: Boolean, onLink: (GuideLink) -> 
 private fun Bubble(modifier: Modifier = Modifier, content: @Composable () -> Unit) = Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
     IconBadge(WebIcons.Chat, size = 36.dp, container = KestelWebColors.Main, tint = Color.White)
     WebCard(onClick = null, modifier = Modifier.weight(1f)) { Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) { content() } }
+}
+
+/** Every subject with its questions, one open at a time (K-272). */
+@Composable
+private fun Groups(onAsk: (String) -> Unit) {
+    var open by rememberSaveable { mutableStateOf<AskGroup?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        Text(stringResource(Res.string.web_ask_topics), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, modifier = Modifier.semantics { heading() })
+        WebCard(onClick = null, padding = PaddingValues(0.dp)) {
+            AskGroup.entries.forEachIndexed { i, g ->
+                val on = open == g
+                if (i > 0) HorizontalDivider(Modifier.padding(start = 64.dp), color = Color(0xFFE6EBF1))
+                Row(
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) { open = if (on) null else g }.semantics { if (on) collapse { open = null; true } else expand { open = g; true } }.heightIn(min = 56.dp).padding(horizontal = Spacing.m, vertical = Spacing.s),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                ) {
+                    IconBadge(g.icon, size = 40.dp)
+                    Text(g.title, style = MaterialTheme.typography.bodyLarge, color = KestelWebColors.Text, modifier = Modifier.weight(1f))
+                    Icon(WebIcons.ExpandMore, null, tint = KestelWebColors.Main, modifier = Modifier.size(24.dp).rotate(if (on) 180f else 0f))
+                }
+                if (on) Column(Modifier.background(KestelWebColors.Page).padding(vertical = Spacing.xs)) {
+                    g.questions.forEach { q ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable(role = Role.Button) { onAsk(q) }.heightIn(min = 48.dp).padding(start = 64.dp, end = Spacing.m, top = Spacing.s, bottom = Spacing.s),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) { Text(q, style = MaterialTheme.typography.bodyMedium, color = KestelWebColors.Navy) }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

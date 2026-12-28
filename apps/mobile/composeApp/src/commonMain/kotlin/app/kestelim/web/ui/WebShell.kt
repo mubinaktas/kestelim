@@ -5,6 +5,7 @@ import app.kestelim.web.source.Occasion
 import app.kestelim.web.source.Occasions
 import kotlin.time.Instant
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalWindowInfo
 import app.kestelim.web.source.MyPlace
 import androidx.compose.runtime.key
@@ -12,6 +13,16 @@ import app.kestelim.web.source.TourismMap
 import app.kestelim.web.source.MapPlace
 import app.kestelim.web.source.MapGuide
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -412,7 +423,11 @@ private fun WebNav(
         }
     }
 
-    CompositionLocalProvider(LocalWebActions provides actions, LocalOccasion provides occasion, LocalSavedPages provides content.saved, LocalCovers provides content.covers, LocalReadingSize provides content.readingSize, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
+    // The largest letters on the narrowest phones would split nearly every longer word: there they grow to what the width can hold (K-272).
+    val density = LocalDensity.current
+    val narrow = with(density) { LocalWindowInfo.current.containerSize.width.toDp() } / 210.dp
+    val letters = if (narrow > 0f) Density(density.density, density.fontScale.coerceAtMost(narrow.coerceAtLeast(1.3f))) else density
+    CompositionLocalProvider(LocalDensity provides letters, LocalWebActions provides actions, LocalOccasion provides occasion, LocalSavedPages provides content.saved, LocalCovers provides content.covers, LocalReadingSize provides content.readingSize, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
         ModalNavigationDrawer(
             modifier = modifier,
             drawerState = drawer,
@@ -434,6 +449,8 @@ private fun WebNav(
                 newItems = content.marks.new.collectAsStateWithLifecycle().value.size,
                 // The map has its own search field and needs the room.
                 bare = route == Routes.CITY_MAP || route == Routes.CITY_MAP_AT,
+                // On the five main pages only: inner pages have buttons of their own at that edge.
+                onAsk = if (route != null && WebTab.entries.any { Routes.isTabRoot(route, it) }) ({ go(Routes.ASK) }) else null,
             ) { padding ->
                 NavHost(
                     nav,
@@ -635,18 +652,42 @@ fun WebFrame(
     newItems: Int = 0,
     /** Without the bar at the top. */
     bare: Boolean = false,
+    /** "Kestelim’e Sor" as a bubble at the lower right (K-272); it steps aside while the page is read downwards. */
+    onAsk: (() -> Unit)? = null,
     body: @Composable (Modifier) -> Unit,
 ) {
+    var bubble by remember(selected) { mutableStateOf(true) }
+    val scroll = remember(selected) {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (consumed.y < -2f) bubble = false else if (consumed.y > 2f) bubble = true
+                return Offset.Zero
+            }
+        }
+    }
     Scaffold(
+        floatingActionButton = { AskBubble(shown = onAsk != null && bubble, onClick = { onAsk?.invoke() }) },
         modifier = modifier,
         containerColor = KestelWebColors.Page,
         contentColor = KestelWebColors.Text,
         contentWindowInsets = WindowInsets(0),
         topBar = { if (!bare) WebTopBar(onMenu, onSearch) },
-        bottomBar = { WebBottomBar(selected, onTab, newItems) },
+        bottomBar = { WebBottomBar(selected, { bubble = true; onTab(it) }, newItems) },
     ) { padding ->
         // Pages reach both edges; their content keeps clear of a camera cut-out by itself (pageSide).
-        body(Modifier.padding(padding))
+        body(Modifier.padding(padding).nestedScroll(scroll))
+    }
+}
+
+@Composable
+private fun AskBubble(shown: Boolean, onClick: () -> Unit) {
+    val label = stringResource(Res.string.web_ask)
+    AnimatedVisibility(shown, enter = scaleIn(tween(180)) + fadeIn(tween(180)), exit = scaleOut(tween(140)) + fadeOut(tween(140))) {
+        FloatingActionButton(
+            // Closer to the corner than usual, so that it covers less of the page.
+            onClick, modifier = Modifier.offset(8.dp, 8.dp).size(54.dp).border(2.dp, Color.White, CircleShape).semantics { contentDescription = label }, shape = CircleShape,
+            containerColor = LocalOccasion.current?.look.bar(), contentColor = Color.White,
+        ) { Icon(WebIcons.Chat, null, Modifier.size(28.dp)) }
     }
 }
 
@@ -1227,7 +1268,6 @@ private fun HomeContent(
                     QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
                 }
             }
-            padded("ask") { PromoCard(stringResource(Res.string.web_ask), stringResource(Res.string.web_ask_sub), WebIcons.Chat, onClick = { open(Target.Screen(Routes.ASK)) }, external = false) }
             padded("market") { market() }
             padded("mine") {
                 MyPlaceCard(
@@ -1428,7 +1468,7 @@ private fun ContactRow(icon: ImageVector, label: String, value: String, wrap: Bo
                 Text(value, style = style, color = KestelWebColors.Navy)
             } else {
                 // A number broken over two lines is hard to read out: shrink it to fit instead.
-                Text(value, style = style, color = KestelWebColors.Navy, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize))
+                FitLine(value, style, KestelWebColors.Navy)
             }
         }
         if (onClick != null) Icon(WebIcons.Chevron, null, tint = Color(0xFF8796A6))

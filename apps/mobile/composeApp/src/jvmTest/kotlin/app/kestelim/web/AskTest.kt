@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -21,6 +22,8 @@ import app.kestelim.web.source.PrayerTimes
 import app.kestelim.web.source.Weather
 import app.kestelim.web.source.WeatherHour
 import app.kestelim.web.ui.AskAnswer
+import app.kestelim.web.ui.AskBook
+import app.kestelim.web.ui.AskGroup
 import app.kestelim.web.ui.Asker
 import app.kestelim.web.ui.ExternalSites
 import app.kestelim.web.ui.LifeGuide
@@ -105,6 +108,55 @@ class AskTest {
         assertEquals(emptyList(), wrong, wrong.joinToString("\n"))
     }
 
+    /** The book (K-272): every question that is offered finds its own answer, and people's own words find it too. */
+    @Test
+    fun theBookAnswers() {
+        val wrong = mutableListOf<String>()
+        AskBook.ALL.forEach { e -> ask(e.question).let { if (it.entry != e) wrong += "${e.question} -> ${it.title ?: it.text.take(50)}" } }
+        AskGroup.entries.forEach { g -> g.first.forEach { q -> ask(q).let { if (!it.sure) wrong += "$q -> ?" } } }
+        fun entry(title: String, vararg questions: String) = questions.forEach { q -> ask(q).let { if (it.entry?.title != title) wrong += "$q -> ${it.title ?: it.text.take(50)}, not $title" } }
+        entry("Kafe, kahvehane ve eğlence yeri", "kafe açacağım", "kıraathane açmak istiyorum", "internet kafe ruhsatı")
+        entry("Lokanta, fırın ve gıda işi", "restoran açacağım", "kasap dükkanı açmak istiyorum", "fırın açmak için")
+        entry("İmalathane, atölye ve depo", "oto yıkama açacağım", "marangoz atölyesi ruhsatı", "depo ruhsatı")
+        entry("İş yerini devralmak veya taşımak", "dükkanı devraldım", "ruhsat devri nasıl olur", "iş yerimi taşıyorum")
+        entry("Tabela ve reklam vergisi", "tabela vergisi ne kadar", "reklam asmak istiyorum", "pankart izni")
+        entry("Kaldırıma masa veya ürün koymak", "kaldırıma masa koymak istiyorum", "işgaliye ücreti")
+        entry("Pazarda yer almak", "pazarda yer almak istiyorum", "pazarcılık yapmak istiyorum", "pazar tezgahı nasıl alınır")
+        entry("İtfaiye raporu", "itfaiye raporu nasıl alınır")
+        entry("Kapanış saati ve canlı müzik", "canlı müzik izni")
+        entry("Emlak vergisinde indirim", "emekli emlak vergisi muafiyeti", "vergi muafiyeti", "engelli emlak vergisi öder mi")
+        entry("Borcu taksitlendirme", "borç yapılandırma", "borcumu taksitlendirmek istiyorum")
+        entry("Borç sorgulama", "borcum var mı", "borç sorgulama")
+        entry("Ruhsatsız yapılabilecek onarımlar", "çatı tamiri için izin lazım mı", "evi boyatacağım boya için izin")
+        entry("Yapı kullanma izni (iskân)", "iskan ruhsatı", "yapı kullanma izni")
+        entry("Kaçak yapı", "komşum kaçak kat çıkıyor", "kaçak inşaat şikayeti")
+        entry("Riskli yapı ve kentsel dönüşüm", "kentsel dönüşüm", "binam sağlam mı deprem riski")
+        entry("Kapı numarası", "numarataj", "kapı numarası almak istiyorum")
+        entry("Kimler yardım alabilir?", "kömür yardımı", "kira yardımı var mı", "fatura yardımı")
+        entry("Engelliler için", "engelli hakları", "tekerlekli sandalye istiyorum")
+        entry("Öğrenci desteği, burs ve yurt", "burs veriyor musunuz", "öğrenci yurdu")
+        entry("Gürültü", "komşum gürültü yapıyor", "gece yüksek sesle müzik")
+        entry("Kayıp eşya", "cüzdanımı kaybettim", "kayıp eşya bürosu")
+        entry("Eski eşya ve mobilya", "eski koltuk atmak istiyorum", "eski eşya alımı", "mobilya attırmak")
+        entry("Moloz ve inşaat atığı", "moloz dökme yeri", "hafriyat")
+        entry("Geri dönüşüm, pil ve atık yağ", "geri dönüşüm kutusu nerede", "atık yağ")
+        entry("Çöp konteyneri", "çöp konteyneri istiyorum", "konteyner dolu")
+        entry("Ağaç budama ve kesme", "ağaç budama talebi", "ağaç kesmek için izin")
+        entry("Park ve çocuk oyun alanı", "çocuk parkı", "salıncak kırılmış")
+        entry("65 yaş üstü ücretsiz ulaşım", "65 yaş kartı", "yaşlılara otobüs ücretsiz mi")
+        entry("Mikroçip ve kayıt", "köpeğime mikroçip")
+        entry("Saldırgan sokak köpeği", "başıboş köpekler var")
+        entry("Dilekçe ve cevap süresi", "dilekçe nasıl verilir", "başvurum ne oldu", "cimer")
+        entry("Meclis toplantıları", "meclis toplantısı ne zaman")
+        entry("Bilgi edinme hakkı", "bilgi edinme başvurusu")
+        entry("Belediye mi, Büyükşehir mi?", "belediye neye bakar", "ne sorabilirim")
+        entry("Zabıta neye bakar?", "zabıta", "zabıtayı nasıl ararım")
+        assertEquals(emptyList(), wrong, wrong.joinToString("\n"))
+        assertEquals(AskBook.ALL.size, AskBook.ALL.map { it.title }.toSet().size)
+        assertEquals(3, Asker.next(ask("kafe açacağım"), listOf("kafe açacağım")).size)
+        assertTrue("Lokanta veya fırın açmak için ne gerekir?" in Asker.next(ask("kafe açacağım"), emptyList()))
+    }
+
     @Test
     fun answersSayWhatIsKnownNow() {
         assertEquals("Ramazan Bayramı: 09.03.2027 – 11.03.2027.", ask("ramazan bayramı ne zaman").text)
@@ -127,7 +179,7 @@ class AskTest {
 
     @Test
     fun whatItDoesNotKnowItAdmits() {
-        listOf("dünyanın en uzun nehri hangisi", "asdf qwer", "makarna nasıl pişirilir", "nöbetçi noter", "ev kiralamak istiyorum").forEach { q -> ask(q).let { assertFalse(it.sure, "$q -> ${it.text}") } }
+        listOf("dünyanın en uzun nehri hangisi", "asdf qwer", "makarna nasıl pişirilir", "nöbetçi noter", "ev kiralamak istiyorum", "dolar kaç lira", "maç kaç kaç", "bana şiir yaz").forEach { q -> ask(q).let { assertFalse(it.sure, "$q -> ${it.text}") } }
         assertTrue(ask("asdf").links.any { it.to.startsWith("tel:") })
         assertTrue(ask("   ").text.isNotBlank())
     }
@@ -143,18 +195,18 @@ class AskTest {
         waitUntil(timeoutMillis = 5_000) { model.turns.value.lastOrNull()?.answer != null }
         waitForIdle()
         onNodeWithText("4 vesikalık fotoğraf").assertExists()
-        onNodeWithText("Adımların ayrıntısı").performClick()
+        onNodeWithText("Adım adım takip et").performScrollTo().performClick()
         assertEquals("w/life/evlilik", opened?.to)
     }
 
     @Test
     fun everyLinkOfTheGuideLeadsSomewhere() {
-        val links = LifeGuide.ALL.flatMap { t -> t.links + t.steps.mapNotNull { it.link } }
+        val links = LifeGuide.ALL.flatMap { t -> t.links + t.steps.mapNotNull { it.link } } + AskBook.ALL.flatMap { it.links }
         links.forEach { l ->
             val ok = when {
                 l.to.startsWith("tel:") -> l.to.count(Char::isDigit) in 3..11
                 l.to.startsWith("w/life/") -> LifeGuide.of(l.to.removePrefix("w/life/")) != null
-                l.to.startsWith("w/") -> true
+                l.to.startsWith("w/") || l.to == Asker.PAY -> true
                 else -> ExternalSites.isAllowed(l.to)
             }
             assertTrue(ok, "${l.label} ${l.to}")

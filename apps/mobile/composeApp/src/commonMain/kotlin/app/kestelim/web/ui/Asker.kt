@@ -90,7 +90,12 @@ internal class AskWords(question: String) {
 }
 
 /** [sure] false: the app does not know, says so and offers the menu's nearest entries instead. */
-internal class AskAnswer(val text: String, val links: List<GuideLink> = emptyList(), val topic: LifeTopic? = null, val sure: Boolean = true)
+internal class AskAnswer(
+    val text: String, val links: List<GuideLink> = emptyList(), val topic: LifeTopic? = null, val sure: Boolean = true, val entry: AskEntry? = null,
+) {
+    val title: String? get() = topic?.title ?: entry?.title
+    val papers: List<String> get() = topic?.papers ?: entry?.papers ?: emptyList()
+}
 
 /** Answers a question from what the app already shows. The question itself is sent nowhere. */
 internal class Asker(
@@ -103,7 +108,10 @@ internal class Asker(
         { content.markets().value }, { content.mukhtars().value }, { content.phoneDirectory().value },
     )
 
-    private class Intent(val strong: String, val weak: String = "", val answer: suspend (AskWords) -> AskAnswer?)
+    private class Intent(val strong: String, val weak: String = "", val answer: suspend (AskWords) -> AskAnswer?) {
+        /** In the book a side word alone does not make the subject: with that many entries it would hit something nearly always. */
+        fun fit(w: AskWords): Int = w.score(strong).let { s -> w.score("", weak).let { side -> if (s > 0 || side >= 3) s + side else 0 } }
+    }
 
     private fun simple(strong: String, weak: String, text: String, vararg links: GuideLink) = Intent(strong, weak) { AskAnswer(text, links.toList()) }
 
@@ -122,11 +130,9 @@ internal class Asker(
         Intent("namaz ezan imsak iftar sahur imsakiye", "ogle ikindi aksam yatsi vakit") { w -> prayer(w) },
         Intent("pazari pazarlar pazarda pazarin|semt pazar|pazar kur|pazar nere|pazar yer|pazar var|hangi pazar|pazar alan", "pazar") { w -> bazaar(w) },
         Intent("muhtar") { w -> mukhtar(w) },
-        Intent("zabita") { AskAnswer("Nöbetçi zabıta listesi belediyenin sayfasında; hemen ulaşmak için çağrı merkezini arayın.", listOf(CENTRE, GuideLink("Nöbetçi zabıta", ExternalSites.GUARD))) },
         simple("|son odeme|odeme tarih|vergi taksit|ne zaman oden|vergisi ne zaman|vergi ne zaman|taksit tarih", "vergi", "Emlak ve çevre temizlik vergisinin ilk taksiti Mart–Mayıs arasında, ikincisi Kasım’da ödenir.", GuideLink("Önemli günler", Routes.DAYS), GuideLink("Borç öde", PAY)),
         simple("|cop ne zaman|copler ne zaman|cop saat|cop toplama|cop kacta|cop gun", "cop", "Çöp toplama saatleri mahalleye göre değişir. Sizin sokağınızın saatini çağrı merkezi söyler.", CENTRE, GuideLink("Çöp sorunu bildir", Routes.REQUEST)),
-        simple("moloz koltuk mobilya hurda pil|geri donus|atik yag|eski esya|esya at", "atik", "Büyük eşya, moloz ve geri dönüşüm atıkları için çağrı merkezini arayın; alım günü ve bırakma yeri oradan öğrenilir.", CENTRE),
-        simple("borc|vergi ode|vergisi ode|vergimi ode|emlak vergisi|cop vergisi|cevre temizlik|ode yap|online ode", "vergi ode", "Emlak ve çevre temizlik vergisi gibi belediye borçlarını e-Belediye sayfasından kartla ödeyebilirsiniz.", GuideLink("Borç öde", PAY), GuideLink("Banka hesapları", ExternalSites.BANK_ACCOUNTS)),
+        simple("borc|vergi odem|vergi oden|vergisi odem|vergisi oden|vergisini ode|vergimi ode|emlak vergisi|cop vergisi|cevre temizlik|ode yap|online ode", "vergi ode", "Emlak ve çevre temizlik vergisi gibi belediye borçlarını e-Belediye sayfasından kartla ödeyebilirsiniz.", GuideLink("Borç öde", PAY), GuideLink("Banka hesapları", ExternalSites.BANK_ACCOUNTS)),
         simple("kutuphane kitap|ders calis|masa ayir|calisma yer|calisacak yer|calisma masa", "okumak masa odunc sinav", "Kütüphanede kitap arayabilir, doluluğa bakabilir ve çalışma masası ayırtabilirsiniz.", GuideLink("Kütüphane", Routes.LIBRARY)),
         simple("salon rezervasyon|dugun salon|salon kira|salon tahsis|nikah salon|salon bos", "dugun", "Belediyenin salonlarının boş günleri takvimde. Tahsis için belediyenin formu doldurulur.", GuideLink("Salon takvimi", Routes.HALLS), GuideLink("Salon tahsis formu", ExternalSites.HALL)),
         simple("spor tenis fitness havuz pilates yuzme basketbol voleybol futbol zumba|hali saha|spor salon", "kort", "Spor merkezleri, branşlar ve üyelik bilgileri burada.", GuideLink("Spor merkezleri", Routes.SPORTS), GuideLink("Randevu ve rezervasyon", Routes.BOOKINGS)),
@@ -148,7 +154,6 @@ internal class Asker(
         simple("gezi gezil gezme gezecek selale golet gol piknik tarihi manzara turizm kale|nere gid|nereye gid|gorulecek yer|hafta sonu ne|hafta sonu gez|kamp yap|kamp alan|mangal|muze", "yuruyus", "Kestel’in şelaleleri, gölleri ve tarihî yerleri haritada; hazır gezi rotaları da var.", GuideLink("Gezi rotaları", Routes.TOURS), GuideLink("Gezilecek yerler", Routes.cityMap(MapLink.kind(SpotKind.TRIP)))),
         simple("sehit sehitler", "", "Kestel’in şehitleri.", GuideLink("Şehitlerimiz", Routes.MARTYRS)),
         simple("|deprem oldu|deprem mi|son deprem|sallandi", "", "Çevredeki son sarsıntılar burada. Yaralı veya yangın varsa 112’yi arayın.", GuideLink("Son depremler", Routes.QUAKES), GuideLink("Toplanma alanları", Routes.cityMap(MapLink.kind(SpotKind.ASSEMBLY)))),
-        simple("kvkk|bilgi edinme|bilgi edin", "", "Bilgi edinme başvurusu belediyenin kendi sayfasında yapılır.", GuideLink("Bilgi edinme", ExternalSites.INFO_ACCESS)),
         Intent("whatsapp|belediyenin telefon|belediye telefon|belediyenin numara|belediye nerede|belediyenin adres|cagri merkez|kacta kapan|kacta acil|calisma saat|belediye acik", "telefon numara iletisim mail adres saat") { w ->
             phone(w) ?: AskAnswer("Belediye: Kale Mah. Cuma Cad. No:1, Kestel. Çağrı merkezi ${KestelContact.PHONE}. Hangi birimin saat kaçta açık olduğunu da oradan öğrenebilirsiniz.", listOf(CENTRE, GuideLink("Telefon rehberi", Routes.PHONES)))
         },
@@ -164,7 +169,7 @@ internal class Asker(
         (sight(whole) ?: spot(whole))?.let { return it }
         val topic = LifeGuide.ALL.map { it to w.score(it.strong, it.weak) }.maxBy { it.second }
         // The best that has something to say; of equals the one that stands first.
-        val ranked = intents.map { it to w.score(it.strong, it.weak) }.filter { it.second > 0 }.sortedByDescending { it.second }
+        val ranked = (intents.map { it to w.score(it.strong, it.weak) } + BOOK.map { it to it.fit(w) }).filter { it.second > 0 }.sortedByDescending { it.second }
         for ((intent, score) in ranked) {
             if (score < topic.second) break
             intent.answer(whole)?.let { return it }
@@ -172,10 +177,10 @@ internal class Asker(
         if (topic.second > 0) return about(topic.first)
         phone(w, all = true)?.let { return it }
         place?.let { return of(it) }
-        if (w.has("merhaba selam gunaydin iyi|iyi gunler|iyi aksam")) return AskAnswer("Merhaba! Size nasıl yardımcı olabilirim? Nikâh, cenaze, taşınma, nöbetçi eczane, pazar, ulaşım gibi konularda sorabilirsiniz.")
+        if (w.has("merhaba selam gunaydin iyi|iyi gunler|iyi aksam")) return AskAnswer("Merhaba! Size nasıl yardımcı olabilirim? Dükkân açmak, vergi, inşaat, nikâh, sosyal yardım, çöp, ulaşım gibi belediyeyle ilgili her konuda sorabilirsiniz.")
         if (w.has("tesekkur sagol eyvallah|sag ol")) return AskAnswer("Rica ederim. Başka bir sorunuz olursa buradayım.")
         if (w.has("robot|sen kim|kimsin|yapay zek|sen nesin")) return AskAnswer("Ben uygulamanın soru kutusuyum. Yapay zekâ değilim: yalnızca uygulamadaki bilgilerden yanıt verir, bilmediğimi de söylerim.")
-        return AskAnswer("Bunun yanıtını bilmiyorum. Çağrı merkezi yardımcı olur.", listOf(CENTRE, GuideLink("Bütün rehber", Routes.LIFE)), sure = false)
+        return AskAnswer("Bunun yanıtını bilmiyorum; yanlış bilgi vermek istemem. Çağrı merkezi yardımcı olur. Başka kelimelerle de sorabilir veya konulara bakabilirsiniz.", listOf(CENTRE, GuideLink("Bütün rehber", Routes.LIFE)), sure = false)
     }
 
     /** Life first: nothing else is read out when somebody may be in danger. */
@@ -188,8 +193,8 @@ internal class Asker(
     }
 
     private fun about(t: LifeTopic) = AskAnswer(
-        t.steps.withIndex().joinToString("\n") { (i, s) -> "${i + 1}. ${s.title.trimEnd('?')}" }, topic = t,
-        links = listOf(GuideLink("Adımların ayrıntısı", t.route)) + t.steps.mapNotNull { it.link }.distinctBy { it.to }.take(2),
+        t.steps.withIndex().joinToString("\n\n") { (i, s) -> "${i + 1}. ${s.title.trimEnd('?')}\n${s.text}" }, topic = t,
+        links = listOf(GuideLink("Adım adım takip et", t.route)) + t.steps.mapNotNull { it.link }.distinctBy { it.to }.take(2),
     )
 
     /** A place on the map that is no sight of a neighbourhood's page: a school or a museum by its whole name. */
@@ -313,9 +318,11 @@ internal class Asker(
     private fun hhmm(ms: Long) = KestelTime.hhmm(Instant.fromEpochMilliseconds(ms))
 
     companion object {
+        private val BOOK = AskBook.ALL.map { e -> Intent(e.strong, e.weak) { AskAnswer(e.text, e.links, entry = e) } }
+
         /** Opens the municipality's payment page, whose address is read anew each time. */
         const val PAY = "pay"
-        private val CENTRE = GuideLink("Çağrı merkezi: ${KestelContact.PHONE}", "tel:${KestelContact.PHONE}")
+        private val CENTRE = GuideLink("Çağrı merkezi: ${KestelContact.PHONE.replace(' ', '\u00A0')}", "tel:${KestelContact.PHONE}")
         private val NAMES = listOf("İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı")
         private val PRAYER_WORDS = listOf("imsak sahur", "gunes", "ogle ogul", "ikindi", "aksam iftar", "yatsi")
         private val DAYS = listOf("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
@@ -332,7 +339,23 @@ internal class Asker(
             "cumhuriyet" to ("web_day_republic" to "Cumhuriyet Bayramı"), "zafer" to ("web_day_victory" to "Zafer Bayramı"),
         )
 
-        val EXAMPLES = listOf("Bugün hangi eczane nöbetçi?", "Nikâh için ne lazım?", "Taşındım, ne yapmalıyım?", "Pazar nerede kuruluyor?", "Yarın hava nasıl?", "Saitabat muhtarı kim?")
+        val EXAMPLES = listOf("Bugün hangi eczane nöbetçi?", "Dükkân açmak için ne yapmalıyım?", "Emekliler emlak vergisi öder mi?", "Pazar nerede kuruluyor?")
+
+        /** What one may ask next: the neighbours of [answer] in its group, without what was [asked] already. */
+        fun next(answer: AskAnswer?, asked: List<String>): List<String> {
+            val own = answer?.entry?.question ?: answer?.topic?.let { GROUP_OF[it.key]?.first }
+            val group = answer?.entry?.group ?: answer?.topic?.let { GROUP_OF[it.key]?.second }
+            val all = group?.questions ?: EXAMPLES
+            val from = all.indexOf(own) + 1
+            return (all.drop(from) + all.take(from)).filter { it != own && it !in asked }.take(3)
+        }
+
+        private val GROUP_OF = mapOf(
+            "isyeri" to ("Dükkân açmak için ne yapmalıyım?" to AskGroup.SHOP), "insaat" to ("İnşaat yapacağım, nereden başlamalıyım?" to AskGroup.BUILD), "ev" to ("Ev aldım, ne yapmalıyım?" to AskGroup.BUILD),
+            "destek" to ("" to AskGroup.AID), "bakim" to ("Evde sağlık hizmeti nasıl alınır?" to AskGroup.AID), "asker" to ("Oğlum askerde, yardım var mı?" to AskGroup.AID),
+            "evlilik" to ("Nikâh için ne lazım?" to AskGroup.FAMILY), "bebek" to ("Bebeğimiz oldu, ne yapmalıyız?" to AskGroup.FAMILY), "vefat" to ("Bir yakınım vefat etti, ne yapmalıyım?" to AskGroup.FAMILY), "tasinma" to ("Taşındım, ne yapmalıyım?" to AskGroup.FAMILY),
+            "sorun" to ("Yol bozuk, nasıl şikâyet ederim?" to AskGroup.GUARD), "hayvan" to ("Yaralı bir hayvan gördüm, ne yapmalıyım?" to AskGroup.PETS),
+        )
     }
 }
 

@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -136,9 +137,9 @@ internal fun MayorBanner(mayor: MayorProfile?, onOpen: () -> Unit, onMessage: ()
                     }
                 }
             }
-            Box(Modifier.width(142.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            Box(Modifier.width(if (LocalDensity.current.fontScale > 1.3f) 104.dp else 142.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
                 val photo = mayor?.photoUrl
-                if (photo == null || failed) Image(Art.Person, null, Modifier.size(108.dp))
+                if (photo == null || failed) Image(Art.Person, null, Modifier.padding(Spacing.m).size(108.dp))
                 else {
                     RemoteImage(photo, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, onError = { failed = true })
                     // The photo melts into the card.

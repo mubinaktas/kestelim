@@ -322,10 +322,12 @@ fun PageHeader(title: String, modifier: Modifier = Modifier, showBack: Boolean =
             if (showBack) Surface(onClick = back, color = Color.White, contentColor = Main, shape = TileShape, modifier = Modifier.size(Sizes.minTouchTarget)) {
                 Box(contentAlignment = Alignment.Center) { Icon(WebIcons.Back, stringResource(Res.string.cd_back)) }
             }
-            Text(
-                title, style = if (showBack) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f).heightIn(min = if (showBack) Sizes.minTouchTarget else 0.dp).wrapContentHeight().semantics { heading() },
-            )
+            CappedFontScale(1.35f) {
+                Text(
+                    title, style = if (showBack) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f).heightIn(min = if (showBack) Sizes.minTouchTarget else 0.dp).wrapContentHeight().semantics { heading() },
+                )
+            }
         }
     }
 }
@@ -565,7 +567,8 @@ fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: M
                 if (busy) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp) else ArtIcon(icon, 54.dp, tone.tint)
             }
             Box(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp), contentAlignment = Alignment.Center) {
-                Text(label, style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Text, textAlign = TextAlign.Center)
+                // "Kütüphane" must stay one word on a small phone with the largest letters (K-272).
+                CappedFontScale(1.6f) { Text(label, style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Text, textAlign = TextAlign.Center) }
             }
         }
     }

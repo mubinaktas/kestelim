@@ -487,6 +487,14 @@ object Art {
         Shape(0xFF2F7FC4, "M27 7h8l3 4-7 7-7-7z"),
         Shape(0xFFBFE0F5, "M29 11h4l-2 5z"),
     )
+    /** A feeding bottle. */
+    val Baby: ImageVector by art(
+        Shape(0xFFFFDDA6, "M21 10c0-3 .8-6 3-6s3 3 3 6z"),
+        Shape(0xFFF2952B, "M16 10h16a2 2 0 0 1 2 2v4h-20v-4a2 2 0 0 1 2-2z"),
+        Shape(0xFFBFE0F5, "M14 16h20c1.5 2 2 4 2 6v18a4 4 0 0 1-4 4h-16a4 4 0 0 1-4-4v-18c0-2 .5-4 2-6z"),
+        Shape(0xFFFFFFFF, "M15 27h18v12a2 2 0 0 1-2 2h-14a2 2 0 0 1-2-2z"),
+        Shape(0xFF2F7FC4, "M27 23h6M28.5 29h4.5M27 35h6", 1.8f),
+    )
     val Hall: ImageVector by art(
         Shape(0xFF1A3F6A, "M7 5h34a3 3 0 0 1 3 3v30a3 3 0 0 1 -3 3h-34a3 3 0 0 1 -3 -3v-30a3 3 0 0 1 3 -3z"),
         Shape(0xFFFFDDA6, "M7 9h34v28h-34z"),
@@ -594,12 +602,12 @@ object Art {
             WebIcons.Fax to Fax,
             WebIcons.Support to Support,
             WebIcons.Bell to Bell,
-            Mukhtar to Mukhtar, Deputies to Deputies, Hall to Hall, Rings to Rings, Facebook to Facebook, YouTube to YouTube, Instagram to Instagram, X to X,
+            Mukhtar to Mukhtar, Deputies to Deputies, Hall to Hall, Rings to Rings, Baby to Baby, Facebook to Facebook, YouTube to YouTube, Instagram to Instagram, X to X,
         )
     }
 
     /** The picture for [icon], or null when there is none. A picture stands for itself. */
-    fun of(icon: ImageVector): ImageVector? = pairs.firstOrNull { it.first === icon }?.second
+    fun of(icon: ImageVector): ImageVector? = pairs.firstOrNull { it.first === icon || it.second === icon }?.second
 
     private class Shape(val color: Long, val path: String, val stroke: Float = 0f)
 

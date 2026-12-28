@@ -2624,3 +2624,12 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 - **Kestelim’e Sor** serbest sohbet değildir; dil modeli ve sunucu yoktur. Soru telefonda anahtar sözcüklerle eşleştirilir, telefondan çıkmaz ve saklanmaz. Nöbetçi eczane, hava, namaz vakti, pazar, muhtar, rehber numarası, okul/cami/sağlık yeri ve gezi yerleri uygulamanın kendi verisinden yanıtlanır.
 - **Bilmediğini söyler:** eşleşme yoksa en yakın menü satırlarını ve çağrı merkezini gösterir. Yangın, kalp krizi, gaz kokusu, ısırık gibi sorularda önce 112/187 ve ilk yapılacak yazılır.
 - **Ölçü:** `AskTest` gündelik soruların doğru yere gittiğini sınar; yeni bir yanlış yanıt bulunduğunda önce oraya eklenir.
+
+## K-272 — Kestelim’e Sor genişledi, sohbet baloncuğu, büyük yazı (28 Aralık 2026)
+
+- **Konu kitabı (`AskBook`):** belediyeyle ilgili işler 11 başlıkta toplanır: iş yeri, vergi, imar, yardım, aile, zabıta, temizlik, ulaşım, hayvan, haklar, kültür. Yanıtlar koşulu, süreyi, belgeyi ve başvuru yerini söyler. Ne soracağını bilmeyen konulara göz atabilir; her yanıtın altında aynı konudan yeni sorular durur.
+- **Kaynak:** belediyenin kendi yönetmelikleri (sosyal yardım, zabıta, temizlik, park, veteriner, imar) ile mevzuat.gov.tr’deki 2005/9207 sayılı ruhsat yönetmeliği ve 1319, 2464, 2942, 3071, 3194, 4736, 4982, 5199, 5216, 5326, 5393, 5957, 6306 sayılı kanunlar. Her yıl değişen ücret ve ceza tutarı yazılmaz. Resmî sayfada bulunmayan bilgi uydurulmaz; kimin bildiği söylenir. Mevzuat değişince bu dosya elden geçirilir.
+- **Yalnız yan sözcük yetmez:** kitapta bir konunun seçilmesi için ana sözcük gerekir; yoksa ilgisiz sorular da bir yanıta takılıyordu.
+- **Baloncuk:** “Kestelim’e Sor” ana sayfanın ortasındaki karttan çıktı; beş ana sekmede sağ altta yuvarlak düğmedir. Aşağı kaydırınca çekilir, yukarı kaydırınca döner. İç sayfalarda yoktur, çünkü oradaki düğmelerin üstüne gelir.
+- **En büyük yazı, en dar telefon:** yazı, ekran eninin taşıyabildiği kadar büyür (320 dp’de yaklaşık 1,5 kat). Önce sözcükler ortadan bölünüyor, telefon numaralarının sonu kesiliyordu.
+- **`EveryScreenTest`** uygulamanın bütün ekranlarını tek tek açar; `KESTELIM_SHOTS` ile resimlerini de çizer.

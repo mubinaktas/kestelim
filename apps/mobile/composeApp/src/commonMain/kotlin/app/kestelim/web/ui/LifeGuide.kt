@@ -22,7 +22,7 @@ internal class LifeTopic(
 
 /**
  * Only what an official page says: the municipality's pages on weddings, funerals and soldiers' families and its news on support
- * (read on 28.12.2026), nvi.gov.tr on addresses and births, law 1319 (article 23) on the property tax notice. Where the municipality
+ * (read on 28.12.2026), nvi.gov.tr on addresses and births, law 1319 (article 23) on the property tax notice, and since K-272 the sources named at [AskBook]. Where the municipality
  * publishes no list of papers, the guide says to ask and names none.
  */
 internal object LifeGuide {
@@ -42,7 +42,7 @@ internal object LifeGuide {
             strong = "nikah evlen evlilik|nikah|evlen", weak = "dugun",
         ),
         LifeTopic(
-            "bebek", "Bebeğimiz oldu", "Doğum bildirimi ve belediyenin hoş geldin çantası.", WebIcons.Person,
+            "bebek", "Bebeğimiz oldu", "Doğum bildirimi ve belediyenin hoş geldin çantası.", Art.Baby,
             listOf(
                 GuideStep("Doğumu 30 gün içinde bildirin", "Anne veya baba, hastanenin verdiği doğum raporu ve kimliğiyle herhangi bir nüfus müdürlüğüne gider. Gitmeden önce randevu gerekip gerekmediğine bakın."),
                 GuideStep("Hoş geldin çantasını isteyin", "Kestel’de oturan yeni anne ve babalara bez, ıslak mendil, biberon ve emzik bulunan bir çanta verilir. Başvuru Sosyal İşler Birimi’ne yapılır.", centre),
@@ -88,19 +88,21 @@ internal object LifeGuide {
             listOf(
                 GuideStep("İmar durumunu öğrenin", "Arsada ne yapılabileceğini belediyenin sayfasında ada ve parselle görürsünüz.", GuideLink("İmar durumu", ExternalSites.ZONING_STATUS)),
                 GuideStep("Zemin etüdü başvurusu", "Yapı ruhsatından önceki adımdır.", GuideLink("Zemin etüdü başvurusu", ExternalSites.SOIL_REPORT)),
-                GuideStep("Yapı ruhsatı", "Ruhsat alınmadan işe başlamayın. Yapacağınız tadilatın ruhsat isteyip istemediğini önce belediyeye sorun.", GuideLink("Yapı ruhsatı başvurusu", ExternalSites.BUILDING_PERMIT)),
-                GuideStep("İş bitince", "İş bitirme randevusu alın; yeni yapıya kapı numarası da istenir.", GuideLink("İş bitirme randevusu", ExternalSites.COMPLETION_VISIT)),
+                GuideStep("Yapı ruhsatı", "Ruhsat alınmadan işe başlamayın. Dosya tamsa ruhsat en geç 30 gün içinde verilir. Boya, badana, sıva, döşeme ve çatı onarımı ruhsat istemez; öteki tadilatları önce belediyeye sorun.", GuideLink("Yapı ruhsatı başvurusu", ExternalSites.BUILDING_PERMIT)),
+                GuideStep("İş bitince", "İş bitirme randevusu alın. Binada oturmak için yapı kullanma izni (iskân) gerekir; başvuru en geç 30 gün içinde sonuçlanır.", GuideLink("İş bitirme randevusu", ExternalSites.COMPLETION_VISIT)),
                 GuideStep("Kapı numarası", "Numarataj başvurusu çevrim içi yapılır.", GuideLink("Numarataj başvurusu", ExternalSites.HOUSE_NUMBER)),
             ),
             links = listOf(centre),
-            strong = "insaat tadilat iskan sondaj numarataj imar|yapi ruhsat|zemin etu|kapi numara|ev yap", weak = "ruhsat bina",
+            strong = "insaat tadilat sondaj numarataj imar|yapi ruhsat|zemin etu|kapi numara|ev yap", weak = "ruhsat bina",
         ),
         LifeTopic(
-            "isyeri", "İş yeri açacağım", "Ruhsat ve kapı numarası.", WebIcons.Work,
+            "isyeri", "İş yeri açacağım", "Ruhsat, tabela ve denetim.", WebIcons.Work,
             listOf(
-                GuideStep("Önce yeri sorun", "Kiralamadan veya satın almadan önce, yapmak istediğiniz işe o adreste ruhsat verilip verilmeyeceğini belediyeye sorun.", centre),
-                GuideStep("Ruhsata başvurun", "İş yeri, ruhsat alınmadan açılamaz. Başvuru belediyenin formuyla çevrim içi yapılır.", GuideLink("İş yeri ruhsatı başvurusu", ExternalSites.BUSINESS_LICENCE)),
+                GuideStep("Önce yeri sorun", "Kiralamadan veya satın almadan önce, yapmak istediğiniz işe o adreste ruhsat verilip verilmeyeceğini belediyeye sorun. Yer tapuda konut görünüyorsa dükkân açmak için bütün kat maliklerinin oy birliği gerekir.", centre),
+                GuideStep("Ruhsata başvurun", "İş yeri, ruhsat alınmadan açılamaz. Yeri hazırladıktan sonra başvuru formunu doldurursunuz. Belgeleriniz tamam ve yer uygunsa sıradan bir dükkânın ruhsatı aynı gün verilir; kahvehane gibi yerlerde bir ayı bulabilir.", GuideLink("İş yeri ruhsatı başvurusu", ExternalSites.BUSINESS_LICENCE)),
                 GuideStep("Kapı numarası yoksa", "Numarataj başvurusu yapın.", GuideLink("Numarataj başvurusu", ExternalSites.HOUSE_NUMBER)),
+                GuideStep("Tabela ve kaldırım", "Yarım metrekareyi geçen veya ışıklı tabela için reklam vergisi ödenir. Kaldırıma masa ve ürün koymak ayrı bir yazılı izin ister."),
+                GuideStep("Denetime hazır olun", "Belediye en geç bir ay içinde gelip bakar. Eksik varsa bir kez 15 gün süre verilir; giderilmezse ruhsat iptal edilir. Ruhsatı görünen bir yere asın."),
             ),
             links = listOf(GuideLink("Eleman arıyorum", Routes.JOBS)),
             strong = "isyeri dukkan esnaf magaza|is yeri|kafe ac|market ac|dukkan ac", weak = "ruhsat",
@@ -117,11 +119,12 @@ internal object LifeGuide {
         LifeTopic(
             "destek", "Maddi desteğe ihtiyacım var", "Alışveriş kartı, ekmek ve sosyal yardım.", WebIcons.Handshake,
             listOf(
-                GuideStep("Belediyeyi arayın", "Alışveriş kartı, ücretsiz ekmek ve çölyak hastalarına glütensiz destek gibi yardımların güncel koşullarını sorun. Kime verileceğine belediye karar verir.", centre),
+                GuideStep("Belediyeye başvurun", "Dilekçeyle, postayla veya telefonla başvurulur; görevli evinize gelir, kararı kurul verir. Alışveriş kartı, ücretsiz ekmek ve çölyak hastalarına glütensiz destek gibi yardımların güncel koşullarını sorun. Kime verileceğine belediye karar verir.", centre),
                 GuideStep("Devletin sosyal yardımı", "Başvuru ve takip e-Devlet’ten yapılır.", GuideLink("Sosyal yardım başvurusu", ExternalSites.SOCIAL_SUPPORT)),
                 GuideStep("Askerde yakınınız varsa", "Asker ailesi yardımı için ayrı bir başvuru var.", GuideLink("Asker ailesi yardımı", "w/life/asker")),
             ),
-            links = listOf(GuideLink("Bütün destekler", Routes.SUPPORT)),
+            listOf("Dilekçe", "Fakirlik belgesi", "Gelir veya SGK kaydı", "Tapu ve araç kaydı", "Sosyal Yardımlaşma Vakfı yazısı"),
+            listOf(GuideLink("Bütün destekler", Routes.SUPPORT)),
             strong = "yoksul fakir erzak colyak glutensiz gecinemiyorum|sosyal yardim|maddi|alisveris kart|ucretsiz ekmek|yardim basvuru|ihtiyac sahib|gida yardim", weak = "yardim destek ihtiyac ekmek",
         ),
         LifeTopic(

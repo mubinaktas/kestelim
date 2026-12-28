@@ -1089,8 +1089,8 @@
     <string name="web_soldier_aid">Asker Aylığı</string>
     <string name="web_social_support">Destek ve Yardım</string>
     <string name="web_ask">Kestelim’e Sor</string>
-    <string name="web_ask_sub">Nikâh, eczane, pazar, taşınma: sorun, doğru yere götürelim.</string>
-    <string name="web_ask_hello">Merhaba! Kestel’de yapılacak bir işi, bir yeri veya bir telefonu sorabilirsiniz.</string>
+    <string name="web_ask_sub">Dükkân açmak, vergi, inşaat, yardım, nikâh: sorun, yolunu gösterelim.</string>
+    <string name="web_ask_hello">Merhaba! Belediyeyle ilgili işlerinizi, bir yeri veya bir telefonu sorabilirsiniz.</string>
     <string name="web_ask_private">Yanıtlar uygulamadaki bilgilerden gelir. Sorunuz telefonunuzdan çıkmaz.</string>
     <string name="web_ask_hint">Sorunuzu yazın</string>
     <string name="web_ask_send">Gönder</string>
@@ -1098,6 +1098,7 @@
     <string name="web_ask_clear">Sohbeti temizle</string>
     <string name="web_ask_near">Belki bunlar işinize yarar:</string>
     <string name="web_ask_thinking">Bakıyorum…</string>
+    <string name="web_ask_topics">Konulara göz atın</string>
     <string name="web_ask_papers">Gereken belgeler</string>
     <string name="web_life">Ne Yapmam Gerekiyor?</string>
     <string name="web_life_about">Durumunuzu seçin; yapılacakları sırasıyla, gereken belgelerle gösterelim.</string>
