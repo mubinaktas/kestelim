@@ -2643,3 +2643,11 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 - **Çalışma saati** belediyenin evlilik işlemleri sayfasındaki mesai saatidir (08.00–12.00, 13.00–17.00). İlan ve reklam vergisinin yıllık dönemi yayımlanmadığı için tarih verilmez (2464, madde 16).
 - **Sokak lambası** elektrik dağıtım şirketinindir (Genel Aydınlatma Yönetmeliği); parkın içindeki belediyeye bildirilir.
 - **Ölçü:** `nothingOrdinaryStaysUnanswered` yaklaşık 140 gündelik soruyu dener. Anlamsız veya belediyeyle ilgisiz soruya yine “bilmiyorum” denir.
+
+## K-274 — Yönetim paneli uygulamayla aynı görünümde, yalnız açık temada (28 Aralık 2026)
+
+- **Kullanıcı isteği:** panel uygulamanın arayüzüne benzesin, koyu tema olmasın, arka plan ve yazı tipi uygulamadaki gibi olsun.
+- **Tema:** koyu renkler kaldırıldı; cihaz koyu temada olsa da panel açık kalır (`contrast.test.ts` bunu da denetler).
+- **Görünüm:** `KestelWebColors` renkleri, uygulamanın sayfa zemini, beyaz ve yumuşak gölgeli kartlar, lacivert üst çubuk, ana sayfada renkli kutular.
+- **Yazı tipi:** PT Sans, dosyalar değiştirilmeden panelin kendisinden sunulur (SIL OFL, K-189).
+- **Amblem:** panelin işareti bilerek belediyenin amblemi değildir (yazılı izin yok).

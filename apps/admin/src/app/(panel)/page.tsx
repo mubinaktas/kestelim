@@ -61,16 +61,16 @@ function Head({ id, title, href, open }: { id: string; title: string; href?: str
   );
 }
 
-/** What staff come for most, one tap from the home page; only what the role may open. */
-function quickActions(role: string): Array<{ href: string; icon: IconName; label: string }> {
+/** What staff come for most, as the app's coloured tiles; only what the role may open. */
+function quickActions(role: string): Array<{ href: string; icon: IconName; label: string; tint: string; chip: string }> {
   const a = tr.home.actions;
-  const all: Array<{ on: boolean; href: string; icon: IconName; label: string }> = [
-    { on: canAccess(role, 'complaints'), href: '/complaints/new', icon: 'message', label: a.onBehalf },
-    { on: canAccess(role, 'appointments'), href: '/appointments/phone', icon: 'phone', label: a.phone },
-    { on: canAccess(role, 'complaints'), href: '/complaints/map', icon: 'pin', label: a.map },
-    { on: canAccess(role, 'announcements'), href: '/content/announcements', icon: 'megaphone', label: a.announce },
-    { on: canAccess(role, 'notifications'), href: '/notifications', icon: 'bell', label: a.notify },
-    { on: canAccess(role, 'pharmacies'), href: '/content/pharmacies', icon: 'pharmacy', label: a.shift },
+  const all: Array<{ on: boolean; href: string; icon: IconName; label: string; tint: string; chip: string }> = [
+    { on: canAccess(role, 'complaints'), href: '/complaints/new', icon: 'message', label: a.onBehalf, tint: 'from-[#dfeaf8]', chip: 'bg-[#1b5e8c]' },
+    { on: canAccess(role, 'appointments'), href: '/appointments/phone', icon: 'phone', label: a.phone, tint: 'from-[#d9f0e9]', chip: 'bg-[#0b7a66]' },
+    { on: canAccess(role, 'complaints'), href: '/complaints/map', icon: 'pin', label: a.map, tint: 'from-[#fbe9d6]', chip: 'bg-[#a8570f]' },
+    { on: canAccess(role, 'announcements'), href: '/content/announcements', icon: 'megaphone', label: a.announce, tint: 'from-[#d8eef5]', chip: 'bg-[#0f6f8c]' },
+    { on: canAccess(role, 'notifications'), href: '/notifications', icon: 'bell', label: a.notify, tint: 'from-[#e8e3f7]', chip: 'bg-[#5b46a8]' },
+    { on: canAccess(role, 'pharmacies'), href: '/content/pharmacies', icon: 'pharmacy', label: a.shift, tint: 'from-[#fbe0e2]', chip: 'bg-[#c4202e]' },
   ];
   return all.filter((x) => x.on);
 }
@@ -130,11 +130,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       {header}
       <nav aria-label={t.actions.label}>
-        <ul className="flex flex-wrap gap-2">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
           {quickActions(me.role).map((a) => (
             <li key={a.href}>
-              <Link href={a.href} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-outline-variant bg-surface-lowest px-3.5 text-sm font-semibold text-primary shadow-xs transition-colors hover:bg-primary-container">
-                <Icon name={a.icon} className="size-5 shrink-0 text-tertiary" />
+              <Link href={a.href} className={`flex h-full min-h-28 flex-col items-center justify-center gap-2 rounded-lg bg-linear-to-b to-white to-75% px-2 py-3 text-center text-sm text-on-surface shadow-xs transition hover:shadow-sm hover:brightness-[0.98] ${a.tint}`}>
+                <span className={`flex size-11 items-center justify-center rounded-sm text-white ${a.chip}`}>
+                  <Icon name={a.icon} className="size-6" />
+                </span>
                 {a.label}
               </Link>
             </li>
