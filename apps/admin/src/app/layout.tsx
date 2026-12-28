@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { tr } from '@/messages/tr';
 import './globals.css';
@@ -22,7 +23,9 @@ const ptSans = localFont({
   display: 'swap',
 });
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Every page is made for its request: a page made at build time would lack the nonce its scripts need (K-277).
+  await connection();
   return (
     <html lang="tr" className={ptSans.variable}>
       <body className="min-h-screen antialiased">{children}</body>

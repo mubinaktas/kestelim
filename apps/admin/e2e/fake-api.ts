@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { handleContent, newContentState, type ContentState } from './fake-content.ts';
+import { type AppContentState, handleAppContent, newAppContentState } from './fake-app-content.ts';
 import { handleFaz4, newFaz4State, type Faz4State } from './fake-faz4.ts';
 import { handleLostFound, newLostFoundState, type LostFoundState } from './fake-lost-found.ts';
 import { handleNotifications, newNotificationState, type NotificationState } from './fake-notifications.ts';
@@ -90,6 +91,8 @@ export type FakeApi = {
   content: ContentState;
   /** Faz 4 content endpoints (events, POI, waste days, outages, surveys). */
   faz4: Faz4State;
+  /** "Uygulama içeriği" (K-276). */
+  appContent: AppContentState;
   lostFound: LostFoundState;
   notifications: NotificationState;
   /** Make `GET /admin/dashboard/summary` answer 500 (error-state test). */
@@ -130,7 +133,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
   const revokedFamilies = new Set<string>();
   const calls: Record<string, number> = {};
 
-  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null, events: [], registrations: [] }, slots: [], appointments: [], calls, content: newContentState(), faz4: newFaz4State(), lostFound: newLostFoundState(), notifications: newNotificationState(), failDashboard: false, failGets: null, accessTokenExpiresIn: 600, close: async () => {} };
+  const api: FakeApi = { url: '', staff, others: [], audit: [], pharmacies: [], shifts: [], services: [], exceptions: [], complaints: [], categories: [], neighborhoods: [], replyTemplates: [], library: { reservations: [], resources: [], rules: null, events: [], registrations: [] }, slots: [], appointments: [], calls, content: newContentState(), faz4: newFaz4State(), appContent: newAppContentState(), lostFound: newLostFoundState(), notifications: newNotificationState(), failDashboard: false, failGets: null, accessTokenExpiresIn: 600, close: async () => {} };
   let auditSeq = 1000;
   const record = (action: string, entityId: string, diff: unknown = {}) =>
     api.audit.unshift({ id: String(auditSeq++).padStart(8, '0'), actorId: staff.id, action, entity: 'user', entityId, diff, ip: '127.0.0.1', createdAt: new Date().toISOString() });
@@ -236,7 +239,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       if (handleNotifications(api.notifications, ctx, staff)) return;
     }
     const contentRole = ['CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'].includes(staff.role);
-    if (/^admin\/(markets|market-|announcements|emergency-contacts|neighborhoods|gallery|events|poi|waste-|outages|surveys|lost-found)/.test(path)) {
+    if (/^admin\/(app-content|markets|market-|announcements|emergency-contacts|neighborhoods|gallery|events|poi|waste-|outages|surveys|lost-found)/.test(path)) {
       if (!authed(req)) return fail(401, 'UNAUTHENTICATED');
       if (!contentRole) return fail(403, 'FORBIDDEN');
       const audit = (action: string, entity: string, entityId: string, diff: unknown = {}) =>
@@ -245,6 +248,7 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       const ctx = { method: req.method ?? 'GET', path, query: q, body, raw, contentType: String(req.headers['content-type'] ?? ''), send, fail, audit };
       if (handleContent(api.content, ctx)) return;
       if (handleFaz4(api.faz4, api.content.neighborhoods, ctx)) return;
+      if (handleAppContent(api.appContent, ctx)) return;
       if (handleLostFound(api.lostFound, ctx)) return;
     }
     const istDate = (iso: string) => new Date(Date.parse(iso) + 3 * 3600 * 1000).toISOString().slice(0, 10);

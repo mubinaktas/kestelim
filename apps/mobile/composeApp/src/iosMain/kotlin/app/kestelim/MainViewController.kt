@@ -8,6 +8,7 @@ import app.kestelim.core.PlatformInfo
 import app.kestelim.core.photo.FileBlobStore
 import app.kestelim.core.photo.complaintPhotoDirectory
 import app.kestelim.data.storage.IosKeychainStore
+import app.kestelim.web.ui.clearOldReportFiles
 import app.kestelim.data.storage.IosUserDefaultsStore
 import app.kestelim.di.AppContainer
 import app.kestelim.ui.security.SensitiveScreens
@@ -55,6 +56,7 @@ object IosDeepLinks {
  */
 fun MainViewController(apiBaseUrl: String): UIViewController {
     val container = iosContainer(apiBaseUrl)
+    clearOldReportFiles()
     val controller = ComposeUIViewController { KestelimRoot(container) }
     AppSwitcherPrivacy.install(controller)
     return controller

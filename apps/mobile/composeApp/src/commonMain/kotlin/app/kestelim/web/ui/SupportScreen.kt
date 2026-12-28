@@ -31,7 +31,7 @@ import org.jetbrains.compose.resources.stringResource
  * What the municipality gives to those who need it (K-242). [parts] are shown as labels, [papers] as a list to bring along;
  * [address] only where the service has a door of its own.
  */
-private class SupportService(
+internal class SupportService(
     val name: StringResource,
     val about: StringResource,
     val icon: ImageVector,
@@ -56,7 +56,7 @@ private const val SHELTER_ADDRESS = "Yeni Mah. Uludağ Cad. No:179"
 internal const val SUPPORT_PHOTO = "$UPLOAD/8CCSnANSeEDxecL.webp"
 
 /** From the municipality's news of 10.02, 16.03, 07.04, 24.04, 22.06 and 20.12.2026 and its activity report of 2025. */
-private val SERVICES = listOf(
+internal val SUPPORT_SERVICES = listOf(
     SupportService(
         Res.string.web_ambulance, Res.string.web_ambulance_about, WebIcons.Emergency, who = Res.string.web_ambulance_who, photo = SUPPORT_PHOTO,
         phone = HEALTH_PHONE, news = "$STORY/kestel-belediyesinden-sagliga-kesintisiz-destek-ucretsiz-hasta-nakil-ambulansi-hizmeti",
@@ -90,7 +90,7 @@ fun SupportScreen(modifier: Modifier = Modifier, onCourses: () -> Unit = {}) {
     val actions = LocalWebActions.current
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item(key = "header") { PageHeader(stringResource(Res.string.web_social_support)) }
-        SERVICES.forEach { s -> padded(s.name.key) { SupportCard(s) } }
+        SUPPORT_SERVICES.forEach { s -> padded(s.name.key) { SupportCard(s) } }
         padded("note") { Text(stringResource(Res.string.web_support_note), style = MaterialTheme.typography.bodySmall, color = Grey) }
         padded("moreTitle") { SectionTitle(stringResource(Res.string.web_support_more)) }
         padded("state") {
@@ -158,9 +158,9 @@ private fun Papers(papers: List<String>) {
 // ---------- İstihdam Merkezi (K-242) ----------
 
 /** One of the forms of the employment centre and what it asks for, so people start it with everything at hand. */
-private class JobForm(val name: StringResource, val about: StringResource, val asks: StringResource, val button: StringResource, val icon: ImageVector, val url: String)
+internal class JobForm(val name: StringResource, val about: StringResource, val asks: StringResource, val button: StringResource, val icon: ImageVector, val url: String)
 
-private val JOB_FORMS = listOf(
+internal val JOB_FORMS = listOf(
     JobForm(Res.string.web_job_seek, Res.string.web_job_seek_about, Res.string.web_job_seek_asks, Res.string.web_job_seek_open, WebIcons.Work, ExternalSites.JOB_SEEK),
     JobForm(Res.string.web_job_intern, Res.string.web_job_intern_about, Res.string.web_job_intern_asks, Res.string.web_job_intern_open, WebIcons.Guide, ExternalSites.JOB_INTERN),
     JobForm(Res.string.web_job_hire, Res.string.web_job_hire_about, Res.string.web_job_hire_asks, Res.string.web_job_hire_open, WebIcons.Groups, ExternalSites.JOB_HIRE),

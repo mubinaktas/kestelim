@@ -7579,6 +7579,280 @@
         ]
       }
     },
+    "/api/v1/app-content": {
+      "get": {
+        "operationId": "AppContentController_list",
+        "parameters": [
+          {
+            "name": "section",
+            "required": false,
+            "in": "query",
+            "description": "Boşsa bütün bölümler",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ASK",
+                "LIFE",
+                "PLACE",
+                "SIGHT",
+                "TOUR",
+                "PHOTO",
+                "SUPPORT",
+                "COURSE",
+                "SPORT",
+                "JOB",
+                "HALL",
+                "PROJECT",
+                "ANIMAL",
+                "BUS",
+                "DAY",
+                "MANAGEMENT",
+                "MARTYR",
+                "FAQ"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppContentPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Uygulamanın içeriği: Kestelim’e Sor yanıtları, yaşam rehberi, gezilecek yerler, destekler…",
+        "tags": [
+          "app-content"
+        ]
+      }
+    },
+    "/api/v1/admin/app-content": {
+      "get": {
+        "operationId": "AdminAppContentController_list",
+        "parameters": [
+          {
+            "name": "section",
+            "required": false,
+            "in": "query",
+            "description": "Boşsa bütün bölümler",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ASK",
+                "LIFE",
+                "PLACE",
+                "SIGHT",
+                "TOUR",
+                "PHOTO",
+                "SUPPORT",
+                "COURSE",
+                "SPORT",
+                "JOB",
+                "HALL",
+                "PROJECT",
+                "ANIMAL",
+                "BUS",
+                "DAY",
+                "MANAGEMENT",
+                "MARTYR",
+                "FAQ"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "default": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAppContentPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-app-content"
+        ]
+      },
+      "post": {
+        "operationId": "AdminAppContentController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppContentInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAppContentItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-app-content"
+        ]
+      }
+    },
+    "/api/v1/admin/app-content/{id}": {
+      "patch": {
+        "operationId": "AdminAppContentController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppContentPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAppContentItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-app-content"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminAppContentController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-app-content"
+        ]
+      }
+    },
     "/api/v1/waste-collection": {
       "get": {
         "operationId": "WasteController_calendar",
@@ -18090,6 +18364,486 @@
           "sourceCheckedOn": {
             "type": "string",
             "example": "2026-12-17",
+            "description": "Kaynağın kontrol edildiği gün; gelecek olamaz"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "AppContentItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string",
+            "nullable": true,
+            "description": "Uygulamanın kendi kaydının anahtarı; panelde eklenen kayıtta yoktur"
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "ASK",
+              "LIFE",
+              "PLACE",
+              "SIGHT",
+              "TOUR",
+              "PHOTO",
+              "SUPPORT",
+              "COURSE",
+              "SPORT",
+              "JOB",
+              "HALL",
+              "PROJECT",
+              "ANIMAL",
+              "BUS",
+              "DAY",
+              "MANAGEMENT",
+              "MARTYR",
+              "FAQ"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "links": {
+            "type": "string",
+            "nullable": true,
+            "description": "Her satırda \"Yazı | adres\"; adres bir https adresi, tel:numara, uygulamanın bir ekranı (w/…) ya da ödeme sayfasıdır (pay)"
+          },
+          "keywords": {
+            "type": "string",
+            "nullable": true,
+            "description": "Kestelim’e Sor bu sözcüklerden yanıtı bulur"
+          },
+          "place": {
+            "type": "string",
+            "nullable": true,
+            "description": "Mahalle adı"
+          },
+          "startsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-04-23"
+          },
+          "endsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-04-23"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "section",
+          "title",
+          "body",
+          "imageUrl",
+          "phone",
+          "links",
+          "keywords",
+          "place",
+          "startsOn",
+          "endsOn",
+          "sortOrder",
+          "updatedAt"
+        ]
+      },
+      "AppContentPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppContentItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AdminAppContentItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string",
+            "nullable": true,
+            "description": "Uygulamanın kendi kaydının anahtarı; panelde eklenen kayıtta yoktur"
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "ASK",
+              "LIFE",
+              "PLACE",
+              "SIGHT",
+              "TOUR",
+              "PHOTO",
+              "SUPPORT",
+              "COURSE",
+              "SPORT",
+              "JOB",
+              "HALL",
+              "PROJECT",
+              "ANIMAL",
+              "BUS",
+              "DAY",
+              "MANAGEMENT",
+              "MARTYR",
+              "FAQ"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "links": {
+            "type": "string",
+            "nullable": true,
+            "description": "Her satırda \"Yazı | adres\"; adres bir https adresi, tel:numara, uygulamanın bir ekranı (w/…) ya da ödeme sayfasıdır (pay)"
+          },
+          "keywords": {
+            "type": "string",
+            "nullable": true,
+            "description": "Kestelim’e Sor bu sözcüklerden yanıtı bulur"
+          },
+          "place": {
+            "type": "string",
+            "nullable": true,
+            "description": "Mahalle adı"
+          },
+          "startsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-04-23"
+          },
+          "endsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-04-23"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "example": "2026-12-28"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "section",
+          "title",
+          "body",
+          "imageUrl",
+          "phone",
+          "links",
+          "keywords",
+          "place",
+          "startsOn",
+          "endsOn",
+          "sortOrder",
+          "updatedAt",
+          "source",
+          "sourceCheckedOn",
+          "active"
+        ]
+      },
+      "AppContentCountDto": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "ASK",
+              "LIFE",
+              "PLACE",
+              "SIGHT",
+              "TOUR",
+              "PHOTO",
+              "SUPPORT",
+              "COURSE",
+              "SPORT",
+              "JOB",
+              "HALL",
+              "PROJECT",
+              "ANIMAL",
+              "BUS",
+              "DAY",
+              "MANAGEMENT",
+              "MARTYR",
+              "FAQ"
+            ]
+          },
+          "total": {
+            "type": "number"
+          },
+          "hidden": {
+            "type": "number",
+            "description": "Uygulamada görünmeyenler"
+          }
+        },
+        "required": [
+          "section",
+          "total",
+          "hidden"
+        ]
+      },
+      "AdminAppContentPageDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminAppContentItemDto"
+            }
+          },
+          "sections": {
+            "description": "Bölüm başına kayıt sayısı; süzgeçten etkilenmez",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppContentCountDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items",
+          "sections"
+        ]
+      },
+      "AppContentInputDto": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "ASK",
+              "LIFE",
+              "PLACE",
+              "SIGHT",
+              "TOUR",
+              "PHOTO",
+              "SUPPORT",
+              "COURSE",
+              "SPORT",
+              "JOB",
+              "HALL",
+              "PROJECT",
+              "ANIMAL",
+              "BUS",
+              "DAY",
+              "MANAGEMENT",
+              "MARTYR",
+              "FAQ"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 6000
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "links": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 4000
+          },
+          "keywords": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 4000
+          },
+          "place": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "startsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-04-23"
+          },
+          "endsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-04-23"
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Boşsa bölümün sonuna eklenir"
+          },
+          "source": {
+            "type": "string",
+            "description": "Bilginin kaynağı (zorunlu, CLAUDE.md §0.2)"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "example": "2026-12-28",
+            "description": "Kaynağın kontrol edildiği gün; gelecek olamaz"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "section",
+          "title",
+          "body",
+          "source",
+          "sourceCheckedOn"
+        ]
+      },
+      "AppContentPatchDto": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "ASK",
+              "LIFE",
+              "PLACE",
+              "SIGHT",
+              "TOUR",
+              "PHOTO",
+              "SUPPORT",
+              "COURSE",
+              "SPORT",
+              "JOB",
+              "HALL",
+              "PROJECT",
+              "ANIMAL",
+              "BUS",
+              "DAY",
+              "MANAGEMENT",
+              "MARTYR",
+              "FAQ"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 6000
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "links": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 4000
+          },
+          "keywords": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 4000
+          },
+          "place": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "startsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-04-23"
+          },
+          "endsOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-04-23"
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Boşsa bölümün sonuna eklenir"
+          },
+          "source": {
+            "type": "string",
+            "description": "Bilginin kaynağı (zorunlu, CLAUDE.md §0.2)"
+          },
+          "sourceCheckedOn": {
+            "type": "string",
+            "example": "2026-12-28",
             "description": "Kaynağın kontrol edildiği gün; gelecek olamaz"
           },
           "active": {

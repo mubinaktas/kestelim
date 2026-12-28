@@ -2651,3 +2651,28 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 - **Görünüm:** `KestelWebColors` renkleri, uygulamanın sayfa zemini, beyaz ve yumuşak gölgeli kartlar, lacivert üst çubuk, ana sayfada renkli kutular.
 - **Yazı tipi:** PT Sans, dosyalar değiştirilmeden panelin kendisinden sunulur (SIL OFL, K-189).
 - **Amblem:** panelin işareti bilerek belediyenin amblemi değildir (yazılı izin yok).
+
+## K-275 — Ana ekranda her mahalleden bir kare, fotoğraf altında künye yok (28 Aralık 2026)
+
+- **Kullanıcı isteği:** ana ekrandaki dört Alaçam manzarası azalsın, başka mahalleler görünsün; fotoğrafın altında çekenin adı yazmasın.
+- **Ana ekran:** 14 ayrı mahalleden birer kare; Alaçam’dan yalnız Kara Göl.
+- **Aksu:** Büyükşehir’in Mayıs 2026 arşivinden yeşil pencereli eski ev ile çınarlı, çeşmeli meydan eklendi. Hamamın, caminin, han kapısının ve köprünün güncel fotoğrafı bulunamadı; bulunanlar 2012–2020 arasına ait olduğundan kullanılmadı.
+- **Künyeler:** özgür lisanslı (CC BY, CC BY-SA) fotoğraflar çekenin anılmasını şart koşar. Adlar fotoğrafın altından kalktı, “Uygulama Hakkında” sayfasındaki tek listede durur. `PlacePagesTest` lisanslı her fotoğrafın listede olduğunu denetler.
+
+## K-276 — Uygulamadaki her şey panelde: “Uygulama içeriği” (28 Aralık 2026)
+
+- **Kullanıcı isteği:** uygulamada olan her şey yönetim panelinde de olsun, eksik kalmasın.
+- **Tek modül:** kendi tablosu olmayan bütün içerik `app_content_items` tablosunda, 18 bölümde durur: Kestelim’e Sor, yaşam rehberi, mahalleler, gezilecek yerler, rotalar, fotoğraflar, destekler, kurslar, istihdam, otobüsler, önemli günler ve belediyenin sitesinden okunan bölümler (spor, salon, proje, sahiplendirme, yönetim, şehitler, SSS). Ayrı ayrı modül yazılmadı: hepsinin alanı aynı.
+- **Başlangıç kaydı:** `apps/api/prisma/seed/app-content.json`, uygulamanın kendi listelerinden `PanelContentTest` ile üretilir; uygulama değişip dosya değişmezse test düşer. `npm run app-content:seed -w apps/api` yalnız eksikleri ekler, panelde değiştirilen kaydın üstüne yazmaz; panelde silinen hazır kaydı geri getirir, bu yüzden silmek yerine gizlemek gerekir.
+- **Eksik kalmama güvencesi:** `app-content.test.ts` uygulamanın bütün ekranlarını (`Routes`) panelin ekranlarıyla karşılaştırır; uygulamaya yeni ekran eklenip panelde karşılığı yazılmazsa test düşer.
+- **Güvenlik:** düğme adresi yalnız `https`, `tel:`, uygulama ekranı (`w/…`) veya `pay` olabilir; fotoğraf yalnız `https`. Kaynak ve kontrol günü zorunludur, her değişiklik denetim kaydına düşer.
+- **Henüz yok:** uygulama `GET /app-content` ucunu okumuyor, kendi içindeki metinleri gösteriyor; panelin sunucusu kurulunca bağlanacak.
+
+## K-277 — Güvenlik gözden geçirmesi: uygulama ve panel (28 Aralık 2026)
+
+- **Kullanıcı isteği:** uygulamada ve panelde kişisel bilgiler çalınmasın.
+- **Panel, eklenen:** her yanıta özel `nonce` taşıyan Content-Security-Policy (sayfaya sızan bir betik çalışmaz), HSTS, `Cross-Origin-Opener-Policy`, `Referrer-Policy: same-origin` (şikâyet adresi başka siteye gitmez). `security.e2e.ts` bütün ekranları bu kurallarla açar ve sokulan bir betiğin çalışmadığını sınar. Sayfalar bu yüzden derlemede değil, istek geldiğinde üretilir.
+- **Uygulama, eklenen:** belediyeye gönderilen fotoğraf ve videoların geçici kopyaları bir gün sonra açılışta silinir; önce kalıyordu.
+- **Zaten olan:** uygulama T.C. kimlik no, şifre ve konum istemez; ad ve telefon saklanmaz; yalnız HTTPS ve yalnız tanınan siteler; yedeğe veri çıkmaz; fotoğraftan çekildiği yer silinir (videodan silinmez). Panelde argon2id, iki adımlı giriş, hesap kilidi, HttpOnly/SameSite=Strict çerez, CSRF denetimi, rol ve birim yetkisi, denetim kaydı.
+- **Bilinen, açık:** `bullmq` altındaki `cron-parser` ve `semver` için orta düzey iki uyarı (hizmet aksatma). Düzeltme büyük sürüm geçişi ister.
+- **Yayından önce gereken:** sunucunun güvenli kurulması, bağımsız sızma testi, KVKK aydınlatma metni ve veri sorumlusu kararı.

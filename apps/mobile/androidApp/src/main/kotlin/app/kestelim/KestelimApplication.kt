@@ -10,8 +10,10 @@ import app.kestelim.di.AppContainer
 import app.kestelim.push.FirebasePush
 import app.kestelim.push.FirebasePushTokenSource
 import app.kestelim.push.WorkAlertScheduler
+import app.kestelim.web.ui.clearOldReportFiles
 import io.ktor.client.engine.okhttp.OkHttp
 import java.io.File
+import kotlin.concurrent.thread
 
 class KestelimApplication : Application() {
 
@@ -39,6 +41,7 @@ class KestelimApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         FirebasePush.createChannels(this)
+        thread(isDaemon = true) { runCatching { clearOldReportFiles(cacheDir) } }
         container // starts device registration for a logged-in user
     }
 }

@@ -152,6 +152,12 @@ const paths = {
       <path d="M8 16v-4M12 16V8M16 16v-6" />
     </>
   ),
+  phoneApp: (
+    <>
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+      <path d="M10 7h4M10 10.5h4M11 18h2" />
+    </>
+  ),
   building: (
     <>
       <path d="M4 21V5.5L12 3v18M12 8l8 2.5V21M2.5 21h19" />

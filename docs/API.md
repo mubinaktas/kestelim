@@ -387,6 +387,14 @@ Dal: `feat/faz4-poi` (`feat/faz4-events` üstüne).
 `GET /{id}`, `POST` (zorunlu: `name, category, lat, lng, source, sourceCheckedOn`), `PATCH /{id}` (adres, koordinat, telefon ya da saat değişirse yeni
 `sourceCheckedOn` zorunlu), `DELETE /{id}` (kalıcı; gizlemek için `active: false`). Yazmalar `audit_logs`'a aynı işlemde (`POI_CREATED/UPDATED/DELETED`).
 
+### Uygulama içeriği (K-276)
+
+| Yöntem | Yol | Not |
+|---|---|---|
+| GET | `/api/v1/app-content?section=ASK` | Herkese açık, `max-age=300`. `{ items: AppContentItemDto[] }`; bölüm verilmezse hepsi, yalnız görünür kayıtlar, bölüm ve sıra düzeninde |
+
+**Panel** (`/api/v1/admin/app-content`, CONTENT_EDITOR / ADMIN / SUPER_ADMIN, `no-store`): `GET ?section=&q=&active=&limit=&offset=` → `{ total, items, sections }`, `POST`, `PATCH /{id}`, `DELETE /{id}`. `links` alanı her satırda `Yazı | adres` taşır (`https://`, `tel:`, `w/…`, `pay`). Metin, telefon, düğme veya tarih değişince `sourceCheckedOn` da gönderilir.
+
 ## Çöp toplama ve temizlik günleri (Faz 4, §6.7, K-085)
 Dal: `feat/faz4-waste-collection` (`feat/faz4-poi` üstüne).
 

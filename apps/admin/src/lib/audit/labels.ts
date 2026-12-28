@@ -94,6 +94,9 @@ export const ACTION_LABELS: Record<string, string> = {
   PHOTO_CONTEST_PUBLISHED: 'Fotoğraf yarışması yayımlandı',
   PHOTO_CONTEST_RESULTS_PUBLISHED: 'Yarışma sonuçları yayımlandı',
   PHOTO_CONTEST_UPDATED: 'Fotoğraf yarışması değiştirildi',
+  APP_CONTENT_CREATED: 'Uygulama içeriği eklendi',
+  APP_CONTENT_DELETED: 'Uygulama içeriği silindi',
+  APP_CONTENT_UPDATED: 'Uygulama içeriği değiştirildi',
   POI_CREATED: 'Haritaya yer eklendi',
   POI_DELETED: 'Haritadan yer silindi',
   POI_UPDATED: 'Haritadaki yer değiştirildi',
@@ -135,6 +138,7 @@ export const ACTION_LABELS: Record<string, string> = {
 
 export const ENTITY_LABELS: Record<string, string> = {
   announcement: 'Duyuru',
+  app_content: 'Uygulama içeriği',
   appointment: 'Randevu',
   business: 'İşletme',
   business_category: 'İşletme türü',

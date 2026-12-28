@@ -19,7 +19,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** A place of the municipality that teaches free of charge. [address] is null where none was ever announced. */
-private class CourseCentre(val name: StringResource, val about: StringResource, val who: StringResource, val courses: StringResource, val photo: String, val address: String?, val news: String)
+internal class CourseCentre(val name: StringResource, val about: StringResource, val who: StringResource, val courses: StringResource, val photo: String, val address: String?, val news: String)
 
 private const val NEWS = "https://www.kestel.bel.tr/haberler"
 
@@ -27,7 +27,7 @@ private const val NEWS = "https://www.kestel.bel.tr/haberler"
 internal const val COURSES_PHOTO = "https://www.kestel.bel.tr/upload/habergaleri/bNSCOvJNFtvRvz0.webp"
 
 /** From the municipality's news of 25.09, 21.10 and 20.12.2026 (K-240). */
-private val CENTRES = listOf(
+internal val CENTRES = listOf(
     CourseCentre(
         Res.string.web_kagem, Res.string.web_kagem_about, Res.string.web_kagem_who, Res.string.web_kagem_courses,
         "https://www.kestel.bel.tr/upload/habergaleri/0PxvJJpfSZhG5ja.webp", "Esentepe Mah. Esentepe Kapalı Pazar Alanı altı",

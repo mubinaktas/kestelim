@@ -24,7 +24,8 @@
     "complaints:sweep": "node dist/scripts/complaints-sweep.js",
     "media:verify": "node dist/scripts/media-verify.js",
     "kvkk:replay-deletions": "node dist/scripts/kvkk-replay-deletions.js",
-    "demo:seed": "node dist/scripts/seed-demo.js"
+    "demo:seed": "node dist/scripts/seed-demo.js",
+    "app-content:seed": "node dist/scripts/seed-app-content.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1186.0",

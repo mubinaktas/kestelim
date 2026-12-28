@@ -7,6 +7,8 @@ import app.kestelim.ui.components.BUNDLED_IMAGES
 import app.kestelim.web.source.MukhtarItem
 import app.kestelim.web.source.MyPlace
 import app.kestelim.web.source.TourismMap
+import app.kestelim.web.ui.HIGHLIGHTS
+import app.kestelim.web.ui.HIGHLIGHT_NAMES
 import app.kestelim.web.ui.PlacePhoto
 import app.kestelim.web.ui.PlacePhotos
 import app.kestelim.web.ui.mukhtarOf
@@ -28,6 +30,13 @@ class PlacePagesTest {
         val found = TourismMap.ALL.associateWith { mukhtarOf(it, listed)?.neighborhood }
         assertEquals(listOf("Kestel Merkez"), found.filterValues { it == null }.keys.map { it.name })
         assertEquals(listed.map { it.neighborhood }.toSet(), found.values.filterNotNull().toSet())
+    }
+
+    @Test
+    fun theHomePageShowsOnePhotoOfEachNeighbourhood() {
+        assertEquals(HIGHLIGHT_NAMES.map { it.first }, HIGHLIGHTS.map { (place, _, _) -> place.name })
+        assertEquals(HIGHLIGHTS.size, HIGHLIGHTS.map { (place, _, _) -> place }.toSet().size)
+        assertEquals(HIGHLIGHTS.size, HIGHLIGHTS.map { (_, _, photo) -> photo.url }.toSet().size)
     }
 
     @Test

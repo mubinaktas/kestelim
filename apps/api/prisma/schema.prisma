@@ -1783,3 +1783,52 @@ model ObituaryNotice {
   @@index([status, expiresAt])
   @@map("obituary_notices")
 }
+
+/// Section of the citizen app an entry belongs to (K-276).
+enum AppContentSection {
+  ASK
+  LIFE
+  PLACE
+  SIGHT
+  TOUR
+  PHOTO
+  SUPPORT
+  COURSE
+  SPORT
+  JOB
+  HALL
+  PROJECT
+  ANIMAL
+  BUS
+  DAY
+  MANAGEMENT
+  MARTYR
+  FAQ
+}
+
+/// What the citizen app carries besides the modules with tables of their own: answers of "Kestelim'e Sor", the life guide, places and their
+/// sights, tours, pictures, supports, courses… (K-276). `key` ties an entry to the app's built-in one; entries made in the panel have none.
+model AppContentItem {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  key             String?           @unique
+  section         AppContentSection
+  title           String
+  body            String
+  imageUrl        String?           @map("image_url")
+  phone           String?
+  links           String?
+  keywords        String?
+  place           String?
+  startsOn        DateTime?         @map("starts_on") @db.Date
+  endsOn          DateTime?         @map("ends_on") @db.Date
+  sortOrder       Int               @default(0) @map("sort_order")
+  source          String
+  sourceCheckedOn DateTime          @map("source_checked_on") @db.Date
+  active          Boolean           @default(true)
+  createdById     String?           @map("created_by_id") @db.Uuid
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([section, active, sortOrder])
+  @@map("app_content_items")
+}

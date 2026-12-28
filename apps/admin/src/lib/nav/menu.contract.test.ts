@@ -68,6 +68,7 @@ const SCREEN_ENDPOINTS: Record<MenuKey, readonly string[]> = {
   neighborhoods: ['GET admin/neighborhoods', 'POST admin/neighborhoods', 'PATCH admin/neighborhoods/:id'],
   gallery: ['GET admin/gallery', 'PATCH admin/gallery/:id'],
   events: ['GET admin/events', 'POST admin/events', 'PATCH admin/events/:id', 'POST admin/events/:id/cancel'],
+  appContent: ['GET admin/app-content', 'POST admin/app-content', 'PATCH admin/app-content/:id', 'DELETE admin/app-content/:id'],
   poi: ['GET admin/poi', 'POST admin/poi', 'PATCH admin/poi/:id'],
   waste: ['GET admin/waste-schedules', 'POST admin/waste-schedules', 'PATCH admin/waste-schedules/:id', 'DELETE admin/waste-schedules/:id', 'GET admin/waste-exceptions', 'POST admin/waste-exceptions', 'PATCH admin/waste-exceptions/:id', 'DELETE admin/waste-exceptions/:id', 'GET admin/neighborhoods'],
   outages: ['GET admin/outages', 'POST admin/outages', 'PATCH admin/outages/:id'],

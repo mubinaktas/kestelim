@@ -24,7 +24,10 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
 import platform.Foundation.NSItemProvider
 import platform.Foundation.NSNumber
+import platform.Foundation.NSDate
+import platform.Foundation.NSFileModificationDate
 import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.timeIntervalSinceNow
 import platform.Foundation.NSURL
 import platform.Foundation.NSUUID
 import platform.Foundation.create
@@ -59,6 +62,17 @@ internal actual fun rememberReportFiles(): ReportFiles {
 
 private const val MOVIE = "public.movie"
 private const val IMAGE = "public.image"
+
+/** Copies of photos and films that went out with a message (K-277): a day later they go. */
+@OptIn(ExperimentalForeignApi::class)
+internal fun clearOldReportFiles() {
+    val files = NSFileManager.defaultManager
+    val folder = NSTemporaryDirectory()
+    files.contentsOfDirectoryAtPath(folder, null).orEmpty().filterIsInstance<String>().filter { it.startsWith("kestel-") }.forEach { name ->
+        val made = files.attributesOfItemAtPath(folder + name, null)?.get(NSFileModificationDate) as? NSDate ?: return@forEach
+        if (made.timeIntervalSinceNow < -24.0 * 60 * 60) files.removeItemAtPath(folder + name, null)
+    }
+}
 
 /** The gallery runs outside the app and needs no permission; the camera asks once. */
 @OptIn(ExperimentalForeignApi::class)

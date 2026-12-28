@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AccountModule } from './account/account.module';
 import { AppointmentsModule } from './appointments/appointments.module';
 import { AuditModule } from './audit/audit.module';
+import { AppContentModule } from './app-content/app-content.module';
 import { AppConfigModule } from './app-config/app-config.module';
 import { AuthModule } from './auth/auth.module';
 import { AuthzModule } from './authz/authz.module';
@@ -65,6 +66,7 @@ import { StorageModule } from './storage/storage.module';
     HomeModule,
     EventsModule,
     PoiModule,
+    AppContentModule,
     WasteModule,
     OutagesModule,
     SurveysModule,

@@ -54,6 +54,11 @@ internal actual fun rememberReportFiles(): ReportFiles {
     }
 }
 
+/** Copies of photos and films that went out with a message (K-277): the mail app may still read them for a while, a day later they go. */
+fun clearOldReportFiles(cacheDir: File, now: Long = System.currentTimeMillis()) {
+    File(cacheDir, "report").listFiles()?.filter { now - it.lastModified() > 24 * 60 * 60 * 1000L }?.forEach { it.delete() }
+}
+
 /** Needs no permission: the system's photo picker, the camera app and a FileProvider of our own cache folder. */
 private class AndroidReportFiles(
     private val context: Context, private val gallery: (Int) -> Unit, private val takePhoto: (Uri) -> Unit, private val takeVideo: (Uri) -> Unit,

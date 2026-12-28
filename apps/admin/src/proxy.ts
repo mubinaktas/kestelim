@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { callApi } from './lib/server/api.ts';
 import { clearedSessionCookies, cookieName, cookieOptions, sessionCookies, useSecureCookies, type TokenPair } from './lib/session/cookies.ts';
+import { contentSecurityPolicy, newNonce } from './lib/session/csp.ts';
 import { CSRF_HEADER, isCsrfSafe, newCsrfToken } from './lib/session/csrf.ts';
 import { createSingleFlight } from './lib/session/single-flight.ts';
 
@@ -9,6 +10,7 @@ import { createSingleFlight } from './lib/session/single-flight.ts';
  * 1. CSRF: state-changing `/bff/*` requests need a same-origin `Origin` and the double-submit token.
  * 2. Auth gate: everything except the login steps needs a panel session; pages redirect to /login.
  * 3. Silent refresh: an expired access cookie is renewed with the refresh cookie (one call per token).
+ * 4. Content-Security-Policy with a nonce for this answer (K-277); Next.js reads it from the request header.
  */
 
 /** Reachable without a session: the login page and the login steps (which carry their own challenge cookie). */
@@ -48,15 +50,23 @@ export async function proxy(req: NextRequest): Promise<NextResponse> {
     if (!safe) return json(403, 'CSRF_FAILED');
   }
 
+  const csp = contentSecurityPolicy(newNonce(), secure, process.env.NODE_ENV === 'development');
+  const next = (): NextResponse => {
+    const headers = new Headers(req.headers);
+    headers.set('content-security-policy', csp);
+    return NextResponse.next({ request: { headers } });
+  };
+
   // Applied to whatever response leaves this function.
   const finish = (res: NextResponse): NextResponse => {
     if (!csrfCookie) res.cookies.set(csrfName, newCsrfToken(), cookieOptions('csrf', secure, 12 * 3600));
     res.headers.set('cache-control', 'no-store');
+    res.headers.set('content-security-policy', csp);
     return res;
   };
 
   if (PUBLIC_PATHS.has(path)) {
-    const res = NextResponse.next();
+    const res = next();
     // /login?reason=… means the old session is gone (expired, revoked, logged out): drop its cookies.
     if (path === '/login' && req.nextUrl.searchParams.has('reason')) {
       for (const c of clearedSessionCookies(secure)) res.cookies.set(c.name, c.value, c.options);
@@ -65,7 +75,7 @@ export async function proxy(req: NextRequest): Promise<NextResponse> {
   }
 
   const access = req.cookies.get(cookieName('access', secure))?.value;
-  if (access) return finish(NextResponse.next());
+  if (access) return finish(next());
 
   const refresh = req.cookies.get(cookieName('refresh', secure))?.value;
   const unauthenticated = (reason: 'expired' | null, unreachable = false): NextResponse => {
@@ -95,7 +105,7 @@ export async function proxy(req: NextRequest): Promise<NextResponse> {
   // Hand the fresh tokens to this request's page/route handler AND store them in the browser.
   const cookies = sessionCookies(outcome.pair, secure);
   for (const c of cookies) req.cookies.set(c.name, c.value);
-  const res = NextResponse.next({ request: { headers: req.headers } });
+  const res = next();
   for (const c of cookies) res.cookies.set(c.name, c.value, c.options);
   return finish(res);
 }

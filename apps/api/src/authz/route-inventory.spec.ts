@@ -51,6 +51,8 @@ const PUBLIC_ROUTES = [
   // outage notices (K-086). Surveys (K-087): list, detail and results of closed surveys; voting needs sign-in.
   'GET /poi',
   'GET /poi/:id',
+  // The app's own content as edited in the panel (K-276).
+  'GET /app-content',
   'GET /waste-collection',
   'GET /outages',
   'GET /outages/:id',

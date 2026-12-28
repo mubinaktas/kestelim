@@ -456,13 +456,18 @@ private fun SightCard(place: MapPlace, sight: Sight, onDirections: () -> Unit) {
 }
 
 /** The sight on the card and its place; the photo is the place's own of it. */
-private val HIGHLIGHTS by lazy {
-    // One photo for each neighbourhood, so that no single one fills the row (K-275).
-    listOf("Saitabat" to "Saitabat Şelalesi", "Aksu" to "Çınar", "Dudaklı" to "Çınarlı Yol", "Alaçam" to "Kara Göl", "Kale" to "Kestel Kalesi", "Gölbaşı" to "Gölbaşı Göleti", "Babasultan" to "Çınar",
-        "Narlıdere" to "Narlıdere Şelalesi", "Gözede" to "Uludağ Manzarası", "Derekızık" to "Küreklidere Şelalesi", "Barakfakih" to "Tarihî Konak", "Erdoğan" to "Erdoğan Göleti", "Turanköy" to "Göl ve Ova Manzarası", "Orhaniye" to "Deliçay Vadisi")
-    .map { (name, sight) ->
-        val place = TourismMap.PLACES.first { it.name == name }
-        Triple(place, if (sight == "Çınar") "$name Çınarı" else sight, PlacePhotos.of(place).first { it.sight == sight })
+// One photo for each neighbourhood, so that no single one fills the row (K-275).
+internal val HIGHLIGHT_NAMES = listOf(
+    "Saitabat" to "Saitabat Şelalesi", "Aksu" to "Çınar", "Dudaklı" to "Çınarlı Yol", "Alaçam" to "Kara Göl", "Kestel Merkez" to "Kestel Kalesi", "Gölbaşı" to "Gölbaşı Göleti", "Babasultan" to "Çınar",
+    "Narlıdere" to "Narlıdere Şelalesi", "Gözede" to "Uludağ Manzarası", "Derekızık" to "Küreklidere Şelalesi", "Barakfakih" to "Tarihî Konak", "Erdoğan" to "Erdoğan Göleti", "Turanköy" to "Göl ve Ova Manzarası", "Orhaniye" to "Deliçay Vadisi",
+)
+
+/** A name without its place or photo is left out rather than taking the home page down; PlacePagesTest sees to it that none is. */
+internal val HIGHLIGHTS by lazy {
+    HIGHLIGHT_NAMES.mapNotNull { (name, sight) ->
+        val place = TourismMap.ALL.firstOrNull { it.name == name } ?: return@mapNotNull null
+        val photo = PlacePhotos.of(place).firstOrNull { it.sight == sight } ?: return@mapNotNull null
+        Triple(place, if (sight == "Çınar") "$name Çınarı" else sight, photo)
     }
 }
 
