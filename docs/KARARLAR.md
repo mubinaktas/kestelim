@@ -2616,3 +2616,11 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 - **Adlar:** belediyenin muhtarlık listesine göre Turan → Turanköy, Şükraniye → Kazancı. Telefonda eski adla kayıtlı seçimler yeni ada çevrilir.
 - **Sınırdaki yerler** tanındıkları mahallede görünür: Saitabat Şelalesi Derekızık’ta, Narlıdere Şelalesi Dudaklı’da görünüyordu.
 - **Çataltepe** 3 değil 6 km’dir (okulların resmî sayfaları).
+
+## K-271 — Yol gösterici: “Ne Yapmam Gerekiyor?” ve “Kestelim’e Sor” (28 Aralık 2026)
+
+- **Rehber** birime göre değil, yaşanan duruma göre düzenlenir (örnek: Singapur’un LifeSG uygulaması): evlilik, bebek, vefat, ev alma, taşınma, inşaat, iş yeri, hasta yakını, destek, asker ailesi, iş arama, hayvan, mahalle sorunu, kesinti, afet. Her konuda sıralı adımlar, gereken belgeler ve doğru sayfa vardır; hazırlanan belgeler işaretlenir ve yalnızca telefonda durur.
+- **Bilgi kaynağı:** belediyenin evlilik, cenaze, asker aylığı ve destek sayfaları; adres (20 iş günü) ve doğum (30 gün) için nvi.gov.tr; emlak vergisi bildirimi için 1319 sayılı Kanun, madde 23. Belediyenin belge listesi yayımlamadığı işlerde liste uydurulmaz, “belediyeye sorun” denir.
+- **Kestelim’e Sor** serbest sohbet değildir; dil modeli ve sunucu yoktur. Soru telefonda anahtar sözcüklerle eşleştirilir, telefondan çıkmaz ve saklanmaz. Nöbetçi eczane, hava, namaz vakti, pazar, muhtar, rehber numarası, okul/cami/sağlık yeri ve gezi yerleri uygulamanın kendi verisinden yanıtlanır.
+- **Bilmediğini söyler:** eşleşme yoksa en yakın menü satırlarını ve çağrı merkezini gösterir. Yangın, kalp krizi, gaz kokusu, ısırık gibi sorularda önce 112/187 ve ilk yapılacak yazılır.
+- **Ölçü:** `AskTest` gündelik soruların doğru yere gittiğini sınar; yeni bir yanlış yanıt bulunduğunda önce oraya eklenir.

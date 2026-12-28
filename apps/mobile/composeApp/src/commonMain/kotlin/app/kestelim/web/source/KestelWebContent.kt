@@ -51,6 +51,7 @@ class KestelWebContent(
     val quick = QuickChoice(cache)
     val myPlace = MyPlace(cache)
     val visited = Visited(cache)
+    val papers = Papers(cache)
     val reports = SentReports(cache)
     val searches = RecentSearches(cache)
 
@@ -192,6 +193,7 @@ class KestelWebContent(
         quick.clear()
         myPlace.set(null)
         visited.clear()
+        papers.clear()
         reports.clear()
         searches.clear()
         covers.clear()

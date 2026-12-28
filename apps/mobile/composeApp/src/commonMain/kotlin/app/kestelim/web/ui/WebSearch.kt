@@ -115,7 +115,7 @@ internal class MenuEntry(val title: String, val icon: ImageVector, val external:
 
 /** [menu] entries whose name matches stand above the site's own results. Under the empty box stands [quickMenu], as in the site's own search panel. */
 @Composable
-internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier: Modifier = Modifier, menu: List<MenuEntry> = emptyList(), recent: RecentSearches? = null, quickMenu: @Composable () -> Unit = {}) {
+internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier: Modifier = Modifier, menu: List<MenuEntry> = emptyList(), recent: RecentSearches? = null, onAsk: (() -> Unit)? = null, quickMenu: @Composable () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val actions = LocalWebActions.current
     val words = recent?.words?.collectAsStateWithLifecycle()?.value.orEmpty()
@@ -154,7 +154,10 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
                     NavyButton(stringResource(Res.string.action_retry), onClick = viewModel::retry)
                 }
             }
-            error != null -> item { LoadError(message = apiErrorMessage(error), onRetry = viewModel::retry) }
+            error != null -> {
+                item { LoadError(message = apiErrorMessage(error), onRetry = viewModel::retry) }
+                if (onAsk != null) padded("ask") { AskCard(onAsk) }
+            }
             hits == null -> {
                 if (recent != null && words.isNotEmpty()) {
                     item(key = "recentTitle") { SectionHeader(stringResource(Res.string.web_search_recent), action = stringResource(Res.string.web_search_recent_clear), onSeeAll = recent::clear) }
@@ -164,7 +167,10 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
                 padded { quickMenu() }
             }
             hits.isEmpty() -> padded {
-                Text(stringResource(Res.string.web_search_none), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    Text(stringResource(Res.string.web_search_none), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    if (onAsk != null) AskCard(onAsk)
+                }
             }
             else -> rows(hits, key = { it.url }) { hit ->
                 HitCard(hit, onClick = { recent?.add(state.query); actions.open(hit.url, hit.title, null) }, modifier = Modifier.pageSide())
@@ -172,6 +178,10 @@ internal fun WebSearchScreen(viewModel: WebSearchViewModel<SearchHit>, modifier:
         }
     }
 }
+
+/** The way on when the search has no answer: it works without the site. */
+@Composable
+private fun AskCard(onClick: () -> Unit) = PromoCard(stringResource(Res.string.web_ask), stringResource(Res.string.web_ask_sub), WebIcons.Chat, onClick = onClick, external = false)
 
 /** A result as the site lists it: picture (or the arrow it uses for plain pages), title, section name. */
 @Composable

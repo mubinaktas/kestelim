@@ -173,6 +173,9 @@ internal object Routes {
     const val COURSES = "w/courses"
     const val JOBS = "w/jobs"
     const val SUPPORT = "w/support"
+    const val LIFE = "w/life"
+    const val LIFE_TOPIC = "w/life/{topic}"
+    const val ASK = "w/ask"
     const val TOURISM_MAP = "w/map"
     const val CITY_MAP = "w/city"
     /** The map with something already chosen, see [MapLink]. */
@@ -277,7 +280,7 @@ internal object Routes {
         WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT, MY_PLACE -> WebTab.HOME
         NEWS, SAVED -> WebTab.NEWS
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, EMERGENCY, MARKETS, DAYS, TRANSPORT, CITY_MAP, CITY_MAP_AT, REQUEST_AT, SENT -> WebTab.SERVICES
+        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, LIFE, LIFE_TOPIC, ASK, EMERGENCY, MARKETS, DAYS, TRANSPORT, CITY_MAP, CITY_MAP_AT, REQUEST_AT, SENT -> WebTab.SERVICES
         WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, TOURS, VISITED, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
         WebTab.CONTACT.route -> WebTab.CONTACT
         else -> null
@@ -297,7 +300,7 @@ object KestelContact {
     const val PHONE = "0224 372 10 01"
     const val FAX = "0224 372 81 82"
     const val EMAIL = "belediye@kestel.bel.tr"
-    const val ADDRESS = "Kale Mah. Cuma Cad. No:1 Kestel \\ BURSA"
+    const val ADDRESS = "Kale Mah. Cuma Cad. No:1, Kestel / Bursa"
     /** What the map app is asked for: the site publishes the address, not the coordinates. */
     const val MAP_QUERY = "Kestel Belediyesi, Kale Mah. Cuma Cad. No:1 Kestel Bursa"
     const val WHATSAPP = "https://wa.me/+902243721001"
@@ -381,6 +384,15 @@ private fun WebNav(
                     paying = false
                 }
             }
+        }
+    }
+    val uri = LocalUriHandler.current
+    val openLink: (GuideLink) -> Unit = { l ->
+        when {
+            l.to == Asker.PAY -> open(Target.Payment)
+            l.to.startsWith("tel:") -> runCatching { uri.openUri(ExternalLinks.tel(l.to.removePrefix("tel:"))) }
+            l.to.startsWith("w/") -> open(Target.Screen(l.to))
+            else -> open(Target.Page(l.to, l.label))
         }
     }
     val actions = remember(nav, browser) {
@@ -491,7 +503,7 @@ private fun WebNav(
                         val offices = viewModel(key = "mud") { WebContentViewModel(clock) { content.directorates() } }.state.collectAsStateWithLifecycle().value.content.orEmpty()
                         val heads = viewModel(key = "muh") { WebContentViewModel(clock) { content.mukhtars() } }.state.collectAsStateWithLifecycle().value.content.orEmpty()
                         val numbers = viewModel(key = "tel") { WebContentViewModel(clock) { content.phoneDirectory() } }.state.collectAsStateWithLifecycle().value.content.orEmpty()
-                        WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open) + contactEntries(offices, heads, numbers) + placeEntries(open), recent = content.searches) { MenuGroup(SEARCH_MENU, open) }
+                        WebSearchScreen(viewModel { WebSearchViewModel(search = content::search) }, menu = menuEntries(open) + contactEntries(offices, heads, numbers) + placeEntries(open), recent = content.searches, onAsk = { go(Routes.ASK) }) { MenuGroup(SEARCH_MENU, open) }
                     }
                     val report: @Composable (String?) -> Unit = { spot ->
                         val sent by content.reports.items.collectAsStateWithLifecycle()
@@ -547,6 +559,13 @@ private fun WebNav(
                     screen(Routes.VISITED) { VisitedScreen(content.visited, onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.JOBS) { JobsScreen(onCourses = { go(Routes.COURSES) }) }
                     screen(Routes.SUPPORT) { SupportScreen(onCourses = { go(Routes.COURSES) }) }
+                    screen(Routes.LIFE) { LifeScreen(onTopic = { go(it.route) }, onAsk = { go(Routes.ASK) }) }
+                    screen(Routes.LIFE_TOPIC, arguments = listOf(navArgument("topic") { type = NavType.StringType; defaultValue = "" })) { e ->
+                        val topic = LifeGuide.of(e.arguments?.let { a -> a.read { getStringOrNull("topic") } }.orEmpty())
+                        if (topic == null) LifeScreen(onTopic = { go(it.route) }, onAsk = { go(Routes.ASK) })
+                        else LifeTopicScreen(topic, content.papers, openLink)
+                    }
+                    screen(Routes.ASK) { AskScreen(viewModel(key = "ask") { AskViewModel(Asker(content, clock)::answer) }, menuEntries(open), openLink) }
                     screen(Routes.DAYS) { ImportantDaysScreen(KestelTime.date(clock.now()), onPay = { open(Target.Payment) }, onLook = { trial = it; openTab(WebTab.HOME) }) }
                     screen(Routes.COURSES) { CoursesScreen(onSports = { go(Routes.SPORTS) }) }
                     screen(Routes.TRANSPORT) { TransportScreen(onPlace = { go(Routes.place(it)) }) }
@@ -857,6 +876,10 @@ private val SITE_GROUPS = listOf(
 private fun item(title: StringResource) = (QUICK + SITE_GROUPS.flatMap { it.second }).first { it.title == title }
 private fun items(vararg titles: StringResource) = titles.map(::item)
 
+private val GUIDES = listOf(
+    MenuItem(Res.string.web_ask, WebIcons.Chat, Target.Screen(Routes.ASK), Tone.BLUE),
+    MenuItem(Res.string.web_life, WebIcons.Guide, Target.Screen(Routes.LIFE), Tone.GREEN),
+)
 private val EMERGENCY = MenuItem(Res.string.web_emergency, WebIcons.Emergency, Target.Screen(Routes.EMERGENCY), Tone.RED)
 
 /** What changes by the day; not on the municipality's site (K-216, K-217, K-230). */
@@ -873,7 +896,7 @@ private val DAILY = listOf(
 private const val OLD_CITY_GUIDE = "web_quick_city_guide"
 
 /** Everything the menus hold, each once. */
-private val ALL_ITEMS get() = (QUICK + DAILY + EMERGENCY + SITE_GROUPS.flatMap { it.second }).distinctBy { it.title }
+private val ALL_ITEMS get() = (QUICK + GUIDES + DAILY + EMERGENCY + SITE_GROUPS.flatMap { it.second }).distinctBy { it.title }
 
 /** The user's own boxes; an entry a later version no longer has is passed over. */
 private fun quickItems(keys: List<String>?): List<MenuItem> =
@@ -925,6 +948,7 @@ private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
         Res.string.web_quick_payment, Res.string.web_item_pharmacy, Res.string.web_item_library,
         Res.string.web_item_request, Res.string.web_bookings, Res.string.web_city_map,
     ),
+    Res.string.web_group_help to GUIDES,
     Res.string.web_group_life to items(
         Res.string.web_item_events, Res.string.web_courses, Res.string.web_quick_hall, Res.string.web_sports, Res.string.web_item_adopt,
         Res.string.web_item_jobs, Res.string.web_item_bus_pass, Res.string.web_quick_zoning,
@@ -970,6 +994,8 @@ private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
 
 /** What people type for an entry instead of its name (K-230). */
 private val OTHER_WORDS = mapOf(
+    Res.string.web_life to "evlilik doğum cenaze taşınma inşaat iş yeri belgeler evrak adım adım rehber",
+    Res.string.web_ask to "soru sor chatbot asistan yardım",
     Res.string.web_marriage to "nikah düğün evlenme nikah günü",
     Res.string.web_transport to "otopark park yeri katlı otopark toplu taşıma otobüs minibüs metro bursaray durak hat sefer saatleri bursakart burulaş ${BusLines.WORDS}",
     Res.string.web_item_visited to "gezdim gittim köyler pasaport",
@@ -1201,6 +1227,7 @@ private fun HomeContent(
                     QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
                 }
             }
+            padded("ask") { PromoCard(stringResource(Res.string.web_ask), stringResource(Res.string.web_ask_sub), WebIcons.Chat, onClick = { open(Target.Screen(Routes.ASK)) }, external = false) }
             padded("market") { market() }
             padded("mine") {
                 MyPlaceCard(

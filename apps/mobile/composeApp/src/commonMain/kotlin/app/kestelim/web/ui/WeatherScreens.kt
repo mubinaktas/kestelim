@@ -219,13 +219,16 @@ internal fun dutyToShow(all: List<DutyPharmacy>, nowMs: Long): List<DutyPharmacy
 private fun SkyCard(now: WeatherHour, onClick: () -> Unit, modifier: Modifier) {
     val sky = now.sky ?: return
     Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(15.dp), color = Color.Transparent, contentColor = Color.White) {
-        Row(Modifier.background(Brush.linearGradient(if (now.night) NightSky else DaySky)).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.web_weather_place), style = MaterialTheme.typography.labelMedium)
-                Text(degrees(now.temp), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text(stringResource(sky.label()), style = MaterialTheme.typography.bodySmall)
+        // The sky's name has the whole width: beside the picture "Yağmurlu" broke in two on small phones.
+        Column(Modifier.background(Brush.linearGradient(if (now.night) NightSky else DaySky)).padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(Res.string.web_weather_place), style = MaterialTheme.typography.labelMedium)
+                    Text(degrees(now.temp), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                }
+                SkyGlyph(sky, now.night, Modifier.size(50.dp))
             }
-            SkyGlyph(sky, now.night, Modifier.size(50.dp))
+            Text(stringResource(sky.label()), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
