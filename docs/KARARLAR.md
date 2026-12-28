@@ -2541,3 +2541,9 @@ Kullanıcı isteği (28.12.2026): uygulamadaki bilgiler kendiliğinden güncel k
 - **Eczane listesi:** devletin listesi bazen öğlene kadar yayımlanmıyor (28.12.2026'da 11.40'ta yoktu); bu yüzden yalnız öğleden sonra şarttır.
 - **Bakılmayanlar:** robots.txt'i programlara kapalı olan `sahiplen.kestel.bel.tr` ve `kesteledeger.com`; kütüphane kataloğu.
 - **Başlaması için:** GitHub zamanlı işleri yalnız ana daldaki dosyadan çalıştırır; dosya `main`'e alınmalıdır.
+
+### K-262 — Belediyenin güncel (mavi) logosu ✅
+Kullanıcı isteği (28.12.2026): uygulama logosu belediyenin yenilenen logosu olsun.
+- **Kaynak:** belediyenin kendi sayfası, `https://www.kestel.bel.tr/sayfa/logo` (900×900 PNG). 2026'nın 29 Ekim duyurusunda da aynı mavi logo var; yeşil olan eskiydi.
+- **Değişenler:** uygulama içi logo, Android simgesi, iOS simgesi ve açılış ekranı. Android'in tek renkli temalı simgesi (kale çizimi) aynı kaldı.
+- K-196'daki yayın kapısı sürer: yazılı izin yok, mağazaya gönderilmez.
