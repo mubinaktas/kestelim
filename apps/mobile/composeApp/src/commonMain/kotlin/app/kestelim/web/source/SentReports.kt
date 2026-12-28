@@ -42,14 +42,29 @@ data class SentReport(
     }.trimEnd()
 }
 
+/** A message begun and left (K-269): like [SentReport] without the writer's name, number and photos. */
+@Serializable
+data class ReportDraft(val topic: String = "", val neighbourhood: String = "", val where: String = "", val text: String = "", val spot: String = "") {
+    /** A subject alone, or the user's own neighbourhood, is chosen again in a moment. */
+    val worthKeeping: Boolean get() = where.isNotBlank() || text.isNotBlank()
+}
+
 /** "Başvurularım" (K-256): what the user wrote to the municipality, newest first, on this phone only. */
 class SentReports(private val cache: JsonCache) {
     private val serializer = ListSerializer(SentReport.serializer())
     private val _items = MutableStateFlow(cache.read(KEY, serializer)?.value.orEmpty())
     val items: StateFlow<List<SentReport>> = _items.asStateFlow()
 
+    val draft: ReportDraft? get() = cache.read(DRAFT, ReportDraft.serializer())?.value
+
+    fun keepDraft(draft: ReportDraft) {
+        val handedOver = _items.value.any { !it.done && it.topic == draft.topic && it.neighbourhood == draft.neighbourhood.trim() && it.text == draft.text.trim() }
+        if (draft.worthKeeping && !handedOver) cache.write(DRAFT, ReportDraft.serializer(), draft) else cache.remove(DRAFT)
+    }
+
     /** The same message handed over again (first by mail, then on WhatsApp) stays one entry. */
     fun add(report: Report, today: LocalDate) {
+        cache.remove(DRAFT)
         val now = _items.value
         val new = SentReport(
             (now.maxOfOrNull { it.id } ?: 0) + 1, report.topic, report.neighbourhood.trim(), report.where.trim(), report.spot, report.text.trim(), today,
@@ -62,7 +77,10 @@ class SentReports(private val cache: JsonCache) {
 
     fun remove(id: Int) = set(_items.value.filter { it.id != id })
 
-    internal fun clear() = set(emptyList())
+    internal fun clear() {
+        cache.remove(DRAFT)
+        set(emptyList())
+    }
 
     private fun set(items: List<SentReport>) {
         _items.value = items
@@ -71,6 +89,7 @@ class SentReports(private val cache: JsonCache) {
 
     companion object {
         private const val KEY = "web.reports"
+        private const val DRAFT = "web.reports.draft"
         private const val MAX = 100
 
         /** Law no. 3071, article 7: a petition is answered within thirty days at the latest. */

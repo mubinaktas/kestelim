@@ -6,6 +6,7 @@ import app.kestelim.web.request.Report
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 
@@ -48,6 +49,26 @@ class SentReportsTest {
         val kept = reports.items.value.single()
         val all = kept.toString() + kept.reminder("01.12.2026")
         assertFalse("Örnek Kişi" in all || "0224" in all)
+    }
+
+    @Test
+    fun keepsWhatWasBegunUntilItIsSent() {
+        val begun = ReportDraft(report.topic, report.neighbourhood, report.where, report.text, report.spot)
+        val reports = SentReports(cache)
+        reports.keepDraft(begun)
+        assertEquals(begun, SentReports(cache).draft)
+        // Handed over: the screen still shows the text, and leaving it must not bring the draft back.
+        reports.add(report, day)
+        reports.keepDraft(begun)
+        assertNull(SentReports(cache).draft)
+        // The next one is a draft again; emptied by the user, it goes.
+        reports.keepDraft(begun.copy(text = "Lamba yanmıyor."))
+        assertEquals("Lamba yanmıyor.", reports.draft?.text)
+        reports.keepDraft(ReportDraft(topic = "Öneri", neighbourhood = "Vanimehmet"))
+        assertNull(reports.draft)
+        reports.keepDraft(begun.copy(text = "Yeni"))
+        reports.clear()
+        assertNull(reports.draft)
     }
 
     @Test

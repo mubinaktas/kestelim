@@ -3,6 +3,7 @@ import { ComplaintCard } from '@/components/complaints/ComplaintCard';
 import { Forbidden, PartialDataNotice } from '@/components/shell/States';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
+import { FilterBox } from '@/components/ui/FilterBox';
 import { TextField } from '@/components/ui/TextField';
 import { errorMessage } from '@/lib/api/errors';
 import { filtersToApi, filtersToSearch, MODERATION_VIEWS, pageCount, parseFilters, PRIORITIES, STATUSES, type Inbox } from '@/lib/complaints/inbox';
@@ -67,43 +68,45 @@ export default async function ComplaintsPage({ searchParams }: { searchParams: P
         </nav>
       ) : null}
 
-      <form key={filtersToSearch(f)} method="get" className="flex flex-col gap-4 rounded-lg bg-surface-lowest p-4 shadow-sm" aria-label={t.filters.title}>
+      <form key={filtersToSearch(f)} method="get" className="rounded-lg bg-surface-lowest px-4 py-2 shadow-sm sm:py-4" aria-label={t.filters.title}>
         {f.moderation !== 'VISIBLE' ? <input type="hidden" name="moderation" value={f.moderation} /> : null}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[
-            { id: 'status', label: t.filters.status, value: f.status, options: STATUSES.map((s) => ({ id: s, name: t.status[s] })) },
-            { id: 'priority', label: t.filters.priority, value: f.priority, options: PRIORITIES.map((p) => ({ id: p, name: t.priority[p] })) },
-            { id: 'category', label: t.filters.category, value: f.categoryId, options: categories.items },
-            { id: 'neighborhood', label: t.filters.neighborhood, value: f.neighborhoodId, options: neighborhoods.items },
-          ].map((s) => (
-            <div key={s.id} className="flex min-w-0 flex-col gap-1.5">
-              <label htmlFor={`f-${s.id}`} className="text-sm font-semibold text-on-surface">
-                {s.label}
-              </label>
-              <select id={`f-${s.id}`} name={s.id} defaultValue={s.value ?? ''} className={selectClass}>
-                <option value="">{t.filters.any}</option>
-                {s.options.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="w-full min-w-56 flex-1 sm:w-auto">
-            <TextField id="f-q" name="q" type="search" label={t.filters.q} defaultValue={f.q ?? ''} maxLength={100} />
+        <FilterBox active={[f.status, f.priority, f.categoryId, f.neighborhoodId, f.q, f.slaBreached].filter(Boolean).length} className="flex flex-col gap-4 max-sm:pb-2">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[
+              { id: 'status', label: t.filters.status, value: f.status, options: STATUSES.map((s) => ({ id: s, name: t.status[s] })) },
+              { id: 'priority', label: t.filters.priority, value: f.priority, options: PRIORITIES.map((p) => ({ id: p, name: t.priority[p] })) },
+              { id: 'category', label: t.filters.category, value: f.categoryId, options: categories.items },
+              { id: 'neighborhood', label: t.filters.neighborhood, value: f.neighborhoodId, options: neighborhoods.items },
+            ].map((s) => (
+              <div key={s.id} className="flex min-w-0 flex-col gap-1.5">
+                <label htmlFor={`f-${s.id}`} className="text-sm font-semibold text-on-surface">
+                  {s.label}
+                </label>
+                <select id={`f-${s.id}`} name={s.id} defaultValue={s.value ?? ''} className={selectClass}>
+                  <option value="">{t.filters.any}</option>
+                  {s.options.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ))}
           </div>
-          <label className="flex min-h-12 items-center gap-3 text-base text-on-surface">
-            <input type="checkbox" name="sla" value="1" defaultChecked={f.slaBreached} className="size-5 accent-primary" />
-            {t.filters.sla}
-          </label>
-          <Button type="submit">{t.filters.apply}</Button>
-          <Link href={`/complaints${filtersToSearch({ moderation: f.moderation, page: 1 })}`} className={pager}>
-            {t.filters.clear}
-          </Link>
-        </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="w-full min-w-56 flex-1 sm:w-auto">
+              <TextField id="f-q" name="q" type="search" label={t.filters.q} defaultValue={f.q ?? ''} maxLength={100} />
+            </div>
+            <label className="flex min-h-12 items-center gap-3 text-base text-on-surface">
+              <input type="checkbox" name="sla" value="1" defaultChecked={f.slaBreached} className="size-5 accent-primary" />
+              {t.filters.sla}
+            </label>
+            <Button type="submit">{t.filters.apply}</Button>
+            <Link href={`/complaints${filtersToSearch({ moderation: f.moderation, page: 1 })}`} className={pager}>
+              {t.filters.clear}
+            </Link>
+          </div>
+        </FilterBox>
       </form>
 
       <PartialDataNotice show={!categories.ok || !neighborhoods.ok} />

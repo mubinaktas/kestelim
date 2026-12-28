@@ -897,6 +897,7 @@
     <string name="web_duty_none_now">Şu anda nöbette görünen eczane yok. Gündüz saatlerinde diğer eczaneler açık olabilir.</string>
     <string name="web_duty_none">Kestel için güncel nöbet kaydı bulunamadı. e-Devlet listesinden kontrol edin.</string>
     <string name="web_duty_pending">Bugünün nöbet listesi henüz yayımlanmadı. e-Devlet listesinden kontrol edin.</string>
+    <string name="web_duty_nearby">Eczaneleri harita uygulamasında ara</string>
     <string name="web_duty_state">e-Devlet listesini aç</string>
     <string name="web_duty_advice">Gitmeden önce eczaneyi arayın. Acil durumda 112’yi arayın.</string>
     <string name="web_duty_source">Nöbetçi eczane verisi: Eczane Adresi (CC BY 4.0)</string>
@@ -1134,6 +1135,7 @@
     <string name="web_city_sport">Spor</string>
     <string name="web_city_trip">Gezi</string>
     <string name="web_city_inside">%1$s içinde</string>
+    <string name="web_city_near_missing">Burada olmayanların en yakını</string>
     <string name="web_city_near">En yakındakiler</string>
     <string name="web_city_near_only">İşaret yaklaşık yerini gösterir. Yol tarifi, yeri adıyla arar.</string>
     <string name="web_city_zoning">İmar durumu sorgula</string>
@@ -1353,7 +1355,9 @@
     <string name="web_report_mail">E-postayla gönder</string>
     <string name="web_report_whatsapp">WhatsApp’tan yaz</string>
     <string name="web_report_how">E-posta, belediyenin sitesindeki resmî adrese yazılır: %1$s. Fotoğraf ve videolar e-postanın ekinde hazır gelir; siz “Gönder”e basınca gider. WhatsApp’ta belediyenin hattı (%2$s) açılır; fotoğraf veya videoyu oradaki ataç düğmesiyle ekleyin.</string>
-    <string name="web_report_privacy">Yazdıklarınız bize gelmez. Konu, yer ve açıklama “Başvurularım” listesi için yalnız bu telefonda saklanır; adınız, numaranız ve fotoğraflarınız saklanmaz. Mesaj, kendi e-postanızdan veya WhatsApp’ınızdan doğrudan belediyeye gider.</string>
+    <string name="web_report_resumed">Yarım kalan yazınız duruyor.</string>
+    <string name="web_report_restart">Baştan başla</string>
+    <string name="web_report_privacy">Yazdıklarınız bize gelmez. Konu, yer ve açıklama, “Başvurularım” listesi ve yarım kalan yazınız için yalnız bu telefonda saklanır; adınız, numaranız ve fotoğraflarınız saklanmaz. Mesaj, kendi e-postanızdan veya WhatsApp’ınızdan doğrudan belediyeye gider.</string>
     <string name="web_report_official">Belediyenin kendi başvuru formu</string>
     <string name="web_report_need_topic">Bir konu seçin.</string>
     <string name="web_report_need_place">Mahallenizi seçin.</string>

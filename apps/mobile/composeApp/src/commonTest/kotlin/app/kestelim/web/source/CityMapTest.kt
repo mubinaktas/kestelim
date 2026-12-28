@@ -26,6 +26,18 @@ class CityMapTest {
         assertEquals("Kale", hoodOf("Nuri Erbak Anaokulu"))
     }
 
+    /** Villages whose school was closed still say where the next one is (K-269). */
+    @Test
+    fun aVillageWithoutASchoolNamesTheNearestOne() {
+        fun hood(name: String) = CityMap.hoods.first { it.name == name }
+        for (name in listOf("Osmaniye", "Saitabat", "Orhaniye")) {
+            val school = CityMap.nearestOfMissing(hood(name), CityMap.spots).first()
+            assertEquals(SpotKind.SCHOOL, school.kind, name)
+            assertTrue(school.hood?.name != name && CityMap.metres(school.at, CityMap.heartOf(hood(name), CityMap.spots.filter { it.hood == hood(name) })) < 6000, "$name: ${school.name}")
+        }
+        assertTrue(CityMap.nearestOfMissing(hood("Ümitalan"), CityMap.spots).none { it.kind == SpotKind.SCHOOL })
+    }
+
     @Test
     fun everyHoodHasItsLabelInsideAndOnlyTheIndustrialZonesHaveNoPage() {
         assertEquals(37, CityMap.hoods.size)

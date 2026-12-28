@@ -372,6 +372,7 @@ export const tr = {
       auditLink: 'Bu kişinin işlemlerini denetim kaydında göster',
     },
   },
+  filterBox: { title: 'Ara ve süz', active: '{n} seçili' },
   audit: {
     title: 'Denetim kayıtları',
     lead: 'Panelde kim, ne zaman, neyi değiştirdi. Kayıtlar silinemez ve değiştirilemez.',

@@ -63,11 +63,11 @@ object MapGuide {
             "Kestel’e 10, Bursa’ya 22 km. Ankara yolundan Barakfakih yönüne dönün; köy Barakfakih’in biraz ilerisindedir.",
         ),
         "Osmaniye" to PlaceGuide(
-            "Uludağ’ın kuzey yamacında, ormana yaslanmış bir dağ köyüdür. 1880’lerde Artvin ve Batum yöresinden göçenler kurdu. Köyün camisi tescilli kültür varlığıdır; üst yanından Alaçam ile Saitabat arasındaki orman yürüyüşü geçer.",
+            "Uludağ’ın kuzey yamacında, ormana yaslanmış bir dağ köyüdür. 1880’lerde Artvin ve Batum yöresinden göçenler kurdu. Köyün camisi tescilli kültür varlığıdır; üst yanından Alaçam ile Saitabat arasındaki orman yürüyüşü geçer. Öğrenci kalmayınca kapanan köy okulu onarılıp Osmaniye Köy Kadınları Dayanışma Derneği’ne verildi.",
             "Kestel’e 13 km. Derekızık ve Saitabat tarafından Uludağ’a doğru çıkan köy yolundadır; Orhaniye ile yan yanadır.",
         ),
         "Saitabat" to PlaceGuide(
-            "Uludağ’dan inen suyun oluşturduğu şelalesiyle ilçenin en çok gezilen köyüdür. Dere boyunda kahvaltı ve dinlenme yerleri vardır.",
+            "Uludağ’dan inen suyun oluşturduğu şelalesiyle ilçenin en çok gezilen köyüdür. Dere boyunda kahvaltı ve dinlenme yerleri vardır. Köyde okul yoktur; öğrenciler Kestel’e taşımalı gider.",
             "Bursa’ya 22-25 km. Ankara yolundan Çimento Fabrikası kavşağında dönün, Derekızık ve Saitabat tabelalarını izleyin. BursaRay’ın Kestel istasyonundan D19 otobüsü gider; saatleri yola çıkmadan öğrenin.",
         ),
         "Ağlaşan" to PlaceGuide(
@@ -75,7 +75,7 @@ object MapGuide {
             "Barakfakih, Narlıdere ve Kayacık üzerinden kuzeye çıkan köy yolunun sonundadır.",
         ),
         "Kozluören" to PlaceGuide(
-            "Uludağ’ın doğu yamacında eski bir Yörük köyüdür; 1530 tarihli kayıtta ceviz ve kestane yetiştirildiği yazar. Adını, ceviz ağaçlarının arasındaki antik yerleşim kalıntısından aldığı söylenir. Beş yüzyılı aşan yağlı güreş geleneğiyle tanınır. Aynı şenlikte kadınlar günü de vardır: o gün köyü kadınlar yönetir.",
+            "Uludağ’ın doğu yamacında eski bir Yörük köyüdür; 1530 tarihli kayıtta ceviz ve kestane yetiştirildiği yazar. Adını, ceviz ağaçlarının arasındaki antik yerleşim kalıntısından aldığı söylenir. Beş yüzyılı aşan yağlı güreş geleneğiyle tanınır. Aynı şenlikte kadınlar günü de vardır: o gün köyü kadınlar yönetir. Köyde okul yoktur; öğrenciler Kestel’e taşımalı gider.",
             "Bursa’ya yaklaşık 40 km. Eskişehir yolunda, İnegöl’e varmadan köy yoluna dönün.",
         ),
         "Burhaniye" to PlaceGuide(
@@ -111,7 +111,7 @@ object MapGuide {
             "Kestel’e 9, Bursa’ya 21 km. Osmaniye’nin biraz ilerisinde, Uludağ’a çıkan köy yolundadır.", "Hatila",
         ),
         "Sayfiye" to PlaceGuide(
-            "Uludağ’ın doğu yamacında, yayla yollarının başladığı bir dağ köyüdür. Artvin ve Batum yöresinden göçenler kurdu. 1960’ların sonuna kadar araba yolu yoktu; köye Kozluören’den patikayla yürünürdü.",
+            "Uludağ’ın doğu yamacında, yayla yollarının başladığı bir dağ köyüdür. Artvin ve Batum yöresinden göçenler kurdu. 1960’ların sonuna kadar araba yolu yoktu; köye Kozluören’den patikayla yürünürdü. Köy okulu kullanılmıyor; öğrenciler Kestel’e taşımalı gider.",
             "Aksu’dan sonra Şevketiye üzerinden çıkılır.", "Baydın",
         ),
         "Seymen" to PlaceGuide(
@@ -123,7 +123,7 @@ object MapGuide {
             "Kestel’e 22 km. Bursa-Yenişehir yolunun 3 km güneyindedir.", "Ayazma",
         ),
         "Şevketiye" to PlaceGuide(
-            "Uludağ’ın eteğinde, yaklaşık 680 metre yükseklikte bir köydür. Yukarısındaki orman yolları Aceli Konağı ve Çelebi Yaylası’na çıkar. 1877-78 savaşından sonra Tırnova yöresinden göçenler kurdu.",
+            "Uludağ’ın eteğinde, yaklaşık 680 metre yükseklikte bir köydür. Yukarısındaki orman yolları Aceli Konağı ve Çelebi Yaylası’na çıkar. 1877-78 savaşından sonra Tırnova yöresinden göçenler kurdu. Köyde okul yoktur; öğrenciler Ümitalan’a taşımalı gider.",
             "Eski İnegöl yolundan Aksu’yu geçince güneye çıkan köy yolundadır; Lütfiye’nin doğusundadır.", "Kurfal",
         ),
         "Şükraniye" to PlaceGuide(

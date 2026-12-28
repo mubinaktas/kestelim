@@ -496,7 +496,7 @@ private fun WebNav(
                     val report: @Composable (String?) -> Unit = { spot ->
                         val sent by content.reports.items.collectAsStateWithLifecycle()
                         ReportScreen(viewModel { ReportViewModel() }, myPlace = content.myPlace.place.collectAsStateWithLifecycle().value?.name, markedAt = spot,
-                            sentBefore = sent.size, onSent = { content.reports.add(it, KestelTime.date(clock.now())) }, onList = { go(Routes.SENT) }, onOfficial = { browser.open(ExternalSites.REQUEST_AND_SUGGESTION) })
+                            sentBefore = sent.size, draft = remember { content.reports.draft }, onDraft = content.reports::keepDraft, onSent = { content.reports.add(it, KestelTime.date(clock.now())) }, onList = { go(Routes.SENT) }, onOfficial = { browser.open(ExternalSites.REQUEST_AND_SUGGESTION) })
                     }
                     screen(Routes.REQUEST_AT, arguments = listOf(navArgument("spot") { type = NavType.StringType })) { e -> report(e.arguments?.let { a -> a.read { getStringOrNull("spot") } }) }
                     screen(Routes.SENT) { SentReportsScreen(content.reports, KestelTime.date(clock.now()), onNew = { go(Routes.REQUEST) }) }

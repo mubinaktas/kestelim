@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { EmptyState, Forbidden } from '@/components/shell/States';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
+import { FilterBox } from '@/components/ui/FilterBox';
 import { TextField } from '@/components/ui/TextField';
 import { errorMessage } from '@/lib/api/errors';
 import { ACTION_LABELS, actionLabel, ENTITY_LABELS, entityLabel, options } from '@/lib/audit/labels';
@@ -68,19 +69,21 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         <p className="mt-2 max-w-2xl text-base text-on-surface-variant">{t.lead}</p>
       </div>
 
-      <form method="get" action="/audit" aria-label={t.filters} className="grid gap-4 rounded-lg border border-outline-variant bg-surface-lowest p-5 sm:grid-cols-2 lg:grid-cols-3">
-        <Choice id="actorId" label={t.actor} any={t.anyActor} value={filters.actorId} options={staff.map((x) => [x.id, x.fullName ?? x.email ?? x.id])} />
-        <Choice id="action" label={t.action} any={t.anyAction} value={filters.action} options={options(ACTION_LABELS, filters.action)} />
-        <Choice id="entity" label={t.entity} any={t.anyEntity} value={filters.entity} options={options(ENTITY_LABELS, filters.entity)} />
-        <TextField id="entityId" name="entityId" label={t.entityId} defaultValue={filters.entityId} />
-        <TextField id="from" name="from" type="date" label={t.from} defaultValue={filters.from} />
-        <TextField id="to" name="to" type="date" label={t.to} defaultValue={filters.to} />
-        <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-3">
-          <Button type="submit">{t.apply}</Button>
-          <Link href="/audit" className="inline-flex min-h-12 items-center rounded-sm border border-outline bg-surface-lowest px-5 font-semibold text-primary hover:bg-surface-low">
-            {t.clear}
-          </Link>
-        </div>
+      <form method="get" action="/audit" aria-label={t.filters} className="rounded-lg border border-outline-variant bg-surface-lowest px-5 py-2 sm:py-5">
+        <FilterBox active={Object.values(filters).filter(Boolean).length} className="grid gap-4 max-sm:pb-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Choice id="actorId" label={t.actor} any={t.anyActor} value={filters.actorId} options={staff.map((x) => [x.id, x.fullName ?? x.email ?? x.id])} />
+          <Choice id="action" label={t.action} any={t.anyAction} value={filters.action} options={options(ACTION_LABELS, filters.action)} />
+          <Choice id="entity" label={t.entity} any={t.anyEntity} value={filters.entity} options={options(ENTITY_LABELS, filters.entity)} />
+          <TextField id="entityId" name="entityId" label={t.entityId} defaultValue={filters.entityId} />
+          <TextField id="from" name="from" type="date" label={t.from} defaultValue={filters.from} />
+          <TextField id="to" name="to" type="date" label={t.to} defaultValue={filters.to} />
+          <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-3">
+            <Button type="submit">{t.apply}</Button>
+            <Link href="/audit" className="inline-flex min-h-12 items-center rounded-sm border border-outline bg-surface-lowest px-5 font-semibold text-primary hover:bg-surface-low">
+              {t.clear}
+            </Link>
+          </div>
+        </FilterBox>
       </form>
 
       {!res.ok ? (

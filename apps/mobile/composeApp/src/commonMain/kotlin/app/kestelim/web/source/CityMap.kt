@@ -151,6 +151,17 @@ object CityMap {
 
     fun hoodAt(p: MapPoint): Hood? = hoods.firstOrNull { it.contains(p) }
 
+    /** Where people live: a village's mosque stands among its houses, its label often in the forest above. */
+    fun heartOf(hood: Hood, inside: List<Spot>): MapPoint = inside.firstOrNull { it.kind == SpotKind.WORSHIP }?.at ?: hood.label
+
+    /** The nearest school, health centre and pharmacy a [hood] does not have itself (K-269). */
+    fun nearestOfMissing(hood: Hood, spots: List<Spot>): List<Spot> {
+        val inside = spots.filter { it.hood == hood }
+        val from = heartOf(hood, inside)
+        return listOf(SpotKind.SCHOOL, SpotKind.HEALTH, SpotKind.PHARMACY).filter { k -> inside.none { it.kind == k } }
+            .mapNotNull { k -> spots.filter { it.kind == k }.minByOrNull { metres(it.at, from) } }
+    }
+
     /** Metres as the crow flies. */
     fun metres(a: MapPoint, b: MapPoint): Int = (kotlin.math.hypot(a.x - b.x, a.y - b.y) * METRES).toInt()
 

@@ -2599,3 +2599,11 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 - **Küçük telefon:** kısa ekranlarda (700 dp altı) haber fotoğrafı alçalır; hızlı işlemler ekranın üstüne yaklaşır.
 - **Pazar ve önemli gün** iki ayrı kart yerine tek kartta iki satır.
 - **İletişim** sekmesi Belediyemiz ile aynı fotoğrafı gösteriyordu; artık kendi fotoğrafı var.
+
+## K-269 — Okulu olmayan köyler, yarım kalan başvuru ve telefonda panel süzgeci (28 Aralık 2026)
+
+- **Köy okulları:** Osmaniye’nin okulu öğrenci kalmayınca kapandı, bina kadın derneğine verildi (Kestel Kaymakamlığı, 2016). Saitabat’ta eğitim tesisi yok, öğrenciler Kestel’e taşınıyor (belediyenin 2021 imar planı raporu). Orhaniye için açık okul kaydı bulunamadı. Belediyenin öbür imar raporlarına göre Kozluören ve Sayfiye’nin öğrencileri Kestel’e, Şevketiye’ninkiler Ümitalan’a taşınıyor; Serme’de ilkokul kullanılmıyor (anaokulu açık). Orhaniye, Osmaniye, Burhaniye, Kayacık ve Soğuksu planlarında ilkokul alanı ayrılmış, ama açık okul kaydı yok. Kapalı okul haritaya açık okul gibi konmaz.
+- **Mahalle kartı:** mahallede okul, sağlık yeri ya da eczane yoksa en yakını uzaklığıyla gösterilir. Uzaklık köyün camisinden ölçülür; etiket çoğu köyde ormanın içindedir.
+- **Yarım kalan başvuru** telefonda durur, form yeniden açılınca geri gelir. Ad, telefon ve fotoğraf saklanmaz.
+- **Nöbetçi eczane listesi okunamazsa** eczaneleri harita uygulamasında arama seçeneği de çıkar.
+- **Panel:** telefonda önce liste gelir, süzgeçler bir düğmenin altındadır.

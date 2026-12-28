@@ -441,8 +441,13 @@ private fun Near(at: MapPoint, spots: List<Spot>, except: Spot?, onSpot: (Spot) 
         listOf(SpotKind.PHARMACY, SpotKind.HEALTH, SpotKind.WORSHIP, SpotKind.SCHOOL, SpotKind.ASSEMBLY)
             .mapNotNull { k -> spots.filter { it.kind == k && it !== except }.minByOrNull { CityMap.metres(it.at, at) } }.sortedBy { CityMap.metres(it.at, at) }
     }
+    NearRows(stringResource(Res.string.web_city_near), at, near, onSpot)
+}
+
+@Composable
+private fun NearRows(title: String, at: MapPoint, near: List<Spot>, onSpot: (Spot) -> Unit) {
     if (near.isEmpty()) return
-    Text(stringResource(Res.string.web_city_near), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, modifier = Modifier.padding(top = Spacing.s).semantics { heading() })
+    Text(title, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, modifier = Modifier.padding(top = Spacing.s).semantics { heading() })
     Column {
         near.forEachIndexed { i, s ->
             if (i > 0) HorizontalDivider(Modifier.padding(start = 68.dp), color = Color(0xFFE6EBF0))
@@ -490,6 +495,8 @@ private fun HoodCard(hood: Hood, spots: List<Spot>, onPlace: (MapPlace) -> Unit,
             ResultRow(s.name, stringResource(layerOf(s.kind).title).takeIf { it != s.name }, layerOf(s.kind).icon, layerOf(s.kind).color) { onSpot(s) }
         }
     }
+    val centre = remember(hood, inside) { CityMap.heartOf(hood, inside) }
+    NearRows(stringResource(Res.string.web_city_near_missing), centre, remember(hood, spots) { CityMap.nearestOfMissing(hood, spots) }, onSpot)
 }
 
 @Composable

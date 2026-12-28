@@ -341,4 +341,22 @@ describe('complaint map', { concurrency: false }, () => {
     await page.waitForURL(/\/complaints\/c-1$/);
     assert.deepEqual(errors, []);
   });
+
+  test('on a phone the list comes first and the filters unfold', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${panel.url}/complaints`);
+    const status = page.getByLabel(tr.complaints.filters.status, { exact: true });
+    assert.equal(await status.isVisible(), false);
+    const first = (await page.getByRole('list', { name: tr.complaints.tabs.VISIBLE }).getByRole('listitem').first().boundingBox())!;
+    assert.ok(first.y < 844, `the first record starts at ${first.y}px`);
+
+    const button = page.getByRole('button', { name: new RegExp(tr.filterBox.title) });
+    await button.click();
+    assert.equal(await button.getAttribute('aria-expanded'), 'true');
+    await status.selectOption('ASSIGNED');
+    await page.getByRole('button', { name: tr.complaints.filters.apply }).click();
+    await page.waitForURL(/status=ASSIGNED/);
+    await page.getByText(tr.filterBox.active.replace('{n}', '1')).waitFor();
+    assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390);
+  });
 });

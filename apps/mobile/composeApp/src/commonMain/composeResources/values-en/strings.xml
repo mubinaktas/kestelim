@@ -840,6 +840,7 @@
     <string name="web_duty_none_now">No pharmacy is listed as on duty right now. In the daytime other pharmacies may be open.</string>
     <string name="web_duty_none">No current duty record was found for Kestel. Please check the e-Devlet list.</string>
     <string name="web_duty_pending">Today’s duty list is not published yet. Please check the e-Devlet list.</string>
+    <string name="web_duty_nearby">Search pharmacies in the map app</string>
     <string name="web_duty_state">Open the e-Devlet list</string>
     <string name="web_duty_advice">Call the pharmacy before you go. In an emergency call 112.</string>
     <string name="web_duty_source">Duty pharmacy data: Eczane Adresi (CC BY 4.0)</string>
@@ -1077,6 +1078,7 @@
     <string name="web_city_sport">Sports</string>
     <string name="web_city_trip">Outings</string>
     <string name="web_city_inside">In %1$s</string>
+    <string name="web_city_near_missing">Not here, but nearest</string>
     <string name="web_city_near">Nearest</string>
     <string name="web_city_near_only">The sign shows roughly where it is. Directions look the place up by its name.</string>
     <string name="web_city_zoning">Look up zoning status</string>
@@ -1296,7 +1298,9 @@
     <string name="web_report_mail">Send by e-mail</string>
     <string name="web_report_whatsapp">Write on WhatsApp</string>
     <string name="web_report_how">The e-mail goes to the official address on the municipality’s site: %1$s. Your photos and videos are already attached; it leaves when you press “Send”. On WhatsApp the municipality’s line (%2$s) opens; add the photo or video there with the paperclip button.</string>
-    <string name="web_report_privacy">What you write does not come to us. The subject, place and description are kept on this phone only, for the “My Requests” list; your name, number and photos are not kept. The message goes straight to the municipality from your own e-mail or WhatsApp.</string>
+    <string name="web_report_resumed">Your unfinished message is still here.</string>
+    <string name="web_report_restart">Start over</string>
+    <string name="web_report_privacy">What you write does not come to us. The subject, place and description are kept on this phone only, for the “My Requests” list and for messages you have not finished; your name, number and photos are not kept. The message goes straight to the municipality from your own e-mail or WhatsApp.</string>
     <string name="web_report_official">The municipality’s own form</string>
     <string name="web_report_need_topic">Choose a topic.</string>
     <string name="web_report_need_place">Choose your neighbourhood.</string>

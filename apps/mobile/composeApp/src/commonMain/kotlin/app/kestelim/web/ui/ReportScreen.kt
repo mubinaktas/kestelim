@@ -30,11 +30,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,6 +58,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.kestelim.core.ExternalLinks
 import app.kestelim.resources.*
 import app.kestelim.resources.Res
@@ -61,10 +67,12 @@ import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.request.Report
 import app.kestelim.web.source.CityMap
+import app.kestelim.web.source.ReportDraft
 import app.kestelim.web.source.MapPoint
 import app.kestelim.web.source.MyPlace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
@@ -134,19 +142,23 @@ class ReportViewModel(private val scope: CoroutineScope? = null) : ViewModel() {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace: String? = null, markedAt: String? = null, sentBefore: Int = 0, onSent: (Report) -> Unit = {}, onList: () -> Unit = {}, onOfficial: () -> Unit = {}) {
+fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace: String? = null, markedAt: String? = null, sentBefore: Int = 0, draft: ReportDraft? = null, onDraft: (ReportDraft) -> Unit = {}, onSent: (Report) -> Unit = {}, onList: () -> Unit = {}, onOfficial: () -> Unit = {}) {
     val kit = rememberReportFiles()
     val uri = LocalUriHandler.current
-    var topic by rememberSaveable { mutableStateOf("") }
-    var place by rememberSaveable { mutableStateOf(markedAt?.let(::pointOf)?.let { CityMap.hoodAt(it)?.place?.name } ?: myPlace.orEmpty()) }
-    var where by rememberSaveable { mutableStateOf("") }
-    var text by rememberSaveable { mutableStateOf("") }
+    // What was begun last time and never sent (K-269); a spot just marked on the map counts for more than the old one.
+    val begun = remember { draft }
+    val markedHood = remember(markedAt) { markedAt?.let(::pointOf)?.let { CityMap.hoodAt(it)?.place?.name } }
+    var resumed by rememberSaveable { mutableStateOf(begun != null) }
+    var topic by rememberSaveable { mutableStateOf(begun?.topic.orEmpty()) }
+    var place by rememberSaveable { mutableStateOf(markedHood ?: begun?.neighbourhood?.ifEmpty { null } ?: myPlace.orEmpty()) }
+    var where by rememberSaveable { mutableStateOf(begun?.where.orEmpty()) }
+    var text by rememberSaveable { mutableStateOf(begun?.text.orEmpty()) }
     var name by rememberSaveable { mutableStateOf("") }
     var phone by rememberSaveable { mutableStateOf("") }
     // Mistakes are named only after the first try to send.
     var tried by rememberSaveable { mutableStateOf(false) }
     // The spot marked on the map, as "latitude,longitude".
-    var spot by rememberSaveable { mutableStateOf(markedAt?.takeIf { pointOf(it) != null }.orEmpty()) }
+    var spot by rememberSaveable { mutableStateOf(markedAt?.takeIf { pointOf(it) != null } ?: begun?.spot.orEmpty()) }
     var marking by rememberSaveable { mutableStateOf(false) }
     val report = Report(topic, place, where, text, name, phone, spot)
     val missing = if (tried) report.missing else emptyList()
@@ -155,12 +167,23 @@ fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace:
     // The words that go to the municipality are Turkish in either language.
     val turkish = REPORT_TOPICS
 
+    val current = ReportDraft(topic, place, where, text, spot)
+    KeepDraft(current, onDraft)
+
     fun check(then: () -> Unit) { tried = true; if (report.missing.isEmpty()) then() }
 
     LazyColumn(modifier.fillMaxSize().imePadding(), state = list, contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item(key = "header") { PageHeader(stringResource(Res.string.web_item_request)) }
         if (sentBefore > 0) padded("sent") { RowGroup(listOf(Unit)) { MenuRow("${stringResource(Res.string.web_sent_title)} ($sentBefore)", WebIcons.Checklist, external = false, onClick = onList) } }
         padded("emergency") { EmergencyStrip { runCatching { uri.openUri(ExternalLinks.tel("112")) } } }
+        if (resumed && current.worthKeeping) padded("resumed") {
+            WebCard(onClick = null, padding = PaddingValues(start = Spacing.l, end = Spacing.s, top = Spacing.xs, bottom = Spacing.xs)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    Text(stringResource(Res.string.web_report_resumed), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { topic = ""; place = markedHood ?: myPlace.orEmpty(); where = ""; text = ""; spot = markedAt.orEmpty(); resumed = false }) { Text(stringResource(Res.string.web_report_restart)) }
+                }
+            }
+        }
         padded("topic") {
             FormCard(1, stringResource(Res.string.web_report_topic)) {
                 FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -238,6 +261,19 @@ fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace:
         }
         padded("notice") { IndependentNotice() }
     }
+}
+
+/** Keeps what is written a moment after the last letter, and at once when the screen is left. */
+@Composable
+private fun KeepDraft(draft: ReportDraft, onDraft: (ReportDraft) -> Unit) {
+    val latest by rememberUpdatedState(draft)
+    val keep by rememberUpdatedState(onDraft)
+    LaunchedEffect(draft) {
+        delay(800)
+        keep(draft)
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { keep(latest) }
+    DisposableEffect(Unit) { onDispose { keep(latest) } }
 }
 
 /** What goes into the message, in the order of the string array "web_report_topics". */
