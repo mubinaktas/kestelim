@@ -2607,3 +2607,12 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 - **Yarım kalan başvuru** telefonda durur, form yeniden açılınca geri gelir. Ad, telefon ve fotoğraf saklanmaz.
 - **Nöbetçi eczane listesi okunamazsa** eczaneleri harita uygulamasında arama seçeneği de çıkar.
 - **Panel:** telefonda önce liste gelir, süzgeçler bir düğmenin altındadır.
+
+## K-270 — Köy değil mahalle; sağlık evleri; haritada mantık düzeltmeleri (28 Aralık 2026)
+
+- **Mahalle:** ilçe büyükşehir sınırında olduğu için metinler "mahalle" der. "Köy" yalnızca tarih anlatımında (vakıf köyü, derbent köyü) ve özel adlarda (Aksu Köy Müzesi, Köy Pınarı) kalır.
+- **Sağlık evleri:** İl Sağlık Müdürlüğü’nün listesindeki dokuz sağlık evi eklendi: Aksu, Babasultan, Derekızık, Erdoğan, Gölcük, Kozluören, Narlıdere, Şevketiye, Ümitalan. Açık adresleri yayımlanmamış; işaret yaklaşıktır, yol tarifi adıyla arar.
+- **Camiler:** müftülük listesindeki mahalle camilerinin hepsi haritada; Gölbaşı camisinin ve Mandıras Camii’nin yeri hâlâ bilinmiyor.
+- **Adlar:** belediyenin muhtarlık listesine göre Turan → Turanköy, Şükraniye → Kazancı. Telefonda eski adla kayıtlı seçimler yeni ada çevrilir.
+- **Sınırdaki yerler** tanındıkları mahallede görünür: Saitabat Şelalesi Derekızık’ta, Narlıdere Şelalesi Dudaklı’da görünüyordu.
+- **Çataltepe** 3 değil 6 km’dir (okulların resmî sayfaları).

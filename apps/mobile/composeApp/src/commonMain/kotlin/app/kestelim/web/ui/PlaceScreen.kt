@@ -155,9 +155,9 @@ internal object PlacePhotos {
             PlacePhoto("${LAKES}6.jpg", "Buzlu Göl, Ağustos 2026", sight = "Buzlu Göl"),
         ),
         "Aksu" to listOf(
-            PlacePhoto("$ROTA/6b000dd4bd2d2.webp", "Köy meydanı ve çınar", sight = "Çınar", album = Album.VILLAGE),
+            PlacePhoto("$ROTA/6b000dd4bd2d2.webp", "Meydan ve çınar", sight = "Çınar", album = Album.VILLAGE),
             PlacePhoto("$ARCHIVE/DSC00394-683x1024.jpg", "Meydan çeşmesi", sight = "Çeşmeler", album = Album.HISTORY),
-            PlacePhoto("$ARCHIVE/Kestel-Aksu-Kutuphanesi--1024x683.jpg", "Köy kütüphanesinin konağı", album = Album.VILLAGE),
+            PlacePhoto("$ARCHIVE/Kestel-Aksu-Kutuphanesi--1024x683.jpg", "Mahalle kütüphanesinin konağı", album = Album.VILLAGE),
         ),
         "Dudaklı" to listOf(
             PlacePhoto("$ARCHIVE/Kestek-Dudakli-1-1024x683.jpg", "Çınarlı Yol"),
@@ -187,9 +187,9 @@ internal object PlacePhotos {
             PlacePhoto(TOWN_PHOTO, "Meydan Kestel", album = Album.TOWN),
             PlacePhoto(PARK_PHOTO, "Meydandaki ay yıldız", album = Album.TOWN),
         ),
-        "Şükraniye" to listOf(
+        "Kazancı" to listOf(
             PlacePhoto("$SITE/slaytlar/FqPhQFKiNI.webp", "Kazancı’da gölet ve karlı Uludağ"),
-            PlacePhoto("${BUNDLED_IMAGES}sukraniye.jpg", "Şükraniye, gökyüzünden", sight = ""),
+            PlacePhoto("${BUNDLED_IMAGES}sukraniye.jpg", "Kazancı, gökyüzünden", sight = ""),
         ),
         "Nüzhetiye" to listOf(
             PlacePhoto("$NEWS/2026/37014-mty5yzm4zw-913f7f.jpg", "Narlıdere ile Nüzhetiye arasındaki vadi, 2026", album = Album.VILLAGE),
@@ -206,24 +206,24 @@ internal object PlacePhotos {
             PlacePhoto("$CAMPING/erdogan-goleti-8718641357.png", "Göletin başka bir köşesi"),
         ),
         // A walk of December 2025 that passed above Orhaniye and Osmaniye.
-        "Osmaniye" to listOf(PlacePhoto("https://www.yenidonem.com.tr/static/2025/12/29/4a8aeb19-fc91-4c34-83ad-2bc74ef76d53-1767018482-773-x750.jpeg", "Köyün üstünden geçen rotada karlı Uludağ, Aralık 2025", top = true, sight = "Alaçam-Saitabat Yürüyüşü")),
-        "Orhaniye" to listOf(PlacePhoto("https://www.gezginaile.net/wp-content/uploads/2016/05/delicay.jpg", "Köyün yukarısındaki vadide Deliçay Şelalesi", sight = "Deliçay Vadisi")),
+        "Osmaniye" to listOf(PlacePhoto("https://www.yenidonem.com.tr/static/2025/12/29/4a8aeb19-fc91-4c34-83ad-2bc74ef76d53-1767018482-773-x750.jpeg", "Mahallenin üstünden geçen rotada karlı Uludağ, Aralık 2025", top = true, sight = "Alaçam-Saitabat Yürüyüşü")),
+        "Orhaniye" to listOf(PlacePhoto("https://www.gezginaile.net/wp-content/uploads/2016/05/delicay.jpg", "Mahallenin yukarısındaki vadide Deliçay Şelalesi", sight = "Deliçay Vadisi")),
         "Şevketiye" to listOf(
-            PlacePhoto("https://www.uludak.org/wp-content/uploads/2020/01/4-12.jpg", "Köyden Uludağ’a çıkan yürüyüşte sırt patikası"),
+            PlacePhoto("https://www.uludak.org/wp-content/uploads/2020/01/4-12.jpg", "Mahalleden Uludağ’a çıkan yürüyüşte sırt patikası"),
             PlacePhoto("https://www.uludak.org/wp-content/uploads/2020/01/5-12.jpg", "Yürüyüşte yüksek çayırlar ve orman"),
         ),
         "Esentepe" to listOf(PlacePhoto("https://esentepekonutlari.com/images/services/4512967773554-255-cami.png", "Esentepe Konutları ve camisi", album = Album.TOWN)),
         // The article names the four villages whose roads these are, not which one is in the picture; the caption says so.
-        "Kayacık" to listOf(PlacePhoto(VILLAGE_ROAD, "Narlıdere, Kayacık, Nüzhetiye ve Gölcük köy yollarından, Eylül 2026", album = Album.VILLAGE)),
+        "Kayacık" to listOf(PlacePhoto(VILLAGE_ROAD, "Narlıdere, Kayacık, Nüzhetiye ve Gölcük mahalle yollarından, Eylül 2026", album = Album.VILLAGE)),
         "Gölcük" to listOf(PlacePhoto("https://www.bursahakimiyet.com.tr/static/2026/09/22/bursa-kestel-de-4-mahallenin-yollari-yenilendi-11-5-kilometrelik-calisma-tamamlandi-1790069296-891_large.webp", "Gölcük, Kayacık, Nüzhetiye ve Narlıdere arasındaki vadi, Eylül 2026", album = Album.VILLAGE)),
         "Çataltepe" to listOf(
             PlacePhoto("https://images.bursadabugun.com/haber/2026/09/04/1946884-adi-osmanli-kayitlarinda-cikti-bursa-daki-koyun-bilinmeyen-gecmisi-6a9aaccbd4955.webp", "Bahçelerin arasından Çataltepe", album = Album.VILLAGE),
         ),
         "Gözede" to listOf(PlacePhoto("${BUNDLED_IMAGES}gozede-uludag.jpg", "Gözede’den Uludağ", sight = "Uludağ Manzarası")),
-        "Turan" to listOf(PlacePhoto("${BUNDLED_IMAGES}turan-foto.jpg", "Turan sırtlarından göl ve ova", sight = "Göl ve Ova Manzarası")),
+        "Turanköy" to listOf(PlacePhoto("${BUNDLED_IMAGES}turan-foto.jpg", "Turanköy sırtlarından göl ve ova", sight = "Göl ve Ova Manzarası")),
         "Sayfiye" to listOf(PlacePhoto("${BUNDLED_IMAGES}sayfiye-foto.jpg", "Sayfiye’de kış", album = Album.VILLAGE)),
         "Lütfiye" to listOf(
-            PlacePhoto("https://www.yenidonem.com.tr/static/2025/08/26/tmp-aw524801-01-1756193625-0-1756193631-751_large.webp", "Köyün geçim kaynağı ahududu, Ağustos 2025"),
+            PlacePhoto("https://www.yenidonem.com.tr/static/2025/08/26/tmp-aw524801-01-1756193625-0-1756193631-751_large.webp", "Mahallenin geçim kaynağı ahududu, Ağustos 2025"),
             PlacePhoto("${BUNDLED_IMAGES}lutfiye-foto.jpg", "Ormanın içinde Lütfiye", album = Album.VILLAGE),
         ),
         "Seymen" to listOf(
@@ -237,7 +237,7 @@ internal object PlacePhotos {
         // No photo of these three villages themselves was found; the captions say what the picture shows (K-264).
         "Burhaniye" to listOf(PlacePhoto("${BUNDLED_IMAGES}burhaniye-dere.jpg", "Burhaniye’nin yakınındaki dere, Kasım 2026")),
         "Ümitalan" to listOf(PlacePhoto("https://www.sehirmedya.com/static/2026/03/29/aw671485-11-1774770459-452-x750.jpeg", "Yamaçlarda çiçek açan şeftali bahçeleri, Mart 2026", sight = "Meyve Bahçeleri")),
-        "Yağmurlu" to listOf(PlacePhoto(WHEAT, "Komşu köy Seymen’in buğday tarlaları")),
+        "Yağmurlu" to listOf(PlacePhoto(WHEAT, "Komşu mahalle Seymen’in buğday tarlaları")),
     )
 
     /** Photos of the town that belong to no single neighbourhood's page. */
@@ -318,7 +318,7 @@ internal fun PlaceRow(place: MapPlace, title: String = place.name, photo: PlaceP
 
 /** The name the municipality's list of mukhtars has for a place. */
 internal fun mukhtarOf(place: MapPlace, all: List<MukhtarItem>): MukhtarItem? {
-    val name = when (place.name) { "Turan" -> "Turanköy"; "Şükraniye" -> "Kazancı"; else -> place.name }
+    val name = place.name
     return all.firstOrNull { it.neighborhood.trim().removeSuffix(" Mahallesi") == name }
 }
 

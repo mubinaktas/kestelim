@@ -12,8 +12,8 @@ object BusLines {
         "Osmaniye" to listOf("D20"), "Saitabat" to listOf("D19"), "Ağlaşan" to listOf("D22"), "Kozluören" to listOf("D17", "D17B"),
         "Burhaniye" to listOf("D16B"), "Çataltepe" to listOf("2KÇ"), "Gölcük" to listOf("D21"), "Gözede" to listOf("D18"),
         "Lütfiye" to listOf("D16A"), "Nüzhetiye" to listOf("D22"), "Orhaniye" to listOf("D20"), "Sayfiye" to listOf("D16"),
-        "Seymen" to listOf("D14", "D14A"), "Soğuksu" to listOf("D14A"), "Şevketiye" to listOf("D16"), "Şükraniye" to listOf("D16", "D17B"),
-        "Turan" to listOf("D21"), "Ümitalan" to listOf("D15"), "Yağmurlu" to listOf("D14", "D14A"), "Serme" to listOf("D13", "D13D"),
+        "Seymen" to listOf("D14", "D14A"), "Soğuksu" to listOf("D14A"), "Şevketiye" to listOf("D16"), "Kazancı" to listOf("D16", "D17B"),
+        "Turanköy" to listOf("D21"), "Ümitalan" to listOf("D15"), "Yağmurlu" to listOf("D14", "D14A"), "Serme" to listOf("D13", "D13D"),
     )
 
     /** Empty: none is known. */

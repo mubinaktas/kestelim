@@ -126,7 +126,7 @@ class PlacePagesTest {
         val kale = MyPlace.CHOICES.first { it.name == "Kale" }
         assertFalse(MyPlace.isAbout("Kestel Kalesi restorasyonu", kale))
         assertTrue(MyPlace.isAbout("KALE MAHALLESİ'nde yol çalışması", kale))
-        assertTrue(MyPlace.isAbout("Turanköy Mahallesi imar planı", MyPlace.CHOICES.first { it.name == "Turan" }))
+        assertTrue(MyPlace.isAbout("Turanköy Mahallesi imar planı", MyPlace.CHOICES.first { it.name == "Turanköy" }))
     }
 
     /** A photo taken on the ground must not be hidden by the satellite picture of the same place (K-247). */

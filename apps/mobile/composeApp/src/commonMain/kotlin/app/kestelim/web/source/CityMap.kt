@@ -44,7 +44,8 @@ class Spot(
     val guide: SightGuide? get() = page?.let { p -> p.sights.firstOrNull { it.name == sight?.second }?.let { MapGuide.of(p, it) } }
     fun tellsOf(place: MapPlace, s: Sight) = sight == place.name to s.name
     val at = CityMap.point(lat, lng)
-    val hood: Hood? by lazy { CityMap.hoodAt(at) }
+    /** A sight belongs to the neighbourhood it is known by, even where the border runs beside it. */
+    val hood: Hood? by lazy { CityMap.hoods.firstOrNull { it.name == sight?.first } ?: CityMap.hoodAt(at) }
 }
 
 /** A named street with its parts. */

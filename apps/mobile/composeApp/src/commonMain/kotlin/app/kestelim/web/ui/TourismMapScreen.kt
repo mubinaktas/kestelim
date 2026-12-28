@@ -249,7 +249,7 @@ private fun MapCard(chosen: Int, onChoose: (Int) -> Unit) {
     }
 }
 
-internal fun MapPlace.address() = if (name.startsWith("Kestel")) "Kestel, Bursa" else if (name == "Turan") "Turanköy, Kestel, Bursa" else if (this in TourismMap.HOODS && !name.endsWith("Mahalle")) "$name Mahallesi, Kestel, Bursa" else "$name, Kestel, Bursa"
+internal fun MapPlace.address() = if (name.startsWith("Kestel")) "Kestel, Bursa" else if (this in TourismMap.HOODS && !name.endsWith("Mahalle")) "$name Mahallesi, Kestel, Bursa" else "$name, Kestel, Bursa"
 
 /** What there is to know about the chosen place, what to see there and how to go (K-221). */
 @Composable

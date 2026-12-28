@@ -84,7 +84,7 @@ private val ON_MAPS = setOf(
 internal val TOURS by lazy {
     listOf(
         Tour(Res.string.web_tour_waterfalls, Res.string.web_tour_waterfalls_about, false, "Derekızık" to "Küreklidere Şelalesi", "Saitabat" to "Saitabat Şelalesi", "Alaçam" to "Alaçam Şelalesi"),
-        Tour(Res.string.web_tour_lake, Res.string.web_tour_lake_about, false, "Dudaklı" to "Çınarlı Yol", "Gölbaşı" to "Gölbaşı Göleti", "Gölbaşı" to "Gölbaşı Piknik Alanı", "Turan" to "Göl ve Ova Manzarası"),
+        Tour(Res.string.web_tour_lake, Res.string.web_tour_lake_about, false, "Dudaklı" to "Çınarlı Yol", "Gölbaşı" to "Gölbaşı Göleti", "Gölbaşı" to "Gölbaşı Piknik Alanı", "Turanköy" to "Göl ve Ova Manzarası"),
         Tour(Res.string.web_tour_glacial, Res.string.web_tour_glacial_about, true, "Alaçam" to "Aynalı Göl", "Alaçam" to "Kara Göl", "Alaçam" to "Kilimli Göl", "Alaçam" to "Buzlu Göl", from = "Alaçam, Kestel, Bursa"),
         Tour(Res.string.web_tour_history, Res.string.web_tour_history_about, true, "Kestel Merkez" to "Kestel Kalesi", "Kestel Merkez" to "Vani Mehmet Camii", "Kestel Merkez" to "Vani Mehmet Hamamı"),
         Tour(Res.string.web_tour_villages, Res.string.web_tour_villages_about, false, "Aksu" to "Çınar", "Aksu" to "Hamam", "Babasultan" to "Cami", "Babasultan" to "Türbe", "Babasultan" to "Çınar"),

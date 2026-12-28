@@ -10,7 +10,7 @@ import kotlinx.serialization.builtins.serializer
 /** The villages and neighbourhoods the user has marked as seen; on this phone only (K-235). */
 class Visited(private val cache: JsonCache) {
     private val serializer = ListSerializer(String.serializer())
-    private val _names = MutableStateFlow(cache.read(PLACES, serializer)?.value.orEmpty().filter { n -> MyPlace.CHOICES.any { it.name == n } }.toSet())
+    private val _names = MutableStateFlow(cache.read(PLACES, serializer)?.value.orEmpty().map(MyPlace::today).filter { n -> MyPlace.CHOICES.any { it.name == n } }.toSet())
     val names: StateFlow<Set<String>> = _names.asStateFlow()
 
     fun toggle(place: MapPlace) {

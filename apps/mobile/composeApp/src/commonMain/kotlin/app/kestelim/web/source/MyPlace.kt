@@ -24,12 +24,17 @@ class MyPlace(private val cache: JsonCache) {
         /** What can be chosen: every place with a mukhtar of its own. */
         val CHOICES = TourismMap.ALL.filter { it.name != "Kestel Merkez" }
 
-        private fun named(name: String) = CHOICES.firstOrNull { it.name == name }
+        /** What two places were called here before they took the municipality's own names (K-270). */
+        private val FORMER = mapOf("Turan" to "Turanköy", "Şükraniye" to "Kazancı")
+
+        fun today(name: String) = FORMER[name] ?: name
+
+        private fun named(name: String) = CHOICES.firstOrNull { it.name == today(name) }
 
         /** Whether a title is about [place]: its name with "Mah." or "Mahallesi" after it, as "Kale" alone is also the castle. */
         fun isAbout(title: String, place: MapPlace): Boolean {
             val name = place.name.removeSuffix(" Mahalle")
-            return listOf("$name Mah", "${name}köy Mah").any { SearchText.fold(it) in SearchText.fold(title) }
+            return listOf("$name Mah", "${name.removeSuffix("köy")} Mah").any { SearchText.fold(it) in SearchText.fold(title) }
         }
     }
 }

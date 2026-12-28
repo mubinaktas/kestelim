@@ -219,7 +219,7 @@ class WebNavigationTest {
         waitForIdle()
         onNodeWithText("Galeri").tap()
         waitForIdle()
-        onNodeWithText("Köy yaşamı").assertExists()
+        onNodeWithText("Mahalle yaşamı").assertExists()
         // The videos stand below the photos, outside the test's small window.
         onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Kestel’den Fotoğraflar"))
         onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Kestel Turizm Tanıtım Filmi"))
@@ -427,10 +427,10 @@ class WebNavigationTest {
         onNodeWithText("Mahalleni seç").tap()
         waitForIdle()
         onNode(hasSetTextAction()).performTextInput("kazanci")
-        onNodeWithText("Şükraniye").tap()
+        onNodeWithText("Kazancı").tap()
         waitForIdle()
         onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Mahallem"))
-        onNodeWithText("Şükraniye").assertExists()
+        onNodeWithText("Kazancı").assertExists()
         onNodeWithText("Mahalleni seç").assertDoesNotExist()
     }
 

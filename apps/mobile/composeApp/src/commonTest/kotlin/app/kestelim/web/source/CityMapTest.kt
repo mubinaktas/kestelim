@@ -26,6 +26,23 @@ class CityMapTest {
         assertEquals("Kale", hoodOf("Nuri Erbak Anaokulu"))
     }
 
+    /** The health houses of the province's list, and falls that lie just over a border (K-270). */
+    @Test
+    fun healthHousesAndSightsBelongToTheirOwnNeighbourhood() {
+        val houses = CityMap.spots.filter { it.kind == SpotKind.HEALTH && it.name.endsWith("Sağlık Evi") }
+        assertEquals(9, houses.size)
+        houses.forEach { assertEquals(it.name.removeSuffix(" Sağlık Evi"), it.hood?.name); assertTrue(it.near) }
+        assertEquals("Saitabat", CityMap.spots.first { it.name == "Saitabat Şelalesi" }.hood?.name)
+        assertEquals("Narlıdere", CityMap.spots.first { it.name == "Narlıdere Şelalesi" }.hood?.name)
+    }
+
+    /** Every neighbourhood but Gölbaşı, whose mosque's place is not known, shows its mosque. */
+    @Test
+    fun everyNeighbourhoodShowsItsMosque() {
+        val without = CityMap.hoods.filter { h -> h.place != null && CityMap.spots.none { it.kind == SpotKind.WORSHIP && it.hood == h } }
+        assertEquals(listOf("Gölbaşı"), without.map { it.name })
+    }
+
     /** Villages whose school was closed still say where the next one is (K-269). */
     @Test
     fun aVillageWithoutASchoolNamesTheNearestOne() {
