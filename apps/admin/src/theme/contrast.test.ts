@@ -1,6 +1,6 @@
 /**
  * Guards the panel's colour tokens (src/app/globals.css) the same way ThemeContrastTest guards the
- * mobile theme: every text/background pair the UI uses must meet WCAG AA in light AND dark mode
+ * mobile theme: every text/background pair the UI uses must meet WCAG AA (the panel is light only, K-274)
  * (CLAUDE.md §9). Runs with Node's built-in test runner: `npm test -w apps/admin`.
  */
 import assert from 'node:assert/strict';
@@ -21,11 +21,7 @@ function readTokens(block: string): Tokens {
   return tokens;
 }
 
-const [lightPart, rest] = css.split('@media (prefers-color-scheme: dark)');
-const [darkPart] = rest.split('@theme');
-const light = readTokens(lightPart);
-// Dark mode only overrides what differs (e.g. the brand panel keeps its colours).
-const dark: Tokens = { ...light, ...readTokens(darkPart) };
+const light = readTokens(css.split('@theme')[0]);
 
 function hexToRgb(hex: string): Rgb {
   const n = Number.parseInt(hex.slice(1), 16);
@@ -66,6 +62,8 @@ const textPairs: Array<[fg: string, bg: string]> = [
   ['on-surface', 'surface'],
   ['on-surface-variant', 'surface'],
   ['on-surface', 'surface-lowest'],
+  ['heading', 'surface-lowest'],
+  ['heading', 'surface'],
   ['on-surface-variant', 'surface-lowest'],
   ['on-surface-variant', 'surface-low'],
   ['on-surface', 'surface-highest'],
@@ -94,7 +92,6 @@ const nonTextPairs: Array<[fg: string, bg: string]> = [
 
 for (const [name, tokens] of [
   ['light', light],
-  ['dark', dark],
 ] as const) {
   describe(`${name} theme`, () => {
     const rgb = (token: string) => {
@@ -134,10 +131,6 @@ test('every Tailwind colour maps to a defined token', () => {
   assert.deepEqual(missing, [], `undefined tokens: ${missing.join(', ')}`);
 });
 
-test('dark theme does not leave light-only surface colours behind', () => {
-  // A token defined for light but not overridden for dark would show a light surface in dark mode.
-  const darkOverrides = readTokens(darkPart);
-  const sameInBothByDesign = new Set(['hero-top', 'hero-bottom', 'on-hero']);
-  const leftovers = Object.keys(light).filter((t) => !(t in darkOverrides) && !sameInBothByDesign.has(t));
-  assert.deepEqual(leftovers, []);
+test('the panel has no dark theme', () => {
+  assert.ok(!css.includes('prefers-color-scheme'));
 });

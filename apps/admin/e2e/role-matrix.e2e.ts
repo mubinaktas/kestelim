@@ -69,7 +69,7 @@ describe('role matrix', { concurrency: false }, () => {
       const nav = page.getByRole('navigation', { name: 'Ana menü' }).first();
       const hrefs = await nav.getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
       assert.deepEqual(hrefs, menuFor(role).map((m) => m.href));
-      assert.ok(await page.locator('aside').getByText(tr.roles[role]).first().isVisible(), `role label for ${role}`);
+      assert.ok(await page.locator('header').getByText(tr.roles[role]).first().isVisible(), `role label for ${role}`);
     });
 
     for (const { path, may } of SCREENS) {

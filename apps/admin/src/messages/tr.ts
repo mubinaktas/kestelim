@@ -1421,7 +1421,7 @@ export const tr = {
     links: { onBehalf: 'Vatandaş adına kayıt', map: 'Şikayet haritası', reports: 'Raporlar', templates: 'Yanıt şablonları' },
     onBehalf: {
       title: 'Vatandaş adına kayıt',
-      lead: 'Telefonla arayan ya da gelen vatandaşın bildirimini siz girin (§9). Vatandaş takip no ile izleyebilir; cep numarası uygulama hesabıyla eşleşirse bildirimleri de alır.',
+      lead: 'Telefonla arayan ya da gelen vatandaşın bildirimini siz girin. Vatandaş takip no ile izleyebilir; cep numarası uygulama hesabıyla eşleşirse bildirimleri de alır.',
       channel: 'Nasıl ulaştı?',
       kind: 'Tür',
       category: 'Kategori',
@@ -1573,7 +1573,7 @@ export const tr = {
     cancelDone: 'Randevu iptal edildi; vatandaşa bildirim gönderildi.',
     phone: {
       title: 'Telefonla / gişede randevu',
-      lead: 'Uygulamayı kullanamayan vatandaş için randevuyu siz alın (§9). Aynı kurallar geçerlidir; numara kayıtlı değilse ad ve numarayla hesap açılır.',
+      lead: 'Uygulamayı kullanamayan vatandaş için randevuyu siz alın. Aynı kurallar geçerlidir; numara kayıtlı değilse ad ve numarayla hesap açılır.',
       pickService: 'Hizmet seçin',
       pickDay: 'Gün',
       slots: 'Uygun saatler',

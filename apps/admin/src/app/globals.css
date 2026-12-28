@@ -2,7 +2,7 @@
 
 /*
  * KESTELİM design tokens for the staff panel.
- * The mobile app's colours (K-180, K-267): navy (primary), earth (secondary), teal (tertiary) and cool neutrals.
+ * The mobile app's own look (KestelWebColors, K-274): navy bar, white cards on a cool page, PT Sans, teal accents. Light only.
  * Text/background pairs must stay WCAG AA — checked by src/theme/contrast.test.ts, which reads this file.
  */
 :root {
@@ -10,8 +10,8 @@
 
   --kt-primary: #1a3f6a;
   --kt-on-primary: #ffffff;
-  --kt-primary-container: #dbe7f5;
-  --kt-on-primary-container: #0b2340;
+  --kt-primary-container: #e8eff7;
+  --kt-on-primary-container: #10304a;
   --kt-secondary: #8a4b12;
   --kt-on-secondary: #ffffff;
   --kt-secondary-container: #fce3cd;
@@ -25,18 +25,18 @@
   --kt-error-container: #ffdad6;
   --kt-on-error-container: #410002;
 
-  --kt-background: #f3f6fa;
-  --kt-on-background: #17212b;
-  --kt-surface: #f3f6fa;
-  --kt-on-surface: #17212b;
-  --kt-on-surface-variant: #475563;
+  --kt-background: #f4f7fa;
+  --kt-on-background: #333333;
+  --kt-surface: #f4f7fa;
+  --kt-on-surface: #333333;
+  --kt-on-surface-variant: #55606b;
   --kt-surface-lowest: #ffffff;
-  --kt-surface-low: #f3f6fa;
-  --kt-surface-container: #e8eef5;
-  --kt-surface-high: #e0e8f0;
+  --kt-surface-low: #f4f7fa;
+  --kt-surface-container: #e8eff7;
+  --kt-surface-high: #dfe8f1;
   --kt-surface-highest: #d8e1eb;
   --kt-outline: #6b7a89;
-  --kt-outline-variant: #d3dce6;
+  --kt-outline-variant: #dde4ec;
 
   --kt-success-container: #d3f0d8;
   --kt-on-success-container: #0b3d1a;
@@ -47,9 +47,11 @@
   --kt-neutral-container: #e2e8ef;
   --kt-on-neutral-container: #3d4a57;
 
-  /* Brand panel keeps dark colours in both themes: its text is always white. */
-  --kt-hero-top: #12304f;
-  --kt-hero-bottom: #1a4a6e;
+  --kt-heading: #10304a;
+
+  /* The navy of the app's page headers; its text is always white. */
+  --kt-hero-top: #10304a;
+  --kt-hero-bottom: #1b5e8c;
   --kt-on-hero: #ffffff;
 
   /* Chart series (dataviz reference hues blue, orange, aqua; light steps darkened to ≥ 3:1, CVD-validated); always with marker shape + label. */
@@ -58,58 +60,11 @@
   --kt-chart-3: #008a6e;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-
-    --kt-primary: #a9c8ee;
-    --kt-on-primary: #08305a;
-    --kt-primary-container: #1f4a78;
-    --kt-on-primary-container: #dbe7f5;
-    --kt-secondary: #ffb68d;
-    --kt-on-secondary: #552000;
-    --kt-secondary-container: #7a3905;
-    --kt-on-secondary-container: #ffdbc9;
-    --kt-tertiary: #86d6c4;
-    --kt-on-tertiary: #00382d;
-    --kt-tertiary-container: #0b5a4b;
-    --kt-on-tertiary-container: #c6f2e6;
-    --kt-error: #ffb4ab;
-    --kt-on-error: #690005;
-    --kt-error-container: #93000a;
-    --kt-on-error-container: #ffdad6;
-
-    --kt-background: #0e141b;
-    --kt-on-background: #e2e8ef;
-    --kt-surface: #0e141b;
-    --kt-on-surface: #e2e8ef;
-    --kt-on-surface-variant: #b7c3cf;
-    --kt-surface-lowest: #151d26;
-    --kt-surface-low: #1b2530;
-    --kt-surface-container: #212c38;
-    --kt-surface-high: #2a3643;
-    --kt-surface-highest: #34414f;
-    --kt-outline: #8494a5;
-    --kt-outline-variant: #3b4856;
-
-    --kt-success-container: #1e4d2b;
-    --kt-on-success-container: #c1efc9;
-    --kt-warning-container: #4d3a00;
-    --kt-on-warning-container: #ffe08a;
-    --kt-info-container: #0b4d6f;
-    --kt-on-info-container: #c9e6ff;
-    --kt-neutral-container: #3b4856;
-    --kt-on-neutral-container: #c3ced9;
-    --kt-chart-1: #338ced;
-    --kt-chart-2: #e76624;
-    --kt-chart-3: #00a888;
-  }
-}
-
 /* Tailwind utilities (bg-primary, text-on-surface, border-outline-variant…) resolve to the tokens above. */
 @theme inline {
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: var(--font-pt-sans), system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
+  --color-heading: var(--kt-heading);
   --color-primary: var(--kt-primary);
   --color-on-primary: var(--kt-on-primary);
   --color-primary-container: var(--kt-primary-container);
@@ -156,9 +111,13 @@
   --color-chart-2: var(--kt-chart-2);
   --color-chart-3: var(--kt-chart-3);
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+
+  /* The soft shadow under the app's cards. */
+  --shadow-xs: 0 2px 10px rgb(16 48 74 / 0.07);
+  --shadow-sm: 0 3px 14px rgb(16 48 74 / 0.09);
 }
 
 html {
@@ -173,14 +132,20 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Titles are navy and bold, as in the app; PT Sans has no weight between regular and bold. */
+main :where(h1, h2, h3).text-on-surface {
+  color: var(--kt-heading);
+  font-weight: 700;
+}
+
 /* Clear keyboard focus for every interactive element. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--kt-tertiary);
   outline-offset: 2px;
 }
 
-/* On the navy side bar the ring is white. */
-.on-navy :where(a, button):focus-visible {
+/* On the navy bar the ring is white. */
+.on-navy :where(a, button, input):focus-visible {
   outline-color: #ffffff;
 }
 

@@ -18,7 +18,7 @@ Yeni bağımlılık eklerken bu tabloya ekleyin.
 | AndroidX Glance (glance-appwidget) | Apache-2.0 | ana ekran widget'ı, K-096 |
 | Firebase Cloud Messaging (firebase-messaging, Android) | Apache-2.0 (SDK; hizmet Google Firebase şartlarına tabi) | anlık bildirim jetonu, K-091 |
 | AndroidX Browser (Custom Tabs) | Apache-2.0 | belediye sayfaları uygulama içinde açılır, K-191 |
-| PT Sans (yazı tipi) | SIL OFL 1.1, ayrılmış adlı | değiştirilmeden; metin: `apps/mobile/docs/lisanslar/PT-Sans-OFL.txt`, K-189 |
+| PT Sans (yazı tipi; uygulama ve yönetim paneli) | SIL OFL 1.1, ayrılmış adlı | değiştirilmeden; metin: `apps/mobile/docs/lisanslar/PT-Sans-OFL.txt`, K-189 |
 | Material Icons (`WebIcons.kt`) | Apache-2.0 | Google; yalnız kullanılan simgelerin çizim yolları, K-189 |
 
 ## API (`apps/api`) — seçilerek eklenenler
