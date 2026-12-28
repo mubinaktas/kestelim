@@ -13,18 +13,28 @@ on:
   pull_request:
     paths: ['apps/mobile/**', '!apps/mobile/**/*.md', '!apps/mobile/androidApp/**', '.github/workflows/ios.yml']
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Which Mac builds it (another one when GitHub has none of the usual kind free)
+        type: choice
+        options: [macos-15, macos-15-intel, macos-14, macos-26]
+        default: macos-15
+      ipa_only:
+        description: Only the iPhone file, without the simulator checks
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.ref }}-${{ inputs.runner || 'macos-15' }}
   cancel-in-progress: true
 
 jobs:
   ios:
     name: iOS (shared tests on simulator · Xcode build)
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 90
     defaults:
       run:
@@ -58,6 +68,7 @@ jobs:
           key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/mobile/gradle/libs.versions.toml') }}
 
       - name: Shared tests on an iOS simulator
+        if: ${{ !inputs.ipa_only }}
         run: |
           UDID=$(xcrun simctl list devices available -j | jq -r '
             .devices | to_entries
@@ -81,6 +92,7 @@ jobs:
       # Unsigned simulator build: proves the Kotlin framework links into the Swift app.
       # Device/TestFlight builds need an Apple Developer account and signing secrets (not set up yet).
       - name: Build iOS app for the simulator
+        if: ${{ !inputs.ipa_only }}
         working-directory: apps/mobile/iosApp
         run: |
           set -o pipefail
@@ -121,7 +133,7 @@ jobs:
 
       # Only on manual runs: the app on a simulator against the live site, with pictures (K-195).
       - name: Walk through the app on a simulator
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && !inputs.ipa_only
         working-directory: apps/mobile/iosApp
         run: |
           set -o pipefail
@@ -134,20 +146,20 @@ jobs:
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO | tail -n 200
 
       - name: Collect the pictures
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && github.event_name == 'workflow_dispatch' && !inputs.ipa_only
         working-directory: apps/mobile/iosApp
         run: xcrun xcresulttool export attachments --path build/smoke.xcresult --output-path smoke || true
 
       # Which way an address reached the app (iOSApp.swift, debug builds only).
       - name: Links the app was told of
-        if: failure() && github.event_name == 'workflow_dispatch'
+        if: failure() && github.event_name == 'workflow_dispatch' && !inputs.ipa_only
         timeout-minutes: 3
         run: |
           xcrun simctl boot "$UDID" 2> /dev/null || true
           xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate 'eventMessage CONTAINS "kestelim-link"' || true
 
       - uses: actions/upload-artifact@v7
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && github.event_name == 'workflow_dispatch' && !inputs.ipa_only
         with:
           name: ios-smoke
           path: apps/mobile/iosApp/smoke
