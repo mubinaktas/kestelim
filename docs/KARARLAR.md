@@ -2589,6 +2589,7 @@ Kullanıcı isteği (28 Aralık): "10 binlerce kişi kullanabilir bu uygulamayı
 Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce kişi kullanabilir".
 - **Renk:** panel, uygulamanın lacivert ve turkuazına geçti (yeşil tema kalktı). Sol menü lacivert. Kontrast testi açık ve koyu temada geçiyor.
 - **Ana sayfa:** sık yapılan işler (role göre), cevap süresi en yakın beş iş, son 30 günün konu ve mahalle dağılımı, çözülen ve süresinde cevap oranı eklendi. Bu bölümlerden biri okunamazsa yalnız o bölüm bunu söyler.
+- **Denetim kayıtları** İngilizce işlem kodu yerine Türkçe yazıyla gösterilir; işlem ve kayıt türü listeden seçilir. Sunucunun yazdığı her kodun Türkçesi olduğunu bir test denetler.
 - **Üst arama:** şikâyetle çalışan roller her ekrandan takip numarası ya da konuyla arar.
 - **Hata — gelen kutusu sırası:** liste yalnız son cevap gününe göre sıralanıyordu; kayıt arttıkça ilk sayfalar yıllar önce kapanmış işlerle dolardı. Artık önce açık işler (süresi en yakın olan üstte), sonra bitenler (en yeni üstte). Sayfalar arasında boşluk ya da tekrar olmadığı gerçek veritabanında denendi.
 - **Hata — "Bildirim durduruldu" yazısı** sayfa yenilenince görünmeden kayboluyordu; düzeltildi.

@@ -118,7 +118,7 @@ describeDb('API contract: real responses match the OpenAPI document', () => {
 
   it('writes: booking an appointment and filing a complaint answer in their documented shape', async () => {
     const slotsRes = await http().get(`/api/v1/services/${DEMO_IDS.serviceA}/slots`).expect(200);
-    const slot = (slotsRes.body as { id: string; available?: boolean; remaining?: number }[]).find((s) => s.available !== false && s.remaining !== 0);
+    const slot = (slotsRes.body as { id: string; state: string }[]).find((s) => s.state === 'AVAILABLE');
     expect(slot).toBeDefined();
     const booked = await http()
       .post('/api/v1/appointments')
