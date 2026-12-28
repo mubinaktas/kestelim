@@ -70,6 +70,7 @@ import app.kestelim.data.waste.WasteRepository
 import app.kestelim.feature.widget.TodayWidgetRefresher
 import app.kestelim.feature.widget.TodayWidgetStore
 import app.kestelim.web.source.AlertScheduler
+import app.kestelim.web.request.ReportSender
 import app.kestelim.web.source.KestelWebContent
 import app.kestelim.web.source.KestelWebFetcher
 import app.kestelim.web.source.NewsAlerts
@@ -145,6 +146,9 @@ class AppContainer(
 
     /** Content read from the official kestel.bel.tr pages, with offline copies (K-180, K-184). */
     val webContent = KestelWebContent(KestelWebFetcher(createPageHttpClient(httpEngine), clock), cache, clock, work = Dispatchers.Default)
+
+    /** Null while no server is set up for the municipality's panel (K-279). */
+    val reportSender = ReportSender.forServer(apiBaseUrl) { httpClient }
 
     val newsAlerts = NewsAlerts(webContent, prefsStore, clock, alertScheduler)
 

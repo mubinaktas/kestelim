@@ -55,7 +55,7 @@ export type StaffEvent = {
   createdAt: string;
 };
 
-export type StaffPhoto = { id: string; kind: 'CITIZEN' | 'BEFORE' | 'AFTER'; url: string | null; scanStatus: string; createdAt: string };
+export type StaffPhoto = { id: string; kind: 'CITIZEN' | 'BEFORE' | 'AFTER'; mime: string; url: string | null; scanStatus: string; createdAt: string };
 
 export type StaffComplaintDetail = {
   complaint: StaffComplaint;

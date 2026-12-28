@@ -53,6 +53,7 @@ import platform.UIKit.UINavigationControllerDelegateProtocol
 import platform.UIKit.UIViewController
 import platform.UIKit.popoverPresentationController
 import platform.darwin.NSObject
+import platform.posix.memcpy
 
 @Composable
 internal actual fun rememberReportFiles(): ReportFiles {
@@ -168,6 +169,12 @@ private class IosReportFiles(private val host: UIViewController) : ReportFiles {
     }
 
     override fun delete(files: List<ReportFile>) = files.forEach { NSFileManager.defaultManager.removeItemAtPath(it.path, null) }
+
+    override suspend fun read(file: ReportFile): ByteArray? = withContext(Dispatchers.Default) {
+        val data = NSData.dataWithContentsOfFile(file.path) ?: return@withContext null
+        val size = data.length.toInt()
+        ByteArray(size).also { out -> if (size > 0) out.usePinned { memcpy(it.addressOf(0), data.bytes, data.length) } }
+    }
 
     override suspend fun mail(to: String, subject: String, body: String, files: List<ReportFile>): SendResult {
         if (!MFMailComposeViewController.canSendMail()) {

@@ -566,8 +566,8 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
       const mgr = staff.role !== 'STAFF';
       const visible = (c: FakeApi['complaints'][number]) =>
         (isAdmin() || (c.unitId !== null && staff.unitIds.includes(c.unitId))) && (mgr || (c.moderationStatus !== 'FLAGGED' && c.moderationStatus !== 'HIDDEN'));
-      const view = ({ timeline: _t, ...c }: FakeApi['complaints'][number]) => ({ ...c, slaBreached: ['RECEIVED', 'TRIAGED', 'ASSIGNED', 'IN_PROGRESS', 'REOPENED'].includes(c.status) && Date.parse(c.slaDueAt) < Date.now() });
-      const detail = (c: FakeApi['complaints'][number]) => ({ complaint: view(c), timeline: c.timeline, photos: [], citizen: { fullName: '[ÖRNEK] Vatandaş', phoneE164: '+905550000000' } });
+      const view = ({ timeline: _t, photos: _p, guest: _g, ...c }: FakeApi['complaints'][number]) => ({ ...c, slaBreached: ['RECEIVED', 'TRIAGED', 'ASSIGNED', 'IN_PROGRESS', 'REOPENED'].includes(c.status) && Date.parse(c.slaDueAt) < Date.now() });
+      const detail = (c: FakeApi['complaints'][number]) => ({ complaint: view(c), timeline: c.timeline, photos: c.photos ?? [], citizen: c.guest ? null : { fullName: '[ÖRNEK] Vatandaş', phoneE164: '+905550000000' } });
       const event = (c: FakeApi['complaints'][number], type: string, visibleToCitizen: boolean, payload: Record<string, unknown>) =>
         c.timeline.push({ id: `ev-${c.timeline.length + 1}-${c.id}`, type, actorId: staff.id, visibleToCitizen, payload, createdAt: new Date().toISOString() });
       if (!km[1] && req.method === 'POST') {

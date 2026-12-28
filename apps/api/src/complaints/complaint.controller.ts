@@ -12,6 +12,7 @@ import {
   Query,
   Res,
   UploadedFiles,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
@@ -27,6 +28,7 @@ import {
   CitizenComplaintPageDto,
   CommentDto,
   CreateComplaintDto,
+  GuestComplaintDto,
   PageQueryDto,
   PrecheckDto,
   PrecheckResultDto,
@@ -36,6 +38,7 @@ import {
   SimilarQueryDto,
   SupportResultDto,
 } from './complaint.dto';
+import { GUEST_MAX_BYTES, GuestReportGuard } from './guest-report.guard';
 import { ComplaintService, SimilarComplaint } from './complaint.service';
 import { COMPLAINT_TEXTS_TR } from './complaint.texts.tr';
 import { MAX_PHOTOS_PER_KIND, MAX_UPLOAD_BYTES, UploadedFile } from './media/complaint-media.service';
@@ -53,6 +56,15 @@ export const photoUpload = () =>
   FilesInterceptor('photos', MAX_PHOTOS_PER_KIND, {
     limits: { fileSize: MAX_UPLOAD_BYTES, files: MAX_PHOTOS_PER_KIND, fields: 20, fieldSize: 16 * 1024 },
   });
+
+/** The films of a guest report are longer than a photo; the guard has already bounded the whole request. */
+const guestUpload = () =>
+  FilesInterceptor('files', MAX_PHOTOS_PER_KIND, {
+    limits: { fileSize: GUEST_MAX_BYTES, files: MAX_PHOTOS_PER_KIND, fields: 20, fieldSize: 16 * 1024 },
+  });
+
+/** A random UUID: 122 bits nobody can guess, since it also opens the status of the report. */
+const REPORT_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** Client-generated retry key: 8–128 URL-safe characters (a UUID is ideal). */
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{8,128}$/;
@@ -97,6 +109,39 @@ export class ComplaintController {
     );
     res.status(created ? HttpStatus.CREATED : HttpStatus.OK);
     return { ...citizenDetailView(await this.complaints.detailForCitizen(p, complaint.trackingNo)), photoUploadFailed };
+  }
+
+  @Post('complaints/guest')
+  @UseGuards(GuestReportGuard)
+  @UseInterceptors(guestUpload())
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({
+    summary: 'Üye olmadan başvuru gönder (K-279): panelin gelen kutusuna düşer',
+    description: 'En çok 5 dosya `files` alanında (JPEG/PNG/WebP, MP4/MOV), toplam 20 MB; konum bilgisi silinir.',
+  })
+  @ApiHeader({ name: 'X-Report-Key', required: true, description: 'Uygulamanın ürettiği UUID: yinelenen gönderim aynı başvurudur; durum da bununla sorulur' })
+  @ApiCreatedResponse({ type: CreatedComplaintDto })
+  @ApiOkResponse({ type: CreatedComplaintDto, description: 'Retry of an already accepted submission' })
+  async createGuest(
+    @Headers('x-report-key') key: string | undefined,
+    @Body() body: GuestComplaintDto,
+    @UploadedFiles() files: UploadedFile[] | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<CitizenComplaintDetailView & { photoUploadFailed: boolean }> {
+    if (!key || !REPORT_KEY.test(key)) throw new ApiError('IDEMPOTENCY_KEY_REQUIRED', HttpStatus.BAD_REQUEST);
+    const { detail, created, photoUploadFailed } = await this.complaints.createGuest(body, key, files);
+    res.status(created ? HttpStatus.CREATED : HttpStatus.OK);
+    return { ...citizenDetailView(detail), photoUploadFailed };
+  }
+
+  @Get('complaints/guest')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'Üye olmadan gönderilen başvurunun durumu (X-Report-Key ile)' })
+  @ApiHeader({ name: 'X-Report-Key', required: true })
+  @ApiOkResponse({ type: CitizenComplaintDetailDto })
+  async guestDetail(@Headers('x-report-key') key: string | undefined): Promise<CitizenComplaintDetailView> {
+    if (!key || !REPORT_KEY.test(key)) throw new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
+    return citizenDetailView(await this.complaints.detailForGuest(key));
   }
 
   @Post('complaints/:id/photos')

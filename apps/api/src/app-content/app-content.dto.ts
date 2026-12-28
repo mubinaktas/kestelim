@@ -2,11 +2,11 @@ import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { AppContentSection } from '../generated/prisma/enums';
+import { PictureAddress } from '../common/picture-address';
 
 export const APP_CONTENT_SECTIONS = Object.values(AppContentSection);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PHONE = /^[0-9+() -]{3,20}$/;
-const HTTPS = /^https:\/\/[^\s"'<>]+$/;
 
 export class AppContentQueryDto {
   @ApiPropertyOptional({ enum: APP_CONTENT_SECTIONS, description: 'Boşsa bütün bölümler' })
@@ -137,16 +137,13 @@ export class AppContentInputDto {
   @MaxLength(200)
   title!: string;
 
-  @ApiProperty({ minLength: 2, maxLength: 6000 })
+  @ApiProperty({ minLength: 2, maxLength: 20000 })
   @IsString()
   @MinLength(2)
-  @MaxLength(6000)
+  @MaxLength(20_000)
   body!: string;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 1000 })
-  @IsOptional()
-  @MaxLength(1000)
-  @Matches(HTTPS)
+  @PictureAddress()
   imageUrl?: string | null;
 
   @ApiPropertyOptional({ type: String, nullable: true })

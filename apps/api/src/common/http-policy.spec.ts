@@ -54,6 +54,7 @@ const WRITE_BRAKES: Record<string, string> = {
   'POST /library/event-registrations/:id/cancel': 'own record, state machine',
   // Complaints
   'POST /complaints': 'Idempotency-Key + complaints per day (COMPLAINT_RATE_LIMITED, K-041)',
+  'POST /complaints/guest': 'IP window before the upload, 20 MB in all, 10 a day per telephone, X-Report-Key (K-279)',
   'POST /complaints/precheck': 'pure text check, no database or storage work',
   'POST /complaints/:id/photos': '5 photos per complaint + 8 MB per file (K-081)',
   'POST /complaints/:id/support': 'once per complaint and person',

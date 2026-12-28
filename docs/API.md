@@ -294,6 +294,8 @@ Fotoğraf görünümü: `url` (10 dk imzalı), `thumbUrl` (320 px JPEG; işlenen
 **Bildirimler (K-082):** her durum değişikliği, belediye yanıtı ve birleştirme vatandaşa push olarak gider (`complaintUpdates` tercihi; veri:
 `{ type: "complaint", id, trackingNo }`, şikayet metni asla). Ayrıca uygulama içi işaret: `GET /complaints/mine` öğelerinde `hasUpdate: true`;
 ayrıntı (`GET /complaints/{trackingNo}`) açılınca sıfırlanır. Push tercihi kapalı olsa da işaret konur.
+| POST | `/api/v1/complaints/guest` | **Üyeliksiz** (K-279). `X-Report-Key` (UUID) zorunlu: aynı anahtar aynı başvurudur. Çok parçalı form: `topic` (konu adı; yoksa “Diğer”), `text`, `name`, isteğe bağlı `phone`, `neighborhood`, `addressText`, `lat`+`lng`, `files` ≤5 (JPEG/PNG/WebP, MP4/MOV; istek toplam 20 MB). 201 yeni, 200 yineleme. Sınır: telefon başına günde 10, adres başına saatte 40 |
+| GET | `/api/v1/complaints/guest` | `X-Report-Key` ile durum, yanıtlar ve dosyalar; yorum, puan ve yeniden açma üyelik ister. Yalnız takip numarasıyla açılmaz |
 | POST | `/api/v1/complaints/precheck` | `{ title, description }` → `{ flagged, reasons, messages }` (kaydetmez; K-042) |
 | GET | `/api/v1/complaints/similar?categoryId=&lat=&lng=` | 150 m / 14 gün içindeki benzer açık bildirimler, kişisel bilgisiz (K-043) |
 | POST | `/api/v1/complaints/{id}/support` | "Ben de yaşıyorum" → `{ supportCount, alreadySupported }` |

@@ -29,8 +29,8 @@ enum class SendResult {
 }
 
 /**
- * Camera, gallery and the phone's own mail app (K-247). The app sends nothing itself: the message leaves from the user's
- * own mail account, after they press send there. Photos lose their location and device data on the way in.
+ * Camera, gallery and the phone's own mail app (K-247). By mail the app sends nothing itself: the message leaves from the user's
+ * own mail account, after they press send there. Straight to the municipality it goes through ReportSender (K-279). Photos lose their location and device data on the way in.
  */
 interface ReportFiles {
     val canAttach: Boolean
@@ -41,6 +41,9 @@ interface ReportFiles {
     suspend fun photo(): PickedFiles
     suspend fun video(): PickedFiles
     fun delete(files: List<ReportFile>)
+
+    /** The file's content, for sending it from here; null when it is gone. */
+    suspend fun read(file: ReportFile): ByteArray?
     suspend fun mail(to: String, subject: String, body: String, files: List<ReportFile>): SendResult
 }
 
@@ -54,6 +57,7 @@ internal class NoReportFiles(private val open: (String) -> Boolean) : ReportFile
     override suspend fun photo(): PickedFiles = PickedFiles.Unavailable
     override suspend fun video(): PickedFiles = PickedFiles.Unavailable
     override fun delete(files: List<ReportFile>) = Unit
+    override suspend fun read(file: ReportFile): ByteArray? = null
     override suspend fun mail(to: String, subject: String, body: String, files: List<ReportFile>): SendResult =
         if (open(mailLink(to, subject, body))) SendResult.MAIL_WITHOUT_FILES else SendResult.FAILED
 }

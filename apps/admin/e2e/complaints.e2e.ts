@@ -155,6 +155,23 @@ describe('complaints as unit staff', { concurrency: false }, () => {
     assert.equal(api.complaints[0].assigneeId, api.staff.id);
   });
 
+  test('sent from the app without an account: name and number unverified, photo and film shown (K-279)', async () => {
+    const at = new Date().toISOString();
+    const pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    const file = (id: string, mime: string, url: string) => ({ id, kind: 'CITIZEN', mime, url, thumbUrl: null, scanStatus: 'CLEAN', createdAt: at });
+    api.complaints.push({
+      ...api.complaints[0], id: 'c-279', trackingNo: 'KST-2026-000279', title: '[ÖRNEK] Uygulamadan gelen', contactName: '[ÖRNEK] Vatandaş', contactPhone: '+905550000000', guest: true,
+      photos: [file('f1', 'image/jpeg', pixel), file('f2', 'video/mp4', 'data:video/mp4;base64,AAAA')], timeline: [],
+    });
+    await page.goto(`${panel.url}/complaints/c-279`);
+    await page.getByText(tr.complaints.detail.guestNote).waitFor();
+    assert.equal(await page.locator('main video[controls]').count(), 1);
+    assert.equal(await page.locator('main a img').count(), 1);
+    await page.goto(`${panel.url}/complaints/c-1`);
+    await page.locator('main h1').waitFor();
+    assert.equal(await page.getByText(tr.complaints.detail.guestNote).count(), 0);
+  });
+
   test('staff photos: wrong type caught on the panel, images go up as multipart', async () => {
     await page.goto(`${panel.url}/complaints/c-2`);
     await page.getByRole('button', { name: 'Yükle' }).click();

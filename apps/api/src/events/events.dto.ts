@@ -17,6 +17,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+import { PictureAddress } from '../common/picture-address';
 import { EventCategory } from '../generated/prisma/enums';
 import { REMINDER_MINUTES } from './event-rules';
 
@@ -119,6 +120,9 @@ export class EventDto {
 
   @ApiProperty({ type: String, nullable: true })
   externalUrl!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  imageUrl!: string | null;
 
   @ApiProperty({ enum: ['UPCOMING', 'ONGOING', 'ENDED', 'CANCELLED'] })
   status!: string;
@@ -274,6 +278,9 @@ export class EventInputDto {
   @IsUrl({ protocols: ['https', 'http'], require_protocol: true })
   @MaxLength(500)
   externalUrl?: string | null;
+
+  @PictureAddress()
+  imageUrl?: string | null;
 
   @ApiProperty({ description: 'Bilginin kaynağı: resmî duyuru bağlantısı ya da yazılı bildirim' })
   @IsString()

@@ -1,6 +1,5 @@
 package app.kestelim.web
 
-import app.kestelim.ui.components.BUNDLED_IMAGES
 import app.kestelim.web.source.BusLines
 import app.kestelim.web.source.ImportantDays
 import app.kestelim.web.source.MapGuide
@@ -60,17 +59,17 @@ class PanelContentTest {
         }
         TourismMap.ALL.forEach { p ->
             val guide = MapGuide.of(p)
-            if (guide != null) add(Entry("place:${slug(p.name)}", "PLACE", p.name, listOf(guide.about, guide.way).lines(), image(PlacePhotos.of(p).firstOrNull()?.url), place = p.name))
+            if (guide != null) add(Entry("place:${slug(p.name)}", "PLACE", p.name, listOf(guide.about, guide.way).lines(), PlacePhotos.of(p).firstOrNull()?.url, place = p.name))
             p.sights.forEach { s ->
                 val g = MapGuide.of(p, s) ?: return@forEach
-                add(Entry("sight:${slug(p.name)}:${slug(s.name)}", "SIGHT", s.name, listOf(g.about, g.way.orEmpty()).lines(), image(PlacePhotos.of(p, s)?.url), place = p.name))
+                add(Entry("sight:${slug(p.name)}:${slug(s.name)}", "SIGHT", s.name, listOf(g.about, g.way.orEmpty()).lines(), PlacePhotos.of(p, s)?.url, place = p.name))
             }
         }
         TOURS.forEach { t ->
-            add(Entry("tour:${t.title.key}", "TOUR", t.title.text(), listOf(t.about.text(), t.stops.joinToString("\n") { (p, s) -> "• ${s.name}, ${p.name}" }).lines(), image(t.stops.firstNotNullOfOrNull { (p, s) -> PlacePhotos.of(p, s) }?.url), links = "Yol tarifi | ${t.url}"))
+            add(Entry("tour:${t.title.key}", "TOUR", t.title.text(), listOf(t.about.text(), t.stops.joinToString("\n") { (p, s) -> "• ${s.name}, ${p.name}" }).lines(), t.stops.firstNotNullOfOrNull { (p, s) -> PlacePhotos.of(p, s) }?.url, links = "Yol tarifi | ${t.url}"))
         }
         PlacePhotos.gallery.forEach { (photo, place) ->
-            val url = image(photo.url) ?: return@forEach
+            val url = photo.url
             add(Entry("photo:${url.substringAfterLast('/')}", "PHOTO", photo.shows, "Galeri: ${photo.album.label.text()}", url, place = place?.name))
         }
         SUPPORT_SERVICES.forEach { s ->
@@ -97,9 +96,6 @@ class PanelContentTest {
     private fun papers(all: List<String>) = if (all.isEmpty()) "" else all.joinToString("\n", "Gerekli belgeler:\n") { "• $it" }
 
     private fun links(all: List<GuideLink>) = all.distinctBy { it.to }.joinToString("\n") { "${it.label} | ${it.to}" }.ifBlank { null }
-
-    /** Pictures that come with the app have no address of their own. */
-    private fun image(url: String?) = url?.takeIf { !it.startsWith(BUNDLED_IMAGES) }
 
     private fun slug(text: String) = text.lowercase(Locale.forLanguageTag("tr")).map { "çğıöşüâîû".indexOf(it).let { i -> if (i < 0) it else "cgiosuaiu"[i] } }.joinToString("").replace(Regex("[^a-z0-9]+"), "-").trim('-')
 

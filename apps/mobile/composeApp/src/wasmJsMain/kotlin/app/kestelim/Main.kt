@@ -18,7 +18,7 @@ import io.ktor.client.engine.js.Js
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     val container = AppContainer(
-        apiBaseUrl = "https://localhost/", // the website-derived edition never calls it
+        apiBaseUrl = serverAddress(),
         httpEngine = Js.create(),
         secureStore = MemoryStore(), // nothing secret is ever written to a browser
         prefsStore = BrowserStore,
@@ -52,6 +52,9 @@ private fun openContact(url: String, contact: String): Unit = js(
     if (window.self === window.top) { const a = document.createElement('a'); a.href = url; document.body.appendChild(a); a.click(); a.remove(); }
     }""",
 )
+
+/** The page that hosts the app says where the municipality's panel is, if there is one (K-279). */
+private fun serverAddress(): String = js("window.kestelimServer || 'https://yok.invalid/'")
 
 private fun ready(): Unit = js("window.kestelimReady && window.kestelimReady()")
 

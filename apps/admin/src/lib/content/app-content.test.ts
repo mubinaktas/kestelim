@@ -16,7 +16,8 @@ test('every screen of the app is looked after in the panel, or it says why not',
   assert.ok(names.length > 40, String(names.length));
   assert.deepEqual(Object.keys(APP_SCREENS).sort(), names.sort());
   for (const [name, at] of Object.entries(APP_SCREENS)) {
-    if (typeof at === 'object') assert.ok(at.none, name);
+    if (Array.isArray(at)) assert.ok(at.every(isAppSection), name);
+    else if (typeof at === 'object') assert.ok(at.none, name);
     else assert.ok(isAppSection(at) || MENU.some((m) => m.key === at && m.ready), `${name}: ${at}`);
   }
 });
@@ -26,7 +27,7 @@ test('the sections are the API’s, each with a name, and used by a screen', () 
   const members = /enum AppContentSection \{([^}]*)\}/.exec(schema)![1].trim().split(/\s+/);
   assert.deepEqual([...APP_SECTIONS], members);
   assert.deepEqual(Object.keys(tr.content.app.sections).sort(), [...APP_SECTIONS].sort());
-  for (const s of APP_SECTIONS) assert.ok(Object.values(APP_SCREENS).includes(s), s);
+  for (const s of APP_SECTIONS) assert.ok(Object.values(APP_SCREENS).flat().includes(s), s);
 });
 
 test('what the app carries passes the form’s rules; only sections read from the site start empty', () => {

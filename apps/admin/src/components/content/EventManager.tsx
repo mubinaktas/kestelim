@@ -10,12 +10,13 @@ import { TextArea } from '@/components/ui/TextArea';
 import { TextField } from '@/components/ui/TextField';
 import { bff } from '@/lib/bff-client';
 import { eventState, istanbulInstant } from '@/lib/content/faz4';
+import { isPicture } from '@/lib/content/pictures';
 import { isPhone } from '@/lib/content/rules';
 import type { AdminEvent, NeighborhoodOption } from '@/lib/content/types';
 import { formatDateTime } from '@/lib/format';
 import { istanbulParts } from '@/lib/pharmacy/shifts';
 import { tr } from '@/messages/tr';
-import { cardClass, Disclosure, SelectField, Status, text, useAction } from './kit';
+import { cardClass, Disclosure, PictureField, SelectField, Status, text, Thumb, useAction } from './kit';
 
 const t = tr.content.events;
 const c = tr.content.common;
@@ -55,6 +56,8 @@ export function EventForm({ event, neighborhoods, onDone }: { event?: AdminEvent
         if (source.length < 3) return a.fail(t.problems.SOURCE);
         if (phone && !isPhone(phone)) return a.fail(t.problems.PHONE);
         if (url && !/^https?:\/\/\S+$/.test(url)) return a.fail(t.problems.URL);
+        const imageUrl = text(d, 'imageUrl');
+        if (imageUrl && !isPicture(imageUrl)) return a.fail(c.problems.PICTURE);
         const body: Record<string, unknown> = {
           title,
           description,
@@ -69,6 +72,7 @@ export function EventForm({ event, neighborhoods, onDone }: { event?: AdminEvent
           priceNote: text(d, 'priceNote') || null,
           contactPhone: phone || null,
           externalUrl: url || null,
+          imageUrl: imageUrl || null,
           source,
         };
         if (!event && d.get('published') === 'on') body.published = true;
@@ -113,6 +117,7 @@ export function EventForm({ event, neighborhoods, onDone }: { event?: AdminEvent
         <TextField id={`${idp}-price`} name="priceNote" label={t.priceNote} defaultValue={event?.priceNote ?? ''} maxLength={200} />
         <TextField id={`${idp}-url`} name="externalUrl" label={t.url} defaultValue={event?.externalUrl ?? ''} maxLength={500} />
       </div>
+      <PictureField idp={idp} value={event?.imageUrl} />
       <Checkbox id={`${idp}-free`} name="isFree" label={t.isFree} defaultChecked={event?.isFree ?? true} />
       <TextField id={`${idp}-source`} name="source" label={t.source} hint={t.sourceHint} defaultValue={event?.source ?? ''} maxLength={500} required />
       {!event ? <Checkbox id={`${idp}-pub`} name="published" label={`${t.publishNow} — ${t.publishHint}`} /> : null}
@@ -172,7 +177,9 @@ export function EventManager({ events, neighborhoods }: { events: AdminEvent[]; 
             const state = eventState(ev);
             return (
               <li key={ev.id} className={cardClass}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-4">
+                  <Thumb url={ev.imageUrl} />
+                  <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="text-lg font-semibold text-on-surface">{ev.title}</h2>
                     <p className="text-sm text-on-surface">{t.line.replace('{venue}', ev.venueName).replace('{when}', formatDateTime(ev.startsAt))}</p>
@@ -180,6 +187,7 @@ export function EventManager({ events, neighborhoods }: { events: AdminEvent[]; 
                     {ev.cancelReason ? <p className="text-sm text-on-surface">{t.cancelledLine.replace('{reason}', ev.cancelReason)}</p> : null}
                   </div>
                   <StatusBadge tone={stateTone[state]}>{t.states[state]}</StatusBadge>
+                  </div>
                 </div>
                 {editing === ev.id ? (
                   <EventForm event={ev} neighborhoods={neighborhoods} onDone={() => setEditing(null)} />

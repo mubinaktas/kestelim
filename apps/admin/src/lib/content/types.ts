@@ -29,6 +29,7 @@ export type AdminAnnouncement = {
   id: string;
   title: string;
   body: string;
+  imageUrl: string | null;
   type: AnnouncementType;
   publishStartAt: string;
   publishEndAt: string | null;
@@ -45,6 +46,7 @@ export type AdminNeighborhood = {
   muhtarName: string | null;
   muhtarPhone: string | null;
   muhtarAddress: string | null;
+  muhtarPhotoUrl: string | null;
   lat: number | null;
   lng: number | null;
   source: string | null;
@@ -86,6 +88,7 @@ export type AdminEvent = {
   priceNote: string | null;
   contactPhone: string | null;
   externalUrl: string | null;
+  imageUrl: string | null;
   cancelReason: string | null;
   source: string;
   publishedAt: string | null;
@@ -102,6 +105,7 @@ export type AdminPoi = {
   phone: string | null;
   openingHours: string | null;
   description: string | null;
+  imageUrl: string | null;
   neighborhood: NeighborhoodOption | null;
   source: string;
   sourceCheckedOn: string | null;

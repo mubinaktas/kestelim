@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { PoiCategory } from '../generated/prisma/enums';
+import { PictureAddress } from '../common/picture-address';
 
 export const POI_CATEGORIES = Object.values(PoiCategory);
 /** Map layers: POI categories plus pharmacies and market places from their own tables. */
@@ -61,6 +62,9 @@ export class MapItemDto {
 
   @ApiProperty({ type: String, nullable: true })
   description!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  imageUrl!: string | null;
 
   @ApiProperty({ type: MapNeighborhoodDto, nullable: true })
   neighborhood!: MapNeighborhoodDto | null;
@@ -147,11 +151,14 @@ export class PoiInputDto {
   @MaxLength(200)
   openingHours?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 1000 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 3000 })
   @IsOptional()
   @IsString()
-  @MaxLength(1000)
+  @MaxLength(3000)
   description?: string | null;
+
+  @PictureAddress()
+  imageUrl?: string | null;
 
   @ApiPropertyOptional({ type: String, format: 'uuid', nullable: true })
   @IsOptional()

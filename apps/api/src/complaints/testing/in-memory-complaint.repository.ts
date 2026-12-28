@@ -29,7 +29,7 @@ import { Clock } from '../../common/clock';
 /** Test double with the same guarantees as the Prisma repository (idempotency, CAS updates). */
 export class InMemoryComplaintRepository extends ComplaintRepository {
   readonly categories: ComplaintCategoryRecord[] = [];
-  readonly complaints: (ComplaintRecord & { idempotencyKey: string | null })[] = [];
+  readonly complaints: (ComplaintRecord & { idempotencyKey: string | null; guestKey?: string | null })[] = [];
   readonly events: ComplaintEventRecord[] = [];
   readonly neighborhoods = new Set<string>();
   readonly units = new Map<string, string>();
@@ -79,6 +79,17 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
     return Promise.resolve(this.neighborhoods.has(id));
   }
 
+  readonly neighborhoodIds = new Map<string, string>();
+
+  findNeighborhoodByName(name: string): Promise<string | null> {
+    return Promise.resolve(this.neighborhoodIds.get(name) ?? null);
+  }
+
+  findByGuestKey(key: string): Promise<ComplaintRecord | null> {
+    const row = this.complaints.find((c) => c.guestKey === key);
+    return Promise.resolve(row ? strip(row) : null);
+  }
+
   create(
     data: NewComplaint,
     trackingYear: number,
@@ -87,7 +98,9 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
     const existing = this.complaints.find((c) =>
       data.enteredById
         ? c.enteredById === data.enteredById && c.idempotencyKey === data.idempotencyKey
-        : c.userId === data.userId && c.idempotencyKey === data.idempotencyKey,
+        : data.guestKey
+          ? c.guestKey === data.guestKey
+          : c.userId === data.userId && c.idempotencyKey === data.idempotencyKey,
     );
     if (existing) return Promise.resolve({ complaint: strip(existing), created: false });
 

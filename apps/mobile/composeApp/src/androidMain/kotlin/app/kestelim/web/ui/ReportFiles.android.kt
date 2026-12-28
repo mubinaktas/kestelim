@@ -151,6 +151,8 @@ private class AndroidReportFiles(
 
     override fun delete(files: List<ReportFile>) = files.forEach { File(it.path).delete() }
 
+    override suspend fun read(file: ReportFile): ByteArray? = withContext(Dispatchers.IO) { runCatching { File(file.path).readBytes() }.getOrNull() }
+
     override suspend fun mail(to: String, subject: String, body: String, files: List<ReportFile>): SendResult {
         val uris = ArrayList(files.map { uri(File(it.path)) })
         val send = Intent(if (uris.size > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND)

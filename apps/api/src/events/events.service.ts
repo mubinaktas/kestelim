@@ -37,6 +37,7 @@ const EVENT_SELECT = {
   priceNote: true,
   contactPhone: true,
   externalUrl: true,
+  imageUrl: true,
   source: true,
   publishedAt: true,
   cancelledAt: true,
@@ -65,6 +66,7 @@ export interface EventItem {
   priceNote: string | null;
   contactPhone: string | null;
   externalUrl: string | null;
+  imageUrl: string | null;
   status: 'UPCOMING' | 'ONGOING' | 'ENDED' | 'CANCELLED';
   cancelReason: string | null;
 }
@@ -109,6 +111,7 @@ export interface EventPatch {
   priceNote?: string | null;
   contactPhone?: string | null;
   externalUrl?: string | null;
+  imageUrl?: string | null;
   source?: string;
   published?: boolean;
 }
@@ -129,6 +132,7 @@ const EDITABLE = [
   'priceNote',
   'contactPhone',
   'externalUrl',
+  'imageUrl',
   'source',
 ] as const;
 type Editable = (typeof EDITABLE)[number];
@@ -446,6 +450,7 @@ export class EventsService {
     set('priceNote', trimOrNull(p.priceNote));
     set('contactPhone', trimOrNull(p.contactPhone));
     set('externalUrl', trimOrNull(p.externalUrl));
+    set('imageUrl', trimOrNull(p.imageUrl));
     set('source', p.source?.trim());
     return out;
   }
@@ -511,6 +516,7 @@ export class EventsService {
       priceNote: r.priceNote,
       contactPhone: r.contactPhone,
       externalUrl: r.externalUrl,
+      imageUrl: r.imageUrl,
       status: eventStatus(r, now),
       cancelReason: r.cancelReason,
     };

@@ -17,6 +17,7 @@ function setup(mediaPublicBaseUrl: string | null = null) {
 const announcement = (over: Partial<Parameters<InMemoryLocalInfoRepository['addAnnouncement']>[0]> = {}) => ({
   title: '[ÖRNEK] Duyuru',
   body: '[ÖRNEK] metin',
+  imageUrl: null,
   type: 'ANNOUNCEMENT' as const,
   publishStartAt: hoursAgo(1),
   publishEndAt: null,
@@ -109,7 +110,7 @@ describe('LocalInfoService reference lists', () => {
 
     const list = await service.neighborhoods();
     expect(list.map((n) => n.name)).toEqual(['[ÖRNEK] Cami', '[ÖRNEK] Çay', '[ÖRNEK] Dere']);
-    expect(list[1].muhtar).toEqual({ name: '[ÖRNEK] Ad Soyad', phone: '0224 000 00 00', address: null });
+    expect(list[1].muhtar).toEqual({ name: '[ÖRNEK] Ad Soyad', phone: '0224 000 00 00', address: null, photoUrl: null });
     expect(list[0].muhtar).toBeNull();
   });
 

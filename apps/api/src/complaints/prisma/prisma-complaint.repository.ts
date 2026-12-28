@@ -133,6 +133,15 @@ export class PrismaComplaintRepository extends ComplaintRepository {
     return (await this.prisma.neighborhood.count({ where: { id } })) > 0;
   }
 
+  async findNeighborhoodByName(name: string): Promise<string | null> {
+    return (await this.prisma.neighborhood.findUnique({ where: { name }, select: { id: true } }))?.id ?? null;
+  }
+
+  async findByGuestKey(key: string): Promise<ComplaintRecord | null> {
+    const row = await this.prisma.complaint.findFirst({ where: { guestKey: key, deletedAt: null }, include: complaintInclude });
+    return row ? toRecord(row) : null;
+  }
+
   async create(
     data: NewComplaint,
     trackingYear: number,
@@ -172,7 +181,9 @@ export class PrismaComplaintRepository extends ComplaintRepository {
       ? { enteredById: data.enteredById, idempotencyKey: data.idempotencyKey }
       : data.userId
         ? { userId: data.userId, idempotencyKey: data.idempotencyKey }
-        : { id: { in: [] } };
+        : data.guestKey
+          ? { guestKey: data.guestKey }
+          : { id: { in: [] } };
     const row = await this.prisma.complaint.findFirst({ where, include: complaintInclude });
     return row ? toRecord(row) : null;
   }

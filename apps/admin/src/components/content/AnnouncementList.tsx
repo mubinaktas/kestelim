@@ -9,7 +9,7 @@ import { formatDateTime } from '@/lib/format';
 import type { AdminAnnouncement, NeighborhoodOption } from '@/lib/content/types';
 import { tr } from '@/messages/tr';
 import { AnnouncementForm } from './AnnouncementForm';
-import { cardClass, Status, useAction } from './kit';
+import { cardClass, Status, Thumb, useAction } from './kit';
 
 const t = tr.content.announcements;
 const c = tr.content.common;
@@ -26,7 +26,9 @@ export function AnnouncementList({ items, neighborhoods }: { items: AdminAnnounc
           const names = n.targetNeighborhoodIds.map((id) => neighborhoods.find((x) => x.id === id)?.name ?? id);
           return (
             <li key={n.id} className={cardClass}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-start gap-4">
+                <Thumb url={n.imageUrl} />
+                <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold text-on-surface">{n.title}</h2>
                   <p className="text-sm text-on-surface-variant">
@@ -39,6 +41,7 @@ export function AnnouncementList({ items, neighborhoods }: { items: AdminAnnounc
                   <StatusBadge tone={stateTone[n.state]}>{t.states[n.state]}</StatusBadge>
                   {n.pushSentAt ? <StatusBadge tone="success">{t.pushSent}</StatusBadge> : n.pushRequestedAt ? <StatusBadge tone="warning">{t.pushRequested}</StatusBadge> : null}
                 </span>
+                </div>
               </div>
               {editing === n.id ? (
                 <AnnouncementForm announcement={n} neighborhoods={neighborhoods} onDone={() => setEditing(null)} />

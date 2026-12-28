@@ -74,6 +74,7 @@ describe('local information endpoints (e2e, in-memory persistence)', () => {
     announcementId = info.addAnnouncement({
       title: '[ÖRNEK] Su kesintisi',
       body: '[ÖRNEK] 10:00-14:00',
+      imageUrl: null,
       type: 'OUTAGE',
       publishStartAt: t('09.12.2026 08:00'),
       publishEndAt: t('09.12.2026 14:00'),

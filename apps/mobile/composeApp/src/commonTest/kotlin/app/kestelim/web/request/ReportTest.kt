@@ -65,6 +65,7 @@ class ReportTest {
         override suspend fun photo() = answers.removeAt(0)
         override suspend fun video() = answers.removeAt(0)
         override fun delete(files: List<ReportFile>) { deleted += files }
+        override suspend fun read(file: ReportFile): ByteArray? = null
         override suspend fun mail(to: String, subject: String, body: String, files: List<ReportFile>): SendResult { mails += listOf(to, body, files.size); return SendResult.MAIL_OPEN }
     }
 

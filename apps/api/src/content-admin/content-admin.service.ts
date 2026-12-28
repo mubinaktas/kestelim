@@ -80,6 +80,7 @@ export interface AdminAnnouncementView {
   id: string;
   title: string;
   body: string;
+  imageUrl: string | null;
   type: AnnouncementTypeValue;
   publishStartAt: Date;
   publishEndAt: Date | null;
@@ -107,6 +108,7 @@ export interface AdminNeighborhoodView {
   muhtarName: string | null;
   muhtarPhone: string | null;
   muhtarAddress: string | null;
+  muhtarPhotoUrl: string | null;
   lat: number | null;
   lng: number | null;
   source: string | null;
@@ -146,6 +148,7 @@ export interface MarketInput {
 export interface AnnouncementInput {
   title: string;
   body: string;
+  imageUrl: string | null;
   type: AnnouncementTypeValue;
   publishStartAt: Date;
   publishEndAt: Date | null;
@@ -167,6 +170,7 @@ export interface NeighborhoodInput {
   muhtarName: string | null;
   muhtarPhone: string | null;
   muhtarAddress: string | null;
+  muhtarPhotoUrl: string | null;
   lat: number | null;
   lng: number | null;
   source: string;
@@ -187,7 +191,7 @@ export interface GalleryInput {
 }
 
 const PREVIEW_TTL_SECONDS = 600;
-const MUHTAR_FIELDS = ['muhtarName', 'muhtarPhone', 'muhtarAddress'] as const;
+const MUHTAR_FIELDS = ['muhtarName', 'muhtarPhone', 'muhtarAddress', 'muhtarPhotoUrl'] as const;
 
 const dateColumn = (day: string) => new Date(`${day}T00:00:00.000Z`);
 const dayOf = (d: Date) => d.toISOString().slice(0, 10);
@@ -243,6 +247,7 @@ const ANNOUNCEMENT_SELECT = {
   id: true,
   title: true,
   body: true,
+  imageUrl: true,
   type: true,
   publishStartAt: true,
   publishEndAt: true,
@@ -261,6 +266,7 @@ const NEIGHBORHOOD_SELECT = {
   muhtarName: true,
   muhtarPhone: true,
   muhtarAddress: true,
+  muhtarPhotoUrl: true,
   lat: true,
   lng: true,
   source: true,

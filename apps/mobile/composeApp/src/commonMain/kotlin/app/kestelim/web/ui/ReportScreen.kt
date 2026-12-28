@@ -21,6 +21,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -55,21 +56,29 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.kestelim.core.ExternalLinks
+import app.kestelim.data.remote.ApiError
+import app.kestelim.data.remote.ApiResult
 import app.kestelim.resources.*
 import app.kestelim.resources.Res
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
+import app.kestelim.web.request.Attachment
 import app.kestelim.web.request.Report
+import app.kestelim.web.request.ReportSender
+import app.kestelim.web.request.ReportStanding
 import app.kestelim.web.source.CityMap
 import app.kestelim.web.source.ReportDraft
 import app.kestelim.web.source.MapPoint
 import app.kestelim.web.source.MyPlace
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -120,6 +129,55 @@ class ReportViewModel(private val scope: CoroutineScope? = null) : ViewModel() {
         kit.delete(listOf(file))
     }
 
+    /** Straight to the municipality (K-279): null while it is not being sent, else the part that has gone out. */
+    var sending by mutableStateOf<Float?>(null)
+        private set
+    var arrived by mutableStateOf<ReportStanding?>(null)
+        private set
+    var refused by mutableStateOf<StringResource?>(null)
+        private set
+
+    /** One key for one message: pressing again after a lost connection never makes a second report. */
+    private var attempt: Triple<Report, List<ReportFile>, String>? = null
+
+    @OptIn(ExperimentalUuidApi::class)
+    fun sendDirect(kit: ReportFiles, sender: ReportSender, report: Report, onArrived: (ReportStanding, String) -> Unit) {
+        if (job?.isActive == true) return
+        this.kit = kit
+        val chosen = files.toList()
+        val key = attempt?.takeIf { it.first == report && it.second == chosen }?.third ?: Uuid.random().toString()
+        attempt = Triple(report, chosen, key)
+        sending = 0f
+        refused = null
+        note = null
+        job = (scope ?: viewModelScope).launch {
+            try {
+                val read = chosen.map { f -> kit.read(f)?.let { Attachment(it, f.isVideo) } }
+                if (null in read) { note = Res.string.web_report_unread; return@launch }
+                when (val answer = sender.send(report, key, read.filterNotNull()) { sending = it }) {
+                    is ApiResult.Success -> {
+                        arrived = answer.value
+                        onArrived(answer.value, key)
+                        kit.delete(chosen)
+                        files.clear()
+                        attempt = null
+                    }
+                    is ApiResult.Failure -> refused = when (answer.error.code) {
+                        "COMPLAINT_RATE_LIMITED", "RATE_LIMITED" -> Res.string.web_report_too_many
+                        "MEDIA_TOO_LARGE", "MEDIA_LIMIT_REACHED" -> Res.string.web_report_too_big
+                        "MEDIA_TYPE_UNSUPPORTED" -> Res.string.web_report_bad_file
+                        else -> if (answer.error.kind == ApiError.Kind.NETWORK) Res.string.web_report_no_net else Res.string.web_report_no_server
+                    }
+                }
+            } finally {
+                sending = null
+            }
+        }
+    }
+
+    /** "Yeni başvuru yaz" after one has arrived. */
+    fun again() { arrived = null }
+
     /** [onSent] runs when the message was handed to an app that can send it. */
     fun send(kit: ReportFiles, report: Report, onSent: (Report) -> Unit = {}) {
         if (job?.isActive == true) return
@@ -138,11 +196,12 @@ class ReportViewModel(private val scope: CoroutineScope? = null) : ViewModel() {
 
 /**
  * "İstek ve Şikâyet" (K-247): the form is filled in here, photos and a short video are added, and the message opens ready in
- * the phone's own mail app, addressed to the municipality's published address. The app itself sends and keeps nothing.
+ * the phone's own mail app, addressed to the municipality's published address. With a [sender] it goes straight into the
+ * municipality's panel instead (K-279), and mail and WhatsApp stay as other ways.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace: String? = null, markedAt: String? = null, sentBefore: Int = 0, draft: ReportDraft? = null, onDraft: (ReportDraft) -> Unit = {}, onSent: (Report) -> Unit = {}, onList: () -> Unit = {}, onOfficial: () -> Unit = {}) {
+fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace: String? = null, markedAt: String? = null, sentBefore: Int = 0, draft: ReportDraft? = null, onDraft: (ReportDraft) -> Unit = {}, onSent: (Report) -> Unit = {}, onList: () -> Unit = {}, onOfficial: () -> Unit = {}, sender: ReportSender? = null, onArrived: (Report, ReportStanding, String) -> Unit = { _, _, _ -> }) {
     val kit = rememberReportFiles()
     val uri = LocalUriHandler.current
     // What was begun last time and never sent (K-269); a spot just marked on the map counts for more than the old one.
@@ -171,6 +230,12 @@ fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace:
     KeepDraft(current, onDraft)
 
     fun check(then: () -> Unit) { tried = true; if (report.missing.isEmpty()) then() }
+    fun clear() { topic = ""; place = markedHood ?: myPlace.orEmpty(); where = ""; text = ""; spot = ""; tried = false; resumed = false }
+
+    model.arrived?.let { a ->
+        Arrived(a, modifier, onList = onList, onAgain = model::again)
+        return
+    }
 
     LazyColumn(modifier.fillMaxSize().imePadding(), state = list, contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         item(key = "header") { PageHeader(stringResource(Res.string.web_item_request)) }
@@ -202,8 +267,8 @@ fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace:
                     spot = at
                     if (hood != null && at.isNotEmpty()) place = hood
                 }
-                Field(where, { where = it }, stringResource(Res.string.web_report_where), hint = stringResource(Res.string.web_report_where_hint))
-                Field(text, { text = it }, stringResource(Res.string.web_report_text), lines = 4, mistake = Res.string.web_report_need_text.takeIf { Report.Field.TEXT in missing })
+                Field(where, { where = it.take(Report.MAX_WHERE) }, stringResource(Res.string.web_report_where), hint = stringResource(Res.string.web_report_where_hint))
+                Field(text, { text = it.take(Report.MAX_TEXT) }, stringResource(Res.string.web_report_text), lines = 4, mistake = Res.string.web_report_need_text.takeIf { Report.Field.TEXT in missing })
             }
         }
         padded("files") {
@@ -221,7 +286,7 @@ fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace:
                         FileRow(f, label) { model.remove(kit, f) }
                     }
                     Text(stringResource(Res.string.web_report_files_note, Report.MAX_FILES.toString(), Report.VIDEO_SECONDS.toString()), style = MaterialTheme.typography.bodySmall, color = Grey)
-                    if (!kit.attachesToMail) Text(stringResource(Res.string.web_report_files_web), style = MaterialTheme.typography.bodyMedium)
+                    if (!kit.attachesToMail && sender == null) Text(stringResource(Res.string.web_report_files_web), style = MaterialTheme.typography.bodyMedium)
                     model.note?.let { Mistake(it) }
                 } else {
                     Text(stringResource(Res.string.web_report_files_web), style = MaterialTheme.typography.bodyMedium)
@@ -230,14 +295,24 @@ fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace:
         }
         padded("who") {
             FormCard(4, stringResource(Res.string.web_report_who)) {
-                Field(name, { name = it }, stringResource(Res.string.web_report_name), single = true, words = true, mistake = Res.string.web_report_need_name.takeIf { Report.Field.NAME in missing })
+                Field(name, { name = it.take(Report.MAX_NAME) }, stringResource(Res.string.web_report_name), single = true, words = true, mistake = Res.string.web_report_need_name.takeIf { Report.Field.NAME in missing })
                 Field(phone, { phone = it }, stringResource(Res.string.web_report_phone), single = true, type = KeyboardType.Phone, mistake = Res.string.web_report_need_phone.takeIf { Report.Field.PHONE in missing })
             }
         }
         padded("send") {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 if (missing.isNotEmpty()) Mistake(Res.string.web_report_missing)
-                NavyButton(stringResource(Res.string.web_report_mail), onClick = { check { model.send(kit, report, onSent) } }, icon = WebIcons.Mail)
+                if (sender != null) {
+                    val part = model.sending
+                    NavyButton(
+                        if (part == null) stringResource(Res.string.web_report_direct) else stringResource(Res.string.web_report_sending, (part * 100).toInt().toString()),
+                        onClick = { check { model.sendDirect(kit, sender, report) { standing, key -> onArrived(report, standing, key); clear() } } }, icon = WebIcons.Check, busy = part != null,
+                    )
+                    model.refused?.let { Mistake(it) }
+                    Text(stringResource(Res.string.web_report_direct_how), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(Res.string.web_report_other_ways), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
+                }
+                NavyButton(stringResource(Res.string.web_report_mail), onClick = { check { model.send(kit, report, onSent) } }, icon = WebIcons.Mail, container = if (sender == null) KestelWebColors.Main else KestelWebColors.Teal)
                 NavyButton(
                     stringResource(Res.string.web_report_whatsapp),
                     onClick = { check { runCatching { uri.openUri(KestelContact.WHATSAPP + "?text=" + ExternalLinks.percentEncode(report.subject + "\n\n" + report.body())) }.onSuccess { onSent(report) } } },
@@ -253,13 +328,37 @@ fun ReportScreen(model: ReportViewModel, modifier: Modifier = Modifier, myPlace:
         padded("privacy") {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 Icon(WebIcons.Shield, null, tint = KestelWebColors.Teal)
-                Text(stringResource(Res.string.web_report_privacy), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(stringResource(if (sender == null) Res.string.web_report_privacy else Res.string.web_report_direct_privacy), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             }
         }
         padded("official") {
             RowGroup(listOf(Unit)) { MenuRow(stringResource(Res.string.web_report_official), WebIcons.Document, external = true, onClick = onOfficial) }
         }
         padded("notice") { IndependentNotice() }
+    }
+}
+
+/** The report is in the municipality's inbox (K-279). */
+@Composable
+private fun Arrived(standing: ReportStanding, modifier: Modifier, onList: () -> Unit, onAgain: () -> Unit) {
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        item(key = "header") { PageHeader(stringResource(Res.string.web_item_request)) }
+        padded("arrived") {
+            WebCard(onClick = null) {
+                Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    Box(Modifier.size(72.dp).background(Color(0xFFDDF1EC), RoundedCornerShape(36.dp)), contentAlignment = Alignment.Center) {
+                        Icon(WebIcons.Check, null, tint = Color(0xFF0B5C50), modifier = Modifier.size(40.dp))
+                    }
+                    Text(stringResource(Res.string.web_report_arrived), style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy, textAlign = TextAlign.Center)
+                    Text(stringResource(Res.string.web_report_number), style = MaterialTheme.typography.bodyMedium, color = Grey)
+                    SelectionContainer { Text(standing.trackingNo, style = MaterialTheme.typography.headlineSmall, color = KestelWebColors.Main) }
+                    if (standing.filesMissing) Mistake(Res.string.web_report_files_missing)
+                    Text(stringResource(Res.string.web_report_arrived_next), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                }
+            }
+        }
+        padded("list") { NavyButton(stringResource(Res.string.web_sent_title), onClick = onList, icon = WebIcons.Checklist) }
+        padded("again") { NavyButton(stringResource(Res.string.web_sent_new), onClick = onAgain, icon = WebIcons.Edit, container = KestelWebColors.Teal) }
     }
 }
 
@@ -382,7 +481,7 @@ private fun AddFile(icon: ImageVector, label: String, modifier: Modifier, onClic
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
     ) {
         Icon(icon, null, tint = KestelWebColors.Main, modifier = Modifier.size(28.dp))
-        CappedFontScale(1.15f) { Text(label, style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Main, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+        CappedFontScale(1.15f) { Text(label, style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Main, textAlign = TextAlign.Center) }
     }
 }
 

@@ -2676,3 +2676,20 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 - **Zaten olan:** uygulama T.C. kimlik no, şifre ve konum istemez; ad ve telefon saklanmaz; yalnız HTTPS ve yalnız tanınan siteler; yedeğe veri çıkmaz; fotoğraftan çekildiği yer silinir (videodan silinmez). Panelde argon2id, iki adımlı giriş, hesap kilidi, HttpOnly/SameSite=Strict çerez, CSRF denetimi, rol ve birim yetkisi, denetim kaydı.
 - **Bilinen, açık:** `bullmq` altındaki `cron-parser` ve `semver` için orta düzey iki uyarı (hizmet aksatma). Düzeltme büyük sürüm geçişi ister.
 - **Yayından önce gereken:** sunucunun güvenli kurulması, bağımsız sızma testi, KVKK aydınlatma metni ve veri sorumlusu kararı.
+
+## K-278 — Panelde resimler, yerler, duyurular, etkinlikler (28 Aralık 2026)
+
+- **Kullanıcı isteği:** uygulamanın son hâlinde ne varsa resimleriyle panelde olsun.
+- **Resim alanı:** duyuru, etkinlik, yer ve muhtar kayıtlarına resim adresi eklendi. Yalnız `https` adresi veya uygulamayla gelen `places/…jpg` dosyası kabul edilir.
+- **Yeni bölümler:** haber, imar planı, ihale, video ve sayfa “Uygulama içeriği” altındadır.
+- **Aktarma:** `PanelSiteTest` belediyenin sitesinden okunanları bir dosyaya yazar, `site-content:import` bunu veritabanına ekler. Dosyada gerçek ad ve numaralar bulunduğu için açık depoya konmaz; belediyenin fotoğrafları da depoya konmaz, adresinden gösterilir.
+
+## K-279 — Başvuru doğrudan panele düşer (28 Aralık 2026)
+
+- **Kullanıcı isteği:** şikâyet için e-posta uygulaması açılmasın, başvuru doğrudan yönetim paneline düşsün.
+- **Üyelik istenmez:** `POST /complaints/guest`. Ad ve telefon doğrulanmamıştır, panel bunu yazar; aynı numaralı bir hesaba asla bağlanmaz.
+- **Anahtar:** uygulama her başvuru için rastgele bir UUID üretir. Bağlantı koptuğunda aynı anahtarla yinelenir, ikinci kayıt açılmaz; durum da yalnız bununla okunur. Sunucu anahtarın yalnız SHA-256 özetini saklar.
+- **Dosyalar:** fotoğrafla birlikte kısa video da gider. Videonun `udta`, `meta`, `uuid` kutuları boşaltılır; çekildiği yer silinir, video yeniden kodlanmaz.
+- **Kötüye kullanım:** dosya okunmadan önce adres sınırı ve 20 MB denetimi, telefon başına günlük sınır, metin denetimi ve virüs taraması (var olan düzen).
+- **Uygulama:** sunucu adresi verilmişse ilk düğme “Belediyeye gönder”dir; takip numarası, durum ve belediyenin yanıtı “Başvurularım”da görünür. E-posta ve WhatsApp ikinci yol olarak kalır. Adres `.invalid` ise (bugünkü sürümler) yalnız o iki yol görünür.
+- **Yayından önce gereken:** sunucu, KVKK aydınlatma metni (`TODO(HUKUK)`) ve hangi konunun hangi müdürlüğe gideceğinin panelden seçilmesi.

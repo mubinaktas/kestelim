@@ -48,7 +48,8 @@ npm run dev:admin
 | `TEST_REDIS_URL=redis://… npm test -w apps/api` | BullMQ testleri gerçek Redis'le (`*.int.spec.ts`) |
 | `TEST_DATABASE_URL=… npm test -w apps/api` | Gerçek PostgreSQL testleri dahil (`*.int.spec.ts`) |
 | `NODE_ENV=staging DATABASE_URL=…/kestelim_demo npm run demo:seed -w apps/api` | `[DEMO]` etiketli, kişisiz demo verisi (önce `build`; K-107, `seed/README.md`) — dal: `feat/demo-seed` |
-| `npm run app-content:seed -w apps/api` | Uygulamanın kendi içeriğini “Uygulama içeriği” ekranına koyar; yalnız eksikleri ekler (önce `build`; K-276) |
+| `npm run app-content:seed -w apps/api` | Uygulamanın kendi içeriğini “Uygulama içeriği” ekranına koyar; yalnız eksikleri ekler (önce `build`; K-276). Başvuru formunun konularını da açar (K-279) |
+| `npm run site-content:import -w apps/api -- <dosya>` | Belediyenin sitesinden alınan haber, duyuru, etkinlik, yer ve muhtarları resim adresleriyle ekler; dosya depoya konmaz (K-278) |
 | `k6 run infra/k6/booking.js` (ve `otp.js`, `home.js`) | Yük testi senaryoları (yalnızca yerel/atılabilir DB; `infra/k6/README.md`, `docs/YUK-TESTI.md`) — dal: `feat/k6-load-tests` |
 | `infra/backup/backup.sh`, `restore.sh`, `drill.sh` | Şifreli yedek, geri yükleme ve tatbikat (`docs/RUNBOOK.md`, K-105) — dal: `feat/backup-runbook` |
 | `./gradlew :composeApp:testAndroidHostTest` (apps/mobile, JDK 17) | Ortak mobil testler (JVM) |

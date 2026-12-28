@@ -4212,6 +4212,88 @@
         ]
       }
     },
+    "/api/v1/complaints/guest": {
+      "post": {
+        "description": "En çok 5 dosya `files` alanında (JPEG/PNG/WebP, MP4/MOV), toplam 20 MB; konum bilgisi silinir.",
+        "operationId": "ComplaintController_createGuest",
+        "parameters": [
+          {
+            "name": "X-Report-Key",
+            "in": "header",
+            "description": "Uygulamanın ürettiği UUID: yinelenen gönderim aynı başvurudur; durum da bununla sorulur",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestComplaintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Retry of an already accepted submission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedComplaintDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedComplaintDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Üye olmadan başvuru gönder (K-279): panelin gelen kutusuna düşer",
+        "tags": [
+          "complaints"
+        ]
+      },
+      "get": {
+        "operationId": "ComplaintController_guestDetail",
+        "parameters": [
+          {
+            "name": "X-Report-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitizenComplaintDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Üye olmadan gönderilen başvurunun durumu (X-Report-Key ile)",
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
     "/api/v1/complaints/{id}/photos": {
       "post": {
         "operationId": "ComplaintController_photos",
@@ -7608,7 +7690,12 @@
                 "DAY",
                 "MANAGEMENT",
                 "MARTYR",
-                "FAQ"
+                "FAQ",
+                "NEWS",
+                "PLAN",
+                "TENDER",
+                "VIDEO",
+                "PAGE"
               ]
             }
           }
@@ -7660,7 +7747,12 @@
                 "DAY",
                 "MANAGEMENT",
                 "MARTYR",
-                "FAQ"
+                "FAQ",
+                "NEWS",
+                "PLAN",
+                "TENDER",
+                "VIDEO",
+                "PAGE"
               ]
             }
           },
@@ -15625,6 +15717,51 @@
           "photoUploadFailed"
         ]
       },
+      "GuestComplaintDto": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "example": "Yol ve kaldırım",
+            "description": "Aynı adlı konu yoksa \"Diğer\" konusuna düşer"
+          },
+          "neighborhood": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "addressText": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "text": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "phone": {
+            "type": "string",
+            "example": "0555 000 00 00"
+          },
+          "lat": {
+            "type": "number",
+            "example": 40.1987
+          },
+          "lng": {
+            "type": "number",
+            "example": 29.2123
+          }
+        },
+        "required": [
+          "topic",
+          "text",
+          "name"
+        ]
+      },
       "CitizenComplaintDetailDto": {
         "type": "object",
         "properties": {
@@ -16491,6 +16628,10 @@
           "body": {
             "type": "string"
           },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
           "type": {
             "type": "string",
             "enum": [
@@ -16529,6 +16670,7 @@
           "id",
           "title",
           "body",
+          "imageUrl",
           "type",
           "publishStartAt",
           "publishEndAt",
@@ -16617,12 +16759,17 @@
           "address": {
             "type": "string",
             "nullable": true
+          },
+          "photoUrl": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "name",
           "phone",
-          "address"
+          "address",
+          "photoUrl"
         ]
       },
       "NeighborhoodDto": {
@@ -17002,6 +17149,11 @@
           "body": {
             "type": "string"
           },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "https adresi ya da uygulamayla gelen resim: places/ad.jpg"
+          },
           "type": {
             "type": "string",
             "enum": [
@@ -17047,6 +17199,11 @@
           },
           "body": {
             "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "https adresi ya da uygulamayla gelen resim: places/ad.jpg"
           },
           "type": {
             "type": "string",
@@ -17188,6 +17345,11 @@
           "muhtarAddress": {
             "type": "string",
             "nullable": true
+          },
+          "muhtarPhotoUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "https adresi ya da uygulamayla gelen resim: places/ad.jpg"
           }
         },
         "required": [
@@ -17234,6 +17396,11 @@
           "muhtarAddress": {
             "type": "string",
             "nullable": true
+          },
+          "muhtarPhotoUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "https adresi ya da uygulamayla gelen resim: places/ad.jpg"
           }
         }
       },
@@ -17531,6 +17698,10 @@
             "type": "string",
             "nullable": true
           },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -17562,6 +17733,7 @@
           "priceNote",
           "contactPhone",
           "externalUrl",
+          "imageUrl",
           "status",
           "cancelReason"
         ]
@@ -17699,6 +17871,10 @@
             "type": "string",
             "nullable": true
           },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -17755,6 +17931,7 @@
           "priceNote",
           "contactPhone",
           "externalUrl",
+          "imageUrl",
           "status",
           "cancelReason",
           "source",
@@ -17861,6 +18038,11 @@
             "type": "string",
             "nullable": true
           },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "https adresi ya da uygulamayla gelen resim: places/ad.jpg"
+          },
           "source": {
             "type": "string",
             "description": "Bilginin kaynağı: resmî duyuru bağlantısı ya da yazılı bildirim"
@@ -17957,6 +18139,11 @@
           "externalUrl": {
             "type": "string",
             "nullable": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "https adresi ya da uygulamayla gelen resim: places/ad.jpg"
           },
           "source": {
             "type": "string",
@@ -18057,6 +18244,10 @@
             "type": "string",
             "nullable": true
           },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
           "neighborhood": {
             "nullable": true,
             "type": "object",
@@ -18084,6 +18275,7 @@
           "phone",
           "openingHours",
           "description",
+          "imageUrl",
           "neighborhood",
           "sourceCheckedOn"
         ]
@@ -18166,6 +18358,10 @@
             "type": "string",
             "nullable": true
           },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
           "neighborhood": {
             "nullable": true,
             "type": "object",
@@ -18203,6 +18399,7 @@
           "phone",
           "openingHours",
           "description",
+          "imageUrl",
           "neighborhood",
           "sourceCheckedOn",
           "source",
@@ -18274,7 +18471,12 @@
           "description": {
             "type": "string",
             "nullable": true,
-            "maxLength": 1000
+            "maxLength": 3000
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "https adresi ya da uygulamayla gelen resim: places/ad.jpg"
           },
           "neighborhoodId": {
             "type": "string",
@@ -18350,7 +18552,12 @@
           "description": {
             "type": "string",
             "nullable": true,
-            "maxLength": 1000
+            "maxLength": 3000
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "https adresi ya da uygulamayla gelen resim: places/ad.jpg"
           },
           "neighborhoodId": {
             "type": "string",
@@ -18404,7 +18611,12 @@
               "DAY",
               "MANAGEMENT",
               "MARTYR",
-              "FAQ"
+              "FAQ",
+              "NEWS",
+              "PLAN",
+              "TENDER",
+              "VIDEO",
+              "PAGE"
             ]
           },
           "title": {
@@ -18517,7 +18729,12 @@
               "DAY",
               "MANAGEMENT",
               "MARTYR",
-              "FAQ"
+              "FAQ",
+              "NEWS",
+              "PLAN",
+              "TENDER",
+              "VIDEO",
+              "PAGE"
             ]
           },
           "title": {
@@ -18620,7 +18837,12 @@
               "DAY",
               "MANAGEMENT",
               "MARTYR",
-              "FAQ"
+              "FAQ",
+              "NEWS",
+              "PLAN",
+              "TENDER",
+              "VIDEO",
+              "PAGE"
             ]
           },
           "total": {
@@ -18686,7 +18908,12 @@
               "DAY",
               "MANAGEMENT",
               "MARTYR",
-              "FAQ"
+              "FAQ",
+              "NEWS",
+              "PLAN",
+              "TENDER",
+              "VIDEO",
+              "PAGE"
             ]
           },
           "title": {
@@ -18697,12 +18924,12 @@
           "body": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 6000
+            "maxLength": 20000
           },
           "imageUrl": {
             "type": "string",
             "nullable": true,
-            "maxLength": 1000
+            "description": "https adresi ya da uygulamayla gelen resim: places/ad.jpg"
           },
           "phone": {
             "type": "string",
@@ -18784,7 +19011,12 @@
               "DAY",
               "MANAGEMENT",
               "MARTYR",
-              "FAQ"
+              "FAQ",
+              "NEWS",
+              "PLAN",
+              "TENDER",
+              "VIDEO",
+              "PAGE"
             ]
           },
           "title": {
@@ -18795,12 +19027,12 @@
           "body": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 6000
+            "maxLength": 20000
           },
           "imageUrl": {
             "type": "string",
             "nullable": true,
-            "maxLength": 1000
+            "description": "https adresi ya da uygulamayla gelen resim: places/ad.jpg"
           },
           "phone": {
             "type": "string",

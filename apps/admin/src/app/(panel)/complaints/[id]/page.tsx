@@ -66,6 +66,8 @@ export default async function ComplaintDetailPage({ params, searchParams }: { pa
       : [];
   const assigneeName = !c.assigneeId ? d.nobody : c.assigneeId === me.id ? d.you : (staff.find((s) => s.id === c.assigneeId)?.name ?? d.assignee);
   const contactName = citizen?.fullName ?? c.contactName;
+  // Sent from the app without an account (K-279): nobody has checked the number.
+  const fromGuest = c.channel === 'APP' && !citizen && !!c.contactName;
   const contactPhone = citizen?.phoneE164 ?? c.contactPhone;
 
   return (
@@ -146,6 +148,7 @@ export default async function ComplaintDetailPage({ params, searchParams }: { pa
             ) : (
               <p className="text-on-surface-variant">{d.noContact}</p>
             )}
+            {fromGuest ? <p className="text-sm font-medium text-on-surface">{d.guestNote}</p> : null}
             <p className="text-sm text-on-surface-variant">{d.citizenNote}</p>
           </section>
 
@@ -157,7 +160,9 @@ export default async function ComplaintDetailPage({ params, searchParams }: { pa
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {photos.map((p) => (
                   <li key={p.id} className="flex flex-col gap-1">
-                    {p.url && p.scanStatus === 'CLEAN' ? (
+                    {p.url && p.scanStatus === 'CLEAN' && p.mime.startsWith('video/') ? (
+                      <video src={p.url} controls preload="metadata" aria-label={d.video} className="aspect-square w-full rounded-md bg-black object-contain" />
+                    ) : p.url && p.scanStatus === 'CLEAN' ? (
                       <a href={p.url} target="_blank" rel="noreferrer noopener" aria-label={d.photoOpen.replace('{kind}', d.photoKind[p.kind])}>
                         <img src={p.url} alt="" className="aspect-square w-full rounded-md object-cover" />
                       </a>

@@ -115,7 +115,7 @@ export class LocalInfoService {
         name: n.name,
         muhtar:
           n.muhtarName || n.muhtarPhone || n.muhtarAddress
-            ? { name: n.muhtarName, phone: n.muhtarPhone, address: n.muhtarAddress }
+            ? { name: n.muhtarName, phone: n.muhtarPhone, address: n.muhtarAddress, photoUrl: n.muhtarPhotoUrl }
             : null,
         lat: n.lat,
         lng: n.lng,

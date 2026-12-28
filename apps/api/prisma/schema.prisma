@@ -154,6 +154,7 @@ model Neighborhood {
   muhtarName      String?   @map("muhtar_name")
   muhtarPhone     String?   @map("muhtar_phone")
   muhtarAddress   String?   @map("muhtar_address")
+  muhtarPhotoUrl  String?   @map("muhtar_photo_url")
   lat             Float?
   lng             Float?
   source          String?
@@ -540,6 +541,7 @@ model Announcement {
   id                    String           @id @default(uuid(7)) @db.Uuid
   title                 String
   body                  String
+  imageUrl              String?          @map("image_url")
   type                  AnnouncementType
   publishStartAt        DateTime         @map("publish_start_at") @db.Timestamptz(3)
   publishEndAt          DateTime?        @map("publish_end_at") @db.Timestamptz(3)
@@ -747,6 +749,8 @@ model Complaint {
   duplicateOfId     String?           @map("duplicate_of_id") @db.Uuid
   /// Client-generated key: a retried submission returns the first complaint (CLAUDE.md §11).
   idempotencyKey    String?           @map("idempotency_key")
+  /// SHA-256 of the secret the app keeps for a complaint sent without an account (K-279): retry key and status key in one.
+  guestKey          String?           @unique @map("guest_key")
   /// Last citizen-visible change that was notified (K-082); with citizen_seen_at it drives the in-app "new" mark.
   citizenUpdateAt   DateTime?         @map("citizen_update_at") @db.Timestamptz(3)
   citizenSeenAt     DateTime?         @map("citizen_seen_at") @db.Timestamptz(3)
@@ -1218,6 +1222,7 @@ model Event {
   priceNote      String?       @map("price_note")
   contactPhone   String?       @map("contact_phone")
   externalUrl    String?       @map("external_url")
+  imageUrl       String?       @map("image_url")
   /// Where the information comes from (official announcement URL or written notice).
   source         String
   publishedAt    DateTime?     @map("published_at") @db.Timestamptz(3)
@@ -1282,6 +1287,7 @@ model Poi {
   phone           String?
   openingHours    String?     @map("opening_hours")
   description     String?
+  imageUrl        String?     @map("image_url")
   neighborhoodId  String?     @map("neighborhood_id") @db.Uuid
   source          String
   sourceCheckedOn DateTime    @map("source_checked_on") @db.Date
@@ -1804,6 +1810,11 @@ enum AppContentSection {
   MANAGEMENT
   MARTYR
   FAQ
+  NEWS
+  PLAN
+  TENDER
+  VIDEO
+  PAGE
 }
 
 /// What the citizen app carries besides the modules with tables of their own: answers of "Kestelim'e Sor", the life guide, places and their

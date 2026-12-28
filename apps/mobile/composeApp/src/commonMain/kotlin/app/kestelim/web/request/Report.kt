@@ -50,6 +50,11 @@ data class Report(
 
         const val MIN_TEXT = 10
 
+        /** What the municipality's inbox takes. */
+        const val MAX_TEXT = 4000
+        const val MAX_WHERE = 300
+        const val MAX_NAME = 120
+
         /** Mail services refuse a message of more than about 25 MB once the files are encoded for it. */
         const val MAX_BYTES = 17L * 1024 * 1024
         const val MAX_FILES = 5

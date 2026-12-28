@@ -31,6 +31,8 @@ export interface NewComplaint {
   addressText: string | null;
   slaDueAt: Date;
   idempotencyKey: string;
+  /** Set only when sent without an account (K-279); then it is the retry key. */
+  guestKey?: string | null;
   moderationStatus: 'CLEAN' | 'FLAGGED';
   moderationReasons: string[];
 }
@@ -145,6 +147,9 @@ export abstract class ComplaintRepository {
   abstract listCategories(): Promise<ComplaintCategoryRecord[]>;
   abstract findCategory(id: string): Promise<ComplaintCategoryRecord | null>;
   abstract neighborhoodExists(id: string): Promise<boolean>;
+  abstract findNeighborhoodByName(name: string): Promise<string | null>;
+  /** [key] is the hash that was stored (K-279). */
+  abstract findByGuestKey(key: string): Promise<ComplaintRecord | null>;
   /** Active app account with this phone (E.164), to link a phone-channel complaint. */
   abstract findActiveUserIdByPhone(phoneE164: string): Promise<string | null>;
 

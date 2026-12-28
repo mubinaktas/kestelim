@@ -6,10 +6,11 @@ import { TextArea } from '@/components/ui/TextArea';
 import { TextField } from '@/components/ui/TextField';
 import { bff } from '@/lib/bff-client';
 import { announcementWindow } from '@/lib/content/rules';
+import { isPicture } from '@/lib/content/pictures';
 import type { AdminAnnouncement, NeighborhoodOption } from '@/lib/content/types';
 import { istanbulParts } from '@/lib/pharmacy/shifts';
 import { tr } from '@/messages/tr';
-import { SelectField, Status, text, useAction } from './kit';
+import { PictureField, SelectField, Status, text, useAction } from './kit';
 
 const t = tr.content.announcements;
 const c = tr.content.common;
@@ -36,9 +37,12 @@ export function AnnouncementForm({ announcement, neighborhoods, onDone }: { anno
         if (!body) return a.fail(c.problems.TEXT_REQUIRED);
         const w = announcementWindow(text(d, 'startDate'), text(d, 'startTime') || '00:00', text(d, 'endDate'), text(d, 'endTime'));
         if ('problem' in w) return a.fail(c.problems[w.problem]);
+        const imageUrl = text(d, 'imageUrl');
+        if (imageUrl && !isPicture(imageUrl)) return a.fail(c.problems.PICTURE);
         const payload: Record<string, unknown> = {
           title,
           body,
+          imageUrl: imageUrl || null,
           type: text(d, 'type'),
           publishStartAt: w.startsAt,
           publishEndAt: w.endsAt,
@@ -55,6 +59,7 @@ export function AnnouncementForm({ announcement, neighborhoods, onDone }: { anno
       <Status a={a} />
       <TextField id={`${idp}-title`} name="title" label={t.titleField} defaultValue={announcement?.title} maxLength={160} required />
       <TextArea id={`${idp}-body`} name="body" label={t.body} rows={5} defaultValue={announcement?.body} maxLength={5000} required />
+      <PictureField idp={idp} value={announcement?.imageUrl} />
       <SelectField id={`${idp}-type`} name="type" label={t.type} defaultValue={announcement?.type ?? 'ANNOUNCEMENT'}>
         {Object.entries(t.types).map(([k, v]) => (
           <option key={k} value={k}>

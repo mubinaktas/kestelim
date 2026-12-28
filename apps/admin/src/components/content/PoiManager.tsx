@@ -8,11 +8,12 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { TextArea } from '@/components/ui/TextArea';
 import { TextField } from '@/components/ui/TextField';
 import { bff } from '@/lib/bff-client';
+import { isPicture } from '@/lib/content/pictures';
 import { checkSource, dayLabel, isPhone } from '@/lib/content/rules';
 import type { AdminPoi, NeighborhoodOption } from '@/lib/content/types';
 import { parseCoordinate } from '@/lib/pharmacy/shifts';
 import { tr } from '@/messages/tr';
-import { cardClass, Disclosure, SelectField, SourceFields, Status, text, useAction } from './kit';
+import { cardClass, Disclosure, PictureField, SelectField, SourceFields, Status, text, Thumb, useAction } from './kit';
 
 const t = tr.content.poi;
 const c = tr.content.common;
@@ -40,7 +41,9 @@ function PoiForm({ poi, neighborhoods, onDone }: { poi?: AdminPoi; neighborhoods
         if (phone && !isPhone(phone)) return a.fail(t.problems.PHONE);
         const src = checkSource(source, sourceCheckedOn);
         if (src) return a.fail(c.problems[src]);
-        const body = { name, category: text(d, 'category'), address: text(d, 'address') || null, lat, lng, phone: phone || null, openingHours: text(d, 'openingHours') || null, description: text(d, 'description') || null, neighborhoodId: text(d, 'neighborhoodId') || null, source, sourceCheckedOn };
+        const imageUrl = text(d, 'imageUrl');
+        if (imageUrl && !isPicture(imageUrl)) return a.fail(c.problems.PICTURE);
+        const body = { name, imageUrl: imageUrl || null, category: text(d, 'category'), address: text(d, 'address') || null, lat, lng, phone: phone || null, openingHours: text(d, 'openingHours') || null, description: text(d, 'description') || null, neighborhoodId: text(d, 'neighborhoodId') || null, source, sourceCheckedOn };
         const ok = await a.run(() => (poi ? bff(`/bff/api/admin/poi/${poi.id}`, { method: 'PATCH', body }) : bff('/bff/api/admin/poi', { body })), { message: c.saved });
         if (ok) {
           if (!poi) form.reset();
@@ -72,7 +75,8 @@ function PoiForm({ poi, neighborhoods, onDone }: { poi?: AdminPoi; neighborhoods
         <TextField id={`${idp}-phone`} name="phone" label={t.phone} inputMode="tel" defaultValue={poi?.phone ?? ''} maxLength={20} />
         <TextField id={`${idp}-hours`} name="openingHours" label={t.hours} defaultValue={poi?.openingHours ?? ''} maxLength={200} />
       </div>
-      <TextArea id={`${idp}-desc`} name="description" label={t.description} rows={2} defaultValue={poi?.description ?? ''} maxLength={1000} />
+      <TextArea id={`${idp}-desc`} name="description" label={t.description} rows={2} defaultValue={poi?.description ?? ''} maxLength={3000} />
+      <PictureField idp={idp} value={poi?.imageUrl} />
       <SourceFields idp={idp} source={poi?.source} checkedAt={poi?.sourceCheckedOn} />
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={a.busy} aria-busy={a.busy}>
@@ -101,15 +105,19 @@ export function PoiManager({ items, neighborhoods }: { items: AdminPoi[]; neighb
         <ul className="flex flex-col gap-3">
           {items.map((p) => (
             <li key={p.id} className={cardClass}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-start gap-4">
+                <Thumb url={p.imageUrl} />
+                <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold text-on-surface">{p.name}</h2>
                   <p className="text-sm text-on-surface">{[t.categories[p.category] ?? p.category, p.address, p.phone].filter(Boolean).join(' · ')}</p>
+                  {p.description ? <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm text-on-surface">{p.description}</p> : null}
                   <p className="text-sm text-on-surface-variant">
                     {c.checkedLine.replace('{source}', p.source).replace('{date}', dayLabel(p.sourceCheckedOn))} · {p.lat.toFixed(5)}, {p.lng.toFixed(5)}
                   </p>
                 </div>
                 <StatusBadge tone={p.active ? 'success' : 'warning'}>{p.active ? t.visible : t.hidden}</StatusBadge>
+                </div>
               </div>
               {editing === p.id ? (
                 <PoiForm poi={p} neighborhoods={neighborhoods} onDone={() => setEditing(null)} />

@@ -5,6 +5,7 @@ import { ObjectStorage } from '../../storage/object-storage';
 import { ComplaintRepository } from '../complaint.repositories';
 import type { ComplaintMediaKind, ComplaintMediaRecord, EventAuthor } from '../complaint.types';
 import { sanitizeImage, SanitizedImage, UnsupportedImageError } from './image-sanitizer';
+import { isVideo, SanitizedVideo, sanitizeVideo } from './video-sanitizer';
 
 /** Per complaint and kind (citizen photos; staff before / after photos) — CLAUDE.md §6.4. */
 export const MAX_PHOTOS_PER_KIND = 5;
@@ -55,11 +56,23 @@ export class ComplaintMediaService {
     });
   }
 
+  /** A guest report (K-279) may carry short films beside its photos; both are cleaned of place and device data. */
+  prepareWithVideo(files: UploadedFile[] | undefined): (SanitizedImage | SanitizedVideo)[] {
+    if (!files?.length) return [];
+    if (files.length > MAX_PHOTOS_PER_KIND) throw new ApiError('MEDIA_LIMIT_REACHED', HttpStatus.CONFLICT);
+    return files.flatMap((f): (SanitizedImage | SanitizedVideo)[] => {
+      if (!isVideo(f.buffer)) return this.prepare([f]);
+      const film = sanitizeVideo(f.buffer);
+      if (!film) throw new ApiError('MEDIA_TYPE_UNSUPPORTED', HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+      return [film];
+    });
+  }
+
   async attach(
     complaintId: string,
-    images: SanitizedImage[],
+    images: (SanitizedImage | SanitizedVideo)[],
     kind: ComplaintMediaKind,
-    uploadedBy: string,
+    uploadedBy: string | null,
     author: EventAuthor,
   ): Promise<ComplaintMediaRecord[]> {
     if (images.length === 0) return [];

@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, Length, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, Length, Matches, Max, Min } from 'class-validator';
 import { COMPLAINT_KINDS, COMPLAINT_STATUSES } from './complaint.types';
 
 export class CreateComplaintDto {
@@ -45,6 +45,53 @@ export class CreateComplaintDto {
   @IsString()
   @Length(1, 300)
   addressText?: string;
+}
+
+/** The app's own form (K-247): names instead of ids, so that it also works when the lists could not be read. */
+export class GuestComplaintDto {
+  @ApiProperty({ example: 'Yol ve kaldırım', description: 'Aynı adlı konu yoksa "Diğer" konusuna düşer' })
+  @IsString()
+  @Length(2, 80)
+  topic!: string;
+
+  @ApiPropertyOptional({ maxLength: 80 })
+  @IsOptional()
+  @IsString()
+  @Length(1, 80)
+  neighborhood?: string;
+
+  @ApiPropertyOptional({ maxLength: 300 })
+  @IsOptional()
+  @IsString()
+  @Length(1, 300)
+  addressText?: string;
+
+  @ApiProperty({ minLength: 10, maxLength: 4000 })
+  @IsString()
+  @Length(10, 4000)
+  text!: string;
+
+  @ApiProperty({ minLength: 3, maxLength: 120 })
+  @IsString()
+  @Length(3, 120)
+  name!: string;
+
+  @ApiPropertyOptional({ example: '0555 000 00 00' })
+  @IsOptional()
+  @Matches(/^[0-9+() -]{10,20}$/)
+  phone?: string;
+
+  @ApiPropertyOptional({ example: 40.1987 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsLatitude()
+  lat?: number;
+
+  @ApiPropertyOptional({ example: 29.2123 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsLongitude()
+  lng?: number;
 }
 
 export class CommentDto {

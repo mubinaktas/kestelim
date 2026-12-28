@@ -6,6 +6,8 @@ import { DEMO_IDS, seedDemo } from './demo/demo-seed';
 import { StaffAuthService } from './staff-auth/staff-auth.service';
 import { timeStep, totpAt } from './staff-auth/totp';
 import { createDbTestApp, TestApp } from './testing/app';
+import { seedReportTopics } from './complaints/report-topics';
+import { film } from './complaints/testing/media';
 import { createTestDatabase, describeDb, TestDatabase } from './testing/db';
 import { validateAgainstSchema } from './testing/openapi-validator';
 
@@ -47,6 +49,8 @@ const UNDOCUMENTED_RESPONSES = [
   '/api/v1/admin/gallery',
 ];
 
+const GUEST_KEY = '00000000-0000-4000-8000-000000000279';
+
 /** Not JSON (files, health probes): no schema expected. */
 const NON_JSON = /(\.ics|\.csv|\.xlsx)$|^\/health/;
 
@@ -80,6 +84,7 @@ describeDb('API contract: real responses match the OpenAPI document', () => {
     t = await createDbTestApp(db.url);
     doc = buildOpenApiDocument(t.app);
     const slots = t.app.get(SlotGenerationService);
+    await seedReportTopics(db.prisma);
     await seedDemo(db.prisma, { now: new Date(), generateSlots: (id) => slots.generateForService(id) });
 
     // Panel session: SUPER_ADMIN sees every /admin route.
@@ -139,6 +144,18 @@ describeDb('API contract: real responses match the OpenAPI document', () => {
     const created = (filed.body as { complaint: { id: string; trackingNo: string } }).complaint;
     ids.complaint = created.id;
     ids.trackingNo = created.trackingNo;
+
+    // Without an account (K-279): the topic is found by its name.
+    const guest = await http()
+      .post('/api/v1/complaints/guest')
+      .set('X-Report-Key', GUEST_KEY)
+      .field({ topic: 'Yol ve kaldırım', neighborhood: 'Yok Böyle', text: '[ÖRNEK] Kaldırım taşı kırık.', name: '[ÖRNEK] Vatandaş', lat: '40.2', lng: '29.21' })
+      .attach('files', film(), 'a.mp4');
+    expect(guest.status).toBe(201);
+    expectMatches('POST /complaints/guest', okSchema(doc.paths['/api/v1/complaints/guest']?.post as Op, '201'), guest.body);
+    const saved = await db.prisma.complaint.findUniqueOrThrow({ where: { trackingNo: (guest.body as { complaint: { trackingNo: string } }).complaint.trackingNo }, include: { category: true } });
+    expect(saved).toMatchObject({ userId: null, channel: 'APP', contactName: '[ÖRNEK] Vatandaş', addressText: 'Yok Böyle', category: { name: 'Yol ve kaldırım' } });
+    expect(saved.guestKey).not.toContain(GUEST_KEY);
   });
 
   /** Path parameters we can fill from the seed and the records created above. */
@@ -198,7 +215,7 @@ describeDb('API contract: real responses match the OpenAPI document', () => {
       if (!op || !schema) continue;
       const url = resolve(path);
       if (!url) continue;
-      const res = await http().get(url).query(requiredQuery(op)).set('Authorization', as(path));
+      const res = await http().get(url).query(requiredQuery(op)).set('Authorization', as(path)).set('X-Report-Key', GUEST_KEY);
       expect({ route: path, status: res.status }).toEqual({ route: path, status: 200 });
       expectMatches(`GET ${path}`, schema, res.body);
       checked.push(path);

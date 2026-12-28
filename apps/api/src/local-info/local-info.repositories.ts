@@ -8,6 +8,7 @@ export interface AnnouncementView {
   id: string;
   title: string;
   body: string;
+  imageUrl: string | null;
   type: AnnouncementType;
   publishStartAt: Date;
   publishEndAt: Date | null;
@@ -31,6 +32,7 @@ export interface NeighborhoodView {
   muhtarName: string | null;
   muhtarPhone: string | null;
   muhtarAddress: string | null;
+  muhtarPhotoUrl: string | null;
   lat: number | null;
   lng: number | null;
   source: string | null;

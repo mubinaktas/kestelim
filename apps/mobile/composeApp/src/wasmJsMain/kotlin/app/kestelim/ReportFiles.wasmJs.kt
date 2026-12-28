@@ -5,6 +5,7 @@ package app.kestelim.web.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import kotlin.coroutines.resume
+import kotlin.io.encoding.Base64
 import kotlinx.coroutines.suspendCancellableCoroutine
 
 @Composable
@@ -27,6 +28,9 @@ private object BrowserReportFiles : ReportFiles {
     }
 
     override fun delete(files: List<ReportFile>) = files.forEach { forgetFile(it.path) }
+
+    override suspend fun read(file: ReportFile): ByteArray? =
+        suspendCancellableCoroutine { cont -> readFile(file.path) { if (cont.isActive) cont.resume(it) } }.takeIf { it.isNotEmpty() }?.let { Base64.decode(it) }
 
     override suspend fun mail(to: String, subject: String, body: String, files: List<ReportFile>): SendResult {
         // Phones' browsers can hand the files to the mail app through the share sheet; elsewhere only the text goes.
@@ -67,6 +71,18 @@ private fun chooseFiles(accept: String, camera: Boolean, many: Boolean, done: (S
     input.addEventListener('cancel', () => end(''));
     document.body.appendChild(input);
     input.click();
+    }""",
+)
+
+/** As base64: one string crosses from the page to the app much faster than millions of single bytes. */
+private fun readFile(id: String, done: (String) -> Unit): Unit = js(
+    """{
+    const file = window.kestelimFiles && window.kestelimFiles.get(id);
+    if (!file) { done(''); return; }
+    const reader = new FileReader();
+    reader.onload = () => done(reader.result.slice(reader.result.indexOf(',') + 1));
+    reader.onerror = () => done('');
+    reader.readAsDataURL(file);
     }""",
 )
 

@@ -5,6 +5,7 @@ import { ComplaintAdminController } from './complaint-admin.controller';
 import { ComplaintAdminService } from './complaint-admin.service';
 import { ComplaintNotifier, PushComplaintNotifier } from './complaint-notifier';
 import { ComplaintController } from './complaint.controller';
+import { GuestReportGuard } from './guest-report.guard';
 import { ComplaintMediaService } from './media/complaint-media.service';
 import { ComplaintReportController } from './reports/complaint-report.controller';
 import { ComplaintReportService } from './reports/complaint-report.service';
@@ -31,6 +32,7 @@ import { ClamdVirusScanner, NoVirusScanner, VirusScanner } from './media/virus-s
     { provide: ComplaintRepository, useClass: PrismaComplaintRepository },
     { provide: ComplaintNotifier, useClass: PushComplaintNotifier },
     ComplaintMediaService,
+    GuestReportGuard,
     ComplaintService,
     ComplaintAdminService,
     { provide: ReplyTemplateRepository, useClass: PrismaReplyTemplateRepository },

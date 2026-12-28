@@ -35,6 +35,9 @@ export class AnnouncementDto {
   @ApiProperty()
   body!: string;
 
+  @ApiProperty({ type: String, nullable: true })
+  imageUrl!: string | null;
+
   @ApiProperty({ enum: ANNOUNCEMENT_TYPES, description: 'EMERGENCY and OUTAGE are listed first' })
   type!: string;
 
@@ -97,6 +100,9 @@ export class MuhtarDto {
 
   @ApiProperty({ nullable: true, type: String })
   address!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  photoUrl!: string | null;
 }
 
 export class NeighborhoodDto {

@@ -16,6 +16,8 @@ export interface AppContentSeed {
   place?: string;
   startsOn?: string;
   endsOn?: string;
+  /** Where it was read, when not in the app itself. */
+  source?: string;
 }
 
 export const SEED_FILE = join(__dirname, '../../prisma/seed/app-content.json');
@@ -27,7 +29,7 @@ export async function readSeed(file = SEED_FILE): Promise<AppContentSeed[]> {
 }
 
 /** Puts in what is missing. An entry that is there already is left alone: somebody may have changed it in the panel. */
-export async function seedAppContent(prisma: PrismaClient, entries: readonly AppContentSeed[]): Promise<{ added: number; kept: number }> {
+export async function seedAppContent(prisma: PrismaClient, entries: readonly AppContentSeed[], { checkedOn = CHECKED_ON } = {}): Promise<{ added: number; kept: number }> {
   const place = new Map<string, number>();
   const { count } = await prisma.appContentItem.createMany({
     skipDuplicates: true,
@@ -35,7 +37,7 @@ export async function seedAppContent(prisma: PrismaClient, entries: readonly App
       const n = (place.get(e.section) ?? 0) + 10;
       place.set(e.section, n);
       const date = (d?: string) => (d ? new Date(`${d}T00:00:00Z`) : null);
-      return { ...e, startsOn: date(startsOn), endsOn: date(endsOn), sortOrder: n, source: SOURCE, sourceCheckedOn: CHECKED_ON };
+      return { ...e, startsOn: date(startsOn), endsOn: date(endsOn), sortOrder: n, source: e.source ?? SOURCE, sourceCheckedOn: checkedOn };
     }),
   });
   return { added: count, kept: entries.length - count };

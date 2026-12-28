@@ -16,6 +16,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { PictureAddress } from '../common/picture-address';
 
 /** ISO-8601 instant with an explicit offset, e.g. 2026-12-08T18:30:00+03:00. */
 export const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
@@ -189,6 +190,9 @@ export class AnnouncementInputDto {
   @Length(1, 5000)
   body!: string;
 
+  @PictureAddress()
+  imageUrl?: string | null;
+
   @ApiProperty({ enum: ANNOUNCEMENT_TYPES })
   @IsIn(ANNOUNCEMENT_TYPES)
   type!: (typeof ANNOUNCEMENT_TYPES)[number];
@@ -302,6 +306,9 @@ export class NeighborhoodInputDto extends SourcedFact {
   @IsString()
   @MaxLength(300)
   muhtarAddress!: string | null;
+
+  @PictureAddress()
+  muhtarPhotoUrl?: string | null;
 }
 
 export class NeighborhoodPatchDto extends PartialType(NeighborhoodInputDto) {}

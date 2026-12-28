@@ -6,6 +6,7 @@ import { Banner } from '@/components/ui/Banner';
 import { TextField } from '@/components/ui/TextField';
 import { errorMessage, type ApiError } from '@/lib/api/errors';
 import type { BffResult } from '@/lib/bff-client';
+import { pictureSrc } from '@/lib/content/pictures';
 import { parseCoordinate } from '@/lib/pharmacy/shifts';
 import { tr } from '@/messages/tr';
 
@@ -124,6 +125,28 @@ export function readCoords(d: FormData): { lat: number | null; lng: number | nul
   return { lat, lng };
 }
 
+/** The picture of an entry as the app shows it; one that cannot be read leaves its place empty instead of a broken mark. */
+export function Thumb({ url, portrait = false }: { url: string | null | undefined; portrait?: boolean }) {
+  const [lost, setLost] = useState<string | null>(null);
+  if (!url || lost === url) return null;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={pictureSrc(url)}
+      alt=""
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setLost(url)}
+      className={`shrink-0 rounded-md bg-surface-low object-cover ${portrait ? 'aspect-[3/4] w-20 object-top sm:w-24' : 'aspect-[4/3] w-28 sm:w-44'}`}
+    />
+  );
+}
+
+export function PictureField({ idp, name = 'imageUrl', label, value }: { idp: string; name?: string; label?: string; value?: string | null }) {
+  const t = tr.content.common;
+  return <TextField id={`${idp}-${name}`} name={name} label={label ?? t.picture} hint={t.pictureHint} defaultValue={value ?? ''} maxLength={1000} />;
+}
+
 /** Collapsible block for "add new" forms, closed by default (keeps long lists readable). */
 export function Disclosure({ summary, children }: { summary: string; children: ReactNode }) {
   const id = useId();
@@ -137,4 +160,4 @@ export function Disclosure({ summary, children }: { summary: string; children: R
   );
 }
 
-export const cardClass = 'flex flex-col gap-3 rounded-lg border border-outline-variant bg-surface-lowest p-4';
+export const cardClass = 'flex flex-col [overflow-wrap:anywhere] gap-3 rounded-lg border border-outline-variant bg-surface-lowest p-4';

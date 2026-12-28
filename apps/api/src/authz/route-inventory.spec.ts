@@ -75,6 +75,9 @@ const PUBLIC_ROUTES = [
   'GET /obituaries',
   'GET /obituaries/:id',
   'GET /complaint-categories',
+  // Reports without an account: guarded by address and telephone limits; the status opens only with the app's random key (K-279).
+  'GET /complaints/guest',
+  'POST /complaints/guest',
   'GET /units',
   'GET /units/:id/services',
   'GET /services/:id',
@@ -116,9 +119,9 @@ describe('Route authorization inventory', () => {
     expect(publicKeys).toEqual([...PUBLIC_ROUTES].sort());
   });
 
-  it('only reads and sign-in steps are public', () => {
+  it('only reads, sign-in steps and the report without an account are public', () => {
     for (const r of routes.filter((x) => !x.requirement)) {
-      const ok = r.key.startsWith('GET ') || /^POST \/(admin\/)?auth\//.test(r.key);
+      const ok = r.key.startsWith('GET ') || /^POST \/(admin\/)?auth\//.test(r.key) || r.key === 'POST /complaints/guest';
       expect({ route: r.key, ok }).toEqual({ route: r.key, ok: true });
     }
   });

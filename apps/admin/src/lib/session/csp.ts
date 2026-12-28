@@ -9,6 +9,8 @@ export function contentSecurityPolicy(nonce: string, secure: boolean, dev = fals
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https:${secure ? '' : ' http:'}`,
+    // Films of a report come from the photo store.
+    `media-src 'self' https:${secure ? '' : ' http:'}`,
     "font-src 'self'",
     `connect-src 'self'${dev ? ' ws:' : ''}`,
     "object-src 'none'",

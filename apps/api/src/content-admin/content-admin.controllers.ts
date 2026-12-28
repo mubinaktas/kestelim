@@ -200,6 +200,7 @@ export class AnnouncementAdminController {
       {
         title: dto.title,
         body: dto.body,
+        imageUrl: nullable(dto.imageUrl),
         type: dto.type,
         publishStartAt: instant(dto.publishStartAt, 'publishStartAt')!,
         publishEndAt: instant(dto.publishEndAt, 'publishEndAt') ?? null,
@@ -222,6 +223,7 @@ export class AnnouncementAdminController {
       {
         title: dto.title,
         body: dto.body,
+        imageUrl: dto.imageUrl,
         type: dto.type,
         publishStartAt: instant(dto.publishStartAt, 'publishStartAt') ?? undefined,
         publishEndAt: instant(dto.publishEndAt, 'publishEndAt'),
@@ -298,6 +300,7 @@ export class NeighborhoodAdminController {
         muhtarName: nullable(dto.muhtarName),
         muhtarPhone: nullable(dto.muhtarPhone),
         muhtarAddress: nullable(dto.muhtarAddress),
+        muhtarPhotoUrl: nullable(dto.muhtarPhotoUrl),
         lat: nullable(dto.lat),
         lng: nullable(dto.lng),
       },

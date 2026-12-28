@@ -2,6 +2,7 @@ package app.kestelim.web.source
 
 import app.kestelim.data.cache.JsonCache
 import app.kestelim.web.request.Report
+import app.kestelim.web.request.ReportStanding
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,7 +11,7 @@ import kotlinx.datetime.daysUntil
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 
-/** One message to the municipality as it is remembered here: without the writer's name and number, without the photos. */
+/** One message to the municipality as it is remembered here (K-256): without the writer's name and number, without the photos. */
 @Serializable
 data class SentReport(
     val id: Int,
@@ -22,7 +23,15 @@ data class SentReport(
     /** The day it was handed to the mail app or WhatsApp. */
     val day: LocalDate,
     val done: Boolean = false,
+    /** Sent straight to the municipality's panel (K-279): its number there, the key that opens its standing, and what was last heard. */
+    val trackingNo: String = "",
+    val key: String = "",
+    val status: String = "",
+    val answers: List<String> = emptyList(),
 ) {
+    /** Where it stands is read from the municipality, not marked by the user. */
+    val direct: Boolean get() = key.isNotEmpty()
+
     fun daysWaiting(today: LocalDate): Int = day.daysUntil(today).coerceAtLeast(0)
 
     val subject: String get() = "Başvurumun sonucu: $topic – $neighbourhood"
@@ -63,15 +72,20 @@ class SentReports(private val cache: JsonCache) {
     }
 
     /** The same message handed over again (first by mail, then on WhatsApp) stays one entry. */
-    fun add(report: Report, today: LocalDate) {
+    fun add(report: Report, today: LocalDate, key: String = "", standing: ReportStanding? = null) {
         cache.remove(DRAFT)
         val now = _items.value
         val new = SentReport(
             (now.maxOfOrNull { it.id } ?: 0) + 1, report.topic, report.neighbourhood.trim(), report.where.trim(), report.spot, report.text.trim(), today,
-        )
+        ).let { if (standing == null) it else it.heard(standing).copy(key = key) }
         if (now.any { it.copy(id = new.id) == new }) return
         set((listOf(new) + now).take(MAX))
     }
+
+    /** What the municipality's panel says now. */
+    fun hear(id: Int, standing: ReportStanding) = set(_items.value.map { if (it.id == id) it.heard(standing) else it })
+
+    private fun SentReport.heard(s: ReportStanding) = copy(trackingNo = s.trackingNo, status = s.status, answers = s.answers, done = s.status in FINISHED)
 
     fun setDone(id: Int, done: Boolean) = set(_items.value.map { if (it.id == id) it.copy(done = done) else it })
 
@@ -91,6 +105,7 @@ class SentReports(private val cache: JsonCache) {
         private const val KEY = "web.reports"
         private const val DRAFT = "web.reports.draft"
         private const val MAX = 100
+        private val FINISHED = setOf("RESOLVED", "CLOSED", "REJECTED")
 
         /** Law no. 3071, article 7: a petition is answered within thirty days at the latest. */
         const val ANSWER_DAYS = 30

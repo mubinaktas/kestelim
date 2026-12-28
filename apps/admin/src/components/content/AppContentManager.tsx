@@ -11,7 +11,7 @@ import { bff } from '@/lib/bff-client';
 import { type AppContentItem, type AppSection, checkAppContent, linesOf, SITE_PAGES } from '@/lib/content/app-content';
 import { checkSource, dayLabel, isPhone } from '@/lib/content/rules';
 import { tr } from '@/messages/tr';
-import { cardClass, Disclosure, SourceFields, Status, text, useAction } from './kit';
+import { cardClass, Disclosure, SourceFields, Status, text, Thumb, useAction } from './kit';
 
 const t = tr.content.app;
 const c = tr.content.common;
@@ -61,14 +61,14 @@ function ItemForm({ section, item, onDone }: { section: AppSection; item?: AppCo
     >
       <Status a={a} />
       <TextField id={`${idp}-title`} name="title" label={section === 'ASK' || section === 'FAQ' ? t.question : t.name} defaultValue={item?.title} maxLength={200} required />
-      <TextArea id={`${idp}-body`} name="body" label={section === 'ASK' || section === 'FAQ' ? t.answer : t.body} rows={6} defaultValue={item?.body} maxLength={6000} required />
+      <TextArea id={`${idp}-body`} name="body" label={section === 'ASK' || section === 'FAQ' ? t.answer : t.body} rows={6} defaultValue={item?.body} maxLength={20000} required />
       {section === 'ASK' || section === 'LIFE' ? <TextArea id={`${idp}-keywords`} name="keywords" label={t.keywords} hint={t.keywordsHint} rows={2} defaultValue={item?.keywords ?? ''} maxLength={4000} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField id={`${idp}-image`} name="imageUrl" type="url" label={section === 'PHOTO' ? t.imageRequired : t.image} hint={t.imageHint} defaultValue={item?.imageUrl ?? ''} maxLength={1000} />
+        <TextField id={`${idp}-image`} name="imageUrl" label={section === 'PHOTO' ? t.imageRequired : t.image} hint={t.imageHint} defaultValue={item?.imageUrl ?? ''} maxLength={1000} />
         <TextField id={`${idp}-place`} name="place" label={t.place} defaultValue={item?.place ?? ''} maxLength={100} />
         <TextField id={`${idp}-phone`} name="phone" label={t.phone} inputMode="tel" defaultValue={item?.phone ?? ''} maxLength={20} />
         <TextField id={`${idp}-order`} name="sortOrder" label={t.order} hint={t.orderHint} inputMode="numeric" defaultValue={item?.sortOrder ?? ''} maxLength={5} />
-        {section === 'DAY' || item?.startsOn ? (
+        {section === 'DAY' || section === 'NEWS' || section === 'TENDER' || item?.startsOn ? (
           <>
             <TextField id={`${idp}-from`} name="startsOn" type="date" label={t.from} defaultValue={item?.startsOn ?? ''} />
             <TextField id={`${idp}-to`} name="endsOn" type="date" label={t.to} defaultValue={item?.endsOn ?? ''} />
@@ -107,10 +107,7 @@ export function AppContentManager({ section, items, filtered }: { section: AppSe
           {items.map((i) => (
             <li key={i.id} className={cardClass}>
               <div className="flex items-start gap-4">
-                {i.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={i.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" className="hidden aspect-[4/3] w-32 shrink-0 rounded-md bg-surface-low object-cover sm:block" />
-                ) : null}
+                <Thumb url={i.imageUrl} portrait={section === 'MANAGEMENT' || section === 'MARTYR'} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <h2 className="min-w-0 text-lg font-semibold text-on-surface">{i.title}</h2>

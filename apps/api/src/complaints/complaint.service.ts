@@ -1,9 +1,12 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { hasCitizenUpdate } from './complaint.views';
+import { createHash } from 'node:crypto';
 import { assertOwner, Principal } from '../authz';
 import { ApiError } from '../common/api-error';
 import { Clock } from '../common/clock';
 import { istanbulDate } from '../common/istanbul-time';
+import { normalizeTrMobile } from '../common/phone';
+import { RateLimiter } from '../rate-limit/rate-limiter';
 import { COMPLAINT_RULES, ComplaintRules } from './complaint.config';
 import { ComplaintRepository } from './complaint.repositories';
 import type {
@@ -33,6 +36,30 @@ export interface CreateComplaintInput {
   addressText?: string;
 }
 
+/** What the form of the app holds when nobody is signed in (K-279); topic and neighbourhood by name, as the citizen reads them. */
+export interface GuestComplaintInput {
+  topic: string;
+  neighborhood?: string;
+  addressText?: string;
+  text: string;
+  name: string;
+  phone?: string;
+  lat?: number;
+  lng?: number;
+}
+
+/** Where a report goes whose topic has no category of its own. */
+export const OTHER_TOPIC_SLUG = 'diger';
+const SUGGESTIONS = new Set(['Öneri', 'Teşekkür']);
+const GUEST_PER_PHONE = { scope: 'guest-report-phone', limit: 10, windowMs: DAY_MS };
+
+/** The panel lists reports by title: the first words of what was written. */
+export function guestTitle(topic: string, text: string): string {
+  const line = text.trim().split(/\n|(?<=[.!?])\s/)[0].trim();
+  const words = line.length <= 80 ? line : `${line.slice(0, 80).replace(/\s+\S*$/, '')}…`;
+  return words.length >= 5 ? words : topic;
+}
+
 /** An open complaint near the citizen's pin; deliberately without title, text or owner. */
 export interface SimilarComplaint {
   id: string;
@@ -59,6 +86,8 @@ export interface CitizenActions {
   canReopen: boolean;
 }
 
+const guestKeyHash = (key: string) => createHash('sha256').update(key).digest('hex');
+
 @Injectable()
 export class ComplaintService {
   private readonly logger = new Logger(ComplaintService.name);
@@ -68,6 +97,7 @@ export class ComplaintService {
     private readonly clock: Clock,
     @Inject(COMPLAINT_RULES) private readonly rules: ComplaintRules,
     @Optional() private readonly media?: ComplaintMediaService,
+    @Optional() private readonly limiter?: RateLimiter,
   ) {}
 
   listCategories(): Promise<ComplaintCategoryRecord[]> {
@@ -99,6 +129,80 @@ export class ComplaintService {
       }
     }
     return { ...result, photoUploadFailed };
+  }
+
+  /**
+   * A report sent from the app without an account (K-279). It lands in the same inbox; the telephone is what the sender typed,
+   * so it is never linked to the account of that number. The key made by the app is the retry key and, later, the only way to
+   * read the status: whoever knows the tracking number alone sees nothing.
+   */
+  async createGuest(input: GuestComplaintInput, key: string, files?: UploadedFile[]): Promise<{ detail: CitizenComplaintDetail; created: boolean; photoUploadFailed: boolean }> {
+    const guestKey = guestKeyHash(key);
+    const before = await this.repo.findByGuestKey(guestKey);
+    if (before) return { detail: await this.detail(before), created: false, photoUploadFailed: false };
+
+    const phone = input.phone ? (normalizeTrMobile(input.phone) ?? input.phone.replace(/[^\d+]/g, '')) : null;
+    if (phone !== null && phone.replace(/\D/g, '').length < 10) throw new ApiError('VALIDATION_FAILED', HttpStatus.BAD_REQUEST, { fields: ['phone'] });
+    if ((input.lat === undefined) !== (input.lng === undefined)) throw new ApiError('VALIDATION_FAILED', HttpStatus.BAD_REQUEST, { fields: ['lat and lng must be sent together'] });
+    const media = files?.length ? this.requireMedia().prepareWithVideo(files) : [];
+    const topic = input.topic.trim();
+    const open = (await this.repo.listCategories()).filter((c) => c.acceptsSubmissions);
+    const category = open.find((c) => c.name.toLocaleLowerCase('tr') === topic.toLocaleLowerCase('tr')) ?? open.find((c) => c.slug === OTHER_TOPIC_SLUG);
+    if (!category) throw new ApiError('COMPLAINT_CATEGORY_INVALID', HttpStatus.BAD_REQUEST);
+    if (phone) {
+      const hit = await this.limiter?.hit(GUEST_PER_PHONE.scope, phone, GUEST_PER_PHONE.limit, GUEST_PER_PHONE.windowMs);
+      if (hit && !hit.allowed) throw new ApiError('COMPLAINT_RATE_LIMITED', HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    const hood = input.neighborhood?.trim() || null;
+    const neighborhoodId = hood ? await this.repo.findNeighborhoodByName(hood) : null;
+    const address = [neighborhoodId ? null : hood, input.addressText?.trim()].filter(Boolean).join(', ') || null;
+    const title = guestTitle(topic, input.text);
+    const moderation = moderateText(title, input.text, input.addressText);
+    const now = this.clock.now();
+    const { complaint, created } = await this.repo.create(
+      {
+        userId: null,
+        kind: SUGGESTIONS.has(topic) ? 'SUGGESTION' : 'COMPLAINT',
+        channel: 'APP',
+        contactName: input.name.trim(),
+        contactPhone: phone,
+        categoryId: category.id,
+        title,
+        description: input.text.trim(),
+        unitId: category.defaultUnitId,
+        neighborhoodId,
+        lat: input.lat ?? null,
+        lng: input.lng ?? null,
+        addressText: address,
+        slaDueAt: new Date(now.getTime() + category.slaHours * HOUR_MS),
+        idempotencyKey: guestKey,
+        guestKey,
+        moderationStatus: moderation.flagged ? 'FLAGGED' : 'CLEAN',
+        moderationReasons: moderation.reasons,
+      },
+      Number(istanbulDate(now).slice(0, 4)),
+      { actorId: null, type: 'CREATED', payload: { author: 'CITIZEN', to: 'RECEIVED' }, visibleToCitizen: true },
+    );
+    let photoUploadFailed = false;
+    if (created && media.length) {
+      try {
+        await this.requireMedia().attach(complaint.id, media, 'CITIZEN', null, 'CITIZEN');
+      } catch (err) {
+        photoUploadFailed = true;
+        this.logger.warn(`media upload failed for complaint=${complaint.trackingNo}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+    return { detail: await this.detail(complaint), created, photoUploadFailed };
+  }
+
+  /** What became of a report sent without an account. */
+  async detailForGuest(key: string): Promise<CitizenComplaintDetail> {
+    const complaint = await this.repo.findByGuestKey(guestKeyHash(key));
+    if (!complaint) throw new ApiError('NOT_FOUND', HttpStatus.NOT_FOUND);
+    const detail = await this.detail(complaint);
+    // Answering, rating and reopening need an account.
+    return { ...detail, actions: { canComment: false, canRate: false, canReopen: false } };
   }
 
   /** Add photos later (offline queue retry, or "Ek bilgi ekle"). */

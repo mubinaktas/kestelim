@@ -135,6 +135,7 @@ import app.kestelim.resources.web_saved_title
 import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.brand.BrandAssets
+import app.kestelim.web.request.ReportSender
 import app.kestelim.web.source.KestelWebContent
 import app.kestelim.web.source.MayorProfile
 import app.kestelim.web.source.BusLines
@@ -329,6 +330,7 @@ fun WebApp(
     links: PendingDeepLink? = null,
     version: String? = null,
     alerts: NewsAlerts? = null,
+    sender: ReportSender? = null,
 ) {
     KestelWebTheme(darkTheme = false) {
         val browser = rememberSystemInAppBrowser()
@@ -342,7 +344,7 @@ fun WebApp(
         }
         CompositionLocalProvider(LocalInAppBrowser provides browser) {
             Box(modifier) {
-                WebNav(content, clock, navController, links, version, alerts, Modifier.fillMaxSize())
+                WebNav(content, clock, navController, links, version, alerts, sender, Modifier.fillMaxSize())
                 val introOpen = intro?.open?.collectAsStateWithLifecycle()?.value == true
                 AnimatedVisibility(visible = introOpen, enter = fadeIn(), exit = fadeOut(tween(300))) { IntroScreen(onDone = { intro?.finish() }) }
                 AnimatedVisibility(visible = splash, enter = fadeIn(), exit = fadeOut(tween(400))) { WebSplash() }
@@ -359,6 +361,7 @@ private fun WebNav(
     links: PendingDeepLink?,
     version: String?,
     alerts: NewsAlerts?,
+    sender: ReportSender?,
     modifier: Modifier,
 ) {
     val entry by nav.currentBackStackEntryAsState()
@@ -525,10 +528,11 @@ private fun WebNav(
                     val report: @Composable (String?) -> Unit = { spot ->
                         val sent by content.reports.items.collectAsStateWithLifecycle()
                         ReportScreen(viewModel { ReportViewModel() }, myPlace = content.myPlace.place.collectAsStateWithLifecycle().value?.name, markedAt = spot,
-                            sentBefore = sent.size, draft = remember { content.reports.draft }, onDraft = content.reports::keepDraft, onSent = { content.reports.add(it, KestelTime.date(clock.now())) }, onList = { go(Routes.SENT) }, onOfficial = { browser.open(ExternalSites.REQUEST_AND_SUGGESTION) })
+                            sentBefore = sent.size, draft = remember { content.reports.draft }, onDraft = content.reports::keepDraft, onSent = { content.reports.add(it, KestelTime.date(clock.now())) }, onList = { go(Routes.SENT) }, onOfficial = { browser.open(ExternalSites.REQUEST_AND_SUGGESTION) },
+                            sender = sender, onArrived = { r, standing, key -> content.reports.add(r, KestelTime.date(clock.now()), key, standing) })
                     }
                     screen(Routes.REQUEST_AT, arguments = listOf(navArgument("spot") { type = NavType.StringType })) { e -> report(e.arguments?.let { a -> a.read { getStringOrNull("spot") } }) }
-                    screen(Routes.SENT) { SentReportsScreen(content.reports, KestelTime.date(clock.now()), onNew = { go(Routes.REQUEST) }) }
+                    screen(Routes.SENT) { SentReportsScreen(content.reports, KestelTime.date(clock.now()), onNew = { go(Routes.REQUEST) }, sender = sender) }
                     screen(Routes.REQUEST) {
                         report(null)
                     }

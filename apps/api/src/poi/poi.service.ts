@@ -20,6 +20,7 @@ export interface MapItem {
   phone: string | null;
   openingHours: string | null;
   description: string | null;
+  imageUrl: string | null;
   neighborhood: { id: string; name: string } | null;
   sourceCheckedOn: string | null;
 }
@@ -39,6 +40,7 @@ export interface PoiInput {
   phone?: string | null;
   openingHours?: string | null;
   description?: string | null;
+  imageUrl?: string | null;
   neighborhoodId?: string | null;
   source?: string;
   sourceCheckedOn?: string;
@@ -55,6 +57,7 @@ const POI_SELECT = {
   phone: true,
   openingHours: true,
   description: true,
+  imageUrl: true,
   source: true,
   sourceCheckedOn: true,
   active: true,
@@ -75,6 +78,7 @@ const FIELDS = [
   'phone',
   'openingHours',
   'description',
+  'imageUrl',
   'neighborhoodId',
   'source',
   'sourceCheckedOn',
@@ -145,6 +149,7 @@ export class PoiService {
             phone: p.phones[0] ?? null,
             openingHours: null,
             description: null,
+            imageUrl: null,
             neighborhood: p.neighborhood,
             sourceCheckedOn: p.sourceCheckedAt ? istanbulDate(p.sourceCheckedAt) : null,
           }),
@@ -161,6 +166,7 @@ export class PoiService {
             phone: null,
             openingHours: null,
             description: m.description,
+            imageUrl: null,
             neighborhood: m.neighborhood,
             sourceCheckedOn: m.sourceCheckedAt ? istanbulDate(m.sourceCheckedAt) : null,
           }),
@@ -261,6 +267,7 @@ export class PoiService {
     set('phone', trimOrNull(p.phone));
     set('openingHours', trimOrNull(p.openingHours));
     set('description', trimOrNull(p.description));
+    set('imageUrl', trimOrNull(p.imageUrl));
     set('neighborhoodId', p.neighborhoodId);
     set('source', p.source?.trim());
     set('sourceCheckedOn', p.sourceCheckedOn === undefined ? undefined : new Date(`${p.sourceCheckedOn}T00:00:00Z`));
@@ -288,6 +295,7 @@ export class PoiService {
       phone: r.phone,
       openingHours: r.openingHours,
       description: r.description,
+      imageUrl: r.imageUrl,
       neighborhood: r.neighborhood,
       sourceCheckedOn: day(r.sourceCheckedOn),
     };
@@ -307,6 +315,7 @@ interface PoiInputValues {
   phone: string | null;
   openingHours: string | null;
   description: string | null;
+  imageUrl: string | null;
   neighborhoodId: string | null;
   source: string;
   sourceCheckedOn: Date;
