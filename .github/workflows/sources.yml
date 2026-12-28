@@ -1,0 +1,70 @@
+name: Günlük kaynak kontrolü
+
+# Asks twice a day whether the mobile app can still read the pages it shows (docs/KARARLAR.md K-261): duty pharmacies,
+# news, prayer times, photos of the villages ... It reads them with the app's own code and changes nothing.
+# When something is broken it opens one issue, which GitHub also sends to the owner by e-mail, and closes it when all is well.
+on:
+  schedule:
+    # 10:17 and 16:43 in Kestel. The day's pharmacy list may come out late in the morning, so it is a must only in the afternoon.
+    - cron: '17 7 * * *'
+    - cron: '43 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sources
+  cancel-in-progress: false
+
+env:
+  TITLE: 'Uygulamanın okuduğu bir kaynakta sorun var'
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      # The app is developed on this branch; change it to "main" once the branch is merged.
+      - uses: actions/checkout@v7
+        with:
+          ref: feat/mobile-web-pro
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          validate-wrappers: true
+      - name: Kaynakları oku
+        id: read
+        working-directory: apps/mobile
+        env:
+          KESTELIM_DAILY: ${{ runner.temp }}/report.md
+        run: ./gradlew :composeApp:jvmTest --rerun --tests '*DailySourceCheck*'
+      - name: Özeti yaz
+        if: always()
+        run: if [ -f "$RUNNER_TEMP/report.md" ]; then cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Sorunu bildir
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            if [ -f "$RUNNER_TEMP/report.md" ]; then grep '❌' "$RUNNER_TEMP/report.md" || echo 'Kontrol tamamlanamadı.'; else echo 'Kontrol çalışamadı.'; fi
+            printf '\nAyrıntı: %s\n\nHer şey düzelince bu kayıt kendiliğinden kapanır.\n' "$RUN"
+          } > "$RUNNER_TEMP/issue.md"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,title --jq '.[] | select(.title == env.TITLE) | .number' | head -n 1)
+          if [ -n "$open" ]; then gh issue edit "$open" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/issue.md"
+          else gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$RUNNER_TEMP/issue.md" --assignee "$GITHUB_REPOSITORY_OWNER"; fi
+      - name: Düzeldiyse kaydı kapat
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,title --jq '.[] | select(.title == env.TITLE) | .number' | head -n 1)
+          if [ -n "$open" ]; then gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment 'Bütün kaynaklar yeniden okunuyor.'; fi
