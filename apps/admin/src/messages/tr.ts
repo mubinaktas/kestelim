@@ -100,6 +100,7 @@ export const tr = {
   },
   home: {
     title: 'Hoş geldiniz',
+    titleName: 'Hoş geldiniz, {name}',
     signedInAs: '{email} olarak giriş yaptınız.',
     role: 'Rol: {role}',
     summaryTitle: 'Günün özeti',
@@ -144,6 +145,9 @@ export const tr = {
       ratings: '{count} değerlendirme',
       none: 'Son 30 günde henüz puan verilmedi.',
     },
+    actions: { label: 'Sık yapılan işler', onBehalf: 'Vatandaş adına kayıt', phone: 'Telefonla randevu', map: 'Şikayet haritası', announce: 'Duyuru yaz', notify: 'Bildirim gönder', shift: 'Nöbetçi eczane' },
+    queue: { title: 'Sırada bekleyen işler', lead: 'Cevap süresi en yakın olan üstte.', none: 'Bekleyen iş yok.', failed: 'Bekleyen işler şu an alınamadı.', all: 'Hepsini aç' },
+    month: { title: 'Son 30 gün', category: 'En çok bildirilen konular', neighborhood: 'En çok bildirim gelen mahalleler', resolved: 'Çözülen', slaMet: 'Süresinde cevap', failed: 'Son 30 günün dağılımı şu an alınamadı.', none: 'Son 30 günde bildirim gelmedi.', open: 'Raporu aç', unknown: 'Belirtilmemiş' },
     shortcutsTitle: 'Hızlı erişim',
     shortcutsLead: 'Rolünüze açık içerik ekranları. Günün özeti bu rol için gösterilmez.',
   },
@@ -265,6 +269,8 @@ export const tr = {
     open: 'Menüyü aç',
     close: 'Menüyü kapat',
     skip: 'İçeriğe geç',
+    findLabel: 'Şikayetlerde ara',
+    findHint: 'Takip no ya da konu yazın',
   },
   scope: {
     allUnits: 'Tüm birimler',

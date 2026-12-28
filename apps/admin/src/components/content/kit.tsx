@@ -128,7 +128,7 @@ export function readCoords(d: FormData): { lat: number | null; lng: number | nul
 export function Disclosure({ summary, children }: { summary: string; children: ReactNode }) {
   const id = useId();
   return (
-    <details className="rounded-lg border border-outline-variant bg-surface-lowest p-4">
+    <details className="rounded-md border border-outline-variant bg-surface-lowest px-4 py-1 open:pb-4">
       <summary id={id} className="min-h-12 cursor-pointer content-center text-base font-semibold text-primary">
         {summary}
       </summary>

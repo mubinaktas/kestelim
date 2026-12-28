@@ -2575,3 +2575,11 @@ Kullanıcı isteği: Kara Göl, Aynalı Göl, Buzlu Göl ve Kilimli Göl gezilec
 - **Fotoğraflar:** Anadolu Ajansı, Türkiye Today, Ağustos 2026. Haber hangi karenin hangi göl olduğunu tek tek yazmıyor. Kara, Aynalı ve Kilimli, OpenStreetMap'teki kıyı biçimlerinden tanındı; Buzlu, uydu görüntüsündeki yeri (taşlık yamacın dibi) ve elemeyle. `TODO(İZİN)`: K-260 listesine eklendi.
 - **Yükseklikler:** Kara 2.270, Aynalı 2.310, Kilimli 2.330, Buzlu 2.390 m; kaynaklar küçük farklar verdiği için "yaklaşık" yazar.
 - **Yol tarifi:** kent haritasında kesin noktası olan yerlerde artık adla aramak yerine o noktaya gider.
+
+### K-267 — Yönetim paneli: yeni görünüm, çalışan ana sayfa, doğru sıralı gelen kutusu ✅
+Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce kişi kullanabilir".
+- **Renk:** panel, uygulamanın lacivert ve turkuazına geçti (yeşil tema kalktı). Sol menü lacivert. Kontrast testi açık ve koyu temada geçiyor.
+- **Ana sayfa:** sık yapılan işler (role göre), cevap süresi en yakın beş iş, son 30 günün konu ve mahalle dağılımı, çözülen ve süresinde cevap oranı eklendi. Bu bölümlerden biri okunamazsa yalnız o bölüm bunu söyler.
+- **Üst arama:** şikâyetle çalışan roller her ekrandan takip numarası ya da konuyla arar.
+- **Hata — gelen kutusu sırası:** liste yalnız son cevap gününe göre sıralanıyordu; kayıt arttıkça ilk sayfalar yıllar önce kapanmış işlerle dolardı. Artık önce açık işler (süresi en yakın olan üstte), sonra bitenler (en yeni üstte). Sayfalar arasında boşluk ya da tekrar olmadığı gerçek veritabanında denendi.
+- **Hata — "Bildirim durduruldu" yazısı** sayfa yenilenince görünmeden kayboluyordu; düzeltildi.

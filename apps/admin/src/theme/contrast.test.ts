@@ -77,6 +77,9 @@ const textPairs: Array<[fg: string, bg: string]> = [
   ['on-neutral-container', 'neutral-container'],
   ['on-hero', 'hero-top'],
   ['on-hero', 'hero-bottom'],
+  ['primary', 'surface-low'], // links inside grey boxes
+  ['primary', 'surface-container'],
+  ['tertiary', 'surface-lowest'],
 ];
 
 const nonTextPairs: Array<[fg: string, bg: string]> = [

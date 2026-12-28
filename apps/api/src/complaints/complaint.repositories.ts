@@ -194,7 +194,7 @@ export abstract class ComplaintRepository {
    */
   abstract addSupport(complaintId: string, userId: string): Promise<number | null>;
 
-  /** Panel inbox: oldest SLA first, so the most urgent work is on top. */
+  /** Panel inbox: open work first, oldest SLA on top; then finished work, newest first (K-267). */
   abstract listForStaff(
     filter: StaffInboxFilter,
     page: { skip: number; take: number },

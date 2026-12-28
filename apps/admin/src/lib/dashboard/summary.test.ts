@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { attention, canSeeSummary, formatAverage, noShowShare, type DashboardSummary } from './summary.ts';
+import { attention, canSeeSummary, formatAverage, noShowShare, topRows, type DashboardSummary } from './summary.ts';
 
 const base: DashboardSummary = {
   date: '2026-12-17',
@@ -31,4 +31,19 @@ test('average uses a decimal comma and is null without ratings', () => {
 test('no-show share counts only appointments that were decided', () => {
   assert.equal(noShowShare(base.appointments), 20);
   assert.equal(noShowShare({ total: 3, booked: 3, completed: 0, noShow: 0, cancelled: 0 }), null);
+});
+
+test('top rows: largest first, measured against the longest, nameless rows get a word', () => {
+  const rows = [
+    { id: 'a', name: 'Yol', count: 40 },
+    { id: null, name: null, count: 80 },
+    { id: 'b', name: 'Park', count: 0 },
+    { id: 'c', name: 'Işık', count: 1 },
+  ];
+  assert.deepEqual(topRows(rows, 'Belirtilmemiş', 2), [
+    { name: 'Belirtilmemiş', count: 80, width: 100 },
+    { name: 'Yol', count: 40, width: 50 },
+  ]);
+  assert.equal(topRows(rows, '-').at(-1)?.width, 3, 'a small number still has a visible bar');
+  assert.deepEqual(topRows([], '-'), []);
 });

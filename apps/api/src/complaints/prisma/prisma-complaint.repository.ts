@@ -341,17 +341,23 @@ export class PrismaComplaintRepository extends ComplaintRepository {
       ...(filter.priority ? { priority: filter.priority } : {}),
       AND: and,
     };
-    const [rows, total] = await this.prisma.$transaction([
-      this.prisma.complaint.findMany({
-        where,
-        include: complaintInclude,
-        orderBy: [{ slaDueAt: 'asc' }, { id: 'asc' }],
-        skip: page.skip,
-        take: page.take,
-      }),
-      this.prisma.complaint.count({ where }),
-    ]);
-    return { items: rows.map(toRecord), total };
+    // Open work first. By the due date alone, the first pages fill up with work that was finished long ago (K-267).
+    const open: Prisma.ComplaintWhereInput = { AND: [where, { status: { in: [...OPEN_STATUSES] } }] };
+    const finished: Prisma.ComplaintWhereInput = { AND: [where, { status: { notIn: [...OPEN_STATUSES] } }] };
+    return this.prisma.$transaction(async (tx) => {
+      const openCount = await tx.complaint.count({ where: open });
+      const total = openCount + (await tx.complaint.count({ where: finished }));
+      const rows =
+        page.skip < openCount
+          ? await tx.complaint.findMany({ where: open, include: complaintInclude, orderBy: [{ slaDueAt: 'asc' }, { id: 'asc' }], skip: page.skip, take: page.take })
+          : [];
+      const left = page.take - rows.length;
+      const more =
+        left > 0 && total > openCount
+          ? await tx.complaint.findMany({ where: finished, include: complaintInclude, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: Math.max(0, page.skip - openCount), take: left })
+          : [];
+      return { items: [...rows, ...more].map(toRecord), total };
+    });
   }
 
   async citizenContact(userId: string): Promise<CitizenContact | null> {

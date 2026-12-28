@@ -600,6 +600,8 @@ export async function startFakeApi(initial: Partial<FakeStaff> = {}): Promise<Fa
         );
         const page = Number(q.get('page') ?? 1);
         const pageSize = Number(q.get('pageSize') ?? 25);
+        const isOpen = (c: { status: string }) => ['RECEIVED', 'TRIAGED', 'ASSIGNED', 'IN_PROGRESS', 'REOPENED'].includes(c.status);
+        rows.sort((a, b) => (isOpen(a) !== isOpen(b) ? (isOpen(a) ? -1 : 1) : isOpen(a) ? Date.parse(a.slaDueAt) - Date.parse(b.slaDueAt) || 0 : Date.parse(b.createdAt) - Date.parse(a.createdAt) || 0));
         return send(200, { items: rows.slice((page - 1) * pageSize, page * pageSize).map(view), total: rows.length, page, pageSize });
       }
       const c = api.complaints.find((x) => x.id === km[1]);

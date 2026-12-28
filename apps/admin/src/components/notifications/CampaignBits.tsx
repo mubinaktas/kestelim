@@ -16,12 +16,14 @@ export function CampaignStatusBadge({ status }: { status: CampaignStatus }) {
 }
 
 /** Stops a scheduled or running campaign (`POST /admin/notifications/{id}/cancel`); sent pushes cannot be recalled. */
-export function CancelCampaign({ id }: { id: string }) {
+/** Stays on the page once stopped ([cancellable] false): its "stopped" message must outlive the refreshed page. */
+export function CancelCampaign({ id, cancellable }: { id: string; cancellable: boolean }) {
   const a = useAction();
+  if (!cancellable && !a.done) return null;
   return (
     <div className="flex flex-col gap-3">
       <Status a={a} />
-      <ConfirmAction label={t.cancel} question={t.cancelConfirm} busy={a.busy} onConfirm={async () => void (await a.run(() => bff(`/bff/api/admin/notifications/${id}/cancel`, { method: 'POST' }), { message: t.cancelled }))} />
+      {cancellable ? <ConfirmAction label={t.cancel} question={t.cancelConfirm} busy={a.busy} onConfirm={async () => void (await a.run(() => bff(`/bff/api/admin/notifications/${id}/cancel`, { method: 'POST' }), { message: t.cancelled }))} /> : null}
     </div>
   );
 }

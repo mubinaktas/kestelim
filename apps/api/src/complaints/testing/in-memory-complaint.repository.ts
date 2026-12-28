@@ -247,7 +247,11 @@ export class InMemoryComplaintRepository extends ComplaintRepository {
           (!q || c.trackingNo.toLocaleLowerCase('tr') === q || c.title.toLocaleLowerCase('tr').includes(q))
         );
       })
-      .sort((a, b) => a.slaDueAt.getTime() - b.slaDueAt.getTime() || (a.id < b.id ? -1 : 1));
+      .sort((a, b) => {
+        const open = OPEN_STATUSES.includes(a.status);
+        if (open !== OPEN_STATUSES.includes(b.status)) return open ? -1 : 1;
+        return (open ? a.slaDueAt.getTime() - b.slaDueAt.getTime() : b.createdAt.getTime() - a.createdAt.getTime()) || (a.id < b.id ? -1 : 1);
+      });
     return Promise.resolve({ items: rows.slice(page.skip, page.skip + page.take).map(strip), total: rows.length });
   }
 

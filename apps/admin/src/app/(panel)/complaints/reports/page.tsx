@@ -33,6 +33,7 @@ const t = tr.complaints.reports;
 const section = 'flex flex-col gap-3 rounded-lg bg-surface-lowest p-5 shadow-sm';
 
 function CountTable({ id, title, rows }: { id: string; title: string; rows: Array<{ name: string; count: number }> }) {
+  const max = Math.max(0, ...rows.map((r) => r.count));
   return (
     <section className={section} aria-labelledby={id}>
       <h2 id={id} className="text-xl font-semibold text-on-surface">
@@ -53,8 +54,11 @@ function CountTable({ id, title, rows }: { id: string; title: string; rows: Arra
           <tbody>
             {rows.map((r) => (
               <tr key={r.name} className="border-b border-outline-variant last:border-0">
-                <td className="py-2">{r.name}</td>
-                <td className="py-2 text-right tabular-nums">{r.count}</td>
+                <td className="py-2">
+                  {r.name}
+                  <span aria-hidden="true" className="mt-1 block h-1.5 rounded-r-[3px] bg-tertiary" style={{ width: `${max ? (r.count / max) * 100 : 0}%` }} />
+                </td>
+                <td className="py-2 pl-4 text-right align-top tabular-nums">{r.count}</td>
               </tr>
             ))}
           </tbody>

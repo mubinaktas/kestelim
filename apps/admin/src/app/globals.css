@@ -2,43 +2,41 @@
 
 /*
  * KESTELİM design tokens for the staff panel.
- * Same nature palette and roles as the mobile app (docs/TASARIM-SISTEMI.md, K-012):
- * forest green (primary), earth (secondary), sky blue (tertiary) and green-tinted neutrals.
+ * The mobile app's colours (K-180, K-267): navy (primary), earth (secondary), teal (tertiary) and cool neutrals.
  * Text/background pairs must stay WCAG AA — checked by src/theme/contrast.test.ts, which reads this file.
- * If the municipality grants its corporate colours, only the values below change.
  */
 :root {
   color-scheme: light;
 
-  --kt-primary: #2e6b3f;
+  --kt-primary: #1a3f6a;
   --kt-on-primary: #ffffff;
-  --kt-primary-container: #b4f1bc;
-  --kt-on-primary-container: #00210b;
-  --kt-secondary: #9a4f1c;
+  --kt-primary-container: #dbe7f5;
+  --kt-on-primary-container: #0b2340;
+  --kt-secondary: #8a4b12;
   --kt-on-secondary: #ffffff;
-  --kt-secondary-container: #ffdbc9;
-  --kt-on-secondary-container: #341000;
-  --kt-tertiary: #2f6a8f;
+  --kt-secondary-container: #fce3cd;
+  --kt-on-secondary-container: #331700;
+  --kt-tertiary: #0b7a66;
   --kt-on-tertiary: #ffffff;
-  --kt-tertiary-container: #c9e6ff;
-  --kt-on-tertiary-container: #001e2f;
+  --kt-tertiary-container: #d0f0e8;
+  --kt-on-tertiary-container: #00201a;
   --kt-error: #ba1a1a;
   --kt-on-error: #ffffff;
   --kt-error-container: #ffdad6;
   --kt-on-error-container: #410002;
 
-  --kt-background: #f8faf5;
-  --kt-on-background: #191c19;
-  --kt-surface: #f8faf5;
-  --kt-on-surface: #191c19;
-  --kt-on-surface-variant: #414941;
+  --kt-background: #f3f6fa;
+  --kt-on-background: #17212b;
+  --kt-surface: #f3f6fa;
+  --kt-on-surface: #17212b;
+  --kt-on-surface-variant: #475563;
   --kt-surface-lowest: #ffffff;
-  --kt-surface-low: #f2f4ef;
-  --kt-surface-container: #ecefe9;
-  --kt-surface-high: #e6e9e4;
-  --kt-surface-highest: #e1e3de;
-  --kt-outline: #717970;
-  --kt-outline-variant: #c0c9be;
+  --kt-surface-low: #f3f6fa;
+  --kt-surface-container: #e8eef5;
+  --kt-surface-high: #e0e8f0;
+  --kt-surface-highest: #d8e1eb;
+  --kt-outline: #6b7a89;
+  --kt-outline-variant: #d3dce6;
 
   --kt-success-container: #d3f0d8;
   --kt-on-success-container: #0b3d1a;
@@ -46,12 +44,12 @@
   --kt-on-warning-container: #3d2e00;
   --kt-info-container: #c9e6ff;
   --kt-on-info-container: #001e2f;
-  --kt-neutral-container: #dce5da;
-  --kt-on-neutral-container: #414941;
+  --kt-neutral-container: #e2e8ef;
+  --kt-on-neutral-container: #3d4a57;
 
   /* Brand panel keeps dark colours in both themes: its text is always white. */
-  --kt-hero-top: #2f6a8f;
-  --kt-hero-bottom: #2e6b3f;
+  --kt-hero-top: #12304f;
+  --kt-hero-bottom: #1a4a6e;
   --kt-on-hero: #ffffff;
 
   /* Chart series (dataviz reference hues blue, orange, aqua; light steps darkened to ≥ 3:1, CVD-validated); always with marker shape + label. */
@@ -64,35 +62,35 @@
   :root {
     color-scheme: dark;
 
-    --kt-primary: #99d4a1;
-    --kt-on-primary: #003916;
-    --kt-primary-container: #125229;
-    --kt-on-primary-container: #b4f1bc;
+    --kt-primary: #a9c8ee;
+    --kt-on-primary: #08305a;
+    --kt-primary-container: #1f4a78;
+    --kt-on-primary-container: #dbe7f5;
     --kt-secondary: #ffb68d;
     --kt-on-secondary: #552000;
     --kt-secondary-container: #7a3905;
     --kt-on-secondary-container: #ffdbc9;
-    --kt-tertiary: #9accf5;
-    --kt-on-tertiary: #00344d;
-    --kt-tertiary-container: #0b4d6f;
-    --kt-on-tertiary-container: #c9e6ff;
+    --kt-tertiary: #86d6c4;
+    --kt-on-tertiary: #00382d;
+    --kt-tertiary-container: #0b5a4b;
+    --kt-on-tertiary-container: #c6f2e6;
     --kt-error: #ffb4ab;
     --kt-on-error: #690005;
     --kt-error-container: #93000a;
     --kt-on-error-container: #ffdad6;
 
-    --kt-background: #111411;
-    --kt-on-background: #e1e3de;
-    --kt-surface: #111411;
-    --kt-on-surface: #e1e3de;
-    --kt-on-surface-variant: #c0c9be;
-    --kt-surface-lowest: #0c0f0c;
-    --kt-surface-low: #191c19;
-    --kt-surface-container: #1d201d;
-    --kt-surface-high: #272b27;
-    --kt-surface-highest: #323531;
-    --kt-outline: #8a9389;
-    --kt-outline-variant: #414941;
+    --kt-background: #0e141b;
+    --kt-on-background: #e2e8ef;
+    --kt-surface: #0e141b;
+    --kt-on-surface: #e2e8ef;
+    --kt-on-surface-variant: #b7c3cf;
+    --kt-surface-lowest: #151d26;
+    --kt-surface-low: #1b2530;
+    --kt-surface-container: #212c38;
+    --kt-surface-high: #2a3643;
+    --kt-surface-highest: #34414f;
+    --kt-outline: #8494a5;
+    --kt-outline-variant: #3b4856;
 
     --kt-success-container: #1e4d2b;
     --kt-on-success-container: #c1efc9;
@@ -100,8 +98,8 @@
     --kt-on-warning-container: #ffe08a;
     --kt-info-container: #0b4d6f;
     --kt-on-info-container: #c9e6ff;
-    --kt-neutral-container: #414941;
-    --kt-on-neutral-container: #c0c9be;
+    --kt-neutral-container: #3b4856;
+    --kt-on-neutral-container: #c3ced9;
     --kt-chart-1: #338ced;
     --kt-chart-2: #e76624;
     --kt-chart-3: #00a888;
@@ -158,10 +156,9 @@
   --color-chart-2: var(--kt-chart-2);
   --color-chart-3: var(--kt-chart-3);
 
-  /* Warm, rounded shapes — same radii as the mobile app (10 / 16 / 24). */
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
 }
 
 html {
@@ -180,6 +177,11 @@ body {
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--kt-tertiary);
   outline-offset: 2px;
+}
+
+/* On the navy side bar the ring is white. */
+.on-navy :where(a, button):focus-visible {
+  outline-color: #ffffff;
 }
 
 /* Date/time inputs keep focus in their inner segments, where the host never matches :focus-visible (K-148). */

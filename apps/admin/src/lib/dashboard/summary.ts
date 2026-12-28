@@ -25,6 +25,16 @@ export function attention(s: DashboardSummary, { manager }: { manager: boolean }
   return out;
 }
 
+export type CountRow = { id: string | null; name: string | null; count: number };
+/** The part of `GET /admin/complaint-reports/summary` that the home page shows. */
+export type MonthStats = { total: number; byCategory: CountRow[]; byNeighborhood: CountRow[]; resolved: number; slaMetRate: number | null };
+
+/** The [take] largest rows with their length against the longest one (whole percent, never invisible). */
+export function topRows(rows: CountRow[], unknown: string, take = 5): Array<{ name: string; count: number; width: number }> {
+  const top = rows.filter((r) => r.count > 0).sort((a, b) => b.count - a.count).slice(0, take);
+  return top.map((r) => ({ name: r.name ?? unknown, count: r.count, width: Math.max(3, Math.round((r.count / top[0].count) * 100)) }));
+}
+
 /** `4,3` (Turkish decimal comma) or null when nobody rated in the last 30 days. */
 export function formatAverage(avg: number | null): string | null {
   return avg === null || !Number.isFinite(avg) ? null : avg.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });

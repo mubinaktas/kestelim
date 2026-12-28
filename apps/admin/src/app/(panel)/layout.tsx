@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { PanelShell } from '@/components/shell/PanelShell';
-import { isUnitScoped, menuFor } from '@/lib/nav/menu';
+import { canAccess, isUnitScoped, menuFor } from '@/lib/nav/menu';
 import { adminGet, requireMe, type StaffMe } from '@/lib/server/me';
 import { tr } from '@/messages/tr';
 
@@ -25,7 +25,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
 
   const items = menuFor(me.role).map((m) => ({ key: m.key, href: m.href, group: m.group, icon: m.icon, label: tr.nav.items[m.key] }));
   return (
-    <PanelShell items={items} userName={me.fullName ?? me.email} roleLabel={tr.roles[me.role] ?? me.role} scope={await scopeFor(me)}>
+    <PanelShell items={items} userName={me.fullName ?? me.email} roleLabel={tr.roles[me.role] ?? me.role} scope={await scopeFor(me)} findComplaints={canAccess(me.role, 'complaints')}>
       {children}
     </PanelShell>
   );

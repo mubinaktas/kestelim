@@ -127,6 +127,19 @@ describeDb('PrismaComplaintRepository on real PostgreSQL', () => {
     expect(await ids({ q: 'kırık' })).toEqual([a.id]);
     expect(await ids({ q: a.trackingNo.toLowerCase() })).toEqual([a.id]);
 
+    // Finished work never pushes open work off the first page, and the pages join without a gap (K-267).
+    const unitC = await db.prisma.unit.create({ data: { name: '[ÖRNEK] Inbox C' } });
+    const late = await make('inbox-late', { unitId: unitC.id, slaDueAt: new Date('2026-12-20T00:00:00Z') });
+    const soon = await make('inbox-soon', { unitId: unitC.id, slaDueAt: new Date('2026-12-10T00:00:00Z') });
+    const old = await make('inbox-old', { unitId: unitC.id, slaDueAt: new Date('2024-01-01T00:00:00Z') });
+    const older = await make('inbox-older', { unitId: unitC.id, slaDueAt: new Date('2023-01-01T00:00:00Z') });
+    for (const [c, day] of [[old, '2024-01-01'], [older, '2023-01-01']] as const) await db.prisma.complaint.update({ where: { id: c.id }, data: { status: 'CLOSED', createdAt: new Date(`${day}T00:00:00Z`) } });
+    const inC = { unitIds: [unitC.id], includeUnassigned: false, moderation: 'VISIBLE' as const, categoryId: cat.id };
+    const pages = await Promise.all([0, 1, 2, 3, 4].map((skip) => repo.listForStaff(inC, { skip, take: 1 })));
+    expect(pages.map((p) => p.items.map((c) => c.id))).toEqual([[soon.id], [late.id], [old.id], [older.id], []]);
+    expect(pages.map((p) => p.total)).toEqual([4, 4, 4, 4, 4]);
+    expect((await repo.listForStaff(inC, { skip: 1, take: 2 })).items.map((c) => c.id)).toEqual([late.id, old.id]);
+
     const staffUser = await db.prisma.user.create({ data: { phoneE164: '+905320000761', role: 'STAFF' } });
     await db.prisma.staffMember.create({ data: { userId: staffUser.id, unitId: unitA.id } });
     expect(await repo.isStaffOfUnit(staffUser.id, unitA.id)).toBe(true);

@@ -69,14 +69,14 @@ export default async function ComplaintsPage({ searchParams }: { searchParams: P
 
       <form key={filtersToSearch(f)} method="get" className="flex flex-col gap-4 rounded-lg bg-surface-lowest p-4 shadow-sm" aria-label={t.filters.title}>
         {f.moderation !== 'VISIBLE' ? <input type="hidden" name="moderation" value={f.moderation} /> : null}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             { id: 'status', label: t.filters.status, value: f.status, options: STATUSES.map((s) => ({ id: s, name: t.status[s] })) },
             { id: 'priority', label: t.filters.priority, value: f.priority, options: PRIORITIES.map((p) => ({ id: p, name: t.priority[p] })) },
             { id: 'category', label: t.filters.category, value: f.categoryId, options: categories.items },
             { id: 'neighborhood', label: t.filters.neighborhood, value: f.neighborhoodId, options: neighborhoods.items },
           ].map((s) => (
-            <div key={s.id} className="flex flex-col gap-1.5">
+            <div key={s.id} className="flex min-w-0 flex-col gap-1.5">
               <label htmlFor={`f-${s.id}`} className="text-sm font-semibold text-on-surface">
                 {s.label}
               </label>
@@ -92,7 +92,7 @@ export default async function ComplaintsPage({ searchParams }: { searchParams: P
           ))}
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-64 flex-1">
+          <div className="w-full min-w-56 flex-1 sm:w-auto">
             <TextField id="f-q" name="q" type="search" label={t.filters.q} defaultValue={f.q ?? ''} maxLength={100} />
           </div>
           <label className="flex min-h-12 items-center gap-3 text-base text-on-surface">

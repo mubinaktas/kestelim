@@ -5,6 +5,13 @@ import type { SVGProps } from 'react';
  * meaning is always carried by the text next to them (CLAUDE.md §9 — never colour/icon alone).
  */
 const paths = {
+  star: <path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m20 20-4.4-4.4" />
+    </>
+  ),
   info: (
     <>
       <circle cx="12" cy="12" r="9" />

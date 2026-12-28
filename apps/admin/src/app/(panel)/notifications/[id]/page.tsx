@@ -72,7 +72,7 @@ export default async function NotificationPage({ params }: { params: Promise<{ i
           {c.finishedAt ? <li>{t.finishedAt.replace('{when}', formatDateTime(c.finishedAt))}</li> : null}
           {c.linkType ? <li>{t.linkLine.replace('{link}', t.links[c.linkType] ?? c.linkType)}</li> : null}
         </ul>
-        {isCancellable(c.status) ? <CancelCampaign id={c.id} /> : null}
+        <CancelCampaign id={c.id} cancellable={isCancellable(c.status)} />
       </section>
       <section className="flex flex-col gap-3" aria-labelledby="nc-report">
         <h2 id="nc-report" className="text-xl font-semibold text-on-surface">
