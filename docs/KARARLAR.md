@@ -2513,3 +2513,22 @@ Neden: istek ve şikâyet gönderildikten sonra vatandaşın elinde hiçbir iz k
 - `mysql2` 3.27.0'a sabitlendi (`package.json` → `overrides`; yüksek önemde SQL enjeksiyonu uyarısı, prisma aracının alt paketi). Yüksek önemde açık kalmadı.
 - `bullmq` içindeki orta önemde uyarılar duruyor: düzeltme büyük sürüm geçişi ister.
 - `staff-admin.int.spec.ts`: ara sıra 401 veren test, saniye sınırına bağlı olmaktan çıkarıldı.
+
+### K-258 — Ramazan imsakiyesi ve iftar sayacı ✅
+- **Namaz Vakitleri:** "Ramazan imsakiyesi" sekmesi ayın bütün günlerini imsak ve iftarla listeler; satıra dokununca altı vakit açılır. Vakitler Diyanet'in Kestel tablosundandır; hicri ayı da oradan okunur, tarih elle yazılmaz.
+- **Ramazan günlerinde:** ana sayfa ve vakit ekranı iftara kalan süreyi gösterir.
+
+### K-259 — Önemli günlerde uygulamanın görünümü değişir ✅
+Kullanıcı isteği (28.12.2026): 29 Ekim'de fonda Türk bayrağı gibi, önemli günlerde tema değişsin.
+- **Bayrak:** 18 Mart, 23 Nisan, 19 Mayıs, 15 Temmuz, 30 Ağustos, 28-29 Ekim. **10 Kasım:** koyu renk, yarıya inmiş bayrak. **Ramazan, kandiller, bayramlar, yılbaşı:** kendi sahneleri.
+- **Nasıl:** ana sayfanın üstünde günün sahnesi ve kutlaması; üst çubuk, menü ve seçili sekme günün rengini alır. Ertesi gün kendiliğinden kalkar. Sahneler kodla çizilir (`OccasionLook.kt`), internet istemez; bayrak Türk Bayrağı Kanunu'nun ölçülerindedir.
+- **Deneme:** Önemli Günler'deki "Uygulamadaki görünümü" düğmesi o günün hâlini hemen açar.
+- **Her yıl bakım:** dinî günler `ImportantDays` listesinden gelir; liste şu an 2027'yi kapsar.
+
+### K-260 — Köy fotoğrafları, Narlıdere Şelalesi, Erdoğan Göleti ✅
+Kullanıcı isteği (28.12.2026): kapaklardaki uydu görüntülerinin yerine gerçek fotoğraf; Narlıdere Şelalesi gezilecek yerlere, Narlıdere'nin kapağı değişsin.
+- **Yeni kapaklar:** Erdoğan (gölet), Narlıdere (şelalenin çevresindeki dere), Çataltepe (köy manzarası, Eylül 2026 haberi), Osmaniye (köyün üstünden geçen yürüyüş, Aralık 2025), Orhaniye (Deliçay Şelalesi, 2016), Şevketiye (Uludağ yürüyüşü, 2018), Esentepe (konutlar ve cami), Kayacık ve Gölcük (Eylül 2026, dört köyün yollarından; haber hangi köy olduğunu yazmıyor, fotoğrafın altında böyle yazar).
+- **Kaldırılanlar (kullanıcı isteği):** Aksu müzesinin içindeki yatak, oda, sofra ve eski fotoğraf kareleri; Çataltepe muhtarlık binası.
+- **Narlıdere Şelalesi:** köylüler Haziran 2026'da yüzme, piknik, kamp ve gezi için girişin yasak olduğunu duyurdu (Bursa Hakimiyet, 08.06.2026). Yer bilgisi ve yol tarifi var, uyarı da yazar; bu yüzden Şelaleler Rotası'na konmadı.
+- **İzin:** Kamping Türkiye, Bursa Hakimiyet, Kestel Online, Bursada Bugün, Yeni Dönem, Gezgin Aile, Uludağ Dağcılık Spor Kulübü ve Esentepe Konutları fotoğrafları sitelerinden yüklenir, adları altında yazar; depoya konmaz. `TODO(İZİN)`: yayımdan önce bu sitelerden izin alınmalı.
+- **Hâlâ uydu görüntüsü olanlar:** Seymen, Ümitalan, Yağmurlu, Burhaniye, Soğuksu. Bulunan kareler elendi: tanınan kişiler, inşaat, ya da başka köy (Soğuksu diye çıkan havadan görüntü Keles ilçesinden).

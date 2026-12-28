@@ -1,5 +1,9 @@
 package app.kestelim.web.ui
 
+import androidx.compose.runtime.derivedStateOf
+import app.kestelim.web.source.Occasion
+import app.kestelim.web.source.Occasions
+import kotlin.time.Instant
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import app.kestelim.web.source.MyPlace
@@ -345,6 +349,11 @@ private fun WebNav(
 ) {
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
+    // The day's look (K-259); one chosen in "Önemli Günler" is shown until it is closed.
+    val ticking = rememberNow(clock)
+    val todays by remember { derivedStateOf { Occasions.on(KestelTime.date(Instant.fromEpochMilliseconds(ticking.value))) } }
+    var trial by remember { mutableStateOf<Occasion?>(null) }
+    val occasion = trial ?: todays
     // Only what the home page needs is read at start (polite to the site, K-180); other pages load when opened.
     val news = viewModel(key = "news") { WebContentViewModel(clock) { content.news() } }
     val announcements = viewModel(key = "ann") { WebContentViewModel(clock) { content.announcements() } }
@@ -391,7 +400,7 @@ private fun WebNav(
         }
     }
 
-    CompositionLocalProvider(LocalWebActions provides actions, LocalSavedPages provides content.saved, LocalCovers provides content.covers, LocalReadingSize provides content.readingSize, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
+    CompositionLocalProvider(LocalWebActions provides actions, LocalOccasion provides occasion, LocalSavedPages provides content.saved, LocalCovers provides content.covers, LocalReadingSize provides content.readingSize, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
         ModalNavigationDrawer(
             modifier = modifier,
             drawerState = drawer,
@@ -432,7 +441,7 @@ private fun WebNav(
                         val markets = viewModel(key = "markets") { WebContentViewModel(clock) { content.markets() } }
                         val chosen by content.quick.keys.collectAsStateWithLifecycle()
                         val mine by content.myPlace.place.collectAsStateWithLifecycle()
-                        HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, quick = quickItems(chosen), mine = mine, onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh(); markets.refresh() }, market = {
+                        HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, occasion = occasion, onEndTrial = if (trial == null) null else ({ trial = null }), quick = quickItems(chosen), mine = mine, onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh(); markets.refresh() }, market = {
                             Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                                 MarketLine(markets, clock) { open(Target.Screen(Routes.MARKETS)) }
                                 ImportantDayLine(clock) { open(Target.Screen(Routes.DAYS)) }
@@ -541,7 +550,7 @@ private fun WebNav(
                     screen(Routes.VISITED) { VisitedScreen(content.visited, onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.JOBS) { JobsScreen(onCourses = { go(Routes.COURSES) }) }
                     screen(Routes.SUPPORT) { SupportScreen(onCourses = { go(Routes.COURSES) }) }
-                    screen(Routes.DAYS) { ImportantDaysScreen(KestelTime.date(clock.now()), onPay = { open(Target.Payment) }) }
+                    screen(Routes.DAYS) { ImportantDaysScreen(KestelTime.date(clock.now()), onPay = { open(Target.Payment) }, onLook = { trial = it; openTab(WebTab.HOME) }) }
                     screen(Routes.COURSES) { CoursesScreen(onSports = { go(Routes.SPORTS) }) }
                     screen(Routes.TRANSPORT) { TransportScreen(onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.TOURS) { ToursScreen(onPlace = { go(Routes.place(it)) }) }
@@ -658,8 +667,8 @@ fun WebBottomBar(selected: WebTab?, onSelect: (WebTab) -> Unit, newItems: Int = 
                     },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = Color.White,
-                        selectedTextColor = KestelWebColors.Main,
-                        indicatorColor = KestelWebColors.Main,
+                        selectedTextColor = LocalOccasion.current?.look.bar(),
+                        indicatorColor = LocalOccasion.current?.look.bar(),
                         unselectedIconColor = Color(0xFF56616C),
                         unselectedTextColor = Color(0xFF56616C),
                     ),
@@ -982,7 +991,7 @@ private val OTHER_WORDS = mapOf(
     Res.string.web_item_jobs to "iş ilanı iş arama iş başvurusu kariyer personel alımı staj stajyer eleman arıyorum işveren başvuru sorgula istihdam merkezi",
     Res.string.web_item_afad to "deprem güvenli alan",
     Res.string.web_item_guard to "zabıta",
-    Res.string.web_prayers to "ezan imsak iftar cuma namazı cami",
+    Res.string.web_prayers to "ezan imsak iftar sahur imsakiye ramazan oruç cuma namazı cami",
     Res.string.web_sports to "spor salonu yüzme havuz halı saha fitness tenis futbol basketbol voleybol jimnastik pilates zumba kick boks karate okçuluk halk dansları diyetisyen spor okulu üyelik paket",
     Res.string.web_courses to "kagem kadın aile çocuk gelişim merkezi dahi çocuk akademisi halk eğitim ücretsiz kurs dikiş tezhip tel kırma el sanatları ingilizce resim drama mental aritmetik atölye",
     Res.string.web_bookings to "tenis kort salon masa rezervasyon",
@@ -1017,7 +1026,7 @@ internal fun WebDrawer(alerts: NewsAlerts? = null, onOpen: (Target) -> Unit) {
     ModalDrawerSheet(drawerContainerColor = Color.White, windowInsets = WindowInsets(0)) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Row(
-                Modifier.fillMaxWidth().background(KestelWebColors.Main).windowInsetsPadding(WindowInsets.statusBars).padding(Spacing.l),
+                Modifier.fillMaxWidth().background(LocalOccasion.current?.look.bar()).windowInsetsPadding(WindowInsets.statusBars).padding(Spacing.l),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
@@ -1153,6 +1162,8 @@ private fun HomeContent(
     quick: List<MenuItem> = QUICK,
     mine: MapPlace? = null,
     onRefresh: () -> Unit = {},
+    occasion: Occasion? = null,
+    onEndTrial: (() -> Unit)? = null,
     market: @Composable () -> Unit = {},
     today: @Composable () -> Unit = {},
 ) {
@@ -1171,11 +1182,12 @@ private fun HomeContent(
         onRefresh = { news.refresh(); announcements.refresh(); onRefresh() },
         modifier = modifier.fillMaxSize(),
     ) {
-        LazyColumn(Modifier.fillMaxSize(), state = rememberScreenListState(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        LazyColumn(Modifier.fillMaxSize().occasionBackground(occasion?.look), state = rememberScreenListState(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             item(key = "hero") {
                 // The search box sits half on the picture.
                 Box(Modifier.fillMaxWidth()) {
                     Column {
+                        if (occasion != null) OccasionBanner(occasion, trial = onEndTrial != null, onClose = { onEndTrial?.invoke() })
                         if (latest.isEmpty()) KestelScene(Modifier.fillMaxWidth().height(250.dp))
                         else HeroPager(latest.take(HERO), onOpen = { actions.open(it.url, it.title, it.dateText) })
                         Spacer(Modifier.height(28.dp))

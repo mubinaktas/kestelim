@@ -31,6 +31,24 @@ class DayDataTest {
     }
 
     @Test
+    fun ramadanIsTheOneDiyanetPrints() {
+        fun day(d: LocalDate, hijri: String) = PrayerDay(d, hijri, listOf("06:33", "07:58", "13:22", "16:10", "18:36", "19:56"))
+        val year = PrayerTimes(listOf(
+            day(LocalDate(2027, 2, 7), "30 Şaban 1448"), day(LocalDate(2027, 2, 8), "1 Ramazan 1448"), day(LocalDate(2027, 2, 9), "2 Ramazan 1448"),
+            day(LocalDate(2027, 3, 9), "1 Şevval 1448"), day(LocalDate(2028, 1, 28), "1 Ramazan 1449"),
+        ))
+        assertEquals(listOf(8, 9), year.ramadan(LocalDate(2027, 1, 1)).map { it.date.day })
+        assertEquals(listOf(9), year.ramadan(LocalDate(2027, 2, 9)).map { it.date.day })
+        assertEquals(listOf(2028), year.ramadan(LocalDate(2027, 3, 9)).map { it.date.year })
+        assertEquals(emptyList(), table.ramadan(LocalDate(2026, 12, 21)))
+        // From İmsak to sunset, and only on a day of Ramadan.
+        assertEquals(ms("2027-02-08T15:36:00Z"), year.iftar(ms("2027-02-08T09:00:00Z")))
+        assertNull(year.iftar(ms("2027-02-08T02:00:00Z")))
+        assertNull(year.iftar(ms("2027-02-08T15:36:00Z")))
+        assertNull(year.iftar(ms("2027-02-07T09:00:00Z")))
+    }
+
+    @Test
     fun aPageThatChangedGivesNoTimesRatherThanWrongOnes() {
         assertNull(PrayerPage.parse("<html></html>", LocalDate(2026, 12, 21)))
         assertNull(PrayerPage.parse(WebFixtures.PRAYERS.replace("<td>06:44</td>", ""), LocalDate(2026, 12, 21)))

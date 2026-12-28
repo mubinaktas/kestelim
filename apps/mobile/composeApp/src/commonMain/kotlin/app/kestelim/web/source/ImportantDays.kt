@@ -7,7 +7,7 @@ import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.StringResource
 
 /** Public holidays, religious days and the months property tax is paid in. */
-enum class DayKind { HOLIDAY, RELIGIOUS, TAX }
+enum class DayKind { HOLIDAY, RELIGIOUS, MEMORIAL, TAX }
 
 class ImportantDay(val name: StringResource, val from: LocalDate, val to: LocalDate, val kind: DayKind, val note: StringResource? = null) {
     fun isOn(today: LocalDate) = today in from..to
@@ -31,6 +31,8 @@ object ImportantDays {
         day(Res.string.web_day_kadir, 3, 5, DayKind.RELIGIOUS),
         day(Res.string.web_day_eid_eve, 3, 8, DayKind.HOLIDAY, note = Res.string.web_day_half),
         day(Res.string.web_day_eid, 3, 9, DayKind.HOLIDAY, 3, 11),
+        // Inserted in the order of the year; neither is a day off.
+        day(Res.string.web_look_canakkale, 3, 18, DayKind.MEMORIAL),
         day(Res.string.web_day_children, 4, 23, DayKind.HOLIDAY),
         day(Res.string.web_day_labour, 5, 1, DayKind.HOLIDAY),
         day(Res.string.web_day_sacrifice_eve, 5, 15, DayKind.HOLIDAY, note = Res.string.web_day_half),
@@ -43,6 +45,7 @@ object ImportantDays {
         day(Res.string.web_day_victory, 8, 30, DayKind.HOLIDAY),
         day(Res.string.web_day_republic, 10, 28, DayKind.HOLIDAY, 10, 29, Res.string.web_day_republic_note),
         day(Res.string.web_day_tax_second, 11, 1, DayKind.TAX, 11, 30, Res.string.web_day_tax_note),
+        day(Res.string.web_look_ataturk, 11, 10, DayKind.MEMORIAL),
         day(Res.string.web_day_three_months, 11, 29, DayKind.RELIGIOUS),
         day(Res.string.web_day_regaib, 12, 2, DayKind.RELIGIOUS),
         day(Res.string.web_day_mirac, 12, 24, DayKind.RELIGIOUS),

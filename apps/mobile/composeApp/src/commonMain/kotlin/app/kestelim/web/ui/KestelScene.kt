@@ -61,7 +61,7 @@ internal fun PlaceScene(seed: Int, lake: Boolean, modifier: Modifier = Modifier)
     }
 }
 
-private fun DrawScope.hills(color: Color, base: Float, height: Float, waves: Float, phase: Float) {
+internal fun DrawScope.hills(color: Color, base: Float, height: Float, waves: Float, phase: Float) {
     val steps = 48
     val path = Path().apply {
         moveTo(0f, size.height)
@@ -77,7 +77,7 @@ private fun DrawScope.hills(color: Color, base: Float, height: Float, waves: Flo
     drawPath(path, color)
 }
 
-private fun DrawScope.trees(color: Color, ground: Float, count: Int, scale: Float, seed: Int) {
+internal fun DrawScope.trees(color: Color, ground: Float, count: Int, scale: Float, seed: Int) {
     val step = size.width / count
     for (i in 0..count) {
         // Fixed pseudo-random variation: the picture is the same on every draw.

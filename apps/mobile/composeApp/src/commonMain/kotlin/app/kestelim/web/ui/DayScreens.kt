@@ -25,6 +25,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -32,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
@@ -42,6 +45,7 @@ import app.kestelim.core.time.KestelTime
 import app.kestelim.resources.*
 import app.kestelim.resources.Res
 import app.kestelim.ui.theme.Spacing
+import app.kestelim.web.source.PrayerDay
 import app.kestelim.web.source.PrayerPage
 import app.kestelim.web.source.PrayerTimes
 import app.kestelim.web.source.Quake
@@ -49,13 +53,15 @@ import app.kestelim.web.source.QuakeSource
 import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 /* Prayer times and earthquakes (K-217). */
 
 @Composable
-internal fun prayerName(i: Int): String = stringArrayResource(Res.array.web_prayer_names).getOrElse(i) { "" }
+internal fun prayerName(i: Int, fasting: Boolean = false): String =
+    if (fasting && i == PrayerTimes.SUNSET) stringResource(Res.string.web_iftar) else stringArrayResource(Res.array.web_prayer_names).getOrElse(i) { "" }
 
 /** "2 sa 10 dk"; a started minute counts, so the last one is never "0". */
 @Composable
@@ -73,11 +79,16 @@ internal fun magnitude(m: Double): String = (m * 10).roundToInt().let { "${it / 
 fun PrayerScreen(viewModel: WebContentViewModel<PrayerTimes>, clock: Clock, modifier: Modifier = Modifier) {
     val now by rememberNow(clock)
     val uri = LocalUriHandler.current
+    var fasting by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var opened by rememberSaveable { mutableStateOf<String?>(null) }
     CompositionLocalProvider(LocalSiteBanner provides Banner(ExternalSites.VANI_MOSQUE_PHOTO, tall = true)) {
         WebContent(viewModel, PrayerPage.URL, modifier, title = stringResource(Res.string.web_prayers)) { table ->
             val date = KestelTime.date(Instant.fromEpochMilliseconds(now))
             val today = table.on(date)
             val next = table.next(now)
+            val ramadan = table.ramadan(date)
+            // In Ramadan the timetable is what people come for; before it, the coming days are.
+            val imsakiye = ramadan.isNotEmpty() && (fasting ?: (today?.fasting == true))
             if (today != null) {
                 if (next != null) padded("next") {
                     Column(
@@ -86,8 +97,12 @@ fun PrayerScreen(viewModel: WebContentViewModel<PrayerTimes>, clock: Clock, modi
                     ) {
                         Text(dayName(date), style = MaterialTheme.typography.titleSmall, color = Color.White)
                         Text(today.hijri, style = MaterialTheme.typography.bodyMedium, color = Color.White)
-                        Text("${prayerName(next.first)} ${KestelTime.hhmm(Instant.fromEpochMilliseconds(next.second))}", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = Spacing.m))
+                        Text("${prayerName(next.first, today.fasting)} ${KestelTime.hhmm(Instant.fromEpochMilliseconds(next.second))}", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = Spacing.m))
                         Text(stringResource(Res.string.web_prayer_left, span(next.second - now)), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        // While the next time is Akşam itself, the line above already counts to it.
+                        table.iftar(now)?.takeIf { next.first != PrayerTimes.SUNSET }?.let {
+                            Text(stringResource(Res.string.web_iftar_left, today.times[PrayerTimes.SUNSET], span(it - now)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = Spacing.s))
+                        }
                     }
                 }
                 padded("today") {
@@ -110,8 +125,29 @@ fun PrayerScreen(viewModel: WebContentViewModel<PrayerTimes>, clock: Clock, modi
             padded("mosques") { SectionTitle(stringResource(Res.string.web_mosques)) }
             item(key = "mosquePhotos") { Mosques() }
             val later = table.days.filter { it.date > date }.take(30)
-            if (later.isNotEmpty()) padded("laterTitle") { SectionTitle(stringResource(Res.string.web_weather_days)) }
-            rows(later, key = { it.date.toString() }) { d ->
+            if (ramadan.isNotEmpty()) padded("which") {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    FilterChip(modifier = Modifier.heightIn(min = 48.dp), selected = !imsakiye, onClick = { fasting = false }, label = { Text(stringResource(Res.string.web_weather_days)) })
+                    FilterChip(modifier = Modifier.heightIn(min = 48.dp), selected = imsakiye, onClick = { fasting = true }, label = { Text(stringResource(Res.string.web_imsakiye)) })
+                }
+            } else if (later.isNotEmpty()) padded("laterTitle") { SectionTitle(stringResource(Res.string.web_weather_days)) }
+            if (imsakiye) padded("imsakiye") {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    val left = date.daysUntil(ramadan.first().date)
+                    Text(
+                        if (left > 0) stringResource(Res.string.web_imsakiye_until, left.toString()) else stringResource(Res.string.web_imsakiye_about),
+                        style = MaterialTheme.typography.bodyMedium, color = Grey,
+                    )
+                    WebCard(onClick = null, padding = PaddingValues(vertical = Spacing.xs)) {
+                        ramadan.forEachIndexed { i, d ->
+                            if (i > 0) HorizontalDivider(color = Color(0xFFE6EBF0))
+                            val key = d.date.toString()
+                            FastingRow(d, d.date == date, opened == key) { opened = if (opened == key) null else key }
+                        }
+                    }
+                }
+            }
+            else rows(later, key = { it.date.toString() }) { d ->
                 WebCard(onClick = null, modifier = Modifier.pageSide(), padding = PaddingValues(horizontal = 14.dp, vertical = Spacing.m)) {
                     Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         Text(dayName(d.date), style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
@@ -123,6 +159,37 @@ fun PrayerScreen(viewModel: WebContentViewModel<PrayerTimes>, clock: Clock, modi
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** One day of the Ramadan timetable: İmsak and iftar; a tap shows all six times. */
+@Composable
+private fun FastingRow(d: PrayerDay, isToday: Boolean, open: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(if (isToday) Color(0xFFDDF1EC) else Color.Transparent)
+            .clickable(onClickLabel = stringResource(if (open) Res.string.web_imsakiye_less else Res.string.web_imsakiye_more), onClick = onClick)
+            .semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Column(Modifier.weight(1f)) {
+                Text(dayName(d.date), style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+                Text(d.hijri, style = MaterialTheme.typography.bodySmall, color = Grey)
+            }
+            if (!open) listOf(0, PrayerTimes.SUNSET).forEach { i ->
+                Column(Modifier.widthIn(min = 56.dp)) {
+                    Text(prayerName(i, true), style = MaterialTheme.typography.bodySmall, color = Grey)
+                    Text(d.times[i], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy)
+                }
+            }
+            Icon(WebIcons.ExpandMore, null, tint = Grey, modifier = Modifier.rotate(if (open) 180f else 0f))
+        }
+        if (open) TileGrid(d.times.indices.toList()) { i, m ->
+            Column(m) {
+                Text(prayerName(i, true), style = MaterialTheme.typography.bodySmall, color = Grey)
+                Text(d.times[i], style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
             }
         }
     }

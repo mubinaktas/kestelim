@@ -220,7 +220,7 @@ val LocalWebActions = staticCompositionLocalOf { WebActions() }
 /** Header of every screen, as on the site: menu, brand in the middle, search. Draws behind the status bar. */
 @Composable
 fun WebTopBar(onMenu: () -> Unit, onSearch: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(color = Main, contentColor = Color.White, modifier = modifier.fillMaxWidth()) {
+    Surface(color = LocalOccasion.current?.look.bar(), contentColor = Color.White, modifier = modifier.fillMaxWidth()) {
         Row(
             Modifier.windowInsetsPadding(WindowInsets.statusBars).sideInsets().heightIn(min = 64.dp).padding(horizontal = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,

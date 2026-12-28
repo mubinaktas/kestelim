@@ -1,5 +1,7 @@
 package app.kestelim.web.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,6 +31,8 @@ import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.source.DayKind
 import app.kestelim.web.source.ImportantDay
 import app.kestelim.web.source.ImportantDays
+import app.kestelim.web.source.Occasion
+import app.kestelim.web.source.Occasions
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.stringArrayResource
@@ -37,6 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 private fun DayKind.tone() = when (this) {
     DayKind.HOLIDAY -> Tone.RED
     DayKind.RELIGIOUS -> Tone.GREEN
+    DayKind.MEMORIAL -> Tone.BLUE
     DayKind.TAX -> Tone.AMBER
 }
 
@@ -45,6 +50,7 @@ private fun DayKind.label() = stringResource(
     when (this) {
         DayKind.HOLIDAY -> Res.string.web_day_kind_holiday
         DayKind.RELIGIOUS -> Res.string.web_day_kind_religious
+        DayKind.MEMORIAL -> Res.string.web_day_kind_memorial
         DayKind.TAX -> Res.string.web_day_kind_tax
     },
 )
@@ -66,7 +72,7 @@ private fun dates(d: ImportantDay): String = if (d.from == d.to) dayName(d.from)
 
 /** "Önemli Günler" (K-246): what comes next on top, then the rest of the year by month. */
 @Composable
-fun ImportantDaysScreen(today: LocalDate, modifier: Modifier = Modifier, onPay: () -> Unit = {}) {
+fun ImportantDaysScreen(today: LocalDate, modifier: Modifier = Modifier, onPay: () -> Unit = {}, onLook: (Occasion) -> Unit = {}) {
     val coming = ImportantDays.coming(today)
     val months = stringArrayResource(Res.array.web_months)
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -77,7 +83,7 @@ fun ImportantDaysScreen(today: LocalDate, modifier: Modifier = Modifier, onPay: 
         else padded("next") { NextDay(next, today) }
         coming.groupBy { maxOf(it.from, today).let { d -> d.year * 12 + d.month.ordinal } }.toList().sortedBy { it.first }.forEach { (key, days) ->
             padded("m$key") { SectionTitle("${months.getOrElse(key % 12) { "" }} ${key / 12}") }
-            padded("d$key") { RowGroup(days) { DayRow(it, today, onPay) } }
+            padded("d$key") { RowGroup(days) { DayRow(it, today, onPay, onLook) } }
         }
         padded("note") { Text(stringResource(Res.string.web_days_note), style = MaterialTheme.typography.bodySmall, color = Grey) }
     }
@@ -97,7 +103,7 @@ private fun NextDay(d: ImportantDay, today: LocalDate) {
 }
 
 @Composable
-private fun DayRow(d: ImportantDay, today: LocalDate, onPay: () -> Unit) {
+private fun DayRow(d: ImportantDay, today: LocalDate, onPay: () -> Unit, onLook: (Occasion) -> Unit) {
     val tone = d.kind.tone()
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -117,6 +123,9 @@ private fun DayRow(d: ImportantDay, today: LocalDate, onPay: () -> Unit) {
                 Text("${d.kind.label()} · ${whenText(d, today)}", style = MaterialTheme.typography.bodySmall, color = Grey)
                 d.note?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = Grey) }
             }
+        }
+        Occasions.of(d)?.let { look ->
+            TextButton({ onLook(look) }, Modifier.align(Alignment.End).heightIn(min = 48.dp)) { Text(stringResource(Res.string.web_look_try), color = KestelWebColors.Main) }
         }
         if (d.kind == DayKind.TAX && d.isOn(today)) NavyButton(stringResource(Res.string.web_quick_payment), onClick = onPay, icon = WebIcons.Payment)
     }

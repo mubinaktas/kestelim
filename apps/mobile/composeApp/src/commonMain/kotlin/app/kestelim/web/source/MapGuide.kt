@@ -59,7 +59,7 @@ object MapGuide {
             "Barakfakih ve Narlıdere üzerinden kuzeye çıkan köy yolundadır.",
         ),
         "Narlıdere" to PlaceGuide(
-            "Adının, derenin kışın getirdiği nar tanelerinden geldiği anlatılır. Şelalesi ve kanyonuyla yürüyüşçülerin uğrağıdır.",
+            "Adının, derenin kışın getirdiği nar tanelerinden geldiği anlatılır. Şelalesi ve kanyonuyla tanınır.",
             "Kestel’e 10, Bursa’ya 22 km. Ankara yolundan Barakfakih yönüne dönün; köy Barakfakih’in biraz ilerisindedir.",
         ),
         "Osmaniye" to PlaceGuide(
@@ -177,7 +177,7 @@ object MapGuide {
         ("Dudaklı" to "Dudaklı Çınarı") to SightGuide("Köyün simgesi olan ulu çınardır. Gülruh Hatun’un gölgesinde dinlendiği söylenir."),
         ("Dudaklı" to "Selviler") to SightGuide("Gülruh Hatun Çiftliği diye anılan yerdeki iki yaşlı servidir.", "Köyün girişindedir."),
         ("Narlıdere" to "Narlıdere Kanyonu") to SightGuide("Dere yatağı boyunca ilerleyen, orta zorlukta bir kanyondur.", "Sarp yerleri vardır; 2026’da burada mahsur kalanlar halatla kurtarıldı. Tek başınıza girmeyin, bilen biriyle gidin."),
-        ("Narlıdere" to "Şelale") to SightGuide("Köyün yakınındaki vadidedir. Gelirken yanınıza çöp torbası alın; piknik atıkları burada sorun oluyor.", "Vadinin yamaçları diktir; patikadan ayrılmayın."),
+        ("Narlıdere" to "Narlıdere Şelalesi") to SightGuide("Kireçtaşı kayalardan dökülür; bu yüzden Kireçtaşı Şelalesi de denir. Üst yanında kayaların arasında doğal bir havuz vardır. Haziran 2026’da köylüler, çöp ve tarlalara verilen zarar yüzünden yüzme, piknik, kamp ve gezi için girişin yasak olduğunu duyurdu. Gitmeden önce Narlıdere muhtarına sorun.", "Köyden yaklaşık 10-15 dakikalık yürüyüştür. Kayalar dik ve kaygandır."),
         ("Saitabat" to "Saitabat Şelalesi") to SightGuide("Uludağ’dan inen su yaklaşık 5 metreden dökülür. Çevresinde yürüyüş yolu, piknik yerleri ve kahvaltı mekânları vardır. Hafta sonları kalabalık olur.", "Derekızık’a 3 km’dir. Kestel istasyonundan kalkan D19 otobüsü yakınına kadar gider."),
         ("Kestel Merkez" to "Kestel Kalesi") to CASTLE,
         ("Kestel Merkez" to "Vani Mehmet Hamamı") to VANI_BATH,
@@ -199,6 +199,7 @@ object MapGuide {
         ("Derekızık" to "Manastır Kalıntısı") to SightGuide("Köyün hemen üstünde eski bir manastırın kalıntısı vardır."),
         ("Derekızık" to "Kaynarca Çeşmesi") to SightGuide("Rumlardan kalma bir çeşmedir; yıpranmış durumdadır.", "Köyün çıkışındadır."),
         ("Dudaklı" to "Çınarlı Yol") to SightGuide("İki yanı yaşlı çınarlarla kaplı köy yoludur; sonbaharda fotoğrafçılarla dolar. Bir ucu Gölbaşı Göleti’ne yakındır.", "Bursa-İnegöl yolundan Dudaklı’ya dönünce köye varmadan geçilir. Yol trafiğe açıktır; durup fotoğraf çekerken dikkat edin."),
+        ("Erdoğan" to "Erdoğan Göleti") to SightGuide("Çevresi çayır ve ağaçlık olan bir gölettir; kampçılar da gelir. Göletlerde yüzmek tehlikelidir, suya girmeyin.", "Köye varınca yerini sorun."),
         ("Erdoğan" to "Roma Yolu") to SightGuide("Bursa’yı Yenişehir ve İznik’e bağlayan eski yolun buradaki bölümüdür; Dimboz Boğazı’ndan geçer."),
         ("Erdoğan" to "Aydoğdu Türbesi Şehitliği") to SightGuide("Osman Gazi’nin yeğeni Aydoğdu Bey, 1302’deki Dimboz Muharebesi’nde burada şehit düştü. Mezarı yol üzerindedir.", "Köyden Koyunhisar yönüne giden yolun üzerindedir."),
         ("Kayacık" to "Tarihî Konaklar") to SightGuide("Köyün eski konaklarıdır. İçlerinde oturulan evler olabilir; dışarıdan bakın."),

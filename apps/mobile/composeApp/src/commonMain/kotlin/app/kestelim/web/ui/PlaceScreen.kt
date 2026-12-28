@@ -73,6 +73,14 @@ internal class PlacePhoto(val url: String, val shows: String, val top: Boolean =
     val credit: String? = when {
         "fotograf.bursa.com.tr" in url || "www.bursa.bel.tr" in url || "belediye-assets" in url -> "Fotoğraf: ${by?.let { "$it, " }.orEmpty()}Bursa Büyükşehir Belediyesi"
         url in COMMONS -> "Fotoğraf: ${COMMONS[url]}"
+        "kampingturkiye.com" in url -> "Fotoğraf: Kamping Türkiye"
+        "bursahakimiyet.com.tr" in url -> "Fotoğraf: Bursa Hakimiyet"
+        "kestelonline.com" in url -> "Fotoğraf: Kestel Online"
+        "bursadabugun.com" in url -> "Fotoğraf: Bursada Bugün"
+        "yenidonem.com.tr" in url -> "Fotoğraf: Yeni Dönem"
+        "gezginaile.net" in url -> "Fotoğraf: Gezgin Aile"
+        "uludak.org" in url -> "Fotoğraf: Uludağ Dağcılık Spor Kulübü"
+        "esentepekonutlari.com" in url -> "Fotoğraf: Esentepe Konutları"
         isFromAbove -> "Uydu görüntüsü: EOX, CC BY 4.0" // in full, with the link, in "Uygulama Hakkında"
         else -> null
     }
@@ -103,6 +111,10 @@ internal object PlacePhotos {
     private const val NEWS = "https://www.bursa.bel.tr/storage/medya/haber"
     private const val ROTA = "https://belediye-assets.s3.eu-central-1.amazonaws.com/public/files/places/images"
     private const val SITE = "https://www.kestel.bel.tr/upload"
+    /** Three sites, and those named in full below, whose owners have not been asked yet: their permission is needed before any release (K-260). */
+    private const val CAMPING = "https://www.kampingturkiye.com/uploads/products"
+    private const val HAKIMIYET = "https://www.bursahakimiyet.com.tr/static/2026/06/08"
+    private const val VILLAGE_ROAD = "https://kestelonline.com/wp-content/uploads/2026/09/AW793837_02.jpg"
     private const val PROJECTS = "https://kesteledeger.com/storage//images/projects"
 
     private val castle = PlacePhoto("$ARCHIVE/KESTEL-KALESI-2-1024x675.jpg", "Kestel Kalesi", album = Album.HISTORY)
@@ -133,10 +145,6 @@ internal object PlacePhotos {
         "Aksu" to listOf(
             PlacePhoto("$ROTA/6b000dd4bd2d2.webp", "Köy meydanı ve çınar", sight = "Çınar", album = Album.VILLAGE),
             PlacePhoto("$ARCHIVE/DSC00394-683x1024.jpg", "Meydan çeşmesi", sight = "Çeşmeler", album = Album.HISTORY),
-            PlacePhoto("$ARCHIVE/Kestel-Muze-2-1024x683.jpg", "Eski hamamdaki köy müzesi", sight = "Hamam", album = Album.VILLAGE),
-            PlacePhoto("$ARCHIVE/Kestel-Muze-4-1024x683.jpg", "Müzede köy odası", album = Album.VILLAGE),
-            PlacePhoto("$ARCHIVE/Kestel-Muze-3-1024x683.jpg", "Müzedeki bakır sofra", album = Album.VILLAGE),
-            PlacePhoto("$ARCHIVE/Kestel-Muze-1-1024x683.jpg", "Köyün eski fotoğrafları", album = Album.VILLAGE),
             PlacePhoto("$ARCHIVE/Kestel-Aksu-Kutuphanesi--1024x683.jpg", "Köy kütüphanesinin konağı", album = Album.VILLAGE),
         ),
         "Dudaklı" to listOf(
@@ -177,12 +185,28 @@ internal object PlacePhotos {
             PlacePhoto("${BUNDLED_IMAGES}nuzhetiye.jpg", "Nüzhetiye, gökyüzünden", sight = ""),
         ),
         "Narlıdere" to listOf(
+            PlacePhoto("$HAKIMIYET/liml-1780902631-386-x750.png", "Narlıdere Şelalesi’nin çevresindeki dere", sight = "Narlıdere Şelalesi"),
+            PlacePhoto("$HAKIMIYET/koy-halki-isyan-etti-bursa-daki-doga-harikasi-icin-yasak-karari-1780902622-836_large.webp", "Derenin açıldığı yer"),
             PlacePhoto("$NEWS/2026/37014-mty5yzm4zw-913f7f.jpg", "Narlıdere ile Nüzhetiye arasındaki vadi, 2026", album = Album.VILLAGE),
-            PlacePhoto("${BUNDLED_IMAGES}narlidere.jpg", "Narlıdere, gökyüzünden", sight = ""),
         ),
+        "Erdoğan" to listOf(
+            PlacePhoto("$CAMPING/9793975144.png", "Erdoğan Göleti"),
+            PlacePhoto("$CAMPING/6475023885.png", "Göletin kıyısındaki çayır"),
+            PlacePhoto("$CAMPING/erdogan-goleti-8718641357.png", "Göletin başka bir köşesi"),
+        ),
+        // A walk of December 2025 that passed above Orhaniye and Osmaniye.
+        "Osmaniye" to listOf(PlacePhoto("https://www.yenidonem.com.tr/static/2025/12/29/4a8aeb19-fc91-4c34-83ad-2bc74ef76d53-1767018482-773-x750.jpeg", "Köyün üstünden geçen rotada karlı Uludağ, Aralık 2025", top = true, sight = "Alaçam-Saitabat Yürüyüşü")),
+        "Orhaniye" to listOf(PlacePhoto("https://www.gezginaile.net/wp-content/uploads/2016/05/delicay.jpg", "Köyün yukarısındaki vadide Deliçay Şelalesi", sight = "Deliçay Vadisi")),
+        "Şevketiye" to listOf(
+            PlacePhoto("https://www.uludak.org/wp-content/uploads/2020/01/4-12.jpg", "Köyden Uludağ’a çıkan yürüyüşte sırt patikası"),
+            PlacePhoto("https://www.uludak.org/wp-content/uploads/2020/01/5-12.jpg", "Yürüyüşte yüksek çayırlar ve orman"),
+        ),
+        "Esentepe" to listOf(PlacePhoto("https://esentepekonutlari.com/images/services/4512967773554-255-cami.png", "Esentepe Konutları ve camisi", album = Album.TOWN)),
+        // The article names the four villages whose roads these are, not which one is in the picture; the caption says so.
+        "Kayacık" to listOf(PlacePhoto(VILLAGE_ROAD, "Narlıdere, Kayacık, Nüzhetiye ve Gölcük köy yollarından, Eylül 2026", album = Album.VILLAGE)),
+        "Gölcük" to listOf(PlacePhoto(VILLAGE_ROAD, "Narlıdere, Kayacık, Nüzhetiye ve Gölcük köy yollarından, Eylül 2026", album = Album.VILLAGE)),
         "Çataltepe" to listOf(
-            PlacePhoto("$PROJECTS/cataltepe-muhtarlik-binasi-6ac7922b785e0.jpg", "Çataltepe muhtarlığı ve sağlık evi", album = Album.VILLAGE),
-            PlacePhoto("${BUNDLED_IMAGES}cataltepe.jpg", "Çataltepe, gökyüzünden", sight = ""),
+            PlacePhoto("https://images.bursadabugun.com/haber/2026/09/04/1946884-adi-osmanli-kayitlarinda-cikti-bursa-daki-koyun-bilinmeyen-gecmisi-6a9aaccbd4955.webp", "Bahçelerin arasından Çataltepe", album = Album.VILLAGE),
         ),
         "Gözede" to listOf(PlacePhoto("${BUNDLED_IMAGES}gozede-uludag.jpg", "Gözede’den Uludağ", sight = "Uludağ Manzarası")),
         "Turan" to listOf(PlacePhoto("${BUNDLED_IMAGES}turan-foto.jpg", "Turan sırtlarından göl ve ova", sight = "Göl ve Ova Manzarası")),
@@ -191,16 +215,9 @@ internal object PlacePhotos {
     ) + mapOf(
         "Seymen" to "seymen",
         "Ümitalan" to "umitalan",
-        "Esentepe" to "esentepe",
         "Yağmurlu" to "yagmurlu",
-        "Osmaniye" to "osmaniye",
-        "Orhaniye" to "orhaniye",
         "Burhaniye" to "burhaniye",
-        "Erdoğan" to "erdogan",
-        "Gölcük" to "golcuk",
-        "Kayacık" to "kayacik",
         "Soğuksu" to "soguksu",
-        "Şevketiye" to "sevketiye",
     ).mapValues { (name, file) -> listOf(PlacePhoto("$BUNDLED_IMAGES$file.jpg", "$name, üç boyutlu arazi görünümü", sight = "")) }
 
     /** Photos of the town that belong to no single neighbourhood's page. */
@@ -446,7 +463,7 @@ private fun SightCard(place: MapPlace, sight: Sight, onDirections: () -> Unit) {
 
 /** The sight on the card and its place; the photo is the place's own of it. */
 private val HIGHLIGHTS by lazy {
-    listOf("Saitabat" to "Saitabat Şelalesi", "Dudaklı" to "Çınarlı Yol", "Gölbaşı" to "Gölbaşı Göleti", "Derekızık" to "Küreklidere Şelalesi", "Aksu" to "Çınar", "Babasultan" to "Çınar")
+    listOf("Saitabat" to "Saitabat Şelalesi", "Dudaklı" to "Çınarlı Yol", "Gölbaşı" to "Gölbaşı Göleti", "Derekızık" to "Küreklidere Şelalesi", "Aksu" to "Çınar", "Babasultan" to "Çınar", "Narlıdere" to "Narlıdere Şelalesi", "Erdoğan" to "Erdoğan Göleti")
     .map { (name, sight) ->
         val place = TourismMap.PLACES.first { it.name == name }
         Triple(place, if (sight == "Çınar") "$name Çınarı" else sight, PlacePhotos.of(place).first { it.sight == sight })

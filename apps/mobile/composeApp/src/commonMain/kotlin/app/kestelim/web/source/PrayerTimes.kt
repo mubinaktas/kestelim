@@ -12,11 +12,24 @@ import kotlinx.serialization.Serializable
 
 /** One day: İmsak, Güneş, Öğle, İkindi, Akşam, Yatsı, as printed. */
 @Serializable
-data class PrayerDay(val date: LocalDate, val hijri: String, val times: List<String>)
+data class PrayerDay(val date: LocalDate, val hijri: String, val times: List<String>) {
+    /** Diyanet's own Hijri date says so; the days of Ramadan are never worked out here. */
+    val fasting: Boolean get() = hijri.split(' ').getOrNull(1) == "Ramazan"
+}
 
 @Serializable
 data class PrayerTimes(val days: List<PrayerDay>) {
     fun on(date: LocalDate): PrayerDay? = days.firstOrNull { it.date == date }
+
+    /** What is left of the Ramadan that is on, or the whole of the coming one (K-258). Empty when the table does not reach it. */
+    fun ramadan(today: LocalDate): List<PrayerDay> =
+        days.filter { it.fasting && it.date >= today }.let { all -> all.filter { it.hijri.substringAfterLast(' ') == all.first().hijri.substringAfterLast(' ') } }
+
+    /** Today's iftar while it is still to come on a day of Ramadan, once İmsak has passed. */
+    fun iftar(nowMs: Long): Long? {
+        val day = on(KestelTime.date(Instant.fromEpochMilliseconds(nowMs)))?.takeIf { it.fasting } ?: return null
+        return at(day.date, day.times[SUNSET]).takeIf { it > nowMs && nowMs >= at(day.date, day.times[0]) }
+    }
 
     /** The next time of the day and when it is; after Yatsı, tomorrow's İmsak. Null once the table has run out. */
     fun next(nowMs: Long): Pair<Int, Long>? {
@@ -27,6 +40,10 @@ data class PrayerTimes(val days: List<PrayerDay>) {
     }
 
     private fun at(d: LocalDate, t: String) = LocalDateTime(d, LocalTime.parse(t)).toInstant(KestelTime.zone).toEpochMilliseconds()
+
+    companion object {
+        const val SUNSET = 4
+    }
 }
 
 /**

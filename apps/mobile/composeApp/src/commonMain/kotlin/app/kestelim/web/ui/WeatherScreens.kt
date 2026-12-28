@@ -129,7 +129,10 @@ internal fun TodayStrip(
     val sky = weather.state.collectAsStateWithLifecycle().value.content?.at(now)
     val onDuty = duty.state.collectAsStateWithLifecycle().value.content?.pharmacies.orEmpty().let { dutyToShow(it, now) }
     val event = events.state.collectAsStateWithLifecycle().value.content?.let { EventDates.coming(it, today).firstOrNull() }?.takeIf { today.daysUntil(it.second) <= 7 }
-    val prayer = prayers.state.collectAsStateWithLifecycle().value.content?.next(now)
+    val table = prayers.state.collectAsStateWithLifecycle().value.content
+    // On a day of Ramadan the wait for iftar matters more than the time in between.
+    val iftar = table?.iftar(now)
+    val prayer = iftar?.let { PrayerTimes.SUNSET to it } ?: table?.next(now)
     // Only one that people around here will have felt.
     val quake = quakes.state.collectAsStateWithLifecycle().value.content?.firstOrNull { it.magnitude >= 4 && now - it.ms in 0..24 * 3_600_000L }
     if (sky == null && onDuty.isEmpty() && event == null && prayer == null && quake == null) return
@@ -144,7 +147,7 @@ internal fun TodayStrip(
         }
         val lines = listOfNotNull<@Composable () -> Unit>(
             quake?.let { q -> { TodayLine(WebIcons.Quake, Tone.RED, stringResource(Res.string.web_today_quake, ago(now - q.ms), q.distanceKm.toString()), "${magnitude(q.magnitude)} · ${q.place}") { open(Routes.QUAKES) } } },
-            prayer?.let { (i, at) -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), stringResource(Res.string.web_prayer_next, prayerName(i), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now))) { open(Routes.PRAYERS) } } },
+            prayer?.let { (i, at) -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), stringResource(Res.string.web_prayer_next, prayerName(i, iftar != null), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now))) { open(Routes.PRAYERS) } } },
             event?.let { (e, date) -> { EventLine(e, date, today) } },
         )
         if (lines.isNotEmpty()) RowGroup(lines) { it() }
