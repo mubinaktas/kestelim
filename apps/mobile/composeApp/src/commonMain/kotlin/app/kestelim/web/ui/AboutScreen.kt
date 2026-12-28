@@ -44,6 +44,8 @@ import app.kestelim.resources.web_about_forget_question
 import app.kestelim.resources.web_about_forget_yes
 import app.kestelim.resources.web_about_licences
 import app.kestelim.resources.web_about_licences_body
+import app.kestelim.resources.web_about_photos
+import app.kestelim.resources.web_about_photos_body
 import app.kestelim.resources.web_about_open_site
 import app.kestelim.resources.web_about_privacy
 import app.kestelim.resources.web_about_privacy_body
@@ -94,6 +96,7 @@ fun AboutScreen(version: String?, onForget: () -> Unit, modifier: Modifier = Mod
                 }
             }
         }
+        padded { AboutCard(WebIcons.Landscape, stringResource(Res.string.web_about_photos), (listOf(stringResource(Res.string.web_about_photos_body)) + PlacePhoto.COMMONS.values).joinToString("\n")) }
         padded { AboutCard(WebIcons.Checklist, stringResource(Res.string.web_about_licences), stringResource(Res.string.web_about_licences_body)) }
     }
     if (asking) {

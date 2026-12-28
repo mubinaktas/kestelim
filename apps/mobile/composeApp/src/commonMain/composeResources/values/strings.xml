@@ -847,6 +847,8 @@
     <string name="web_about_forget_no">Vazgeç</string>
     <string name="web_about_forget_done">Silindi.</string>
     <string name="web_about_licences">Lisanslar</string>
+    <string name="web_about_photos">Fotoğraflar</string>
+    <string name="web_about_photos_body">Fotoğraflar Bursa Büyükşehir Belediyesi, Kestel Belediyesi, Bursa Hakimiyet, Bursada Bugün, Bursaport, Yeni Dönem, Kestel Online, Şehir Medya (İHA), Türkiye Today (Anadolu Ajansı), Gezgin Aile, Kamping Türkiye, Uludağ Dağcılık Spor Kulübü ve Esentepe Konutları sitelerinden yüklenir. Wikimedia Commons’tan alınanlar:</string>
     <string name="web_about_licences_body">Yazı tipi: PT Sans (SIL Open Font License 1.1). Simgeler: Google Material Icons (Apache License 2.0).</string>
     <string name="web_listen">Sesli dinle</string>
     <string name="web_listen_stop">Durdur</string>
@@ -1182,7 +1184,6 @@
     <string name="web_album_history">Tarih</string>
     <string name="web_album_village">Mahalle yaşamı</string>
     <string name="web_album_town">Şehir</string>
-    <string name="web_album_credit">Fotoğraflar: Bursa Büyükşehir Belediyesi, Kestel Belediyesi ve Wikimedia Commons. Fotoğrafçısı bilinenlerin adı mahallenin sayfasında yazar.</string>
     <string name="web_photo_of_day">Günün Fotoğrafı</string>
     <string name="web_photo_source">Kestel fotoğrafları: Bursa Büyükşehir Belediyesi Fotoğraf Arşivi</string>
     <string name="web_item_tours">Gezi Rotaları</string>

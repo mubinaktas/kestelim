@@ -28,7 +28,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.kestelim.resources.Res
 import app.kestelim.resources.web_album_all
-import app.kestelim.resources.web_album_credit
 import app.kestelim.resources.web_album_history
 import app.kestelim.resources.web_album_nature
 import app.kestelim.resources.web_album_town
@@ -86,7 +85,6 @@ internal fun LazyListScope.kestelAlbum(chosen: Album?, onChoose: (Album?) -> Uni
         }
         i += row.size
     }
-    padded("albumCredit") { Text(stringResource(Res.string.web_album_credit), style = MaterialTheme.typography.bodySmall, color = Grey) }
 }
 
 @Composable
@@ -105,7 +103,6 @@ internal fun PhotoOfDay(epochDay: Long, onClick: () -> Unit, modifier: Modifier 
         Column(Modifier.padding(14.dp)) {
             Text(stringResource(Res.string.web_photo_of_day), style = MaterialTheme.typography.labelMedium, color = KestelWebColors.Teal)
             Text(title(photo, place), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
-            photo.credit?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Grey) }
         }
     }
 }

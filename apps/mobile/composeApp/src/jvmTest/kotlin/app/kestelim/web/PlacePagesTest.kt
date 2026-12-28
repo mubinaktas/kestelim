@@ -7,6 +7,7 @@ import app.kestelim.ui.components.BUNDLED_IMAGES
 import app.kestelim.web.source.MukhtarItem
 import app.kestelim.web.source.MyPlace
 import app.kestelim.web.source.TourismMap
+import app.kestelim.web.ui.PlacePhoto
 import app.kestelim.web.ui.PlacePhotos
 import app.kestelim.web.ui.mukhtarOf
 import kotlin.test.Test
@@ -38,10 +39,9 @@ class PlacePagesTest {
         TourismMap.ALL.forEach { place ->
             val photo = PlacePhotos.of(place).firstOrNull()
             assertTrue(photo != null, place.name)
-            if (photo.url.startsWith(BUNDLED_IMAGES)) assertTrue(runBlocking { Res.readBytes("files/${photo.url}") }.size > 5_000 && photo.credit != null, place.name)
+            if (photo.url.startsWith(BUNDLED_IMAGES)) assertTrue(runBlocking { Res.readBytes("files/${photo.url}") }.size > 5_000 && (photo.isFromAbove || photo.url in PlacePhoto.COMMONS), place.name)
         }
         val golbasi = TourismMap.PLACES.first { it.name == "Gölbaşı" }
-        assertEquals("Fotoğraf: Bursa Büyükşehir Belediyesi", PlacePhotos.of(golbasi).first().credit)
     }
 
     /** The gallery shows each photo once and none taken by a satellite; every day has a photo, before 1970 too (K-233). */

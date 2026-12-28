@@ -66,39 +66,20 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * A photo taken at a place, and what it shows; [sight]: the sight it stands for. [top]: its upper part must stay in sight when it is cut.
- * [by]: the photographer, where the archive names one. [album]: where it stands in the gallery.
+ * [album]: where it stands in the gallery.
  */
-internal class PlacePhoto(val url: String, val shows: String, val top: Boolean = false, val sight: String = shows, val by: String? = null, val album: Album = Album.NATURE) {
-    /** Named under the photo, as the metropolitan municipality and the licences of the bundled pictures ask. */
-    val credit: String? = when {
-        "fotograf.bursa.com.tr" in url || "www.bursa.bel.tr" in url || "belediye-assets" in url -> "Fotoğraf: ${by?.let { "$it, " }.orEmpty()}Bursa Büyükşehir Belediyesi"
-        url in COMMONS -> "Fotoğraf: ${COMMONS[url]}"
-        "kampingturkiye.com" in url -> "Fotoğraf: Kamping Türkiye"
-        "bursahakimiyet.com.tr" in url -> "Fotoğraf: Bursa Hakimiyet"
-        "kestelonline.com" in url -> "Fotoğraf: Kestel Online"
-        "bursadabugun.com" in url -> "Fotoğraf: Bursada Bugün"
-        "yenidonem.com.tr" in url -> "Fotoğraf: Yeni Dönem"
-        "bursaport.com" in url -> "Fotoğraf: Bursaport"
-        "sehirmedya.com" in url -> "Fotoğraf: İHA, Şehir Medya"
-        "turkiyetoday.com" in url -> "Fotoğraf: Anadolu Ajansı, Türkiye Today"
-        "gezginaile.net" in url -> "Fotoğraf: Gezgin Aile"
-        "uludak.org" in url -> "Fotoğraf: Uludağ Dağcılık Spor Kulübü"
-        "esentepekonutlari.com" in url -> "Fotoğraf: Esentepe Konutları"
-        isFromAbove -> "Uydu görüntüsü: EOX, CC BY 4.0" // in full, with the link, in "Uygulama Hakkında"
-        else -> null
-    }
-
+internal class PlacePhoto(val url: String, val shows: String, val top: Boolean = false, val sight: String = shows, val album: Album = Album.NATURE) {
     /** A satellite picture of the village itself, for places nobody has shared a photo of (K-229). */
     val isFromAbove: Boolean get() = url.startsWith(BUNDLED_IMAGES) && url !in COMMONS
 
-    private companion object {
-        /** Bundled photos from Wikimedia Commons, with the credit their licences ask for. */
+    internal companion object {
+        /** Bundled photos from Wikimedia Commons with the names their licences ask for; written in "Uygulama Hakkında", not under the photos (K-275). */
         val COMMONS = mapOf(
-            "${BUNDLED_IMAGES}gozede-uludag.jpg" to "Sezenkerem, Wikimedia Commons, CC BY-SA 3.0",
-            "${BUNDLED_IMAGES}turan-foto.jpg" to "Haluk Comertel, Wikimedia Commons, CC BY 3.0",
-            "${BUNDLED_IMAGES}sayfiye-foto.jpg" to "İsmail Gültekin, Wikimedia Commons, CC BY 3.0",
-            "${BUNDLED_IMAGES}lutfiye-foto.jpg" to "Ersel.gunes, Wikimedia Commons, kamu malı",
-            "${BUNDLED_IMAGES}burhaniye-dere.jpg" to "Zach1055, Wikimedia Commons, CC BY-SA 4.0, kırpıldı ve aydınlatıldı",
+            "${BUNDLED_IMAGES}gozede-uludag.jpg" to "Gözede’den Uludağ: Sezenkerem, CC BY-SA 3.0",
+            "${BUNDLED_IMAGES}turan-foto.jpg" to "Turanköy: Haluk Comertel, CC BY 3.0",
+            "${BUNDLED_IMAGES}sayfiye-foto.jpg" to "Sayfiye: İsmail Gültekin, CC BY 3.0",
+            "${BUNDLED_IMAGES}lutfiye-foto.jpg" to "Lütfiye: Ersel.gunes, kamu malı",
+            "${BUNDLED_IMAGES}burhaniye-dere.jpg" to "Burhaniye deresi: Zach1055, CC BY-SA 4.0, kırpıldı ve aydınlatıldı",
         )
     }
 }
@@ -158,6 +139,8 @@ internal object PlacePhotos {
             PlacePhoto("$ROTA/6b000dd4bd2d2.webp", "Meydan ve çınar", sight = "Çınar", album = Album.VILLAGE),
             PlacePhoto("$ARCHIVE/DSC00394-683x1024.jpg", "Meydan çeşmesi", sight = "Çeşmeler", album = Album.HISTORY),
             PlacePhoto("$ARCHIVE/Kestel-Aksu-Kutuphanesi--1024x683.jpg", "Mahalle kütüphanesinin konağı", album = Album.VILLAGE),
+            PlacePhoto("$ARCHIVE/DSC00388-1024x683.jpg", "Yeşil pencereli eski ev", album = Album.HISTORY),
+            PlacePhoto("$ARCHIVE/Keles-Aksu-1024x683.jpg", "Çınar, çeşme ve renkli evler", album = Album.VILLAGE),
         ),
         "Dudaklı" to listOf(
             PlacePhoto("$ARCHIVE/Kestek-Dudakli-1-1024x683.jpg", "Çınarlı Yol"),
@@ -449,14 +432,8 @@ private fun PhotoCard(photos: List<PlacePhoto>, index: Int, modifier: Modifier, 
         }
         Column(Modifier.padding(Spacing.m)) {
             Text(p.shows, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
-            PhotoCredit(p)
         }
     }
-}
-
-@Composable
-private fun PhotoCredit(photo: PlacePhoto) {
-    photo.credit?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Color(0xFF5F6B76)) }
 }
 
 private const val AREAS = 5
@@ -474,15 +451,15 @@ private fun SightCard(place: MapPlace, sight: Sight, onDirections: () -> Unit) {
             Text(guide?.about.orEmpty(), style = MaterialTheme.typography.bodyMedium)
             guide?.way?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Way) }
             NavyButton(stringResource(Res.string.web_map_go_sight), onClick = onDirections, icon = WebIcons.Directions, container = Way)
-            photo?.let { PhotoCredit(it) }
         }
     }
 }
 
 /** The sight on the card and its place; the photo is the place's own of it. */
 private val HIGHLIGHTS by lazy {
-    listOf("Saitabat" to "Saitabat Şelalesi", "Dudaklı" to "Çınarlı Yol", "Gölbaşı" to "Gölbaşı Göleti", "Derekızık" to "Küreklidere Şelalesi", "Aksu" to "Çınar", "Babasultan" to "Çınar", "Narlıdere" to "Narlıdere Şelalesi", "Erdoğan" to "Erdoğan Göleti",
-        "Alaçam" to "Kara Göl", "Alaçam" to "Aynalı Göl", "Alaçam" to "Kilimli Göl", "Alaçam" to "Buzlu Göl")
+    // One photo for each neighbourhood, so that no single one fills the row (K-275).
+    listOf("Saitabat" to "Saitabat Şelalesi", "Aksu" to "Çınar", "Dudaklı" to "Çınarlı Yol", "Alaçam" to "Kara Göl", "Kale" to "Kestel Kalesi", "Gölbaşı" to "Gölbaşı Göleti", "Babasultan" to "Çınar",
+        "Narlıdere" to "Narlıdere Şelalesi", "Gözede" to "Uludağ Manzarası", "Derekızık" to "Küreklidere Şelalesi", "Barakfakih" to "Tarihî Konak", "Erdoğan" to "Erdoğan Göleti", "Turanköy" to "Göl ve Ova Manzarası", "Orhaniye" to "Deliçay Vadisi")
     .map { (name, sight) ->
         val place = TourismMap.PLACES.first { it.name == name }
         Triple(place, if (sight == "Çınar") "$name Çınarı" else sight, PlacePhotos.of(place).first { it.sight == sight })
