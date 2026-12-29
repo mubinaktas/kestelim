@@ -81,7 +81,7 @@ final class SmokeTest: XCTestCase {
         tap("İletişim", last: true)
         shot("05-iletisim")
 
-        tap("Kapat", last: true)
+        // Choosing closed the sheet; there is no "Kapat" left to press.
         openAddress("page/haberler")
         _ = element(".*20[0-9][0-9].*")
         sleep(4)
