@@ -49,12 +49,18 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalDensity
@@ -118,9 +124,11 @@ internal fun HomeHero(date: LocalDate, occasion: Occasion?, onEndTrial: (() -> U
         Layout(
             content = {
                 if (occasion == null) Canvas(Modifier.fillMaxSize()) {
-                    // The upper part of the sky goes, the castle stays.
-                    inset(0f, size.height - maxOf(height().toFloat(), size.height), 0f, 0f) { homeScene(sky, time.value) }
-                    drawRect(KestelWebColors.Navy.copy(alpha = 0.5f * done()))
+                    // The upper part of the sky goes; the town with its castle steps back to the middle and into the dusk.
+                    val far = done()
+                    inset(0f, size.height - maxOf(height().toFloat(), size.height), 0f, 0f) { homeScene(sky, time.value, 1f - (1f - SMALL_TOWN) * far, aside = 17.dp.toPx() * far) }
+                    // Late: the colours last nearly to the end.
+                    dusk(far * far * far)
                 } else Box(Modifier.fillMaxSize().background(occasion.look.bar()))
                 if (small) SlimWords() else HeroWords(date, occasion, onEndTrial)
             },
@@ -140,8 +148,15 @@ internal fun HomeHero(date: LocalDate, occasion: Occasion?, onEndTrial: (() -> U
 }
 
 /** The head at its smallest, under the status bar; and where the small words take over from the large ones. */
-private val SLIM = 66.dp
-private const val TURN = 0.55f
+private val SLIM = 74.dp
+private const val TURN = 0.6f
+
+/** The size of the town behind a small head. */
+private const val SMALL_TOWN = 0.46f
+
+/** The dark that makes the small words readable over the town; the lower edge keeps a little light. */
+private fun DrawScope.dusk(much: Float) = drawRect(Brush.verticalGradient(0f to DUSK.copy(alpha = 0.74f * much), 0.55f to DUSK.copy(alpha = 0.58f * much), 0.80f to DUSK.copy(alpha = 0.32f * much), 1f to DUSK.copy(alpha = 0.18f * much)))
+private val DUSK = Color(0xFF14284C)
 
 @Composable
 private fun HeroWords(date: LocalDate, occasion: Occasion?, onEndTrial: (() -> Unit)?) {
@@ -187,7 +202,7 @@ internal fun TabHead(title: String, line: String) {
     val occasion = LocalOccasion.current
     val time = fallTime(head.sky, moves = occasion == null)
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)).background(occasion?.look?.bar() ?: KestelWebColors.Navy)) {
-        if (occasion == null) Canvas(Modifier.matchParentSize()) { homeScene(head.sky, time.value); drawRect(KestelWebColors.Navy.copy(alpha = 0.5f)) }
+        if (occasion == null) Canvas(Modifier.matchParentSize()) { homeScene(head.sky, time.value, SMALL_TOWN); dusk(1f) }
         Row(Modifier.windowInsetsPadding(WindowInsets.statusBars).pageSide().padding(top = 10.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             CappedFontScale(1.3f) {
                 Column(Modifier.weight(1f)) {
@@ -236,9 +251,13 @@ private fun SlimWords() {
         CappedFontScale(1.25f) {
             Column(Modifier.weight(1f)) {
                 Text("KESTELİM", style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                if (sky.now != null) Row(Modifier.clickable(role = Role.Button, onClick = head.onWeather), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    sky.sky?.let { SkyGlyph(it, sky.night, Modifier.size(16.dp)) }
-                    Text(listOfNotNull("${sky.now}°", sky.sky?.let { stringResource(it.label()) }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                // The picture says the weather; in words only for a screen reader, the castle stands there.
+                if (sky.now != null) {
+                    val words = listOfNotNull("${sky.now}°", sky.sky?.let { stringResource(it.label()) }).joinToString(" · ")
+                    Row(Modifier.clickable(role = Role.Button, onClick = head.onWeather).clearAndSetSemantics { contentDescription = words; role = Role.Button; onClick { head.onWeather(); true } }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        sky.sky?.let { SkyGlyph(it, sky.night, Modifier.size(18.dp)) }
+                        Text("${sky.now}°", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    }
                 }
             }
         }
@@ -258,7 +277,7 @@ private fun colors(s: HeroSky): List<Color> = when {
     else -> listOf(0xFF155083, 0xFF6DB4D6, 0xFF4B8CA8, 0xFF1D5470)
 }.map { Color(it) }
 
-internal fun DrawScope.homeScene(s: HeroSky, time: Float) {
+internal fun DrawScope.homeScene(s: HeroSky, time: Float, town: Float = 1f, aside: Float = 0f) {
     val (top, low, far, near) = colors(s)
     drawRect(Brush.verticalGradient(listOf(top, low)))
     val u = 1.dp.toPx()
@@ -272,10 +291,27 @@ internal fun DrawScope.homeScene(s: HeroSky, time: Float) {
         bank(mist, w * 0.80f, ground * 0.24f, 62 * u)
         if (s.sky != Sky.PART) bank(mist, w * 0.22f, ground * 0.46f, 50 * u)
     }
+    // [aside]: into the gap between the small words and the buttons.
+    translate(aside) { scale(town, Offset(w / 2, ground)) { land(s, far, near, u, (w / 2 + aside) / town) } }
+    if (s.sky == Sky.SNOW || s.sky == Sky.SLEET) repeat(54) { n ->
+        val y = (part(n * 17 + 3) + time * (1 + n % 2)) % 1f
+        drawCircle(Color.White.copy(alpha = 0.75f), (1f + part(n * 5)) * u, Offset(((part(n * 23) + 0.02f * kotlin.math.sin(y * 12 + n)) * w), y * ground))
+    }
+    if (s.sky == Sky.RAIN || s.sky == Sky.SLEET || s.sky == Sky.STORM) repeat(38) { n ->
+        val y = (part(n * 17 + 3) + time * (1 + n % 2)) % 1f * (ground + 20 * u) - 10 * u
+        val at = part(n * 23) * w
+        drawLine(Color.White.copy(alpha = 0.16f + 0.2f * part(n * 7)), Offset(at, y), Offset(at - 1.5f * u, y + (8 + 7 * part(n)) * u), strokeWidth = 1.2f * u, cap = StrokeCap.Round)
+    }
+}
+
+/** Mountain, town and castle on the lower edge. [half] is how far they reach to each side: made smaller, more of the town fits in. */
+private fun DrawScope.land(s: HeroSky, far: Color, near: Color, u: Float, half: Float) {
+    val w = size.width
+    val ground = size.height
     // Uludağ, white at the top.
-    val ridge = listOf(0f to 58f, 0.10f to 74f, 0.20f to 70f, 0.32f to 100f, 0.40f to 92f, 0.52f to 118f, 0.62f to 104f, 0.72f to 112f, 0.84f to 80f, 0.92f to 84f, 1f to 62f)
-    fun height(x: Float): Float { val i = ridge.indexOfLast { it.first <= x }.coerceAtMost(ridge.size - 2); val (a, b) = ridge[i] to ridge[i + 1]; return a.second + (b.second - a.second) * (x - a.first) / (b.first - a.first) }
-    drawPath(Path().apply { moveTo(0f, ground); ridge.forEach { (x, h) -> lineTo(x * w, ground - h * u) }; lineTo(w, ground); close() }, far.copy(alpha = 0.75f))
+    val ridge = listOf(-0.5f to 30f, -0.3f to 48f, -0.14f to 42f, 0f to 58f, 0.10f to 74f, 0.20f to 70f, 0.32f to 100f, 0.40f to 92f, 0.52f to 118f, 0.62f to 104f, 0.72f to 112f, 0.84f to 80f, 0.92f to 84f, 1f to 62f, 1.16f to 50f, 1.3f to 56f, 1.5f to 34f)
+    fun height(x: Float): Float { val i = ridge.indexOfLast { it.first <= x }.coerceIn(0, ridge.size - 2); val (a, b) = ridge[i] to ridge[i + 1]; return a.second + (b.second - a.second) * (x - a.first) / (b.first - a.first) }
+    drawPath(Path().apply { moveTo(-0.5f * w, ground); ridge.forEach { (x, h) -> lineTo(x * w, ground - h * u) }; lineTo(1.5f * w, ground); close() }, far.copy(alpha = 0.75f))
     drawPath(
         Path().apply {
             val snow = (28..76).map { it / 100f }
@@ -286,31 +322,22 @@ internal fun DrawScope.homeScene(s: HeroSky, time: Float) {
         Color.White.copy(alpha = if (s.night) 0.22f else 0.42f),
     )
     val town = near.copy(alpha = 0.72f)
-    val room = minOf(116 * u, w * 0.30f) + 4 * u
     val lit = if (s.night) Color(0xFFFFD98A) else Color.White.copy(alpha = 0.22f)
-    // As many houses as the width holds, the castle's hill free in the middle.
-    var x = -6 * u
-    var i = 0
-    while (x < w) {
-        val wide = (26 + part(i * 5 + 2) * 18) * u
-        val high = (18 + part(i * 11 + 4) * 17) * u
-        if (x + wide < w / 2 - room || x > w / 2 + room) house(town, lit, x, ground, wide, high, u, i)
-        x += wide + (2 + part(i * 3) * 9) * u
-        i++
+    // From the castle's hill outwards, as many houses as can be seen: none moves when the town grows smaller.
+    for (side in 0..1) {
+        var x = minOf(116 * u, w * 0.30f) + 4 * u
+        var i = side * 40
+        while (x < half) {
+            val wide = (26 + part(i * 5 + 2) * 18) * u
+            house(town, lit, if (side == 0) w / 2 - x - wide else w / 2 + x, ground, wide, (18 + part(i * 11 + 4) * 17) * u, u, i)
+            x += wide + (2 + part(i * 3) * 9) * u
+            i++
+        }
     }
     mosque(town, w * 0.09f, ground, u)
-    listOf(0.02f, 0.185f, 0.86f, 0.90f, 0.965f).forEachIndexed { n, t -> tree(near, w * t, ground, (15 + part(n * 9) * 8) * u) }
+    listOf(-0.36f, -0.21f, -0.07f, 0.02f, 0.185f, 0.86f, 0.90f, 0.965f, 1.12f, 1.27f, 1.4f).forEachIndexed { n, t -> tree(near, w * t, ground, (15 + part(n * 9) * 8) * u) }
     castle(w / 2, ground - 13 * u, u, s.night || s.sky == Sky.STORM)
-    drawRect(near, Offset(0f, ground - 4 * u), Size(w, 4 * u))
-    if (s.sky == Sky.SNOW || s.sky == Sky.SLEET) repeat(54) { n ->
-        val y = (part(n * 17 + 3) + time * (1 + n % 2)) % 1f
-        drawCircle(Color.White.copy(alpha = 0.75f), (1f + part(n * 5)) * u, Offset(((part(n * 23) + 0.02f * kotlin.math.sin(y * 12 + n)) * w), y * ground))
-    }
-    if (s.sky == Sky.RAIN || s.sky == Sky.SLEET || s.sky == Sky.STORM) repeat(38) { n ->
-        val y = (part(n * 17 + 3) + time * (1 + n % 2)) % 1f * (ground + 20 * u) - 10 * u
-        val at = part(n * 23) * w
-        drawLine(Color.White.copy(alpha = 0.16f + 0.2f * part(n * 7)), Offset(at, y), Offset(at - 1.5f * u, y + (8 + 7 * part(n)) * u), strokeWidth = 1.2f * u, cap = StrokeCap.Round)
-    }
+    drawRect(near, Offset(w / 2 - half, ground - 4 * u), Size(half * 2, 4 * u))
 }
 
 /** The same "chance" on every draw. */
