@@ -102,6 +102,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.foundation.border
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import app.kestelim.core.locale.LocalAppLocale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -153,9 +157,12 @@ private val PageWidth = 720.dp
 internal fun Modifier.sideInsets(): Modifier = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
 
 /** The page's side margins; content is centred when the screen is wider than [PageWidth]. */
+/** What stays free at both edges of a page. */
+internal val PageSide = 20.dp
+
 @Composable
-fun Modifier.pageSide(end: Dp = Spacing.l): Modifier =
-    fillMaxWidth().sideInsets().wrapContentWidth().widthIn(max = PageWidth).padding(start = Spacing.l, end = end)
+fun Modifier.pageSide(end: Dp = PageSide): Modifier =
+    fillMaxWidth().sideInsets().wrapContentWidth().widthIn(max = PageWidth).padding(start = PageSide, end = end)
 
 /** A row that scrolls sideways: no wider than the page's own column, so that on a wide window it starts under its title (K-225). */
 @Composable
@@ -341,16 +348,27 @@ fun BackSquare(onBack: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 /** Section title of the home page: navy title, green explanation under it, optional "Tümünü gör". */
+/** Capitals as Turkish writes them: i has its dot there. */
+@Composable
+internal fun capitals(text: String): String = (if (LocalAppLocale.current == "tr") text.replace('i', 'İ').replace('ı', 'I') else text).uppercase()
+
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, subtitle: String? = null, action: String? = null, onSeeAll: (() -> Unit)? = null) {
     Row(modifier.pageSide(end = Spacing.s).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, color = Main, modifier = Modifier.semantics { heading() })
+            CappedFontScale(1.5f) {
+                Text(
+                    capitals(title), style = MaterialTheme.typography.titleSmall.copy(letterSpacing = 1.6.sp), fontWeight = FontWeight.Bold, color = Main,
+                    // Read out as a word, not letter by letter.
+                    modifier = Modifier.clearAndSetSemantics { heading(); text = AnnotatedString(title) },
+                )
+            }
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = KestelWebColors.Teal)
         }
         if (onSeeAll != null) {
             TextButton(onClick = onSeeAll, modifier = Modifier.heightIn(min = Sizes.minTouchTarget)) {
-                Text(action ?: stringResource(Res.string.web_see_all), style = MaterialTheme.typography.labelLarge)
+                Text(action ?: stringResource(Res.string.web_see_all), style = MaterialTheme.typography.labelLarge, color = Main)
+                Icon(WebIcons.Chevron, null, Modifier.padding(start = 2.dp).size(18.dp), tint = Main)
             }
         }
     }
@@ -570,12 +588,12 @@ private val WORD = 72.dp
  * mid-word (CLAUDE.md §9). [WORD] is the longest word of the menus, "Rezervasyon" (K-241).
  */
 @Composable
-fun <T> TileGrid(items: List<T>, modifier: Modifier = Modifier, wide: Int = 3, inset: Dp = Spacing.l, word: Dp = WORD, tile: @Composable (T, Modifier) -> Unit) {
+fun <T> TileGrid(items: List<T>, modifier: Modifier = Modifier, wide: Int = 3, inset: Dp = PageSide, word: Dp = WORD, below: Dp = 10.dp, tile: @Composable (T, Modifier) -> Unit) {
     val scale = LocalDensity.current.fontScale
     BoxWithConstraints(if (inset > 0.dp) modifier.pageSide() else modifier.fillMaxWidth()) {
         val each = (maxWidth - 10.dp * (wide - 1)) / wide
         val columns = if (scale > 1.3f || wide > 2 && each < 12.dp + word * scale) wide - 1 else wide
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(below)) {
             items.chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { tile(it, Modifier.weight(1f).fillMaxHeight()) }
@@ -591,10 +609,11 @@ fun <T> TileGrid(items: List<T>, modifier: Modifier = Modifier, wide: Int = 3, i
 @Composable
 internal fun HomeTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, tone: Tone = Tone.NAVY) {
     Column(modifier.clip(CardShape).clickable(role = Role.Button, onClick = onClick).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.padding(horizontal = 4.dp).widthIn(max = 74.dp).fillMaxWidth().aspectRatio(1f).softShadow(7.dp, RoundedCornerShape(22.dp)).background(Color.White, RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) {
-            if (busy) CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 3.dp) else ArtIcon(icon, 46.dp, if (tone == Tone.RED) tone.tint else Main)
+        val shape = RoundedCornerShape(18.dp)
+        Box(Modifier.size(62.dp).softShadow(5.dp, shape).background(Color.White, shape).border(1.dp, Color(0xFFE3E9F0), shape), contentAlignment = Alignment.Center) {
+            if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp) else ArtIcon(icon, 36.dp, if (tone == Tone.RED) tone.tint else Main)
         }
-        CappedFontScale(1.45f) { Text(label, Modifier.padding(top = 7.dp), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = KestelWebColors.Navy, textAlign = TextAlign.Center) }
+        CappedFontScale(1.45f) { Text(label, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = KestelWebColors.Navy, textAlign = TextAlign.Center) }
     }
 }
 

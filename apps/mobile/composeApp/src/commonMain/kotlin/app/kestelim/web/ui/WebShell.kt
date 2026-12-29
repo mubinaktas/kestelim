@@ -506,7 +506,10 @@ private fun WebNav(
                         val chosen by content.quick.keys.collectAsStateWithLifecycle()
                         val mine by content.myPlace.place.collectAsStateWithLifecycle()
                         HomeContent(news, announcements, events, KestelTime.date(clock.now()), open, paying, occasion = occasion, onEndTrial = if (trial == null) null else ({ trial = null }), quick = quickItems(chosen), mine = mine, onRefresh = { weather.refresh(); duty.refresh(); events.refresh(); prayers.refresh(); quakes.refresh(); markets.refresh() }, market = {
-                            ComingDays(markets, clock, onMarkets = { open(Target.Screen(Routes.MARKETS)) }, onDays = { open(Target.Screen(Routes.DAYS)) })
+                            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                                TodayStrip(weather, duty, events, prayers, quakes, clock, open = { open(Target.Screen(it)) }, urgent = false)
+                                ComingDays(markets, clock, onMarkets = { open(Target.Screen(Routes.MARKETS)) }, onDays = { open(Target.Screen(Routes.DAYS)) })
+                            }
                         }) {
                             TodayStrip(weather, duty, events, prayers, quakes, clock, open = { open(Target.Screen(it)) })
                         }
@@ -1382,19 +1385,19 @@ private fun HomeContent(
             item(key = "hero") { HomeHero(day, occasion, onEndTrial) }
             newsState.offlineSavedAt?.let { at -> padded("offline") { OfflineNotice(at) } }
             padded("today") { today() }
-            item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = Spacing.xs), action = stringResource(Res.string.web_quick_edit), onSeeAll = { open(Target.Screen(Routes.QUICK_EDIT)) }) }
+            item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = 2.dp), action = stringResource(Res.string.web_quick_edit), onSeeAll = { open(Target.Screen(Routes.QUICK_EDIT)) }) }
             item {
-                TileGrid(quick, wide = 4, word = 58.dp) { q, m ->
+                TileGrid(quick, wide = 4, word = 58.dp, below = 12.dp) { q, m ->
                     val target = q.titled()
                     HomeTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
                 }
             }
-            item(key = "annTitle") { SectionHeader(stringResource(Res.string.web_home_announcements), Modifier.padding(top = Spacing.xs), onSeeAll = { open(newsTab(NewsTab.ANNOUNCEMENTS)) }) }
+            item(key = "annTitle") { SectionHeader(stringResource(Res.string.web_home_announcements), Modifier.padding(top = 2.dp), onSeeAll = { open(newsTab(NewsTab.ANNOUNCEMENTS)) }) }
             item(key = "ann") {
                 val notices = annState.content?.take(8).orEmpty()
                 if (notices.isNotEmpty()) AnnouncementCarousel(notices) else if (annState.isLoading) SkeletonCard(Modifier.pageSide())
             }
-            padded("market") { market() }
+            padded("market") {  market() }
             padded("mine") {
                 MyPlaceCard(
                     mine, annState.content.orEmpty().filter { a -> mine != null && MyPlace.isAbout(a.title, mine) }.take(2),
@@ -1406,7 +1409,7 @@ private fun HomeContent(
             if (shownEvents.isNotEmpty()) {
                 item(key = "eventsTitle") {
                     SectionHeader(
-                        stringResource(Res.string.web_item_events), Modifier.padding(top = Spacing.m),
+                        stringResource(Res.string.web_item_events), Modifier.padding(top = 8.dp),
                         stringResource(if (coming.isEmpty()) Res.string.web_events_past else Res.string.web_events_coming), onSeeAll = { open(newsTab(NewsTab.EVENTS)) },
                     )
                 }
@@ -1415,7 +1418,7 @@ private fun HomeContent(
             item {
                 SectionHeader(
                     stringResource(Res.string.web_home_latest),
-                    Modifier.padding(top = Spacing.m),
+                    Modifier.padding(top = 8.dp),
                     stringResource(Res.string.web_home_news_sub),
                     onSeeAll = { open(newsTab(NewsTab.NEWS)) },
                 )
@@ -1431,9 +1434,9 @@ private fun HomeContent(
                     }
                 }
             }
-            padded("photoOfDay") { PhotoOfDay(day.toEpochDays().toLong(), onClick = { open(Target.Screen(Routes.GALLERY)) }, Modifier.padding(top = Spacing.m)) }
+            padded("photoOfDay") { PhotoOfDay(day.toEpochDays().toLong(), onClick = { open(Target.Screen(Routes.GALLERY)) }, Modifier.padding(top = 8.dp)) }
             item(key = "exploreTitle") {
-                SectionHeader(stringResource(Res.string.web_explore), Modifier.padding(top = Spacing.m), stringResource(Res.string.web_home_map_sub), onSeeAll = { open(Target.Screen(WebTab.EXPLORE.route)) })
+                SectionHeader(stringResource(Res.string.web_explore), Modifier.padding(top = 8.dp), stringResource(Res.string.web_home_map_sub), onSeeAll = { open(Target.Screen(WebTab.EXPLORE.route)) })
             }
             item(key = "explore") { ExploreGrid { open(Target.Screen(Routes.place(it))) } }
             padded {
@@ -1475,12 +1478,12 @@ private fun LazyListScope.otherNews(news: WebContentViewModel<List<NewsItem>>, u
 @Composable
 private fun AnnouncementCarousel(list: List<LinkItem>) {
     val actions = LocalWebActions.current
-    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = PageSide, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
         rows(list, key = { it.url }) { a ->
-            WebCard(onClick = { actions.open(a.url, a.title, a.dateText) }, modifier = Modifier.width(272.dp).height(132.dp), padding = PaddingValues(Spacing.l)) {
+            WebCard(onClick = { actions.open(a.url, a.title, a.dateText) }, modifier = Modifier.width(264.dp).height(156.dp), padding = PaddingValues(Spacing.l)) {
                 Column(Modifier.fillMaxHeight()) {
-                    if (isNewItem(a.url)) NewBadge(Modifier.padding(bottom = 6.dp))
-                    Text(a.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    if (isNewItem(a.url)) NewBadge(Modifier.padding(bottom = 10.dp))
+                    Text(a.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     a.dateText?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = Grey) }
                 }
             }
@@ -1491,7 +1494,7 @@ private fun AnnouncementCarousel(list: List<LinkItem>) {
 @Composable
 private fun NewsCarousel(news: List<NewsItem>) {
     val actions = LocalWebActions.current
-    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = PageSide, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
         rows(news, key = { it.url }) { n ->
             NewsCard(n.title, null, n.dateText, n.imageUrl, onClick = { actions.open(n.url, n.title, n.dateText) }, modifier = Modifier.width(276.dp), titleLines = 2, isNew = isNewItem(n.url))
         }

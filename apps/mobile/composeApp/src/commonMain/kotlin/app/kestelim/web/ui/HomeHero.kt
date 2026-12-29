@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.kestelim.resources.*
 import app.kestelim.resources.Res
 import app.kestelim.ui.theme.Spacing
@@ -105,24 +106,24 @@ internal fun HomeHero(date: LocalDate, occasion: Occasion?, onEndTrial: (() -> U
     CompositionLocalProvider(LocalContentColor provides Color.White) { Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp)).background(occasion?.look?.bar() ?: KestelWebColors.Navy)) {
         if (occasion == null) Canvas(Modifier.matchParentSize()) { homeScene(sky, time.value) }
         Column {
-            Column(Modifier.windowInsetsPadding(WindowInsets.statusBars).pageSide().padding(top = Spacing.m)) {
+            Column(Modifier.windowInsetsPadding(WindowInsets.statusBars).pageSide().padding(top = 14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { CappedFontScale(1.25f) { BrandAssets.Logo(size = 46.dp); BrandName() } }
                     HeadButtons(head)
                 }
-                Row(Modifier.padding(top = Spacing.l), verticalAlignment = Alignment.Top) {
+                Row(Modifier.padding(top = 20.dp), verticalAlignment = Alignment.Top) {
                     CappedFontScale(1.5f) {
                         Column(Modifier.weight(1f)) {
                             val day = stringArrayResource(Res.array.web_weekdays).getOrNull(date.dayOfWeek.isoDayNumber - 1)
                             val month = stringArrayResource(Res.array.web_months).getOrNull(date.month.ordinal)
-                            if (day != null && month != null) Text(stringResource(Res.string.web_hello_date, day, date.day.toString(), month), style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.92f))
+                            if (day != null && month != null) Text(capitals(stringResource(Res.string.web_hello_date, day, date.day.toString(), month)), style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.4.sp), fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.86f), modifier = Modifier.padding(bottom = 4.dp))
                             Text(stringResource(greeting(head.hour)), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.semantics { heading() })
                         }
                         if (sky.now != null) HeroWeather(sky, head.onWeather)
                     }
                 }
             }
-            if (occasion == null) Spacer(Modifier.height(124.dp)) else OccasionBanner(occasion, trial = onEndTrial != null, onClose = { onEndTrial?.invoke() })
+            if (occasion == null) Spacer(Modifier.height(106.dp)) else OccasionBanner(occasion, trial = onEndTrial != null, onClose = { onEndTrial?.invoke() })
         }
     } }
 }

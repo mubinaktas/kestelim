@@ -708,7 +708,7 @@
     <string name="web_cd_menu">Menüyü aç</string>
     <string name="web_cd_search">Ara</string>
     <string name="web_read_more">Devamını Oku</string>
-    <string name="web_see_all">Tümünü gör</string>
+    <string name="web_see_all">Tümü</string>
     <string name="web_home_announcements">Duyurular</string>
     <string name="web_item_corporate">Kurumsal Yapı</string>
     <string name="web_item_vice_mayors">Başkan Yardımcıları</string>
@@ -947,7 +947,7 @@
     <string name="web_director_none">Belediye, müdürlüğün kendi numarasını ve e-postasını yayımlamıyor. İletişim Merkezi’ni arayıp müdürlüğün adını söyleyin.</string>
     <string name="web_today_duty">Nöbetçi eczane</string>
     <string name="web_today_more">ve %1$s eczane daha</string>
-    <string name="web_today_until">Nöbet bitişi: %1$s</string>
+    <string name="web_today_until">Bitiş %1$s</string>
     <string name="web_today">Bugün</string>
     <string name="web_tomorrow">Yarın</string>
     <string name="web_today_event">Etkinlik · %1$s</string>

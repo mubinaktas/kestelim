@@ -54,6 +54,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.core.ExternalLinks
@@ -122,6 +128,8 @@ internal fun Sky.label(): StringResource = when (this) {
 internal fun TodayStrip(
     weather: WebContentViewModel<Weather>, duty: WebContentViewModel<DutyList>, events: WebContentViewModel<List<EventItem>>,
     prayers: WebContentViewModel<PrayerTimes>, quakes: WebContentViewModel<List<Quake>>, clock: Clock, open: (String) -> Unit, modifier: Modifier = Modifier,
+    /** Above the boxes only what is urgent: who is on duty, and an earthquake. The rest stands further down. */
+    urgent: Boolean = true,
 ) {
     RetryOnReturn(weather)
     RetryOnReturn(duty)
@@ -138,14 +146,14 @@ internal fun TodayStrip(
     val prayer = iftar?.let { PrayerTimes.SUNSET to it } ?: table?.next(now)
     // Only one that people around here will have felt.
     val quake = quakes.state.collectAsStateWithLifecycle().value.content?.firstOrNull { it.magnitude >= 4 && now - it.ms in 0..24 * 3_600_000L }
-    if (onDuty.isEmpty() && event == null && prayer == null && quake == null) return
+    if (if (urgent) onDuty.isEmpty() && quake == null else event == null && prayer == null) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        onDuty.firstOrNull()?.let { p -> DutyCard(p, onDuty.size - 1, now) { open(Routes.PHARMACIES) } }
+        if (urgent) onDuty.firstOrNull()?.let { p -> DutyCard(p, onDuty.size - 1, now) { open(Routes.PHARMACIES) } }
         val prayerLine = prayer?.let { (i, at) -> stringResource(Res.string.web_prayer_next, prayerName(i, iftar != null), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now)) }
         val lines = listOfNotNull<@Composable () -> Unit>(
-            quake?.let { q -> { TodayLine(WebIcons.Quake, Tone.RED, stringResource(Res.string.web_today_quake, ago(now - q.ms), q.distanceKm.toString()), "${magnitude(q.magnitude)} · ${q.place}") { open(Routes.QUAKES) } } },
-            prayerLine?.let { text -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), text) { open(Routes.PRAYERS) } } },
-            event?.let { (e, date) -> { EventLine(e, date, today) } },
+            quake?.takeIf { urgent }?.let { q -> { TodayLine(WebIcons.Quake, Tone.RED, stringResource(Res.string.web_today_quake, ago(now - q.ms), q.distanceKm.toString()), "${magnitude(q.magnitude)} · ${q.place}") { open(Routes.QUAKES) } } },
+            prayerLine?.takeIf { !urgent }?.let { text -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), text) { open(Routes.PRAYERS) } } },
+            event?.takeIf { !urgent }?.let { (e, date) -> { EventLine(e, date, today) } },
         )
         if (lines.isNotEmpty()) RowGroup(lines) { it() }
     }
@@ -175,25 +183,31 @@ private fun DutyCard(p: DutyPharmacy, others: Int, now: Long, onClick: () -> Uni
     val uri = LocalUriHandler.current
     fun hour(ms: Long) = KestelTime.hhmm(Instant.fromEpochMilliseconds(ms))
     val open = p.isOnDuty(now)
+    val way = stringResource(Res.string.web_today_directions, p.name)
     val hood = remember(p) { if (p.lat != null && p.lng != null) CityMap.hoodAt(CityMap.point(p.lat, p.lng))?.name else null }
-    WebCard(onClick = onClick, padding = PaddingValues(start = 14.dp, end = Spacing.s, top = Spacing.m, bottom = Spacing.m)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            Box(Modifier.size(52.dp)) {
-                ArtIcon(WebIcons.Pharmacy, 46.dp, Color(0xFFB3261E))
-                if (open) Box(Modifier.align(Alignment.TopEnd).size(16.dp).background(Color.White, CircleShape).padding(2.5.dp).background(Color(0xFF1E9E5A), CircleShape))
+    WebCard(onClick = onClick, padding = PaddingValues(start = 14.dp, end = Spacing.m, top = 13.dp, bottom = 13.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(36.dp)) {
+                ArtIcon(WebIcons.Pharmacy, 42.dp, Color(0xFFB3261E))
+                if (open) Box(Modifier.align(Alignment.TopEnd).offset(3.dp, (-2).dp).size(13.dp).background(Color.White, CircleShape).padding(2.dp).background(Color(0xFF1E9E5A), CircleShape))
             }
             Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.web_today_duty), style = MaterialTheme.typography.labelMedium, color = Grey)
                 Text(Pharmacies.nameOf(p.name), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val time = if (open) p.endMs?.let { stringResource(Res.string.web_today_until, hour(it)) } else p.startMs?.let { stringResource(Res.string.web_today_from, hour(it)) }
-                if (time != null) Text(time, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = if (open) Color(0xFF0B6B3A) else Color(0xFFB3261E))
                 val more = listOfNotNull(hood, others.takeIf { it > 0 }?.let { stringResource(Res.string.web_today_more, it.toString()) })
-                if (more.isNotEmpty()) Text(more.joinToString(" "), style = MaterialTheme.typography.bodySmall, color = Grey)
+                Text(
+                    buildAnnotatedString {
+                        if (time != null) withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = if (open) Color(0xFF0B6B3A) else Color(0xFFB3261E))) { append(time) }
+                        if (time != null && more.isNotEmpty()) append(" · ")
+                        append(more.joinToString(" "))
+                    },
+                    style = MaterialTheme.typography.bodySmall, color = Grey, modifier = Modifier.padding(top = 3.dp),
+                )
             }
-            if (p.lat != null && p.lng != null || p.address.isNotBlank()) RoundAction(
-                WebIcons.Directions, stringResource(Res.string.web_today_directions, p.name),
+            if (p.lat != null && p.lng != null || p.address.isNotBlank()) Surface(
+                shape = RoundedCornerShape(15.dp), color = Color.White, contentColor = KestelWebColors.Main, border = BorderStroke(1.dp, Color(0xFFDCE3EB)), modifier = Modifier.size(48.dp),
                 onClick = { runCatching { uri.openUri(if (p.lat != null && p.lng != null) ExternalLinks.directions(p.lat, p.lng, p.name) else ExternalLinks.mapSearch("${p.name}, ${p.address}")) } },
-            )
+            ) { Box(contentAlignment = Alignment.Center) { ArtIcon(Art.Navigate, 36.dp, KestelWebColors.Main, Modifier.semantics { contentDescription = way }) } }
         }
     }
 }
@@ -251,7 +265,7 @@ fun WeatherScreen(viewModel: WebContentViewModel<Weather>, clock: Clock, modifie
                 padded("now") { NowCard(current) }
                 padded("hoursTitle") { SectionTitle(stringResource(Res.string.web_weather_hours)) }
                 item(key = "hours") {
-                    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = PageSide), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         items(weather.next(now, 24), key = { it.ms }) { HourCard(it) }
                     }
                 }

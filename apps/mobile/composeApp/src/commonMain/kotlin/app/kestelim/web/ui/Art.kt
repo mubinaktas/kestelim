@@ -108,6 +108,7 @@ object Art {
     val Home: ImageVector by line("M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z")
     val Compass: ImageVector by line("M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM16.24 7.76l-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z")
     val Camera: ImageVector by line("M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4zM9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z")
+    val Navigate: ImageVector by line("M3 11l19-9l-9 19l-2-8z")
     val Mukhtar: ImageVector by line("M2 21a8 8 0 0 1 13.292-6M5 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM16 19l2 2 4-4")
     val Deputies: ImageVector by line("M18 21a8 8 0 0 0-16 0M5 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3")
     val Hall: ImageVector by line("M2 10s3-3 3-8M22 10s-3-3-3-8M10 2c0 4.4-3.6 8-8 8M14 2c0 4.4 3.6 8 8 8M2 10s2 2 2 5M22 10s-2 2-2 5M8 15h8M2 22v-1a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M14 22v-1a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1")
@@ -179,7 +180,7 @@ object Art {
             WebIcons.Home to Home,
             WebIcons.Compass to Compass,
             WebIcons.Camera to Camera,
-            Mukhtar to Mukhtar, Deputies to Deputies, Hall to Hall, Rings to Rings, Baby to Baby, Facebook to Facebook, YouTube to YouTube, Instagram to Instagram, X to X,
+            Navigate to Navigate, Mukhtar to Mukhtar, Deputies to Deputies, Hall to Hall, Rings to Rings, Baby to Baby, Facebook to Facebook, YouTube to YouTube, Instagram to Instagram, X to X,
         )
     }
     private val pictures by lazy(LazyThreadSafetyMode.NONE) { listOf(Pharmacy, Facebook, YouTube, Instagram, X) }

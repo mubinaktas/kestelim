@@ -204,7 +204,7 @@ private fun Mosques() {
         Triple(stringResource(Res.string.web_mosque_baba_sultan), ExternalSites.BABA_SULTAN_MOSQUE_PHOTO, ExternalSites.BABA_SULTAN_MOSQUE),
         Triple(stringResource(Res.string.web_mosque_aglasan), ExternalSites.AGLASAN_MOSQUE_PHOTO, ExternalSites.AGLASAN_MOSQUE),
     )
-    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = PageSide, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
         items(all) { (name, photo, url) ->
             WebCard(onClick = { actions.open(url, name, null) }, modifier = Modifier.width(232.dp), padding = PaddingValues(Spacing.s)) {
                 // The minarets stand at the top of the photos.

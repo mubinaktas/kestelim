@@ -258,7 +258,7 @@ private val EventItem.date: String get() = "$day $month".trim()
 @Composable
 internal fun EventCarousel(events: List<EventItem>) {
     val actions = LocalWebActions.current
-    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = PageSide, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
         items(events, key = { it.url }) { e -> EventCard(e, onClick = { actions.open(e.url, e.title, e.date) }, modifier = Modifier.width(276.dp), short = true) }
     }
 }

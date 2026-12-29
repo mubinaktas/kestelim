@@ -2739,3 +2739,8 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 
 - **Kullanıcı bildirimi:** kale çizimi şatoya benzemiş; düz bir kale olsun.
 - **Çözüm:** ana sayfadaki ve açılıştaki kale, gerçek surun fotoğraflarına bakılarak yeniden çizildi: uzun, alçak, düz duvar; tuğla şeritler; duvardan az yüksek yuvarlak burçlar. Fotoğraf kopyalanmadı.
+
+## K-288 — Ana sayfa ferahladı (29 Aralık 2026)
+
+- **Kullanıcı bildirimi:** ana sayfa çok sıkışık.
+- **Çözüm:** kenar payı 20 dp, kutular 62 dp kare, bölüm başlıkları aralıklı büyük harf. Üstte yalnız nöbetçi eczane (ve varsa deprem) kartı durur; namaz vakti ve yaklaşan günler duyuruların altına indi.
