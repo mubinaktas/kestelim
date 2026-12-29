@@ -23,6 +23,12 @@ fun interface LocationProvider {
 
     /** Whether the phone already lets the app know, so that asking brings up no question. */
     fun allowed(): Boolean = false
+
+    /** This app's page in the phone's settings: once refused, only there can it be allowed. */
+    fun openSettings() = Unit
+
+    /** True where the page around the app forbids it, whatever the user says (the preview). */
+    val shutOut: Boolean get() = false
 }
 
 /** Platform provider bound to the current screen (Android needs the Activity for the prompt). */

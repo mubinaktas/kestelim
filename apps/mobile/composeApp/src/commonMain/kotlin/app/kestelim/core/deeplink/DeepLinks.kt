@@ -43,6 +43,8 @@ enum class LinkScreen(val key: String) {
     LIBRARY("library"),
     CONTACTS("emergency"),
     NEIGHBORHOODS("neighborhoods"),
+    WEATHER("weather"),
+    DAYS("days"),
     ;
 
     companion object {

@@ -2,6 +2,7 @@ package app.kestelim
 
 import app.kestelim.web.source.AlertScheduler
 import app.kestelim.web.source.NewsAlert
+import app.kestelim.web.source.PlannedAlert
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +14,7 @@ import platform.BackgroundTasks.BGTask
 import platform.BackgroundTasks.BGTaskScheduler
 import platform.Foundation.NSDate
 import platform.Foundation.dateWithTimeIntervalSinceNow
+import platform.Foundation.timeIntervalSince1970
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotification
 import platform.UserNotifications.UNNotificationPresentationOptionBanner
@@ -21,6 +23,7 @@ import platform.UserNotifications.UNNotificationPresentationOptions
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationResponse
 import platform.UserNotifications.UNNotificationSound
+import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
 import platform.UserNotifications.UNUserNotificationCenterDelegateProtocol
 import platform.darwin.NSObject
@@ -35,6 +38,7 @@ object IosNewsAlerts : AlertScheduler {
     private const val TASK = "app.kestelim.news"
     private const val EVERY = 6 * 60 * 60.0
     private const val LINK = "link"
+    private const val PLAN = "plan-"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var apiBaseUrl = ""
@@ -72,6 +76,8 @@ object IosNewsAlerts : AlertScheduler {
             // Out of time: the expiration handler has already said so.
             ensureActive()
             if (alert != null) show(alert)
+            alerts.replan()
+            ensureActive()
             task.setTaskCompletedWithSuccess(true)
         }
         task.expirationHandler = {
@@ -93,14 +99,28 @@ object IosNewsAlerts : AlertScheduler {
         BGTaskScheduler.sharedScheduler.submitTaskRequest(request, null)
     }
 
-    private fun show(alert: NewsAlert) {
+    /** Handed to iOS beforehand (K-297): these come on time, also when the app is closed and the phone offline. */
+    override fun plan(alerts: List<PlannedAlert>) {
+        val center = UNUserNotificationCenter.currentNotificationCenter()
+        center.getPendingNotificationRequestsWithCompletionHandler { waiting ->
+            center.removePendingNotificationRequestsWithIdentifiers(waiting.orEmpty().mapNotNull { (it as? UNNotificationRequest)?.identifier }.filter { it.startsWith(PLAN) })
+            alerts.forEach { p ->
+                val wait = p.atMs / 1000.0 - NSDate().timeIntervalSince1970
+                if (wait > 0) center.addNotificationRequest(UNNotificationRequest.requestWithIdentifier(PLAN + p.id, contentOf(p.alert), UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(wait, repeats = false)), null)
+            }
+        }
+    }
+
+    // Same identifier: a newer one takes the place of one not read yet.
+    override fun show(alert: NewsAlert) = UNUserNotificationCenter.currentNotificationCenter()
+        .addNotificationRequest(UNNotificationRequest.requestWithIdentifier(TASK, contentOf(alert), null), null)
+
+    private fun contentOf(alert: NewsAlert): UNMutableNotificationContent {
         val content = UNMutableNotificationContent()
         content.setTitle(alert.title)
         content.setBody(alert.text)
         content.setSound(UNNotificationSound.defaultSound)
         content.setUserInfo(mapOf<Any?, Any?>(LINK to alert.link))
-        // Same identifier: a newer one takes the place of one not read yet.
-        val request = UNNotificationRequest.requestWithIdentifier(TASK, content, null)
-        UNUserNotificationCenter.currentNotificationCenter().addNotificationRequest(request, null)
+        return content
     }
 }

@@ -70,6 +70,7 @@ fun PharmaciesScreen(viewModel: WebContentViewModel<DutyList>, ahead: WebContent
     WebContent(viewModel, ExternalSites.PHARMACIES, modifier, title = stringResource(Res.string.web_item_pharmacy)) { list ->
         val open = list.pharmacies.filter { it.isOnDuty(now) }
         val later = list.pharmacies.filter { !it.isOnDuty(now) && !it.isOver(now) && (it.endMs != null || isRecent(list, now)) }.sortedBy { it.startMs }
+        if (where.point == null) padded("where") { WhereLine(where) }
         if (open.isNotEmpty()) padded("now") { SectionTitle(stringResource(Res.string.web_duty_now)) }
         rows(open, key = { "now-${it.name}-${it.startMs}" }) { PharmacyCard(it, onDuty = true) }
         if (open.isEmpty()) padded("none") {

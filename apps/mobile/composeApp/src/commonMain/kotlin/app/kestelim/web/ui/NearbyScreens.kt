@@ -81,7 +81,7 @@ internal val NEAR_KINDS = listOf(
 
 /** Every place of one [kind], the nearest first, as a list or on the map; a touch tells more about one (K-290). */
 @Composable
-internal fun NearScreen(kind: NearKind, duty: WebContentViewModel<DutyList>?, nowMs: Long, mine: MapPlace?, onChangePlace: () -> Unit, onDuty: () -> Unit, modifier: Modifier = Modifier) {
+internal fun NearScreen(kind: NearKind, duty: WebContentViewModel<DutyList>?, nowMs: Long, mine: MapPlace?, onDuty: () -> Unit, modifier: Modifier = Modifier) {
     val label = stringResource(Res.string.web_near_duty)
     val list = duty?.state?.collectAsStateWithLifecycle()?.value?.content?.pharmacies.orEmpty()
     if (duty != null) { RetryOnReturn(duty); KeepFresh(duty) }
@@ -91,7 +91,8 @@ internal fun NearScreen(kind: NearKind, duty: WebContentViewModel<DutyList>?, no
     FollowMe(10.seconds)
     val from = remember(mine) { CityMap.hoods.firstOrNull { it.name == mine?.name }?.label ?: TOWN }
     val spots = remember(kind, night, label) { if (kind.kind == SpotKind.PHARMACY) pharmacySpots(night, label) else CityMap.spots.filter { it.kind == kind.kind } }
-    val rows = remember(spots, from, where.point) { spots.map { it to (where.metresTo(it.lat, it.lng) ?: CityMap.metres(it.at, from)) }.sortedBy { it.second } }
+    // While the user's place is not known, those of their own neighbourhood come first, but no distance is told.
+    val rows = remember(spots, from, where.point) { spots.map { it to where.metresTo(it.lat, it.lng) }.sortedBy { (s, away) -> away ?: CityMap.metres(s.at, from) } }
     var query by rememberSaveable { mutableStateOf("") }
     val found = remember(rows, query) { if (query.isBlank()) rows else rows.filter { (s, _) -> SearchText.matches("${s.name} ${s.where.orEmpty()} ${s.hood?.name.orEmpty()}", query) } }
     var onMap by rememberSaveable { mutableStateOf(false) }
@@ -113,33 +114,18 @@ internal fun NearScreen(kind: NearKind, duty: WebContentViewModel<DutyList>?, no
     } else LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { head() }
         padded("search") { search() }
-        padded("from") { From(where, mine, onChangePlace) }
+        padded("from") { WhereLine(where) }
         if (kind.kind == SpotKind.PHARMACY && query.isBlank()) padded("duty") {
             val first = night.firstOrNull()
             MenuCard(stringResource(Res.string.web_item_pharmacy), first?.let { Pharmacies.nameOf(it.name) } ?: stringResource(Res.string.web_near_duty_sub), WebIcons.Pharmacy, Tone.RED, onDuty)
         }
         if (found.isEmpty()) padded("none") { Text(stringResource(Res.string.web_near_none), style = MaterialTheme.typography.bodyLarge, color = Grey) }
-        rows(found, key = { (s, _) -> keyOf(s) }) { (s, metres) -> NearCard(s, metres, first = query.isBlank() && s === rows.first().first, onDuty = isOpen(s), kind = kind) { openKey = keyOf(s) } }
+        rows(found, key = { (s, _) -> keyOf(s) }) { (s, metres) -> NearCard(s, metres, first = metres != null && query.isBlank() && s === rows.first().first, onDuty = isOpen(s), kind = kind) { openKey = keyOf(s) } }
     }
-    if (open != null) NearSheet(open.first, open.second, isOpen(open.first), kind, located = where.point != null, night.firstOrNull { Pharmacies.same(it.name, open.first.name) }?.address) { openKey = null }
+    if (open != null) NearSheet(open.first, open.second, isOpen(open.first), kind, night.firstOrNull { Pharmacies.same(it.name, open.first.name) }?.address) { openKey = null }
 }
 
 private fun keyOf(s: Spot) = "${s.name}-${s.lat}-${s.lng}"
-
-/** From where the distances are counted. */
-@Composable
-private fun From(where: Whereabouts, mine: MapPlace?, onChangePlace: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        Column(Modifier.weight(1f)) {
-            whereText(where)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = KestelWebColors.Navy, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
-            Text(
-                if (where.point != null) stringResource(Res.string.web_near_from_here) else if (mine == null) stringResource(Res.string.web_near_from_town) else stringResource(Res.string.web_near_from, mine.name),
-                style = MaterialTheme.typography.bodySmall, color = Grey,
-            )
-        }
-        if (where.point == null && where.state != Whereabouts.State.ASKING) TextButton(onChangePlace, Modifier.heightIn(min = Sizes.minTouchTarget)) { Text(stringResource(Res.string.web_near_change), style = MaterialTheme.typography.labelLarge) }
-    }
-}
 
 @Composable
 private fun ColumnScope.NearMap(kind: NearKind, spots: List<Spot>, chosen: Spot?, me: MapPoint?, onSpot: (Spot?) -> Unit) {
@@ -161,7 +147,7 @@ private fun ColumnScope.NearMap(kind: NearKind, spots: List<Spot>, chosen: Spot?
 }
 
 @Composable
-private fun NearCard(s: Spot, metres: Int, first: Boolean, onDuty: Boolean, kind: NearKind, onClick: () -> Unit) {
+private fun NearCard(s: Spot, metres: Int?, first: Boolean, onDuty: Boolean, kind: NearKind, onClick: () -> Unit) {
     val (village, photo) = pictureOf(s, kind)
     WebCard(onClick = onClick, modifier = Modifier.pageSide(), padding = PaddingValues(Spacing.m)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -172,7 +158,7 @@ private fun NearCard(s: Spot, metres: Int, first: Boolean, onDuty: Boolean, kind
                 (s.where ?: s.hood?.name)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Grey) }
                 if (onDuty) Chip(stringResource(Res.string.web_near_duty), container = Color(0xFFFDECEC), content = Color(0xFFB3261E))
             }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            if (metres != null) Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (first) Text(capitals(stringResource(Res.string.web_near_first)), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF0B6B3A))
                 Text(
                     far(metres), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF0B6B3A), maxLines = 1,
@@ -193,7 +179,7 @@ private fun pictureOf(s: Spot, kind: NearKind) = remember(s) {
 /** Comes up from below when a place is touched: where it is, how far, the way there and its telephone. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NearSheet(s: Spot, metres: Int, onDuty: Boolean, kind: NearKind, located: Boolean, address: String?, onClose: () -> Unit) {
+private fun NearSheet(s: Spot, metres: Int?, onDuty: Boolean, kind: NearKind, address: String?, onClose: () -> Unit) {
     val actions = LocalWebActions.current
     val uri = LocalUriHandler.current
     val phone = remember(s) { if (kind.kind == SpotKind.PHARMACY) Pharmacies.ALL.firstOrNull { Pharmacies.same(it.name, s.name) }?.phone else null }
@@ -210,7 +196,7 @@ private fun NearSheet(s: Spot, metres: Int, onDuty: Boolean, kind: NearKind, loc
                 IconButton(onClick = onClose, modifier = Modifier.size(Sizes.minTouchTarget)) { Icon(WebIcons.Clear, stringResource(Res.string.web_city_close), tint = Grey) }
             }
             Text(at, style = MaterialTheme.typography.bodyLarge)
-            Text(if (located) awayText(metres) else stringResource(Res.string.web_near_from_centre, far(metres)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color(0xFFB3261E))
+            if (metres != null) Text(awayText(metres), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color(0xFFB3261E))
             NavyButton(stringResource(Res.string.web_directions), onClick = { runCatching { uri.openUri(if (s.near) ExternalLinks.mapSearch(s.onGoogle ?: "${s.name}, Kestel, Bursa") else ExternalLinks.directions(s.lat, s.lng, s.name)) } }, icon = WebIcons.Directions)
             if (phone != null) NavyButton(stringResource(Res.string.web_call) + ": " + readable(phone), onClick = { runCatching { uri.openUri(ExternalLinks.tel(phone)) } }, icon = WebIcons.Call, oneLine = true, container = Color(0xFF0B6B5C))
             NavyButton(stringResource(Res.string.web_show_on_map), onClick = { onClose(); actions.map(MapLink.point(s.lat, s.lng, s.name)) }, icon = WebIcons.Map, container = Color(0xFF3A5B7E))

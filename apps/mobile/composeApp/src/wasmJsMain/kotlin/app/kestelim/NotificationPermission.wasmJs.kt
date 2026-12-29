@@ -2,10 +2,10 @@ package app.kestelim.core.push
 
 import androidx.compose.runtime.Composable
 
-// Used only by the earlier screens (AppEdition.LEGACY), which the browser version never shows (K-208).
+// A browser page has no notifications; "Bildirimler" can be looked at and says where they do come (K-297).
 private object NoNotificationPermission : NotificationPermission {
-    override suspend fun isGranted() = false
-    override suspend fun request() = false
+    override suspend fun isGranted() = true
+    override suspend fun request() = true
     override fun openSystemSettings() = Unit
 }
 

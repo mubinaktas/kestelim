@@ -3,6 +3,7 @@ package app.kestelim.web
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithText
@@ -48,7 +49,7 @@ class NearFromHereTest {
         override suspend fun get(url: String): String = if (url == DutyChamber.URL) DUTY else error("offline")
     }
 
-    private fun near(answer: LocationResult, check: androidx.compose.ui.test.DesktopComposeUiTest.(shot: (String) -> Unit) -> Unit) {
+    private fun near(answer: LocationResult, route: String = Routes.near(SpotKind.PHARMACY), check: androidx.compose.ui.test.DesktopComposeUiTest.(shot: (String) -> Unit) -> Unit) {
         val clock = FakeClock(instant("2026-12-29T19:00:00Z"))
         val content = KestelWebContent(fetcher, JsonCache(InMemoryKeyValueStore(), clock), clock)
         lateinit var nav: NavHostController
@@ -62,7 +63,7 @@ class NearFromHereTest {
                 }
             }
             waitForIdle()
-            SwingUtilities.invokeAndWait { nav.navigate(Routes.near(SpotKind.PHARMACY)) }
+            SwingUtilities.invokeAndWait { nav.navigate(route) }
             waitForIdle()
             check { name ->
                 if (shots != null) {
@@ -94,14 +95,35 @@ class NearFromHereTest {
         waitForIdle()
         onNodeWithContentDescription("Konumumu kapat").performClick()
         waitForIdle()
-        onNodeWithText("Kestel merkeze göre", substring = true).assertIsDisplayed()
+        onNodeWithText("Yakınlığı görmek için", substring = true).assertIsDisplayed()
+        onNodeWithText("EN YAKIN").assertDoesNotExist()
+    }
+
+    /** From İzmir a pharmacy is some 200 km away, never the 400 metres it has to the town centre (K-298). */
+    @Test
+    fun fromAnotherTownTheRealDistanceIsTold() = near(LocationResult.Found(GeoPoint(38.4237, 27.1428))) { shot ->
+        onNodeWithText("Kestel dışındasınız", substring = true).assertIsDisplayed()
+        val away = onAllNodesWithText(" km", substring = true).fetchSemanticsNodes().flatMap { it.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() } }.map { it.text }.filter { Regex("[0-9]+,[0-9] km").matches(it) }
+        assertEquals(true, away.isNotEmpty() && away.all { it.substringBefore(',').toInt() in 240..300 }, away.toString())
+        shot("izmir")
+    }
+
+    /** The map asks too, and shows both the user and Kestel when they are far apart. */
+    @Test
+    fun theMapTellsWhereTheUserIs() = near(LocationResult.Found(GeoPoint(38.4237, 27.1428)), Routes.CITY_MAP) { shot ->
+        onNodeWithText("Kestel dışındasınız", substring = true).assertIsDisplayed()
+        onNodeWithContentDescription("Konumumu göster").performClick()
+        mainClock.advanceTimeBy(3000); waitForIdle()
+        shot("izmir-harita")
     }
 
     @Test
     fun withoutPermissionTheListStillStands() = near(LocationResult.Denied) { shot ->
         onNodeWithText("Konum izni verilmedi", substring = true).assertIsDisplayed()
-        onNodeWithText("Kestel merkeze göre", substring = true).assertIsDisplayed()
-        onNodeWithText("EN YAKIN").assertIsDisplayed()
+        onNodeWithText("Ayarları aç").assertIsDisplayed()
+        // No distance that could be taken for the user's own.
+        onNodeWithText("EN YAKIN").assertDoesNotExist()
+        onAllNodesWithText(" km", substring = true).assertCountEquals(0)
         shot("izinsiz")
     }
 

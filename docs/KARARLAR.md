@@ -2793,3 +2793,24 @@ Kullanıcı isteği: "nöbetçi eczane sayfası bu kadarla kalmasın, diğer gü
 ## K-296 — Aksu ve Barakfakih fotoğrafları (29 Aralık 2026)
 - **Aksu:** kullanıcının verdiği, ulu çınarın tamamını ve onarılmış çeşmeyi gösteren fotoğraf. Kaynağı bursadakultur.org'un Aksu sayfası (site: "Tüm hakları saklıdır"); öteki site fotoğrafları gibi adresinden yüklenir, uygulamaya gömülmez. Mağazaya çıkmadan izni alınmalıdır. TODO(İZİN)
 - **Barakfakih:** çınarın yalnız dallarını gösteren fotoğraf kullanıcı isteğiyle kalktı; çınar konağın fotoğrafında görünür.
+
+## K-297 — Bildirimler (29 Aralık 2026)
+
+Kullanıcı: "bildirim sistemi de kuralım içine". K-203'teki tek anahtar bir sayfaya dönüştü (yan menü > Bildirimler).
+
+- **Konular:** haber ve duyurular, etkinlikler, hava uyarıları, önemli günler (açık gelir); nöbetçi eczane ve semt pazarları her gün/hafta geldiği için kapalı gelir, kullanıcı açar. Bildirimlerin tamamı kullanıcı açana dek kapalıdır.
+- **Zamanı belli olanlar telefona önceden kurulur:** nöbet başlarken, pazar sabahı 08.30, etkinlikten önceki akşam 18.30, sert havadan önceki akşam 19.30, önemli gün sabahı 09.00, emlak vergisinin bitmesine 3 gün kala. İnternet gerekmez, uygulama kapalıyken de gelir. Uygulama her açıldığında ve arka plan denetiminde plan yenilenir. iOS'ta `UNTimeIntervalNotificationTrigger`, Android'de WorkManager; Android pil tasarrufunda gecikebilir, 4 saatten geç kalan gösterilmez.
+- **Hava uyarısı** yalnız kar, fırtına, 15 mm üstü yağış, −5° ve altı ya da 35° ve üstü için; yalnız tahminden.
+- Sunucu, hesap, jeton yok; seçimler telefonda kalır. **Belediyenin panelden anlık bildirim göndermesi sunucu, Firebase ve Apple geliştirici hesabı ister** (K-036, K-091, K-145'te hazır, bağlı değil).
+
+## K-298 — Yanlış uzaklık (29 Aralık 2026)
+
+Kullanıcı İzmir'deyken futbol sahası için "400 m" gördü.
+
+- **Neden:** konum bilinmeyince liste uzaklığı Kestel merkeze göre yazıyordu.
+- **Çözüm:** konum bilinmeden hiçbir listede uzaklık yazılmaz; "Konumu aç" ya da izin reddedildiyse "Ayarları aç" düğmesi çıkar, ayarlardan dönünce kendiliğinden bakılır. Kent haritası da açılınca izin ister. Kestel dışındaki kullanıcıya merkeze uzaklığı söylenir; harita düğmesi kullanıcıyı ve Kestel'i birlikte gösterir.
+- iOS'ta yeni konum alınamazsa telefonun son 10 dakikadaki konumu kullanılır. Önizleme sayfası konuma izin vermez, bunu yazar.
+
+## K-299 — Açılış yeniden (29 Aralık 2026)
+
+Kullanıcı: "çok düz", bayrak dalgalansın, Kestelim yazısı alttan çıksın. K-291'in sade kalesi kaldı; kuleye dalgalanan Türk bayrağı (2893 sayılı Kanun'un ölçüleriyle), iki ton taş ve alttan yaylanarak çıkan harfler eklendi. Süre 3 saniye, dokununca geçilir.

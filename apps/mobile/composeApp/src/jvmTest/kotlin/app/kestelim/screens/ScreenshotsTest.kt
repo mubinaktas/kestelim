@@ -196,7 +196,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
                 WebFrame(WebTab.HOME, newItems = 2) { NewsAndAnnouncementsScreen(news, ann, tenders, plans, it, events, kotlinx.datetime.LocalDate(2026, 12, 21), initial = NewsTab.ANNOUNCEMENTS) }
             }
         },
-        Shot("17-yan-menu", "Yan menü", "$SITE/ (ana menü)") { WebDrawer(previewAlerts, onOpen = {}) },
+        Shot("17-yan-menu", "Yan menü", "$SITE/ (ana menü)") { WebDrawer(hasAlerts = true, onOpen = {}) },
         // Only with real pictures: without them the viewer has nothing to show.
         if (pictures.isEmpty()) null else Shot("25-gorsel-buyutme", "Görsel büyütme", "$SITE/haberler/…") { ImageViewer(pictures, 0, onClose = {}) },
     ).filterNotNull()

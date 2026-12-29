@@ -1,5 +1,23 @@
 package app.kestelim.web.ui
 
+import app.kestelim.ui.theme.Sizes
+import app.kestelim.ui.theme.Spacing
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import app.kestelim.resources.web_alerts_settings
+import app.kestelim.resources.web_locate_allow
+import app.kestelim.resources.web_locate_why
+import app.kestelim.resources.web_locate_shut_out
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,6 +82,12 @@ internal class Whereabouts(private val provider: LocationProvider? = null, priva
         state = State.OFF
     }
 
+    val shutOut: Boolean get() = provider?.shutOut == true
+    fun openSettings() { provider?.openSettings() }
+
+    /** Back from the phone's settings, where it may have been allowed in the meantime. */
+    fun comeBack() { if (state == State.DENIED && provider?.allowed() == true) turnOn() }
+
     suspend fun look() {
         if (provider == null || !turn.tryLock()) return
         try {
@@ -93,6 +117,7 @@ internal fun rememberWhereabouts(provider: LocationProvider, settings: Locating)
 @Composable
 internal fun FollowMe(every: Duration, where: Whereabouts = LocalWhereabouts.current) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(where) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { where.comeBack() } }
     LaunchedEffect(where, where.on) {
         while (where.on) {
             lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
@@ -107,12 +132,29 @@ internal fun FollowMe(every: Duration, where: Whereabouts = LocalWhereabouts.cur
 internal fun whereText(where: Whereabouts): String? = when (where.state) {
     Whereabouts.State.OFF -> null
     Whereabouts.State.ASKING -> stringResource(Res.string.web_locate_asking)
-    Whereabouts.State.DENIED -> stringResource(Res.string.web_locate_denied)
+    Whereabouts.State.DENIED -> stringResource(if (where.shutOut) Res.string.web_locate_shut_out else Res.string.web_locate_denied)
     Whereabouts.State.UNAVAILABLE -> stringResource(Res.string.web_locate_none)
     Whereabouts.State.FOUND -> where.onMap?.let { at ->
         remember(at) { CityMap.hoodAt(at)?.name to CityMap.streetNear(at, 75)?.name }.let { (hood, street) ->
-            if (hood == null) stringResource(Res.string.web_locate_outside)
+            if (hood == null) stringResource(Res.string.web_locate_outside, far(CityMap.metres(at, TOWN)))
             else stringResource(Res.string.web_locate_here, listOfNotNull(hood, street?.let { stringResource(Res.string.web_city_by, it) }).joinToString(", "))
         }
     }
 }
+
+/** The line above with what can be done about it. Without a position no distance is shown anywhere: one from the town centre was taken for the user's own (K-298). */
+@Composable
+internal fun WhereLine(where: Whereabouts, modifier: Modifier = Modifier) {
+    val text = whereText(where) ?: stringResource(Res.string.web_locate_why)
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        Text(text, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium, color = KestelWebColors.Navy)
+        when {
+            where.state == Whereabouts.State.OFF -> LineButton(stringResource(Res.string.web_locate_allow), where::turnOn)
+            where.state == Whereabouts.State.DENIED && !where.shutOut -> LineButton(stringResource(Res.string.web_alerts_settings), where::openSettings)
+        }
+    }
+}
+
+@Composable
+private fun LineButton(text: String, onClick: () -> Unit) =
+    TextButton(onClick, Modifier.heightIn(min = Sizes.minTouchTarget)) { Text(text, style = MaterialTheme.typography.labelLarge) }

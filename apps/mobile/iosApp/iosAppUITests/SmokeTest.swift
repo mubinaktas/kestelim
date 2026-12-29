@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 
 /// Walks through the app on the simulator and keeps pictures in the test result (K-195); the iOS twin of
@@ -134,12 +135,6 @@ final class SmokeTest: XCTestCase {
         tap("Kaydet")
         _ = element("Kaydedildi")
         tap("Menüyü aç")
-        // Alerts (K-203): the permission question belongs to the system, not to the app.
-        tap("Bildirimler.*")
-        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 1)
-        if allow.waitForExistence(timeout: 10) { allow.tap() }
-        sleep(1)
-        shot("13-yan-menu")
         tap("Kaydettiklerim")
         _ = element(".*20[0-9][0-9].*")
         shot("14-kaydettiklerim")
@@ -148,6 +143,37 @@ final class SmokeTest: XCTestCase {
             .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
         _ = element("Kaydedildi")
         shot("17-geri-kaydirma")
+
+        // Alerts (K-203, K-297): the permission question belongs to the system, not to the app.
+        tap("Menüyü aç")
+        shot("13-yan-menu")
+        tap("Bildirimler")
+        tap("Bildirimler kapalı.*")
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 1)
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
+        _ = element("Bildirimler açık.*")
+        shot("21-bildirimler")
+        let test = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Deneme bildirimi gönder")).firstMatch
+        for _ in 0..<8 where !test.exists || test.frame.midY > app.frame.height * 0.75 { drag(from: 0.7, to: 0.35) }
+        tap("Deneme bildirimi gönder")
+        shot("22-deneme-bildirimi")
+    }
+
+    /// The user in İzmir: the map asks for the position and tells how far Kestel is (K-298).
+    @available(iOS 16.4, *)
+    func testLocation() {
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 38.4237, longitude: 27.1428))
+        passIntro()
+        tap("Keşfet", last: true)
+        let map = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Kent Haritası")).firstMatch
+        for _ in 0..<8 where !map.exists || map.frame.midY > app.frame.height * 0.75 { drag(from: 0.7, to: 0.4) }
+        tap("Kent Haritası.*")
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 1)
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
+        sleep(4)
+        tap("Konumumu göster")
+        sleep(2)
+        shot("23-konum")
     }
 
     /// kestelim:// while the app is running, asked of iOS itself as Safari or another app would.

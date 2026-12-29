@@ -26,7 +26,7 @@ private val BAZAAR_BANNER = Banner(VANI_SQUARE_PHOTO)
 
 /** The photo at the top of a page that brings none of its own: what the page is about, not the same one everywhere (K-227, K-233). */
 internal fun bannerOf(route: String, url: String = ""): Banner = when (route) {
-    Routes.WEATHER -> NATURE_BANNER
+    Routes.WEATHER, Routes.ALERTS -> NATURE_BANNER
     Routes.GALLERY, Routes.TOURS, WebTab.EXPLORE.route -> LAKE_BANNER
     Routes.QUAKES, Routes.ABOUT -> WINTER_BANNER
     Routes.AFAD, Routes.EMERGENCY, Routes.PHARMACIES, Routes.CITY_MAP, Routes.NEAR -> TOWN_BANNER

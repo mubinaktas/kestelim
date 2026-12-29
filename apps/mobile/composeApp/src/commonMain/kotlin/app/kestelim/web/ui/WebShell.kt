@@ -142,6 +142,7 @@ import app.kestelim.resources.*
 import app.kestelim.resources.Res
 import app.kestelim.resources.action_retry
 import app.kestelim.resources.web_about_title
+import app.kestelim.resources.web_alerts
 import app.kestelim.resources.web_event
 import app.kestelim.resources.web_events_coming
 import app.kestelim.resources.web_events_past
@@ -245,6 +246,7 @@ internal object Routes {
     const val GALLERY = "w/gallery"
     const val SAVED = "w/saved"
     const val ABOUT = "w/about"
+    const val ALERTS = "w/alerts"
     const val SEARCH = "w/search"
     const val NEWS = "w/news?tab={tab}"
     const val PAGE = "w/page?url={url}&title={title}&date={date}"
@@ -319,6 +321,9 @@ internal object Routes {
         LinkScreen.CONTACTS -> PHONES
         LinkScreen.LIBRARY -> LIBRARY
         LinkScreen.EVENTS -> EVENTS
+        LinkScreen.MARKETS -> MARKETS
+        LinkScreen.WEATHER -> WEATHER
+        LinkScreen.DAYS -> DAYS
         LinkScreen.NEIGHBORHOODS -> MUKHTARS
         else -> null
     }
@@ -463,6 +468,8 @@ private fun WebNav(
         }
     }
 
+    if (alerts != null) KeepPlanned(alerts)
+
     val local = KestelTime.local(Instant.fromEpochMilliseconds(ticking.value))
     val head = Head(
         heroSky(weather.state.collectAsStateWithLifecycle().value.content, ticking.value, local.hour), local.hour,
@@ -480,7 +487,7 @@ private fun WebNav(
             // On an inner page a swipe from the edge means "back" (iPhone); there the menu opens with its button (K-204).
             gesturesEnabled = drawer.isOpen || route == null || BAR_TABS.any { Routes.isTabRoot(route, it) },
             drawerContent = {
-                WebDrawer(alerts) { target ->
+                WebDrawer(alerts != null) { target ->
                     scope.launch { drawer.close() }
                     open(target)
                 }
@@ -599,6 +606,7 @@ private fun WebNav(
                         val directorates = viewModel(key = "dir") { WebContentViewModel(clock) { content.directorates() } }
                         LinkList(directorates, "${WebSources.SITE}/mudurlukler", title = stringResource(Res.string.web_item_directorates))
                     }
+                    screen(Routes.ALERTS) { if (alerts != null) AlertsScreen(alerts, clock) }
                     screen(Routes.ABOUT) { AboutScreen(version, onForget = content::forget) }
                     screen(Routes.SAVED) { SavedPagesScreen(content.saved) }
                     screen(Routes.MAYOR) { MayorScreen(viewModel(key = "mayor") { WebContentViewModel(clock) { content.mayor() } }) }
@@ -632,7 +640,7 @@ private fun WebNav(
                         val duty = if (kind.kind == SpotKind.PHARMACY) viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } } else null
                         val mine by content.myPlace.place.collectAsStateWithLifecycle()
                         val nowMs by rememberNow(clock)
-                        NearScreen(kind, duty, nowMs, mine, onChangePlace = { go(Routes.MY_PLACE) }, onDuty = { go(Routes.PHARMACIES) })
+                        NearScreen(kind, duty, nowMs, mine, onDuty = { go(Routes.PHARMACIES) })
                     }
                     screen(Routes.SPORTS) { SportsScreen(viewModel(key = "sports") { WebContentViewModel(clock) { content.sportsCentres() } }) }
                     screen(Routes.VISITED) { VisitedScreen(content.visited, onPlace = { go(Routes.place(it)) }) }
@@ -1225,13 +1233,13 @@ internal fun menuEntries(open: (Target) -> Unit): List<MenuEntry> =
     } + listOf(
         // The app's own screens, which the site's menu does not have.
         Triple(Res.string.web_saved_title, WebIcons.BookmarkOn, Routes.SAVED), Triple(Res.string.web_my_place, WebIcons.Home, Routes.MY_PLACE),
-        Triple(Res.string.web_sent_title, WebIcons.RequestIcon, Routes.SENT),
+        Triple(Res.string.web_sent_title, WebIcons.RequestIcon, Routes.SENT), Triple(Res.string.web_alerts, WebIcons.Bell, Routes.ALERTS),
         Triple(Res.string.web_quick_edit_title, WebIcons.Edit, Routes.QUICK_EDIT), Triple(Res.string.web_about_title, WebIcons.InfoAccess, Routes.ABOUT),
     ).map { (title, icon, route) -> MenuEntry(stringResource(title), icon, false) { open(Target.Screen(route)) } }
 
 /** Side menu with the site's whole menu; each group opens and closes like the site's own phone menu. */
 @Composable
-internal fun WebDrawer(alerts: NewsAlerts? = null, onOpen: (Target) -> Unit) {
+internal fun WebDrawer(hasAlerts: Boolean = false, onOpen: (Target) -> Unit) {
     // "Belediyemiz", the group used most, starts open.
     var expanded by rememberSaveable { mutableStateOf(1) }
     ModalDrawerSheet(drawerContainerColor = Color.White, windowInsets = WindowInsets(0)) {
@@ -1251,7 +1259,7 @@ internal fun WebDrawer(alerts: NewsAlerts? = null, onOpen: (Target) -> Unit) {
             DrawerLine(stringResource(Res.string.web_saved_title), WebIcons.Bookmark) { onOpen(saved) }
             val sent = Target.Screen(Routes.SENT)
             DrawerLine(stringResource(Res.string.web_sent_title), WebIcons.RequestIcon) { onOpen(sent) }
-            if (alerts != null) AlertsLine(alerts)
+            if (hasAlerts) DrawerLine(stringResource(Res.string.web_alerts), WebIcons.Bell) { onOpen(Target.Screen(Routes.ALERTS)) }
             HorizontalDivider(color = Color(0xFFE6EBF0))
             SITE_GROUPS.forEachIndexed { i, (title, items) ->
                 val isOpen = expanded == i

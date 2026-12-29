@@ -9,6 +9,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 actual fun rememberLocationProvider(): LocationProvider = BrowserLocation
 
 private object BrowserLocation : LocationProvider {
+    override val shutOut get() = insideAnotherPage()
+
     override suspend fun current(): LocationResult = suspendCancellableCoroutine { cont ->
         locate(
             found = { lat, lng -> if (cont.isActive) cont.resume(LocationResult.Found(GeoPoint(lat, lng))) },
@@ -16,6 +18,8 @@ private object BrowserLocation : LocationProvider {
         )
     }
 }
+
+private fun insideAnotherPage(): Boolean = js("window.self !== window.top")
 
 private fun locate(found: (Double, Double) -> Unit, failed: (Boolean) -> Unit): Unit = js(
     """{

@@ -1,5 +1,6 @@
 package app.kestelim.web.ui
 
+import kotlinx.coroutines.delay
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -179,11 +180,25 @@ fun CityMapScreen(
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     val where = LocalWhereabouts.current
-    LaunchedEffect(where) { where.arriveQuietly() }
+    LaunchedEffect(where) { where.arrive() }
     FollowMe(10.seconds)
     // The button was touched: as soon as the place is known the map goes there.
     var toMe by remember { mutableStateOf(false) }
-    LaunchedEffect(toMe, where.point) { if (toMe) where.onMap?.let { toMe = false; camera.show(scope, it, maxOf(camera.zoom, 1.4f)) } }
+    LaunchedEffect(toMe, where.point) {
+        if (toMe) where.onMap?.let { me ->
+            toMe = false
+            // From another town both are shown: the user and Kestel.
+            if (CityMap.hoodAt(me) != null) camera.show(scope, me, maxOf(camera.zoom, 1.4f))
+            else camera.show(scope, Rect(minOf(me.x, TOWN.x), minOf(me.y, TOWN.y), maxOf(me.x, TOWN.x), maxOf(me.y, TOWN.y)).let { it.inflate(it.maxDimension * 0.22f + 500f) })
+        }
+    }
+    // What there is to say about the place stands for a while, not for good.
+    var telling by remember { mutableStateOf(false) }
+    val outside = where.onMap?.let { CityMap.hoodAt(it) == null } == true
+    LaunchedEffect(where.state, outside, toMe) {
+        telling = where.state != Whereabouts.State.OFF && (where.state != Whereabouts.State.FOUND || outside)
+        if (telling) { delay(10.seconds); telling = false }
+    }
 
     var link by rememberSaveable { mutableStateOf(show?.takeUnless { it.startsWith("k:") }.orEmpty()) }
     var kindName by rememberSaveable { mutableStateOf(show?.takeIf { it.startsWith("k:") }?.drop(2).orEmpty()) }
@@ -269,10 +284,8 @@ fun CityMapScreen(
             if (searching) Results(query, spots, onKind = { closeSearch(); look(it) }) { closeSearch(); kindName = ""; choose(it) }
             else {
                 KindRow(kind, spots, ::look)
-                if (toMe && where.state != Whereabouts.State.FOUND) whereText(where)?.let { text ->
-                    Surface(shape = RoundedCornerShape(18.dp), color = Color.White, shadowElevation = 4.dp, modifier = Modifier.padding(12.dp)) {
-                        Text(text, style = MaterialTheme.typography.bodyMedium, color = INK, modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp).semantics { liveRegion = LiveRegionMode.Polite })
-                    }
+                if (telling) Surface(shape = RoundedCornerShape(18.dp), color = Color.White, shadowElevation = 4.dp, modifier = Modifier.padding(12.dp)) {
+                    WhereLine(where, Modifier.padding(horizontal = 16.dp, vertical = 11.dp))
                 }
             }
         }

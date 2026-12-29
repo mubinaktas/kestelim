@@ -34,7 +34,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.kestelim.core.push.NotificationPermission
 import app.kestelim.core.push.rememberNotificationPermission
 import app.kestelim.resources.Res
-import app.kestelim.resources.web_alerts
+import app.kestelim.resources.web_alerts_off
+import app.kestelim.resources.web_alerts_on
 import app.kestelim.resources.web_alerts_body
 import app.kestelim.resources.web_alerts_denied
 import app.kestelim.resources.web_alerts_denied_body
@@ -45,7 +46,7 @@ import app.kestelim.web.source.NewsAlerts
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-/** Side menu switch "Bildirimler" (K-203). The phone's permission is asked only when the user turns it on. */
+/** The switch of the whole (K-203). The phone's permission is asked only when the user turns it on. */
 @Composable
 internal fun AlertsLine(alerts: NewsAlerts, permission: NotificationPermission = rememberNotificationPermission()) {
     val wanted by alerts.on.collectAsStateWithLifecycle()
@@ -66,13 +67,13 @@ internal fun AlertsLine(alerts: NewsAlerts, permission: NotificationPermission =
             } else {
                 alerts.turn(false)
             }
-        }.heightIn(min = 56.dp).padding(horizontal = Spacing.l, vertical = Spacing.s),
+        }.heightIn(min = 56.dp).padding(horizontal = Spacing.l, vertical = Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         ArtIcon(WebIcons.Bell, 28.dp, KestelWebColors.Main)
         Column(Modifier.weight(1f)) {
-            Text(stringResource(Res.string.web_alerts), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(if (on) Res.string.web_alerts_on else Res.string.web_alerts_off), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
             Text(stringResource(Res.string.web_alerts_body), style = MaterialTheme.typography.bodySmall, color = Color(0xFF56616C))
         }
         Switch(on, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = KestelWebColors.Main))
