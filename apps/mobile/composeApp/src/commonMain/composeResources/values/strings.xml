@@ -892,6 +892,8 @@
     <string name="web_page_unavailable">Bu sayfa şu anda açılamadı. Biraz sonra tekrar deneyin ya da belediyenin kendi sayfasına bakın.</string>
     <string name="web_duty_now">Şu an nöbette</string>
     <string name="web_duty_later">Sıradaki nöbet</string>
+    <string name="web_duty_ahead">Önümüzdeki günler</string>
+    <string name="web_duty_ahead_end">%1$s gününden sonraki nöbetler, Eczacı Odası listeyi yayımlayınca burada görünür.</string>
     <string name="web_duty_unknown">Nöbet saati belirtilmemiş</string>
     <string name="web_duty_hours">Nöbet: %1$s – %2$s</string>
     <string name="web_duty_none_now">Şu anda nöbette görünen eczane yok. Gündüz saatlerinde diğer eczaneler açık olabilir.</string>

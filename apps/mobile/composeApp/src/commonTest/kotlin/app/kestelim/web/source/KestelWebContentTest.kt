@@ -20,6 +20,7 @@ import kotlin.random.Random
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -36,6 +37,7 @@ private class FakeFetcher(var page: () -> String) : WebPageFetcher {
         urls += url
         return page()
     }
+    override suspend fun dutyOn(day: LocalDate) = page()
 }
 
 class KestelWebContentTest {
@@ -88,7 +90,7 @@ class KestelWebContentTest {
             WebFixtures.VIDEOS to { content.publicSpots() }, WebFixtures.HALLS to { content.halls() },
             WebFixtures.EVENTS to { content.events() }, WebFixtures.ANIMALS to { content.cats() }, WebFixtures.ANIMALS to { content.dogs() },
             WebFixtures.PROJECTS to { content.projects() }, WebFixtures.CARE to { content.care() },
-            WebFixtures.DUTY to { content.dutyPharmacies() }, WebFixtures.SPORTS to { content.sportsCentres() },
+            WebFixtures.DUTY to { content.dutyPharmacies() }, "<input name=\"tarih1\">" to { content.dutyAhead() }, WebFixtures.SPORTS to { content.sportsCentres() },
             WebFixtures.PRAYERS to { content.prayerTimes() }, WebFixtures.QUAKES to { content.quakes() },
         )) {
             page = html

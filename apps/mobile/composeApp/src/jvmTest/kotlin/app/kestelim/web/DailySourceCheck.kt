@@ -56,6 +56,8 @@ class DailySourceCheck {
                     }
                 }
             },
+            // The Chamber gives out its list up to some day, so on the last day there may be none.
+            Check("Önümüzdeki günlerin nöbetleri") { web().dutyAhead().wrong { l -> l.forEach { println("${it.name} ${it.startMs}") }; null } },
             Check("Haberler") { web().news().wrong { null } },
             Check("Duyurular") { web().announcements().wrong { null } },
             Check("Müdürlükler") { web().directorates().wrong { null } },

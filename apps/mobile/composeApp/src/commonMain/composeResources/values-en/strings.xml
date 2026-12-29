@@ -835,6 +835,8 @@
     <string name="web_page_unavailable">This page could not be opened right now. Try again later or see the municipality’s own page.</string>
     <string name="web_duty_now">On duty now</string>
     <string name="web_duty_later">Next on duty</string>
+    <string name="web_duty_ahead">The coming days</string>
+    <string name="web_duty_ahead_end">Duties after %1$s appear here once the Chamber of Pharmacists gives out the list.</string>
     <string name="web_duty_unknown">Duty hours not given</string>
     <string name="web_duty_hours">On duty: %1$s – %2$s</string>
     <string name="web_duty_none_now">No pharmacy is listed as on duty right now. In the daytime other pharmacies may be open.</string>

@@ -2783,4 +2783,13 @@ Kullanıcı bildirimi: "salı pazarının yeri de yanlış olabilir, kent harita
 Kullanıcı isteği: "ne zaman yapıldığına, kaç yaşında olduğuna dair bilgiler ver".
 - Yer kartında, fotoğrafın altında ve kent haritasında "Yapılışı: 1572 · 454 yıllık" satırı; yaş her yıl kendiliğinden ilerler. Yılı bilinmeyenlerde yüzyıl ya da dönem yazar.
 - Kaynağı olmayan yere tarih yazılmaz (Barakfakih Türbesi ve çınarı, Ağlaşan ve Osmaniye camileri, Derekızık manastırı ve çeşmesi).
-- Aksu çeşmesi: yerel kaynak 1914 der ama II. Abdülhamid'in emriyle yapıldığını da yazar (tahtı 1909'da bitti); dönem yazıldı, 1914 metinde "bazı kaynaklar" diye geçer. Dudaklı Çınarı'nın 1.200 yaşı basındandır, ölçüm değildir.
+- Aksu çeşmesi: 1896 (bursadakultur.org, Aksu; II. Abdülhamid dönemi, Vali Münir Paşa). Başka bir yerel kaynağın verdiği 1914 bu dönemle bağdaşmadığından yazılmaz. Dudaklı Çınarı'nın 1.200 yaşı basındandır, ölçüm değildir.
+
+## K-295 — Önümüzdeki günlerin nöbetçi eczaneleri (29 Aralık 2026)
+Kullanıcı isteği: "nöbetçi eczane sayfası bu kadarla kalmasın, diğer günlerdeki nöbetçi eczaneleri de getirsin".
+- **Kaynak:** Eczacı Odası'nın sayfasındaki herkese açık "Nöbet göster" araması (tarih ve ilçe). Yalnız gün ve Kestel'in numarası gider; kullanıcıya ait hiçbir şey gitmez. robots.txt sayfaya izin verir; kimlik dürüsttür, saniyede en çok bir istek yapılır. Site reddederse bölüm görünmez, zorlanmaz.
+- **Ne kadar:** yarından başlayarak en çok yedi gün. Oda listeyi belli bir güne kadar yayımlar; ilk boş günde sorma biter ve listenin son günü ekranda yazar. Yalnız Nöbetçi Eczaneler açılınca sorulur, altı saat saklanır.
+
+## K-296 — Aksu ve Barakfakih fotoğrafları (29 Aralık 2026)
+- **Aksu:** kullanıcının verdiği, ulu çınarın tamamını ve onarılmış çeşmeyi gösteren fotoğraf. Kaynağı bursadakultur.org'un Aksu sayfası (site: "Tüm hakları saklıdır"); öteki site fotoğrafları gibi adresinden yüklenir, uygulamaya gömülmez. Mağazaya çıkmadan izni alınmalıdır. TODO(İZİN)
+- **Barakfakih:** çınarın yalnız dallarını gösteren fotoğraf kullanıcı isteğiyle kalktı; çınar konağın fotoğrafında görünür.

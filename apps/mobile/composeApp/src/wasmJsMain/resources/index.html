@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 
   // Pages stand in packs named page*.json (address -> text), pictures in img*.json (address -> base64).
   const json = f => real('site/' + f).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const list = json('index.json');
-  const sites = /^https:\/\/(www\.bursa\.bel\.tr|(www|kutuphane|sahiplen)\.kestel\.bel\.tr|kestel\.bel\.tr|kesteledeger\.com|belediye-assets\.s3\.eu-central-1\.amazonaws\.com|www\.kestelbelediyespor\.com|eczaneadresi\.com|www\.beo\.org\.tr|api\.met\.no|namazvakitleri\.diyanet\.gov\.tr|servisnet\.afad\.gov\.tr|bapi\.bursa\.bel\.tr|i\.ytimg\.com|fotograf\.bursa\.com\.tr|www\.kampingturkiye\.com|www\.bursahakimiyet\.com\.tr|kestelonline\.com|images\.bursadabugun\.com|www\.yenidonem\.com\.tr|www\.gezginaile\.net|www\.uludak\.org|esentepekonutlari\.com|www\.bursaport\.com|www\.sehirmedya\.com|img\.turkiyetoday\.com)\//;
+  const sites = /^https:\/\/(www\.bursa\.bel\.tr|(www|kutuphane|sahiplen)\.kestel\.bel\.tr|kestel\.bel\.tr|kesteledeger\.com|belediye-assets\.s3\.eu-central-1\.amazonaws\.com|www\.kestelbelediyespor\.com|eczaneadresi\.com|www\.beo\.org\.tr|api\.met\.no|namazvakitleri\.diyanet\.gov\.tr|servisnet\.afad\.gov\.tr|bapi\.bursa\.bel\.tr|i\.ytimg\.com|fotograf\.bursa\.com\.tr|www\.kampingturkiye\.com|www\.bursahakimiyet\.com\.tr|kestelonline\.com|images\.bursadabugun\.com|www\.yenidonem\.com\.tr|www\.gezginaile\.net|www\.uludak\.org|esentepekonutlari\.com|www\.bursaport\.com|www\.sehirmedya\.com|img\.turkiyetoday\.com|www\.bursadakultur\.org)\//;
   const loaded = {}, packs = {}, told = new Set(['https://kutuphane.kestel.bel.tr/rezervasyon/']);
   window.fetch = async (input, init) => {
     // The earthquake list's address holds today's date; the copy is kept without it.
@@ -53,6 +53,13 @@ html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 
       if (url.startsWith('https://eczaneadresi.com/')) {
         const live = await real(url).catch(() => null);
         if (live && live.ok) return live;
+      }
+      // The duty of a coming day is asked for with a form; a day without a copy is answered like one whose list is not out.
+      if (init?.method === 'POST' && url.startsWith('https://www.beo.org.tr/')) {
+        const day = (typeof init.body === 'string' ? init.body : new TextDecoder().decode(init.body)).match(/tarih1=([\d-]+)/)?.[1];
+        const f = (await list)[url + '#' + day];
+        const text = f ? (await (packs[f] ||= json(f)))[url + '#' + day] : '<input name="tarih1">';
+        return new Response(text, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
       const file = (await list)[url];
       if (!file) {

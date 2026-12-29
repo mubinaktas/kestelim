@@ -10,6 +10,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlinx.io.IOException
 
 /** The chamber's page (K-291). Names, addresses and numbers are invented; only the page's form is the real one. */
@@ -77,6 +78,47 @@ class DutyChamberTest {
         assertEquals(false, DutyPharmacies.answers(list, ms("2026-12-28T23:00:00Z")))
         assertEquals(false, DutyPharmacies.answers(list, ms("2026-12-30T10:00:00Z")))
         assertNotNull(list)
+    }
+
+    private val form = """<form method="post"><input type="date" name="tarih1"></form>"""
+
+    /** [answers] by day of the month; a missing day cannot be read. */
+    private fun ahead(answers: Map<Int, String>, store: InMemoryKeyValueStore = InMemoryKeyValueStore()) = KestelWebContent(
+        object : WebPageFetcher {
+            override suspend fun get(url: String): String = error("the plain page is not needed")
+            override suspend fun dutyOn(day: LocalDate): String { asked += "$day"; return answers[day.day] ?: throw IOException("offline") }
+        },
+        JsonCache(store, clock), clock,
+    )
+    private fun night(day: Int, name: String) = entry(name, "KESTEL", "$day.12.2026 18:00 / ${day + 1}.12.2026 08:30")
+
+    @Test
+    fun theComingDaysAreAskedUntilTheListEnds() = runTest {
+        val store = InMemoryKeyValueStore()
+        val days = mapOf(30 to form + night(30, "BİR"), 31 to form)
+        assertEquals(listOf("BİR"), ahead(days, store).dutyAhead().value!!.map { it.name })
+        assertEquals(listOf("2026-12-30", "2026-12-31"), asked)
+        // Read a moment ago: not asked again.
+        assertEquals(1, ahead(days, store).dutyAhead().value!!.size)
+        assertEquals(2, asked.size)
+    }
+
+    @Test
+    fun aDayThatCannotBeReadDoesNotHideTheOnesBefore() = runTest {
+        val r = ahead(mapOf(30 to night(30, "BİR"))).dutyAhead()
+        assertEquals(1, r.value!!.size)
+        assertNull(r.error)
+        assertNotNull(ahead(emptyMap()).dutyAhead().error)
+        // The site did not understand the day and gave today's list.
+        assertNotNull(ahead(mapOf(30 to form + night(29, "BUGÜN"))).dutyAhead().error)
+        assertNotNull(ahead(mapOf(30 to "<html>Bakımdayız</html>")).dutyAhead().error)
+    }
+
+    @Test
+    fun noListYetIsAnAnswerToo() = runTest {
+        val r = ahead(mapOf(30 to form)).dutyAhead()
+        assertEquals(emptyList(), r.value)
+        assertNull(r.error)
     }
 
     private companion object {

@@ -170,7 +170,7 @@ internal fun webShots(p: ShotPages): List<Shot> {
         shot("37-sahiplen", "Sahiplen", "sahiplen.kestel.bel.tr", WebTab.SERVICES) { AnimalsScreen(animals, animals, care, it) },
         shot("38-bakim-yazilari", "Sahiplen", "sahiplen.kestel.bel.tr", WebTab.SERVICES) { AnimalsScreen(animals, animals, care, it, firstTab = 2) },
         shot("39-projeler", "Projeler", "kesteledeger.com/tr/projelerimiz", WebTab.SERVICES) { ProjectsScreen(projects, it) },
-        shot("40-nobetci-eczane", "Nöbetçi Eczaneler", "$SITE/sayfa/nobetci-eczaneler (veri: Eczane Adresi)", WebTab.SERVICES) { app.kestelim.web.ui.PharmaciesScreen(vm(app.kestelim.web.source.DutyPharmacies.parse(WebFixtures.DUTY)!!), FakeClock(instant("2026-12-21T19:00:00Z")), it) },
+        shot("40-nobetci-eczane", "Nöbetçi Eczaneler", "$SITE/sayfa/nobetci-eczaneler (veri: Eczane Adresi)", WebTab.SERVICES) { app.kestelim.web.ui.PharmaciesScreen(vm(app.kestelim.web.source.DutyPharmacies.parse(WebFixtures.DUTY)!!), vm(emptyList<app.kestelim.web.source.DutyPharmacy>()), FakeClock(instant("2026-12-21T19:00:00Z")), it) },
         shot("41-randevu", "Randevu ve Rezervasyon", "$SITE/ (E-Portal)", WebTab.SERVICES) { app.kestelim.web.ui.BookingsScreen({}, {}, it) },
         shot("42-spor-tesisleri", "Spor Tesisleri", "www.kestelbelediyespor.com", WebTab.SERVICES) { app.kestelim.web.ui.SportsScreen(vm(app.kestelim.web.source.SportsPages.centres(WebFixtures.SPORTS)), it) },
         shot("43-turizm-haritasi", "Tarih ve Turizm Haritası", "$SITE/sayfa/kestel-tarih-ve-turizm-haritasi", WebTab.MUNICIPALITY) { app.kestelim.web.ui.TourismMapScreen(it) },

@@ -88,6 +88,7 @@ class EveryScreenTest {
 
     private val saved = object : WebPageFetcher {
         override suspend fun get(url: String): String = pages[url] ?: error("not saved")
+        override suspend fun dutyOn(day: kotlinx.datetime.LocalDate): String = pages["https://www.beo.org.tr/nobetci-eczaneler#$day"] ?: error("not saved")
     }
 
     @Test

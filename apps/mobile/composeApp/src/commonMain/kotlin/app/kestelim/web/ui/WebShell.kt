@@ -619,7 +619,10 @@ private fun WebNav(
                     }
                     screen(Routes.LIBRARY) { LibraryScreen(viewModel(key = "books") { WebSearchViewModel(search = content::books) }, content::copies, use = content::libraryUse) }
                     screen(Routes.PHARMACIES) {
-                        PharmaciesScreen(viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } }, clock)
+                        PharmaciesScreen(
+                            viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } },
+                            viewModel(key = "dutyahead") { WebContentViewModel(clock) { content.dutyAhead() } }, clock,
+                        )
                     }
                     screen(Routes.BOOKINGS) { BookingsScreen(openHalls = { open(Target.Screen(Routes.HALLS)) }, openSports = { open(Target.Screen(Routes.SPORTS)) }) }
                     screen(WebTab.EXPLORE.route) { ExploreScreen(viewModel(key = "areas") { WebContentViewModel(clock) { content.openAreas() } }, ::go) }

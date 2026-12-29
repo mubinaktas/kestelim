@@ -1,5 +1,7 @@
 package app.kestelim.web.ui
 
+import app.kestelim.core.time.KestelTime
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kestelim.web.source.Pharmacies
 import kotlin.time.Duration.Companion.seconds
 import androidx.compose.runtime.LaunchedEffect
@@ -55,12 +57,13 @@ import kotlin.time.Instant
 
 /** The pharmacies on duty, shown in the app. A duty that has ended is never shown, also from an old copy. */
 @Composable
-fun PharmaciesScreen(viewModel: WebContentViewModel<DutyList>, clock: Clock, modifier: Modifier = Modifier) {
+fun PharmaciesScreen(viewModel: WebContentViewModel<DutyList>, ahead: WebContentViewModel<List<DutyPharmacy>>, clock: Clock, modifier: Modifier = Modifier) {
     val uri = LocalUriHandler.current
     val browser = LocalInAppBrowser.current
     // The screen may stay open past the start or the end of a duty.
     val now by rememberNow(clock)
     KeepFresh(viewModel)
+    val coming by ahead.state.collectAsStateWithLifecycle()
     val where = LocalWhereabouts.current
     LaunchedEffect(where) { where.arrive() }
     FollowMe(20.seconds)
@@ -79,6 +82,14 @@ fun PharmaciesScreen(viewModel: WebContentViewModel<DutyList>, clock: Clock, mod
         }
         if (later.isNotEmpty()) padded("next") { SectionTitle(stringResource(Res.string.web_duty_later)) }
         rows(later, key = { "later-${it.name}-${it.startMs}" }) { PharmacyCard(it, onDuty = false) }
+        val days = coming.content.orEmpty().filter { d -> d.startMs != null && d.startMs > now && later.none { it.startMs == d.startMs && Pharmacies.same(it.name, d.name) } }
+        if (days.isNotEmpty()) {
+            padded("ahead") { SectionTitle(stringResource(Res.string.web_duty_ahead)) }
+            rows(days, key = { "ahead-${it.name}-${it.startMs}" }) { ComingDuty(it) }
+            padded("aheadEnd") {
+                Text(stringResource(Res.string.web_duty_ahead_end, dayName(KestelTime.date(Instant.fromEpochMilliseconds(days.maxOf { it.startMs!! })))), style = MaterialTheme.typography.bodyMedium, color = Grey)
+            }
+        }
         padded("advice") {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 Text(stringResource(Res.string.web_duty_advice), style = MaterialTheme.typography.bodyMedium)
@@ -94,6 +105,31 @@ fun PharmaciesScreen(viewModel: WebContentViewModel<DutyList>, clock: Clock, mod
 
 /** Without exact hours only a list read in the last half day says anything about today. */
 private fun isRecent(list: DutyList, now: Long) = list.fetchedAtMs != null && now - list.fetchedAtMs < 12 * 3_600_000L
+
+/** A duty of one of the coming days (K-295): the day first, for it is what one looks for. */
+@Composable
+private fun ComingDuty(p: DutyPharmacy) {
+    val uri = LocalUriHandler.current
+    WebCard(onClick = null, modifier = Modifier.pageSide()) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Column {
+                Text(dayName(KestelTime.date(Instant.fromEpochMilliseconds(p.startMs!!))), style = MaterialTheme.typography.titleSmall, color = Color(0xFFB3261E))
+                Text(Pharmacies.nameOf(p.name), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, modifier = Modifier.padding(top = 2.dp))
+                if (p.endMs != null) Text(stringResource(Res.string.web_duty_hours, at(p.startMs), at(p.endMs)), style = MaterialTheme.typography.bodyMedium, color = Grey)
+                if (p.address.isNotBlank()) Text(p.address, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = Spacing.s))
+                LocalWhereabouts.current.metresTo(p.lat, p.lng)?.let { Text(awayText(it), style = MaterialTheme.typography.titleSmall, color = Color(0xFFB3261E)) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                if (p.phone != null) NavyButton(stringResource(Res.string.web_call), onClick = { runCatching { uri.openUri(ExternalLinks.tel(p.phone)) } }, modifier = Modifier.weight(1f), icon = WebIcons.Call, oneLine = true)
+                NavyButton(
+                    stringResource(Res.string.web_directions),
+                    onClick = { runCatching { uri.openUri(if (p.lat != null && p.lng != null) ExternalLinks.directions(p.lat, p.lng, p.name) else ExternalLinks.mapSearch("${p.name}, ${p.address}")) } },
+                    modifier = Modifier.weight(1f), icon = WebIcons.Directions, container = Color(0xFF0B6B5C), oneLine = true,
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun PharmacyCard(p: DutyPharmacy, onDuty: Boolean) {

@@ -3,6 +3,7 @@ package app.kestelim.web.source
 import app.kestelim.core.time.KestelTime
 import app.kestelim.data.network.ApiJson
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toInstant
 import kotlinx.serialization.Serializable
@@ -23,6 +24,9 @@ data class DutyPharmacy(
 internal object DutyChamber {
     const val URL = "https://www.beo.org.tr/nobetci-eczaneler"
 
+    /** Kestel's number in the page's own list of towns. */
+    const val KESTEL = "1285"
+
     private val head = Regex("""<h4[^>]*>\s*<strong>([^<]*)</strong>\s*-\s*([^<]*)</h4>""")
     private val address = Regex("""fa-home[^>]*>\s*</i>([\s\S]*?)<i[^>]*fa-phone""")
     private val phone = Regex("""href="tel:([^"]*)"""")
@@ -37,6 +41,11 @@ internal object DutyChamber {
         val read = ours.map { (h, b) -> pharmacy(h.groupValues[1], b) ?: return null }
         return DutyList(published = true, fetchedAtMs = nowMs, pharmacies = read)
     }
+
+    /** The answer to a search by [day]: empty when that day's list is not out yet, null when the page is another one or another day's. */
+    fun parseDay(html: String, day: LocalDate): List<DutyPharmacy>? =
+        parse(html, 0)?.pharmacies?.takeIf { l -> l.all { KestelTime.date(Instant.fromEpochMilliseconds(it.startMs!!)) == day } }
+            ?: emptyList<DutyPharmacy>().takeIf { "name=\"tarih1\"" in html && "col-md-12 nobetci\"" !in html }
 
     private fun pharmacy(name: String, block: String): DutyPharmacy? {
         val h = hours.find(block)?.groupValues?.drop(1)?.map { it.toInt() } ?: return null

@@ -88,7 +88,6 @@ internal class PlacePhoto(val url: String, val shows: String, val top: Boolean =
             "${BUNDLED_IMAGES}lutfiye-foto.jpg" to "Lütfiye: Ersel.gunes, kamu malı",
             "${BUNDLED_IMAGES}barakfakih-konak.jpg" to "Barakfakih Köy Konağı: Basak, CC BY-SA 4.0, kırpıldı",
             "${BUNDLED_IMAGES}barakfakih-turbe.jpg" to "Barakfakih Türbesi: Basak, CC BY-SA 4.0, küçültüldü",
-            "${BUNDLED_IMAGES}barakfakih-cinar.jpg" to "Barakfakih Çınarı: Basak, CC BY-SA 4.0, kırpıldı",
             "${BUNDLED_IMAGES}derekizik-manzara.jpg" to "Derekızık manzarası: Zach1055, CC BY-SA 4.0",
             "${BUNDLED_IMAGES}saitabat-dere.jpg" to "Saitabat dere yatağı: Zach1055, CC BY-SA 4.0, aydınlatıldı",
             "${BUNDLED_IMAGES}burhaniye-dere.jpg" to "Burhaniye deresi: Zach1055, CC BY-SA 4.0, kırpıldı ve aydınlatıldı",
@@ -152,8 +151,9 @@ internal object PlacePhotos {
         ),
         "Aksu" to listOf(
             // The pictures of the whole plane tree are from before the fountain's repair; this one is of January 2022 (K-293).
+            PlacePhoto("https://www.bursadakultur.org/images/Aksu.JPG", "Meydandaki ulu çınar ve tarihî çeşme", sight = "Çınar", album = Album.HISTORY),
             PlacePhoto("$ARCHIVE/Kestel-Aksu-Kutuphanesi--1024x683.jpg", "Mahalle kütüphanesinin konağı", album = Album.VILLAGE),
-            PlacePhoto("$ARCHIVE/DSC00394-683x1024.jpg", "Çınarın altındaki meydan çeşmesi", sight = "Çeşmeler", album = Album.HISTORY, also = "Çınar"),
+            PlacePhoto("$ARCHIVE/DSC00394-683x1024.jpg", "Çınarın altındaki meydan çeşmesi", sight = "Çeşmeler", album = Album.HISTORY),
             PlacePhoto("$ARCHIVE/DSC00388-1024x683.jpg", "Yeşil pencereli eski ev", album = Album.HISTORY),
         ),
         "Dudaklı" to listOf(
@@ -169,7 +169,6 @@ internal object PlacePhotos {
         "Barakfakih" to listOf(
             PlacePhoto("${BUNDLED_IMAGES}barakfakih-konak.jpg", "Yenilenen Barakfakih Köy Konağı", sight = "Tarihî Konak", album = Album.HISTORY),
             PlacePhoto("${BUNDLED_IMAGES}barakfakih-turbe.jpg", "Barakfakih Türbesi", album = Album.HISTORY),
-            PlacePhoto("${BUNDLED_IMAGES}barakfakih-cinar.jpg", "Meydandaki Barakfakih Çınarı", sight = "Barakfakih Çınarı", album = Album.VILLAGE),
         ),
         "Ağlaşan" to listOf(PlacePhoto(ExternalSites.AGLASAN_MOSQUE_PHOTO, "Ağlaşan Camii", album = Album.HISTORY)),
         "Kozluören" to listOf(PlacePhoto("$PROJECTS/vlcsnap-2026-11-26-10h10m39s853pngppu.jpg", "Kozluören Yağlı Güreşleri", sight = "Er Meydanı", album = Album.VILLAGE)),
@@ -499,7 +498,7 @@ private fun SightCard(place: MapPlace, sight: Sight, onDirections: () -> Unit) {
 /** The sight on the card and its place; the photo is the place's own of it. */
 // One photo for each neighbourhood, so that no single one fills the row (K-275).
 internal val HIGHLIGHT_NAMES = listOf(
-    "Saitabat" to "Saitabat Şelalesi", "Aksu" to "Çeşmeler", "Dudaklı" to "Çınarlı Yol", "Alaçam" to "Kara Göl", "Kestel Merkez" to "Kestel Kalesi", "Gölbaşı" to "Gölbaşı Göleti", "Babasultan" to "Çınar",
+    "Saitabat" to "Saitabat Şelalesi", "Aksu" to "Çınar", "Dudaklı" to "Çınarlı Yol", "Alaçam" to "Kara Göl", "Kestel Merkez" to "Kestel Kalesi", "Gölbaşı" to "Gölbaşı Göleti", "Babasultan" to "Çınar",
     "Narlıdere" to "Narlıdere Şelalesi", "Gözede" to "Uludağ Manzarası", "Derekızık" to "Küreklidere Şelalesi", "Barakfakih" to "Tarihî Konak", "Erdoğan" to "Erdoğan Göleti", "Turanköy" to "Göl ve Ova Manzarası", "Orhaniye" to "Deliçay Vadisi",
 )
 

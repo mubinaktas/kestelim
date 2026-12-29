@@ -96,7 +96,9 @@ class LiveSiteCheck {
     internal fun network(): MockEngine {
         val client = client()
         return MockEngine { request ->
-            val ask = java.net.http.HttpRequest.newBuilder(java.net.URI(request.url.toString())).header("User-Agent", KestelWebFetcher.USER_AGENT).build()
+            val ask = java.net.http.HttpRequest.newBuilder(java.net.URI(request.url.toString())).header("User-Agent", KestelWebFetcher.USER_AGENT)
+                .apply { (request.body as? io.ktor.http.content.OutgoingContent.ByteArrayContent)?.takeIf { request.method == io.ktor.http.HttpMethod.Post }?.let { header("Content-Type", it.contentType.toString()).POST(java.net.http.HttpRequest.BodyPublishers.ofByteArray(it.bytes())) } }
+                .build()
             val answer = client.send(ask, java.net.http.HttpResponse.BodyHandlers.ofString())
             respond(answer.body(), HttpStatusCode.fromValue(answer.statusCode()))
         }

@@ -10,16 +10,20 @@ import app.kestelim.core.time.KestelTime
 import app.kestelim.data.remote.ApiResult
 import app.kestelim.data.remote.apiCall
 import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
@@ -112,6 +116,38 @@ class KestelWebContent(
         val b = second.value ?: return chamber
         val both = DutyPharmacies.join(a, b)
         return if (second.error == null) CachedResult(both, second.savedAt, null) else CachedResult(both, chamber.savedAt, chamber.error)
+    }
+
+    /**
+     * Who is on duty on the coming days (K-295), from tomorrow on. The Chamber gives out its list up to some day, so the
+     * first empty day ends the asking. When a later day cannot be read, the days before it are still shown.
+     */
+    suspend fun dutyAhead(): CachedResult<List<DutyPharmacy>> = withContext(work) {
+        val key = "web.dutyahead"
+        val list = ListSerializer(DutyPharmacy.serializer())
+        val today = KestelTime.date(clock.now())
+        val saved = cache.read(key, list)
+        if (saved != null && clock.isFresh(saved.savedAt, DUTY_AHEAD_FRESH) && KestelTime.date(saved.savedAt) == today) return@withContext CachedResult(saved.value, saved.savedAt, error = null)
+        lockOf(key).withLock {
+            cache.fetchOrCached(key, list, clock) {
+                apiCall {
+                    val read = mutableListOf<DutyPharmacy>()
+                    for (n in 1..DUTY_DAYS) {
+                        val date = today.plus(n, DateTimeUnit.DAY)
+                        val day = try {
+                            DutyChamber.parseDay(fetcher.dutyOn(date), date) ?: throw UnrecognisedPageException(DutyChamber.URL)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            if (read.isEmpty()) throw e else break
+                        }
+                        if (day.isEmpty()) break
+                        read += day
+                    }
+                    read.distinctBy { it.name to it.startMs }.sortedBy { it.startMs }
+                }
+            }
+        }
     }
 
     /** The weather (K-216). The service asks not to be read more often than its forecast changes. */
@@ -260,9 +296,11 @@ class KestelWebContent(
     private companion object {
         const val PAGES = "web.pages"
         const val MAX_PAGES = 24
+        const val DUTY_DAYS = 7
+        val DUTY_AHEAD_FRESH = 6.hours
         const val MAX_NEWS_PAGES = 50
 
         /** Every key given to [list] and [single]; the test of [forget] fails when one is missing. */
-        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty", "duty2", "sports", "weather", "photos", "prayers", "quakes", "markets", "markets2", "markets3", "areas")
+        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty", "duty2", "dutyahead", "sports", "weather", "photos", "prayers", "quakes", "markets", "markets2", "markets3", "areas")
     }
 }
