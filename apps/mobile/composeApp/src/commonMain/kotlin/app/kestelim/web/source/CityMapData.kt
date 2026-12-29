@@ -537,6 +537,8 @@ internal object CityMapData {
         "SPORT|40.20257|29.36472|Erdoğan halı sahası",
         "SPORT|40.20844|29.22021|Parla Güneş Anaokulu yanındaki halı saha",
         "SPORT|40.22496|29.26163|Serme futbol sahası",
+        "SPORT|40.19772|29.22497|Olimpik Buz Pateni ve Hokey Salonu|Namık Kemal Cad.",
+        "SPORT|40.20044|29.21422|Çilek Sosyal Yaşam Merkezi|Kale Mah. Cuma Cad. No: 21, Katlı Otopark 2. kat",
         "TRIP|40.07067|29.23521|Aynalı Göl||Alaçam>Aynalı Göl",
         "TRIP|40.07375|29.22872|Kara Göl||Alaçam>Kara Göl",
         "TRIP|40.07651|29.21908|Buzlu Göl||Alaçam>Buzlu Göl",

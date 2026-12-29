@@ -2830,3 +2830,10 @@ Kullanıcı: "hangi saha olduğunu anlayabilmem için fotoğraflarını da koy."
 - **Fotoğraf:** yalnız o sahanın kendisi. Mandıras (belediye, Eylül 2026), Erdoğan (bbursa.com, Ocak 2026), İlçe Stadyumu (belediyenin proje sayfası; dosya 2017 tarihli, daha yenisi bulunamadı). Çalışma sırasında adresinden yüklenir; bbursa.com için yayından önce izin gerekir.
 - **Fotoğrafı bulunmayanlar** başka yerin fotoğrafını almaz; futbol ve basketbol için ayrı simge gösterir.
 - Belediyenin yeni halı sahaları (Turan, Gölcük, Barakfakih, Ümitalan, Soğuksu, Babasultan ve diğerleri) yer bilgisi bulunamadığından haritada yok.
+
+## K-302 — Salonlar listede, asistan başka günün nöbetçisini de söylüyor (29 Aralık 2026)
+
+- **Spor Tesisleri** "salon" diyordu, listede salon yoktu. Yeri kesin bilinen ikisi eklendi: Olimpik Buz Pateni ve Hokey Salonu (OpenStreetMap), Çilek Sosyal Yaşam Merkezi (Kale Katlı Otopark'ın 2. katı). 15 Temmuz Şehitleri Spor Salonu ile 360 Genç Yaşam Merkezi'nin noktası bulunamadı; adresleri spor merkezleri sayfasında.
+- Spor kulübünün tesis fotoğrafları alınmadı: durdukları sitenin robots.txt dosyası otomatik erişimi kapatıyor.
+- **Kestelim'e Sor:** "Yarın hangi eczane nöbetçi?" sorusuna bugünün nöbetçisi söyleniyordu. Artık yarın, öbür gün ve gün adları anlaşılır; o günün listesi yoksa açıkça söylenir. Bildirimler ve uzaklıklar için de yanıt var.
+- Alt çubukta "Belediyemiz" yazısı kenara değmez.

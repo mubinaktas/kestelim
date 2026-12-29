@@ -114,6 +114,8 @@ internal object FieldPhotos {
 internal fun ballOf(spot: Spot): ImageVector? = when {
     spot.kind != SpotKind.SPORT -> null
     "asketbol" in spot.name -> Art.Basketball
+    "Buz Pateni" in spot.name -> Art.Snowflake
+    "Merkezi" in spot.name -> Art.Dumbbell
     else -> Art.Football
 }
 

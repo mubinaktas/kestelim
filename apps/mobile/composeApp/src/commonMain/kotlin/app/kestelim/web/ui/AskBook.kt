@@ -663,6 +663,18 @@ internal object AskBook {
             links = listOf(GuideLink("Duyurular", Routes.news(NewsTab.ANNOUNCEMENTS)), GuideLink("Etkinlikler", Routes.EVENTS), centre), listed = false,
         ),
         AskEntry(
+            AskGroup.RIGHTS, "Bildirimler", "Bildirimleri nasıl açarım?",
+            "Bildirimler sayfasında açın, sonra konularını seçin: haber ve duyurular, nöbetçi eczane, semt pazarları, etkinlikler, hava uyarıları ve önemli günler. İstediğinizi istediğiniz zaman kapatabilirsiniz. Telefon izin sorarsa “İzin ver”e dokunun.",
+            "|bildirimler|bildirim ac|bildirim al|bildirim gel|bildirim kapa|bildirim ayar|bana haber ver|bana hatirlat|hatirlatma", "",
+            links = listOf(GuideLink("Bildirimler", Routes.ALERTS)),
+        ),
+        AskEntry(
+            AskGroup.RIGHTS, "Konum ve uzaklıklar", "Uzaklıklar neden görünmüyor?",
+            "Uzaklık yalnız konum izni verilince hesaplanır. İzni vermediyseniz telefonun ayarlarından KESTELİM için konumu “kullanırken” olarak açın. Konumunuz telefonunuzda kalır.",
+            "|uzaklik neden|uzakliklar neden|uzaklik gorun|uzaklik yanlis|mesafe gorun|mesafe yanlis|konum izni|konum ac|konumu ac|konum calis|konumum yanlis|konumu yanlis", "",
+            links = listOf(GuideLink("Eczanelerin uzaklığı", Routes.near(SpotKind.PHARMACY)), GuideLink("Kent haritası", Routes.CITY_MAP)), listed = false,
+        ),
+        AskEntry(
             AskGroup.ROAD, "Elektrikli araç şarjı", "Elektrikli araç nerede şarj edilir?",
             "Uygulamada şarj istasyonlarının listesi yok; telefonunuzun haritasında “şarj istasyonu” diye arayın. Binanıza kurmak için elektrik dağıtım şirketine ve bina yönetimine başvurulur.",
             "|sarj istasyon|arac sarj|araba sarj|araci sarj|elektrikli arac|elektrikli araba", "",

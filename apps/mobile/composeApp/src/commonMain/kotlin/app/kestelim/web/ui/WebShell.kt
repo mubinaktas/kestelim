@@ -793,7 +793,7 @@ fun WebBottomBar(selected: WebTab?, onSelect: (WebTab) -> Unit, newItems: Int = 
         Box(Modifier.matchParentSize().padding(top = ADD_ABOVE + 26.dp).background(KestelWebColors.Page))
         Box(Modifier.navigationBarsPadding().sideInsets().widthIn(max = 560.dp).padding(start = 12.dp, end = 12.dp, bottom = 6.dp), contentAlignment = Alignment.TopCenter) {
             Surface(Modifier.padding(top = ADD_ABOVE).softShadow(14.dp, RoundedCornerShape(28.dp)), RoundedCornerShape(28.dp), Color.White, KestelWebColors.Text, border = BorderStroke(1.dp, Color(0xFFE3E9F0))) {
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 68.dp).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 68.dp).padding(horizontal = 6.dp).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
                     BAR_TABS.take(2).forEach { BarTab(it, selected == it, newItems, onSelect) }
                     Box(Modifier.weight(1f))
                     BAR_TABS.drop(2).forEach { BarTab(it, selected == it, newItems, onSelect) }
@@ -830,7 +830,7 @@ private fun RowScope.BarTab(tab: WebTab, on: Boolean, newItems: Int, onSelect: (
                 BadgedBox(badge = { Badge(Modifier.semantics { contentDescription = news }, containerColor = Color(0xFFB3261E)) }) { ArtIcon(tab.icon, 36.dp, color) }
             } else ArtIcon(tab.icon, 36.dp, color)
         }
-        CappedFontScale(((width - 24.dp) / 5 / 72.dp).coerceIn(0.8f, 1.15f)) {
+        CappedFontScale(((width - 36.dp) / 5 / 75.dp).coerceIn(0.8f, 1.15f)) {
             val style = MaterialTheme.typography.labelSmall
             Text(stringResource(tab.label), Modifier.padding(top = 3.dp), color = color, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1, softWrap = false, style = style, autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize))
         }

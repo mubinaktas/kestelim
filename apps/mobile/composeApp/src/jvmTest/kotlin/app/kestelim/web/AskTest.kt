@@ -52,6 +52,7 @@ class AskTest {
         markets = { listOf(Market("Salı Pazarı", 2, "A Sokak", "", null, null), Market("Cuma Pazarı", 5, "B Sokak", "", null, null)).takeIf { online } },
         heads = { listOf(MukhtarItem("Örnek Kişi", "Saitabat Mahallesi", "02240000000", null, "", "", 0)).takeIf { online } },
         numbers = { listOf(PhoneEntry("Fen İşleri Müdürlüğü", listOf("02240000001"), "", 0), PhoneEntry("Zabıta Amirliği", listOf("02240000002"), "", 0)).takeIf { online } },
+        ahead = { listOf(1, 2, 4, 5).map { d -> DutyPharmacy("Gün $d Eczanesi", "Örnek Cad. $d", null, null, null, ms + (24 * d - 3) * hour, ms + (24 * d + 11) * hour) }.takeIf { online } },
     )
 
     private fun ask(q: String, online: Boolean = true): AskAnswer = runBlocking { asker(online).answer(q) }
@@ -215,6 +216,22 @@ class AskTest {
             "teşekkür etmek istiyorum", "önerim var", "canlı destek", "insanla görüşmek istiyorum", "ne yapabilirsin", "neler sorabilirim", "günaydın", "nasılsın",
         )
         assertEquals(emptyList(), questions.filter { !ask(it).sure })
+    }
+
+    /** Asked about another day, it does not tell today's (K-302). */
+    @Test
+    fun theDutyOfAnotherDay() {
+        fun told(q: String) = ask(q).text
+        assertTrue("Örnek Eczanesi" in told("Bugün hangi eczane nöbetçi?"))
+        assertTrue("Örnek Eczanesi" in told("pazartesi günü nöbetçi eczane"))
+        assertTrue("Gün 1" in told("yarın hangi eczane nöbetçi"), told("yarın hangi eczane nöbetçi"))
+        assertTrue("Gün 2" in told("öbür gün nöbetçi eczane"))
+        assertTrue("Gün 4" in told("cuma günü nöbetçi eczane hangisi"))
+        assertTrue("Gün 5" in told("cumartesi nöbetçi eczane"))
+        told("perşembe günü nöbetçi eczane").let { assertTrue("elimde yok" in it && "Örnek" !in it, it) }
+        assertTrue("elimde yok" in runBlocking { asker(online = false).answer("yarın nöbetçi eczane") }.text)
+        assertEquals("Bildirimler", ask("bildirimleri nasıl açarım").title)
+        assertEquals("Konum ve uzaklıklar", ask("uzaklıklar neden görünmüyor").title)
     }
 
     @Test

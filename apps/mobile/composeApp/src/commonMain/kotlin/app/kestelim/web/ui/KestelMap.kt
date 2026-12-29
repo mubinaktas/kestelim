@@ -214,7 +214,7 @@ private val HEART = MapPoint(KESTEL_BOUNDS.center.x, KESTEL_BOUNDS.center.y)
 private fun WideMap.Name.from() = when (rank) { 0 -> 0f; 1 -> 0.0035f; 2 -> 0.0011f; 3 -> 0.008f; else -> 0.0006f }
 
 /** What the source gives no name of their own. */
-private val NAMELESS = setOf("Cami", "Futbol sahası", "Basketbol sahası", "Spor sahası")
+private val NAMELESS = setOf("Cami")
 private val HOODS_BY_SIZE by lazy { CityMap.hoods.sortedByDescending { it.km2 } }
 
 private fun DrawScope.outline(chosen: MapChoice, camera: MapCamera) {

@@ -1,6 +1,7 @@
 package app.kestelim.web.ui
 
 import app.kestelim.core.time.KestelTime
+import app.kestelim.web.source.DutyPharmacy
 import app.kestelim.web.source.CityMap
 import app.kestelim.web.source.DutyList
 import app.kestelim.web.source.ImportantDays
@@ -19,6 +20,7 @@ import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.plus
 
@@ -102,10 +104,12 @@ internal class Asker(
     private val clock: Clock,
     private val duty: suspend () -> DutyList?, private val weather: suspend () -> Weather?, private val prayers: suspend () -> PrayerTimes?,
     private val markets: suspend () -> List<Market>?, private val heads: suspend () -> List<MukhtarItem>?, private val numbers: suspend () -> List<PhoneEntry>?,
+    private val ahead: suspend () -> List<DutyPharmacy>? = { null },
 ) {
     constructor(content: KestelWebContent, clock: Clock) : this(
         clock, { content.dutyPharmacies().value }, { content.weather().value }, { content.prayerTimes().value },
         { content.markets().value }, { content.mukhtars().value }, { content.phoneDirectory().value },
+        { content.dutyAhead().value },
     )
 
     private class Intent(val strong: String, val weak: String = "", val answer: suspend (AskWords) -> AskAnswer?) {
@@ -117,7 +121,7 @@ internal class Asker(
 
     private val intents: List<Intent> = listOf(
         simple("iban havale eft|banka hesap", "banka hesap", "Belediyenin banka hesap numaraları burada; numarayı dokunup kopyalayabilirsiniz.", GuideLink("Banka hesapları", ExternalSites.BANK_ACCOUNTS)),
-        Intent("eczane nobetci|ilac al|ilac lazim|ilac nere") { w -> if (w.has("zabita noter")) null else pharmacy() },
+        Intent("eczane nobetci|ilac al|ilac lazim|ilac nere") { w -> if (w.has("zabita noter")) null else dutyDay(w)?.let { pharmacyOn(it) } ?: pharmacy() },
         simple("|su fatura|su borc|buski", "", "Su faturasına BUSKİ bakar; borcunuzu e-Devlet’teki BUSKİ sayfasından görebilirsiniz.", GuideLink("BUSKİ, e-Devlet’te", "https://www.turkiye.gov.tr/bursa-su-ve-kanalizasyon-idaresi-genel-mudurlugu"), GuideLink("Su arıza: 185", "tel:185")),
         simple("|elektrik fatura|gaz fatura|dogalgaz fatura|dogalgaz abone|elektrik abone|gaz abone|kombi", "", "Elektrik ve doğal gazın aboneliğine ve faturasına kendi şirketleri bakar, belediye bakmaz. Numarası faturanızın üzerindedir. Arıza için elektrikte 186, gazda 187 aranır.", GuideLink("Acil ve arıza hatları", Routes.EMERGENCY)),
         simple("|nufusu|nufus kac|kac kisi yas", "", "Kestel’in nüfusu ve öteki bilgileri belediyenin tanıtım sayfasında.", GuideLink("Kestel hakkında", ExternalSites.ABOUT)),
@@ -221,6 +225,25 @@ internal class Asker(
         val day = ImportantDays.coming(today).firstOrNull { it.name.key == asked.second.first } ?: return AskAnswer("Tarih takvimde.", listOf(screen))
         val dates = KestelTime.ddmmyyyy(day.from) + if (day.to != day.from) " – ${KestelTime.ddmmyyyy(day.to)}" else ""
         return AskAnswer("${asked.second.second}: $dates.", listOf(screen))
+    }
+
+    /** The coming day that a question about the duty names; null: it asks about now. */
+    private fun dutyDay(w: AskWords): LocalDate? {
+        val today = KestelTime.date(clock.now())
+        fun inDays(n: Int) = today.plus(n, DateTimeUnit.DAY)
+        if (w.has("|yarindan sonra|obur gun|ertesi gun")) return inDays(2)
+        if (w.has("yarin")) return inDays(1)
+        val day = DUTY_DAYS.firstOrNull { (words, _) -> w.has(words) }?.second ?: return null
+        return inDays((day - today.dayOfWeek.isoDayNumber + 7) % 7).takeIf { it != today }
+    }
+
+    private suspend fun pharmacyOn(date: LocalDate): AskAnswer {
+        val screen = GuideLink("Nöbetçi eczaneler", Routes.PHARMACIES)
+        val day = "${KestelTime.ddmmyyyy(date)} ${DAYS[date.dayOfWeek.isoDayNumber - 1]}"
+        val told = (ahead().orEmpty() + duty()?.pharmacies.orEmpty())
+            .filter { p -> p.startMs?.let { KestelTime.date(Instant.fromEpochMilliseconds(it)) } == date }.distinctBy { SearchText.fold(it.name) }
+        if (told.isEmpty()) return AskAnswer("$day gününün nöbetçi eczanesi elimde yok; liste henüz açıklanmamış olabilir.", listOf(screen))
+        return AskAnswer("$day günü nöbetçi:\n" + told.joinToString("\n") { "${it.name}: ${it.address}" }, told.mapNotNull { p -> p.phone?.let { GuideLink("${p.name}: ${readable(it)}", "tel:$it") } } + screen)
     }
 
     private suspend fun pharmacy(): AskAnswer {
@@ -337,6 +360,9 @@ internal class Asker(
         private val PRAYER_WORDS = listOf("imsak sahur", "gunes", "ogle ogul", "ikindi", "aksam iftar", "yatsi")
         private val DAYS = listOf("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
         private val DAY_WORDS = listOf("pazartesi", "sali", "carsamba", "persembe", "|cuma pazar|cuma gun|cuma hangi", "cumartesi", "|pazar gunu|pazar pazar")
+
+        /** "cumartesi" stands before "cuma", which it begins with. */
+        private val DUTY_DAYS = listOf("pazartesi" to 1, "sali" to 2, "carsamba" to 3, "persembe" to 4, "cumartesi" to 6, "cuma" to 5, "pazar" to 7)
 
         private val SIGHTS by lazy { TourismMap.ALL.flatMap { p -> MapGuide.sights(p).map { p to it } } }
 
