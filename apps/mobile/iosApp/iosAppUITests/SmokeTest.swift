@@ -161,7 +161,7 @@ final class SmokeTest: XCTestCase {
 
     /// The user in İzmir: the map asks for the position and tells how far Kestel is (K-298).
     @available(iOS 16.4, *)
-    func testLocation() {
+    func testZLocation() {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 38.4237, longitude: 27.1428))
         passIntro()
         tap("Keşfet", last: true)

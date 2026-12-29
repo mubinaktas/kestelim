@@ -2814,3 +2814,10 @@ Kullanıcı İzmir'deyken futbol sahası için "400 m" gördü.
 ## K-299 — Açılış yeniden (29 Aralık 2026)
 
 Kullanıcı: "çok düz", bayrak dalgalansın, Kestelim yazısı alttan çıksın. K-291'in sade kalesi kaldı; kuleye dalgalanan Türk bayrağı (2893 sayılı Kanun'un ölçüleriyle), iki ton taş ve alttan yaylanarak çıkan harfler eklendi. Süre 3 saniye, dokununca geçilir.
+
+## K-300 — İki nöbet kaynağı da susarsa (29 Aralık 2026)
+
+29 Aralık öğleden sonra eczacı odasının sitesi otomatik okumaya 403 vermeye başladı, yedek kaynak da günün listesini henüz yayımlamamıştı; uygulama "Bugünün listesi henüz gelmedi" dedi.
+
+- Önceki günlerde telefona inen "önümüzdeki günler" listesi (K-295) artık böyle günlerde bugünün nöbetçisi için kullanılır. Hiçbir liste yoksa uygulama yine açıkça "gelmedi" der, tahmin yazmaz.
+- 403 aşılmaya çalışılmaz. Kalıcı olursa odadan ya da belediyeden izinli erişim istenmesi gerekir. Günlük denetim (K-261) durumu gösterir.

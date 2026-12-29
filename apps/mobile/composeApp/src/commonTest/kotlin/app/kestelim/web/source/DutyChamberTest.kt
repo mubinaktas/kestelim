@@ -5,6 +5,7 @@ import app.kestelim.testing.FakeClock
 import app.kestelim.testing.InMemoryKeyValueStore
 import app.kestelim.testing.instant
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.days
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -119,6 +120,20 @@ class DutyChamberTest {
         val r = ahead(mapOf(30 to form)).dutyAhead()
         assertEquals(emptyList(), r.value)
         assertNull(r.error)
+    }
+
+    /** Both sources silent, as on 29 December 2026: what was read the day before still knows tonight's pharmacy (K-300). */
+    @Test
+    fun theListOfTheDayBeforeStandsInWhenNobodyAnswers() = runTest {
+        val store = InMemoryKeyValueStore()
+        ahead(mapOf(30 to form + night(30, "BİR"), 31 to form + night(31, "İKİ")), store).dutyAhead()
+        clock.advance(1.days)
+        val r = ahead(emptyMap(), store).dutyPharmacies()
+        assertEquals("BİR", r.value!!.pharmacies.first().name)
+        assertNull(r.error)
+        assertTrue(DutyPharmacies.answers(r.value, clock.now().toEpochMilliseconds()))
+        // Nothing kept: it stays unknown.
+        assertNotNull(ahead(emptyMap()).dutyPharmacies().error)
     }
 
     private companion object {

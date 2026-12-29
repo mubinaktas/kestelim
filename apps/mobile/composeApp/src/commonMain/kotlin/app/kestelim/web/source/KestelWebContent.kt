@@ -112,9 +112,20 @@ class KestelWebContent(
         val now = clock.now().toEpochMilliseconds()
         if (DutyPharmacies.answers(chamber.value, now)) return chamber
         val second = single("duty2", DutyPharmacies.URL, DutyList.serializer()) { json, _, at -> DutyPharmacies.parse(json)?.let { DutyPharmacies.merge(it, kept("duty2"), at) } }
-        val a = chamber.value ?: return second
-        val b = second.value ?: return chamber
-        val both = DutyPharmacies.join(a, b)
+        val a = chamber.value
+        val b = second.value
+        val both = if (a != null && b != null) DutyPharmacies.join(a, b) else a ?: b
+        // Neither knows about today: the list of the coming days, read on a day before, does (K-300).
+        if (!DutyPharmacies.answers(both, now)) {
+            val before = cache.read(DUTY_AHEAD, ListSerializer(DutyPharmacy.serializer()))
+            val today = before?.value.orEmpty().filter { !it.isOver(now) && it.startMs != null && it.startMs - now < 24 * 3_600_000L }
+            if (before != null && today.isNotEmpty()) {
+                val list = DutyList(published = true, fetchedAtMs = before.savedAt.toEpochMilliseconds(), pharmacies = today)
+                return CachedResult(both?.let { DutyPharmacies.join(list, it) } ?: list, before.savedAt, null)
+            }
+        }
+        if (a == null) return second
+        if (b == null || both == null) return chamber
         return if (second.error == null) CachedResult(both, second.savedAt, null) else CachedResult(both, chamber.savedAt, chamber.error)
     }
 
@@ -123,7 +134,7 @@ class KestelWebContent(
      * first empty day ends the asking. When a later day cannot be read, the days before it are still shown.
      */
     suspend fun dutyAhead(): CachedResult<List<DutyPharmacy>> = withContext(work) {
-        val key = "web.dutyahead"
+        val key = DUTY_AHEAD
         val list = ListSerializer(DutyPharmacy.serializer())
         val today = KestelTime.date(clock.now())
         val saved = cache.read(key, list)
@@ -297,6 +308,7 @@ class KestelWebContent(
         const val PAGES = "web.pages"
         const val MAX_PAGES = 24
         const val DUTY_DAYS = 7
+        private const val DUTY_AHEAD = "web.dutyahead"
         val DUTY_AHEAD_FRESH = 6.hours
         const val MAX_NEWS_PAGES = 50
 
