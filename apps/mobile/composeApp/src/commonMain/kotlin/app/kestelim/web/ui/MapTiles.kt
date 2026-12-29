@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -179,7 +180,14 @@ internal class MapTiles(private val base: BaseMap, private val relief: ImageBitm
                 val b = CityMap.point(south, east)
                 withTransform({ translate(a.x, a.y); scale((b.x - a.x) / p.width, (b.y - a.y) / p.height, Offset.Zero) }) { drawImage(p, filterQuality = FilterQuality.Medium) }
             }
-            if (zoom < 0.004f) picture(t.far, 42.2, 25.5, 35.7, 45.0) else picture(t.near, 41.1, 28.0, 39.4, 31.0)
+            fun country() = picture(t.far, 42.2, 25.5, 35.7, 45.0)
+            if (zoom < 0.004f) country() else {
+                // Beyond the finer picture the coarse one goes on.
+                val a = CityMap.point(41.1, 28.0)
+                val b = CityMap.point(39.4, 31.0)
+                clipRect(a.x, a.y, b.x, b.y, ClipOp.Difference) { country() }
+                picture(t.near, 41.1, 28.0, 39.4, 31.0)
+            }
             each('w') { drawPath(it, WATER) }
         }
         if (zoom > 0.002f) each('d') { drawPath(it, Color(0xFF9C8BB0), style = line(1.2f, PathEffect.dashPathEffect(floatArrayOf(6f / zoom, 3f / zoom)))) }

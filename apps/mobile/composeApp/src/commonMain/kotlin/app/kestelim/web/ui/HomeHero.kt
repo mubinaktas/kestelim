@@ -1,15 +1,10 @@
 package app.kestelim.web.ui
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,6 +51,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.kestelim.resources.*
@@ -98,34 +100,73 @@ internal fun greeting(hour: Int): StringResource = when (hour) {
     else -> Res.string.web_hello_night
 }
 
+/**
+ * The head of the home page. It stays while the page is read downwards (K-289): it grows smaller with the page, the picture
+ * keeps standing on its lower edge, the large words fade and the small ones come. [gone] is how far the page has moved, in
+ * pixels; [height] is the room the whole head needs, kept by the page;
+ * [onHeight] tells it. Only the words that show are there, for a finger and a screen reader alike.
+ */
 @Composable
-internal fun HomeHero(date: LocalDate, occasion: Occasion?, onEndTrial: (() -> Unit)?) {
+internal fun HomeHero(date: LocalDate, occasion: Occasion?, onEndTrial: (() -> Unit)?, gone: () -> Float, height: () -> Int, onHeight: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val sky = LocalHead.current.sky
+    val time = fallTime(sky, moves = occasion == null)
+    val slim = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this) + SLIM.roundToPx() }
+    // 0: the whole head, 1: as small as it gets.
+    val done = { val way = height() - slim; if (way <= 0) 0f else (gone() / way).coerceIn(0f, 1f) }
+    val small by remember(slim) { derivedStateOf { done() >= TURN } }
+    CompositionLocalProvider(LocalContentColor provides Color.White) {
+        Layout(
+            content = {
+                if (occasion == null) Canvas(Modifier.fillMaxSize()) {
+                    // The upper part of the sky goes, the castle stays.
+                    inset(0f, size.height - maxOf(height().toFloat(), size.height), 0f, 0f) { homeScene(sky, time.value) }
+                    drawRect(KestelWebColors.Navy.copy(alpha = 0.5f * done()))
+                } else Box(Modifier.fillMaxSize().background(occasion.look.bar()))
+                if (small) SlimWords() else HeroWords(date, occasion, onEndTrial)
+            },
+            modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp)).background(KestelWebColors.Navy),
+        ) { (scene, words), limits ->
+            val said = words.measure(limits.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+            if (!small) onHeight(said.height)
+            val whole = if (small) height() else said.height
+            val now = (whole - gone()).toInt().coerceIn(minOf(slim, whole), whole)
+            val behind = scene.measure(Constraints.fixed(limits.maxWidth, now))
+            layout(limits.maxWidth, now) {
+                behind.place(0, 0)
+                said.placeWithLayer(0, now - said.height) { alpha = if (small) (done() - TURN) / (1f - TURN) else 1f - done() / TURN }
+            }
+        }
+    }
+}
+
+/** The head at its smallest, under the status bar; and where the small words take over from the large ones. */
+private val SLIM = 66.dp
+private const val TURN = 0.55f
+
+@Composable
+private fun HeroWords(date: LocalDate, occasion: Occasion?, onEndTrial: (() -> Unit)?) {
     val head = LocalHead.current
     val sky = head.sky
-    val time = fallTime(sky, moves = occasion == null)
-    CompositionLocalProvider(LocalContentColor provides Color.White) { Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp)).background(occasion?.look?.bar() ?: KestelWebColors.Navy)) {
-        if (occasion == null) Canvas(Modifier.matchParentSize()) { homeScene(sky, time.value) }
-        Column {
-            Column(Modifier.windowInsetsPadding(WindowInsets.statusBars).pageSide().padding(top = 14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { CappedFontScale(1.25f) { BrandAssets.Logo(size = 46.dp); BrandName() } }
-                    HeadButtons(head)
-                }
-                Row(Modifier.padding(top = 20.dp), verticalAlignment = Alignment.Top) {
-                    CappedFontScale(1.5f) {
-                        Column(Modifier.weight(1f)) {
-                            val day = stringArrayResource(Res.array.web_weekdays).getOrNull(date.dayOfWeek.isoDayNumber - 1)
-                            val month = stringArrayResource(Res.array.web_months).getOrNull(date.month.ordinal)
-                            if (day != null && month != null) Text(capitals(stringResource(Res.string.web_hello_date, day, date.day.toString(), month)), style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.4.sp), fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.86f), modifier = Modifier.padding(bottom = 4.dp))
-                            Text(stringResource(greeting(head.hour)), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.semantics { heading() })
-                        }
-                        if (sky.now != null) HeroWeather(sky, head.onWeather)
+    Column {
+        Column(Modifier.windowInsetsPadding(WindowInsets.statusBars).pageSide().padding(top = 14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { CappedFontScale(1.25f) { BrandAssets.Logo(size = 46.dp); BrandName() } }
+                HeadButtons(head)
+            }
+            Row(Modifier.padding(top = 20.dp), verticalAlignment = Alignment.Top) {
+                CappedFontScale(1.5f) {
+                    Column(Modifier.weight(1f)) {
+                        val day = stringArrayResource(Res.array.web_weekdays).getOrNull(date.dayOfWeek.isoDayNumber - 1)
+                        val month = stringArrayResource(Res.array.web_months).getOrNull(date.month.ordinal)
+                        if (day != null && month != null) Text(capitals(stringResource(Res.string.web_hello_date, day, date.day.toString(), month)), style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.4.sp), fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.86f), modifier = Modifier.padding(bottom = 4.dp))
+                        Text(stringResource(greeting(head.hour)), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.semantics { heading() })
                     }
+                    if (sky.now != null) HeroWeather(sky, head.onWeather)
                 }
             }
-            if (occasion == null) Spacer(Modifier.height(106.dp)) else OccasionBanner(occasion, trial = onEndTrial != null, onClose = { onEndTrial?.invoke() })
         }
-    } }
+        if (occasion == null) Spacer(Modifier.height(106.dp)) else OccasionBanner(occasion, trial = onEndTrial != null, onClose = { onEndTrial?.invoke() })
+    }
 }
 
 /** How far what falls from the sky has come; it stands still on a phone set to show less motion. */
@@ -185,24 +226,23 @@ private fun HeroWeather(sky: HeroSky, onClick: () -> Unit) {
     }
 }
 
-/** What stays of the head when the page is read downwards. */
+/** What the head says when the page is read downwards. */
 @Composable
-internal fun SlimHead(shown: Boolean) {
+private fun SlimWords() {
     val head = LocalHead.current
     val sky = head.sky
-    AnimatedVisibility(shown, enter = slideInVertically(tween(200)) { -it } + fadeIn(tween(200)), exit = slideOutVertically(tween(160)) { -it } + fadeOut(tween(160))) {
-        Surface(color = LocalOccasion.current?.look.bar(), contentColor = Color.White, shape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp), shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.windowInsetsPadding(WindowInsets.statusBars).pageSide().heightIn(min = 62.dp).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BrandAssets.Logo(size = 38.dp)
-                CappedFontScale(1.25f) {
-                    Column(Modifier.weight(1f)) {
-                        Text("KESTELİM", style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                        if (sky.now != null) Text(listOfNotNull("${sky.now}°", sky.sky?.let { stringResource(it.label()) }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                    }
+    Row(Modifier.windowInsetsPadding(WindowInsets.statusBars).pageSide().height(SLIM), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        BrandAssets.Logo(size = 38.dp)
+        CappedFontScale(1.25f) {
+            Column(Modifier.weight(1f)) {
+                Text("KESTELİM", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                if (sky.now != null) Row(Modifier.clickable(role = Role.Button, onClick = head.onWeather), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    sky.sky?.let { SkyGlyph(it, sky.night, Modifier.size(16.dp)) }
+                    Text(listOfNotNull("${sky.now}°", sky.sky?.let { stringResource(it.label()) }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, maxLines = 1)
                 }
-                HeadButtons(head)
             }
         }
+        HeadButtons(head)
     }
 }
 

@@ -47,7 +47,13 @@ import app.kestelim.web.ui.AlertsLine
 import app.kestelim.web.ui.WebApp
 import javax.swing.SwingUtilities
 import kotlin.test.Test
+import app.kestelim.resources.Res
+import app.kestelim.resources.allStringArrayResources
+import app.kestelim.resources.allStringResources
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.stringArrayResource
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The whole website-derived app with sample pages: the ways a user moves between screens (K-189, K-190). */
 @OptIn(ExperimentalTestApi::class)
@@ -101,6 +107,35 @@ class WebNavigationTest {
             waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Atla").fetchSemanticsNodes().isEmpty() }
         }
         assertEquals(false, app.kestelim.web.ui.IntroState(prefs).open.value)
+    }
+
+    /**
+     * The test's finger runs in the "unconfined" loop, in which the resource library cannot read a text for the first time
+     * without waiting for itself; on a phone touches come through the main thread. So every text is read beforehand.
+     */
+    @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
+    private fun readTexts() = runComposeUiTest {
+        setContent {
+            A11yHost(1f) {
+                Res.allStringResources.values.forEach { stringResource(it) }
+                Res.allStringArrayResources.values.forEach { stringArrayResource(it) }
+            }
+        }
+    }
+
+    @Test
+    fun theHeadStaysWhileTheHomePageIsRead() {
+        readTexts()
+        app {
+            fun drag(from: Float, to: Float) { SwingUtilities.invokeAndWait { onRoot().performTouchInput { swipe(androidx.compose.ui.geometry.Offset(width / 2f, height * from), androidx.compose.ui.geometry.Offset(width / 2f, height * to), 400) } }; waitForIdle() }
+            val whole = onNodeWithContentDescription("Ara").fetchSemanticsNode().boundsInRoot
+            repeat(3) { drag(0.8f, 0.2f) }
+            // One search button, still at the top; the greeting has gone.
+            assertTrue(onNodeWithContentDescription("Ara").fetchSemanticsNode().boundsInRoot.top <= whole.top + 4f)
+            onNodeWithText("İyi günler").assertDoesNotExist()
+            repeat(6) { drag(0.3f, 0.9f) }
+            assertEquals(whole, onNodeWithContentDescription("Ara").fetchSemanticsNode().boundsInRoot)
+        }
     }
 
     @Test

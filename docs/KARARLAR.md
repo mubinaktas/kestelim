@@ -2744,3 +2744,10 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 
 - **Kullanıcı bildirimi:** ana sayfa çok sıkışık.
 - **Çözüm:** kenar payı 20 dp, kutular 62 dp kare, bölüm başlıkları aralıklı büyük harf. Üstte yalnız nöbetçi eczane (ve varsa deprem) kartı durur; namaz vakti ve yaklaşan günler duyuruların altına indi.
+
+## K-289 — Üst bölüm kaydırırken yukarıda kalır (29 Aralık 2026)
+
+- **Kullanıcı isteği:** sayfa aşağı inerken resim yukarıda kalsın (Yenişehir uygulamasındaki gibi).
+- **Çözüm:** ana sayfanın başı listeden çıktı, üstünde durur. Sayfa kaydıkça küçülür; kale alt kenarda kalır, resim koyulaşır, büyük yazıların yerine logo + hava + düğmeler gelir. Aynı anda yalnız bir yazı takımı ekrandadır (ekran okuyucu düğmeleri iki kez okumasın).
+- **Harita:** ince orman resminin dışında kaba resim sürer; Bursa'nın güneyindeki düz çizgi kalktı.
+- **Test notu:** Skiko testinde parmak hareketi "Unconfined" kuyrukta çalışır; ilk kez okunan bir yazı kendini bekler ve test donar. Telefonda dokunma ana iş parçacığından gelir. Test bu yüzden yazıları önceden okur.

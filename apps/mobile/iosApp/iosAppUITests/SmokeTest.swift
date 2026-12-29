@@ -57,6 +57,13 @@ final class SmokeTest: XCTestCase {
         _ = element("Hızlı İşlemler")
         sleep(4) // pictures
         shot("01-ana-sayfa")
+        let search = element("Ara").frame
+        for _ in 0..<3 { app.swipeUp() }
+        // The head stays while the page is read (K-289), and grows back at the top.
+        XCTAssertLessThanOrEqual(element("Ara").frame.minY, search.minY + 4)
+        shot("01b-ust-bolum")
+        for _ in 0..<5 { app.swipeDown() }
+        XCTAssertEqual(element("Ara").frame.minY, search.minY, accuracy: 2)
         app.swipeUp()
         sleep(1)
         shot("02-ana-sayfa-alt")

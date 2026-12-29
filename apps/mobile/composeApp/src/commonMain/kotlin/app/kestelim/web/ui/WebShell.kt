@@ -115,6 +115,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -1380,9 +1385,10 @@ private fun HomeContent(
         modifier = modifier.fillMaxSize(),
     ) {
         val list = rememberScreenListState()
-        val slim by remember(list) { derivedStateOf { list.firstVisibleItemIndex > 0 } }
+        // Kept with the page's place in the list: coming back, the head has its room at once.
+        var headHeight by rememberSaveable { mutableIntStateOf(0) }
         LazyColumn(Modifier.fillMaxSize().occasionBackground(occasion?.look), state = list, contentPadding = PaddingValues(bottom = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            item(key = "hero") { HomeHero(day, occasion, onEndTrial) }
+            item(key = "hero") { Spacer(Modifier.height(with(LocalDensity.current) { if (headHeight > 0) headHeight.toDp() else 300.dp })) }
             newsState.offlineSavedAt?.let { at -> padded("offline") { OfflineNotice(at) } }
             padded("today") { today() }
             item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = 2.dp), action = stringResource(Res.string.web_quick_edit), onSeeAll = { open(Target.Screen(Routes.QUICK_EDIT)) }) }
@@ -1458,7 +1464,12 @@ private fun HomeContent(
             }
             item { SiteFooter() }
         }
-        SlimHead(slim)
+        HomeHero(
+            day, occasion, onEndTrial, gone = { if (list.firstVisibleItemIndex == 0) list.firstVisibleItemScrollOffset.toFloat() else Float.MAX_VALUE / 2 },
+            height = { headHeight }, onHeight = { headHeight = it },
+            // Over the list, yet read first; a finger that starts here moves the page as well.
+            modifier = Modifier.semantics { isTraversalGroup = true; traversalIndex = -1f }.scrollable(list, Orientation.Vertical, reverseDirection = true),
+        )
     }
 }
 
