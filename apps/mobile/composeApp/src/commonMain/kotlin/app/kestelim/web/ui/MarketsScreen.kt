@@ -30,7 +30,6 @@ import app.kestelim.resources.*
 import app.kestelim.resources.Res
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.source.Market
-import app.kestelim.web.source.SpotKind
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.isoDayNumber
@@ -96,7 +95,7 @@ fun MarketsScreen(viewModel: WebContentViewModel<List<Market>>, clock: Clock, mo
                         onClick = { runCatching { uri.openUri(m.mapLink()) } },
                         icon = WebIcons.Directions, container = Color(0xFF0B6B5C),
                     )
-                    if (m.lat != null && m.lng != null) MapButton(MapLink.point(m.lat, m.lng, m.name)) else if (m.onGoogle != null) MapButton(MapLink.kind(SpotKind.MARKET))
+                    if (m.lat != null && m.lng != null) MapButton(MapLink.point(m.lat, m.lng, m.name))
                 }
             }
         }
@@ -105,7 +104,6 @@ fun MarketsScreen(viewModel: WebContentViewModel<List<Market>>, clock: Clock, mo
 }
 
 internal fun Market.mapLink(): String = when {
-    onGoogle != null -> ExternalLinks.googleSearch(onGoogle)
     lat != null && lng != null -> ExternalLinks.directions(lat, lng, name)
     else -> ExternalLinks.directionsTo("$address, Kestel, Bursa")
 }

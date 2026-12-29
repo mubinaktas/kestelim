@@ -28,7 +28,7 @@ class Hood(val name: String, val km2: Double, val label: MapPoint, val rings: Li
 /** A point of the city map, in units of two metres; y grows to the south. */
 data class MapPoint(val x: Float, val y: Float)
 
-enum class SpotKind { PHARMACY, HEALTH, OFFICE, SCHOOL, WORSHIP, MARKET, TRIP, ASSEMBLY, SPORT }
+enum class SpotKind { PHARMACY, HEALTH, OFFICE, SCHOOL, WORSHIP, MARKET, TRIP, ASSEMBLY, SPORT, PARKING, FUEL }
 
 /**
  * [onGoogle] is the name Google's map finds the place by, where the point itself is only near; [near] says so on the card.
@@ -135,20 +135,14 @@ object CityMap {
         }
     }
 
-    /**
-     * The weekly markets. Those that moved into the car park on Vani Sokak have an address but no published point: they stand
-     * on that street, side by side, and [near] says that this is not exact (K-254).
-     */
-    fun markets(all: List<Market>, days: List<String>, near: String): List<Spot> {
-        val street = streets.firstOrNull { it.name == "Vani Sokak" }
-        val moved = all.filter { it.onGoogle != null }
-        return all.mapNotNull { m ->
-            val day = days.getOrElse(m.day - 1) { "" }
-            if (m.onGoogle == null) return@mapNotNull Spot(SpotKind.MARKET, m.name, m.lat ?: return@mapNotNull null, m.lng ?: return@mapNotNull null, day)
-            val at = street?.run { at(length * (moved.indexOf(m) + 1) / (moved.size + 1)) } ?: return@mapNotNull null
-            Spot(SpotKind.MARKET, m.name, lat(at), lng(at), "$day · $near", m.onGoogle)
+    /** The weekly markets; those held in the same hall on different days are one place: "Çarşamba ve Cuma Pazarı" (K-292). */
+    fun markets(all: List<Market>, days: List<String>): List<Spot> =
+        all.filter { it.lat != null && it.lng != null }.groupBy { it.lat!! to it.lng!! }.map { (at, here) ->
+            val name = here.map { it.name }.distinct().let { n -> if (n.size > 1 && n.all { it.endsWith(MARKET) }) n.joinToString(" ve ") { it.removeSuffix(MARKET) } + MARKET else n.joinToString(", ") }
+            Spot(SpotKind.MARKET, name, at.first, at.second, here.joinToString(", ") { days.getOrElse(it.day - 1) { "" } })
         }
-    }
+
+    private const val MARKET = " Pazarı"
 
     fun hoodAt(p: MapPoint): Hood? = hoods.firstOrNull { it.contains(p) }
 

@@ -224,9 +224,9 @@ internal class MapTiles(private val base: BaseMap, private val relief: ImageBitm
         }
         each('w', true) { drawPath(it, WATER) }
         each('D', false) { drawPath(it, WATER, style = line(wide(5f, 1f))) }
-        if (zoom > 0.9f) each(BaseMap.HOUSES, true) { p ->
+        if (zoom > 0.75f) each(BaseMap.HOUSES, true) { p ->
             drawPath(p, HOUSE)
-            if (zoom > 1.5f) drawPath(p, HOUSE_EDGE, style = line(0.7f))
+            if (zoom > 1.2f) drawPath(p, HOUSE_EDGE, style = line(0.7f))
         }
         if (zoom > 0.3f) each('K', false) { drawPath(it, Color(0xFFC9BFA8), style = line(1.1f, StrokeCap.Butt, PathEffect.dashPathEffect(floatArrayOf(4f / zoom, 3f / zoom)))) }
         val small = zoom > 0.12f
@@ -264,8 +264,8 @@ internal class MapTiles(private val base: BaseMap, private val relief: ImageBitm
         val ABROAD = Color(0xFFE9E5DB)
         val HERE = Color(0xFF1A73E8)
         val WATER = Color(0xFFA6D1EE)
-        val HOUSE = Color(0xFFE2DDD3)
-        val HOUSE_EDGE = Color(0xFFC9C2B4)
+        val HOUSE = Color(0xFFD9D2C4)
+        val HOUSE_EDGE = Color(0xFFB8AF9E)
         val ROAD_EDGE = Color(0xFFD3CDC0)
         val MAIN = Color(0xFFFCD97C)
         val MAIN_EDGE = Color(0xFFDDAE45)

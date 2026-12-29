@@ -3,7 +3,11 @@ package app.kestelim.web.source
 /** What there is to know about a place and how to reach it. [alias]: another name people search it by; it is not shown. */
 class PlaceGuide(val about: String, val way: String, val alias: String? = null)
 
-class SightGuide(val about: String, val way: String? = null)
+/**
+ * [made]: when it was built, in words where the year is not known; [year] gives its age; [alive]: a tree, whose age [made] is.
+ * Only what a source says (K-294).
+ */
+class SightGuide(val about: String, val way: String? = null, val made: String? = null, val year: Int? = null, val alive: Boolean = false)
 
 /**
  * Short guides to the places of [TourismMap] and their sights (K-221), put together in our own words from the pages of the
@@ -39,7 +43,7 @@ object MapGuide {
             "İlçenin güneydoğu ucunda, İnegöl tarafındadır. Ankara yolundan İnegöl yönüne ilerleyip mahalle yoluna dönün.",
         ),
         "Barakfakih" to PlaceGuide(
-            "Adını, Osmanlı’nın kuruluş yıllarında yaşamış din bilgini Burak Fakih’ten alır; köy ona vakıf olarak verilmiştir. Cumbalı eski konaklarından biri hâlâ ayaktadır. Şeftalisi, armudu ve kasap köftesiyle bilinir. Mayısta Burak Fakih için anma ve pilav günü yapılır.",
+            "Adını, Osmanlı’nın kuruluş yıllarında yaşamış din bilgini Burak Fakih’ten alır; köy ona vakıf olarak verilmiştir. Meydandaki eski konağı Büyükşehir 2014-2015’te yeniledi. Şeftalisi, armudu ve kasap köftesiyle bilinir. Mayısta Burak Fakih için anma ve pilav günü yapılır.",
             "Kestel’e 7, Bursa’ya 21 km. Bursa-İnegöl yolunun yaklaşık 4 km kuzeyindedir.",
         ),
         "Derekızık" to PlaceGuide(
@@ -158,29 +162,32 @@ object MapGuide {
     private const val LAKES_WAY = "Alaçam’dan yaklaşık 17 km’lik bozuk orman yoluyla ya da Orhaniye tarafından çıkılır. En uygun zaman haziran-eylül arasıdır. Hava çabuk değişir; bilen biriyle ve uygun donanımla çıkın, suya girmeyin."
 
     private val CASTLE = SightGuide(
-        "Doğu Roma’nın, doğudan gelecek akınlara karşı yaptığı sınır kalesidir; 1302’de Dimboz Muharebesi’nin ardından Osmanlı’ya geçti. İlçe adını ondan alır. Surları ve yuvarlak burcu ayaktadır.",
+        "Doğu Roma’nın, doğudan gelecek akınlara karşı yaptığı sınır kalesidir; 1302’de Dimboz Muharebesi’nin ardından Osmanlı’ya geçti. İlçe adını ondan alır. Surları ve yuvarlak burcu ayaktadır; duvarları 2013’te onarıldı.",
         "İlçe merkezinde, yüksekçe bir tepededir. İçini gezmek için önce açık olup olmadığını sorun.",
+        made = "13. yüzyılın ikinci yarısı (tahminî), yaklaşık 750 yıllık",
     )
     private val VANI_MOSQUE = SightGuide(
         "IV. Mehmed döneminin bilgini Vani Mehmet Efendi 1673-74’te yaptırdı; kitabesi girişin üstündedir. Ahşap direkli sundurması ve geniş saçağıyla alçak, zarif bir yapıdır. Vani Mehmet Efendi’nin türbesi de buradadır.",
         "İlçe merkezinde, ağaçlı bir avlunun içindedir.",
+        made = "1673-74", year = 1674,
     )
-    private val VANI_BATH = SightGuide("Vani Mehmet Efendi külliyesinin, camiyle birlikte günümüze ulaşan yapısıdır. Külliyede bir zamanlar medrese, imaret, fırın ve değirmen de vardı.", "İlçe merkezinde, Vani Mehmet Camii’nin yanındadır.")
+    private val VANI_BATH = SightGuide("Vani Mehmet Efendi külliyesinin, camiyle birlikte günümüze ulaşan yapısıdır. Külliyede bir zamanlar medrese, imaret, fırın ve değirmen de vardı.", "İlçe merkezinde, Vani Mehmet Camii’nin yanındadır.", made = "17. yüzyılın ikinci yarısı, yaklaşık 350 yıllık")
 
     val SIGHTS: Map<Pair<String, String>, SightGuide> = mapOf(
-        ("Aksu" to "Han Kapısı") to SightGuide("Tüccar Hoca Dursun’un 1498’de yaptırdığı Beylik Han’dan kalan kuzey kapısıdır; kitabesi üzerindedir.", "Mahalle meydanında, çınarın doğusundadır."),
-        ("Aksu" to "Konak") to SightGuide("Muallimzade Ahmet Efendi adına kayıtlı, 1743 tarihli mektep ve tekke yapısıdır. Tekke bölümü yıkılmıştır.", "Çarşının önünden mahalle içine giderken yolun üzerindedir."),
-        ("Aksu" to "Çeşmeler") to SightGuide("Meydandaki çeşmenin kemeri iki sütuna oturur; üzerinde padişah tuğrası ve on satırlık kitabe vardır."),
+        ("Aksu" to "Han Kapısı") to SightGuide("Tüccar Hoca Dursun’un 1498’de yaptırdığı Beylik Han’dan kalan kuzey kapısıdır; kitabesi üzerindedir.", "Mahalle meydanında, çınarın doğusundadır.", year = 1498),
+        ("Aksu" to "Konak") to SightGuide("Muallimzade Ahmet Efendi adına kayıtlı, 1743 tarihli mektep ve tekke yapısıdır. Tekke bölümü yıkılmıştır.", "Çarşının önünden mahalle içine giderken yolun üzerindedir.", year = 1743),
+        ("Aksu" to "Çeşmeler") to SightGuide("Meydandaki çeşmenin kemeri iki sütuna oturur; üzerinde padişah tuğrası ve on satırlık kitabe vardır. II. Abdülhamid’in emriyle Bursa Valisi Münir Paşa yaptırdı; bazı yerel kaynaklar yılını 1914 diye yazar.", made = "II. Abdülhamid dönemi (1876-1909)"),
         ("Aksu" to "Çiçek Dede Türbesi") to SightGuide("Köyü 14. yüzyılda kurduğu anlatılan Horasan erenlerinden Çiçek Dede’nin adını taşır."),
-        ("Aksu" to "Çınar") to SightGuide("Atatürk’ün gölgesinde dinlenip köylülerle konuştuğu çınardır. Yaşı 420 dolayında hesaplanmıştır; koruma altındadır.", "Mahalle meydanındadır."),
+        ("Aksu" to "Çınar") to SightGuide("Atatürk’ün gölgesinde dinlenip köylülerle konuştuğu çınardır. Yaşı 420 dolayında hesaplanmıştır; koruma altındadır.", "Mahalle meydanındadır.", made = "yaklaşık 420", alive = true),
         ("Alaçam" to "Alaçam Şelalesi") to SightGuide("Uludağ’ın kar sularıyla beslenir ve yaklaşık 10 metreden dökülür. İlkbaharda ve yaz başında en gürdür. Kanyonu ve patikaları yürüyüşçülerin uğrağıdır.", "Mahalle meydanından başlayan orman patikasıyla yaklaşık 1,5 km yürünür. Kaymayan ayakkabı giyin."),
         ("Alaçam" to "Aynalı Göl") to SightGuide("Yaklaşık 2.310 metrede, buzulun oyduğu bir göldür. Kıyısına çayırlık bir burun girer; rüzgârsız havada arkasındaki kayalık yamaç suya yansır.", LAKES_WAY),
         ("Alaçam" to "Kara Göl") to SightGuide("Yaklaşık 2.270 metrede, neredeyse yuvarlak ve koyu mavi bir buzul gölüdür. Göllerin en büyüğüdür; zirvenin dik yamacı hemen üstünde yükselir.", LAKES_WAY),
         ("Alaçam" to "Kilimli Göl") to SightGuide("Yaklaşık 2.330 metrede, derinliği 4,5 metre dolayında bir buzul gölüdür. Dibindeki bitkiler yüzünden suyu yer yer yeşil görünür.", LAKES_WAY),
         ("Alaçam" to "Buzlu Göl") to SightGuide("Yaklaşık 2.390 metreyle dört gölün en yükseğidir; Kilimli Göl’ün az yukarısında, taşlık yamacın dibindedir. Kıyısındaki kar bazı yıllar ağustosta bile erimez.", LAKES_WAY),
-        ("Barakfakih" to "Barakfakih Türbesi") to SightGuide("Mahalleye adını veren Burak Fakih’in yatırıdır. Mayısta burada onun için anma yapılır."),
-        ("Barakfakih" to "Cami") to SightGuide("Köye 1563’te Bâli Çelebi’nin yaptırdığı cami yıkılınca yerine bugünkü cami yapılmıştır."),
-        ("Dudaklı" to "Dudaklı Çınarı") to SightGuide("Mahallenin simgesi olan ulu çınardır. Gülruh Hatun’un gölgesinde dinlendiği söylenir."),
+        ("Barakfakih" to "Barakfakih Türbesi") to SightGuide("Mahalleye adını veren, Osmanlı’nın kuruluş yıllarında yaşamış din bilgini Burak Fakih’in yatırıdır; eski mezar taşı bahçesinde durur. Mayısta onun için anma yapılır."),
+        ("Barakfakih" to "Cami") to SightGuide("Köye 1563’te Bâli Çelebi’nin yaptırdığı cami yıkılınca yerine bugünkü cami yapılmıştır.", made = "ilk cami 1563"),
+        ("Dudaklı" to "Dudaklı Çınarı") to SightGuide("Mahallenin simgesi olan, içi mağara gibi oyulmuş ulu çınardır. Gülruh Hatun’un gölgesinde dinlendiği söylenir. Basında 1.200 yaşında olduğu yazılır; bunun bir ölçümü yoktur.", "Mahallenin yaklaşık 1 km üstündeki tepededir.", made = "ölçülmemiş; basında 1.200 yazılır", alive = true),
+        ("Barakfakih" to "Barakfakih Çınarı") to SightGuide("Mahalle meydanının ortasındaki büyük çınardır.", "Mahalle meydanında, köy konağının önündedir."),
         ("Dudaklı" to "Selviler") to SightGuide("Gülruh Hatun Çiftliği diye anılan yerdeki iki yaşlı servidir.", "Mahallenin girişindedir."),
         ("Narlıdere" to "Narlıdere Kanyonu") to SightGuide("Dere yatağı boyunca ilerleyen, orta zorlukta bir kanyondur.", "Sarp yerleri vardır; 2026’da burada mahsur kalanlar halatla kurtarıldı. Tek başınıza girmeyin, bilen biriyle gidin."),
         ("Narlıdere" to "Narlıdere Şelalesi") to SightGuide("Kireçtaşı kayalardan dökülür; bu yüzden Kireçtaşı Şelalesi de denir. Üst yanında kayaların arasında doğal bir havuz vardır. Haziran 2026’da mahalleli, çöp ve tarlalara verilen zarar yüzünden yüzme, piknik, kamp ve gezi için girişin yasak olduğunu duyurdu. Gitmeden önce Narlıdere muhtarına sorun.", "Mahalleden yaklaşık 10-15 dakikalık yürüyüştür. Kayalar dik ve kaygandır."),
@@ -191,22 +198,22 @@ object MapGuide {
         ("Kale" to "Kestel Kalesi") to CASTLE,
         ("Vani Mehmet" to "Vani Mehmet Camii") to VANI_MOSQUE,
         ("Vani Mehmet" to "Vani Mehmet Hamamı") to VANI_BATH,
-        ("Aksu" to "Hamam") to SightGuide("15. yüzyılın ilk yarısından kaldığı düşünülür. Bugün Aksu Köy Müzesi’dir; içinde eski köy yaşamından eşyalar ve fotoğraflar vardır."),
+        ("Aksu" to "Hamam") to SightGuide("15. yüzyılın ilk yarısından kaldığı düşünülür. Bugün Aksu Köy Müzesi’dir; içinde eski köy yaşamından eşyalar ve fotoğraflar vardır.", made = "15. yüzyılın ilk yarısı, yaklaşık 600 yıllık"),
         ("Aksu" to "İmam Evi") to SightGuide("Eski tekkenin devamı olan evdir."),
-        ("Aksu" to "Cami") to SightGuide("Bursa Kadısı Muallimzade Ahmet Efendi 1572’de yaptırdı. Tek minareli, sade bir camidir."),
-        ("Babasultan" to "Cami") to SightGuide("Orhan Gazi’nin 1335’te yaptırdığı, Osmanlı’nın en eski köy camilerindendir. Geyikli Baba Camisi diye de anılır."),
-        ("Babasultan" to "Türbe") to SightGuide("Orhan Gazi döneminin dervişi Geyikli Baba’nın türbesidir. Sandukaların üstünde, adını hatırlatan geyik boynuzları asılıdır.", "Caminin yanındadır."),
-        ("Babasultan" to "Hamam") to SightGuide("Orhan Gazi dönemine tarihlenen erken Osmanlı hamamıdır; 1520’lerin kayıtlarında adı geçer. Bugün kullanılmıyor."),
-        ("Babasultan" to "Çınar") to SightGuide("Gövdesi birkaç kola ayrılan dev bir çınardır. Yaşının yedi yüzü geçtiği ve onu Geyikli Baba’nın diktiği anlatılır.", "Türbenin yakınındadır."),
+        ("Aksu" to "Cami") to SightGuide("Bursa Kadısı Muallimzade Ahmet Efendi 1572’de yaptırdı. Tek minareli, sade bir camidir.", year = 1572),
+        ("Babasultan" to "Cami") to SightGuide("Orhan Gazi’nin 1335’te yaptırdığı, Osmanlı’nın en eski köy camilerindendir. Geyikli Baba Camisi diye de anılır.", year = 1335),
+        ("Babasultan" to "Türbe") to SightGuide("Orhan Gazi döneminin dervişi Geyikli Baba’nın türbesidir. Sandukaların üstünde, adını hatırlatan geyik boynuzları asılıdır.", "Caminin yanındadır.", made = "14. yüzyıl, Orhan Gazi dönemi"),
+        ("Babasultan" to "Hamam") to SightGuide("Orhan Gazi dönemine tarihlenen erken Osmanlı hamamıdır; 1520’lerin kayıtlarında adı geçer. Bugün kullanılmıyor.", made = "14. yüzyıl, Orhan Gazi dönemi"),
+        ("Babasultan" to "Çınar") to SightGuide("Gövdesi birkaç kola ayrılan dev bir çınardır. Yaşının yedi yüzü geçtiği ve onu Geyikli Baba’nın diktiği anlatılır.", "Türbenin yakınındadır.", made = "700’ün üzerinde (rivayete göre)", alive = true),
         ("Babasultan" to "Çeşme") to SightGuide("Üzerinde haç işareti bulunan eski çeşmedir. Taşındaki izlerin Geyikli Baba’nın eli ve ayağı olduğuna inanılır.", "Caminin yanındadır."),
-        ("Barakfakih" to "Tarihî Konak") to SightGuide("Cumbalı, iki katlı eski konaktır. Dışarıdan görülür."),
+        ("Barakfakih" to "Tarihî Konak") to SightGuide("Meydanda, iki katlı eski mahalle konağıdır. Büyükşehir 2014’te başladığı çalışmayla aslına uygun olarak yeniledi; 2015’ten beri kültür merkezi ve köy konağıdır.", "Mahalle meydanında, çınarın yanındadır."),
         ("Derekızık" to "Küreklidere Şelalesi") to SightGuide("Orman içinde, dört basamak hâlinde yaklaşık 82 metreden dökülür. Vadisinde elliden çok ağaç türü sayılmıştır; sonbaharda renkleri görülmeye değerdir.", "Saitabat yolundan arabayla ya da yaklaşık bir saatlik yürüyüşle gidilir; yolun son bölümü yürünür."),
-        ("Derekızık" to "Roma Yolu") to SightGuide("Mahallenin hemen yanından eski bir Roma kaldırımı geçer."),
+        ("Derekızık" to "Roma Yolu") to SightGuide("Mahallenin hemen yanından eski bir Roma kaldırımı geçer.", made = "Roma dönemi"),
         ("Derekızık" to "Manastır Kalıntısı") to SightGuide("Mahallenin hemen üstünde eski bir manastırın kalıntısı vardır."),
         ("Derekızık" to "Kaynarca Çeşmesi") to SightGuide("Rumlardan kalma bir çeşmedir; yıpranmış durumdadır.", "Mahallenin çıkışındadır."),
         ("Dudaklı" to "Çınarlı Yol") to SightGuide("İki yanı yaşlı çınarlarla kaplı mahalle yoludur; sonbaharda fotoğrafçılarla dolar. Bir ucu Gölbaşı Göleti’ne yakındır.", "Bursa-İnegöl yolundan Dudaklı’ya dönünce mahalleye varmadan geçilir. Yol trafiğe açıktır; durup fotoğraf çekerken dikkat edin."),
         ("Erdoğan" to "Erdoğan Göleti") to SightGuide("Çevresi çayır ve ağaçlık olan bir gölettir; kampçılar da gelir. Göletlerde yüzmek tehlikelidir, suya girmeyin.", "Mahalleye varınca yerini sorun."),
-        ("Erdoğan" to "Roma Yolu") to SightGuide("Bursa’yı Yenişehir ve İznik’e bağlayan eski yolun buradaki bölümüdür; Dimboz Boğazı’ndan geçer."),
+        ("Erdoğan" to "Roma Yolu") to SightGuide("Bursa’yı Yenişehir ve İznik’e bağlayan eski yolun buradaki bölümüdür; Dimboz Boğazı’ndan geçer.", made = "Roma dönemi"),
         ("Erdoğan" to "Aydoğdu Türbesi Şehitliği") to SightGuide("Osman Gazi’nin yeğeni Aydoğdu Bey, 1302’deki Dimboz Muharebesi’nde burada şehit düştü. Mezarı yol üzerindedir.", "Mahalleden Koyunhisar yönüne giden yolun üzerindedir."),
         ("Kayacık" to "Tarihî Konaklar") to SightGuide("Mahallenin eski konaklarıdır. İçlerinde oturulan evler olabilir; dışarıdan bakın."),
         ("Narlıdere" to "Kaya Tırmanışı") to SightGuide("Narlıdere kayalıkları Bursa’nın spor tırmanışı yapılan yerlerindendir.", "Yalnız deneyimli tırmanıcılarla ve uygun donanımla çıkın."),
@@ -219,7 +226,7 @@ object MapGuide {
         ("Burhaniye" to "Köy Pınarı") to SightGuide("Yazın soğuk, kışın ılık aktığı söylenen meydan pınarıdır. Bir zamanlar çevresi söğütlerle kaplıymış.", "Mahalle meydanındadır."),
         ("Burhaniye" to "Bursa Ovası Manzarası") to SightGuide("Mahallenin yamacından Kestel ve Bursa Ovası boydan boya görünür.", "Mahallenin ova tarafındaki sırtından bakın."),
         ("Çataltepe" to "Eski Yenişehir Yolu") to SightGuide("Kestel’den çıkıp buradan geçerek Dimboz Boğazı’na varan tarihî yoldur; Bursa’yı Yenişehir ve İznik’e bağlardı."),
-        ("Gölbaşı" to "Gölbaşı Göleti") to SightGuide("Ormanların arasında, turkuaz renkli bir su gölüdür. 1938’de açıldı; Aksu Deresi’yle beslenir ve Bursa Ovası’nı sular. Kurak yıllarda suyu çok çekilir.", "Ankara yolunda, Turanköy rampasına varmadan Gölbaşı mevkiindedir. Suya girmeyin."),
+        ("Gölbaşı" to "Gölbaşı Göleti") to SightGuide("Ormanların arasında, turkuaz renkli bir su gölüdür. 1938’de açıldı; Aksu Deresi’yle beslenir ve Bursa Ovası’nı sular. Kurak yıllarda suyu çok çekilir.", "Ankara yolunda, Turanköy rampasına varmadan Gölbaşı mevkiindedir. Suya girmeyin.", year = 1938),
         ("Gölbaşı" to "Gölbaşı Piknik Alanı") to SightGuide("Göletin kıyısındadır; masaları vardır. Kıyıda yürünür, balık tutulur."),
         ("Gölcük" to "Kavaklar Göleti") to SightGuide("Mahalleye adını veren küçük göldür. Buradan Nüzhetiye ve Kayacık’a uzanan yaklaşık 11 kilometrelik bir doğa yürüyüşü de vardır.", "Mahallenin 2-3 km dışındadır."),
         ("Gölcük" to "Köy Yatırları") to SightGuide("Arap Dede, Hu Dede ve Uzun Dede adıyla anılan üç yatırdır. Eskiden baharda, yağmur için Arap Dede’de tören yapılırmış."),
@@ -235,7 +242,7 @@ object MapGuide {
         ("Şevketiye" to "Aceli Konağı") to SightGuide("Yaklaşık 1.740 metrede, yürüyüşçülerin kamp yaptığı orman düzlüğüdür.", "Mahalleden orman yoluyla çıkılır. Hava çabuk değişir; hazırlıklı gidin."),
         ("Şevketiye" to "Çelebi Yaylası") to SightGuide("Aceli Konağı ve Eğrikar’dan sonra varılan, yaklaşık 2.000 metredeki yayladır.", "Zorlu bir dağ yürüyüşüdür; yolu bilen biriyle gidin."),
         ("Soğuksu" to "Soğuk Pınar") to SightGuide("Mahalleye adını veren pınardır. Eskiden kutsal sayılan bu tür pınarların çevresi mesire yeriydi."),
-        ("Kazancı" to "Kazancı Geçidi") to SightGuide("Roma döneminden beri kullanılan geçittir; bölgeden eski Roma kaldırımı geçer. Kurtuluş Savaşı’nda Bursa savunmasının önemli hatlarından biriydi.", "Mahallenin yakınındaki Kazancı Bayırı’dır."),
+        ("Kazancı" to "Kazancı Geçidi") to SightGuide("Roma döneminden beri kullanılan geçittir; bölgeden eski Roma kaldırımı geçer. Kurtuluş Savaşı’nda Bursa savunmasının önemli hatlarından biriydi.", "Mahallenin yakınındaki Kazancı Bayırı’dır.", made = "Roma döneminden beri kullanılıyor"),
         ("Ümitalan" to "Meyve Bahçeleri") to SightGuide("Mahallenin çevresi meyve bahçeleriyle kaplıdır; en çok şeftali yetişir. Bahçeler ilkbaharda çiçek açar.", "Mahallenin çevresindedir. Bahçeler mahallelinindir; sahibine sormadan girmeyin."),
         ("Seymen" to "Kızılcıklı Boğazı") to SightGuide("Bursa’dan Yenişehir’e geçilen eski boğazdır; adını bir zamanlar çevresini kaplayan kızılcık ağaçlarından alır.", "Bursa-Yenişehir yolunda, mahallenin yanındadır."),
         ("Turanköy" to "Göl ve Ova Manzarası") to SightGuide("Mahallenin yakınındaki çamlık sırttan Gölbaşı Göleti, ova ve arkasındaki dağlar birlikte görünür."),

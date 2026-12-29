@@ -96,7 +96,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Belediyeye göndereceğiniz videoyu sesli çekebilmeniz için mikrofon yalnızca video çekerken kullanılır.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Şikayetinizin yerini belediyeye iletmek ve yakındaki benzer bildirimleri göstermek için konumunuz yalnızca siz istediğinizde kullanılır.</string>
+	<string>Eczanelerin ve diğer yerlerin size uzaklığını göstermek için kullanılır. Konumunuz telefonunuzda kalır, hiçbir yere gönderilmez.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>Randevunuzu takviminize eklemek için kullanılır; takviminizdeki diğer kayıtlar okunmaz.</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>

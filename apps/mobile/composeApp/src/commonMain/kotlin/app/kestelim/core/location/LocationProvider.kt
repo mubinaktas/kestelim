@@ -20,6 +20,9 @@ sealed interface LocationResult {
  */
 fun interface LocationProvider {
     suspend fun current(): LocationResult
+
+    /** Whether the phone already lets the app know, so that asking brings up no question. */
+    fun allowed(): Boolean = false
 }
 
 /** Platform provider bound to the current screen (Android needs the Activity for the prompt). */

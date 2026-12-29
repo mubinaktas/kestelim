@@ -1,5 +1,7 @@
 package app.kestelim.web.ui
 
+import kotlin.time.Duration.Companion.seconds
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -136,6 +138,12 @@ internal fun TodayStrip(
     RetryOnReturn(events)
     RetryOnReturn(prayers)
     RetryOnReturn(quakes)
+    if (urgent) {
+        KeepFresh(duty, weather, prayers, quakes)
+        val where = LocalWhereabouts.current
+        LaunchedEffect(where) { where.arriveQuietly() }
+        FollowMe(60.seconds)
+    }
     val now by rememberNow(clock)
     val today = KestelTime.date(Instant.fromEpochMilliseconds(now))
     val dutyState = duty.state.collectAsStateWithLifecycle().value
@@ -198,7 +206,8 @@ private fun DutyCard(p: DutyPharmacy, others: Int, now: Long, onClick: () -> Uni
             Column(Modifier.weight(1f)) {
                 Text(Pharmacies.nameOf(p.name), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val time = if (open) p.endMs?.let { stringResource(Res.string.web_today_until, hour(it)) } else p.startMs?.let { stringResource(Res.string.web_today_from, hour(it)) }
-                val more = listOfNotNull(hood, others.takeIf { it > 0 }?.let { stringResource(Res.string.web_today_more, it.toString()) })
+                val place = listOfNotNull(hood, LocalWhereabouts.current.metresTo(p.lat, p.lng)?.let { far(it) }).joinToString(" · ").ifEmpty { null }
+                val more = listOfNotNull(place, others.takeIf { it > 0 }?.let { stringResource(Res.string.web_today_more, it.toString()) })
                 Text(
                     buildAnnotatedString {
                         if (time != null) withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = if (open) Color(0xFF0B6B3A) else Color(0xFFB3261E))) { append(time) }

@@ -8,9 +8,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 
-/** A street market. [day] is 1 for Monday to 7 for Sunday; [onGoogle] is what to look for on Google's map when the coordinates are unknown. */
+/** A street market. [day] is 1 for Monday to 7 for Sunday. */
 @Serializable
-data class Market(val name: String, val day: Int, val address: String, val goods: String, val lat: Double?, val lng: Double?, val onGoogle: String? = null)
+data class Market(val name: String, val day: Int, val address: String, val goods: String, val lat: Double?, val lng: Double?)
 
 /** An assembly area of the metropolitan municipality's list. */
 @Serializable
@@ -25,9 +25,9 @@ internal object BursaOpenData {
     const val MARKETS = "$API/carsipazar/api/pazar/pazaralanilistesi"
     const val ASSEMBLY = "$API/Toplanma_yerleri"
 
-    /** The car park with the market hall: its address, and the name Google's map finds it by (K-244). */
+    /** The car parks whose ground floors are market halls (K-292). */
     const val VANI_MEHMET = "Vani Mehmet Mah. Vani Sok. Katlı Otopark ve Pazar Alanı"
-    const val VANI_MEHMET_ON_GOOGLE = "Kestel Pazar Alanı"
+    const val AHMET_VEFIK = "Ahmet Vefik Paşa Mah. Didem Sok. No: 13, Kapalı Pazar Alanı (Katlı Otopark)"
 
     fun markets(json: String): List<Market>? = decode {
         ApiJson.decodeFromString(ListSerializer(MarketRow.serializer()), json)
@@ -38,12 +38,14 @@ internal object BursaOpenData {
     }?.map(::moved)?.sortedBy { it.day }
 
     /**
-     * The Wednesday and Friday markets have moved into the multi-storey car park, but the source still gives the old street (K-236).
-     * Once the source names another address, that one counts. The new place's coordinates are not published,
-     * and its address leads to another market; the name the project's owner gave finds it (K-244).
+     * The source still gives the old streets of the markets that moved into the two halls (K-236, K-292). Their places were
+     * read off the aerial picture and the opening photos. Once the source names another address, that one counts.
      */
-    private fun moved(m: Market): Market =
-        if ((m.day == 3 || m.day == 5) && "Eğitim Cad" in m.address) m.copy(address = VANI_MEHMET, lat = null, lng = null, onGoogle = VANI_MEHMET_ON_GOOGLE) else m
+    private fun moved(m: Market): Market = when {
+        (m.day == 3 || m.day == 5) && "Eğitim Cad" in m.address -> m.copy(address = VANI_MEHMET, lat = 40.19792, lng = 29.21574)
+        m.day == 2 && "Fevzi Çakmak" in m.address -> m.copy(address = AHMET_VEFIK, lat = 40.19988, lng = 29.20973)
+        else -> m
+    }
 
     fun assembly(json: String): List<OpenArea>? = decode { ApiJson.decodeFromString(Areas.serializer(), json) }?.features?.filter { it.properties.ilce == TOWN }?.mapNotNull { f ->
         val ring = points(f.geometry.coordinates)

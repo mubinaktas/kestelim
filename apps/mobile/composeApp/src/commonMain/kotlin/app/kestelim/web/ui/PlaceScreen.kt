@@ -59,16 +59,23 @@ import app.kestelim.web.source.MapPlace
 import app.kestelim.web.source.MukhtarItem
 import app.kestelim.web.source.MyPlace
 import app.kestelim.web.source.Sight
+import app.kestelim.web.source.SightGuide
 import app.kestelim.web.source.TourismMap
 import app.kestelim.web.source.Visited
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 /**
  * A photo taken at a place, and what it shows; [sight]: the sight it stands for. [top]: its upper part must stay in sight when it is cut.
  * [album]: where it stands in the gallery.
  */
-internal class PlacePhoto(val url: String, val shows: String, val top: Boolean = false, val sight: String = shows, val album: Album = Album.NATURE) {
+internal class PlacePhoto(val url: String, val shows: String, val top: Boolean = false, val sight: String = shows, val album: Album = Album.NATURE, private val also: String? = null) {
+    /** [also]: a second sight in the same picture. */
+    fun shows(name: String) = name == sight || name == also
+
     /** A satellite picture of the village itself, for places nobody has shared a photo of (K-229). */
     val isFromAbove: Boolean get() = url.startsWith(BUNDLED_IMAGES) && url !in COMMONS
 
@@ -79,6 +86,11 @@ internal class PlacePhoto(val url: String, val shows: String, val top: Boolean =
             "${BUNDLED_IMAGES}turan-foto.jpg" to "Turanköy: Haluk Comertel, CC BY 3.0",
             "${BUNDLED_IMAGES}sayfiye-foto.jpg" to "Sayfiye: İsmail Gültekin, CC BY 3.0",
             "${BUNDLED_IMAGES}lutfiye-foto.jpg" to "Lütfiye: Ersel.gunes, kamu malı",
+            "${BUNDLED_IMAGES}barakfakih-konak.jpg" to "Barakfakih Köy Konağı: Basak, CC BY-SA 4.0, kırpıldı",
+            "${BUNDLED_IMAGES}barakfakih-turbe.jpg" to "Barakfakih Türbesi: Basak, CC BY-SA 4.0, küçültüldü",
+            "${BUNDLED_IMAGES}barakfakih-cinar.jpg" to "Barakfakih Çınarı: Basak, CC BY-SA 4.0, kırpıldı",
+            "${BUNDLED_IMAGES}derekizik-manzara.jpg" to "Derekızık manzarası: Zach1055, CC BY-SA 4.0",
+            "${BUNDLED_IMAGES}saitabat-dere.jpg" to "Saitabat dere yatağı: Zach1055, CC BY-SA 4.0, aydınlatıldı",
             "${BUNDLED_IMAGES}burhaniye-dere.jpg" to "Burhaniye deresi: Zach1055, CC BY-SA 4.0, kırpıldı ve aydınlatıldı",
         )
     }
@@ -91,7 +103,6 @@ internal class PlacePhoto(val url: String, val shows: String, val top: Boolean =
  */
 internal object PlacePhotos {
     private const val ARCHIVE = "https://fotograf.bursa.com.tr/galeri/2026/05"
-    private const val HOUSES = "https://fotograf.bursa.com.tr/galeri"
     /** The news pages of the metropolitan municipality, which name the neighbourhood (K-248). */
     private const val NEWS = "https://www.bursa.bel.tr/storage/medya/haber"
     private const val ROTA = "https://belediye-assets.s3.eu-central-1.amazonaws.com/public/files/places/images"
@@ -113,6 +124,9 @@ internal object PlacePhotos {
         "Kestel Merkez" to listOf(castle, mosque, square),
         "Saitabat" to listOf(
             PlacePhoto("$ARCHIVE/SAITABAT-SELALESI-3-1024x683.jpg", "Saitabat Şelalesi"),
+            PlacePhoto("$ARCHIVE/Kestel-Saitabat-Selalesi-1-683x1024.jpg", "Kanyondan şelaleye bakış, 2024"),
+            PlacePhoto("$ARCHIVE/Kestel-Saitabat-Selalesi-2-683x1024.jpg", "Şelalenin döküldüğü yer, 2024"),
+            PlacePhoto("${BUNDLED_IMAGES}saitabat-dere.jpg", "Dere yatağı ve Uludağ’ın etekleri, Kasım 2026"),
             PlacePhoto("$HISTORY/4VCCzc4fgiv7Txj.webp", "Şelalenin aşağısındaki dere"),
         ),
         "Babasultan" to listOf(
@@ -125,6 +139,7 @@ internal object PlacePhotos {
             PlacePhoto("$ARCHIVE/Kureklidere-Selalesi1-1024x768.jpg", "Küreklidere Şelalesi"),
             PlacePhoto("$HISTORY/SIdf2eBe5sjnhen.webp", "Küreklidere"),
             PlacePhoto("$ARCHIVE/Kurekli-Dere-Selalesi--803x1024.jpg", "Şelalenin döküldüğü yer"),
+            PlacePhoto("${BUNDLED_IMAGES}derekizik-manzara.jpg", "Derekızık’ın üstündeki bahçeler, Kasım 2026", album = Album.VILLAGE),
         ),
         "Alaçam" to listOf(
             PlacePhoto("$ARCHIVE/ALACAM-SELALESI-1-1024x683.jpg", "Alaçam Şelalesi"),
@@ -136,11 +151,10 @@ internal object PlacePhotos {
             PlacePhoto("${LAKES}6.jpg", "Buzlu Göl, Ağustos 2026", sight = "Buzlu Göl"),
         ),
         "Aksu" to listOf(
-            PlacePhoto("$ROTA/6b000dd4bd2d2.webp", "Meydan ve çınar", sight = "Çınar", album = Album.VILLAGE),
-            PlacePhoto("$ARCHIVE/DSC00394-683x1024.jpg", "Meydan çeşmesi", sight = "Çeşmeler", album = Album.HISTORY),
+            // The pictures of the whole plane tree are from before the fountain's repair; this one is of January 2022 (K-293).
             PlacePhoto("$ARCHIVE/Kestel-Aksu-Kutuphanesi--1024x683.jpg", "Mahalle kütüphanesinin konağı", album = Album.VILLAGE),
+            PlacePhoto("$ARCHIVE/DSC00394-683x1024.jpg", "Çınarın altındaki meydan çeşmesi", sight = "Çeşmeler", album = Album.HISTORY, also = "Çınar"),
             PlacePhoto("$ARCHIVE/DSC00388-1024x683.jpg", "Yeşil pencereli eski ev", album = Album.HISTORY),
-            PlacePhoto("$ARCHIVE/Keles-Aksu-1024x683.jpg", "Çınar, çeşme ve renkli evler", album = Album.VILLAGE),
         ),
         "Dudaklı" to listOf(
             PlacePhoto("$ARCHIVE/Kestek-Dudakli-1-1024x683.jpg", "Çınarlı Yol"),
@@ -152,7 +166,11 @@ internal object PlacePhotos {
             PlacePhoto("$ARCHIVE/Kestel-Golbasi-Goleti--1024x576.jpg", "Gölbaşı Göleti"),
             PlacePhoto("$ROTA/685ee6605c5a6.webp", "Piknik alanının çınarlı yolu", sight = "Gölbaşı Piknik Alanı"),
         ),
-        "Barakfakih" to listOf(PlacePhoto("$HOUSES/BARAKFAKIH-TARIHI-KONAK-6-1024x682.jpg", "Tarihî Konak", album = Album.HISTORY)),
+        "Barakfakih" to listOf(
+            PlacePhoto("${BUNDLED_IMAGES}barakfakih-konak.jpg", "Yenilenen Barakfakih Köy Konağı", sight = "Tarihî Konak", album = Album.HISTORY),
+            PlacePhoto("${BUNDLED_IMAGES}barakfakih-turbe.jpg", "Barakfakih Türbesi", album = Album.HISTORY),
+            PlacePhoto("${BUNDLED_IMAGES}barakfakih-cinar.jpg", "Meydandaki Barakfakih Çınarı", sight = "Barakfakih Çınarı", album = Album.VILLAGE),
+        ),
         "Ağlaşan" to listOf(PlacePhoto(ExternalSites.AGLASAN_MOSQUE_PHOTO, "Ağlaşan Camii", album = Album.HISTORY)),
         "Kozluören" to listOf(PlacePhoto("$PROJECTS/vlcsnap-2026-11-26-10h10m39s853pngppu.jpg", "Kozluören Yağlı Güreşleri", sight = "Er Meydanı", album = Album.VILLAGE)),
         "Serme" to listOf(PlacePhoto(VILLAGE_PHOTO, "Serme’nin havadan görünüşü", album = Album.VILLAGE)),
@@ -239,7 +257,7 @@ internal object PlacePhotos {
 
     fun of(place: MapPlace): List<PlacePhoto> = all[place.name].orEmpty()
 
-    fun of(place: MapPlace, sight: Sight): PlacePhoto? = of(place).firstOrNull { it.sight == sight.name }
+    fun of(place: MapPlace, sight: Sight): PlacePhoto? = of(place).firstOrNull { it.shows(sight.name) }
 }
 
 private val PATHS by lazy { MapPaths() }
@@ -368,10 +386,12 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
                 }
                 if (photos.isNotEmpty()) {
                     padded("photosTitle") { SectionTitle(stringResource(Res.string.web_place_photos)) }
-                    padded("photo0") { PhotoCard(photos, 0, Modifier.fillMaxWidth(), 1.6f) }
-                    photos.indices.drop(1).chunked(2).forEach { row ->
+                    // A picture that has a story takes the whole width; the others stand side by side (K-294).
+                    val told = photos.indices.filter { i -> i == 0 || place.sights.any { photos[i].shows(it.name) && MapGuide.of(place, it) != null } }
+                    told.forEach { i -> padded("photo$i") { PhotoCard(place, photos, i, Modifier.fillMaxWidth(), 1.6f) } }
+                    (photos.indices - told.toSet()).chunked(2).forEach { row ->
                         padded("photo${row.first()}") {
-                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) { row.forEach { PhotoCard(photos, it, Modifier.weight(1f), if (row.size == 1) 1.6f else 1.1f) } }
+                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) { row.forEach { PhotoCard(place, photos, it, Modifier.weight(1f), if (row.size == 1) 1.6f else 1.1f) } }
                         }
                     }
                 }
@@ -424,7 +444,7 @@ internal fun PlaceScreen(place: MapPlace, mukhtars: WebContentViewModel<List<Muk
 }
 
 @Composable
-private fun PhotoCard(photos: List<PlacePhoto>, index: Int, modifier: Modifier, ratio: Float) {
+private fun PhotoCard(place: MapPlace, photos: List<PlacePhoto>, index: Int, modifier: Modifier, ratio: Float) {
     val p = photos[index]
     WebCard(onClick = null, modifier = modifier, padding = PaddingValues(0.dp)) {
         EnlargeableImage(photos.map { it.url }, index, Modifier.cardPhoto(ratio)) {
@@ -432,11 +452,31 @@ private fun PhotoCard(photos: List<PlacePhoto>, index: Int, modifier: Modifier, 
         }
         Column(Modifier.padding(Spacing.m)) {
             Text(p.shows, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Navy)
+            val told = place.sights.filter { p.shows(it.name) }.mapNotNull { s -> MapGuide.of(place, s)?.let { s to it } }
+            told.forEach { (sight, guide) ->
+                if (told.size > 1) Text(sight.name, style = MaterialTheme.typography.titleSmall, color = KestelWebColors.Teal, modifier = Modifier.padding(top = Spacing.s))
+                SightAge(guide)
+                Text(guide.about, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+            }
         }
     }
 }
 
 private const val AREAS = 5
+
+/** "Yapılışı: 1572 · 454 yıllık"; nothing where no source gives a date (K-294). */
+@Composable
+internal fun SightAge(guide: SightGuide) {
+    val year = guide.year
+    val text = when {
+        year != null -> stringResource(Res.string.web_sight_built, guide.made ?: "$year") + " · " + stringResource(Res.string.web_sight_years, "${yearNow() - year}")
+        guide.made != null -> stringResource(if (guide.alive) Res.string.web_sight_age else Res.string.web_sight_built, guide.made)
+        else -> return
+    }
+    Text(text, style = MaterialTheme.typography.titleSmall, color = Color(0xFF7A4B13))
+}
+
+private fun yearNow() = Clock.System.now().toLocalDateTime(TimeZone.of("Europe/Istanbul")).year
 
 /** A sight with its photo, if there is one that shows it, what it is and how to reach it. */
 @Composable
@@ -448,6 +488,7 @@ private fun SightCard(place: MapPlace, sight: Sight, onDirections: () -> Unit) {
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Text(sight.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy)
             Text(stringResource(sight.kind.label), style = MaterialTheme.typography.bodySmall, color = sight.kind.color)
+            guide?.let { SightAge(it) }
             Text(guide?.about.orEmpty(), style = MaterialTheme.typography.bodyMedium)
             guide?.way?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Way) }
             NavyButton(stringResource(Res.string.web_map_go_sight), onClick = onDirections, icon = WebIcons.Directions, container = Way)
@@ -458,7 +499,7 @@ private fun SightCard(place: MapPlace, sight: Sight, onDirections: () -> Unit) {
 /** The sight on the card and its place; the photo is the place's own of it. */
 // One photo for each neighbourhood, so that no single one fills the row (K-275).
 internal val HIGHLIGHT_NAMES = listOf(
-    "Saitabat" to "Saitabat Şelalesi", "Aksu" to "Çınar", "Dudaklı" to "Çınarlı Yol", "Alaçam" to "Kara Göl", "Kestel Merkez" to "Kestel Kalesi", "Gölbaşı" to "Gölbaşı Göleti", "Babasultan" to "Çınar",
+    "Saitabat" to "Saitabat Şelalesi", "Aksu" to "Çeşmeler", "Dudaklı" to "Çınarlı Yol", "Alaçam" to "Kara Göl", "Kestel Merkez" to "Kestel Kalesi", "Gölbaşı" to "Gölbaşı Göleti", "Babasultan" to "Çınar",
     "Narlıdere" to "Narlıdere Şelalesi", "Gözede" to "Uludağ Manzarası", "Derekızık" to "Küreklidere Şelalesi", "Barakfakih" to "Tarihî Konak", "Erdoğan" to "Erdoğan Göleti", "Turanköy" to "Göl ve Ova Manzarası", "Orhaniye" to "Deliçay Vadisi",
 )
 
@@ -466,8 +507,8 @@ internal val HIGHLIGHT_NAMES = listOf(
 internal val HIGHLIGHTS by lazy {
     HIGHLIGHT_NAMES.mapNotNull { (name, sight) ->
         val place = TourismMap.ALL.firstOrNull { it.name == name } ?: return@mapNotNull null
-        val photo = PlacePhotos.of(place).firstOrNull { it.sight == sight } ?: return@mapNotNull null
-        Triple(place, if (sight == "Çınar") "$name Çınarı" else sight, photo)
+        val photo = PlacePhotos.of(place).firstOrNull { it.shows(sight) } ?: return@mapNotNull null
+        Triple(place, when (sight) { "Çınar" -> "$name Çınarı"; "Çeşmeler" -> "$name Çeşmesi"; "Tarihî Konak" -> "$name Köy Konağı"; else -> sight }, photo)
     }
 }
 

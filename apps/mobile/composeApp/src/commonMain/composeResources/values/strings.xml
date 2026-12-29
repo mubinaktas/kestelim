@@ -834,10 +834,10 @@
     <string name="web_about_title">Uygulama Hakkında</string>
     <string name="web_about_version">Sürüm %1$s</string>
     <string name="web_about_source">Bilgiler nereden geliyor?</string>
-    <string name="web_about_source_body">Haber, duyuru, ihale, takvim ve diğer bilgiler, siz açtıkça doğrudan www.kestel.bel.tr sitesinden ve belediyenin diğer sitelerinden okunur. Nöbetçi eczaneler Eczane Adresi’nden, hava durumu MET Norway’den, namaz vakitleri ile dinî günler Diyanet’ten, depremler AFAD’dan, semt pazarları Bursa Büyükşehir Belediyesi’nin açık verisinden gelir. Site değişirse uygulamada görünen de değişir.</string>
+    <string name="web_about_source_body">Haber, duyuru, ihale, takvim ve diğer bilgiler, siz açtıkça doğrudan www.kestel.bel.tr sitesinden ve belediyenin diğer sitelerinden okunur. Nöbetçi eczaneler Bursa Eczacı Odası’nın listesinden, o okunamazsa Eczane Adresi’nden, hava durumu MET Norway’den, namaz vakitleri ile dinî günler Diyanet’ten, depremler AFAD’dan, semt pazarları Bursa Büyükşehir Belediyesi’nin açık verisinden gelir. Site değişirse uygulamada görünen de değişir.</string>
     <string name="web_about_open_site">Belediyenin sitesini aç</string>
     <string name="web_about_privacy">Gizlilik</string>
-    <string name="web_about_privacy_body">Uygulama hesap istemez; adınızı, numaranızı ya da konumunuzu toplamaz. Kaydettikleriniz, son okuduğunuz sayfalar ve “Yeni” işaretleri yalnız bu telefonda durur. Bildirimleri açarsanız telefonunuz günde birkaç kez belediyenin haber ve duyuru sayfasına bakar. Açtığınız her sayfada olduğu gibi, belediyenin sitesi ve görselin ya da videonun yayımlandığı site bağlantınızı görür. Hava durumu, eczane, namaz vakti ve deprem servislerine yalnız “Kestel” sorulur. Aramaya yazdığınız sözcük belediyenin sitesine gider. İstek ve şikâyet formundaki konu, yer ve açıklama “Başvurularım” için yalnız bu telefonda durur; adınız, numaranız, fotoğraf ve videolarınız saklanmaz. Mesaj kendi e-postanızdan ya da WhatsApp’ınızdan, siz “Gönder”e basınca belediyeye gider.</string>
+    <string name="web_about_privacy_body">Uygulama hesap istemez; adınızı, numaranızı ya da konumunuzu toplamaz. İzin verirseniz eczanelerin ve diğer yerlerin size uzaklığı telefonunuzda hesaplanır; konumunuz kaydedilmez ve hiçbir yere gönderilmez. Kaydettikleriniz, son okuduğunuz sayfalar ve “Yeni” işaretleri yalnız bu telefonda durur. Bildirimleri açarsanız telefonunuz günde birkaç kez belediyenin haber ve duyuru sayfasına bakar. Açtığınız her sayfada olduğu gibi, belediyenin sitesi ve görselin ya da videonun yayımlandığı site bağlantınızı görür. Hava durumu, eczane, namaz vakti ve deprem servislerine yalnız “Kestel” sorulur. Aramaya yazdığınız sözcük belediyenin sitesine gider. İstek ve şikâyet formundaki konu, yer ve açıklama “Başvurularım” için yalnız bu telefonda durur; adınız, numaranız, fotoğraf ve videolarınız saklanmaz. Mesaj kendi e-postanızdan ya da WhatsApp’ınızdan, siz “Gönder”e basınca belediyeye gider.</string>
     <string name="web_about_forget">Bu telefondaki verileri sil</string>
     <string name="web_about_forget_question">Veriler silinsin mi?</string>
     <string name="web_about_forget_body">Kaydettikleriniz, “Başvurularım” listesi ve internetsiz okunan metinler bu telefondan silinir. Geri alınamaz.</string>
@@ -1135,7 +1135,11 @@
     <string name="web_city_less">Kartı küçült</string>
     <string name="web_city_close">Kapat</string>
     <string name="web_city_count">%1$s yer</string>
-    <string name="web_city_about_here">Vani Sokak’taki katlı otopark; haritadaki yeri yaklaşıktır</string>
+    <string name="web_city_parking">Otopark</string>
+    <string name="web_city_fuel">Akaryakıt</string>
+    <string name="web_sight_years">%1$s yıllık</string>
+    <string name="web_sight_built">Yapılışı: %1$s</string>
+    <string name="web_sight_age">Yaşı: %1$s</string>
     <string name="web_city_count_near">%1$s yer, yakından uzağa sıralı</string>
     <string name="web_city_report">Sorun bildir</string>
     <string name="web_city_share">Paylaş</string>
@@ -1459,7 +1463,6 @@
     <string name="web_near_from">Uzaklıklar mahallenize (%1$s) göre, kuş uçuşu.</string>
     <string name="web_near_from_town">Uzaklıklar Kestel merkeze göre, kuş uçuşu.</string>
     <string name="web_near_change">Mahallemi seç</string>
-    <string name="web_near_on_map">Haritada göster (%1$s)</string>
     <string name="web_near_none">Aradığınız adla bir yer bulunamadı.</string>
     <string name="web_near_duty">Nöbetçi</string>
     <string name="web_near_duty_sub">Bu gece açık olan eczane</string>
@@ -1492,4 +1495,16 @@
     <string name="web_explore_eyebrow">Kestel’i tanıyın</string>
     <string name="web_services_eyebrow">Belediye cebinizde</string>
     <string name="web_municipality_eyebrow">Yönetim ve iletişim</string>
+    <string name="web_near_from_here">Uzaklıklar bulunduğunuz yere göre, kuş uçuşu.</string>
+    <string name="web_near_from_centre">Seçili noktadan %1$s</string>
+    <string name="web_near_away">%1$s uzaklıkta</string>
+    <string name="web_near_walk">yürüyerek yaklaşık %1$s dk</string>
+    <string name="web_near_list">Listeyi göster</string>
+    <string name="web_locate">Konumumu göster</string>
+    <string name="web_locate_off">Konumumu kapat</string>
+    <string name="web_locate_asking">Konumunuz bulunuyor…</string>
+    <string name="web_locate_here">Konumunuz: %1$s</string>
+    <string name="web_locate_outside">Şu an Kestel dışındasınız.</string>
+    <string name="web_locate_denied">Konum izni verilmedi. İzni telefonunuzun ayarlarından açabilirsiniz.</string>
+    <string name="web_locate_none">Konumunuz bulunamadı. Telefonunuzun konum özelliği açık mı?</string>
 </resources>

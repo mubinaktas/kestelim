@@ -81,6 +81,8 @@ internal val MAP_LAYERS = listOf(
     MapLayer(SpotKind.MARKET, Res.string.web_city_market, WebIcons.Market, Color(0xFFB45F06)),
     MapLayer(SpotKind.OFFICE, Res.string.web_city_office, WebIcons.Building, Color(0xFF1A3F6A), 0.06f),
     MapLayer(SpotKind.SPORT, Res.string.web_city_sport, WebIcons.Flag, Color(0xFF1565C0), 0.8f),
+    MapLayer(SpotKind.PARKING, Res.string.web_city_parking, WebIcons.Parking, Color(0xFF1F5FBF), 0.5f),
+    MapLayer(SpotKind.FUEL, Res.string.web_city_fuel, WebIcons.Fuel, Color(0xFF5A6470), 0.3f),
     MapLayer(SpotKind.ASSEMBLY, Res.string.web_city_assembly, WebIcons.Assembly, Color(0xFF0B7A66), 1.1f),
 )
 internal fun layerOf(kind: SpotKind) = MAP_LAYERS.first { it.kind == kind }
@@ -136,6 +138,8 @@ internal fun KestelMap(
     modifier: Modifier = Modifier,
     /** The one kind that is looked for: its places are drawn at any size. */
     only: SpotKind? = null,
+    /** Where the user stands (K-290). */
+    me: MapPoint? = null,
 ) {
     val density = LocalDensity.current
     val ground by produceState<CityLand?>(null) { value = CityGround.read() }
@@ -196,6 +200,7 @@ internal fun KestelMap(
             if (camera.zoom > 0.45f) shown.forEach { (s, at) -> if (s.name !in NAMELESS) under(s.name, at + Offset(0f, 13.dp.toPx()), layerOf(s.kind).color) }
             if (camera.zoom > 0.7f) streets(camera)
         }
+        me?.let { here(camera.screen(it)) }
         pin?.let { pin(camera.screen(it), picked?.let { s -> layerOf(s.kind).color } ?: Color(0xFFC5221F), picked?.let { s -> signs[s.kind] }) }
         scaleBar(camera, names)
     }
@@ -261,6 +266,14 @@ private fun DrawScope.drawSigns(camera: MapCamera, spots: List<Spot>, picked: Sp
 }
 
 private fun DrawScope.sign(painter: Painter, at: Offset, side: Float) = translate(at.x - side / 2, at.y - side / 2) { with(painter) { draw(Size(side, side), colorFilter = ColorFilter.tint(Color.White)) } }
+
+/** The blue dot everyone knows. */
+private fun DrawScope.here(at: Offset) {
+    drawCircle(Color(0x331A73E8), 22.dp.toPx(), at)
+    drawCircle(Color(0x33000000), 10.dp.toPx(), at + Offset(0f, 1.dp.toPx()))
+    drawCircle(Color.White, 9.5.dp.toPx(), at)
+    drawCircle(Color(0xFF1A73E8), 7.dp.toPx(), at)
+}
 
 /** The large pin whose tip stands on the chosen spot. */
 internal fun DrawScope.pin(tip: Offset, color: Color, icon: Painter?) {

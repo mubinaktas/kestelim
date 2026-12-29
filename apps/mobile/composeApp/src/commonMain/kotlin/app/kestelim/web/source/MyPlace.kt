@@ -38,3 +38,17 @@ class MyPlace(private val cache: JsonCache) {
         }
     }
 }
+
+/** Whether the user wants distances from where they stand (K-290). Only this yes or no is kept, never a position. */
+class Locating(private val cache: JsonCache) {
+    /** Null: not decided yet. */
+    var wanted: Boolean? = cache.read(KEY, String.serializer())?.value?.let { it == "1" }
+        private set
+
+    fun set(on: Boolean?) {
+        if (on == null) cache.remove(KEY) else cache.write(KEY, String.serializer(), if (on) "1" else "0")
+        wanted = on
+    }
+
+    private companion object { const val KEY = "web.locating" }
+}

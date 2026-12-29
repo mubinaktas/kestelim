@@ -308,6 +308,7 @@ private fun SightRow(sight: Sight, guide: SightGuide?, onDirections: () -> Unit)
         }
         AnimatedVisibility(open) {
             Column(Modifier.padding(start = Spacing.m, end = Spacing.m, bottom = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                guide?.let { SightAge(it) }
                 Text(guide?.about.orEmpty(), style = MaterialTheme.typography.bodyMedium)
                 guide?.way?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Way) }
                 NavyButton(stringResource(Res.string.web_map_go_sight), onClick = onDirections, icon = WebIcons.Directions, container = Way)

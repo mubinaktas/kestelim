@@ -3,8 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- The website-derived app (AppEdition.WEB, K-180) does not use location, so it does not declare it
-         (K-195). AppEdition.LEGACY would need ACCESS_COARSE_LOCATION and ACCESS_FINE_LOCATION back. -->
+    <!-- How far the pharmacies and other places are (K-290): asked when such a list is opened, only while the app is
+         in use, and the position never leaves the phone. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <!-- Asked only when the user turns on "Bildirimler" (K-203) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 

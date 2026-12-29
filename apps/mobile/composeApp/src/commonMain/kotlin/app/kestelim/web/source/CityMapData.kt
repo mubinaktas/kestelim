@@ -445,6 +445,18 @@ internal object CityMapData {
     )
 
     val SPOTS = listOf(
+        "PARKING|40.19792|29.21574|Vani Mehmet Katlı Otopark|Vani Mehmet Mah. Vani Sok.",
+        "PARKING|40.1998|29.2095|Ahmet Vefik Paşa Katlı Otopark|Ahmet Vefik Paşa Mah. Didem Sok. No: 13",
+        "PARKING|40.20051|29.21431|Kale Katlı Otopark|Kale Mah. Cuma Cad. No: 21",
+        "FUEL|40.1816|29.22651|Shell Derekızık",
+        "FUEL|40.19654|29.35364|Petrol Ofisi Turanköy",
+        "FUEL|40.19741|29.20353|Petrol Ofisi Kestel OSB",
+        "FUEL|40.20509|29.34458|Aytemiz Turanköy",
+        "FUEL|40.207|29.21247|Opet Kale",
+        "FUEL|40.20889|29.2227|TotalEnergies Esentepe",
+        "FUEL|40.21025|29.28304|Opet Barakfakih OSB",
+        "FUEL|40.21199|29.27382|BP Barakfakih",
+        "FUEL|40.21233|29.2673|Shell Barakfakih",
         "HEALTH|40.10807|29.37162|Babasultan Sağlık Evi|~",
         "HEALTH|40.1271|29.35307|Kozluören Sağlık Evi|~",
         "HEALTH|40.13456|29.33371|Şevketiye Sağlık Evi|~",
@@ -554,7 +566,8 @@ internal object CityMapData {
         "TRIP|40.21501|29.33637|Gölbaşı Piknik Alanı||Gölbaşı>Gölbaşı Piknik Alanı",
         "TRIP|40.21823|29.32894|Gölbaşı Göleti||Gölbaşı>Gölbaşı Göleti",
         "TRIP|40.23146|29.31175|Dudaklı Çınarı|~|Dudaklı>Dudaklı Çınarı",
-        "TRIP|40.236|29.2756|Barakfakih Türbesi|~|Barakfakih>Barakfakih Türbesi",
+        "TRIP|40.23704|29.27682|Barakfakih Türbesi||Barakfakih>Barakfakih Türbesi",
+        "TRIP|40.23626|29.27605|Barakfakih Köy Konağı|~|Barakfakih>Tarihî Konak",
         "TRIP|40.24538|29.29763|Narlıdere Şelalesi|~|Narlıdere>Narlıdere Şelalesi",
         "TRIP|40.25597|29.35386|Gölcük Göleti||Gölcük>Kavaklar Göleti",
         "TRIP|40.25907|29.31162|Kayacık tarihî konakları|~|Kayacık>Tarihî Konaklar",

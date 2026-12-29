@@ -69,6 +69,9 @@ class NewsAlerts(
         // Nobody wants a phone to ring at night, and a later check finds the same entries.
         if (!_on.value || KestelTime.local(clock.now()).hour !in HOURS) return emptyList()
         val before = content.marks.new.value
+        // The app then opens with who is on duty and the prayer times already there (K-291).
+        content.dutyPharmacies()
+        content.prayerTimes()
         val entries = content.announcements().value.orEmpty().map { Entry(it.title, it.url, isNews = false) } +
             content.news().value.orEmpty().map { Entry(it.title, it.url, isNews = true) }
         val added = content.marks.new.value - before

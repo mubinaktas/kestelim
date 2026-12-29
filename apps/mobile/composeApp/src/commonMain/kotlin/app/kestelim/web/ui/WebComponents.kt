@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Clock
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
@@ -151,6 +152,19 @@ internal fun RetryOnReturn(viewModel: WebContentViewModel<*>) {
             lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
             tries++
             if (!viewModel.state.value.isLoading) viewModel.refresh()
+        }
+    }
+}
+
+/** What changes by itself is read again every quarter of an hour while its screen is open: who is on duty, the weather, the prayer times (K-291). */
+@Composable
+internal fun KeepFresh(vararg viewModels: WebContentViewModel<*>) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, *viewModels) {
+        while (true) {
+            delay(15.minutes + 5.seconds)
+            lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
+            viewModels.forEach { if (!it.state.value.isLoading) it.refresh() }
         }
     }
 }

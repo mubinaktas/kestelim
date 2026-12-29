@@ -562,7 +562,7 @@ internal object AskBook {
         ),
         AskEntry(
             AskGroup.RIGHTS, "Kişisel verilerim", "Uygulama bilgilerimi saklıyor mu?",
-            "Sorularınız telefonunuzdan çıkmaz. Uygulama konumunuzu, kimlik numaranızı veya parolanızı istemez. Belediyenin kendi sayfalarında doldurduğunuz formlar için belediyenin aydınlatma metni geçerlidir.",
+            "Sorularınız telefonunuzdan çıkmaz. Kimlik numaranızı veya parolanızı istemez. Konumunuzu yalnız siz izin verirseniz, uzaklıkları göstermek için kullanır; konumunuz telefonunuzda kalır. Belediyenin kendi sayfalarında doldurduğunuz formlar için belediyenin aydınlatma metni geçerlidir.",
             "kvkk gizlilik|kisisel veri|bilgilerimi sakl|verilerim|bilgilerim guvende|konumumu", "",
             links = listOf(GuideLink("Uygulama hakkında", Routes.ABOUT)), listed = false,
         ),

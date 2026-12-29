@@ -135,6 +135,8 @@ import app.kestelim.core.ExternalLinks
 import app.kestelim.core.deeplink.AppLink
 import app.kestelim.core.deeplink.LinkScreen
 import app.kestelim.core.deeplink.PendingDeepLink
+import app.kestelim.core.location.LocationProvider
+import app.kestelim.core.location.rememberLocationProvider
 import app.kestelim.core.time.KestelTime
 import app.kestelim.resources.*
 import app.kestelim.resources.Res
@@ -367,6 +369,8 @@ fun WebApp(
     version: String? = null,
     alerts: NewsAlerts? = null,
     sender: ReportSender? = null,
+    /** Only tests bring their own. */
+    location: LocationProvider? = null,
 ) {
     KestelWebTheme(darkTheme = false) {
         val browser = rememberSystemInAppBrowser()
@@ -374,7 +378,7 @@ fun WebApp(
         var splash by rememberSaveable { mutableStateOf(showSplash) }
         CompositionLocalProvider(LocalInAppBrowser provides browser) {
             Box(modifier) {
-                WebNav(content, clock, navController, links, version, alerts, sender, Modifier.fillMaxSize())
+                WebNav(content, clock, navController, links, version, alerts, sender, location ?: rememberLocationProvider(), Modifier.fillMaxSize())
                 val introOpen = intro?.open?.collectAsStateWithLifecycle()?.value == true
                 AnimatedVisibility(visible = introOpen, enter = fadeIn(), exit = fadeOut(tween(300))) { IntroScreen(onDone = { intro?.finish() }) }
                 AnimatedVisibility(visible = splash, enter = EnterTransition.None, exit = fadeOut(tween(400)) + scaleOut(tween(400), 1.08f)) { Opening(onDone = { splash = false }) }
@@ -392,8 +396,10 @@ private fun WebNav(
     version: String?,
     alerts: NewsAlerts?,
     sender: ReportSender?,
+    location: LocationProvider,
     modifier: Modifier,
 ) {
+    val where = rememberWhereabouts(location, content.locating)
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     // The day's look (K-259); one chosen in "Önemli Günler" is shown until it is closed.
@@ -467,7 +473,7 @@ private fun WebNav(
     val density = LocalDensity.current
     val narrow = with(density) { LocalWindowInfo.current.containerSize.width.toDp() } / 210.dp
     val letters = if (narrow > 0f) Density(density.density, density.fontScale.coerceAtMost(narrow.coerceAtLeast(1.3f))) else density
-    CompositionLocalProvider(LocalDensity provides letters, LocalWebActions provides actions, LocalHead provides head, LocalOccasion provides occasion, LocalSavedPages provides content.saved, LocalCovers provides content.covers, LocalReadingSize provides content.readingSize, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
+    CompositionLocalProvider(LocalDensity provides letters, LocalWhereabouts provides where, LocalWebActions provides actions, LocalHead provides head, LocalOccasion provides occasion, LocalSavedPages provides content.saved, LocalCovers provides content.covers, LocalReadingSize provides content.readingSize, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
         ModalNavigationDrawer(
             modifier = modifier,
             drawerState = drawer,

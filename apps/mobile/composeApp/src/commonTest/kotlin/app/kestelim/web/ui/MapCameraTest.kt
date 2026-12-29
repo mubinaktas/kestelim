@@ -48,13 +48,10 @@ class MapCameraTest {
     }
 
     @Test
-    fun marketsWithoutAPointStandOnTheirStreet() {
-        val all = listOf(Market("Salı", 2, "", "", 40.2, 29.21), Market("Çarşamba", 3, "", "", null, null, "[ÖRNEK]"), Market("Cuma", 5, "", "", null, null, "[ÖRNEK]"), Market("Yersiz", 6, "", "", null, null))
-        val spots = CityMap.markets(all, List(7) { "gün" }, "yaklaşık")
-        assertEquals(listOf("Salı", "Çarşamba", "Cuma"), spots.map { it.name })
-        spots.drop(1).forEach { assertEquals("Vani Sokak", CityMap.streetNear(it.at, 10)?.name); assertEquals("Vani Mehmet", it.hood?.name); assertTrue("yaklaşık" in it.note) }
-        assertTrue(CityMap.metres(spots[1].at, spots[2].at) > 20)
-        assertNull(spots[0].onGoogle)
+    fun marketsOfTheSameHallAreOnePlace() {
+        val all = listOf(Market("Salı Pazarı", 2, "", "", 40.2, 29.21), Market("Çarşamba Pazarı", 3, "", "", 40.198, 29.215), Market("Cuma Pazarı", 5, "", "", 40.198, 29.215), Market("Yersiz", 6, "", "", null, null))
+        val spots = CityMap.markets(all, List(7) { "${it + 1}. gün" })
+        assertEquals(listOf("Salı Pazarı" to "2. gün", "Çarşamba ve Cuma Pazarı" to "3. gün, 5. gün"), spots.map { it.name to it.note })
     }
 
     @Test

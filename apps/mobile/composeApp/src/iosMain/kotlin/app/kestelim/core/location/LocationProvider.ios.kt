@@ -13,10 +13,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
+import platform.CoreLocation.kCLAuthorizationStatusAuthorizedAlways
+import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
 import platform.CoreLocation.kCLAuthorizationStatusDenied
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
 import platform.CoreLocation.kCLAuthorizationStatusRestricted
-import platform.CoreLocation.kCLLocationAccuracyHundredMeters
+import platform.CoreLocation.kCLLocationAccuracyNearestTenMeters
 import platform.Foundation.NSError
 import platform.darwin.NSObject
 
@@ -25,13 +27,16 @@ actual fun rememberLocationProvider(): LocationProvider = remember { IosLocation
 
 /** "When in use" only (Info.plist NSLocationWhenInUseUsageDescription); no background mode. */
 private class IosLocationProvider : LocationProvider {
-    private val manager = CLLocationManager().apply { desiredAccuracy = kCLLocationAccuracyHundredMeters }
+    private val manager = CLLocationManager().apply { desiredAccuracy = kCLLocationAccuracyNearestTenMeters }
 
     /** CLLocationManager keeps only a weak reference to its delegate. */
     private var delegate: OneShotDelegate? = null
 
+    override fun allowed() = manager.authorizationStatus.let { it == kCLAuthorizationStatusAuthorizedWhenInUse || it == kCLAuthorizationStatusAuthorizedAlways }
+
     override suspend fun current(): LocationResult = withContext(Dispatchers.Main) {
-        val result = withTimeoutOrNull(LOCATION_TIMEOUT_MS) {
+        // While the question of the phone is open, its answer is waited for.
+        val result = withTimeoutOrNull(if (manager.authorizationStatus == kCLAuthorizationStatusNotDetermined) 4 * LOCATION_TIMEOUT_MS else LOCATION_TIMEOUT_MS) {
             suspendCancellableCoroutine { cont ->
                 val d = OneShotDelegate(cont)
                 delegate = d

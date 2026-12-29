@@ -1,5 +1,8 @@
 package app.kestelim.web.ui
 
+import app.kestelim.web.source.Pharmacies
+import kotlin.time.Duration.Companion.seconds
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
@@ -57,6 +60,10 @@ fun PharmaciesScreen(viewModel: WebContentViewModel<DutyList>, clock: Clock, mod
     val browser = LocalInAppBrowser.current
     // The screen may stay open past the start or the end of a duty.
     val now by rememberNow(clock)
+    KeepFresh(viewModel)
+    val where = LocalWhereabouts.current
+    LaunchedEffect(where) { where.arrive() }
+    FollowMe(20.seconds)
     WebContent(viewModel, ExternalSites.PHARMACIES, modifier, title = stringResource(Res.string.web_item_pharmacy)) { list ->
         val open = list.pharmacies.filter { it.isOnDuty(now) }
         val later = list.pharmacies.filter { !it.isOnDuty(now) && !it.isOver(now) && (it.endMs != null || isRecent(list, now)) }.sortedBy { it.startMs }
@@ -96,7 +103,7 @@ private fun PharmacyCard(p: DutyPharmacy, onDuty: Boolean) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 IconBadge(WebIcons.Pharmacy, size = 52.dp, container = if (onDuty) Color(0xFFFBE4E2) else KestelWebColors.Tint, tint = if (onDuty) Color(0xFFB3261E) else KestelWebColors.Main)
                 Column(Modifier.weight(1f)) {
-                    Text(p.name, style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy)
+                    Text(Pharmacies.nameOf(p.name), style = MaterialTheme.typography.titleLarge, color = KestelWebColors.Navy)
                     Text(
                         if (p.startMs != null && p.endMs != null) stringResource(Res.string.web_duty_hours, at(p.startMs), at(p.endMs)) else stringResource(Res.string.web_duty_unknown),
                         style = MaterialTheme.typography.bodyMedium, color = Grey,
@@ -104,6 +111,7 @@ private fun PharmacyCard(p: DutyPharmacy, onDuty: Boolean) {
                 }
             }
             if (p.address.isNotBlank()) Text(p.address, style = MaterialTheme.typography.bodyMedium)
+            LocalWhereabouts.current.metresTo(p.lat, p.lng)?.let { Text(awayText(it), style = MaterialTheme.typography.titleSmall, color = Color(0xFFB3261E)) }
             CallAndGo(p.phone, p.name, p.address, p.lat, p.lng)
         }
     }

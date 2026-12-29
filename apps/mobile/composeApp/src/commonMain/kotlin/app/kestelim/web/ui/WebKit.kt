@@ -316,7 +316,7 @@ internal fun SiteBanner(modifier: Modifier = Modifier) {
 
 /** Top of a page: the photo with the title on it and, on an inner page, the way back at its left (K-216). */
 @Composable
-fun PageHeader(title: String, modifier: Modifier = Modifier, showBack: Boolean = true) {
+fun PageHeader(title: String, modifier: Modifier = Modifier, showBack: Boolean = true, actions: @Composable RowScope.() -> Unit = {}) {
     val back = LocalWebActions.current.back
     // A phone held sideways has little height: the content comes first.
     val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } in 1.dp..480.dp
@@ -336,7 +336,16 @@ fun PageHeader(title: String, modifier: Modifier = Modifier, showBack: Boolean =
                     modifier = Modifier.weight(1f).heightIn(min = if (showBack) Sizes.minTouchTarget else 0.dp).wrapContentHeight().semantics { heading() },
                 )
             }
+            actions()
         }
+    }
+}
+
+/** A square button at the right end of [PageHeader]; [lit] while what it stands for is on. */
+@Composable
+internal fun HeaderAction(icon: ImageVector, description: String, lit: Boolean = false, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = if (lit) KestelWebColors.Navy else Color.White, contentColor = if (lit) Color.White else Main, shape = TileShape, modifier = Modifier.size(Sizes.minTouchTarget)) {
+        Box(contentAlignment = Alignment.Center) { Icon(icon, description, modifier = Modifier.size(24.dp)) }
     }
 }
 

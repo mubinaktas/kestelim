@@ -6,7 +6,9 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
+import android.os.Build
 import android.os.CancellationSignal
+import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -43,31 +45,43 @@ private class PermissionHolder {
 
 private val PERMISSIONS = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
 
-/** Approximate location is enough for a complaint pin; precise is used if the user grants it. */
+/** Precise when the user grants it; an approximate position is enough to go on with. */
 private class AndroidLocationProvider(
     private val context: Context,
     private val requestPermission: suspend () -> Boolean,
 ) : LocationProvider {
 
     private fun granted() = PERMISSIONS.any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+    override fun allowed() = granted()
 
-    @SuppressLint("MissingPermission") // checked by granted() just before
     override suspend fun current(): LocationResult {
         if (!granted() && !requestPermission()) return LocationResult.Denied
         val manager = context.getSystemService(LocationManager::class.java) ?: return LocationResult.Unavailable
-        val provider = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-            .firstOrNull { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
-            ?: return LocationResult.Unavailable
-        val fix: Location? = withTimeoutOrNull(LOCATION_TIMEOUT_MS) {
-            suspendCancellableCoroutine { cont ->
-                val signal = CancellationSignal()
-                cont.invokeOnCancellation { signal.cancel() }
-                LocationManagerCompat.getCurrentLocation(manager, provider, signal, ContextCompat.getMainExecutor(context)) {
-                    if (cont.isActive) cont.resume(it)
-                }
-            }
+        val open = PROVIDERS.filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+        if (open.isEmpty()) return LocationResult.Unavailable
+        // Satellites are not seen inside a house: each source has its share of the time, then the next is asked.
+        val fix = open.firstNotNullOfOrNull { withTimeoutOrNull(LOCATION_TIMEOUT_MS / open.size) { ask(manager, it) } } ?: open.firstNotNullOfOrNull { last(manager, it) }
+        return fix?.let { LocationResult.Found(GeoPoint(it.latitude, it.longitude)) } ?: LocationResult.Unavailable
+    }
+
+    @SuppressLint("MissingPermission") // checked by granted() just before; older phones refuse GPS for an approximate position
+    private suspend fun ask(manager: LocationManager, provider: String): Location? = suspendCancellableCoroutine { cont ->
+        val signal = CancellationSignal()
+        cont.invokeOnCancellation { signal.cancel() }
+        try {
+            LocationManagerCompat.getCurrentLocation(manager, provider, signal, ContextCompat.getMainExecutor(context)) { if (cont.isActive) cont.resume(it) }
+        } catch (_: SecurityException) {
+            if (cont.isActive) cont.resume(null)
         }
-        val location = fix ?: runCatching { manager.getLastKnownLocation(provider) }.getOrNull()
-        return location?.let { LocationResult.Found(GeoPoint(it.latitude, it.longitude)) } ?: LocationResult.Unavailable
+    }
+
+    /** Where the phone last knew itself to be, if that is not long ago. */
+    @SuppressLint("MissingPermission")
+    private fun last(manager: LocationManager, provider: String): Location? =
+        runCatching { manager.getLastKnownLocation(provider) }.getOrNull()?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < 10 * 60_000_000_000L }
+
+    private companion object {
+        /** "fused" joins satellites, Wi-Fi and masts; phones have it since Android 12. */
+        val PROVIDERS = listOfNotNull(if (Build.VERSION.SDK_INT >= 31) LocationManager.FUSED_PROVIDER else null, LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
     }
 }

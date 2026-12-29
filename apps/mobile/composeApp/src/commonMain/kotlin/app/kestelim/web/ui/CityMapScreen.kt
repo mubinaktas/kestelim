@@ -105,6 +105,7 @@ import app.kestelim.web.source.OpenArea
 import app.kestelim.web.source.Spot
 import app.kestelim.web.source.SpotKind
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -166,18 +167,23 @@ fun CityMapScreen(
     val open = areas.state.collectAsStateWithLifecycle().value.content
     val bazaars = markets.state.collectAsStateWithLifecycle().value.content
     val days = stringArrayResource(Res.array.web_city_days)
-    val near = stringResource(Res.string.web_city_about_here)
     val onDuty = stringResource(Res.string.web_near_duty)
-    val spots = remember(pharmacies, open, bazaars, days, near, onDuty) {
+    val spots = remember(pharmacies, open, bazaars, days, onDuty) {
         pharmacySpots(dutyToShow(pharmacies?.pharmacies.orEmpty(), nowMs), onDuty) +
             open.orEmpty().map { Spot(SpotKind.ASSEMBLY, it.name, it.lat, it.lng) } +
-            CityMap.markets(bazaars.orEmpty(), days, near) +
+            CityMap.markets(bazaars.orEmpty(), days) +
             CityMap.spots
     }
     val home = remember(myPlace) { CityMap.hoods.firstOrNull { it.name == myPlace } }
     val camera = rememberMapCamera(home?.label ?: TOWN, if (home == null) TOWN_ZOOM else 0.4f)
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
+    val where = LocalWhereabouts.current
+    LaunchedEffect(where) { where.arriveQuietly() }
+    FollowMe(10.seconds)
+    // The button was touched: as soon as the place is known the map goes there.
+    var toMe by remember { mutableStateOf(false) }
+    LaunchedEffect(toMe, where.point) { if (toMe) where.onMap?.let { toMe = false; camera.show(scope, it, maxOf(camera.zoom, 1.4f)) } }
 
     var link by rememberSaveable { mutableStateOf(show?.takeUnless { it.startsWith("k:") }.orEmpty()) }
     var kindName by rememberSaveable { mutableStateOf(show?.takeIf { it.startsWith("k:") }?.drop(2).orEmpty()) }
@@ -220,7 +226,7 @@ fun CityMapScreen(
         val high = maxHeight
         val seen = if (kind == null) spots else spots.filter { it.kind == kind || (chosen as? MapChoice.OfSpot)?.spot === it }
         KestelMap(
-            camera, seen, chosen, only = kind, modifier = Modifier.fillMaxSize(),
+            camera, seen, chosen, only = kind, me = where.onMap, modifier = Modifier.fillMaxSize(),
             onTap = { spot, at ->
                 focus.clearFocus()
                 val hood = CityMap.hoodAt(at)
@@ -251,7 +257,7 @@ fun CityMapScreen(
         if (sheet == null) LaunchedEffect(Unit) { camera.covered = 0f }
         val density = LocalDensity.current
         val covered = with(density) { camera.covered.toDp() }
-        if (!searching && covered < high * 0.6f) MapButtons(camera, covered, onInfo = { info = !info }, onZoom = { camera.zoomBy(scope, it) }, onTown = { choose(null); kindName = ""; camera.show(scope, TOWN, TOWN_ZOOM) })
+        if (!searching && covered < high * 0.6f) MapButtons(camera, covered, where.on, onMe = { toMe = true; where.turnOn() }, onInfo = { info = !info }, onZoom = { camera.zoomBy(scope, it) }, onTown = { choose(null); kindName = ""; camera.show(scope, TOWN, TOWN_ZOOM) })
         if (sheet != null && !searching) {
             key(info, link.ifEmpty { kindName }) {
                 MapSheet(high, onHeight = { camera.covered = it.toFloat() }, onClose = { if (info) info = false else if (link.isNotEmpty()) link = "" else kindName = "" }, content = sheet)
@@ -261,7 +267,14 @@ fun CityMapScreen(
         Column(Modifier.statusBarsPadding().widthIn(max = 620.dp).then(if (searching) Modifier.fillMaxSize().background(KestelWebColors.Page) else Modifier)) {
             MapSearch(query, { query = it }, searching, { searching = it }, onBack = if (searching) ::closeSearch else null)
             if (searching) Results(query, spots, onKind = { closeSearch(); look(it) }) { closeSearch(); kindName = ""; choose(it) }
-            else KindRow(kind, spots, ::look)
+            else {
+                KindRow(kind, spots, ::look)
+                if (toMe && where.state != Whereabouts.State.FOUND) whereText(where)?.let { text ->
+                    Surface(shape = RoundedCornerShape(18.dp), color = Color.White, shadowElevation = 4.dp, modifier = Modifier.padding(12.dp)) {
+                        Text(text, style = MaterialTheme.typography.bodyMedium, color = INK, modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                    }
+                }
+            }
         }
     }
 }
@@ -309,10 +322,11 @@ private fun KindRow(kind: SpotKind?, spots: List<Spot>, onKind: (SpotKind?) -> U
 }
 
 @Composable
-private fun BoxScope.MapButtons(camera: MapCamera, covered: Dp, onInfo: () -> Unit, onZoom: (Float) -> Unit, onTown: () -> Unit) {
+private fun BoxScope.MapButtons(camera: MapCamera, covered: Dp, located: Boolean, onMe: () -> Unit, onInfo: () -> Unit, onZoom: (Float) -> Unit, onTown: () -> Unit) {
     Column(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = covered + 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        FloatingButton(WebIcons.InfoAccess, stringResource(Res.string.web_city_info), onInfo)
-        FloatingButton(WebIcons.Home, stringResource(Res.string.web_city_town), onTown)
+        FloatingButton(Art.Locate, stringResource(Res.string.web_locate), located, onMe)
+        FloatingButton(WebIcons.InfoAccess, stringResource(Res.string.web_city_info), onClick = onInfo)
+        FloatingButton(WebIcons.Home, stringResource(Res.string.web_city_town), onClick = onTown)
         Surface(shape = RoundedCornerShape(26.dp), color = Color.White, shadowElevation = 4.dp) {
             Column {
                 IconButton(onClick = { onZoom(2f) }, modifier = Modifier.size(50.dp)) { Icon(WebIcons.Add, stringResource(Res.string.web_map_zoom_in), tint = INK) }
@@ -324,9 +338,9 @@ private fun BoxScope.MapButtons(camera: MapCamera, covered: Dp, onInfo: () -> Un
 }
 
 @Composable
-private fun FloatingButton(icon: ImageVector, description: String, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = CircleShape, color = Color.White, shadowElevation = 4.dp, modifier = Modifier.size(50.dp)) {
-        Box(contentAlignment = Alignment.Center) { Icon(icon, description, tint = KestelWebColors.Main, modifier = Modifier.size(24.dp)) }
+private fun FloatingButton(icon: ImageVector, description: String, lit: Boolean = false, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = CircleShape, color = if (lit) KestelWebColors.Main else Color.White, shadowElevation = 4.dp, modifier = Modifier.size(50.dp)) {
+        Box(contentAlignment = Alignment.Center) { Icon(icon, description, tint = if (lit) Color.White else KestelWebColors.Main, modifier = Modifier.size(24.dp)) }
     }
 }
 
@@ -435,7 +449,7 @@ private fun Doing(icon: ImageVector, text: String, first: Boolean, onClick: () -
 }
 
 @Composable
-internal fun far(metres: Int): String = if (metres < 1000) stringResource(Res.string.web_city_metres, "${(metres / 50 * 50).coerceAtLeast(50)}") else stringResource(Res.string.web_city_km, "${metres / 1000},${metres % 1000 / 100}")
+internal fun far(metres: Int): String = if (metres < 1000) stringResource(Res.string.web_city_metres, "${(metres / 10 * 10).coerceAtLeast(10)}") else stringResource(Res.string.web_city_km, "${metres / 1000},${metres % 1000 / 100}")
 
 /** The nearest place of each everyday kind. */
 @Composable
@@ -462,9 +476,12 @@ private fun NearRows(title: String, at: MapPoint, near: List<Spot>, onSpot: (Spo
 @Composable
 private fun SpotCard(spot: Spot, spots: List<Spot>, onReport: (String) -> Unit, onPlace: (MapPlace) -> Unit, onSpot: (Spot) -> Unit) {
     val layer = layerOf(spot.kind)
+    val away = LocalWhereabouts.current.metresTo(spot.lat, spot.lng)
     CardHead(spot.name, listOfNotNull(stringResource(layer.title), spot.where).joinToString(" · "), layer.icon, layer.color)
+    if (away != null) Text(awayText(away), style = MaterialTheme.typography.titleSmall, color = Color(0xFFB3261E))
     if (spot.note.isNotBlank()) Text(spot.note, style = MaterialTheme.typography.bodyLarge)
     spot.guide?.let { g ->
+        SightAge(g)
         Text(g.about, style = MaterialTheme.typography.bodyLarge)
         g.way?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = SOFT) }
     }
@@ -568,7 +585,7 @@ internal fun SpotPicker(start: MapPoint, zoom: Float, onPick: (MapPoint) -> Unit
 }
 
 @Composable
-private fun BoxScope.MapButtonsSmall(onZoom: (Float) -> Unit) {
+internal fun BoxScope.MapButtonsSmall(onZoom: (Float) -> Unit) {
     Column(Modifier.align(Alignment.BottomEnd).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         FloatingButton(WebIcons.Add, stringResource(Res.string.web_map_zoom_in)) { onZoom(2f) }
         FloatingButton(WebIcons.Remove, stringResource(Res.string.web_map_zoom_out)) { onZoom(0.5f) }

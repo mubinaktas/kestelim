@@ -50,6 +50,7 @@ class KestelWebContent(
     val readingSize = ReadingSize(cache)
     val quick = QuickChoice(cache)
     val myPlace = MyPlace(cache)
+    val locating = Locating(cache)
     val visited = Visited(cache)
     val papers = Papers(cache)
     val reports = SentReports(cache)
@@ -100,11 +101,18 @@ class KestelWebContent(
     private suspend fun animals(key: String, category: String): CachedResult<List<AnimalItem>> =
         list(key, "${ServicePages.ANIMALS}/tr/kategoriler/$category", AnimalItem.serializer()) { html, _, _ -> ServicePages.animals(html) }
 
-    /** Pharmacies on duty (K-210). */
-    suspend fun dutyPharmacies(): CachedResult<DutyList> =
-        single("duty", DutyPharmacies.URL, DutyList.serializer()) { json, _, now ->
-            DutyPharmacies.parse(json)?.let { DutyPharmacies.merge(it, cache.read("web.duty", DutyList.serializer())?.value, now) }
-        }
+    /** Pharmacies on duty (K-210): the chamber's own list (K-291), and a second one when that says nothing about now. */
+    suspend fun dutyPharmacies(): CachedResult<DutyList> {
+        fun kept(key: String) = cache.read("web.$key", DutyList.serializer())?.value
+        val chamber = single("duty", DutyChamber.URL, DutyList.serializer()) { html, _, now -> DutyChamber.parse(html, now)?.let { DutyPharmacies.merge(it, kept("duty"), now) } }
+        val now = clock.now().toEpochMilliseconds()
+        if (DutyPharmacies.answers(chamber.value, now)) return chamber
+        val second = single("duty2", DutyPharmacies.URL, DutyList.serializer()) { json, _, at -> DutyPharmacies.parse(json)?.let { DutyPharmacies.merge(it, kept("duty2"), at) } }
+        val a = chamber.value ?: return second
+        val b = second.value ?: return chamber
+        val both = DutyPharmacies.join(a, b)
+        return if (second.error == null) CachedResult(both, second.savedAt, null) else CachedResult(both, chamber.savedAt, chamber.error)
+    }
 
     /** The weather (K-216). The service asks not to be read more often than its forecast changes. */
     suspend fun weather(): CachedResult<Weather> = single("weather", WeatherSource.URL, Weather.serializer(), 60.minutes) { json, _, _ -> WeatherSource.parse(json) }
@@ -192,6 +200,7 @@ class KestelWebContent(
         readingSize.clear()
         quick.clear()
         myPlace.set(null)
+        locating.set(null)
         visited.clear()
         papers.clear()
         reports.clear()
@@ -254,6 +263,6 @@ class KestelWebContent(
         const val MAX_NEWS_PAGES = 50
 
         /** Every key given to [list] and [single]; the test of [forget] fails when one is missing. */
-        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty", "sports", "weather", "photos", "prayers", "quakes", "markets", "markets2", "markets3", "areas")
+        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty", "duty2", "sports", "weather", "photos", "prayers", "quakes", "markets", "markets2", "markets3", "areas")
     }
 }

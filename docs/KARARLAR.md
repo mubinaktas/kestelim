@@ -2752,3 +2752,35 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 - **Harita:** ince orman resminin dışında kaba resim sürer; Bursa'nın güneyindeki düz çizgi kalktı.
 - **Test notu:** Skiko testinde parmak hareketi "Unconfined" kuyrukta çalışır; ilk kez okunan bir yazı kendini bekler ve test donar. Telefonda dokunma ana iş parçacığından gelir. Test bu yüzden yazıları önceden okur.
 - **Aynı gün düzeltildi:** yalnız gökyüzü kesiliyor, kale aynı boyda kalıp yazıların arkasına giriyordu. Artık dağ, evler ve kale sayfa kaydıkça alt kenara doğru %46'ya küçülür, renkler sona doğru koyulaşır; en küçük hâlde kale yazı ile düğmelerin arasındaki boşluktadır (hava sözcüğü orada yalnız ekran okuyucuya söylenir). Öteki sekmelerin başında da küçük kale vardır.
+
+## K-290 — Bulunulan yere göre uzaklık (29 Aralık 2026)
+Kullanıcı isteği (29.12.2026): "uygulama içinde anlık konumu görsün, ona göre eczanelere uzaklığı, nerede olduğun, kaç m olduğu hepsi detaylı yazsın". K-195'in "uygulama konum istemez" kararının yerine geçer.
+- **Ne zaman:** eczane, okul, cami gibi bir liste ya da Nöbetçi Eczaneler açılınca telefonun kendi izin sorusu çıkar; açılışta çıkmaz (K-065). Yalnız ekran açıkken bakılır, arka planda bakılmaz. Ana sayfa soru sormaz, izin varsa nöbetçi eczanenin uzaklığını yazar.
+- **Gizlilik:** konum belleğin dışına çıkmaz: kaydedilmez, gönderilmez. Yalnız "açık/kapalı" tercihi saklanır.
+- **Ekran:** en yakın önce, "EN YAKIN" etiketi, sağda uzaklık; başlıkta konum ve liste/harita düğmeleri; dokununca adres, uzaklık, yaklaşık yürüme süresi, yol tarifi ve telefon. Kent haritasında mavi nokta ve konum düğmesi.
+- **İzin verilmezse** uzaklıklar eskisi gibi seçili mahalleye ya da merkeze göredir. Uzaklıklar kuş uçuşudur; yürüme süresi 1,3 katı yol ve dakikada 75 m ile hesaplanır, 3 km'den uzakta yazılmaz.
+
+## K-291 — Nöbetçi eczane Eczacı Odası'ndan; sade açılış (29 Aralık 2026)
+Kullanıcı isteği (29.12.2026): "eczane odasına gitsin, oradan çeksin, sürekli nöbetçi eczane gözüksün". 29 Aralık öğleden sonra ikinci kaynak o günün listesini hâlâ yayımlamamıştı.
+- **Kaynak:** önce `beo.org.tr/nobetci-eczaneler`. robots.txt sayfaya izin veriyor ve sayfa dürüst kimlikle okunuyor (daha önce alınan 403 kalkmış). Okunamazsa ya da şu an hakkında bir şey söylemiyorsa Eczane Adresi sorulur.
+- **Yenileme:** nöbetçi, hava ve namaz vakti ekran açıkken 15 dakikada bir, uygulamaya dönünce de okunur; bildirimler açıksa arka plandaki denetim bunları da tazeler. Namaz vakitleri bir aylık gelir, internetsiz de çalışır.
+- **Açık:** Oda'dan yazılı izin yok (docs/izin/ECZACI-ODASI-IZIN-TALEBI.md); mağaza yayınından önce alınmalı. Çok kullanıcıda telefonların yerine kendi sunucumuz okumalı.
+- **Açılış** ("biraz daha sade, bizimki çok kalın"): tek renk kale, ince harfler, altta el yazısı; dağ, ağaç ve bayrak kalktı.
+
+## K-292 — Kent haritası düzeltildi: pazarlar, binalar, otopark ve akaryakıt (29 Aralık 2026)
+Kullanıcı bildirimi: "salı pazarının yeri de yanlış olabilir, kent haritasını iyice düzelt".
+- **Pazarlar:** Salı Pazarı, Ahmet Vefik Paşa'daki katlı otoparkın altındaki kapalı alandadır (40.19988, 29.20973); açık veri eski sokağı veriyordu. Çarşamba ve Cuma, Vani Mehmet'teki pazar binasındadır (40.19792, 29.21574). Yerler açılış fotoğrafları ve hava görüntüsüyle bulundu. K-244'ün adla arama ve K-254'ün "sokağın üstünde yaklaşık" çözümü kalktı. Aynı binadaki pazarlar tek işarettir.
+- **Binalar:** Microsoft'un Şubat 2026 ayak izleri (ODbL) ile 12.738 yerine 17.488 bina.
+- **Yeni türler:** katlı otoparklar ve OpenStreetMap'te adı yazan akaryakıt istasyonları. Mağaza ve bankalar eklenmedi; açık veride çoğu eksik.
+
+## K-293 — Barakfakih, Aksu ve yeni tarihli fotoğraflar (29 Aralık 2026)
+- **Barakfakih:** 2010 fotoğrafının yerine yenilenmiş konak; türbe ve meydan çınarı (Commons, Basak, CC BY-SA 4.0, Şubat 2023). Türbenin yeri fotoğrafın koordinatıdır.
+- **Aksu:** çeşmenin onarımından önceki çınar fotoğrafları çıktı; yerine Ocak 2022'de çınarın altında çekilen kare geldi. Belediyenin yenilediği meydanın fotoğrafı bulunamadı.
+- **Yenileri olmayanlar:** Babasultan Çınarı (2013), Orhaniye Deliçay (2016), Seymen (2019), Şevketiye (2020), Yeni Mahalle (2021).
+- **Eklenenler:** Saitabat 2024 ve Kasım 2026, Derekızık Kasım 2026.
+
+## K-294 — Yapılış yılı ve yaş (29 Aralık 2026)
+Kullanıcı isteği: "ne zaman yapıldığına, kaç yaşında olduğuna dair bilgiler ver".
+- Yer kartında, fotoğrafın altında ve kent haritasında "Yapılışı: 1572 · 454 yıllık" satırı; yaş her yıl kendiliğinden ilerler. Yılı bilinmeyenlerde yüzyıl ya da dönem yazar.
+- Kaynağı olmayan yere tarih yazılmaz (Barakfakih Türbesi ve çınarı, Ağlaşan ve Osmaniye camileri, Derekızık manastırı ve çeşmesi).
+- Aksu çeşmesi: yerel kaynak 1914 der ama II. Abdülhamid'in emriyle yapıldığını da yazar (tahtı 1909'da bitti); dönem yazıldı, 1914 metinde "bazı kaynaklar" diye geçer. Dudaklı Çınarı'nın 1.200 yaşı basındandır, ölçüm değildir.
