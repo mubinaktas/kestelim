@@ -43,7 +43,7 @@ class EveryScreenTest {
             REQUEST, PHONES, FAQ, AFAD, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES,
             BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, LIFE, ASK, TOURISM_MAP, CITY_MAP, TOURS, TRANSPORT, VISITED, SENT, MY_PLACE, MARTYRS, WEATHER, PRAYERS, QUAKES,
             QUICK_EDIT, EMERGENCY, MARKETS, DAYS, GALLERY, SAVED, ABOUT, SEARCH,
-        ) + LifeGuide.ALL.map { it.route } + (0..34).map { "w/place/$it" }
+        ) + LifeGuide.ALL.map { it.route } + app.kestelim.web.ui.NEAR_KINDS.map { near(it.kind) } + (0..34).map { "w/place/$it" }
     }.filter { r -> System.getenv("KESTELIM_ONLY")?.split(',')?.contains(r) ?: true }
 
     private val tall = System.getenv("KESTELIM_TALL")?.toInt() ?: 2600

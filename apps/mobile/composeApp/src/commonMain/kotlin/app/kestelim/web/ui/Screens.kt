@@ -27,9 +27,9 @@ private val BAZAAR_BANNER = Banner(VANI_SQUARE_PHOTO)
 /** The photo at the top of a page that brings none of its own: what the page is about, not the same one everywhere (K-227, K-233). */
 internal fun bannerOf(route: String, url: String = ""): Banner = when (route) {
     Routes.WEATHER -> NATURE_BANNER
-    Routes.GALLERY, Routes.TOURS -> LAKE_BANNER
+    Routes.GALLERY, Routes.TOURS, WebTab.EXPLORE.route -> LAKE_BANNER
     Routes.QUAKES, Routes.ABOUT -> WINTER_BANNER
-    Routes.AFAD, Routes.EMERGENCY, Routes.PHARMACIES, Routes.CITY_MAP -> TOWN_BANNER
+    Routes.AFAD, Routes.EMERGENCY, Routes.PHARMACIES, Routes.CITY_MAP, Routes.NEAR -> TOWN_BANNER
     Routes.PROJECTS, Routes.PUBLIC_SPOTS, Routes.SPORTS -> PARK_BANNER
     Routes.TRANSPORT -> METRO_BANNER
     Routes.COURSES, Routes.JOBS -> COURSES_BANNER
@@ -42,7 +42,7 @@ internal fun bannerOf(route: String, url: String = ""): Banner = when (route) {
         url == ExternalSites.FUNERAL -> TREES_BANNER
         url == ExternalSites.ABOUT -> TOWN_BANNER
         Routes.tabOf(route, url) == WebTab.SERVICES -> FLEET_BANNER
-        Routes.tabOf(route, url) == WebTab.CONTACT -> PARK_BANNER
+        route == WebTab.CONTACT.route -> PARK_BANNER
         else -> SQUARE_BANNER
     }
 }

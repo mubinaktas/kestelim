@@ -27,6 +27,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.CircleShape
+import app.kestelim.web.source.CityMap
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -60,6 +63,7 @@ import app.kestelim.resources.Res
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.source.DutyList
 import app.kestelim.web.source.DutyPharmacy
+import app.kestelim.web.source.Pharmacies
 import app.kestelim.web.source.EventDates
 import app.kestelim.web.source.EventItem
 import app.kestelim.web.source.ImportantDays
@@ -100,7 +104,7 @@ internal fun rememberNow(clock: Clock): State<Long> = produceState(clock.now().t
 
 private fun degrees(t: Double) = "${t.roundToInt()}°"
 
-private fun Sky.label(): StringResource = when (this) {
+internal fun Sky.label(): StringResource = when (this) {
     Sky.SUN -> Res.string.web_sky_sun
     Sky.PART -> Res.string.web_sky_part
     Sky.CLOUD -> Res.string.web_sky_cloud
@@ -113,7 +117,7 @@ private fun Sky.label(): StringResource = when (this) {
 
 // ---------- Ana sayfa: bugün ----------
 
-/** The weather and the pharmacy on duty side by side, then the next event. What could not be read is left out, never shown empty. */
+/** The pharmacy on duty with the way to it (K-283), then the prayer time and the next event. The weather stands in the page's head (K-285). What could not be read is left out, never shown empty. */
 @Composable
 internal fun TodayStrip(
     weather: WebContentViewModel<Weather>, duty: WebContentViewModel<DutyList>, events: WebContentViewModel<List<EventItem>>,
@@ -126,7 +130,6 @@ internal fun TodayStrip(
     RetryOnReturn(quakes)
     val now by rememberNow(clock)
     val today = KestelTime.date(Instant.fromEpochMilliseconds(now))
-    val sky = weather.state.collectAsStateWithLifecycle().value.content?.at(now)
     val onDuty = duty.state.collectAsStateWithLifecycle().value.content?.pharmacies.orEmpty().let { dutyToShow(it, now) }
     val event = events.state.collectAsStateWithLifecycle().value.content?.let { EventDates.coming(it, today).firstOrNull() }?.takeIf { today.daysUntil(it.second) <= 7 }
     val table = prayers.state.collectAsStateWithLifecycle().value.content
@@ -135,23 +138,13 @@ internal fun TodayStrip(
     val prayer = iftar?.let { PrayerTimes.SUNSET to it } ?: table?.next(now)
     // Only one that people around here will have felt.
     val quake = quakes.state.collectAsStateWithLifecycle().value.content?.firstOrNull { it.magnitude >= 4 && now - it.ms in 0..24 * 3_600_000L }
-    if (sky == null && onDuty.isEmpty() && event == null && prayer == null && quake == null) return
+    if (onDuty.isEmpty() && event == null && prayer == null && quake == null) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        val skyCard: (@Composable (Modifier) -> Unit)? = sky?.let { s -> { m -> SkyCard(s, { open(Routes.WEATHER) }, m) } }
-        val dutyCard: (@Composable (Modifier) -> Unit)? = onDuty.firstOrNull()?.let { p -> { m -> DutyCard(p, onDuty.size - 1, now, { open(Routes.PHARMACIES) }, m) } }
+        onDuty.firstOrNull()?.let { p -> DutyCard(p, onDuty.size - 1, now) { open(Routes.PHARMACIES) } }
         val prayerLine = prayer?.let { (i, at) -> stringResource(Res.string.web_prayer_next, prayerName(i, iftar != null), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now)) }
-        // Until the pharmacy is known, the prayer time stands beside the weather: half a row left empty pushed the quick boxes off the screen (K-268).
-        val beside = prayerLine != null && skyCard != null && dutyCard == null
-        val prayerCard: (@Composable (Modifier) -> Unit)? = if (beside) ({ m -> PrayerCard(prayerLine, { open(Routes.PRAYERS) }, m) }) else null
-        val cards = listOfNotNull(skyCard, dutyCard, prayerCard)
-        // Side by side, unless the user reads in large letters.
-        if (cards.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
-            if (maxWidth < 276.dp * LocalDensity.current.fontScale + Spacing.m) Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) { cards.forEach { it(Modifier.fillMaxWidth()) } }
-            else Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) { cards.forEach { it(Modifier.weight(1f).fillMaxHeight()) } }
-        }
         val lines = listOfNotNull<@Composable () -> Unit>(
             quake?.let { q -> { TodayLine(WebIcons.Quake, Tone.RED, stringResource(Res.string.web_today_quake, ago(now - q.ms), q.distanceKm.toString()), "${magnitude(q.magnitude)} · ${q.place}") { open(Routes.QUAKES) } } },
-            prayerLine?.takeIf { !beside }?.let { text -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), text) { open(Routes.PRAYERS) } } },
+            prayerLine?.let { text -> { TodayLine(WebIcons.Mosque, Tone.GREEN, stringResource(Res.string.web_prayers), text) { open(Routes.PRAYERS) } } },
             event?.let { (e, date) -> { EventLine(e, date, today) } },
         )
         if (lines.isNotEmpty()) RowGroup(lines) { it() }
@@ -176,34 +169,32 @@ internal fun ComingDays(markets: WebContentViewModel<List<Market>>, clock: Clock
     if (lines.isNotEmpty()) RowGroup(lines) { it() }
 }
 
-/** [line]: "İkindi 15:31 · 1 sa 19 dk sonra", its two halves under each other. */
+/** Who is on duty, until when, in which neighbourhood; the arrow leads there without another page in between (K-283). */
 @Composable
-private fun PrayerCard(line: String, onClick: () -> Unit, modifier: Modifier) {
-    WebCard(onClick = onClick, modifier = modifier, padding = PaddingValues(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            ArtIcon(WebIcons.Mosque, 30.dp, Tone.GREEN.tint)
-            Text(stringResource(Res.string.web_prayers), style = MaterialTheme.typography.labelMedium, color = Grey)
-        }
-        Text(line.substringBefore(" · "), style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-        if (" · " in line) Text(line.substringAfter(" · "), style = MaterialTheme.typography.bodySmall, color = Grey)
-    }
-}
-
-@Composable
-private fun DutyCard(p: DutyPharmacy, others: Int, now: Long, onClick: () -> Unit, modifier: Modifier) {
+private fun DutyCard(p: DutyPharmacy, others: Int, now: Long, onClick: () -> Unit) {
+    val uri = LocalUriHandler.current
     fun hour(ms: Long) = KestelTime.hhmm(Instant.fromEpochMilliseconds(ms))
-    WebCard(onClick = onClick, modifier = modifier, padding = PaddingValues(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            ArtIcon(WebIcons.Pharmacy, 30.dp, Color(0xFFB3261E))
-            Text(stringResource(Res.string.web_today_duty), style = MaterialTheme.typography.labelMedium, color = Grey)
+    val open = p.isOnDuty(now)
+    val hood = remember(p) { if (p.lat != null && p.lng != null) CityMap.hoodAt(CityMap.point(p.lat, p.lng))?.name else null }
+    WebCard(onClick = onClick, padding = PaddingValues(start = 14.dp, end = Spacing.s, top = Spacing.m, bottom = Spacing.m)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Box(Modifier.size(52.dp)) {
+                ArtIcon(WebIcons.Pharmacy, 46.dp, Color(0xFFB3261E))
+                if (open) Box(Modifier.align(Alignment.TopEnd).size(16.dp).background(Color.White, CircleShape).padding(2.5.dp).background(Color(0xFF1E9E5A), CircleShape))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(Res.string.web_today_duty), style = MaterialTheme.typography.labelMedium, color = Grey)
+                Text(Pharmacies.nameOf(p.name), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val time = if (open) p.endMs?.let { stringResource(Res.string.web_today_until, hour(it)) } else p.startMs?.let { stringResource(Res.string.web_today_from, hour(it)) }
+                if (time != null) Text(time, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = if (open) Color(0xFF0B6B3A) else Color(0xFFB3261E))
+                val more = listOfNotNull(hood, others.takeIf { it > 0 }?.let { stringResource(Res.string.web_today_more, it.toString()) })
+                if (more.isNotEmpty()) Text(more.joinToString(" "), style = MaterialTheme.typography.bodySmall, color = Grey)
+            }
+            if (p.lat != null && p.lng != null || p.address.isNotBlank()) RoundAction(
+                WebIcons.Directions, stringResource(Res.string.web_today_directions, p.name),
+                onClick = { runCatching { uri.openUri(if (p.lat != null && p.lng != null) ExternalLinks.directions(p.lat, p.lng, p.name) else ExternalLinks.mapSearch("${p.name}, ${p.address}")) } },
+            )
         }
-        Text(p.name, style = MaterialTheme.typography.titleMedium, color = KestelWebColors.Navy, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-        val note = when {
-            others > 0 -> stringResource(Res.string.web_today_more, others.toString())
-            p.isOnDuty(now) -> p.endMs?.let { stringResource(Res.string.web_today_until, hour(it)) }
-            else -> p.startMs?.let { stringResource(Res.string.web_today_from, hour(it)) }
-        }
-        if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = Grey)
     }
 }
 
@@ -213,24 +204,6 @@ internal fun dutyToShow(all: List<DutyPharmacy>, nowMs: Long): List<DutyPharmacy
     if (open.isNotEmpty()) return open
     val next = all.filter { it.startMs != null && it.startMs > nowMs && it.startMs - nowMs < 24 * 3_600_000L }
     return next.filter { p -> p.startMs == next.minOf { it.startMs!! } }
-}
-
-@Composable
-private fun SkyCard(now: WeatherHour, onClick: () -> Unit, modifier: Modifier) {
-    val sky = now.sky ?: return
-    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(15.dp), color = Color.Transparent, contentColor = Color.White) {
-        // The sky's name has the whole width: beside the picture "Yağmurlu" broke in two on small phones.
-        Column(Modifier.background(Brush.linearGradient(if (now.night) NightSky else DaySky)).padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.web_weather_place), style = MaterialTheme.typography.labelMedium)
-                    Text(degrees(now.temp), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                }
-                SkyGlyph(sky, now.night, Modifier.size(50.dp))
-            }
-            Text(stringResource(sky.label()), style = MaterialTheme.typography.bodySmall)
-        }
-    }
 }
 
 @Composable

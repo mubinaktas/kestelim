@@ -30,6 +30,9 @@ class ReportDraftTest {
         var open by mutableStateOf(true)
         setContent { CompositionLocalProvider(LocalAppLocale provides "tr") { if (open) ReportScreen(ReportViewModel(), draft = kept, onDraft = { kept = it }) } }
         val list = onNode(hasScrollToNodeAction())
+        list.performScrollToNode(hasText("Fotoğrafsız devam et"))
+        onNodeWithText("Fotoğrafsız devam et").performClick()
+        waitForIdle()
         list.performScrollToNode(hasText("Açıklama"))
         onNodeWithText("Açıklama").performTextInput("Lamba yanmıyor.")
         waitForIdle()

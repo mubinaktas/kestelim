@@ -32,6 +32,14 @@ final class SmokeTest: XCTestCase {
         sleep(1)
     }
 
+    @available(iOS 16.4, *)
+    private func openAddress(_ address: String) {
+        XCUIDevice.shared.system.open(URL(string: "kestelim://\(address)")!)
+        // iOS may ask first: "Open in KESTELİM?"
+        let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(NSPredicate(format: "label IN {'Open', 'Aç'}")).firstMatch
+        if ask.waitForExistence(timeout: 4) { ask.tap() }
+    }
+
     private func shot(_ name: String) {
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         picture.name = name
@@ -39,6 +47,7 @@ final class SmokeTest: XCTestCase {
         add(picture)
     }
 
+    @available(iOS 16.4, *)
     func testWalkThrough() {
         _ = element("Atla")
         sleep(2)
@@ -56,10 +65,16 @@ final class SmokeTest: XCTestCase {
         shot("03-hizmetler")
         tap("Belediyemiz", last: true)
         shot("04-belediyemiz")
+        tap("Keşfet", last: true)
+        shot("05-kesfet")
+        tap("Bildir", last: true)
+        _ = element("Ne yapmak istiyorsunuz\\?")
+        shot("05-bildir")
         tap("İletişim", last: true)
         shot("05-iletisim")
 
-        tap("Haberler", last: true)
+        tap("Kapat", last: true)
+        openAddress("page/haberler")
         _ = element(".*20[0-9][0-9].*")
         sleep(4)
         shot("06-haberler")
@@ -133,10 +148,7 @@ final class SmokeTest: XCTestCase {
     func testZAddresses() {
         passIntro()
         for (address, label, name) in [("emergency", "Telefon Rehberi", "15-kisayol"), ("library", "Kitap Ara", "18-kutuphane"), ("events", "Etkinlikler", "19-etkinlikler")] {
-            XCUIDevice.shared.system.open(URL(string: "kestelim://\(address)")!)
-            // iOS may ask first: "Open in KESTELİM?"
-            let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(NSPredicate(format: "label IN {'Open', 'Aç'}")).firstMatch
-            if ask.waitForExistence(timeout: 4) { ask.tap() }
+            openAddress(address)
             _ = element(label, timeout: 30)
             sleep(5)
             shot(name)

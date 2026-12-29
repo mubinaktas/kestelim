@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.toSize
 import app.kestelim.resources.Res
 import app.kestelim.resources.*
 import app.kestelim.web.source.BaseMap
+import app.kestelim.web.source.WideMap
 import app.kestelim.web.source.CityMap
 import app.kestelim.web.source.Hood
 import app.kestelim.web.source.MapPoint
@@ -93,7 +94,11 @@ internal sealed interface MapChoice {
     data class OfPoint(val at: MapPoint, val name: String? = null) : MapChoice
 }
 
-internal val MAP_BOUNDS = Rect(CityMap.hoods.minOf { it.left } - 60f, CityMap.hoods.minOf { it.top } - 60f, CityMap.hoods.maxOf { it.right } + 60f, CityMap.hoods.maxOf { it.bottom } + 60f)
+/** The map's middle stays within Türkiye, and from farthest away all of it is seen (K-286). */
+internal val MAP_BOUNDS = Rect(CityMap.point(42.2, 25.6).x, CityMap.point(42.2, 25.6).y, CityMap.point(35.8, 44.9).x, CityMap.point(35.8, 44.9).y)
+
+/** The district alone. */
+internal val KESTEL_BOUNDS = Rect(CityMap.hoods.minOf { it.left } - 60f, CityMap.hoods.minOf { it.top } - 60f, CityMap.hoods.maxOf { it.right } + 60f, CityMap.hoods.maxOf { it.bottom } + 60f)
 
 /** The town's square, where the map opens. */
 internal val TOWN = CityMap.point(40.2003, 29.2125)
@@ -103,18 +108,22 @@ internal const val TOWN_ZOOM = 0.55f
 internal fun rememberMapCamera(middle: MapPoint = TOWN, zoom: Float = TOWN_ZOOM): MapCamera =
     rememberSaveable(saver = MapCamera.saver(MAP_BOUNDS)) { MapCamera(MAP_BOUNDS, middle, zoom) }
 
+private class CityLand(val base: BaseMap, val relief: ImageBitmap?, val wide: WideMap?, val woods: Woods?)
+
 /** The ground is read once while the app runs. */
 private object CityGround {
     private val lock = Mutex()
-    private var read: Pair<BaseMap, ImageBitmap?>? = null
+    private var read: CityLand? = null
 
-    suspend fun read(): Pair<BaseMap, ImageBitmap?> = lock.withLock {
+    suspend fun read(): CityLand = lock.withLock {
         read ?: withContext(Dispatchers.Default) {
             val base = quietly { BaseMap.parse(Res.readBytes("files/city/base.txt").decodeToString()) }
             val relief = quietly { Res.readBytes("files/city/relief.jpg").decodeToImageBitmap() }
+            val wide = quietly { WideMap.parse(Res.readBytes("files/city/wide.txt").decodeToString()) }
+            val woods = quietly { Woods(Res.readBytes("files/city/woods-near.png").decodeToImageBitmap(), Res.readBytes("files/city/woods-far.png").decodeToImageBitmap()) }
             // Without its ground the map still has its borders, streets' names and places.
-            (base ?: BaseMap.parse("")) to relief
-        }.also { if (it.second != null) read = it }
+            CityLand(base ?: BaseMap.parse(""), relief, wide, woods)
+        }.also { if (it.relief != null && it.wide != null) read = it }
     }
 
     private suspend fun <T> quietly(block: suspend () -> T): T? = try { block() } catch (e: CancellationException) { throw e } catch (_: Throwable) { null }
@@ -129,7 +138,8 @@ internal fun KestelMap(
     only: SpotKind? = null,
 ) {
     val density = LocalDensity.current
-    val tiles by produceState<MapTiles?>(null, density.density) { val (base, relief) = CityGround.read(); value = MapTiles(base, relief, density.density) }
+    val ground by produceState<CityLand?>(null) { value = CityGround.read() }
+    val tiles = remember(ground, density.density) { ground?.let { MapTiles(it.base, it.relief, density.density, it.wide, it.woods) } }
     LaunchedEffect(tiles, camera) {
         val t = tiles ?: return@LaunchedEffect
         snapshotFlow { if (camera.size == Size.Zero) null else t.level(camera.zoom).let { l -> Triple(l, t.keys(l, camera.view).toSet(), camera.view) } }
@@ -172,10 +182,14 @@ internal fun KestelMap(
             val name = (chosen as? MapChoice.OfSpot)?.spot?.name ?: (chosen as? MapChoice.OfStreet)?.street?.name ?: (chosen as? MapChoice.OfPoint)?.name
             if (name != null) with(names) { under(name, at + Offset(0f, 3.dp.toPx()), Color(0xFFB3261E), bold = true, always = true) }
         }
-        val shown = drawSigns(camera, spots, picked, only, signs, names, signed)
+        // Seen from afar, Kestel is a spot of its own: its places would only lie on top of each other.
+        val far = camera.zoom < FAR_OFF
+        val shown = if (far && only == null) emptyList() else drawSigns(camera, spots, picked, only, signs, names, signed)
         with(names) {
+            if (camera.zoom < 0.05f) middle("Kestel", camera.screen(HEART), KestelWebColors.Main, if (far) 14f else 15f)
+            ground?.wide?.names?.forEach { n -> if (camera.zoom >= n.from() && camera.zoom < (if (n.rank == 0) 0.02f else 0.2f)) middle(n.text, camera.screen(n.at), if (n.rank == 4) Color(0xFF3F7CA8) else if (n.rank == 3) Color(0xFF6A6470) else Color(0xFF3E3B47), if (n.rank == 0) 13.5f else 12f) }
             val hood = (chosen as? MapChoice.OfHood)?.hood
-            if (camera.zoom < 1.6f) {
+            if (camera.zoom < 1.6f && camera.zoom >= 0.028f) {
                 val by = if (hood == null) HOODS_BY_SIZE else listOf(hood) + HOODS_BY_SIZE
                 by.forEach { h -> middle(h.name, camera.screen(h.label), if (h == hood) KestelWebColors.Main else Color(0xFF4B5F78), if (camera.zoom < 0.1f) 11f else 13f) }
             }
@@ -186,6 +200,13 @@ internal fun KestelMap(
         scaleBar(camera, names)
     }
 }
+
+/** Below this Kestel is no larger than a thumb. */
+private const val FAR_OFF = 0.012f
+private val HEART = MapPoint(KESTEL_BOUNDS.center.x, KESTEL_BOUNDS.center.y)
+
+/** From which size on a name is written: first the large cities, last the small towns. */
+private fun WideMap.Name.from() = when (rank) { 0 -> 0f; 1 -> 0.0035f; 2 -> 0.0011f; 3 -> 0.008f; else -> 0.0006f }
 
 /** What the source gives no name of their own. */
 private val NAMELESS = setOf("Cami", "Futbol sahası", "Basketbol sahası", "Spor sahası")
@@ -321,7 +342,7 @@ private class MapNames(private val measurer: androidx.compose.ui.text.TextMeasur
     }
 }
 
-private val STEPS = listOf(20, 50, 100, 200, 500, 1000, 2000, 5000)
+private val STEPS = listOf(20, 50, 100, 200, 500, 1000, 2000, 5000, 10_000, 20_000, 50_000, 100_000, 200_000, 500_000)
 
 /** How long a stretch on the map is in the world, and whose map it is. */
 private fun DrawScope.scaleBar(camera: MapCamera, names: MapNames) {

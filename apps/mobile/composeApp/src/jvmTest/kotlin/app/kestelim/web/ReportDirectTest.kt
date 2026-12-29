@@ -1,6 +1,7 @@
 package app.kestelim.web
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -47,8 +48,16 @@ class ReportDirectTest {
             }
         }
         val list = onNode(hasScrollToNodeAction())
+        toTheLastStep()
         list.performScrollToNode(hasText("Ad soyad"))
         onNode(hasText("Ad soyad")).performTextInput("[ÖRNEK] Vatandaş")
+        // Nothing goes out before the notice is ticked (K-282).
+        list.performScrollToNode(hasText("Belediyeye gönder"))
+        onNodeWithText("Belediyeye gönder").performClick()
+        waitForIdle()
+        assertEquals(0, keys.size)
+        list.performScrollToNode(hasText("Okudum", substring = true))
+        onNode(hasText("Okudum", substring = true)).performClick()
         list.performScrollToNode(hasText("Belediyeye gönder"))
         onNodeWithText("Belediyeye gönder").performClick()
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText("Bağlantı kurulamadı", substring = true)).fetchSemanticsNodes().isNotEmpty() }
@@ -69,7 +78,26 @@ class ReportDirectTest {
     @Test
     fun withoutAServerOnlyMailAndWhatsAppAreOffered() = runComposeUiTest {
         setContent { CompositionLocalProvider(LocalAppLocale provides "tr") { ReportScreen(ReportViewModel(), draft = draft) } }
+        toTheLastStep()
         onNode(hasScrollToNodeAction()).performScrollToNode(hasText("E-postayla gönder"))
         onAllNodesWithText("Belediyeye gönder").assertCountEquals(0)
+    }
+
+    /** From the photo over the subject to the name. */
+    private fun ComposeUiTest.toTheLastStep() {
+        val list = onNode(hasScrollToNodeAction())
+        listOf("Fotoğrafsız devam et", "Devam et").forEach {
+            list.performScrollToNode(hasText(it))
+            onNodeWithText(it).performClick()
+            waitForIdle()
+        }
+    }
+
+    @Test
+    fun aStepWithoutItsAnswersDoesNotLetGo() = runComposeUiTest {
+        setContent { CompositionLocalProvider(LocalAppLocale provides "tr") { ReportScreen(ReportViewModel()) } }
+        toTheLastStep()
+        onAllNodesWithText("Ad soyad").assertCountEquals(0)
+        onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Bir konu seçin."))
     }
 }

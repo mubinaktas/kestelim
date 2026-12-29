@@ -2706,3 +2706,36 @@ Kullanıcı isteği (28 Aralık): "yönetim panelini geliştir", "10 binlerce ki
 - **Kullanıcı bildirimi (iPhone):** klavye kapatılamıyor; yazı alanı ile klavye arasında tıklanmayan bir boşluk kalıyor.
 - **Neden:** iPhone klavyesinde kapatma tuşu yoktur ve uygulama da kapatmıyordu. Boşluk, klavyenin örttüğü alt menünün payının ikinci kez eklenmesiydi.
 - **Çözüm (`WebFrame`, bütün sayfalar):** alanın dışına dokunmak veya sayfayı kaydırmak klavyeyi kapatır; “Kestelim’e Sor”da soru gönderilince de kapanır. Alt menünün payı klavye payından düşülür.
+
+## K-282 — İstek ve şikâyet önce fotoğrafla başlar (29 Aralık 2026)
+
+- **Kullanıcı isteği:** Yenişehir Belediyesi uygulamasındaki “Çek Gönder” düzeni.
+- **Üç adım:** fotoğraf veya video → konu, yer ve açıklama → ad, telefon ve KVKK onayı. Fotoğrafsız da ilerlenir. SMS kodu istenmez: bunun için sunucu ve SMS hizmeti gerekir, varmış gibi gösterilmez.
+
+## K-283 — Bütün eczaneler ve ana sayfada nöbetçi eczane (29 Aralık 2026)
+
+- **Kullanıcı isteği:** eczaneler liste hâlinde görünsün.
+- **Kaynak:** Kestel sınırları içindeki 21 eczane OpenStreetMap’ten (`Pharmacies.kt`); nöbetçi olan günlük listeden gelir ve listede işaretlenir. Günün listesi yayımlanmadan nöbetçi kartı görünmez.
+
+## K-284 — Keşfet ve yer listeleri (29 Aralık 2026)
+
+- **Keşfet sekmesi:** eczane, gezilecek yer, okul, sağlık, cami, spor ve toplanma alanı sayıları; her biri aranabilen listeye, oradan haritaya ve yol tarifine gider.
+- **Uzaklık:** seçilen mahalleden, yoksa Kestel merkezden kuş uçuşu ölçülür. Uygulama konum izni istemez (K-195).
+
+## K-285 — Yeni ana sayfa düzeni (29 Aralık 2026)
+
+- **Kullanıcı isteği:** düzen Yenişehir uygulamasındaki gibi olsun; renk, logo ve altyapı Kestelim’in kalsın. Çizimler özgündür, o uygulamadan parça alınmadı.
+- **Baş bölüm:** gökyüzü Kestel’in o saatteki havasını gösterir (güneş, bulut, yağmur, kar, sis, gece). Ortada Kestel Kalesi durur: alçak ve düz sur, tuğla şeritler, yuvarlak burçlar. “Hareketi azalt” açıksa yağmur ve kar durur.
+- **Alt çubuk:** Ana Sayfa, Keşfet, Bildir (+), Hizmetler, Belediyemiz. “+” “Ne yapmak istiyorsunuz?” sayfasını açar. Haberler ana sayfadan ve yan menüden açılır.
+- **Simgeler:** ince çizgi (Lucide, ISC); yalnız eczanenin E’si ve sosyal medya logoları renkli. Uygulamanın kendi simgesi değişmedi.
+
+## K-286 — Harita Bursa’ya ve Türkiye’ye açılır (29 Aralık 2026)
+
+- **Kullanıcı isteği:** harita yalnız Kestel’i göstermesin; uzaklaştıkça ilçeler, Bursa ve Türkiye görünsün.
+- **Veri:** `wide.txt` (ilçe ve il sınırları, denizler, göller, ana yollar, 166 yer adı) ve iki orman resmi, toplam 280 KB; uygulamayla gelir, internet istemez. OpenStreetMap (ODbL), Natural Earth (kamu malı), ESA WorldCover (CC BY 4.0).
+- **Sınır:** sokak, bina ve yerler yalnız Kestel içinde ayrıntılıdır; çevrede ana yollar ve yer adları vardır.
+
+## K-287 — Kale gerçeğine benzer (29 Aralık 2026)
+
+- **Kullanıcı bildirimi:** kale çizimi şatoya benzemiş; düz bir kale olsun.
+- **Çözüm:** ana sayfadaki ve açılıştaki kale, gerçek surun fotoğraflarına bakılarak yeniden çizildi: uzun, alçak, düz duvar; tuğla şeritler; duvardan az yüksek yuvarlak burçlar. Fotoğraf kopyalanmadı.

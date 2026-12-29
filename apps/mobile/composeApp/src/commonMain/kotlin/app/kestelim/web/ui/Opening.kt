@@ -57,6 +57,7 @@ private val StartBlue = Color(0xFF1A3F6A)
 
 private val OpeningBlue = Color(0xFF14345C)
 private val Stone = Color(0xFF6EC1F0)
+private val Brick = Color(0xFF4FA6D8)
 private val StoneLight = Color(0xFF9AD6F7)
 private val Leaf = Color(0xFF1F9C86)
 private val Ridge = Color(0xFF2C6BA8)
@@ -137,19 +138,20 @@ private class Drawing {
     private val tagline = outline(OpeningArt.TAGLINE)
     private val ridge = outline("M-190 0L-158-58L-140-50L-104-112L-88-98L-72-106L-46-146L-34-138L4-192L38-142L50-150L74-112L90-122L118-88L134-94L166-46L190 0Z")
     private val snow = outline("M4-192L30-153.500L20-148L12-158L4-146L-5-157L-14-148L-23-154ZM-104-112L-93-102.500L-99-94L-106-100L-114-94.800ZM90-122L105-103.700L98-99L90-107L82-102L79-115.500Z")
+    /** The round tower in the middle, hardly higher than the wall, as the real one (K-287). */
     private val tower = Path().apply {
-        moveTo(-31f, 4f); lineTo(-27f, -84f); lineTo(-33f, -92f); lineTo(33f, -92f); lineTo(27f, -84f); lineTo(31f, 4f); close()
-        for (i in 0..4) addRect(Rect(-33f + i * 14f, -103f, -23f + i * 14f, -91f))
+        moveTo(-31f, 4f); lineTo(-29f, -61f); lineTo(29f, -61f); lineTo(31f, 4f); close()
+        for (i in 0..4) addRect(Rect(-28.6f + i * 12.4f, -70f, -21f + i * 12.4f, -60f))
     }
 
-    /** One wall, to the right of the tower; the other is its mirror. */
+    /** One wall, long and level, with the round tower at its end; the other is its mirror. */
     private val wall = Path().apply {
-        moveTo(20f, 4f); lineTo(20f, -58f); lineTo(146f, -52f); lineTo(152f, 4f); close()
-        for (i in 0..8) {
-            val x = 33f + i * 12.8f
-            val y = -58f + (x - 20f) / 126f * 6f
-            addRect(Rect(x, y - 9f, x + 7.6f, y + 1f))
-        }
+        moveTo(20f, 4f); lineTo(20f, -48f); lineTo(140f, -48f); lineTo(140f, 4f); close()
+        for (i in 0..7) addRect(Rect(35f + i * 12.8f, -56f, 42.6f + i * 12.8f, -47f))
+    }
+    private val corner = Path().apply {
+        moveTo(131f, 4f); lineTo(133f, -54f); lineTo(165f, -54f); lineTo(167f, 4f); close()
+        for (i in 0..2) addRect(Rect(133.4f + i * 11.8f, -62f, 141f + i * 11.8f, -53f))
     }
     private val crescent = Path().apply {
         op(Path().apply { addOval(Rect(Offset(11.5f, 10f), 5f)) }, Path().apply { addOval(Rect(Offset(12.9f, 10f), 4f)) }, PathOperation.Difference)
@@ -182,7 +184,7 @@ private class Drawing {
                 wall()
                 withTransform({ scale(-1f, 1f, Offset.Zero) }) { wall() }
             }
-            up(112f, spring(t, 0f, 620f)) { tower() }
+            up(80f, spring(t, 0f, 620f)) { tower() }
         }
         val ground = 172f * part(t, 250f, 900f)
         if (ground > 0f) drawLine(StoneLight, Offset(-ground, 0f), Offset(ground, 0f), 2.4f, StrokeCap.Round)
@@ -202,20 +204,27 @@ private class Drawing {
     private fun DrawScope.tower() {
         drawPath(tower, OpeningBlue, style = Stroke(5f, join = StrokeJoin.Round))
         drawPath(tower, StoneLight)
-        drawLine(OpeningBlue, Offset(-28f, -84f), Offset(28f, -84f), 2f)
-        slit(0f, -66f)
-        slit(-13f, -44f)
-        slit(13f, -44f)
-        for ((x, y) in listOf(-20f to -72f, 14f to -73f, -4f to -50f, -21f to -28f, 6f to -30f, 20f to -22f, -8f to -14f)) stone(x, y)
+        for (y in listOf(-14f, -30f, -46f)) brick(-29f, 29f, y)
+        for (i in 0..4) cap(-29.6f + i * 12.4f, -71f)
+        for ((x, y) in listOf(-20f to -53f, 12f to -54f, -6f to -38f, -22f to -22f, 10f to -22f, -8f to -7f)) stone(x, y)
     }
 
     private fun DrawScope.wall() {
         drawPath(wall, OpeningBlue, style = Stroke(4f, join = StrokeJoin.Round))
         drawPath(wall, Stone)
-        for ((x, y) in listOf(44f to -44f, 66f to -30f, 88f to -42f, 112f to -28f, 128f to -40f, 50f to -16f, 96f to -14f, 134f to -14f)) stone(x, y)
+        for (y in listOf(-14f, -30f)) brick(31f, 132f, y)
+        for (i in 0..7) cap(34f + i * 12.8f, -57f)
+        for ((x, y) in listOf(44f to -39f, 70f to -22f, 88f to -39f, 112f to -22f, 118f to -39f, 50f to -7f, 96f to -7f)) stone(x, y)
+        drawPath(corner, OpeningBlue, style = Stroke(4f, join = StrokeJoin.Round))
+        drawPath(corner, StoneLight)
+        for (y in listOf(-14f, -30f)) brick(133f, 165f, y)
+        for (i in 0..2) cap(132.4f + i * 11.8f, -63f)
+        for ((x, y) in listOf(140f to -42f, 152f to -22f, 140f to -7f)) stone(x, y)
     }
 
-    private fun DrawScope.slit(x: Float, y: Float) = drawRoundRect(OpeningBlue, Offset(x - 2f, y), Size(4f, 13f), CornerRadius(2f))
+    /** A course of brick in the wall, and the brick on a battlement, in the blue of the opening. */
+    private fun DrawScope.brick(from: Float, to: Float, y: Float) = drawLine(Brick, Offset(from, y), Offset(to, y), 2.2f)
+    private fun DrawScope.cap(x: Float, y: Float) = drawRect(Brick, Offset(x, y), Size(9.6f, 2.8f))
 
     private fun DrawScope.stone(x: Float, y: Float) = drawLine(OpeningBlue, Offset(x, y), Offset(x + 8f, y), 1.8f, StrokeCap.Round, alpha = 0.45f)
 

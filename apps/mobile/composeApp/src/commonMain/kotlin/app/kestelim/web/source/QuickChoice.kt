@@ -25,8 +25,8 @@ class QuickChoice(private val cache: JsonCache) {
     }
 
     companion object {
-        const val MIN = 3
-        const val MAX = 9
+        const val MIN = 4
+        const val MAX = 12
         private const val KEY = "web.quick"
     }
 }

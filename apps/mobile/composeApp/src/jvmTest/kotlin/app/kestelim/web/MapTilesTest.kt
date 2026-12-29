@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 class MapTilesTest {
     private val folder = File("src/commonMain/composeResources/files/city")
     private val base = BaseMap.parse(File(folder, "base.txt").readText())
-    private val tiles = MapTiles(base, Image.makeFromEncoded(File(folder, "relief.jpg").readBytes()).toComposeImageBitmap(), density = 2f)
+    private val tiles = MapTiles(base, Image.makeFromEncoded(File(folder, "relief.jpg").readBytes()).toComposeImageBitmap(), density = 2f, wide = app.kestelim.web.source.WideMap.parse(File(folder, "wide.txt").readText()))
 
     @Test
     fun theGroundHoldsHousesRoadsWoodsAndWaters() {
@@ -40,7 +40,7 @@ class MapTilesTest {
     @Test
     fun aPictureOfTheTownHasManyColoursAndOneFarAwayHasOne() = runComposeUiTest {
         val town = CityMap.point(40.2003, 29.2125)
-        listOf(-3, 0, 2).forEach { level ->
+        listOf(-9, -6, -3, 0, 2).forEach { level ->
             val k = tiles.keys(level, Rect(Offset(town.x, town.y), 1f)).first()
             val map = tiles.draw(k).toPixelMap()
             val colours = (0 until map.width step 4).flatMap { x -> (0 until map.height step 4).map { y -> map[x, y].value } }.toSet()
@@ -54,7 +54,18 @@ class MapTilesTest {
     fun levelsFollowTheZoom() {
         assertEquals(0, tiles.level(1f))
         assertEquals(1, tiles.level(1.6f))
-        assertEquals(MapTiles.COARSE, tiles.level(0.001f))
+        assertEquals(MapTiles.COARSE, tiles.level(0.0001f))
         assertEquals(MapTiles.FINE, tiles.level(90f))
+    }
+
+    @Test
+    fun aroundKestelLieItsNeighboursAndTheCountry() {
+        val wide = app.kestelim.web.source.WideMap.parse(File(folder, "wide.txt").readText())
+        listOf("Bursa", "İnegöl", "Gürsu", "Yenişehir", "İznik", "Ankara", "İzmir", "Van").forEach { n -> assertTrue(wide.names.any { it.text == n }, n) }
+        // The place of a name is where the map has it.
+        val ankara = CityMap.point(39.93, 32.86)
+        assertTrue(CityMap.metres(wide.names.first { it.text == "Ankara" }.at, ankara) < 25_000)
+        "nlwdMRh".forEach { assertTrue(wide.within(it, -1e6f, -1e6f, 1e6f, 1e6f).isNotEmpty(), "kind $it") }
+        assertTrue(MAP_BOUNDS.contains(ankara.let { Offset(it.x, it.y) }))
     }
 }

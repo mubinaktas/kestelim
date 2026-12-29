@@ -17,7 +17,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -26,6 +28,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import app.kestelim.web.source.BaseMap
 import app.kestelim.web.source.CityMap
 import app.kestelim.web.source.MapPoint
+import app.kestelim.web.source.WideMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -39,21 +42,28 @@ import kotlin.math.roundToInt
 
 internal data class TileKey(val level: Int, val x: Int, val y: Int)
 
+/** Woods around Kestel (ESA WorldCover, CC BY 4.0): the region finely, the country coarsely; clear where there are none. */
+internal class Woods(val near: ImageBitmap, val far: ImageBitmap)
+
 /**
  * The map's ground as square pictures (K-254). They are drawn once, away from the screen, and kept: moving the map then only moves
  * pictures, however much lies on them. While one is missing, a coarser or finer one stands in.
  */
-internal class MapTiles(private val base: BaseMap, private val relief: ImageBitmap?, private val density: Float) {
+internal class MapTiles(private val base: BaseMap, private val relief: ImageBitmap?, private val density: Float, private val wide: WideMap? = null, private val woods: Woods? = null) {
     private val done = mutableStateMapOf<TileKey, ImageBitmap>()
     private val order = LinkedHashSet<TileKey>()
     private val worker = Dispatchers.Default.limitedParallelism(1)
     private val paths = HashMap<BaseMap.Chunk, Path>()
     private val borders by lazy { CityMap.hoods.map { hoodPath(it.rings) } }
-    /** Everything but Kestel. */
+    private val around = HashMap<WideMap.Shape, Path>()
+    private val kestel by lazy { Path().apply { borders.forEach { addPath(it) } } }
+    /** What the ground holds beside Kestel. */
     private val outside by lazy {
         Path().apply {
             fillType = PathFillType.EvenOdd
-            addRect(Rect(-20_000f, -20_000f, 40_000f, 40_000f))
+            // Without the land around, all of it.
+            val r = base.reach
+            addRect(if (wide == null || r == null) Rect(-900_000f, -900_000f, 900_000f, 900_000f) else Rect(r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4))
             borders.forEach { addPath(it) }
         }
     }
@@ -71,16 +81,19 @@ internal class MapTiles(private val base: BaseMap, private val relief: ImageBitm
         return keys.sortedBy { (it.x - cx) * (it.x - cx) + (it.y - cy) * (it.y - cy) }
     }
 
+    /** The level drawn first, a few pictures only: it stands in while the map moves on. */
+    private fun standIn(level: Int) = if (level > KESTEL) KESTEL else maxOf(COARSE, level - 2)
+
     /** Draws what is missing for [camera], the middle first; stops between two pictures when the map has moved on. */
     suspend fun fill(level: Int, view: Rect) {
-        for (k in keys(COARSE, view) + keys(level, view)) {
+        for (k in keys(standIn(level), view) + keys(level, view)) {
             currentCoroutineContext().ensureActive()
             if (k in done) { order.remove(k); order.add(k); continue }
             // What is begun is kept, also when the map moves on meanwhile.
             val picture = withContext(NonCancellable + worker) { draw(k) }
             done[k] = picture
             order.add(k)
-            while (order.size > KEEP) order.first { it.level != COARSE }.let { order.remove(it); done.remove(it) }
+            while (order.size > KEEP) order.first().let { order.remove(it); done.remove(it) }
             yield()
         }
     }
@@ -90,7 +103,7 @@ internal class MapTiles(private val base: BaseMap, private val relief: ImageBitm
         val level = level(camera.zoom)
         val now = keys(level, camera.view)
         if (now.any { it !in done }) {
-            for (l in COARSE until level) keys(l, camera.view).forEach { put(it, camera) }
+            for (l in maxOf(COARSE, level - 6) until level) keys(l, camera.view).forEach { put(it, camera) }
             if (level < FINE) keys(level + 1, camera.view).forEach { put(it, camera) }
         }
         now.forEach { put(it, camera) }
@@ -133,6 +146,52 @@ internal class MapTiles(private val base: BaseMap, private val relief: ImageBitm
         }
     }
 
+    private fun path(s: WideMap.Shape, closed: Boolean) = around.getOrPut(s) {
+        Path().apply {
+            fillType = PathFillType.EvenOdd
+            s.rings.forEach { r ->
+                moveTo(r[0], r[1])
+                for (i in 2 until r.size step 2) lineTo(r[i], r[i + 1])
+                if (closed) close()
+            }
+        }
+    }
+
+    /** Lands and seas, beneath everything. */
+    private fun DrawScope.lands(w: WideMap, area: Rect, zoom: Float) {
+        val near = area.inflate(4f / zoom)
+        fun each(kind: Char, draw: (Path) -> Unit) = w.within(kind, near.left, near.top, near.right, near.bottom).forEach { draw(path(it, true)) }
+        drawRect(WATER, Offset(near.left, near.top), Size(near.width, near.height))
+        each('n') { drawPath(it, ABROAD); drawPath(it, Color(0xFFB9B2A4), style = Stroke(0.8f / zoom)) }
+        each('l') { drawPath(it, LAND) }
+        each('w') { drawPath(it, WATER) }
+        each('l') { drawPath(it, if (zoom < 0.03f) Color(0xFFB7A9C2) else Color(0x80A08FB0), style = Stroke((if (zoom < 0.002f) 0.7f else 1.2f) / zoom, join = StrokeJoin.Round)) }
+    }
+
+    /** Districts and main roads around Kestel, and Kestel itself where it is only a spot. */
+    private fun DrawScope.neighbours(w: WideMap, area: Rect, zoom: Float) {
+        val near = area.inflate(12f / zoom)
+        fun each(kind: Char, draw: (Path) -> Unit) = w.within(kind, near.left, near.top, near.right, near.bottom).forEach { draw(path(it, false)) }
+        fun line(dp: Float, dash: PathEffect? = null) = Stroke(dp / zoom, cap = if (dash == null) StrokeCap.Round else StrokeCap.Butt, join = StrokeJoin.Round, pathEffect = dash)
+        woods?.let { t ->
+            fun picture(p: ImageBitmap, north: Double, west: Double, south: Double, east: Double) {
+                val a = CityMap.point(north, west)
+                val b = CityMap.point(south, east)
+                withTransform({ translate(a.x, a.y); scale((b.x - a.x) / p.width, (b.y - a.y) / p.height, Offset.Zero) }) { drawImage(p, filterQuality = FilterQuality.Medium) }
+            }
+            if (zoom < 0.004f) picture(t.far, 42.2, 25.5, 35.7, 45.0) else picture(t.near, 41.1, 28.0, 39.4, 31.0)
+            each('w') { drawPath(it, WATER) }
+        }
+        if (zoom > 0.002f) each('d') { drawPath(it, Color(0xFF9C8BB0), style = line(1.2f, PathEffect.dashPathEffect(floatArrayOf(6f / zoom, 3f / zoom)))) }
+        val grown = (zoom / 0.02f).coerceIn(0f, 1f)
+        if (zoom > 0.0012f) {
+            if (zoom > 0.004f) each('R') { drawPath(it, ROAD_EDGE, style = line(1.6f + 1.8f * grown)) }
+            if (zoom > 0.004f) each('R') { drawPath(it, Color.White, style = line(0.8f + 1.6f * grown)) }
+            listOf('h', 'M').forEach { k -> each(k) { drawPath(it, MAIN_EDGE, style = line(1.5f + 2.5f * grown)) } }
+            listOf('h', 'M').forEach { k -> each(k) { drawPath(it, MAIN, style = line(0.8f + 2f * grown)) } }
+        }
+    }
+
     /** [zoom] in dp a unit; widths below are dp, turned into map units. */
     private fun DrawScope.ground(area: Rect, zoom: Float) {
         val near = area.inflate(20f / zoom)
@@ -141,6 +200,14 @@ internal class MapTiles(private val base: BaseMap, private val relief: ImageBitm
         /** As wide as in the world, but never thinner than [least] dp. */
         fun wide(metres: Float, least: Float) = maxOf(metres / CityMap.METRES * zoom, least)
 
+        wide?.let { lands(it, area, zoom) }
+        // From far away only its land is seen, marked.
+        if (zoom < 0.012f) {
+            wide?.let { neighbours(it, area, zoom) }
+            drawPath(kestel, HERE.copy(alpha = 0.30f))
+            drawPath(kestel, HERE.copy(alpha = 0.55f), style = line(1f))
+            return
+        }
         FILLS.forEach { (kind, color) -> each(kind, true) { drawPath(it, color) } }
         relief?.let { r ->
             withTransform({ translate(RELIEF_LEFT, RELIEF_TOP); scale(RELIEF_STEP, RELIEF_STEP, Offset.Zero) }) {
@@ -167,13 +234,16 @@ internal class MapTiles(private val base: BaseMap, private val relief: ImageBitm
             drawPath(it, Color(0xFF8C929A), style = line(1.6f))
             if (zoom > 0.5f) drawPath(it, Color(0xFF8C929A), style = line(4.5f, StrokeCap.Butt, PathEffect.dashPathEffect(floatArrayOf(0.9f / zoom, 6f / zoom))))
         }
-        drawPath(outside, LAND.copy(alpha = 0.82f))
+        drawPath(outside, LAND.copy(alpha = if (zoom < 0.12f) 1f else 0.82f))
+        wide?.let { w -> clipPath(kestel, ClipOp.Difference) { neighbours(w, area, zoom) } }
         borders.forEach { drawPath(it, BORDER, style = line(if (zoom < 0.15f) 0.8f else 1.3f, StrokeCap.Butt, if (zoom < 0.1f) null else PathEffect.dashPathEffect(floatArrayOf(7f / zoom, 4f / zoom)))) }
     }
 
     internal companion object {
         const val TILE = 512
-        const val COARSE = -5
+        /** All of Türkiye on a phone, all of Kestel, a single house. */
+        const val COARSE = -12
+        const val KESTEL = -5
         const val FINE = 4
         /** A megabyte each; a large screen shows about forty. */
         const val KEEP = 64
@@ -183,6 +253,8 @@ internal class MapTiles(private val base: BaseMap, private val relief: ImageBitm
         const val RELIEF_STEP = 12f
 
         val LAND = Color(0xFFF4F2EC)
+        val ABROAD = Color(0xFFE9E5DB)
+        val HERE = Color(0xFF1A73E8)
         val WATER = Color(0xFFA6D1EE)
         val HOUSE = Color(0xFFE2DDD3)
         val HOUSE_EDGE = Color(0xFFC9C2B4)

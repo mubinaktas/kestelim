@@ -111,7 +111,7 @@ internal class MapCamera(private val bounds: Rect, middle: MapPoint, zoom: Float
         val y1 = p.y + covered / 2 / (to * density)
         val from = Triple(x, y, this.zoom)
         val far = hypot(p.x - x, y1 - y) * min(this.zoom, to) * density / size.maxDimension.coerceAtLeast(1f)
-        val dip = (ln(far.coerceAtLeast(1f)) * 0.9f).coerceAtMost(3f)
+        val dip = (ln(far.coerceAtLeast(1f)) * 0.9f).coerceAtMost(3.5f)
         Animatable(0f).animateTo(1f, tween((420 + 260 * dip).toInt(), easing = FastOutSlowInEasing)) {
             val t = value
             put(from.first + (p.x - from.first) * t, from.second + (y1 - from.second) * t, exp(ln(from.third) + (ln(to) - ln(from.third)) * t - dip * 4 * t * (1 - t)))
@@ -132,8 +132,8 @@ internal class MapCamera(private val bounds: Rect, middle: MapPoint, zoom: Float
     }
 
     companion object {
-        /** A district on a screen, and a single house. */
-        const val FAR = 0.02f
+        /** A country on a screen, and a single house. */
+        const val FAR = 0.0004f
         const val NEAR = 12f
 
         fun saver(bounds: Rect) = listSaver<MapCamera, Float>({ listOf(it.x, it.y, it.zoom) }, { MapCamera(bounds, MapPoint(it[0], it[1]), it[2]) })

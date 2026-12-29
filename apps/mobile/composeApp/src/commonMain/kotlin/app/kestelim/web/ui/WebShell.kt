@@ -1,5 +1,24 @@
 package app.kestelim.web.ui
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.text.style.TextOverflow
+import app.kestelim.web.source.SpotKind
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.tween
@@ -166,7 +185,11 @@ enum class WebTab(val route: String, val label: StringResource, val icon: ImageV
     SERVICES("w/services", Res.string.web_nav_services, WebIcons.Apps),
     MUNICIPALITY("w/municipality", Res.string.web_nav_municipality, WebIcons.Building),
     CONTACT("w/contact", Res.string.web_nav_contact, WebIcons.Call),
+    EXPLORE("w/explore", Res.string.web_explore_tab, WebIcons.Compass),
 }
+
+/** The four at the bottom, around the button that reports something (K-285). News and contact are reached from the home page and "Belediyemiz". */
+internal val BAR_TABS = listOf(WebTab.HOME, WebTab.EXPLORE, WebTab.SERVICES, WebTab.MUNICIPALITY)
 
 internal object Routes {
     const val REQUEST = "w/request"
@@ -221,6 +244,10 @@ internal object Routes {
 
     /** The page of a village or neighbourhood. */
     fun place(place: MapPlace) = "w/place/${TourismMap.ALL.indexOf(place)}"
+
+    /** All places of one kind, the nearest first (K-284). */
+    const val NEAR = "w/near/{kind}"
+    fun near(kind: SpotKind) = "w/near/${kind.name}"
 
     fun cityMap(show: String) = "w/city-at/${enc(show)}"
 
@@ -294,12 +321,11 @@ internal object Routes {
 
     /** The bottom tab a screen belongs to, so the user always sees where they are. */
     fun tabOf(route: String?, url: String = ""): WebTab? = when (route) {
-        WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT, MY_PLACE -> WebTab.HOME
-        NEWS, SAVED -> WebTab.NEWS
+        WebTab.HOME.route, WEATHER, PRAYERS, QUAKES, QUICK_EDIT, MY_PLACE, NEWS, SAVED -> WebTab.HOME
         PAGE -> pageTab(url)
-        WebTab.SERVICES.route, AFAD, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, LIFE, LIFE_TOPIC, ASK, EMERGENCY, MARKETS, DAYS, TRANSPORT, CITY_MAP, CITY_MAP_AT, REQUEST_AT, SENT -> WebTab.SERVICES
-        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, TOURISM_MAP, TOURS, VISITED, PLACE, MARTYRS, GALLERY -> WebTab.MUNICIPALITY
-        WebTab.CONTACT.route -> WebTab.CONTACT
+        WebTab.EXPLORE.route, NEAR, AFAD, CITY_MAP, CITY_MAP_AT, TOURISM_MAP, TOURS, VISITED, PLACE, MARKETS -> WebTab.EXPLORE
+        WebTab.SERVICES.route, REQUEST, PHONES, FAQ, HALLS, LIBRARY, EVENTS, PROJECTS, ANIMALS, PHARMACIES, BOOKINGS, SPORTS, COURSES, JOBS, SUPPORT, LIFE, LIFE_TOPIC, ASK, EMERGENCY, DAYS, TRANSPORT, REQUEST_AT, SENT -> WebTab.SERVICES
+        WebTab.MUNICIPALITY.route, DIRECTORATES, MUKHTARS, MAYOR, MAYOR_PHOTOS, ORG_CHART, PUBLIC_SPOTS, MARTYRS, GALLERY, WebTab.CONTACT.route -> WebTab.MUNICIPALITY
         else -> null
     }
 }
@@ -307,7 +333,7 @@ internal object Routes {
 private fun pageTab(url: String): WebTab = when {
     // An event, an animal, a care article or the library's rules.
     !url.startsWith(WebSources.SITE) -> WebTab.SERVICES
-    listOf("/haberler/", "/duyurular/", "/ihale", "/imarplani/").any { it in url } -> WebTab.NEWS
+    listOf("/haberler/", "/duyurular/", "/ihale", "/imarplani/").any { it in url } -> WebTab.HOME
     listOf("/faaliyet", "/yararli", "basvuru", "islemleri", "asker", "banka-hesap", "zabita").any { it in url } -> WebTab.SERVICES
     else -> WebTab.MUNICIPALITY
 }
@@ -373,6 +399,7 @@ private fun WebNav(
     // Only what the home page needs is read at start (polite to the site, K-180); other pages load when opened.
     val news = viewModel(key = "news") { WebContentViewModel(clock) { content.news() } }
     val announcements = viewModel(key = "ann") { WebContentViewModel(clock) { content.announcements() } }
+    val weather = viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val browser = LocalInAppBrowser.current
@@ -425,16 +452,22 @@ private fun WebNav(
         }
     }
 
+    val local = KestelTime.local(Instant.fromEpochMilliseconds(ticking.value))
+    val head = Head(
+        heroSky(weather.state.collectAsStateWithLifecycle().value.content, ticking.value, local.hour), local.hour,
+        onWeather = { go(Routes.WEATHER) }, onSearch = { nav.navigate(Routes.SEARCH) { launchSingleTop = true } }, onMenu = { scope.launch { drawer.open() } },
+    )
+
     // The largest letters on the narrowest phones would split nearly every longer word: there they grow to what the width can hold (K-272).
     val density = LocalDensity.current
     val narrow = with(density) { LocalWindowInfo.current.containerSize.width.toDp() } / 210.dp
     val letters = if (narrow > 0f) Density(density.density, density.fontScale.coerceAtMost(narrow.coerceAtLeast(1.3f))) else density
-    CompositionLocalProvider(LocalDensity provides letters, LocalWebActions provides actions, LocalOccasion provides occasion, LocalSavedPages provides content.saved, LocalCovers provides content.covers, LocalReadingSize provides content.readingSize, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
+    CompositionLocalProvider(LocalDensity provides letters, LocalWebActions provides actions, LocalHead provides head, LocalOccasion provides occasion, LocalSavedPages provides content.saved, LocalCovers provides content.covers, LocalReadingSize provides content.readingSize, LocalNewItems provides content.marks.new, LocalTopTaps provides topTaps) {
         ModalNavigationDrawer(
             modifier = modifier,
             drawerState = drawer,
             // On an inner page a swipe from the edge means "back" (iPhone); there the menu opens with its button (K-204).
-            gesturesEnabled = drawer.isOpen || route == null || WebTab.entries.any { Routes.isTabRoot(route, it) },
+            gesturesEnabled = drawer.isOpen || route == null || BAR_TABS.any { Routes.isTabRoot(route, it) },
             drawerContent = {
                 WebDrawer(alerts) { target ->
                     scope.launch { drawer.close() }
@@ -448,11 +481,12 @@ private fun WebNav(
                 onSearch = { nav.navigate(Routes.SEARCH) { launchSingleTop = true } },
                 // The tab the user is already on: back to the top of its page.
                 onTab = { if (route != null && Routes.isTabRoot(route, it)) topTaps.tryEmit(Unit) else openTab(it) },
+                onDo = open,
                 newItems = content.marks.new.collectAsStateWithLifecycle().value.size,
-                // The map has its own search field and needs the room.
-                bare = route == Routes.CITY_MAP || route == Routes.CITY_MAP_AT,
+                // The tabs have a head of their own (K-285); the map has its own search field and needs the room.
+                bare = route == null || BAR_TABS.any { it.route == route } || route == Routes.CITY_MAP || route == Routes.CITY_MAP_AT,
                 // On the five main pages only: inner pages have buttons of their own at that edge.
-                onAsk = if (route != null && WebTab.entries.any { Routes.isTabRoot(route, it) }) ({ go(Routes.ASK) }) else null,
+                onAsk = if (route != null && BAR_TABS.any { Routes.isTabRoot(route, it) }) ({ go(Routes.ASK) }) else null,
             ) { padding ->
                 NavHost(
                     nav,
@@ -464,7 +498,6 @@ private fun WebNav(
                     popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { it / 12 } },
                 ) {
                     screen(WebTab.HOME.route) {
-                        val weather = viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }
                         val duty = viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } }
                         val events = viewModel(key = "events") { WebContentViewModel(clock) { content.events() } }
                         val prayers = viewModel(key = "prayers") { WebContentViewModel(clock) { content.prayerTimes() } }
@@ -478,7 +511,7 @@ private fun WebNav(
                             TodayStrip(weather, duty, events, prayers, quakes, clock, open = { open(Target.Screen(it)) })
                         }
                     }
-                    screen(Routes.WEATHER) { WeatherScreen(viewModel(key = "weather") { WebContentViewModel(clock) { content.weather() } }, clock) }
+                    screen(Routes.WEATHER) { WeatherScreen(weather, clock) }
                     screen(Routes.PRAYERS) { PrayerScreen(viewModel(key = "prayers") { WebContentViewModel(clock) { content.prayerTimes() } }, clock) }
                     screen(Routes.QUAKES) { QuakesScreen(viewModel(key = "quakes") { WebContentViewModel(clock) { content.quakes() } }, clock, openAssembly = { open(Target.Screen(Routes.AFAD)) }) }
                     screen(Routes.MY_PLACE) { MyPlaceScreen(content.myPlace, onDone = { nav.popBackStack() }) }
@@ -575,6 +608,15 @@ private fun WebNav(
                         PharmaciesScreen(viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } }, clock)
                     }
                     screen(Routes.BOOKINGS) { BookingsScreen(openHalls = { open(Target.Screen(Routes.HALLS)) }, openSports = { open(Target.Screen(Routes.SPORTS)) }) }
+                    screen(WebTab.EXPLORE.route) { ExploreScreen(viewModel(key = "areas") { WebContentViewModel(clock) { content.openAreas() } }, ::go) }
+                    screen(Routes.NEAR, arguments = listOf(navArgument("kind") { type = NavType.StringType })) { e ->
+                        val asked = e.arguments?.let { a -> a.read { getStringOrNull("kind") } }
+                        val kind = NEAR_KINDS.firstOrNull { it.kind.name == asked } ?: NEAR_KINDS[0]
+                        val duty = if (kind.kind == SpotKind.PHARMACY) viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } } else null
+                        val mine by content.myPlace.place.collectAsStateWithLifecycle()
+                        val nowMs by rememberNow(clock)
+                        NearScreen(kind, duty, nowMs, mine, onChangePlace = { go(Routes.MY_PLACE) }, onDuty = { go(Routes.PHARMACIES) })
+                    }
                     screen(Routes.SPORTS) { SportsScreen(viewModel(key = "sports") { WebContentViewModel(clock) { content.sportsCentres() } }) }
                     screen(Routes.VISITED) { VisitedScreen(content.visited, onPlace = { go(Routes.place(it)) }) }
                     screen(Routes.JOBS) { JobsScreen(onCourses = { go(Routes.COURSES) }) }
@@ -645,7 +687,7 @@ private fun articleTitle(url: String): StringResource? = when {
 
 /** Header and bottom tabs around every screen. [body] gets the modifier that keeps it between the two. */
 @Composable
-fun WebFrame(
+internal fun WebFrame(
     selected: WebTab?,
     modifier: Modifier = Modifier,
     onMenu: () -> Unit = {},
@@ -657,6 +699,8 @@ fun WebFrame(
     bare: Boolean = false,
     /** "Kestelim’e Sor" as a bubble at the lower right (K-272); it steps aside while the page is read downwards. */
     onAsk: (() -> Unit)? = null,
+    /** What the sheet of the button in the middle of the bar leads to. */
+    onDo: (Target) -> Unit = {},
     body: @Composable (Modifier) -> Unit,
 ) {
     var bubble by remember(selected) { mutableStateOf(true) }
@@ -675,6 +719,10 @@ fun WebFrame(
             }
         }
     }
+    var doing by rememberSaveable { mutableStateOf(false) }
+    @OptIn(ExperimentalComposeUiApi::class)
+    BackHandler(doing) { doing = false }
+    Box {
     Scaffold(
         floatingActionButton = { AskBubble(shown = onAsk != null && bubble, onClick = { onAsk?.invoke() }) },
         // So does a touch beside the field.
@@ -683,12 +731,15 @@ fun WebFrame(
         contentColor = KestelWebColors.Text,
         contentWindowInsets = WindowInsets(0),
         topBar = { if (!bare) WebTopBar(onMenu, onSearch) },
-        bottomBar = { WebBottomBar(selected, { bubble = true; onTab(it) }, newItems) },
+        bottomBar = { WebBottomBar(selected, { bubble = true; onTab(it) }, newItems, onAdd = { focus.clearFocus(); doing = true }) },
     ) { padding ->
         // Pages reach both edges; their content keeps clear of a camera cut-out by itself (pageSide).
         // The keyboard covers the bar at the bottom: pages that make room for it must not leave room for the bar as well.
-        val bar = PaddingValues(bottom = padding.calculateBottomPadding())
-        body(Modifier.padding(padding).consumeWindowInsets(bar).nestedScroll(scroll))
+        // The page goes on beside the button that stands above the bar.
+        val bar = PaddingValues(bottom = (padding.calculateBottomPadding() - ADD_ABOVE).coerceAtLeast(0.dp))
+        body(Modifier.padding(top = padding.calculateTopPadding()).padding(bar).consumeWindowInsets(bar).nestedScroll(scroll))
+    }
+    DoSheet(doing, onClose = { doing = false }) { doing = false; onDo(it) }
     }
 }
 
@@ -707,46 +758,110 @@ private fun AskBubble(shown: Boolean, onClick: () -> Unit) {
 @Composable
 private fun pluralNew(count: Int) = stringResource(Res.string.web_new_count, count.toString())
 
-/** Bottom navigation of the five tabs. */
+/** How far the round button stands above the bar. */
+private val ADD_ABOVE = 20.dp
+
+/** A bar that floats above the page's end: two tabs on each side of the button that reports something (K-285). */
 @Composable
-fun WebBottomBar(selected: WebTab?, onSelect: (WebTab) -> Unit, newItems: Int = 0) {
+fun WebBottomBar(selected: WebTab?, onSelect: (WebTab) -> Unit, newItems: Int = 0, onAdd: () -> Unit = {}) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.matchParentSize().padding(top = ADD_ABOVE + 26.dp).background(KestelWebColors.Page))
+        Box(Modifier.navigationBarsPadding().sideInsets().widthIn(max = 560.dp).padding(start = 12.dp, end = 12.dp, bottom = 6.dp), contentAlignment = Alignment.TopCenter) {
+            Surface(Modifier.padding(top = ADD_ABOVE).softShadow(14.dp, RoundedCornerShape(28.dp)), RoundedCornerShape(28.dp), Color.White, KestelWebColors.Text, border = BorderStroke(1.dp, Color(0xFFE3E9F0))) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 68.dp).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
+                    BAR_TABS.take(2).forEach { BarTab(it, selected == it, newItems, onSelect) }
+                    Box(Modifier.weight(1f))
+                    BAR_TABS.drop(2).forEach { BarTab(it, selected == it, newItems, onSelect) }
+                }
+            }
+            AddButton(false, onAdd)
+        }
+    }
+}
+
+/** The round button with its word under it; "Kapat" while its sheet is open. */
+@Composable
+private fun AddButton(open: Boolean, onClick: () -> Unit) {
+    Column(Modifier.widthIn(max = 76.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(60.dp).background(Color.White, RoundedCornerShape(22.dp)).padding(4.dp).background(LocalOccasion.current?.look.bar(), RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
+            Icon(WebIcons.Plus, null, Modifier.size(30.dp).rotate(if (open) 45f else 0f), tint = Color.White)
+        }
+        CappedFontScale(1.1f) { Text(stringResource(if (open) Res.string.web_do_close else Res.string.web_do), Modifier.padding(top = 2.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = if (open) Color.White else LocalOccasion.current?.look.bar(), maxLines = 1) }
+    }
+}
+
+@Composable
+private fun RowScope.BarTab(tab: WebTab, on: Boolean, newItems: Int, onSelect: (WebTab) -> Unit) {
     val news = pluralNew(newItems)
-    Column {
-        HorizontalDivider(color = Color(0xFFDDE4EB))
-        // All five labels in one size: only as large as the longest one fits its fifth of the screen.
-        val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
-        val labelScale = (width / 5 / 70.dp).coerceIn(0.9f, 1.15f)
-        NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
-            WebTab.entries.forEach { tab ->
-                NavigationBarItem(
-                    selected = selected == tab,
-                    onClick = { onSelect(tab) },
-                    icon = {
-                        if (tab == WebTab.NEWS && newItems > 0) {
-                            BadgedBox(badge = { Badge(Modifier.semantics { contentDescription = news }, containerColor = Color(0xFFB3261E)) }) { Icon(tab.icon, contentDescription = null) }
-                        } else {
-                            Icon(tab.icon, contentDescription = null)
+    val color = if (on) LocalOccasion.current?.look.bar() else Color(0xFF56616C)
+    // All labels in one size: only as large as the longest one fits its fifth of the screen.
+    val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    Column(
+        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(22.dp)).selectable(on, role = Role.Tab) { onSelect(tab) }.padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.background(if (on) color.copy(alpha = 0.13f) else Color.Transparent, RoundedCornerShape(15.dp)).padding(horizontal = 14.dp, vertical = 4.dp)) {
+            if (tab == WebTab.HOME && newItems > 0) {
+                BadgedBox(badge = { Badge(Modifier.semantics { contentDescription = news }, containerColor = Color(0xFFB3261E)) }) { ArtIcon(tab.icon, 36.dp, color) }
+            } else ArtIcon(tab.icon, 36.dp, color)
+        }
+        CappedFontScale(((width - 24.dp) / 5 / 72.dp).coerceIn(0.8f, 1.15f)) {
+            val style = MaterialTheme.typography.labelSmall
+            Text(stringResource(tab.label), Modifier.padding(top = 3.dp), color = color, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1, softWrap = false, style = style, autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize))
+        }
+    }
+}
+
+/** "Ne yapmak istiyorsunuz?": the ways to write to the municipality, the photo first (K-285). */
+@Composable
+private fun DoSheet(open: Boolean, onClose: () -> Unit, onDo: (Target) -> Unit) {
+    AnimatedVisibility(open, enter = fadeIn(tween(180)), exit = fadeOut(tween(140))) {
+        val title = stringResource(Res.string.web_do_title)
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            // Beside the sheet, not around it: a button that holds a pane brings screen readers down.
+            Box(Modifier.matchParentSize().background(Color(0xB30B1B2C)).pointerInput(Unit) { detectTapGestures { onClose() } })
+            Column(Modifier.statusBarsPadding().navigationBarsPadding().sideInsets().widthIn(max = 560.dp).padding(start = 14.dp, end = 14.dp, bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Surface(Modifier.weight(1f, fill = false).semantics { paneTitle = title }.pointerInput(Unit) { detectTapGestures {} }, RoundedCornerShape(26.dp), KestelWebColors.Page) {
+                    Column(Modifier.verticalScroll(rememberScrollState()).padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy, modifier = Modifier.semantics { heading() })
+                        Surface(onClick = { onDo(Target.Screen(Routes.REQUEST)) }, shape = RoundedCornerShape(18.dp), color = LocalOccasion.current?.look.bar(), contentColor = Color.White) {
+                            Row(Modifier.fillMaxWidth().padding(Spacing.l), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                Box(Modifier.size(50.dp).background(Color.White.copy(alpha = 0.16f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) { Icon(WebIcons.Camera, null, Modifier.size(28.dp)) }
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(Res.string.web_do_photo), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(Res.string.web_do_photo_sub), style = MaterialTheme.typography.bodySmall)
+                                }
+                                Icon(WebIcons.Chevron, null)
+                            }
                         }
-                    },
-                    label = {
-                        CappedFontScale(labelScale) {
-                            // "Belediyemiz" fills its fifth of a narrow phone: shrink a little rather than cut a letter.
-                            val style = MaterialTheme.typography.labelSmall
-                            Text(stringResource(tab.label), maxLines = 1, softWrap = false, style = style, autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize))
+                        TileGrid(DOINGS, inset = 0.dp, wide = 2) { d, m ->
+                            WebCard(onClick = { onDo(d.item.target) }, modifier = m, padding = PaddingValues(14.dp)) {
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    ArtIcon(d.item.icon, 42.dp, KestelWebColors.Main)
+                                    Text(stringResource(d.item.title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy)
+                                    Text(stringResource(d.about), style = MaterialTheme.typography.bodySmall, color = Grey)
+                                }
+                            }
                         }
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Color.White,
-                        selectedTextColor = LocalOccasion.current?.look.bar(),
-                        indicatorColor = LocalOccasion.current?.look.bar(),
-                        unselectedIconColor = Color(0xFF56616C),
-                        unselectedTextColor = Color(0xFF56616C),
-                    ),
-                )
+                        MenuCard(stringResource(Res.string.web_sent_title), stringResource(Res.string.web_do_sent_sub), WebIcons.Checklist, Tone.NAVY, { onDo(Target.Screen(Routes.SENT)) })
+                    }
+                }
+                Spacer(Modifier.height(Spacing.m))
+                AddButton(true, onClose)
+                Spacer(Modifier.height(10.dp))
             }
         }
     }
 }
+
+private class Doing(val item: MenuItem, val about: StringResource)
+
+private val DOINGS = listOf(
+    Doing(MenuItem(Res.string.web_mayor_message, WebIcons.Mail, Target.Page(ExternalSites.MAYOR_MESSAGE), Tone.BLUE), Res.string.web_do_mayor_sub),
+    Doing(MenuItem(Res.string.web_item_info_access, WebIcons.InfoAccess, Target.Page(ExternalSites.INFO_ACCESS), Tone.GREEN), Res.string.web_do_info_sub),
+    Doing(MenuItem(Res.string.web_funeral, WebIcons.Document, Target.Page(ExternalSites.FUNERAL)), Res.string.web_do_funeral_sub),
+    Doing(MenuItem(Res.string.web_nav_contact, WebIcons.Call, Target.Screen(WebTab.CONTACT.route), Tone.AMBER), Res.string.web_do_contact_sub),
+)
 
 /** What a menu row does: show an in-app screen, open a page of the official site / a municipal service, or pay online. */
 internal sealed interface Target {
@@ -834,9 +949,10 @@ private val GUIDE = listOf(
     MenuItem(Res.string.web_item_bus_pass, WebIcons.Bus, Target.Page(ExternalSites.BUS_PASS)),
 )
 private val CONTACT_GROUP = listOf(
+    MenuItem(Res.string.web_nav_contact, WebIcons.Call, Target.Screen(WebTab.CONTACT.route)),
     MenuItem(Res.string.web_item_contact_us, WebIcons.Mail, Target.Page("${ExternalSites.SITE}/iletisim")),
     MenuItem(Res.string.web_item_info_access, WebIcons.InfoAccess, Target.Page(ExternalSites.INFO_ACCESS)),
-    MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST)),
+    MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST), Tone.BLUE),
     MenuItem(Res.string.web_item_phones, WebIcons.Phonebook, Target.Screen(Routes.PHONES)),
     MenuItem(Res.string.web_item_useful_links, WebIcons.Link, Target.Page("${ExternalSites.SITE}/yararli-linkler")),
     MenuItem(Res.string.web_item_faq, WebIcons.Quiz, Target.Screen(Routes.FAQ)),
@@ -861,19 +977,19 @@ private val ONLINE = listOf(
 )
 
 /**
- * The nine boxes of the home page, most needed first (K-214): the order rests on the municipality's 2025 activity report
- * (online payments, requests, 4,504 library users a month) and on what other municipalities' apps put first.
+ * The eight boxes of the home page, most needed first (K-214): the order rests on the municipality's 2025 activity report
+ * (online payments, 4,504 library users a month) and on what other municipalities' apps put first. Requests have the button
+ * in the middle of the bar (K-285).
  */
 private val QUICK = listOf(
     MenuItem(Res.string.web_quick_payment, WebIcons.Payment, Target.Payment, Tone.AMBER),
     MenuItem(Res.string.web_item_pharmacy, WebIcons.Pharmacy, Target.Screen(Routes.PHARMACIES), Tone.RED),
+    MenuItem(Res.string.web_city_map, WebIcons.Map, Target.Screen(Routes.CITY_MAP), Tone.BLUE),
     MenuItem(Res.string.web_item_library, WebIcons.Library, Target.Screen(Routes.LIBRARY)),
-    MenuItem(Res.string.web_item_request, WebIcons.RequestIcon, Target.Screen(Routes.REQUEST), Tone.BLUE),
     MenuItem(Res.string.web_bookings, WebIcons.Calendar, Target.Screen(Routes.BOOKINGS), Tone.GREEN),
     MenuItem(Res.string.web_item_events, WebIcons.Event, Target.Page(ExternalSites.EVENTS), Tone.AMBER),
+    MenuItem(Res.string.web_transport, WebIcons.Bus, Target.Screen(Routes.TRANSPORT), Tone.BLUE),
     MenuItem(Res.string.web_quick_zoning, WebIcons.Place, Target.Page(ExternalSites.ZONING_STATUS), Tone.GREEN),
-    MenuItem(Res.string.web_city_map, WebIcons.Map, Target.Screen(Routes.CITY_MAP), Tone.BLUE),
-    MenuItem(Res.string.web_tab_tenders, WebIcons.Tender, newsTab(NewsTab.TENDERS), Tone.NAVY),
 )
 
 /** "Hızlı Menü" of the site's search panel. Not the home page's "Hızlı İşlemler". */
@@ -937,6 +1053,7 @@ private val GUIDES = listOf(
 private val EMERGENCY = MenuItem(Res.string.web_emergency, WebIcons.Emergency, Target.Screen(Routes.EMERGENCY), Tone.RED)
 
 /** What changes by the day; not on the municipality's site (K-216, K-217, K-230). */
+private val NEAR = NEAR_KINDS.map { MenuItem(it.title, it.icon, Target.Screen(Routes.near(it.kind)), it.tone) }
 private val DAILY = listOf(
     MenuItem(Res.string.web_transport, WebIcons.Bus, Target.Screen(Routes.TRANSPORT), Tone.BLUE),
     MenuItem(Res.string.web_markets, WebIcons.Market, Target.Screen(Routes.MARKETS), Tone.GREEN),
@@ -950,7 +1067,7 @@ private val DAILY = listOf(
 private const val OLD_CITY_GUIDE = "web_quick_city_guide"
 
 /** Everything the menus hold, each once. */
-private val ALL_ITEMS get() = (QUICK + GUIDES + DAILY + EMERGENCY + SITE_GROUPS.flatMap { it.second }).distinctBy { it.title }
+private val ALL_ITEMS get() = (QUICK + GUIDES + DAILY + NEAR + EMERGENCY + SITE_GROUPS.flatMap { it.second }).distinctBy { it.title }
 
 /** The user's own boxes; an entry a later version no longer has is passed over. */
 private fun quickItems(keys: List<String>?): List<MenuItem> =
@@ -1030,14 +1147,14 @@ private val SERVICE_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
 private val MUNICIPALITY_GROUPS = listOf<Pair<StringResource?, List<MenuItem>>>(
     null to items(
         Res.string.web_item_vice_mayors, Res.string.web_item_directorates, Res.string.web_item_mukhtars,
-        Res.string.web_item_council_members, Res.string.web_home_projects, Res.string.web_item_tourism_map,
+        Res.string.web_item_council_members, Res.string.web_home_projects, Res.string.web_nav_contact,
     ),
     Res.string.web_group_management to items(
         Res.string.web_mayor_photos, Res.string.web_item_council_decisions,
         Res.string.web_item_encumen, Res.string.web_item_corporate, Res.string.web_item_org_chart, Res.string.web_item_former_mayors,
     ),
     Res.string.web_group_discover to items(
-        Res.string.web_item_tours, Res.string.web_item_visited, Res.string.web_item_kestel_guide, Res.string.web_item_about, Res.string.web_item_gallery,
+        Res.string.web_item_tourism_map, Res.string.web_item_tours, Res.string.web_item_visited, Res.string.web_item_kestel_guide, Res.string.web_item_about, Res.string.web_item_gallery,
         Res.string.web_item_sister_cities, Res.string.web_item_martyrs, Res.string.web_item_mps,
     ),
     Res.string.web_group_documents to items(
@@ -1168,10 +1285,9 @@ private val GROUP_TONES = listOf(Tone.NAVY, Tone.GREEN, Tone.AMBER, Tone.BLUE)
 
 @Composable
 private fun MenuPage(title: StringResource, groups: List<Pair<StringResource?, List<MenuItem>>>, open: (Target) -> Unit, modifier: Modifier = Modifier, mayor: MayorProfile? = null) {
-    LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        item {
-            PageHeader(stringResource(title), showBack = false)
-        }
+    Column(modifier.fillMaxSize()) {
+    TabHead(stringResource(title), stringResource(if (groups === MUNICIPALITY_GROUPS) Res.string.web_municipality_eyebrow else Res.string.web_services_eyebrow))
+    LazyColumn(Modifier.weight(1f), state = rememberScreenListState(), contentPadding = PaddingValues(top = Spacing.m, bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         // The mayor first, with the photo (K-218).
         if (groups === MUNICIPALITY_GROUPS) padded("mayor") { MayorBanner(mayor, modifier = Modifier.padding(top = Spacing.xs, bottom = Spacing.xs), onOpen = { open(Target.Screen(Routes.MAYOR)) }, onMessage = { open(Target.Page(ExternalSites.MAYOR_MESSAGE)) }) }
         groups.forEachIndexed { g, (name, items) ->
@@ -1187,6 +1303,7 @@ private fun MenuPage(title: StringResource, groups: List<Pair<StringResource?, L
             }
         }
         padded { IndependentNotice(Modifier.padding(top = Spacing.m)) }
+    }
     }
 }
 
@@ -1225,7 +1342,7 @@ fun WebHomeScreen(
     today: @Composable () -> Unit = {},
 ) = HomeContent(news, announcements, events, day, opener(onOpen, LocalInAppBrowser.current), paying = false, modifier = modifier, today = today)
 
-/** Home in the order of the site's phone view: slider, Hızlı İşlemler, news, Duyurular, Projeler, footer; Etkinlikler stands above the news (K-219). */
+/** Home (K-285): the day and its weather, who is on duty, the quick boxes, announcements, events, news, then what else there is. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeContent(
@@ -1259,27 +1376,23 @@ private fun HomeContent(
         onRefresh = { news.refresh(); announcements.refresh(); onRefresh() },
         modifier = modifier.fillMaxSize(),
     ) {
-        LazyColumn(Modifier.fillMaxSize().occasionBackground(occasion?.look), state = rememberScreenListState(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            item(key = "hero") {
-                // The search box sits half on the picture.
-                Box(Modifier.fillMaxWidth()) {
-                    Column {
-                        if (occasion != null) OccasionBanner(occasion, trial = onEndTrial != null, onClose = { onEndTrial?.invoke() })
-                        if (latest.isEmpty()) KestelScene(Modifier.fillMaxWidth().height(250.dp))
-                        else HeroPager(latest.take(HERO), onOpen = { actions.open(it.url, it.title, it.dateText) })
-                        Spacer(Modifier.height(28.dp))
-                    }
-                    SearchPill({ open(Target.Screen(Routes.SEARCH)) }, Modifier.align(Alignment.BottomCenter).pageSide())
-                }
-            }
+        val list = rememberScreenListState()
+        val slim by remember(list) { derivedStateOf { list.firstVisibleItemIndex > 0 } }
+        LazyColumn(Modifier.fillMaxSize().occasionBackground(occasion?.look), state = list, contentPadding = PaddingValues(bottom = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            item(key = "hero") { HomeHero(day, occasion, onEndTrial) }
             newsState.offlineSavedAt?.let { at -> padded("offline") { OfflineNotice(at) } }
             padded("today") { today() }
             item { SectionHeader(stringResource(Res.string.web_home_quick), Modifier.padding(top = Spacing.xs), action = stringResource(Res.string.web_quick_edit), onSeeAll = { open(Target.Screen(Routes.QUICK_EDIT)) }) }
             item {
-                TileGrid(quick) { q, m ->
+                TileGrid(quick, wide = 4, word = 58.dp) { q, m ->
                     val target = q.titled()
-                    QuickTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
+                    HomeTile(stringResource(q.title), q.icon, onClick = { open(target) }, modifier = m, busy = paying && q.target == Target.Payment, tone = q.tone)
                 }
+            }
+            item(key = "annTitle") { SectionHeader(stringResource(Res.string.web_home_announcements), Modifier.padding(top = Spacing.xs), onSeeAll = { open(newsTab(NewsTab.ANNOUNCEMENTS)) }) }
+            item(key = "ann") {
+                val notices = annState.content?.take(8).orEmpty()
+                if (notices.isNotEmpty()) AnnouncementCarousel(notices) else if (annState.isLoading) SkeletonCard(Modifier.pageSide())
             }
             padded("market") { market() }
             padded("mine") {
@@ -1309,9 +1422,7 @@ private fun HomeContent(
             }
             item {
                 when {
-                    // The slider already shows the first ones.
-                    latest.size > HERO -> NewsCarousel(latest.drop(HERO).take(8))
-                    latest.isNotEmpty() -> NewsCarousel(latest)
+                    latest.isNotEmpty() -> NewsCarousel(latest.take(10))
                     newsState.isLoading -> SkeletonCard(Modifier.pageSide(), 240.dp)
                     else -> WebCard(onClick = null, modifier = Modifier.pageSide()) {
                         Text(stringResource(Res.string.web_home_news_unavailable), style = MaterialTheme.typography.bodyMedium)
@@ -1320,18 +1431,9 @@ private fun HomeContent(
                     }
                 }
             }
-            item { SectionHeader(stringResource(Res.string.web_home_announcements), Modifier.padding(top = Spacing.m), stringResource(Res.string.web_home_ann_sub)) }
-            padded {
-                val list = annState.content?.take(4).orEmpty()
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    if (list.isNotEmpty()) RowGroup(list) { a -> AnnouncementRow(a.title, a.dateText, onClick = { actions.open(a.url, a.title, a.dateText) }, isNew = isNewItem(a.url), cover = rememberCover(a.url)) }
-                    else if (annState.isLoading) SkeletonCard()
-                    NavyButton(stringResource(Res.string.web_home_all_ann), onClick = { open(newsTab(NewsTab.ANNOUNCEMENTS)) })
-                }
-            }
             padded("photoOfDay") { PhotoOfDay(day.toEpochDays().toLong(), onClick = { open(Target.Screen(Routes.GALLERY)) }, Modifier.padding(top = Spacing.m)) }
             item(key = "exploreTitle") {
-                SectionHeader(stringResource(Res.string.web_explore), Modifier.padding(top = Spacing.m), stringResource(Res.string.web_home_map_sub), onSeeAll = { open(Target.Screen(Routes.TOURISM_MAP)) })
+                SectionHeader(stringResource(Res.string.web_explore), Modifier.padding(top = Spacing.m), stringResource(Res.string.web_home_map_sub), onSeeAll = { open(Target.Screen(WebTab.EXPLORE.route)) })
             }
             item(key = "explore") { ExploreGrid { open(Target.Screen(Routes.place(it))) } }
             padded {
@@ -1353,10 +1455,9 @@ private fun HomeContent(
             }
             item { SiteFooter() }
         }
+        SlimHead(slim)
     }
 }
-
-private const val HERO = 4
 
 /** Under a news item: the latest others, already read for the home page. */
 private fun LazyListScope.otherNews(news: WebContentViewModel<List<NewsItem>>, url: String) {
@@ -1366,6 +1467,22 @@ private fun LazyListScope.otherNews(news: WebContentViewModel<List<NewsItem>>, u
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 SectionHeader(stringResource(Res.string.web_other_news), Modifier.padding(top = Spacing.m))
                 NewsCarousel(others)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnnouncementCarousel(list: List<LinkItem>) {
+    val actions = LocalWebActions.current
+    LazyRow(Modifier.sideScroll(), contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        rows(list, key = { it.url }) { a ->
+            WebCard(onClick = { actions.open(a.url, a.title, a.dateText) }, modifier = Modifier.width(272.dp).height(132.dp), padding = PaddingValues(Spacing.l)) {
+                Column(Modifier.fillMaxHeight()) {
+                    if (isNewItem(a.url)) NewBadge(Modifier.padding(bottom = 6.dp))
+                    Text(a.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    a.dateText?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = Grey) }
+                }
             }
         }
     }
@@ -1437,7 +1554,7 @@ private fun ContactContent(open: (Target) -> Unit, modifier: Modifier = Modifier
     val uri = LocalUriHandler.current
     val browser = LocalInAppBrowser.current
     LazyColumn(modifier.fillMaxSize(), state = rememberScreenListState(), contentPadding = PaddingValues(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        item { PageHeader(stringResource(Res.string.web_nav_contact), showBack = false) }
+        item { PageHeader(stringResource(Res.string.web_nav_contact)) }
         padded {
             RowGroup(
                 listOf<@Composable () -> Unit>(
@@ -1451,7 +1568,7 @@ private fun ContactContent(open: (Target) -> Unit, modifier: Modifier = Modifier
                 inset = 78.dp,
             ) { it() }
         }
-        padded { MenuGroup(CONTACT_GROUP, open) }
+        padded { MenuGroup(CONTACT_GROUP.drop(1), open) }
         padded { SectionTitle(stringResource(Res.string.web_social)) }
         padded {
             RowGroup(listOf("Facebook" to ExternalSites.FACEBOOK, "Instagram" to ExternalSites.INSTAGRAM, "X (Twitter)" to ExternalSites.X, "YouTube" to ExternalSites.YOUTUBE)) { (name, url) ->

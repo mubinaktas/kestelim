@@ -72,10 +72,10 @@ class DayDataTest {
         val cache = JsonCache(InMemoryKeyValueStore())
         val choice = QuickChoice(cache)
         assertNull(choice.keys.value)
-        choice.set(listOf("a", "b"))
-        assertNull(choice.keys.value, "too few")
         choice.set(listOf("a", "b", "c"))
-        assertEquals(listOf("a", "b", "c"), QuickChoice(cache).keys.value)
+        assertNull(choice.keys.value, "too few")
+        choice.set(listOf("a", "b", "c", "d"))
+        assertEquals(listOf("a", "b", "c", "d"), QuickChoice(cache).keys.value)
         choice.clear()
         assertNull(QuickChoice(cache).keys.value)
     }

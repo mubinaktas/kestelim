@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -166,7 +167,7 @@ class WebNavigationTest {
         waitForIdle()
         onNodeWithContentDescription("Borç Ödeme: çıkar").tap()
         waitForIdle()
-        onNodeWithText("Ana sayfanızda (8/9)").assertExists()
+        onNodeWithText("Ana sayfanızda (7/12)").assertExists()
         onNodeWithContentDescription("Kütüphane: yukarı taşı").tap()
         waitForIdle()
         onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasContentDescription("Son Depremler: ekle"))
@@ -181,25 +182,40 @@ class WebNavigationTest {
 
     @Test
     fun aNewsItemOpensInsideTheAppAndBackReturnsHome() = app {
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Bakan Ziyareti", substring = true))
         onAllNodesWithText("Bakan Ziyareti", substring = true).onFirst().tap()
         waitForIdle()
         onNodeWithText("Örnek haber: Park yenileme çalışması tamamlandı").assertExists()
         onNodeWithContentDescription("Geri").tap()
         waitForIdle()
-        onNodeWithText("Haber veya daha fazlasını ara", substring = true).assertExists()
+        onNode(tab and hasText("Ana Sayfa")).assertIsSelected()
+        onAllNodesWithText("Bakan Ziyareti", substring = true).onFirst().assertExists()
     }
 
     @Test
-    fun theTendersTileOpensTheTendersTabAndTheHomeTabLeadsBack() = app {
-        // On the small test window the tile is below the fold.
-        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("İhaleler"))
-        onNodeWithText("İhaleler").tap()
+    fun theBarHasFourPagesAndTheMiddleAsksWhatToDo() = app {
+        listOf("Keşfet" to "Eczaneler", "Hizmetler" to "Kestelim’e Sor", "Belediyemiz" to "Muhtarlıklar", "Ana Sayfa" to "Hızlı İşlemler").forEach { (name, inside) ->
+            onNode(tab and hasText(name)).tap()
+            waitForIdle()
+            onNode(tab and hasText(name)).assertIsSelected()
+            assertEquals(true, onAllNodesWithText(inside).fetchSemanticsNodes().isNotEmpty(), name)
+        }
+        onNodeWithText("Bildir").tap()
         waitForIdle()
-        onNode(tab and hasText("İhaleler")).assertIsSelected()
-        onNode(tab and hasText("Ana Sayfa")).tap()
+        onNodeWithText("Ne yapmak istiyorsunuz?").assertExists()
+    }
+
+    @Test
+    fun theListOfPharmaciesFindsOneByName() = app {
+        onNode(tab and hasText("Keşfet")).tap()
         waitForIdle()
-        onNode(tab and hasText("Ana Sayfa")).assertIsSelected()
-        onNode(tab and hasText("İhaleler")).assertDoesNotExist()
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Eczaneler"))
+        onNode(hasText("Eczaneler") and hasClickAction()).tap()
+        waitForIdle()
+        onNode(hasSetTextAction()).performTextInput("ayrik")
+        waitForIdle()
+        onNodeWithText("Ayrık Eczanesi").assertExists()
+        onNodeWithText("Şule Eczanesi").assertDoesNotExist()
     }
 
     @Test
@@ -247,6 +263,7 @@ class WebNavigationTest {
 
     @Test
     fun aKeptNewsItemIsListedAndCanBeLetGo() = app {
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Bakan Ziyareti", substring = true))
         onAllNodesWithText("Bakan Ziyareti", substring = true).onFirst().tap()
         waitForIdle()
         onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Kaydet"))
@@ -302,6 +319,7 @@ class WebNavigationTest {
 
     @Test
     fun theArticlesTextGrowsWithTheButton() = app {
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Bakan Ziyareti", substring = true))
         onAllNodesWithText("Bakan Ziyareti", substring = true).onFirst().tap()
         waitForIdle()
         val title = "Örnek haber: Park yenileme çalışması tamamlandı"
@@ -318,6 +336,7 @@ class WebNavigationTest {
 
     @Test
     fun aNewsItemIsReadAloudUntilStopped() = app {
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Bakan Ziyareti", substring = true))
         onAllNodesWithText("Bakan Ziyareti", substring = true).onFirst().tap()
         waitForIdle()
         onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Sesli dinle"))
@@ -330,6 +349,7 @@ class WebNavigationTest {
 
     @Test
     fun aNewsItemShowsTheOtherNewsUnderIt() = app {
+        onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Bakan Ziyareti", substring = true))
         onAllNodesWithText("Bakan Ziyareti", substring = true).onFirst().tap()
         waitForIdle()
         onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Diğer Haberler"))
@@ -342,7 +362,7 @@ class WebNavigationTest {
         onNodeWithText("Hızlı İşlemler").assertDoesNotExist()
         onNode(tab and hasText("Ana Sayfa")).tap()
         waitForIdle()
-        onNodeWithText("Haber veya daha fazlasını ara", substring = true).assertExists()
+        onNodeWithText("Hızlı İşlemler").assertExists()
     }
 
     @Test
@@ -378,9 +398,7 @@ class WebNavigationTest {
     }
 
     @Test
-    fun moreNewsReadsTheNextPageOnlyWhenAsked() = app {
-        onAllNodes(tab and hasText("Haberler")).onLast().tap()
-        waitForIdle()
+    fun moreNewsReadsTheNextPageOnlyWhenAsked() = app(links = PendingDeepLink().apply { offer(DeepLinks.fromUri("kestelim://page/haberler")) }) {
         assertEquals(0, asked.count { "page=" in it })
         onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(hasText("Devamını Oku", substring = true))).onFirst()
             .performScrollToNode(hasText("Daha fazla haber"))

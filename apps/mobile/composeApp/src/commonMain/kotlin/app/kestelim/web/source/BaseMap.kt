@@ -18,6 +18,9 @@ class BaseMap private constructor(private val chunks: Map<Char, List<Chunk>>) {
 
     fun chunks(kind: Char): List<Chunk> = chunks[kind].orEmpty()
 
+    /** How far the ground reaches: left, top, right, bottom. */
+    val reach: List<Float>? by lazy { chunks.values.flatten().ifEmpty { null }?.let { l -> listOf(l.minOf { it.left }, l.minOf { it.top }, l.maxOf { it.right }, l.maxOf { it.bottom }) } }
+
     /** The chunks of [kind] that reach into the rectangle. */
     fun within(kind: Char, left: Float, top: Float, right: Float, bottom: Float): List<Chunk> =
         chunks(kind).filter { it.right >= left && it.left <= right && it.bottom >= top && it.top <= bottom }

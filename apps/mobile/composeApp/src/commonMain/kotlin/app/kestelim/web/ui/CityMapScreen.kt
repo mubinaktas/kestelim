@@ -95,6 +95,8 @@ import app.kestelim.ui.theme.Sizes
 import app.kestelim.ui.theme.Spacing
 import app.kestelim.web.source.CityMap
 import app.kestelim.web.source.DutyList
+import app.kestelim.web.source.Pharmacies
+import app.kestelim.web.source.DutyPharmacy
 import app.kestelim.web.source.Hood
 import app.kestelim.web.source.MapPlace
 import app.kestelim.web.source.MapPoint
@@ -165,8 +167,9 @@ fun CityMapScreen(
     val bazaars = markets.state.collectAsStateWithLifecycle().value.content
     val days = stringArrayResource(Res.array.web_city_days)
     val near = stringResource(Res.string.web_city_about_here)
-    val spots = remember(pharmacies, open, bazaars, days, near) {
-        pharmacies?.pharmacies.orEmpty().filter { !it.isOver(nowMs) }.mapNotNull { p -> Spot(SpotKind.PHARMACY, p.name, p.lat ?: return@mapNotNull null, p.lng ?: return@mapNotNull null, p.address) } +
+    val onDuty = stringResource(Res.string.web_near_duty)
+    val spots = remember(pharmacies, open, bazaars, days, near, onDuty) {
+        pharmacySpots(dutyToShow(pharmacies?.pharmacies.orEmpty(), nowMs), onDuty) +
             open.orEmpty().map { Spot(SpotKind.ASSEMBLY, it.name, it.lat, it.lng) } +
             CityMap.markets(bazaars.orEmpty(), days, near) +
             CityMap.spots
@@ -432,7 +435,7 @@ private fun Doing(icon: ImageVector, text: String, first: Boolean, onClick: () -
 }
 
 @Composable
-private fun far(metres: Int): String = if (metres < 1000) stringResource(Res.string.web_city_metres, "${(metres / 50 * 50).coerceAtLeast(50)}") else stringResource(Res.string.web_city_km, "${metres / 1000},${metres % 1000 / 100}")
+internal fun far(metres: Int): String = if (metres < 1000) stringResource(Res.string.web_city_metres, "${(metres / 50 * 50).coerceAtLeast(50)}") else stringResource(Res.string.web_city_km, "${metres / 1000},${metres % 1000 / 100}")
 
 /** The nearest place of each everyday kind. */
 @Composable
@@ -570,4 +573,10 @@ private fun BoxScope.MapButtonsSmall(onZoom: (Float) -> Unit) {
         FloatingButton(WebIcons.Add, stringResource(Res.string.web_map_zoom_in)) { onZoom(2f) }
         FloatingButton(WebIcons.Remove, stringResource(Res.string.web_map_zoom_out)) { onZoom(0.5f) }
     }
+}
+
+/** Every pharmacy of the district (K-284); the note of those [duty] names begins with [label]. */
+internal fun pharmacySpots(duty: List<DutyPharmacy>, label: String): List<Spot> {
+    val night = duty.mapNotNull { p -> Spot(SpotKind.PHARMACY, Pharmacies.nameOf(p.name), p.lat ?: return@mapNotNull null, p.lng ?: return@mapNotNull null, "$label · ${p.address}") }
+    return night + Pharmacies.ALL.filter { p -> duty.none { it.lat != null && Pharmacies.same(it.name, p.name) } }.map { Spot(SpotKind.PHARMACY, it.name, it.lat, it.lng, readable(it.phone)) }
 }

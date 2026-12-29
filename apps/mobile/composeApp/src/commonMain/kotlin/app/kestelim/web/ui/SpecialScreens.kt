@@ -139,7 +139,7 @@ internal fun MayorBanner(mayor: MayorProfile?, onOpen: () -> Unit, onMessage: ()
             }
             Box(Modifier.width(if (LocalDensity.current.fontScale > 1.3f) 104.dp else 142.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
                 val photo = mayor?.photoUrl
-                if (photo == null || failed) Image(Art.Person, null, Modifier.padding(Spacing.m).size(108.dp))
+                if (photo == null || failed) ArtIcon(WebIcons.Person, 130.dp, Color(0xFFCDE6F7))
                 else {
                     RemoteImage(photo, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, onError = { failed = true })
                     // The photo melts into the card.

@@ -60,6 +60,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -268,10 +269,10 @@ internal fun FitLine(text: String, style: TextStyle, color: Color, modifier: Mod
     Text(text, modifier, style = style, color = color, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize))
 
 @Composable
-private fun BrandName() {
+internal fun BrandName() {
     Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
         Text("KESTELİM", style = MaterialTheme.typography.titleLarge, maxLines = 1, softWrap = false)
-        Text(stringResource(Res.string.web_brand_line), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.86f), maxLines = 1, softWrap = false)
+        FitLine(stringResource(Res.string.web_brand_line), MaterialTheme.typography.labelSmall, Color.White.copy(alpha = 0.86f))
     }
 }
 
@@ -312,7 +313,7 @@ fun PageHeader(title: String, modifier: Modifier = Modifier, showBack: Boolean =
     val back = LocalWebActions.current.back
     // A phone held sideways has little height: the content comes first.
     val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } in 1.dp..480.dp
-    Box(modifier.fillMaxWidth().padding(bottom = Spacing.xs), contentAlignment = Alignment.BottomStart) {
+    Box(modifier.fillMaxWidth().padding(bottom = Spacing.xs).clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)), contentAlignment = Alignment.BottomStart) {
         SiteBanner(Modifier.matchParentSize())
         Row(
             Modifier.heightIn(min = if (low) 64.dp else if (LocalSiteBanner.current.tall) 224.dp else if (showBack) 122.dp else 164.dp).pageSide().fillMaxWidth().padding(bottom = 14.dp, top = if (low) 8.dp else 44.dp),
@@ -380,7 +381,7 @@ internal fun Modifier.softShadow(radius: Dp = 10.dp, shape: RoundedCornerShape =
 fun IconBadge(icon: ImageVector, modifier: Modifier = Modifier, size: Dp = 42.dp, container: Color = KestelWebColors.Tint, tint: Color = Main) {
     Box(modifier.size(size).background(container, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
         // White on a dark surface stays a plain glyph; elsewhere the app's own picture (K-218).
-        if (tint == Color.White) Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.55f)) else ArtIcon(icon, size * 0.7f, tint)
+        if (tint == Color.White) Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.55f)) else ArtIcon(icon, size * 0.84f, tint)
     }
 }
 
@@ -537,18 +538,6 @@ fun ServiceTile(title: String, icon: ImageVector, external: Boolean, tone: Tone,
 
 // ---------- Home ----------
 
-/** Looks like the site's search box and opens the search page. */
-@Composable
-fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(16.dp), color = Color.White, contentColor = Color(0xFF56616C), modifier = modifier.fillMaxWidth().softShadow(14.dp, RoundedCornerShape(16.dp))) {
-        Row(Modifier.heightIn(min = 56.dp).padding(horizontal = Spacing.l, vertical = Spacing.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            Icon(WebIcons.Search, null, tint = Main)
-            // One line: a taller box would cover the title on the picture.
-            Text(stringResource(Res.string.web_search_hint), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        }
-    }
-}
-
 /** Quick service box: the app's own picture over a short label. */
 @Composable
 fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, tone: Tone = Tone.NAVY) {
@@ -560,11 +549,11 @@ fun QuickTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: M
         border = BorderStroke(1.dp, Color(0xFFE9EEF3)),
     ) {
         Column(
-            Modifier.fillMaxSize().background(Brush.verticalGradient(0f to tone.container, 0.62f to Color.White)).padding(horizontal = 6.dp).padding(top = 12.dp, bottom = 8.dp),
+            Modifier.fillMaxSize().padding(horizontal = 6.dp).padding(top = 12.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
-                if (busy) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp) else ArtIcon(icon, 54.dp, tone.tint)
+            Box(Modifier.size(56.dp).background(KestelWebColors.Tint, RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
+                if (busy) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp) else ArtIcon(icon, 44.dp, if (tone == Tone.RED) tone.tint else Main)
             }
             Box(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp), contentAlignment = Alignment.Center) {
                 // "Kütüphane" must stay one word on a small phone with the largest letters (K-272).
@@ -581,11 +570,11 @@ private val WORD = 72.dp
  * mid-word (CLAUDE.md §9). [WORD] is the longest word of the menus, "Rezervasyon" (K-241).
  */
 @Composable
-fun <T> TileGrid(items: List<T>, modifier: Modifier = Modifier, wide: Int = 3, inset: Dp = Spacing.l, tile: @Composable (T, Modifier) -> Unit) {
+fun <T> TileGrid(items: List<T>, modifier: Modifier = Modifier, wide: Int = 3, inset: Dp = Spacing.l, word: Dp = WORD, tile: @Composable (T, Modifier) -> Unit) {
     val scale = LocalDensity.current.fontScale
     BoxWithConstraints(if (inset > 0.dp) modifier.pageSide() else modifier.fillMaxWidth()) {
         val each = (maxWidth - 10.dp * (wide - 1)) / wide
-        val columns = if (scale > 1.3f || wide > 2 && each < 12.dp + WORD * scale) wide - 1 else wide
+        val columns = if (scale > 1.3f || wide > 2 && each < 12.dp + word * scale) wide - 1 else wide
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items.chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -598,47 +587,14 @@ fun <T> TileGrid(items: List<T>, modifier: Modifier = Modifier, wide: Int = 3, i
     }
 }
 
-/**
- * The slider at the top of the home page, showing the latest news photos. It moves only when swiped: content that
- * changes by itself is hard to follow for many people (WCAG 2.2.2). The photo keeps its own shape and stands clear of
- * the words, so that it is neither blown up nor darkened (K-219).
- */
+/** A box of the home page: the picture in a white square, its name under it, four in a row (K-285). */
 @Composable
-fun HeroPager(items: List<NewsItem>, onOpen: (NewsItem) -> Unit, modifier: Modifier = Modifier) {
-    val news = remember(items) { items.distinctBy { it.url } }
-    val pager = rememberPagerState { news.size }
-    BoxWithConstraints(modifier.fillMaxWidth().background(Main)) {
-        // On a phone held sideways or a tablet the rest of the page still shows under it; on a small phone, the quick boxes (K-268).
-        val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-        val photo = (maxWidth / 1.5f).coerceAtMost(if (window > 1.dp) maxOf(window * (if (window < 700.dp) 0.27f else 0.45f), 160.dp) else 420.dp)
-        val lines = if (LocalDensity.current.fontScale > 1.3f) 4 else 2
-        HorizontalPager(pager, key = { news[it].url }, verticalAlignment = Alignment.Top) { page ->
-            val item = news[page]
-            val position = stringResource(Res.string.web_news_page, (page + 1).toString(), news.size.toString())
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable(role = Role.Button) { onOpen(item) }
-                    .semantics(mergeDescendants = true) { stateDescription = position },
-            ) {
-                Box(Modifier.fillMaxWidth().height(photo)) {
-                    // A wide, low window cuts the photo above and below: people's faces are in its upper part.
-                    NewsPhoto(item.imageUrl, Modifier.matchParentSize(), alignment = if (this@BoxWithConstraints.maxWidth > photo * 1.8f) BiasAlignment(0f, -0.6f) else Alignment.Center, sharp = true)
-                    if (isNewItem(item.url)) NewBadge(Modifier.align(Alignment.TopStart).padding(Spacing.m))
-                }
-                Column(Modifier.pageSide().fillMaxWidth().padding(top = Spacing.m, bottom = 62.dp)) {
-                    Text(item.dateText, style = MaterialTheme.typography.labelMedium, color = Color(0xFFFFDDA6), minLines = 1)
-                    // Always the same number of lines, so that the page does not jump at a swipe.
-                    Text(item.title, style = MaterialTheme.typography.titleMedium, color = Color.White, minLines = lines, maxLines = lines, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = Spacing.xs))
-                }
-            }
+internal fun HomeTile(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, tone: Tone = Tone.NAVY) {
+    Column(modifier.clip(CardShape).clickable(role = Role.Button, onClick = onClick).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.padding(horizontal = 4.dp).widthIn(max = 74.dp).fillMaxWidth().aspectRatio(1f).softShadow(7.dp, RoundedCornerShape(22.dp)).background(Color.White, RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) {
+            if (busy) CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 3.dp) else ArtIcon(icon, 46.dp, if (tone == Tone.RED) tone.tint else Main)
         }
-        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            repeat(news.size) { i ->
-                val on = i == pager.currentPage
-                Box(Modifier.height(7.dp).width(if (on) 24.dp else 7.dp).background(Color.White.copy(alpha = if (on) 1f else 0.55f), CircleShape))
-            }
-        }
+        CappedFontScale(1.45f) { Text(label, Modifier.padding(top = 7.dp), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = KestelWebColors.Navy, textAlign = TextAlign.Center) }
     }
 }
 
@@ -648,8 +604,17 @@ fun NewsPhoto(url: String?, modifier: Modifier = Modifier, alignment: Alignment 
     // [sharp]: the full photo behind the site's small copy, and the copy itself when that cannot be read.
     val sources = remember(url, sharp, fallback) { listOfNotNull(url?.takeIf { sharp }?.let(SitePhotos::original), url, fallback) }
     var tried by remember(sources) { mutableIntStateOf(0) }
+    // One lost download must not leave the drawn scene there for good (K-283): all are asked for again, twice at most.
+    var rounds by remember(sources) { mutableIntStateOf(0) }
+    if (sources.isNotEmpty() && tried >= sources.size && rounds < 2) LaunchedEffect(sources, rounds) {
+        delay(4_000L * (rounds + 1))
+        rounds++
+        tried = 0
+    }
     Box(modifier) {
         KestelScene(Modifier.matchParentSize())
+        // Seen while the first address is slow to answer.
+        if (fallback != null && tried < sources.size - 1) RemoteImage(url = fallback, description = null, contentScale = ContentScale.Crop, alignment = alignment, modifier = Modifier.matchParentSize())
         sources.getOrNull(tried)?.let { source ->
             RemoteImage(url = source, description = null, contentScale = ContentScale.Crop, alignment = alignment, onError = { tried++ }, modifier = Modifier.matchParentSize())
         }
