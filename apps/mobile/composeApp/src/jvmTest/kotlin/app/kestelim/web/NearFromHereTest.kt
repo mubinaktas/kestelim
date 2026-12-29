@@ -25,6 +25,9 @@ import app.kestelim.testing.InMemoryKeyValueStore
 import app.kestelim.testing.instant
 import app.kestelim.web.source.DutyChamber
 import app.kestelim.web.source.KestelWebContent
+import app.kestelim.web.source.CityMap
+import app.kestelim.web.ui.FieldPhotos
+import androidx.compose.ui.test.performScrollTo
 import app.kestelim.web.source.SpotKind
 import app.kestelim.web.source.WebPageFetcher
 import app.kestelim.web.ui.InAppBrowser
@@ -115,6 +118,18 @@ class NearFromHereTest {
         onNodeWithContentDescription("Konumumu göster").performClick()
         mainClock.advanceTimeBy(3000); waitForIdle()
         shot("izmir-harita")
+    }
+
+    /** Every field has a name of its own, and those with a photo are on the map (K-301). */
+    @Test
+    fun theFieldsCanBeToldApart() = near(LocationResult.Denied, Routes.near(SpotKind.SPORT)) { shot ->
+        val fields = CityMap.spots.filter { it.kind == SpotKind.SPORT }
+        assertEquals(fields.size, fields.distinctBy { it.name }.size)
+        FieldPhotos.names.forEach { name -> assertEquals(1, fields.count { it.name == name }, name) }
+        shot("sahalar")
+        onNodeWithText("Kestel İlçe Stadyumu").performScrollTo().performClick()
+        waitForIdle()
+        shot("saha-kart")
     }
 
     @Test

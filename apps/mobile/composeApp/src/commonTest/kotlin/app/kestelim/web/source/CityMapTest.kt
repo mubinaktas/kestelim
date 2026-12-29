@@ -75,7 +75,7 @@ class CityMapTest {
         assertTrue(trips.size > 30)
         CityMapData.SPOTS.filter { it.contains('>') }.forEach { row -> assertNotNull(CityMap.spots.first { it.name == row.split('|')[3] && it.kind == SpotKind.TRIP }.guide, row) }
         CityMap.spots.filter { it.near }.forEach { assertNotNull(it.onGoogle, it.name) }
-        assertEquals(CityMap.spots.size - CityMap.spots.count { it.name in setOf("Cami", "Futbol sahası", "Basketbol sahası") }, CityMap.spots.filter { it.name !in setOf("Cami", "Futbol sahası", "Basketbol sahası") }.distinctBy { it.kind to it.name }.size, "a place is written once")
+        assertEquals(CityMap.spots.size - CityMap.spots.count { it.name in setOf("Cami") }, CityMap.spots.filter { it.name !in setOf("Cami") }.distinctBy { it.kind to it.name }.size, "a place is written once")
     }
 
     @Test

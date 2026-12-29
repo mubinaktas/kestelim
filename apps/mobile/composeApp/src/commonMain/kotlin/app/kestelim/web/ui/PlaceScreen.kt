@@ -57,9 +57,12 @@ import app.kestelim.web.source.OpenArea
 import app.kestelim.web.source.MapGuide
 import app.kestelim.web.source.MapPlace
 import app.kestelim.web.source.MukhtarItem
+import androidx.compose.ui.graphics.vector.ImageVector
 import app.kestelim.web.source.MyPlace
 import app.kestelim.web.source.Sight
 import app.kestelim.web.source.SightGuide
+import app.kestelim.web.source.Spot
+import app.kestelim.web.source.SpotKind
 import app.kestelim.web.source.TourismMap
 import app.kestelim.web.source.Visited
 import org.jetbrains.compose.resources.stringArrayResource
@@ -93,6 +96,33 @@ internal class PlacePhoto(val url: String, val shows: String, val top: Boolean =
             "${BUNDLED_IMAGES}burhaniye-dere.jpg" to "Burhaniye deresi: Zach1055, CC BY-SA 4.0, kırpıldı ve aydınlatıldı",
         )
     }
+}
+
+/** Photos of the sports fields by their names on the map, only of the field itself (K-301); the others have none yet. */
+internal object FieldPhotos {
+    private val all = mapOf(
+        "Kestel İlçe Stadyumu" to PlacePhoto("https://www.kestel.bel.tr/upload/projeler/2017_01_12_767985746.jpg", "Kestel İlçe Stadyumu", album = Album.TOWN),
+        "Mandıras Spor Tesisleri futbol sahası" to PlacePhoto("https://www.kestel.bel.tr/upload/habergaleri/kBweHdvVSwqM4D7.webp", "Mandıras Spor Tesisleri", album = Album.TOWN),
+        "Erdoğan halı sahası" to PlacePhoto("https://www.bbursa.com/static/2026/01/19/futbol-turnuvasi-kotu-aliskanliklara-karsi-umut-oldu-1768776735-858_large.webp", "Erdoğan halı sahası", album = Album.TOWN),
+    )
+    val names get() = all.keys
+
+    fun of(spot: Spot): PlacePhoto? = if (spot.kind == SpotKind.SPORT) all[spot.name] else null
+}
+
+/** The ball that is played with there. */
+internal fun ballOf(spot: Spot): ImageVector? = when {
+    spot.kind != SpotKind.SPORT -> null
+    "asketbol" in spot.name -> Art.Basketball
+    else -> Art.Football
+}
+
+/** A photo of [spot], or what [without] draws while there is none and when it cannot be loaded. */
+@Composable
+internal fun SpotPhoto(photo: PlacePhoto?, modifier: Modifier, without: @Composable () -> Unit = {}) {
+    var failed by remember(photo) { mutableStateOf(false) }
+    if (photo == null || failed) without()
+    else RemoteImage(url = photo.url, description = photo.shows, contentScale = ContentScale.Crop, onError = { failed = true }, modifier = modifier)
 }
 
 /**

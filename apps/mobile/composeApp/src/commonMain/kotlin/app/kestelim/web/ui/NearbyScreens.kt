@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import app.kestelim.core.ExternalLinks
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,7 +93,9 @@ internal fun NearScreen(kind: NearKind, duty: WebContentViewModel<DutyList>?, no
     val from = remember(mine) { CityMap.hoods.firstOrNull { it.name == mine?.name }?.label ?: TOWN }
     val spots = remember(kind, night, label) { if (kind.kind == SpotKind.PHARMACY) pharmacySpots(night, label) else CityMap.spots.filter { it.kind == kind.kind } }
     // While the user's place is not known, those of their own neighbourhood come first, but no distance is told.
-    val rows = remember(spots, from, where.point) { spots.map { it to where.metresTo(it.lat, it.lng) }.sortedBy { (s, away) -> away ?: CityMap.metres(s.at, from) } }
+    val rows = remember(spots, from, where.point) { spots.map { it to where.metresTo(it.lat, it.lng) }
+        // Fields with a photo stand first as long as no distance orders them.
+        .sortedWith(compareBy({ (s, away) -> away == null && s.kind == SpotKind.SPORT && FieldPhotos.of(s) == null }, { (s, away) -> away ?: CityMap.metres(s.at, from) })) }
     var query by rememberSaveable { mutableStateOf("") }
     val found = remember(rows, query) { if (query.isBlank()) rows else rows.filter { (s, _) -> SearchText.matches("${s.name} ${s.where.orEmpty()} ${s.hood?.name.orEmpty()}", query) } }
     var onMap by rememberSaveable { mutableStateOf(false) }
@@ -151,8 +154,12 @@ private fun NearCard(s: Spot, metres: Int?, first: Boolean, onDuty: Boolean, kin
     val (village, photo) = pictureOf(s, kind)
     WebCard(onClick = onClick, modifier = Modifier.pageSide(), padding = PaddingValues(Spacing.m)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            if (photo != null && village != null) PlacePicture(village, Modifier.size(76.dp).clip(RoundedCornerShape(14.dp)), photo)
-            else Box(Modifier.size(if (kind.kind == SpotKind.TRIP) 76.dp else 54.dp).background(kind.tone.container, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { ArtIcon(kind.icon, 36.dp, kind.tone.tint) }
+            // In a list with some photos the signs are as large as these.
+            val size = if (kind.kind == SpotKind.TRIP || kind.kind == SpotKind.SPORT) 76.dp else 54.dp
+            if (photo != null && village != null) PlacePicture(village, Modifier.size(size).clip(RoundedCornerShape(14.dp)), photo)
+            else SpotPhoto(FieldPhotos.of(s), Modifier.size(size).clip(RoundedCornerShape(14.dp))) {
+                Box(Modifier.size(size).background(kind.tone.container, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { ArtIcon(ballOf(s) ?: kind.icon, 36.dp, kind.tone.tint) }
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(s.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 (s.where ?: s.hood?.name)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Grey) }
@@ -188,13 +195,14 @@ private fun NearSheet(s: Spot, metres: Int?, onDuty: Boolean, kind: NearKind, ad
     ModalBottomSheet(onDismissRequest = onClose, containerColor = Color.White, dragHandle = { Box(Modifier.padding(vertical = 10.dp).size(width = 40.dp, height = 5.dp).background(Color(0xFFC3CCD6), RoundedCornerShape(3.dp))) }) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                Box(Modifier.size(56.dp).background(kind.tone.container, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) { ArtIcon(kind.icon, 38.dp, kind.tone.tint) }
+                Box(Modifier.size(56.dp).background(kind.tone.container, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) { ArtIcon(ballOf(s) ?: kind.icon, 38.dp, kind.tone.tint) }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(s.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy, modifier = Modifier.semantics { heading() })
                     if (onDuty) Chip(stringResource(Res.string.web_near_duty), container = Color(0xFFFDECEC), content = Color(0xFFB3261E))
                 }
                 IconButton(onClick = onClose, modifier = Modifier.size(Sizes.minTouchTarget)) { Icon(WebIcons.Clear, stringResource(Res.string.web_city_close), tint = Grey) }
             }
+            SpotPhoto(FieldPhotos.of(s), Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)))
             Text(at, style = MaterialTheme.typography.bodyLarge)
             if (metres != null) Text(awayText(metres), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color(0xFFB3261E))
             NavyButton(stringResource(Res.string.web_directions), onClick = { runCatching { uri.openUri(if (s.near) ExternalLinks.mapSearch(s.onGoogle ?: "${s.name}, Kestel, Bursa") else ExternalLinks.directions(s.lat, s.lng, s.name)) } }, icon = WebIcons.Directions)

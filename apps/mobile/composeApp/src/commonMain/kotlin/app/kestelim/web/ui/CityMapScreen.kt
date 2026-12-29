@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -492,6 +493,7 @@ private fun SpotCard(spot: Spot, spots: List<Spot>, onReport: (String) -> Unit, 
     val away = LocalWhereabouts.current.metresTo(spot.lat, spot.lng)
     CardHead(spot.name, listOfNotNull(stringResource(layer.title), spot.where).joinToString(" · "), layer.icon, layer.color)
     if (away != null) Text(awayText(away), style = MaterialTheme.typography.titleSmall, color = Color(0xFFB3261E))
+    SpotPhoto(FieldPhotos.of(spot), Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)))
     if (spot.note.isNotBlank()) Text(spot.note, style = MaterialTheme.typography.bodyLarge)
     spot.guide?.let { g ->
         SightAge(g)

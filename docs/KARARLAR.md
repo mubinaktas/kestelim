@@ -2821,3 +2821,12 @@ Kullanıcı: "çok düz", bayrak dalgalansın, Kestelim yazısı alttan çıksı
 
 - Önceki günlerde telefona inen "önümüzdeki günler" listesi (K-295) artık böyle günlerde bugünün nöbetçisi için kullanılır. Hiçbir liste yoksa uygulama yine açıkça "gelmedi" der, tahmin yazmaz.
 - 403 aşılmaya çalışılmaz. Kalıcı olursa odadan ya da belediyeden izinli erişim istenmesi gerekir. Günlük denetim (K-261) durumu gösterir.
+
+## K-301 — Spor sahaları ayırt edilsin (29 Aralık 2026)
+
+Kullanıcı: "hangi saha olduğunu anlayabilmem için fotoğraflarını da koy." Kaynakta sekiz sahanın adı yalnız "Futbol sahası", "Halı saha" gibiydi.
+
+- **Ad:** her saha bilinen adıyla ya da yanındaki yerle yazılır. "Kestel İlçe Stadyumu" ve "Mandıras Spor Tesisleri" AFAD toplanma alanı kaydındaki sınırla, ötekiler kent haritasındaki en yakın okul ya da tesisle eşleştirildi.
+- **Fotoğraf:** yalnız o sahanın kendisi. Mandıras (belediye, Eylül 2026), Erdoğan (bbursa.com, Ocak 2026), İlçe Stadyumu (belediyenin proje sayfası; dosya 2017 tarihli, daha yenisi bulunamadı). Çalışma sırasında adresinden yüklenir; bbursa.com için yayından önce izin gerekir.
+- **Fotoğrafı bulunmayanlar** başka yerin fotoğrafını almaz; futbol ve basketbol için ayrı simge gösterir.
+- Belediyenin yeni halı sahaları (Turan, Gölcük, Barakfakih, Ümitalan, Soğuksu, Babasultan ve diğerleri) yer bilgisi bulunamadığından haritada yok.
