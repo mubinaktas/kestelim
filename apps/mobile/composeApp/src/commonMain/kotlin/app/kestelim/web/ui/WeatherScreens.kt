@@ -138,7 +138,10 @@ internal fun TodayStrip(
     RetryOnReturn(quakes)
     val now by rememberNow(clock)
     val today = KestelTime.date(Instant.fromEpochMilliseconds(now))
-    val onDuty = duty.state.collectAsStateWithLifecycle().value.content?.pharmacies.orEmpty().let { dutyToShow(it, now) }
+    val dutyState = duty.state.collectAsStateWithLifecycle().value
+    val onDuty = dutyToShow(dutyState.content?.pharmacies.orEmpty(), now)
+    // The day's list comes out late in some mornings: the way to the pharmacies stays where it always is.
+    val waiting = onDuty.isEmpty() && !dutyState.isLoading
     val event = events.state.collectAsStateWithLifecycle().value.content?.let { EventDates.coming(it, today).firstOrNull() }?.takeIf { today.daysUntil(it.second) <= 7 }
     val table = prayers.state.collectAsStateWithLifecycle().value.content
     // On a day of Ramadan the wait for iftar matters more than the time in between.
@@ -146,8 +149,9 @@ internal fun TodayStrip(
     val prayer = iftar?.let { PrayerTimes.SUNSET to it } ?: table?.next(now)
     // Only one that people around here will have felt.
     val quake = quakes.state.collectAsStateWithLifecycle().value.content?.firstOrNull { it.magnitude >= 4 && now - it.ms in 0..24 * 3_600_000L }
-    if (if (urgent) onDuty.isEmpty() && quake == null else event == null && prayer == null) return
+    if (if (urgent) onDuty.isEmpty() && !waiting && quake == null else event == null && prayer == null) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        if (urgent && waiting) MenuCard(stringResource(Res.string.web_item_pharmacy), stringResource(Res.string.web_today_no_duty), WebIcons.Pharmacy, Tone.RED, { open(Routes.PHARMACIES) })
         if (urgent) onDuty.firstOrNull()?.let { p -> DutyCard(p, onDuty.size - 1, now) { open(Routes.PHARMACIES) } }
         val prayerLine = prayer?.let { (i, at) -> stringResource(Res.string.web_prayer_next, prayerName(i, iftar != null), KestelTime.hhmm(Instant.fromEpochMilliseconds(at)), span(at - now)) }
         val lines = listOfNotNull<@Composable () -> Unit>(

@@ -890,6 +890,7 @@
     <string name="web_director_none">The municipality publishes no number or e-mail of the directorate’s own. Call the contact centre and name the directorate.</string>
     <string name="web_today_duty">Pharmacy on duty</string>
     <string name="web_today_more">and %1$s more</string>
+    <string name="web_today_no_duty">Today’s list is not out yet</string>
     <string name="web_today_until">On duty until %1$s</string>
     <string name="web_today">Today</string>
     <string name="web_tomorrow">Tomorrow</string>

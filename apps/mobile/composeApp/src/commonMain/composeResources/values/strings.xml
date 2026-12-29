@@ -947,6 +947,7 @@
     <string name="web_director_none">Belediye, müdürlüğün kendi numarasını ve e-postasını yayımlamıyor. İletişim Merkezi’ni arayıp müdürlüğün adını söyleyin.</string>
     <string name="web_today_duty">Nöbetçi eczane</string>
     <string name="web_today_more">ve %1$s eczane daha</string>
+    <string name="web_today_no_duty">Bugünün listesi henüz gelmedi</string>
     <string name="web_today_until">Bitiş %1$s</string>
     <string name="web_today">Bugün</string>
     <string name="web_tomorrow">Yarın</string>
