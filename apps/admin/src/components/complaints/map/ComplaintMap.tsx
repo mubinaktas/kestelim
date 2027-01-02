@@ -443,7 +443,7 @@ export function ComplaintMap({ data }: { data: ComplaintMapData }) {
               </div>
             ) : null}
             <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="absolute bottom-1 right-2 bg-white/80 px-1 text-xs text-[#1d2b3a] underline">
-              © OpenStreetMap, Microsoft, ESA
+              © OpenStreetMap, TomTom, Microsoft, ESA
             </a>
           </div>
           <p id="m-keys" className="text-sm text-on-surface-variant">

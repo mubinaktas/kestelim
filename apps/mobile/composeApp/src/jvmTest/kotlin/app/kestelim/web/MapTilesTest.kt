@@ -29,6 +29,11 @@ class MapTilesTest {
         val town = CityMap.point(40.2003, 29.2125)
         assertTrue(base.within(BaseMap.HOUSES, town.x - 100, town.y - 100, town.x + 100, town.y + 100).isNotEmpty())
         assertTrue(base.within(BaseMap.HOUSES, -5000f, -5000f, -4000f, -4000f).isEmpty())
+        // The ring road beside Barakfakih is missing in the open road data of December 2026 and was kept from the older one (K-305).
+        for ((lat, lng) in listOf(40.2299 to 29.2723, 40.2361 to 29.2653, 40.2207 to 29.2891)) {
+            val p = CityMap.point(lat, lng)
+            assertTrue(base.within('M', p.x - 40, p.y - 40, p.x + 40, p.y + 40).isNotEmpty(), "$lat, $lng")
+        }
     }
 
     @Test

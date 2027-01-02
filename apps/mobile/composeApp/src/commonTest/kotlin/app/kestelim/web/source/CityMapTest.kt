@@ -36,11 +36,13 @@ class CityMapTest {
         assertEquals("Narlıdere", CityMap.spots.first { it.name == "Narlıdere Şelalesi" }.hood?.name)
     }
 
-    /** Every neighbourhood but Gölbaşı, whose mosque's place is not known, shows its mosque. */
+    /** Every neighbourhood shows its mosque; where the very building is not known the place is marked as near (Gölbaşı, K-305). */
     @Test
     fun everyNeighbourhoodShowsItsMosque() {
         val without = CityMap.hoods.filter { h -> h.place != null && CityMap.spots.none { it.kind == SpotKind.WORSHIP && it.hood == h } }
-        assertEquals(listOf("Gölbaşı"), without.map { it.name })
+        assertEquals(emptyList(), without.map { it.name })
+        assertTrue(CityMap.spots.single { it.name == "Gölbaşı Camii" }.near)
+        assertEquals("Vani Mehmet", CityMap.spots.single { it.name == "Mandıras Camii" }.hood?.name)
     }
 
     /** Villages whose school was closed still say where the next one is (K-269). */
@@ -80,7 +82,8 @@ class CityMapTest {
 
     @Test
     fun findsTheStreetNextToASpot() {
-        assertTrue(CityMap.streets.size > 300)
+        assertTrue(CityMap.streets.size > 420)
+        assertTrue((1..29).count { n -> CityMap.streets.any { it.name == "$n. Cadde" } } >= 27, "the industrial zone's numbered streets (K-305)")
         val s = CityMap.streets.first { it.name == "Manolya Sokağı" }
         assertEquals("Manolya Sokağı", CityMap.streetNear(s.label)?.name)
         assertNull(CityMap.streetNear(CityMap.point(40.10, 29.27)), "the mountain has no streets")

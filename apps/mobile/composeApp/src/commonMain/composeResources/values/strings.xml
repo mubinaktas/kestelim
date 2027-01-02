@@ -937,7 +937,7 @@
     <string name="web_duty_nearby">Eczaneleri harita uygulamasında ara</string>
     <string name="web_duty_state">e-Devlet listesini aç</string>
     <string name="web_duty_advice">Gitmeden önce eczaneyi arayın. Acil durumda 112’yi arayın.</string>
-    <string name="web_duty_source">Nöbetçi eczane verisi: Eczane Adresi (CC BY 4.0)</string>
+    <string name="web_duty_source">Nöbetçi eczane verisi: Bursa Eczacı Odası (Visit Bursa sayfasından), yedek olarak Eczane Adresi (CC BY 4.0)</string>
     <string name="web_directions">Yol tarifi</string>
     <string name="web_bookings">Randevu ve Rezervasyon</string>
     <string name="web_bookings_forms">Randevu ve başvuru formları</string>
@@ -1163,7 +1163,7 @@
     <string name="web_report_marked_at">Yer işaretlendi: %1$s yakını</string>
     <string name="web_report_marked">Yer haritada işaretlendi</string>
     <string name="web_report_unmark">İşareti kaldır</string>
-    <string name="web_osm_source">Kent Haritası: yollar, sular, binalar ve yerler © OpenStreetMap katkıcıları, binaların çoğu Microsoft ML Buildings (ikisi de ODbL), Overture Maps Foundation üzerinden; bazı yerler Overture (CDLA Permissive 2.0) ve Foursquare (Apache 2.0). Orman ve tarlalar: ESA WorldCover (değiştirilmiş Copernicus Sentinel verisi içerir), CC BY 4.0. Mahalle sınırları: Bursa Büyükşehir Belediyesi açık verisi. Arazi gölgesi: SRTM ve GMTED2010 (USGS), ETOPO1 (NOAA), Terrain Tiles üzerinden; çevre illerin sınırları Natural Earth (kamu malı). Orman örtüsü © ESA WorldCover 2021 (CC BY 4.0). Düğme simgeleri: Lucide (ISC).</string>
+    <string name="web_osm_source">Kent Haritası: yollar, sular, binalar ve yerler © OpenStreetMap katkıcıları, köy yollarının bir bölümü TomTom, binaların çoğu Microsoft ML Buildings (hepsi ODbL), Overture Maps Foundation üzerinden; bazı yerler Overture (CDLA Permissive 2.0) ve Foursquare (Apache 2.0). Orman ve tarlalar: ESA WorldCover (değiştirilmiş Copernicus Sentinel verisi içerir), CC BY 4.0. Mahalle sınırları: Bursa Büyükşehir Belediyesi açık verisi. Arazi gölgesi: SRTM ve GMTED2010 (USGS), ETOPO1 (NOAA), Terrain Tiles üzerinden; çevre illerin sınırları Natural Earth (kamu malı). Orman örtüsü © ESA WorldCover 2021 (CC BY 4.0). Düğme simgeleri: Lucide (ISC).</string>
     <string name="web_city_office">Resmî kurum</string>
     <string name="web_city_back">Geri</string>
     <string name="web_city_info">Harita bilgisi ve imar sorgusu</string>

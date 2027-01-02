@@ -11,6 +11,7 @@
 | Alan | Birincil kaynak | Biçim | robots.txt | Yazılı izin | Durum |
 |---|---|---|---|---|---|
 | Nöbetçi eczane | Bursa Eczacı Odası, `beo.org.tr/nobetci-eczaneler` | HTML (yalnızca bugün) | Sayfaya izin var | ❌ Yok | 🟡 Kaynak bulundu, izin gerekli |
+| Nöbetçi eczane (K-304) | Visit Bursa, `visitbursa.org.tr/tr/nobetci-eczaneler` (Oda'nın listesi) | HTML (yalnızca bugün) | Sayfaya izin var | ❌ Yok | ✅ Uygulama okuyor |
 | Nöbetçi eczane (yedek) | e-Devlet / TİTCK "Nöbetçi Eczane Sorgulama" | Web formu | — | ❌ Yok | 🟡 Elle doğrulama için |
 | Semt pazarı takvimi | Kestel Belediyesi | — | — | ❌ Yok | 🔴 `TODO(VERİ)`: sitede bulunamadı |
 | Mahalle + muhtar | Kestel Belediyesi, `kestel.bel.tr/muhtarliklar` | HTML kart listesi (35 kayıt) | Tümüne izin | ❌ Yok | 🟢 Kaynak bulundu |

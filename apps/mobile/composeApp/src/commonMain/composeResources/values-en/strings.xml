@@ -880,7 +880,7 @@
     <string name="web_duty_nearby">Search pharmacies in the map app</string>
     <string name="web_duty_state">Open the e-Devlet list</string>
     <string name="web_duty_advice">Call the pharmacy before you go. In an emergency call 112.</string>
-    <string name="web_duty_source">Duty pharmacy data: Eczane Adresi (CC BY 4.0)</string>
+    <string name="web_duty_source">Duty pharmacy data: Bursa Chamber of Pharmacists (from the Visit Bursa page), Eczane Adresi (CC BY 4.0) as the reserve</string>
     <string name="web_directions">Directions</string>
     <string name="web_bookings">Appointments and Bookings</string>
     <string name="web_bookings_forms">Appointment and application forms</string>
@@ -1106,7 +1106,7 @@
     <string name="web_report_marked_at">Marked: near %1$s</string>
     <string name="web_report_marked">Marked on the map</string>
     <string name="web_report_unmark">Remove the mark</string>
-    <string name="web_osm_source">City map: roads, waters, buildings and places © OpenStreetMap contributors, most buildings Microsoft ML Buildings (both ODbL), through the Overture Maps Foundation; some places Overture (CDLA Permissive 2.0) and Foursquare (Apache 2.0). Woods and fields: ESA WorldCover (contains modified Copernicus Sentinel data), CC BY 4.0. Neighbourhood borders: open data of Bursa Metropolitan Municipality. Shading of the land: SRTM and GMTED2010 (USGS), ETOPO1 (NOAA), through Terrain Tiles; borders of the provinces around Natural Earth (public domain). Woods © ESA WorldCover 2021 (CC BY 4.0). Button icons: Lucide (ISC).</string>
+    <string name="web_osm_source">City map: roads, waters, buildings and places © OpenStreetMap contributors, some village roads TomTom, most buildings Microsoft ML Buildings (all ODbL), through the Overture Maps Foundation; some places Overture (CDLA Permissive 2.0) and Foursquare (Apache 2.0). Woods and fields: ESA WorldCover (contains modified Copernicus Sentinel data), CC BY 4.0. Neighbourhood borders: open data of Bursa Metropolitan Municipality. Shading of the land: SRTM and GMTED2010 (USGS), ETOPO1 (NOAA), through Terrain Tiles; borders of the provinces around Natural Earth (public domain). Woods © ESA WorldCover 2021 (CC BY 4.0). Button icons: Lucide (ISC).</string>
     <string name="web_city_office">Public office</string>
     <string name="web_city_back">Back</string>
     <string name="web_city_info">About the map and zoning inquiry</string>

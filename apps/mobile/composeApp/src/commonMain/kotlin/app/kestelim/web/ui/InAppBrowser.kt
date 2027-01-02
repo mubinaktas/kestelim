@@ -34,7 +34,8 @@ object ExternalSites {
         "iot.bulutgym.com", // the club's members sign in here, linked from its site (K-242)
         "kestelhem.meb.k12.tr", // the adult education centre of the Ministry of Education
         "www.bursakart.com.tr", // bus times (K-237)
-        "eczaneadresi.com", // named as the source on the duty pharmacy screen (K-210)
+        "eczaneadresi.com", // the duty list's reserve (K-210)
+        "visitbursa.org.tr", // the Chamber's duty list, named as the source in "Uygulama Hakkında" (K-304)
         "www.cimer.gov.tr", // the state's complaints office, where an answer that never came is asked for (K-273)
         "www.turkiye.gov.tr", // e-Devlet: the state's own list of pharmacies on duty
         "www.buski.gov.tr", // water cuts (K-216)
@@ -119,7 +120,7 @@ object ExternalSites {
     const val SOLDIER_AID = "$SITE/sayfa/asker-ayligi"
     const val SATELLITE = "https://cloudless.eox.at"
     const val OPEN_DATA_LICENCE = "https://acikyesil.bursa.bel.tr/license"
-    const val PHARMACIES_SOURCE = "https://eczaneadresi.com"
+    const val PHARMACIES_SOURCE = "https://visitbursa.org.tr/tr/nobetci-eczaneler"
     const val BANK_ACCOUNTS = "$SITE/sayfa/banka-hesap-numaralarimiz"
     const val ADOPT = "https://sahiplen.kestel.bel.tr/tr"
     const val ZONING_STATUS = "https://keos.kestel.bel.tr:444/imardurumu/"

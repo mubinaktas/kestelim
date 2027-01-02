@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 
   // Pages stand in packs named page*.json (address -> text), pictures in img*.json (address -> base64).
   const json = f => real('site/' + f).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const list = json('index.json');
-  const sites = /^https:\/\/(www\.bursa\.bel\.tr|(www|kutuphane|sahiplen)\.kestel\.bel\.tr|kestel\.bel\.tr|kesteledeger\.com|belediye-assets\.s3\.eu-central-1\.amazonaws\.com|www\.kestelbelediyespor\.com|eczaneadresi\.com|www\.beo\.org\.tr|api\.met\.no|namazvakitleri\.diyanet\.gov\.tr|servisnet\.afad\.gov\.tr|bapi\.bursa\.bel\.tr|i\.ytimg\.com|fotograf\.bursa\.com\.tr|www\.kampingturkiye\.com|www\.bursahakimiyet\.com\.tr|kestelonline\.com|images\.bursadabugun\.com|www\.yenidonem\.com\.tr|www\.gezginaile\.net|www\.uludak\.org|esentepekonutlari\.com|www\.bursaport\.com|www\.sehirmedya\.com|img\.turkiyetoday\.com|www\.bursadakultur\.org|www\.bbursa\.com)\//;
+  const sites = /^https:\/\/(www\.bursa\.bel\.tr|(www|kutuphane|sahiplen)\.kestel\.bel\.tr|kestel\.bel\.tr|kesteledeger\.com|belediye-assets\.s3\.eu-central-1\.amazonaws\.com|www\.kestelbelediyespor\.com|eczaneadresi\.com|visitbursa\.org\.tr|www\.beo\.org\.tr|api\.met\.no|namazvakitleri\.diyanet\.gov\.tr|servisnet\.afad\.gov\.tr|bapi\.bursa\.bel\.tr|i\.ytimg\.com|fotograf\.bursa\.com\.tr|www\.kampingturkiye\.com|www\.bursahakimiyet\.com\.tr|kestelonline\.com|images\.bursadabugun\.com|www\.yenidonem\.com\.tr|www\.gezginaile\.net|www\.uludak\.org|esentepekonutlari\.com|www\.bursaport\.com|www\.sehirmedya\.com|img\.turkiyetoday\.com|www\.bursadakultur\.org|www\.bbursa\.com)\//;
   const loaded = {}, packs = {}, told = new Set(['https://kutuphane.kestel.bel.tr/rezervasyon/']);
   window.fetch = async (input, init) => {
     // The earthquake list's address holds today's date; the copy is kept without it.
@@ -70,6 +70,10 @@ html,body{margin:0;height:100%;background:#1b3f6b;overflow:hidden;font:16px/1.5 
       }
       const pack = await (packs[file] ||= json(file));
       if (url.startsWith('https://www.beo.org.tr/') && ![...pack[url].matchAll(/\/ (\d\d)\.(\d\d)\.(\d{4}) (\d\d:\d\d)/g)].some(t => Date.parse(`${t[3]}-${t[2]}-${t[1]}T${t[4]}:00+03:00`) > Date.now())) window.kestelimNote('Önizlemedeki eczane listesi eski; güncel nöbetçi, telefona kurulan uygulamada görünür');
+      if (url.startsWith('https://visitbursa.org.tr/')) {
+        const t = pack[url].match(/Son güncelleme:\s*(\d\d)\.(\d\d)\.(\d{4}) (\d\d:\d\d)/);
+        if (!t || Date.now() - Date.parse(`${t[3]}-${t[2]}-${t[1]}T${t[4]}:00+03:00`) > 20 * 3600e3) window.kestelimNote('Önizlemedeki eczane listesi eski; güncel nöbetçi, telefona kurulan uygulamada görünür');
+      }
       if (file.startsWith('page')) return new Response(pack[url], { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       return new Response(Uint8Array.from(atob(pack[url]), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'image/jpeg' } });
     }

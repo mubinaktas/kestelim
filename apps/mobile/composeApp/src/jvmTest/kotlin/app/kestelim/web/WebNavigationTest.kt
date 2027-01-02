@@ -185,7 +185,7 @@ class WebNavigationTest {
             setOf(
                 "https://www.kestel.bel.tr/haberler", "https://www.kestel.bel.tr/duyurular",
                 // The strip with today's weather, pharmacy and event (K-216).
-                app.kestelim.web.ui.ExternalSites.EVENTS, "https://www.beo.org.tr/nobetci-eczaneler", "https://eczaneadresi.com/api/public/v1/duty-pharmacies?city=bursa&district=kestel",
+                app.kestelim.web.ui.ExternalSites.EVENTS, "https://visitbursa.org.tr/tr/nobetci-eczaneler", "https://www.beo.org.tr/nobetci-eczaneler", "https://eczaneadresi.com/api/public/v1/duty-pharmacies?city=bursa&district=kestel",
                 "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=40.198&lon=29.212",
                 app.kestelim.web.source.PrayerPage.URL, app.kestelim.web.source.QuakeSource.url(kotlinx.datetime.LocalDate(2026, 12, 21)),
                 app.kestelim.web.source.BursaOpenData.MARKETS,

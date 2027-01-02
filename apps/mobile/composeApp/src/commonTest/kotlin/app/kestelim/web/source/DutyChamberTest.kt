@@ -83,7 +83,7 @@ class DutyChamberTest {
     @Test
     fun theSecondSourceIsLeftAloneWhileTheFirstAnswers() = runTest {
         assertEquals("ÖRNEK ECZANESİ", content(page).dutyPharmacies().value!!.pharmacies.single().name)
-        assertEquals(listOf(DutyChamber.URL), asked)
+        assertEquals(listOf(DutyVisitBursa.URL, DutyChamber.URL), asked)
     }
 
     @Test

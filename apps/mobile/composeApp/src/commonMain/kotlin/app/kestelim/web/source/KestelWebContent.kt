@@ -121,29 +121,40 @@ class KestelWebContent(
         }
     }
 
-    /** Pharmacies on duty (K-210): the chamber's own list (K-291), and a second one when that says nothing about now. */
+    /** Pharmacies on duty (K-210): the first source that knows who is open now; what each says is kept apart. */
     suspend fun dutyPharmacies(): CachedResult<DutyList> {
         fromPanel()?.let { if (DutyPharmacies.answers(it.value, clock.now().toEpochMilliseconds())) return it }
-        fun kept(key: String) = cache.read("web.$key", DutyList.serializer())?.value
-        val chamber = single("duty", DutyChamber.URL, DutyList.serializer()) { html, _, now -> DutyChamber.parse(html, now)?.let { DutyPharmacies.merge(it, kept("duty"), now) } }
+        val sources = listOf(
+            Triple("duty3", DutyVisitBursa.URL, DutyVisitBursa::parse),
+            Triple("duty", DutyChamber.URL, DutyChamber::parse),
+            Triple("duty2", DutyPharmacies.URL) { json: String, _: Long -> DutyPharmacies.parse(json) },
+        )
+        var all: CachedResult<DutyList>? = null
+        for ((key, url, parse) in sources) {
+            val kept = cache.read("web.$key", DutyList.serializer())?.value
+            val said = single(key, url, DutyList.serializer()) { page, _, now -> parse(page, now)?.let { DutyPharmacies.merge(it, kept, now) } }
+            if (DutyPharmacies.answers(said.value, clock.now().toEpochMilliseconds())) return said
+            all = all?.let { together(it, said) } ?: said
+        }
+        val said = all!!
+        // None knows about today: the list of the coming days, read on a day before, does (K-300).
         val now = clock.now().toEpochMilliseconds()
-        if (DutyPharmacies.answers(chamber.value, now)) return chamber
-        val second = single("duty2", DutyPharmacies.URL, DutyList.serializer()) { json, _, at -> DutyPharmacies.parse(json)?.let { DutyPharmacies.merge(it, kept("duty2"), at) } }
-        val a = chamber.value
-        val b = second.value
-        val both = if (a != null && b != null) DutyPharmacies.join(a, b) else a ?: b
-        // Neither knows about today: the list of the coming days, read on a day before, does (K-300).
-        if (!DutyPharmacies.answers(both, now)) {
+        if (!DutyPharmacies.answers(said.value, now)) {
             val before = cache.read(DUTY_AHEAD, ListSerializer(DutyPharmacy.serializer()))
             val today = before?.value.orEmpty().filter { !it.isOver(now) && it.startMs != null && it.startMs - now < 24 * 3_600_000L }
             if (before != null && today.isNotEmpty()) {
                 val list = DutyList(published = true, fetchedAtMs = before.savedAt.toEpochMilliseconds(), pharmacies = today)
-                return CachedResult(both?.let { DutyPharmacies.join(list, it) } ?: list, before.savedAt, null)
+                return CachedResult(said.value?.let { DutyPharmacies.join(list, it) } ?: list, before.savedAt, null)
             }
         }
-        if (a == null) return second
-        if (b == null || both == null) return chamber
-        return if (second.error == null) CachedResult(both, second.savedAt, null) else CachedResult(both, chamber.savedAt, chamber.error)
+        return said
+    }
+
+    private fun together(a: CachedResult<DutyList>, b: CachedResult<DutyList>): CachedResult<DutyList> {
+        val x = a.value ?: return b
+        val y = b.value ?: return a
+        val from = if (b.error == null) b else a
+        return CachedResult(DutyPharmacies.join(x, y), from.savedAt, from.error)
     }
 
     /**
@@ -334,6 +345,6 @@ class KestelWebContent(
         const val MAX_NEWS_PAGES = 50
 
         /** Every key given to [list] and [single]; the test of [forget] fails when one is missing. */
-        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty0", "duty", "duty2", "dutyahead", "sports", "weather", "photos", "prayers", "quakes", "markets", "markets2", "markets3", "areas")
+        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty0", "duty3", "duty", "duty2", "dutyahead", "sports", "weather", "photos", "prayers", "quakes", "markets", "markets2", "markets3", "areas")
     }
 }

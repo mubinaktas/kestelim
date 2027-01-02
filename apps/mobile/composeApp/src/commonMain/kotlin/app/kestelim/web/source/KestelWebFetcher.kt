@@ -92,7 +92,7 @@ class KestelWebFetcher(
     companion object {
         private const val MAX_REST_MS = 10 * 60_000L
         private const val MAX_BYTES = 8L * 1024 * 1024
-        private val HOSTS = setOf("www.kestel.bel.tr", "kutuphane.kestel.bel.tr", "sahiplen.kestel.bel.tr", "kesteledeger.com", "www.kestelbelediyespor.com", "www.beo.org.tr", "eczaneadresi.com", "api.met.no", "namazvakitleri.diyanet.gov.tr", "servisnet.afad.gov.tr", "bapi.bursa.bel.tr")
+        private val HOSTS = setOf("www.kestel.bel.tr", "kutuphane.kestel.bel.tr", "sahiplen.kestel.bel.tr", "kesteledeger.com", "www.kestelbelediyespor.com", "visitbursa.org.tr", "www.beo.org.tr", "eczaneadresi.com", "api.met.no", "namazvakitleri.diyanet.gov.tr", "servisnet.afad.gov.tr", "bapi.bursa.bel.tr")
         const val USER_AGENT = "KestelimApp/1.0 (independent citizen app; reads public pages, max 1 request/s)"
 
         fun isAllowed(url: String): Boolean = try {

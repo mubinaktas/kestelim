@@ -2846,3 +2846,22 @@ Eczacı Odası'nın sitesi 29 Aralık'tan beri uygulamaya 403 veriyor, yedek kay
 - **Panel ana sayfası:** bugün veya sonraki iki gün için nöbetçi girilmemişse uyarır.
 - **Uygulama:** sunucu adresi verilmiş sürümlerde önce panelin listesi okunur (`PanelDuty`), yoksa öteki kaynaklar. Bugünkü sürümlerde sunucu adresi yok; panel sunucuya kurulunca devreye girer.
 - **Liste hiç alınamazsa** sayfa bunu söyler ve Kestel'deki eczaneleri aramayı, e-Devlet listesini ve haritayı önerir.
+
+## K-304 — Nöbetçi eczane yeniden görünüyor (2 Ocak 2027)
+
+Eczacı Odası'nın sitesi uygulamayı 29 Aralık'tan beri geri çeviriyor (403), yedek kaynağın listesi boştu; sayfa nöbetçi gösteremiyordu.
+
+- **Yeni kaynak:** `visitbursa.org.tr/tr/nobetci-eczaneler`. Oda'nın listesini gün içinde yenileyerek yayımlıyor, robots.txt bu sayfaya izin veriyor. Kestel'in satırları okunur; gün adları sayfanın "Son güncelleme" tarihinden hesaplanır, tarih yoksa liste kullanılmaz.
+- **Sıra:** panel → Visit Bursa → Eczacı Odası → Eczane Adresi. Biri boş ya da kapalıysa sıradakine geçilir.
+- **Sınırı:** bu sayfa yalnız o günün nöbetçisini verir. Önümüzdeki günler Oda'nın izniyle ya da panele yapıştırılan listeyle gelir.
+
+## K-305 — Kent haritası baştan denetlendi (2 Ocak 2027)
+
+Kullanıcı: "sokaklar caddeler birebir Google Maps'te nasılsa öyle olsun, ne kadar cami okul varsa hepsini ekle." Google'ın harita verisi lisansı gereği kopyalanamaz; yollar Aralık 2026 tarihli açık veriden (OpenStreetMap ve TomTom, Overture Maps, ODbL) yeniden çizildi, uydu görüntüsüyle örnekleme yapılarak karşılaştırıldı.
+
+- **Yollar:** ana ve ara yollar, kavşak bağlantıları ve köy içi yollar yenilendi; yaklaşık 125 km eklendi. Yeni veride Barakfakih yanındaki çevre yolu eksikti, uyduda durduğu için eskisi bırakıldı (testi var). Binalar, sular ve arazi değişmedi.
+- **Sokak adları:** 33 ad eklendi (sanayi bölgesinin numaralı caddeleri, Vatan, Şerif Mehmet Cebe, Hakim Aytekin Baysal ve diğerleri).
+- **Camiler:** Kestel'in 42 camilik listesiyle tek tek karşılaştırıldı. Mandıras Camii (adresi ve uydudaki kubbesi) ile Gölbaşı Camii (yeri yaklaşık) ve Barakfakih Kız Kur'an Kursu (yaklaşık) eklendi. Her mahallede cami var.
+- **Okullar:** Çataltepe Ortaokulu kendi binasına taşındı.
+- **Kurumlar:** İtfaiye, Jandarma (yaklaşık), PTT.
+- **Konmayanlar:** Musa Fırat Coştun Ortaokulu (yıkılıp yeniden yapılıyor, yeri kaynaklarda yok), KOSGEB Dörteller Camii (yalnız "Ankara Caddesi" yazıyor), 112 istasyonu ve İlçe Sağlık Müdürlüğü (kaynaklar birbirini tutmuyor). İki caminin adı bulunamadı, "Cami" diye duruyor.
