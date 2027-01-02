@@ -145,7 +145,7 @@ class AppContainer(
     private val cache = JsonCache(prefsStore, clock)
 
     /** Content read from the official kestel.bel.tr pages, with offline copies (K-180, K-184). */
-    val webContent = KestelWebContent(KestelWebFetcher(createPageHttpClient(httpEngine), clock), cache, clock, work = Dispatchers.Default)
+    val webContent = KestelWebContent(KestelWebFetcher(createPageHttpClient(httpEngine), clock), cache, clock, work = Dispatchers.Default, panelDuty = app.kestelim.web.source.PanelDuty.forServer(apiBaseUrl) { httpClient })
 
     /** Null while no server is set up for the municipality's panel (K-279). */
     val reportSender = ReportSender.forServer(apiBaseUrl) { httpClient }

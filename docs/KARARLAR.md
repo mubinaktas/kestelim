@@ -2837,3 +2837,12 @@ Kullanıcı: "hangi saha olduğunu anlayabilmem için fotoğraflarını da koy."
 - Spor kulübünün tesis fotoğrafları alınmadı: durdukları sitenin robots.txt dosyası otomatik erişimi kapatıyor.
 - **Kestelim'e Sor:** "Yarın hangi eczane nöbetçi?" sorusuna bugünün nöbetçisi söyleniyordu. Artık yarın, öbür gün ve gün adları anlaşılır; o günün listesi yoksa açıkça söylenir. Bildirimler ve uzaklıklar için de yanıt var.
 - Alt çubukta "Belediyemiz" yazısı kenara değmez.
+
+## K-303 — Nöbet listesi panelden; uygulama önce onu okur (2 Ocak 2027)
+
+Eczacı Odası'nın sitesi 29 Aralık'tan beri uygulamaya 403 veriyor, yedek kaynak da o günden beri liste yayımlamıyor. Engel aşılmaz; nöbet bilgisi başka sitelere bağlı kalmamalı.
+
+- **Panel, "Nöbet listesini yapıştır":** Excel, Word veya PDF'ten kopyalanan aylık liste okunur, önizlenir, tek düğmeyle kaydedilir. Tanınmayan eczane tahmin edilmez, görevliye sorulur; aradaki boş günler söylenir. Her nöbet var olan uçla (`POST /admin/pharmacy-shifts`) ve denetim kaydıyla girer.
+- **Panel ana sayfası:** bugün veya sonraki iki gün için nöbetçi girilmemişse uyarır.
+- **Uygulama:** sunucu adresi verilmiş sürümlerde önce panelin listesi okunur (`PanelDuty`), yoksa öteki kaynaklar. Bugünkü sürümlerde sunucu adresi yok; panel sunucuya kurulunca devreye girer.
+- **Liste hiç alınamazsa** sayfa bunu söyler ve Kestel'deki eczaneleri aramayı, e-Devlet listesini ve haritayı önerir.

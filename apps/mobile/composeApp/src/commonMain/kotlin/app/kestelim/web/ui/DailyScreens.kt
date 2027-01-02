@@ -57,7 +57,7 @@ import kotlin.time.Instant
 
 /** The pharmacies on duty, shown in the app. A duty that has ended is never shown, also from an old copy. */
 @Composable
-fun PharmaciesScreen(viewModel: WebContentViewModel<DutyList>, ahead: WebContentViewModel<List<DutyPharmacy>>, clock: Clock, modifier: Modifier = Modifier) {
+fun PharmaciesScreen(viewModel: WebContentViewModel<DutyList>, ahead: WebContentViewModel<List<DutyPharmacy>>, clock: Clock, modifier: Modifier = Modifier, onAll: () -> Unit = {}) {
     val uri = LocalUriHandler.current
     val browser = LocalInAppBrowser.current
     // The screen may stay open past the start or the end of a duty.
@@ -96,6 +96,7 @@ fun PharmaciesScreen(viewModel: WebContentViewModel<DutyList>, ahead: WebContent
                 Text(stringResource(Res.string.web_duty_advice), style = MaterialTheme.typography.bodyMedium)
                 // The state's own list is of use only when this one has nothing to show. Where the data comes from stands on "Uygulama Hakkında".
                 if (open.isEmpty() && later.isEmpty()) {
+                    NavyButton(stringResource(Res.string.web_duty_all), onClick = onAll, icon = WebIcons.Call)
                     NavyButton(stringResource(Res.string.web_duty_state), onClick = { browser.open(ExternalSites.PHARMACIES_STATE) }, icon = WebIcons.OpenInNew)
                     NavyButton(stringResource(Res.string.web_duty_nearby), onClick = { runCatching { uri.openUri(ExternalLinks.mapSearch("nöbetçi eczane Kestel Bursa")) } }, icon = WebIcons.Place, container = KestelWebColors.Teal)
                 }

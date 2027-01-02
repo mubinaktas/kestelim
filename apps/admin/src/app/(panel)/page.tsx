@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ComplaintBadges } from '@/components/complaints/Badges';
+import { DutyGaps } from '@/components/pharmacy/DutyGaps';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -94,6 +95,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     return (
       <div className="mx-auto flex max-w-6xl flex-col gap-6">
         {header}
+        {canAccess(me.role, 'pharmacies') ? <DutyGaps /> : null}
         <section aria-labelledby="shortcuts" className={panel}>
           <h2 id="shortcuts" className={heading}>
             {t.shortcutsTitle}
@@ -129,6 +131,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       {header}
+      {canAccess(me.role, 'pharmacies') ? <DutyGaps /> : null}
       <nav aria-label={t.actions.label}>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
           {quickActions(me.role).map((a) => (

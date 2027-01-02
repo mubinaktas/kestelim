@@ -629,7 +629,7 @@ private fun WebNav(
                     screen(Routes.PHARMACIES) {
                         PharmaciesScreen(
                             viewModel(key = "duty") { WebContentViewModel(clock) { content.dutyPharmacies() } },
-                            viewModel(key = "dutyahead") { WebContentViewModel(clock) { content.dutyAhead() } }, clock,
+                            viewModel(key = "dutyahead") { WebContentViewModel(clock) { content.dutyAhead() } }, clock, onAll = { nav.navigate(Routes.near(SpotKind.PHARMACY)) },
                         )
                     }
                     screen(Routes.BOOKINGS) { BookingsScreen(openHalls = { open(Target.Screen(Routes.HALLS)) }, openSports = { open(Target.Screen(Routes.SPORTS)) }) }

@@ -43,6 +43,7 @@ class KestelWebContent(
     private val freshFor: kotlin.time.Duration = 15.minutes,
     /** Where pages are laid out and copies are read: not the thread that draws the screen (K-209). */
     private val work: CoroutineContext = EmptyCoroutineContext,
+    private val panelDuty: PanelDuty? = null,
 ) {
     /** The last opened pages are one entry in the store: one change at a time. */
     private val pagesLock = Mutex()
@@ -105,8 +106,24 @@ class KestelWebContent(
     private suspend fun animals(key: String, category: String): CachedResult<List<AnimalItem>> =
         list(key, "${ServicePages.ANIMALS}/tr/kategoriler/$category", AnimalItem.serializer()) { html, _, _ -> ServicePages.animals(html) }
 
+    /** What the panel says about now and the coming night (K-303); null without a server. */
+    private suspend fun fromPanel(): CachedResult<DutyList>? {
+        val panel = panelDuty ?: return null
+        val saved = cache.read(PANEL_DUTY, DutyList.serializer())
+        if (saved != null && clock.isFresh(saved.savedAt, freshFor)) return CachedResult(saved.value, saved.savedAt, error = null)
+        return lockOf(PANEL_DUTY).withLock {
+            cache.fetchOrCached(PANEL_DUTY, DutyList.serializer(), clock) {
+                apiCall {
+                    val at = clock.now()
+                    DutyList(published = true, fetchedAtMs = at.toEpochMilliseconds(), pharmacies = (panel.now() + panel.on(KestelTime.date(at))).distinctBy { it.name to it.startMs })
+                }
+            }
+        }
+    }
+
     /** Pharmacies on duty (K-210): the chamber's own list (K-291), and a second one when that says nothing about now. */
     suspend fun dutyPharmacies(): CachedResult<DutyList> {
+        fromPanel()?.let { if (DutyPharmacies.answers(it.value, clock.now().toEpochMilliseconds())) return it }
         fun kept(key: String) = cache.read("web.$key", DutyList.serializer())?.value
         val chamber = single("duty", DutyChamber.URL, DutyList.serializer()) { html, _, now -> DutyChamber.parse(html, now)?.let { DutyPharmacies.merge(it, kept("duty"), now) } }
         val now = clock.now().toEpochMilliseconds()
@@ -142,6 +159,9 @@ class KestelWebContent(
         lockOf(key).withLock {
             cache.fetchOrCached(key, list, clock) {
                 apiCall {
+                    // A panel's list may have a gap; the days around it are still told.
+                    val ours = panelDuty?.let { p -> runCatching { (1..DUTY_DAYS).flatMap { p.on(today.plus(it, DateTimeUnit.DAY)) } }.onFailure { if (it is CancellationException) throw it }.getOrNull() }.orEmpty()
+                    if (ours.isNotEmpty()) return@apiCall ours.distinctBy { it.name to it.startMs }.sortedBy { it.startMs }
                     val read = mutableListOf<DutyPharmacy>()
                     for (n in 1..DUTY_DAYS) {
                         val date = today.plus(n, DateTimeUnit.DAY)
@@ -309,10 +329,11 @@ class KestelWebContent(
         const val MAX_PAGES = 24
         const val DUTY_DAYS = 7
         private const val DUTY_AHEAD = "web.dutyahead"
+        private const val PANEL_DUTY = "web.duty0"
         val DUTY_AHEAD_FRESH = 6.hours
         const val MAX_NEWS_PAGES = 50
 
         /** Every key given to [list] and [single]; the test of [forget] fails when one is missing. */
-        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty", "duty2", "dutyahead", "sports", "weather", "photos", "prayers", "quakes", "markets", "markets2", "markets3", "areas")
+        val KEYS = listOf("announcements", "plans", "directorates", "mukhtars", "phones", "faq", "afad", "mayor", "org", "spots", "halls", "events", "projects", "cats", "dogs", "care", "duty0", "duty", "duty2", "dutyahead", "sports", "weather", "photos", "prayers", "quakes", "markets", "markets2", "markets3", "areas")
     }
 }

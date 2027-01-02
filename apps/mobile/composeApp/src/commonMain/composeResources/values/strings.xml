@@ -932,7 +932,8 @@
     <string name="web_duty_hours">Nöbet: %1$s – %2$s</string>
     <string name="web_duty_none_now">Şu anda nöbette görünen eczane yok. Gündüz saatlerinde diğer eczaneler açık olabilir.</string>
     <string name="web_duty_none">Kestel için güncel nöbet kaydı bulunamadı. e-Devlet listesinden kontrol edin.</string>
-    <string name="web_duty_pending">Bugünün nöbet listesi henüz yayımlanmadı. e-Devlet listesinden kontrol edin.</string>
+    <string name="web_duty_pending">Bugünün nöbet listesi şu an alınamıyor. Nöbetçiyi e-Devlet listesinden görebilir veya yakınınızdaki eczaneyi arayıp sorabilirsiniz.</string>
+    <string name="web_duty_all">Kestel’deki eczaneleri ara</string>
     <string name="web_duty_nearby">Eczaneleri harita uygulamasında ara</string>
     <string name="web_duty_state">e-Devlet listesini aç</string>
     <string name="web_duty_advice">Gitmeden önce eczaneyi arayın. Acil durumda 112’yi arayın.</string>
@@ -983,7 +984,7 @@
     <string name="web_director_none">Belediye, müdürlüğün kendi numarasını ve e-postasını yayımlamıyor. İletişim Merkezi’ni arayıp müdürlüğün adını söyleyin.</string>
     <string name="web_today_duty">Nöbetçi eczane</string>
     <string name="web_today_more">ve %1$s eczane daha</string>
-    <string name="web_today_no_duty">Bugünün listesi henüz gelmedi</string>
+    <string name="web_today_no_duty">Liste şu an alınamıyor, seçenekler için dokunun</string>
     <string name="web_today_until">Bitiş %1$s</string>
     <string name="web_today">Bugün</string>
     <string name="web_tomorrow">Yarın</string>

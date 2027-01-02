@@ -50,6 +50,33 @@ describe('duty pharmacy correction', { concurrency: false }, () => {
     assert.equal(await item.getByRole('button', { name: 'Saatleri düzelt' }).count(), 0);
   });
 
+  test('a pasted list is read, looked over and saved at once (K-303)', async () => {
+    const before = api.shifts.length;
+    await page.getByText('Nöbet listesini yapıştır').click();
+    await page.getByLabel('Nöbet listesi', { exact: true }).fill('TARİH ECZANE\n20.12.2026 Pazar [ÖRNEK] Elle Eczanesi\n22.12.2026 Salı Bilinmeyen Eczanesi 09:00 20:00');
+    await page.locator('#paste-from').fill('18:00');
+    await page.locator('#paste-to').fill('08:30');
+    await page.getByRole('button', { name: 'Listeyi oku' }).click();
+    await page.getByText('Listede nöbetçisi olmayan günler: 21.12.2026').waitFor();
+    await page.getByText('Kaydedilmeye hazır: 1 · Kaydedildi: 0 · Eczanesi seçilecek: 1').waitFor();
+    await page.getByLabel('22.12.2026 Eczane').selectOption('ph-src');
+    if (process.env.PANEL_SHOT) await page.screenshot({ path: process.env.PANEL_SHOT, fullPage: false });
+    await page.getByRole('button', { name: '2 nöbeti kaydet' }).click();
+    await page.getByText('Kaydedilmeye hazır: 0 · Kaydedildi: 2 · Eczanesi seçilecek: 0').waitFor();
+    const added = api.shifts.slice(before);
+    assert.deepEqual(added.map((x) => [x.pharmacyId, x.startsAt, x.endsAt]), [
+      ['ph-man', '2026-12-20T18:00:00+03:00', '2026-12-21T08:30:00+03:00'],
+      ['ph-src', '2026-12-22T09:00:00+03:00', '2026-12-22T20:00:00+03:00'],
+    ]);
+    await page.goto(panel.url);
+    await page.getByText('Nöbetçi eczanesi girilmemiş günler:').waitFor();
+    await page.getByRole('link', { name: 'Nöbet gir', exact: true }).click();
+    await page.waitForURL(/content\/pharmacies\?date=/);
+    await page.goto(`${panel.url}/content/pharmacies?date=${DAY}`);
+    api.shifts.length = before;
+    await page.reload();
+  });
+
   test('manual shift: end before start is caught before sending; valid one appears as "Elle girildi"', async () => {
     await page.getByText('Elle nöbet gir').click();
     await page.getByLabel('Eczane', { exact: true }).selectOption('ph-man');

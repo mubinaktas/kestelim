@@ -54,9 +54,11 @@ class ReportSender(private val http: HttpClient) {
         private const val PATH = "api/v1/complaints/guest"
         const val KEY = "X-Report-Key"
 
-        /** No address of a server was given to this build: ".invalid" is reserved for that. The form then writes by e-mail and WhatsApp only. */
-        fun forServer(baseUrl: String, http: () -> HttpClient): ReportSender? =
-            baseUrl.takeUnless { it.isBlank() || it.substringAfter("://").substringBefore('/').substringBefore(':').endsWith(".invalid") }?.let { ReportSender(http()) }
+        /** False when no address of a server was given to this build: ".invalid" is reserved for that. */
+        fun hasServer(baseUrl: String) = baseUrl.isNotBlank() && !baseUrl.substringAfter("://").substringBefore('/').substringBefore(':').endsWith(".invalid")
+
+        /** Null without a server: the form then writes by e-mail and WhatsApp only. */
+        fun forServer(baseUrl: String, http: () -> HttpClient): ReportSender? = if (hasServer(baseUrl)) ReportSender(http()) else null
 
         internal fun form(report: Report, files: List<Attachment>) = formData {
             append("topic", report.topic)

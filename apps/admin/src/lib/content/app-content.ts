@@ -64,6 +64,7 @@ export function checkAppContent(v: { section: string; title: string; body: strin
  * the app, so a new screen there cannot be forgotten here. A string says why there is nothing to edit.
  */
 export const APP_SCREENS: Record<string, MenuKey | AppSection | AppSection[] | { none: string }> = {
+  ALERTS: 'notifications',
   REQUEST: 'complaints',
   REQUEST_AT: 'complaints',
   SENT: { none: 'the citizen’s own requests on the phone' },

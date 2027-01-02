@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PasteListForm } from '@/components/pharmacy/PasteListForm';
 import { PharmacyForm } from '@/components/pharmacy/PharmacyForm';
 import { PharmacyList } from '@/components/pharmacy/PharmacyList';
 import { ShiftForm } from '@/components/pharmacy/ShiftForm';
@@ -75,6 +76,12 @@ export default async function PharmaciesPage({ searchParams }: { searchParams: P
             {errorMessage(shifts.error)}
           </Banner>
         )}
+        <details className="rounded-lg border border-outline-variant bg-surface-lowest p-4">
+          <summary className="min-h-12 cursor-pointer content-center text-base font-semibold text-primary">{t.paste.open}</summary>
+          <div className="mt-3">
+            <PasteListForm pharmacies={options} />
+          </div>
+        </details>
         <details className="rounded-lg border border-outline-variant bg-surface-lowest p-4">
           <summary className="min-h-12 cursor-pointer content-center text-base font-semibold text-primary">{t.addShift}</summary>
           <div className="mt-3 flex flex-col gap-3">

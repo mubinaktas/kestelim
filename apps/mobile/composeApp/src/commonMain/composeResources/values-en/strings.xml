@@ -875,7 +875,8 @@
     <string name="web_duty_hours">On duty: %1$s – %2$s</string>
     <string name="web_duty_none_now">No pharmacy is listed as on duty right now. In the daytime other pharmacies may be open.</string>
     <string name="web_duty_none">No current duty record was found for Kestel. Please check the e-Devlet list.</string>
-    <string name="web_duty_pending">Today’s duty list is not published yet. Please check the e-Devlet list.</string>
+    <string name="web_duty_pending">Today’s duty list cannot be read right now. See the e-Devlet list, or call a pharmacy near you and ask.</string>
+    <string name="web_duty_all">Call a pharmacy in Kestel</string>
     <string name="web_duty_nearby">Search pharmacies in the map app</string>
     <string name="web_duty_state">Open the e-Devlet list</string>
     <string name="web_duty_advice">Call the pharmacy before you go. In an emergency call 112.</string>

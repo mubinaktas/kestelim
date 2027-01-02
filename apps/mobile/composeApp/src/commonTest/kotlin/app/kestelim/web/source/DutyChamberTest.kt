@@ -56,6 +56,30 @@ class DutyChamberTest {
         JsonCache(InMemoryKeyValueStore(), clock), clock,
     )
 
+    /** The panel's own list comes first, and what it leaves open the other sources still tell (K-303). */
+    @Test
+    fun thePanelIsAskedFirst() = runTest {
+        fun duty(name: String, start: String, end: String) = DutyPharmacy(name, "", null, null, null, ms(start), ms(end))
+        fun with(vararg known: DutyPharmacy, broken: Boolean = false) = KestelWebContent(
+            object : WebPageFetcher {
+                override suspend fun get(url: String): String { asked += url; return if (url == DutyChamber.URL) page else SECOND }
+            },
+            JsonCache(InMemoryKeyValueStore(), clock), clock,
+            panelDuty = object : PanelDuty {
+                override suspend fun now() = if (broken) throw IOException("offline") else known.filter { it.isOnDuty(clock.now().toEpochMilliseconds()) }
+                override suspend fun on(day: LocalDate) = if (broken) throw IOException("offline") else known.filter { app.kestelim.core.time.KestelTime.date(kotlin.time.Instant.fromEpochMilliseconds(it.startMs!!)) == day }
+            },
+        )
+        val tonight = duty("PANEL", "2026-12-29T15:30:00Z", "2026-12-30T05:30:00Z")
+        val later = duty("SONRA", "2027-01-01T15:30:00Z", "2027-01-02T05:30:00Z")
+        val web = with(tonight, later)
+        assertEquals(listOf("PANEL"), web.dutyPharmacies().value!!.pharmacies.map { it.name })
+        assertEquals(listOf("SONRA"), web.dutyAhead().value!!.map { it.name })
+        assertEquals(emptyList(), asked)
+        assertEquals("ÖRNEK ECZANESİ", with(later).dutyPharmacies().value!!.pharmacies.single().name)
+        assertEquals("ÖRNEK ECZANESİ", with(broken = true).dutyPharmacies().value!!.pharmacies.single().name)
+    }
+
     @Test
     fun theSecondSourceIsLeftAloneWhileTheFirstAnswers() = runTest {
         assertEquals("ÖRNEK ECZANESİ", content(page).dutyPharmacies().value!!.pharmacies.single().name)
