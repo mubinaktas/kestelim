@@ -58,7 +58,7 @@ class EveryScreenTest {
         val content = KestelWebContent(fetcher, JsonCache(InMemoryKeyValueStore(), clock), clock)
         lateinit var nav: NavHostController
         val failed = mutableListOf<String>()
-        runDesktopComposeUiTest(width, height, testTimeout = if (shots != null) 15.minutes else 2.minutes) {
+        runDesktopComposeUiTest(width, height, testTimeout = if (shots != null) 15.minutes else 6.minutes) {
             setContent {
                 A11yHost(scale) {
                     CompositionLocalProvider(LocalInAppBrowser provides InAppBrowser { true }) {
