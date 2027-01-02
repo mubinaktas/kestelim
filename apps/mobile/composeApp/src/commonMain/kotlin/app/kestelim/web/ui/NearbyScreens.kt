@@ -162,7 +162,7 @@ private fun NearCard(s: Spot, metres: Int?, first: Boolean, onDuty: Boolean, kin
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(s.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = KestelWebColors.Navy, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                (s.where ?: s.hood?.name)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Grey) }
+                listOfNotNull(s.where ?: s.hood?.name, pharmacyOf(s)?.address).joinToString(" · ").ifEmpty { null }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Grey) }
                 if (onDuty) Chip(stringResource(Res.string.web_near_duty), container = Color(0xFFFDECEC), content = Color(0xFFB3261E))
             }
             if (metres != null) Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -183,15 +183,18 @@ private fun pictureOf(s: Spot, kind: NearKind) = remember(s) {
     village to (s.page?.let { p -> p.sights.firstOrNull { s.tellsOf(p, it) }?.let { PlacePhotos.of(p, it) } } ?: s.where?.takeIf { kind.kind == SpotKind.TRIP }?.let { w -> TourismMap.ALL.firstOrNull { it.name == w } }?.let { PlacePhotos.of(it).firstOrNull() })
 }
 
+private fun pharmacyOf(s: Spot) = if (s.kind == SpotKind.PHARMACY) Pharmacies.ALL.firstOrNull { Pharmacies.same(it.name, s.name) } else null
+
 /** Comes up from below when a place is touched: where it is, how far, the way there and its telephone. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NearSheet(s: Spot, metres: Int?, onDuty: Boolean, kind: NearKind, address: String?, onClose: () -> Unit) {
     val actions = LocalWebActions.current
     val uri = LocalUriHandler.current
-    val phone = remember(s) { if (kind.kind == SpotKind.PHARMACY) Pharmacies.ALL.firstOrNull { Pharmacies.same(it.name, s.name) }?.phone else null }
+    val pharmacy = remember(s) { pharmacyOf(s) }
+    val phone = pharmacy?.phone
     val street = remember(s) { CityMap.streetNear(s.at, 40)?.name }
-    val at = address?.ifBlank { null } ?: listOfNotNull(s.where ?: s.hood?.name, street?.takeIf { !s.near }?.let { stringResource(Res.string.web_city_by, it) }, "Kestel/Bursa").joinToString(" · ")
+    val at = address?.ifBlank { null } ?: pharmacy?.let { listOfNotNull(s.hood?.name, it.address).joinToString(" · ") } ?: listOfNotNull(s.where ?: s.hood?.name, street?.takeIf { !s.near }?.let { stringResource(Res.string.web_city_by, it) }, "Kestel/Bursa").joinToString(" · ")
     ModalBottomSheet(onDismissRequest = onClose, containerColor = Color.White, dragHandle = { Box(Modifier.padding(vertical = 10.dp).size(width = 40.dp, height = 5.dp).background(Color(0xFFC3CCD6), RoundedCornerShape(3.dp))) }) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -205,6 +208,7 @@ private fun NearSheet(s: Spot, metres: Int?, onDuty: Boolean, kind: NearKind, ad
             SpotPhoto(FieldPhotos.of(s), Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)))
             Text(at, style = MaterialTheme.typography.bodyLarge)
             if (metres != null) Text(awayText(metres), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color(0xFFB3261E))
+            if (s.near) Text(stringResource(Res.string.web_city_near_only), style = MaterialTheme.typography.bodyMedium, color = Grey)
             NavyButton(stringResource(Res.string.web_directions), onClick = { runCatching { uri.openUri(if (s.near) ExternalLinks.mapSearch(s.onGoogle ?: "${s.name}, Kestel, Bursa") else ExternalLinks.directions(s.lat, s.lng, s.name)) } }, icon = WebIcons.Directions)
             if (phone != null) NavyButton(stringResource(Res.string.web_call) + ": " + readable(phone), onClick = { runCatching { uri.openUri(ExternalLinks.tel(phone)) } }, icon = WebIcons.Call, oneLine = true, container = Color(0xFF0B6B5C))
             NavyButton(stringResource(Res.string.web_show_on_map), onClick = { onClose(); actions.map(MapLink.point(s.lat, s.lng, s.name)) }, icon = WebIcons.Map, container = Color(0xFF3A5B7E))

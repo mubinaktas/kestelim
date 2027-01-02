@@ -610,5 +610,7 @@ internal fun BoxScope.MapButtonsSmall(onZoom: (Float) -> Unit) {
 /** Every pharmacy of the district (K-284); the note of those [duty] names begins with [label]. */
 internal fun pharmacySpots(duty: List<DutyPharmacy>, label: String): List<Spot> {
     val night = duty.mapNotNull { p -> Spot(SpotKind.PHARMACY, Pharmacies.nameOf(p.name), p.lat ?: return@mapNotNull null, p.lng ?: return@mapNotNull null, "$label · ${p.address}") }
-    return night + Pharmacies.ALL.filter { p -> duty.none { it.lat != null && Pharmacies.same(it.name, p.name) } }.map { Spot(SpotKind.PHARMACY, it.name, it.lat, it.lng, readable(it.phone)) }
+    return night + Pharmacies.ALL.filter { p -> duty.none { it.lat != null && Pharmacies.same(it.name, p.name) } }.map {
+        Spot(SpotKind.PHARMACY, it.name, it.lat, it.lng, "${it.address} · ${readable(it.phone)}", "${it.name}, ${it.address}, Kestel, Bursa".takeIf { _ -> it.near }, it.near)
+    }
 }

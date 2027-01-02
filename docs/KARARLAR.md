@@ -2865,3 +2865,12 @@ Kullanıcı: "sokaklar caddeler birebir Google Maps'te nasılsa öyle olsun, ne 
 - **Okullar:** Çataltepe Ortaokulu kendi binasına taşındı.
 - **Kurumlar:** İtfaiye, Jandarma (yaklaşık), PTT.
 - **Konmayanlar:** Musa Fırat Coştun Ortaokulu (yıkılıp yeniden yapılıyor, yeri kaynaklarda yok), KOSGEB Dörteller Camii (yalnız "Ankara Caddesi" yazıyor), 112 istasyonu ve İlçe Sağlık Müdürlüğü (kaynaklar birbirini tutmuyor). İki caminin adı bulunamadı, "Cami" diye duruyor.
+
+## K-306 — Köy eczanesi ve eksik eczaneler (2 Ocak 2027)
+
+Kullanıcı: "sadece Kestel merkezde mi eczane var, köydeki tüm eczaneleri de al." İlçenin eczaneleri izin veren üç rehberle karşılaştırıldı. Listede iki eksik vardı, sayı 21'den 23'e çıktı.
+
+- **Barakfakih Eczanesi** (Odaaltı Sokak No: 16/A) — merkez dışındaki tek eczane. Öteki köy mahallelerinde eczane kaydı bulunamadı; harita oralarda en yakın eczaneyi söylüyor.
+- **Kale Eczanesi** (Hafız Hasan Caddesi No: 39/A-B) — merkezde.
+- İkisinin adresi ve telefonu biliniyor, kapısının noktası bilinmiyor: haritada yaklaşık duruyorlar, yol tarifi adıyla arıyor.
+- Listede ve kartta artık her eczanenin açık adresi yazıyor.
